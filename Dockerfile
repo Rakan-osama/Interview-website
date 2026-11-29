@@ -15,7 +15,7 @@ RUN composer install --no-dev --no-interaction --no-scripts --no-autoloader --pr
 COPY platform/api .
 RUN composer dump-autoload --no-dev --no-interaction --no-scripts --classmap-authoritative
 
-FROM php:8.3-fpm-alpine AS runtime
+FROM php:8.6-fpm-alpine AS runtime
 WORKDIR /var/www/html
 RUN apk add --no-cache curl icu-libs libzip mariadb-client \
     && apk add --no-cache --virtual .build-deps $PHPIZE_DEPS icu-dev libzip-dev linux-headers \
