@@ -4,10 +4,10 @@ namespace Tests\Feature;
 
 use App\Application\Curriculum\LearningSourceRegistry;
 use App\Application\Learning\ImportLegacyProgress;
-use App\Infrastructure\AI\DeterministicRubricEvaluator;
 use App\Models\Lesson;
 use App\Models\User;
 use Database\Seeders\LegacyContentSeeder;
+use Database\Seeders\DocumentationCurriculumSeeder;
 use Database\Seeders\SoftwareEngineeringCurriculumSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -200,17 +200,33 @@ class ContentMigrationTest extends TestCase
         $this->assertStringContainsString('array_key_exists', $comparison->explanation);
     }
 
-    public function test_every_question_is_specific_and_its_model_answer_earns_full_score(): void
+    public function test_every_lesson_has_specific_documentation_and_focused_checks(): void
     {
         $this->seed();
-        $evaluator = app(DeterministicRubricEvaluator::class);
 
         foreach (Lesson::with('criteria')->get() as $lesson) {
             $this->assertGreaterThan(40, mb_strlen($lesson->interview_question), "{$lesson->legacy_key} has no explicit task");
             $this->assertNotEmpty($lesson->criteria, "{$lesson->legacy_key} has no rubric criteria");
-            $this->assertGreaterThan(250, mb_strlen($lesson->model_answer), "{$lesson->legacy_key} model answer is too short");
-            $this->assertSame(100, $evaluator->evaluate($lesson, $lesson->model_answer)->overallScore, "{$lesson->legacy_key} model answer must score 100");
+            $content = $lesson->learning_content;
+            $this->assertSame(2, $content['schemaVersion'], "{$lesson->legacy_key} must use documentation schema v2");
+            $this->assertCount(4, $content['quickChecks'], "{$lesson->legacy_key} must have four quick checks");
+            $this->assertGreaterThanOrEqual(4, count($content['focusPoints']), "{$lesson->legacy_key} needs focused learning points");
+            $this->assertGreaterThanOrEqual(5, count($content['sections']), "{$lesson->legacy_key} needs documentation sections");
+            $this->assertNotEmpty($content['artifacts'], "{$lesson->legacy_key} needs a worked artifact");
         }
+    }
+
+    public function test_documentation_revision_is_idempotent_and_does_not_feed_on_its_own_summary(): void
+    {
+        $this->seed();
+        $lesson = Lesson::query()->where('title', 'Comparison pitfalls')->firstOrFail();
+        $before = $lesson->learning_content;
+
+        $this->seed(DocumentationCurriculumSeeder::class);
+
+        $after = $lesson->fresh()->learning_content;
+        $this->assertSame($before, $after);
+        $this->assertSame(1, substr_count($after['overview']['summary'], 'In PHP Fundamentals'));
     }
 
     public function test_legacy_progress_import_is_previewable_and_idempotent(): void

@@ -78,6 +78,11 @@ final class EnglishCurriculumSeeder extends Seeder
                     return $data;
                 })->all();
             $learningContent = $this->factory->lesson($lessonData, $criteria);
+            // DocumentationCurriculumSeeder owns the published schema-v2 revision.
+            // This intermediate revision keeps the English sanitization pass composable
+            // and prevents it from bypassing track-aware documentation authoring.
+            $learningContent['schemaVersion'] = 1;
+            $learningContent['contentRevision'] = 1;
             DB::table('lessons')->where('id', $lesson->id)->update([
                 ...$lessonData,
                 'learning_content' => json_encode($learningContent, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),

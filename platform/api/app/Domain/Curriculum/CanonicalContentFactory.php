@@ -3,6 +3,7 @@
 namespace App\Domain\Curriculum;
 
 use Illuminate\Support\Str;
+use LogicException;
 
 final class CanonicalContentFactory
 {
@@ -122,6 +123,8 @@ final class CanonicalContentFactory
     public function lesson(array $lesson, array $criteria): array
     {
         $title = trim((string) $lesson['title']);
+        $trackTitle = trim((string) ($lesson['track_title'] ?? 'Software Engineering'));
+        $topicContext = "{$title} in {$trackTitle}";
         $question = trim((preg_split('/\s*Answer requirements:/u', (string) $lesson['interview_question'], 2) ?: [''])[0]);
         $question = $this->specificInterviewQuestion($title, $question);
         $answer = trim(explode("\n\nProduction decision:", (string) $lesson['model_answer'], 2)[0]);
@@ -133,72 +136,207 @@ final class CanonicalContentFactory
         $scenario = trim((string) ($lesson['practical_example'] ?? ''));
         $pitfall = trim((string) ($lesson['pitfall'] ?? ''));
         $criteria = array_values(array_filter($criteria, fn (array $criterion): bool => trim((string) ($criterion['label'] ?? '')) !== ''));
-        $depth = count($criteria) >= 2 && str_word_count($definition) >= 12 ? 'full' : 'brief';
+        if ($title === '' || $question === '' || $definition === '' || $scenario === '' || $pitfall === '' || count($criteria) < 2) {
+            throw new LogicException("{$title} cannot be published without a topic-specific question, definition, example, pitfall, and at least two criteria.");
+        }
+        $depth = 'full';
         $keywords = $this->topicKeywords($title, $criteria);
 
-        $guidedQuestions = [[
-            'question' => $question !== '' ? "{$title}: {$question}" : "What must an interview answer about {$title} explain?",
-            'answer' => $definition,
-        ]];
-        if ($depth === 'full') {
-            foreach (array_slice($criteria, 0, 3) as $criterion) {
-                $label = trim((string) $criterion['label']);
-                $description = trim((string) ($criterion['description'] ?? ''));
-                $terms = collect($criterion['terms'] ?? [])->filter()->take(4)->implode(', ');
-                $guidedQuestions[] = [
-                    'question' => "For {$title}, how does {$label} affect this scenario: {$question}",
-                    'answer' => trim($description.' '.($terms !== '' ? "Use the relevant evidence explicitly: {$terms}. " : '').$definition),
-                ];
-            }
-            if ($pitfall !== '' && count($guidedQuestions) < 5) {
-                $guidedQuestions[] = [
-                    'question' => "For {$title}, which failure or trade-off could invalidate this answer: {$question}",
-                    'answer' => $pitfall,
-                ];
-            }
-        }
-
-        $mechanism = $depth === 'full' ? collect($criteria)->take(4)->map(fn (array $criterion): array => [
+        $mechanism = collect($criteria)->take(4)->map(fn (array $criterion): array => [
             'title' => trim((string) $criterion['label']),
             'description' => trim((string) ($criterion['description'] ?? '')),
-        ])->filter(fn (array $step): bool => $step['description'] !== '')->values()->all() : [];
+        ])->filter(fn (array $step): bool => $step['description'] !== '')->values()->all();
+        $criterionFocus = collect($criteria)->take(3)->values()->map(function (array $criterion, int $index): array {
+            $terms = collect($criterion['terms'] ?? [])->filter()->take(5)->implode(', ');
+            return [
+                'id' => 'focus-'.($index + 1),
+                'title' => trim((string) $criterion['label']),
+                'explanation' => trim((string) ($criterion['description'] ?? '')).($terms !== '' ? " Key evidence: {$terms}." : ''),
+                'relatedQuestionSlugs' => match ($index) {
+                    0 => ['explain-the-core-guarantee', 'choose-the-sound-decision'],
+                    1 => ['select-production-evidence', 'design-the-feature-boundary'],
+                    default => ['analyze-the-artifact', 'respond-to-the-production-incident'],
+                },
+            ];
+        })->all();
+        $focusPoints = [
+            ['id' => 'focus-definition', 'title' => 'Core idea', 'explanation' => $definition, 'relatedQuestionSlugs' => ['explain-the-core-guarantee']],
+            ...$criterionFocus,
+            ['id' => 'focus-failure', 'title' => 'Failure boundary', 'explanation' => $pitfall, 'relatedQuestionSlugs' => ['respond-to-the-production-incident']],
+        ];
+        $artifactContent = trim((string) ($lesson['code'] ?? ''));
+        $artifactKind = $artifactContent === '' ? 'engineering-contract' : 'code';
+        if ($artifactContent === '') {
+            $artifactContent = "Topic: {$title}\nInput: the concrete request or state named in the worked example\nRule: {$definition}\nExpected outcome: the rule remains observable after the operation\nFailure to inspect: {$pitfall}";
+        }
+        $artifactLanguage = $this->artifactLanguage($artifactContent, $artifactKind);
+        $summary = Str::words("In {$trackTitle}, {$definition} This lesson connects {$topicContext} to a concrete implementation, its most important failure, and the evidence needed to verify it.", 80, '');
+        $verification = collect($criteria)->take(4)->map(
+            fn (array $criterion): string => "Demonstrate {$criterion['label']} with a focused test, observable state, or production signal.",
+        )->values()->all();
+        $quickChecks = [
+            [
+                'id' => 'check-definition', 'afterSection' => 'core-idea',
+                'question' => "In {$trackTitle}, what is the main guarantee or purpose of {$title}?",
+                'answer' => $this->quickCheckAnswer($definition.' State the result in observable terms and name the assumption that makes it true.'),
+                'relatedQuestionSlugs' => ['explain-the-core-guarantee'],
+            ],
+            [
+                'id' => 'check-mechanism', 'afterSection' => 'how-it-works',
+                'question' => "For {$topicContext}, which mechanism steps should you trace first?",
+                'answer' => $this->quickCheckAnswer(collect($mechanism)->map(fn (array $step): string => $step['title'].': '.$step['description'])->implode(' ')),
+                'relatedQuestionSlugs' => ['choose-the-sound-decision', 'select-production-evidence'],
+            ],
+            [
+                'id' => 'check-example', 'afterSection' => 'worked-example',
+                'question' => "In the {$trackTitle} worked example, what {$title} decision matters most?",
+                'answer' => $this->quickCheckAnswer($scenario.' The decision must preserve the guarantee in the definition and produce an outcome that a test or operator can inspect.'),
+                'relatedQuestionSlugs' => ['analyze-the-artifact', 'design-the-feature-boundary'],
+            ],
+            [
+                'id' => 'check-failure', 'afterSection' => 'production-use',
+                'question' => "How can {$topicContext} fail, and what evidence confirms recovery?",
+                'answer' => $this->quickCheckAnswer($pitfall.' Recovery is complete only after the authoritative result is checked and the same failure is covered by a repeatable test or operational signal.'),
+                'relatedQuestionSlugs' => ['respond-to-the-production-incident'],
+            ],
+        ];
 
         return [
-            'schemaVersion' => 1,
-            'contentRevision' => 1,
+            'schemaVersion' => 2,
+            'contentRevision' => 2,
             'depth' => $depth,
+            'readingMinutes' => 10,
             'topicKeywords' => $keywords,
-            'brief' => Str::words($definition, $depth === 'brief' ? 90 : 65, ''),
+            'brief' => $summary,
             'definition' => $definition,
-            'guidedQuestions' => $guidedQuestions,
+            'overview' => [
+                'summary' => $summary,
+                'whyItMatters' => "Understanding {$title} helps an engineer answer this concrete problem: {$question}",
+                'learningOutcome' => trim((string) ($lesson['objective'] ?? "Explain and apply {$title}.")),
+            ],
+            'focusPoints' => $focusPoints,
+            'sections' => [
+                [
+                    'id' => 'core-idea', 'kind' => 'explanation', 'level' => 'core', 'title' => 'The core idea',
+                    'paragraphs' => ["In the {$trackTitle} track, {$definition}", "The useful test for understanding {$topicContext} is whether you can explain the result without relying on the topic name. In this lesson, the concrete question is: {$question}"],
+                    'bullets' => [], 'relatedQuestionSlugs' => ['explain-the-core-guarantee', 'choose-the-sound-decision'],
+                ],
+                [
+                    'id' => 'how-it-works', 'kind' => 'mechanism', 'level' => 'core', 'title' => 'How it works',
+                    'paragraphs' => ["Follow the {$topicContext} mechanism in order. Each step should explain what changes, which component owns that change, and what the next step may safely assume for this specific lesson."],
+                    'bullets' => collect($mechanism)->map(fn (array $step): string => $step['title'].': '.$step['description'])->all(),
+                    'relatedQuestionSlugs' => ['select-production-evidence', 'analyze-the-artifact'],
+                ],
+                [
+                    'id' => 'worked-example', 'kind' => 'example', 'level' => 'applied', 'title' => 'Worked example',
+                    'paragraphs' => ["Within the {$trackTitle} track: {$scenario}", "Apply the {$topicContext} definition directly: {$definition} The expected outcome must be visible in the returned value, stored state, emitted event, test assertion, or operational signal appropriate to this example."],
+                    'bullets' => ["Input: identify the exact value, request, event, or state entering the {$title} boundary.", 'Decision: apply the smallest rule that satisfies the stated requirement.', 'Output: verify a result that distinguishes correct behavior from a plausible failure.'],
+                    'relatedQuestionSlugs' => ['analyze-the-artifact', 'design-the-feature-boundary'],
+                ],
+                [
+                    'id' => 'common-mistakes', 'kind' => 'warning', 'level' => 'applied', 'title' => 'Common mistake and correction',
+                    'paragraphs' => ["For {$topicContext}: {$pitfall}", "Correct the {$topicContext} design by returning to its precise guarantee, testing the failing condition directly, and recording the evidence that proves the corrected behavior."],
+                    'bullets' => [], 'relatedQuestionSlugs' => ['analyze-the-artifact'],
+                ],
+                [
+                    'id' => 'production-use', 'kind' => 'production', 'level' => 'production', 'title' => 'Using it in production',
+                    'paragraphs' => ["Production use of {$topicContext} must preserve the lesson's guarantee under the actual workload and failure condition, not only in a happy-path example.", "The main {$topicContext} risk to investigate is: {$pitfall}"],
+                    'bullets' => $verification, 'relatedQuestionSlugs' => ['design-the-feature-boundary', 'respond-to-the-production-incident'],
+                ],
+            ],
             'mechanismSteps' => $mechanism,
-            'productionScenarios' => $depth === 'full' && $scenario !== '' ? [[
+            'workedExample' => [
+                'title' => "A concrete {$title} decision", 'scenario' => $scenario,
+                'input' => "The request, state, or event described by the {$title} scenario.",
+                'decision' => $definition,
+                'outcome' => "A testable result that satisfies the {$title} objective.",
+                'explanation' => "Compare the observed result with the definition and verify the named failure does not invalidate it.",
+            ],
+            'artifacts' => [[
+                'kind' => $artifactKind, 'language' => $artifactLanguage, 'label' => "{$title} worked artifact",
+                'purpose' => "Inspect how the {$title} rule is represented and identify the observable result.",
+                'assumptions' => ["The scenario and {$title} definition are the source of the required behavior."],
+                'content' => $artifactContent,
+                'walkthrough' => [
+                    'Identify the input and the component responsible for the decision.',
+                    "Locate the rule that implements or describes {$title}.",
+                    'Trace the normal result, then test the named failure condition.',
+                    'Confirm the expected result using an assertion, query, log, metric, or state transition.',
+                ],
+                'expectedResult' => "The artifact demonstrates the {$title} behavior described in the definition and exposes a verifiable outcome.",
+                'relatedQuestionSlugs' => ['analyze-the-artifact'],
+            ]],
+            'commonMistakes' => [[
+                'mistake' => $pitfall,
+                'consequence' => "The implementation can appear to use {$title} while failing the guarantee required by the scenario.",
+                'correction' => "Test the failing condition directly and verify the authoritative result before accepting the implementation.",
+            ]],
+            'production' => [
+                'constraints' => [$scenario], 'failure' => $pitfall,
+                'monitoring' => ["Observe the result or state transition named by the {$title} question.", 'Alert on failed, inconsistent, or stuck outcomes rather than activity alone.'],
+                'verification' => $verification,
+            ],
+            'quickChecks' => $quickChecks,
+            'deepDives' => [[
+                'id' => 'staff-trade-offs', 'title' => 'Staff-level trade-offs and incident reasoning',
+                'paragraphs' => [
+                    "At Staff level, the {$title} decision must remain valid as workload, ownership, or failure frequency changes. State the threshold that would cause the team to revisit the design instead of assuming today's choice is permanent.",
+                    "During an incident, separate user protection from diagnosis. Contain the symptom, preserve evidence, verify authoritative state, repair only through safe operations, and add a regression test that reproduces the specific {$title} failure.",
+                ],
+                'tradeOffs' => ["Compare {$title} with the simplest alternative that could satisfy the same requirement.", 'Account for implementation complexity, operational ownership, recovery time, and evidence quality.'],
+                'relatedQuestionSlugs' => ['design-the-feature-boundary', 'respond-to-the-production-incident'],
+            ]],
+            'glossary' => collect($keywords)->take(8)->map(fn (string $term): array => ['term' => $term, 'definition' => "A term used by this {$title} lesson; interpret it in the definition, example, and verification context above."])->all(),
+            'guidedQuestions' => collect($quickChecks)->map(fn (array $check): array => ['question' => $check['question'], 'answer' => $check['answer']])->all(),
+            'productionScenarios' => [[
                 'context' => $scenario,
                 'decision' => $definition,
                 'constraints' => $pitfall,
-            ]] : [],
-            'failureModes' => $depth === 'full' && $pitfall !== '' ? [[
+            ]],
+            'failureModes' => [[
                 'cause' => $pitfall,
                 'symptom' => "The expected {$title} behavior is not preserved in the stated scenario.",
                 'prevention' => "Test the specific {$title} rule before accepting the implementation.",
                 'recovery' => "Restore the last valid state and repeat only work that is safe for this {$title} scenario.",
                 'monitoring' => "Observe the result or state transition named by the {$title} interview question.",
-            ]] : [],
-            'whenToUse' => $depth === 'full' ? [trim((string) ($lesson['objective'] ?? $definition))] : [],
-            'whenNotToUse' => $depth === 'full' && $pitfall !== '' ? [$pitfall] : [],
-            'verificationChecklist' => $depth === 'full' ? collect($criteria)->take(4)->map(
-                fn (array $criterion): string => "Verify {$criterion['label']} with an observable example, test, or result for {$title}.",
-            )->values()->all() : [],
-            'codeExamples' => empty($lesson['code']) ? [] : [[
-                'language' => 'php',
+            ]],
+            'whenToUse' => [trim((string) ($lesson['objective'] ?? $definition))],
+            'whenNotToUse' => [$pitfall],
+            'verificationChecklist' => $verification,
+            'codeExamples' => [[
+                'language' => $artifactLanguage,
                 'label' => "{$title} example",
-                'code' => $lesson['code'],
-                'walkthrough' => "Trace how the code implements {$title}, including the input and the observable result.",
+                'code' => $artifactContent,
+                'walkthrough' => "Trace how the artifact represents {$title}, including the input, decision, failure condition, and observable result.",
                 'expectedResult' => "The example demonstrates the behavior asked about in the {$title} interview question.",
             ]],
             'reviewStatus' => 'automated_verified',
             'reviewedAt' => config('curriculum_sources.reviewed_at'),
         ];
+    }
+
+    private function artifactLanguage(string $content, string $kind): string
+    {
+        if ($kind !== 'code') return 'plain-text';
+        $value = mb_strtolower($content);
+
+        return match (true) {
+            Str::contains($value, ['select ', 'insert ', 'update ', 'create table']) => 'sql',
+            Str::contains($value, ['curl ', 'authorization:', 'content-type:', 'http/1.1']) => 'http',
+            Str::contains($value, ['#!/', 'docker ', 'git ', 'kubectl ']) => 'shell',
+            Str::contains($value, ['<?php', '$this->', 'public function', 'private function']) => 'php',
+            Str::contains($value, ['const ', 'interface ', '=>', 'async function']) => 'typescript',
+            default => 'pseudocode',
+        };
+    }
+
+    private function quickCheckAnswer(string $answer): string
+    {
+        if (str_word_count($answer) < 30) {
+            $answer .= ' Connect the mechanism to the lesson scenario, identify the condition that keeps its guarantee valid, and verify the result with concrete evidence.';
+        }
+
+        return Str::words($answer, 50, '');
     }
 
     private function topicKeywords(string $title, array $criteria): array

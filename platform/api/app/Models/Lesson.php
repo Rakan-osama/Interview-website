@@ -36,6 +36,11 @@ class Lesson extends Model
         return $this->hasMany(LessonVisual::class)->orderBy('position');
     }
 
+    public function questions(): HasMany
+    {
+        return $this->hasMany(LessonQuestion::class)->orderBy('position');
+    }
+
     public function successor(): BelongsTo
     {
         return $this->belongsTo(self::class, 'superseded_by_lesson_id');

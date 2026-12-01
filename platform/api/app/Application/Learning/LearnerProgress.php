@@ -20,6 +20,9 @@ final class LearnerProgress
             ->pluck('lesson_id');
 
         $completed = $attempts->merge($drafts)->unique();
+        $practice = DB::table('practice_attempts')
+            ->where('user_id', $userId)->where('status', 'passed')->distinct()->pluck('lesson_id');
+        $completed = $completed->merge($practice)->unique();
         $successors = DB::table('lessons')->whereIn('id', $completed)->whereNotNull('superseded_by_lesson_id')
             ->pluck('superseded_by_lesson_id');
 
@@ -31,6 +34,9 @@ final class LearnerProgress
         $predecessors = DB::table('lessons')->where('superseded_by_lesson_id', $lessonId)->pluck('id');
         $equivalentIds = $predecessors->prepend($lessonId)->all();
         if (DB::table('attempts')->where('user_id', $userId)->whereIn('lesson_id', $equivalentIds)->exists()) {
+            return true;
+        }
+        if (DB::table('practice_attempts')->where('user_id', $userId)->whereIn('lesson_id', $equivalentIds)->where('status', 'passed')->exists()) {
             return true;
         }
 

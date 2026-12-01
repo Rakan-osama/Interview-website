@@ -26,7 +26,7 @@ class CurriculumController extends Controller
 
     public function tracks(Request $request): JsonResponse
     {
-        $tracks = Track::query()->with(['lessons' => fn ($query) => $query
+        $tracks = Track::query()->with(['category', 'lessons' => fn ($query) => $query
             ->whereNull('retired_at')->select('id', 'track_id', 'slug', 'legacy_key', 'title', 'objective', 'position')])
             ->orderBy('position')->get();
         $completed = $this->completedLessonIds($request);
@@ -36,7 +36,7 @@ class CurriculumController extends Controller
 
     public function track(Request $request, string $trackSlug): JsonResponse
     {
-        $track = Track::with(['lessons' => fn ($query) => $query->whereNull('retired_at')])
+        $track = Track::with(['category', 'lessons' => fn ($query) => $query->whereNull('retired_at')])
             ->where('slug', $trackSlug)->firstOrFail();
 
         return response()->json(['data' => $this->trackPayload($track, $this->completedLessonIds($request))]);
@@ -87,7 +87,7 @@ class CurriculumController extends Controller
         return [
             'id' => $track->id, 'slug' => $track->slug, 'title' => $track->title,
             'titleAr' => $track->title_ar, 'description' => $track->description,
-            'category' => 'Interview Curriculum',
+            'category' => $track->category?->name ?? 'Interview Curriculum',
             'lessons' => $track->lessons->map(fn (Lesson $lesson) => [
                 'id' => $lesson->id, 'slug' => $lesson->slug, 'legacyKey' => $lesson->legacy_key,
                 'title' => $lesson->title, 'objective' => $lesson->objective ?? '',
@@ -142,17 +142,7 @@ class CurriculumController extends Controller
             'data' => $visual->data,
         ])->values()->all();
         $sources = $this->sources->for($lesson);
-        $learningContent = $lesson->learning_content ?: [
-            'schemaVersion' => 1,
-            'contentRevision' => 0,
-            'depth' => 'brief',
-            'topicKeywords' => [],
-            'brief' => $lesson->explanation,
-            'definition' => $lesson->explanation,
-            'guidedQuestions' => [['question' => $brief['task'], 'answer' => $lesson->model_answer]],
-            'mechanismSteps' => [], 'productionScenarios' => [], 'failureModes' => [],
-            'whenToUse' => [], 'whenNotToUse' => [], 'verificationChecklist' => [], 'codeExamples' => [],
-        ];
+        $learningContent = $this->normalizeLearningContent($lesson, $brief);
         $learningContent['sources'] = $sources;
         $canonicalCodeExamples = $learningContent['codeExamples'] ?? [];
 
@@ -206,6 +196,63 @@ class CurriculumController extends Controller
         }
 
         return $lesson;
+    }
+
+    private function normalizeLearningContent(Lesson $lesson, array $brief): array
+    {
+        $content = $lesson->learning_content ?: [];
+        if ((int) ($content['schemaVersion'] ?? 0) >= 2) {
+            return $content;
+        }
+
+        $definition = trim((string) ($content['definition'] ?? $lesson->explanation));
+        $summary = trim((string) ($content['brief'] ?? $definition));
+        $scenario = trim((string) ($lesson->practical_example ?? 'Apply the topic to the lesson scenario and verify the result.'));
+        $pitfall = trim((string) ($lesson->pitfall ?? 'Do not accept an implementation without testing its failure behavior.'));
+        $checks = collect($content['guidedQuestions'] ?? [['question' => $brief['task'], 'answer' => $lesson->model_answer]])
+            ->take(4)->values()->map(fn (array $item, int $index): array => [
+                'id' => 'archived-check-'.($index + 1),
+                'afterSection' => $index < 2 ? 'core-idea' : 'production-use',
+                'question' => (string) ($item['question'] ?? $brief['task']),
+                'answer' => (string) ($item['answer'] ?? $lesson->model_answer),
+                'relatedQuestionSlugs' => [],
+            ])->all();
+        while (count($checks) < 4) {
+            $index = count($checks) + 1;
+            $checks[] = [
+                'id' => 'archived-check-'.$index, 'afterSection' => 'production-use',
+                'question' => "Which evidence verifies {$lesson->title}?",
+                'answer' => $index === 4 ? $pitfall : $definition,
+                'relatedQuestionSlugs' => [],
+            ];
+        }
+        $code = trim((string) ($lesson->code ?? '')) ?: "Topic: {$lesson->title}\nScenario: {$scenario}\nExpected result: {$definition}";
+
+        return [
+            ...$content,
+            'schemaVersion' => 2, 'contentRevision' => (int) ($content['contentRevision'] ?? 0),
+            'depth' => $content['depth'] ?? 'brief', 'readingMinutes' => 6,
+            'topicKeywords' => $content['topicKeywords'] ?? [], 'brief' => $summary, 'definition' => $definition,
+            'overview' => ['summary' => $summary, 'whyItMatters' => $scenario, 'learningOutcome' => (string) ($lesson->objective ?? $brief['task'])],
+            'focusPoints' => [['id' => 'focus-definition', 'title' => 'Core idea', 'explanation' => $definition, 'relatedQuestionSlugs' => []]],
+            'sections' => [
+                ['id' => 'core-idea', 'kind' => 'explanation', 'level' => 'core', 'title' => 'The core idea', 'paragraphs' => [$definition], 'bullets' => [], 'relatedQuestionSlugs' => []],
+                ['id' => 'worked-example', 'kind' => 'example', 'level' => 'applied', 'title' => 'Worked example', 'paragraphs' => [$scenario], 'bullets' => [], 'relatedQuestionSlugs' => []],
+                ['id' => 'production-use', 'kind' => 'production', 'level' => 'production', 'title' => 'Production use', 'paragraphs' => [$pitfall], 'bullets' => $content['verificationChecklist'] ?? [], 'relatedQuestionSlugs' => []],
+            ],
+            'workedExample' => ['title' => "A {$lesson->title} example", 'scenario' => $scenario, 'input' => 'The scenario input.', 'decision' => $definition, 'outcome' => 'A verifiable result.', 'explanation' => $definition],
+            'artifacts' => [['kind' => $lesson->code ? 'code' : 'engineering-contract', 'language' => $lesson->code ? 'text' : 'plain-text', 'label' => "{$lesson->title} artifact", 'purpose' => 'Connect the archived explanation to a concrete representation.', 'assumptions' => [], 'content' => $code, 'walkthrough' => ['Identify the input.', 'Trace the decision.', 'Verify the result.'], 'expectedResult' => $definition, 'relatedQuestionSlugs' => []]],
+            'commonMistakes' => [['mistake' => $pitfall, 'consequence' => 'The expected behavior may not hold.', 'correction' => 'Test the failure directly and verify the result.']],
+            'production' => ['constraints' => [$scenario], 'failure' => $pitfall, 'monitoring' => [], 'verification' => $content['verificationChecklist'] ?? []],
+            'quickChecks' => $checks,
+            'deepDives' => [['id' => 'archived-deep-dive', 'title' => 'Production trade-offs', 'paragraphs' => [$pitfall], 'tradeOffs' => [], 'relatedQuestionSlugs' => []]],
+            'glossary' => [],
+            'guidedQuestions' => $content['guidedQuestions'] ?? [],
+            'mechanismSteps' => $content['mechanismSteps'] ?? [], 'productionScenarios' => $content['productionScenarios'] ?? [],
+            'failureModes' => $content['failureModes'] ?? [], 'whenToUse' => $content['whenToUse'] ?? [],
+            'whenNotToUse' => $content['whenNotToUse'] ?? [], 'verificationChecklist' => $content['verificationChecklist'] ?? [],
+            'codeExamples' => $content['codeExamples'] ?? [],
+        ];
     }
 
     private function learnerState(?User $user, Lesson $lesson): array

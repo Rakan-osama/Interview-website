@@ -21,6 +21,10 @@ class DatabaseSeeder extends Seeder
             EnglishCurriculumSeeder::class,
             ProfessionalCurriculumSeeder::class,
             CompetencySeeder::class,
+            CurriculumTaxonomySeeder::class,
+            DocumentationCurriculumSeeder::class,
+            PracticeQuestionSeeder::class,
+            ProjectUpgradeSeeder::class,
         ]);
     }
 }

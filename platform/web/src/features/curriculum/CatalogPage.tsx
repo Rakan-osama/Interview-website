@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import type { Track } from "../../entities/curriculum";
 import { apiRequest } from "../../shared/api/client";
 
-const groups = ["all", "PHP", "Laravel", "Backend", "AI", "Engineering", "Feature Design"];
+const groups = ["all", "Foundations and Problem Solving", "Programming and Construction", "Data and Databases", "Feature Design and Architecture", "Distributed Systems and Scalability", "Security and Privacy", "Testing and Delivery", "Production Reliability and Operations", "Engineering Judgment and Professional Practice"];
 export default function CatalogPage() {
   const [search, setSearch] = useState("");
   const [group, setGroup] = useState("all");
@@ -23,13 +23,4 @@ export default function CatalogPage() {
     {!visible.length && <div className="empty-state">No tracks match the search. Try PHP, security, or payments.</div>}
   </div>;
 }
-function trackGroup(track: Track): string {
-  if (track.slug.startsWith("software-engineering-")) return "Engineering";
-  const index = Number(track.lessons[0]?.legacyKey?.split("-")[0] ?? 0);
-  if (index >= 38) return "Feature Design";
-  if (index >= 26) return "Engineering";
-  if (index <= 2) return "PHP";
-  if (index === 3) return "Laravel";
-  if (index === 9) return "AI";
-  return "Backend";
-}
+function trackGroup(track: Track): string { return track.category; }

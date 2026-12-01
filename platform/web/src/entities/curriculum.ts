@@ -34,6 +34,25 @@ export type Track = {
 
 export type CodeExample = { language: string; label: string; code: string; walkthrough: string; expectedResult?: string };
 export type GuidedQuestion = { question: string; answer: string };
+export type PracticeOption = { key: string; text: string };
+export type PracticeFeedback = {
+  score: number;
+  strengths: string[];
+  gaps: string[];
+  answer: { direct: string; reasoning: string; detailed: string; commonMistake: string };
+  options: Array<{ key: string; correct: boolean; rationale: string }>;
+};
+export type PracticeQuestion = {
+  id: string; slug: string; type: "short_answer" | "single_choice" | "multiple_choice" | "artifact_analysis" | "feature_design" | "production_incident";
+  difficulty: "foundation" | "applied" | "production" | "staff";
+  title: string; prompt: string; context: string | null;
+  learningSectionKey: string | null;
+  artifact: { kind: string; language: string; content: string } | null;
+  required: boolean; weight: number; position: number; options: PracticeOption[];
+  response: { value: { text?: string; selected?: string[] }; score: number | null; submitted: boolean; feedback: PracticeFeedback | null } | null;
+};
+export type PracticeAttempt = { id: string; status: "in_progress" | "passed" | "needs_work"; score: number | null; submitted: number; total: number; passed: boolean; answersUnlocked: boolean; questionSetVersion: number };
+export type PracticeQuestionSet = { lessonId: string; version: number; attempt: PracticeAttempt | null; questions: PracticeQuestion[] };
 export type MechanismStep = { title: string; description: string };
 export type FailureMode = { cause: string; symptom: string; prevention: string; recovery: string; monitoring: string };
 export type ConceptContent = {
@@ -59,9 +78,31 @@ export type LessonLearningContent = {
   schemaVersion: number;
   contentRevision: number;
   depth: "full" | "brief";
+  readingMinutes: number;
   topicKeywords: string[];
   brief: string;
   definition: string;
+  overview: { summary: string; whyItMatters: string; learningOutcome: string };
+  focusPoints: Array<{ id: string; title: string; explanation: string; relatedQuestionSlugs: string[] }>;
+  sections: Array<{
+    id: string;
+    kind: "explanation" | "mechanism" | "example" | "warning" | "production";
+    level: "core" | "applied" | "production" | "staff";
+    title: string;
+    paragraphs: string[];
+    bullets: string[];
+    relatedQuestionSlugs: string[];
+  }>;
+  workedExample: { title: string; scenario: string; input: string; decision: string; outcome: string; explanation: string };
+  artifacts: Array<{
+    kind: string; language: string; label: string; purpose: string; assumptions: string[]; content: string;
+    walkthrough: string[]; expectedResult: string; relatedQuestionSlugs: string[];
+  }>;
+  commonMistakes: Array<{ mistake: string; consequence: string; correction: string }>;
+  production: { constraints: string[]; failure: string; monitoring: string[]; verification: string[] };
+  quickChecks: Array<{ id: string; afterSection: string; question: string; answer: string; relatedQuestionSlugs: string[] }>;
+  deepDives: Array<{ id: string; title: string; paragraphs: string[]; tradeOffs: string[]; relatedQuestionSlugs: string[] }>;
+  glossary: Array<{ term: string; definition: string }>;
   guidedQuestions: GuidedQuestion[];
   mechanismSteps: MechanismStep[];
   productionScenarios: Array<{ context: string; decision: string; constraints: string }>;

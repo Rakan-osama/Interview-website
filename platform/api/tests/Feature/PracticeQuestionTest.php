@@ -1,0 +1,102 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Database\Seeders\PracticeQuestionSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+final class PracticeQuestionTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_every_lesson_has_a_six_question_progressive_set_without_answer_leakage(): void
+    {
+        $this->seed();
+        $this->assertSame(2592, DB::table('lesson_questions')->count());
+        $this->assertSame(0, DB::table('lessons')->whereNull('retired_at')->whereNotExists(function ($query): void {
+            $query->selectRaw('1')->from('lesson_questions')->whereColumn('lesson_questions.lesson_id', 'lessons.id');
+        })->count());
+
+        $user = User::factory()->create();
+        $lesson = DB::table('lessons')->whereNull('retired_at')->first();
+        $payload = $this->actingAs($user)->getJson("/api/v1/lessons/{$lesson->id}/questions")
+            ->assertOk()->assertJsonCount(6, 'data.questions')->json('data');
+        $this->assertNull($payload['attempt']);
+        foreach ($payload['questions'] as $question) {
+            $this->assertArrayNotHasKey('answer', $question);
+            foreach ($question['options'] as $option) {
+                $this->assertArrayNotHasKey('correct', $option);
+                $this->assertArrayNotHasKey('rationale', $option);
+            }
+        }
+    }
+
+    public function test_mixed_questions_grade_immediately_complete_at_seventy_and_unlock_answers(): void
+    {
+        $this->seed();
+        $user = User::factory()->create();
+        $lesson = DB::table('lessons')->whereNull('retired_at')->first();
+        $this->actingAs($user)->getJson("/api/v1/lessons/{$lesson->id}/answers")->assertForbidden();
+        $attempt = $this->actingAs($user)->postJson("/api/v1/lessons/{$lesson->id}/practice-attempts")
+            ->assertCreated()->json('data');
+
+        $questions = DB::table('lesson_questions')->where('lesson_id', $lesson->id)->orderBy('position')->get();
+        foreach ($questions as $question) {
+            if (in_array($question->type, ['single_choice', 'multiple_choice'], true)) {
+                $selected = DB::table('question_options')->where('lesson_question_id', $question->id)
+                    ->where('is_correct', true)->orderBy('position')->pluck('option_key')->all();
+                $response = ['selected' => $selected];
+            } else {
+                $answer = json_decode($question->answer, true, flags: JSON_THROW_ON_ERROR);
+                $response = ['text' => $answer['detailed']];
+            }
+            $this->putJson("/api/v1/practice-attempts/{$attempt['id']}/responses/{$question->id}", [
+                'response' => $response, 'submit' => true,
+            ])->assertOk()->assertJsonPath('data.submitted', true)->assertJsonStructure(['data' => ['score', 'feedback' => ['answer', 'strengths', 'gaps']]]);
+        }
+
+        $completed = $this->postJson("/api/v1/practice-attempts/{$attempt['id']}/complete")
+            ->assertOk()->json('data');
+        $this->assertGreaterThanOrEqual(70, $completed['score']);
+        $this->assertTrue($completed['passed']);
+        $this->actingAs($user)->getJson("/api/v1/lessons/{$lesson->id}/answers")
+            ->assertOk()->assertJsonCount(6, 'data.questions')->assertJsonStructure(['data' => ['questions' => [['answer' => ['direct', 'reasoning', 'detailed', 'commonMistake']]]]]);
+    }
+
+    public function test_incomplete_attempt_cannot_complete_and_retry_keeps_history(): void
+    {
+        $this->seed();
+        $user = User::factory()->create();
+        $lesson = DB::table('lessons')->whereNull('retired_at')->first();
+        $attempt = $this->actingAs($user)->postJson("/api/v1/lessons/{$lesson->id}/practice-attempts")->json('data');
+        $this->postJson("/api/v1/practice-attempts/{$attempt['id']}/complete")->assertUnprocessable();
+        $this->assertDatabaseHas('practice_attempts', ['id' => $attempt['id'], 'status' => 'in_progress']);
+    }
+
+    public function test_old_attempts_keep_their_immutable_question_set_when_a_new_version_is_seeded(): void
+    {
+        $this->seed();
+        $user = User::factory()->create();
+        $lesson = DB::table('lessons')->whereNull('retired_at')->first();
+        DB::table('lesson_questions')->where('lesson_id', $lesson->id)->update(['version' => 1]);
+
+        $oldAttempt = $this->actingAs($user)->postJson("/api/v1/lessons/{$lesson->id}/practice-attempts")
+            ->assertCreated()->assertJsonPath('data.questionSetVersion', 1)->json('data');
+        $oldQuestionIds = $this->getJson("/api/v1/practice-attempts/{$oldAttempt['id']}")
+            ->assertOk()->assertJsonPath('data.version', 1)->json('data.questions.*.id');
+
+        $this->seed(PracticeQuestionSeeder::class);
+        DB::table('practice_attempts')->where('id', $oldAttempt['id'])->update(['status' => 'needs_work', 'completed_at' => now()]);
+        $newAttempt = $this->postJson("/api/v1/lessons/{$lesson->id}/practice-attempts")
+            ->assertCreated()->assertJsonPath('data.questionSetVersion', 2)->json('data');
+        $newQuestionIds = $this->getJson("/api/v1/practice-attempts/{$newAttempt['id']}")
+            ->assertOk()->assertJsonPath('data.version', 2)->json('data.questions.*.id');
+
+        $this->assertNotSame($oldQuestionIds, $newQuestionIds);
+        $this->getJson("/api/v1/practice-attempts/{$oldAttempt['id']}")
+            ->assertOk()->assertJsonPath('data.version', 1)->assertJsonPath('data.questions.0.id', $oldQuestionIds[0]);
+    }
+}

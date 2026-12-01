@@ -7,6 +7,7 @@ import { AppShell } from "../features/shell/AppShell";
 const DashboardPage = lazy(() => import("../features/dashboard/DashboardPage"));
 const CatalogPage = lazy(() => import("../features/curriculum/CatalogPage"));
 const LessonPage = lazy(() => import("../features/curriculum/LessonPage"));
+const AnswerReferencePage = lazy(() => import("../features/curriculum/AnswerReferencePage"));
 const LoginPage = lazy(() => import("../features/auth/LoginPage"));
 const RegisterPage = lazy(() => import("../features/auth/RegisterPage"));
 const AdminPage = lazy(() => import("../features/cms/AdminPage"));
@@ -32,6 +33,7 @@ const router = createBrowserRouter([
       { path: "/tracks/:trackSlug", element: <TrackPage /> },
       { path: "/progress", element: <ProgressPage /> },
       { path: "/tracks/:trackSlug/lessons/:lessonSlug", element: <LessonPage /> },
+      { path: "/tracks/:trackSlug/lessons/:lessonSlug/answers", element: <AnswerReferencePage /> },
       { path: "/admin", element: <AdminPage /> },
       { path: "/admin/lessons/:lessonId", element: <AdminPage /> },
       { path: "/concepts", element: <LibraryPage /> },

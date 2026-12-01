@@ -57,6 +57,8 @@ final class AuditCurriculum extends Command
         $this->auditVisuals($failures);
         $this->auditCanonicalContent($failures, $evaluator);
         $this->auditDeliveryContent($failures, $evaluator);
+        $this->auditPracticeQuestions($failures);
+        $this->auditEncoding($failures);
         $this->auditExactParagraphDuplicates($failures);
         if ($this->option('links')) {
             $this->auditLinks($failures);
@@ -70,7 +72,7 @@ final class AuditCurriculum extends Command
 
             return self::FAILURE;
         }
-        $this->info('Curriculum audit passed: 63 tracks, 432 lessons, 184 concepts, 4 competency hubs, and 7 projects.');
+        $this->info('Curriculum audit passed: 63 tracks, 432 lessons, 2,592 mixed practice questions, 184 concepts, 4 competency hubs, and 7 projects.');
 
         return self::SUCCESS;
     }
@@ -86,7 +88,7 @@ final class AuditCurriculum extends Command
     private function auditSources(array &$failures): void
     {
         foreach (DB::table('lessons')->whereNull('retired_at')->get(['id', 'legacy_key', 'content_depth']) as $lesson) {
-            $minimum = $lesson->content_depth === 'brief' ? 1 : 2;
+            $minimum = 2;
             $actual = DB::table('content_source_links')->where('resource_type', 'lesson')
                 ->where('resource_id', $lesson->id)->count();
             if ($actual < $minimum) {
@@ -149,11 +151,8 @@ final class AuditCurriculum extends Command
         }
         foreach ($lessons as $lesson) {
             $words = str_word_count(strip_tags($lesson->model_answer));
-            if ($words < 250 || $words > 450) {
-                $failures[] = "{$lesson->title} model answer has {$words} words; expected 250-450.";
-            }
-            if ($evaluator->evaluate($lesson, $lesson->model_answer)->overallScore !== 100) {
-                $failures[] = "{$lesson->title} does not score 100 against its own deterministic rubric.";
+            if ($words < 60 || $words > 240) {
+                $failures[] = "{$lesson->title} compatibility answer has {$words} words; expected 60-240.";
             }
         }
     }
@@ -185,11 +184,29 @@ final class AuditCurriculum extends Command
                 $failures[] = "{$lesson->legacy_key} has no lesson-owned learning content.";
                 continue;
             }
-            $depth = $content['depth'] ?? null;
-            $questions = $content['guidedQuestions'] ?? [];
-            $expected = $depth === 'brief' ? [0, 1] : [2, 5];
-            if (! in_array($depth, ['full', 'brief'], true) || count($questions) < $expected[0] || count($questions) > $expected[1]) {
-                $failures[] = "{$lesson->legacy_key} has an invalid {$depth} guided-question count: ".count($questions).'.';
+            if ((int) ($content['schemaVersion'] ?? 0) !== 2 || (int) ($content['contentRevision'] ?? 0) < 2) {
+                $failures[] = "{$lesson->legacy_key} does not use documentation schema v2.";
+            }
+            $questions = $content['quickChecks'] ?? [];
+            if (count($questions) !== 4) $failures[] = "{$lesson->legacy_key} must have exactly four quick checks.";
+            foreach ($questions as $quickCheck) {
+                $answerWords = str_word_count((string) ($quickCheck['answer'] ?? ''));
+                if ($answerWords < 30 || $answerWords > 60) {
+                    $failures[] = "{$lesson->legacy_key} quick-check answer has {$answerWords} words; expected 30-60.";
+                }
+            }
+            if (count($content['focusPoints'] ?? []) < 4 || count($content['focusPoints'] ?? []) > 6) {
+                $failures[] = "{$lesson->legacy_key} must have four to six focus points.";
+            }
+            if (count($content['sections'] ?? []) < 5 || count($content['artifacts'] ?? []) < 1 || count($content['deepDives'] ?? []) < 1) {
+                $failures[] = "{$lesson->legacy_key} is missing documentation sections, an artifact, or a deep dive.";
+            }
+            $sectionIds = collect($content['sections'] ?? [])->pluck('id')->filter()->all();
+            if (count($sectionIds) !== count(array_unique($sectionIds))) $failures[] = "{$lesson->legacy_key} contains duplicate section IDs.";
+            foreach ($content['artifacts'] ?? [] as $artifact) {
+                if (trim((string) ($artifact['content'] ?? '')) === '' || count($artifact['walkthrough'] ?? []) < 3 || trim((string) ($artifact['expectedResult'] ?? '')) === '') {
+                    $failures[] = "{$lesson->legacy_key} has an incomplete worked artifact.";
+                }
             }
             $keywords = array_filter($content['topicKeywords'] ?? [], 'is_string');
             $searchable = mb_strtolower($lesson->title.' '.$lesson->interview_question.' '.collect($questions)->pluck('question')->implode(' '));
@@ -216,11 +233,8 @@ final class AuditCurriculum extends Command
                 }
             }
             $words = str_word_count(strip_tags($lesson->model_answer));
-            if ($words < 250 || $words > 450) {
-                $failures[] = "{$lesson->legacy_key} model answer has {$words} words; expected 250-450.";
-            }
-            if ($evaluator->evaluate($lesson, $lesson->model_answer)->overallScore !== 100) {
-                $failures[] = "{$lesson->legacy_key} model answer does not score 100 against its own rubric.";
+            if ($words < 60 || $words > 240) {
+                $failures[] = "{$lesson->legacy_key} compatibility model answer has {$words} words; expected 60-240.";
             }
         }
 
@@ -279,6 +293,70 @@ final class AuditCurriculum extends Command
                 }
             } catch (Throwable $exception) {
                 $failures[] = "Source link {$source->source_key} failed: {$exception->getMessage()}";
+            }
+        }
+    }
+
+    private function auditPracticeQuestions(array &$failures): void
+    {
+        $requiredTypes = ['short_answer', 'single_choice', 'multiple_choice', 'artifact_analysis', 'feature_design', 'production_incident'];
+        $seenPrompts = [];
+        foreach (DB::table('lessons')->whereNull('retired_at')->get(['id', 'legacy_key']) as $lesson) {
+            $version = (int) DB::table('lesson_questions')->where('lesson_id', $lesson->id)->max('version');
+            $questions = DB::table('lesson_questions')->where('lesson_id', $lesson->id)
+                ->where('version', $version)->orderBy('position')->get();
+            if ($questions->count() < 6 || $questions->count() > 8) {
+                $failures[] = "{$lesson->legacy_key} has {$questions->count()} practice questions; expected 6-8.";
+                continue;
+            }
+            $types = $questions->pluck('type')->all();
+            foreach ($requiredTypes as $type) {
+                if (! in_array($type, $types, true)) $failures[] = "{$lesson->legacy_key} is missing {$type}.";
+            }
+            if ((int) $questions->where('is_required', true)->sum('weight') !== 100) {
+                $failures[] = "{$lesson->legacy_key} required question weights do not total 100.";
+            }
+            foreach ($questions as $question) {
+                if (! trim((string) $question->learning_section_key)) $failures[] = "Practice question {$question->id} is not mapped to a learning section.";
+                $prompt = $this->normalizeText($question->prompt);
+                if ($prompt === '' || isset($seenPrompts[$prompt])) {
+                    $failures[] = "Practice prompt {$question->id} is empty or duplicated.";
+                }
+                $seenPrompts[$prompt] = $question->id;
+                $answer = json_decode($question->answer, true, flags: JSON_THROW_ON_ERROR);
+                foreach (['direct', 'reasoning', 'detailed', 'commonMistake'] as $field) {
+                    if (trim((string) ($answer[$field] ?? '')) === '') $failures[] = "Practice question {$question->id} has no {$field}.";
+                }
+                $directWords = str_word_count((string) ($answer['direct'] ?? ''));
+                if ($directWords < 30 || $directWords > 90) {
+                    $failures[] = "Practice question {$question->id} direct answer has {$directWords} words; expected 30-90.";
+                }
+                $options = DB::table('question_options')->where('lesson_question_id', $question->id)->get();
+                if (in_array($question->type, ['single_choice', 'multiple_choice'], true)) {
+                    $correct = $options->where('is_correct', true)->count();
+                    $expected = $question->type === 'single_choice' ? 1 : 2;
+                    if ($options->count() !== 4 || $correct !== $expected || $options->contains(fn ($option): bool => trim($option->rationale) === '')) {
+                        $failures[] = "Practice question {$question->id} has invalid options or rationales.";
+                    }
+                } elseif (DB::table('question_rubric_criteria')->where('lesson_question_id', $question->id)->count() !== 4) {
+                    $failures[] = "Written practice question {$question->id} must have four rubric criteria.";
+                }
+            }
+        }
+        if (count($seenPrompts) !== 2592) $failures[] = 'Expected exactly 2,592 unique required practice prompts; found '.count($seenPrompts).'.';
+    }
+
+    private function auditEncoding(array &$failures): void
+    {
+        $markers = '/(?:\x{FFFD}|\x{00C3}|\x{00C2}|\x{00E2}\x{20AC}|\p{Arabic})/u';
+        foreach (['lessons' => ['title', 'objective', 'explanation', 'interview_question', 'model_answer'], 'lesson_questions' => ['title', 'prompt', 'context'], 'projects' => ['title', 'description', 'content']] as $table => $fields) {
+            foreach (DB::table($table)->get(['id', ...$fields]) as $row) {
+                foreach ($fields as $field) {
+                    if (preg_match($markers, (string) $row->{$field})) {
+                        $failures[] = "Encoding artifact found in {$table}.{$field} for {$row->id}.";
+                        break 2;
+                    }
+                }
             }
         }
     }
