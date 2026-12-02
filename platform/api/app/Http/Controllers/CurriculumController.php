@@ -6,6 +6,7 @@ use App\Application\Assessment\AssessmentPayload;
 use App\Application\Curriculum\BuildQuestionBrief;
 use App\Application\Curriculum\LearningSourceRegistry;
 use App\Application\Learning\LearnerProgress;
+use App\Domain\Curriculum\Catalog\CurriculumCatalog;
 use App\Models\Attempt;
 use App\Models\DraftAnswer;
 use App\Models\Lesson;
@@ -22,6 +23,7 @@ class CurriculumController extends Controller
         private readonly BuildQuestionBrief $questionBriefs,
         private readonly LearnerProgress $progress,
         private readonly AssessmentPayload $assessments,
+        private readonly CurriculumCatalog $catalog,
     ) {}
 
     public function tracks(Request $request): JsonResponse
@@ -36,8 +38,13 @@ class CurriculumController extends Controller
 
     public function track(Request $request, string $trackSlug): JsonResponse
     {
-        $track = Track::with(['category', 'lessons' => fn ($query) => $query->whereNull('retired_at')])
-            ->where('slug', $trackSlug)->firstOrFail();
+        $query = Track::with(['category', 'lessons' => fn ($query) => $query->whereNull('retired_at')]);
+        $track = (clone $query)->where('slug', $trackSlug)->first();
+        if (! $track) {
+            $key = $this->catalog->originalTrackKey($trackSlug);
+            abort_if($key === null, 404);
+            $track = $query->where('legacy_key', $key)->firstOrFail();
+        }
 
         return response()->json(['data' => $this->trackPayload($track, $this->completedLessonIds($request))]);
     }
@@ -58,7 +65,12 @@ class CurriculumController extends Controller
     {
         $requested = Lesson::with(['track', 'criteria.claims', 'visuals'])
             ->whereHas('track', fn ($query) => $query->where('slug', $trackSlug))
-            ->where('slug', $lessonSlug)->firstOrFail();
+            ->where('slug', $lessonSlug)->first();
+        if (! $requested) {
+            $key = $this->catalog->originalLessonKey($trackSlug, $lessonSlug);
+            abort_if($key === null, 404);
+            $requested = Lesson::where('legacy_key', $key)->firstOrFail();
+        }
         $lesson = $this->activeLesson($requested)->load(['track', 'criteria.claims', 'visuals']);
 
         return response()->json(['data' => $this->lessonPayload(
@@ -88,10 +100,12 @@ class CurriculumController extends Controller
             'id' => $track->id, 'slug' => $track->slug, 'title' => $track->title,
             'titleAr' => $track->title_ar, 'description' => $track->description,
             'category' => $track->category?->name ?? 'Interview Curriculum',
+            'section' => $this->catalog->sectionFor((string) $track->legacy_key),
             'lessons' => $track->lessons->map(fn (Lesson $lesson) => [
                 'id' => $lesson->id, 'slug' => $lesson->slug, 'legacyKey' => $lesson->legacy_key,
                 'title' => $lesson->title, 'objective' => $lesson->objective ?? '',
                 'sortOrder' => $lesson->position, 'completed' => in_array($lesson->id, $completed, true),
+                'isTrackExam' => $lesson->legacy_key === 'track-exam:'.$track->slug,
             ]),
         ];
     }
@@ -157,6 +171,7 @@ class CurriculumController extends Controller
             'commonMistake' => $lesson->common_mistake ?? '', 'referenceSolution' => $lesson->reference_solution ?? '',
             'concepts' => $concepts, 'sources' => $sources,
             'learningContent' => $learningContent,
+            'guidedLesson' => collect(\App\Domain\Curriculum\GuidedLesson::find($lesson->legacy_key))->except(['questions', 'trackExam'])->all() ?: null,
             'contentDepth' => $lesson->content_depth,
             'retiredAt' => $lesson->retired_at?->toIso8601String(),
             'supersededByLessonId' => $lesson->superseded_by_lesson_id,

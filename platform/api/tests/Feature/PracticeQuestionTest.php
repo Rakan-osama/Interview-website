@@ -15,13 +15,20 @@ final class PracticeQuestionTest extends TestCase
     public function test_every_lesson_has_a_six_question_progressive_set_without_answer_leakage(): void
     {
         $this->seed();
-        $this->assertSame(2592, DB::table('lesson_questions')->count());
+        $latestVersions = DB::table('lesson_questions')->selectRaw('lesson_id, MAX(version) AS version')->groupBy('lesson_id');
+        $latestQuestionCount = DB::table('lesson_questions')
+            ->joinSub($latestVersions, 'latest', function ($join): void {
+                $join->on('latest.lesson_id', '=', 'lesson_questions.lesson_id')->on('latest.version', '=', 'lesson_questions.version');
+            })
+            ->join('lessons', 'lessons.id', '=', 'lesson_questions.lesson_id')
+            ->whereNull('lessons.retired_at')->count();
+        $this->assertSame(6 * DB::table('lessons')->whereNull('retired_at')->count(), $latestQuestionCount);
         $this->assertSame(0, DB::table('lessons')->whereNull('retired_at')->whereNotExists(function ($query): void {
             $query->selectRaw('1')->from('lesson_questions')->whereColumn('lesson_questions.lesson_id', 'lessons.id');
         })->count());
 
         $user = User::factory()->create();
-        $lesson = DB::table('lessons')->whereNull('retired_at')->first();
+        $lesson = $this->legacyFixture();
         $payload = $this->actingAs($user)->getJson("/api/v1/lessons/{$lesson->id}/questions")
             ->assertOk()->assertJsonCount(6, 'data.questions')->json('data');
         $this->assertNull($payload['attempt']);
@@ -38,7 +45,7 @@ final class PracticeQuestionTest extends TestCase
     {
         $this->seed();
         $user = User::factory()->create();
-        $lesson = DB::table('lessons')->whereNull('retired_at')->first();
+        $lesson = $this->legacyFixture();
         $this->actingAs($user)->getJson("/api/v1/lessons/{$lesson->id}/answers")->assertForbidden();
         $attempt = $this->actingAs($user)->postJson("/api/v1/lessons/{$lesson->id}/practice-attempts")
             ->assertCreated()->json('data');
@@ -70,7 +77,7 @@ final class PracticeQuestionTest extends TestCase
     {
         $this->seed();
         $user = User::factory()->create();
-        $lesson = DB::table('lessons')->whereNull('retired_at')->first();
+        $lesson = $this->legacyFixture();
         $attempt = $this->actingAs($user)->postJson("/api/v1/lessons/{$lesson->id}/practice-attempts")->json('data');
         $this->postJson("/api/v1/practice-attempts/{$attempt['id']}/complete")->assertUnprocessable();
         $this->assertDatabaseHas('practice_attempts', ['id' => $attempt['id'], 'status' => 'in_progress']);
@@ -80,7 +87,7 @@ final class PracticeQuestionTest extends TestCase
     {
         $this->seed();
         $user = User::factory()->create();
-        $lesson = DB::table('lessons')->whereNull('retired_at')->first();
+        $lesson = $this->legacyFixture();
         $attempt = $this->actingAs($user)->postJson("/api/v1/lessons/{$lesson->id}/practice-attempts")
             ->assertCreated()->json('data');
 
@@ -107,7 +114,7 @@ final class PracticeQuestionTest extends TestCase
     {
         $this->seed();
         $user = User::factory()->create();
-        $lesson = DB::table('lessons')->whereNull('retired_at')->first();
+        $lesson = $this->legacyFixture();
         DB::table('lesson_questions')->where('lesson_id', $lesson->id)->update(['version' => 1]);
 
         $oldAttempt = $this->actingAs($user)->postJson("/api/v1/lessons/{$lesson->id}/practice-attempts")
@@ -118,12 +125,25 @@ final class PracticeQuestionTest extends TestCase
         $this->seed(PracticeQuestionSeeder::class);
         DB::table('practice_attempts')->where('id', $oldAttempt['id'])->update(['status' => 'needs_work', 'completed_at' => now()]);
         $newAttempt = $this->postJson("/api/v1/lessons/{$lesson->id}/practice-attempts")
-            ->assertCreated()->assertJsonPath('data.questionSetVersion', 2)->json('data');
+            ->assertCreated()->assertJsonPath('data.questionSetVersion', 3)->json('data');
         $newQuestionIds = $this->getJson("/api/v1/practice-attempts/{$newAttempt['id']}")
-            ->assertOk()->assertJsonPath('data.version', 2)->json('data.questions.*.id');
+            ->assertOk()->assertJsonPath('data.version', 3)->json('data.questions.*.id');
 
         $this->assertNotSame($oldQuestionIds, $newQuestionIds);
         $this->getJson("/api/v1/practice-attempts/{$oldAttempt['id']}")
             ->assertOk()->assertJsonPath('data.version', 1)->assertJsonPath('data.questions.0.id', $oldQuestionIds[0]);
+    }
+
+    private function legacyFixture(): object
+    {
+        $lesson = DB::table('lessons')->where('legacy_key', '0-15')->first();
+        DB::table('lesson_questions')->where('lesson_id', $lesson->id)->update(['version' => 2]);
+        $question = DB::table('lesson_questions')->where('lesson_id', $lesson->id)->where('position', 0)->first();
+        DB::table('lesson_questions')->where('id', $question->id)->update(['type' => 'multiple_choice']);
+        $extraOption = DB::table('question_options')->where('lesson_question_id', $question->id)
+            ->where('is_correct', false)->orderBy('position')->value('id');
+        DB::table('question_options')->where('id', $extraOption)->update(['is_correct' => true]);
+
+        return $lesson;
     }
 }

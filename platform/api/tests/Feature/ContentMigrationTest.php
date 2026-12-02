@@ -78,7 +78,7 @@ class ContentMigrationTest extends TestCase
 
         $this->getJson('/api/v1/tracks')->assertUnauthorized();
         $this->actingAs($user)->getJson('/api/v1/tracks/'.$track->slug)->assertOk()
-            ->assertJsonCount(22, 'data.lessons')->assertJsonPath('data.lessons.0.legacyKey', '0-0');
+            ->assertJsonCount(20, 'data.lessons')->assertJsonPath('data.lessons.0.legacyKey', '0-0');
         $this->actingAs($user)->getJson('/api/v1/projects')->assertOk()
             ->assertJsonPath('data.0.legacy_key', '0')->assertJsonCount(5, 'data.0.content.deliverables');
     }
@@ -90,7 +90,7 @@ class ContentMigrationTest extends TestCase
         $track = DB::table('tracks')->where('legacy_key', '0')->first();
         $lessons = DB::table('lessons')->where('track_id', $track->id)->orderBy('position')->get();
 
-        $this->assertCount(22, $lessons);
+        $this->assertCount(20, $lessons);
         $this->assertSame(0, DB::table('concept_lesson')->whereIn('lesson_id', $lessons->pluck('id'))->count());
         $questions = [];
         foreach ($lessons as $lesson) {
@@ -101,7 +101,7 @@ class ContentMigrationTest extends TestCase
             $this->assertNotEmpty($content['guidedQuestions']);
             $questions[] = mb_strtolower(trim($content['guidedQuestions'][0]['question']));
         }
-        $this->assertCount(22, array_unique($questions));
+        $this->assertCount(20, array_unique($questions));
 
         $first = $lessons->first();
         $last = $lessons->last();
@@ -140,7 +140,7 @@ class ContentMigrationTest extends TestCase
             ->assertJsonPath('data.retiredFrom.id', $retired->id)
             ->assertJsonPath('data.learnerState.completed', true)->json('data');
         $this->assertSame("/tracks/{$track->slug}/lessons/{$successor->slug}", $payload['canonicalPath']);
-        $this->actingAs($user)->getJson("/api/v1/tracks/{$track->slug}")->assertOk()->assertJsonCount(21, 'data.lessons');
+        $this->actingAs($user)->getJson("/api/v1/tracks/{$track->slug}")->assertOk()->assertJsonCount(19, 'data.lessons');
         $this->assertDatabaseHas('draft_answers', ['user_id' => $user->id, 'lesson_id' => $retired->id]);
     }
 

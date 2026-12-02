@@ -20,6 +20,7 @@ export type LessonSummary = {
   objective: string;
   sortOrder: number;
   completed: boolean;
+  isTrackExam?: boolean;
 };
 
 export type Track = {
@@ -29,11 +30,19 @@ export type Track = {
   titleAr?: string | null;
   description: string;
   category: string;
+  section?: { slug: string; title: string; position: number } | null;
   lessons: LessonSummary[];
 };
 
 export type CodeExample = { language: string; label: string; code: string; walkthrough: string; expectedResult?: string };
 export type GuidedQuestion = { question: string; answer: string };
+export type GuidedLesson = {
+  intro: string; goal: string; steps: string[]; expected: string; hint: string;
+  starter: string; solution: string; checks: string;
+  sources: Array<{ title: string; url: string }>;
+  exercise?: { kind: "fixture"; fileName: string; requirements: string; runCommand: string }
+    | { kind: "artifact"; label: string; verification: string[] };
+};
 export type PracticeOption = { key: string; text: string };
 export type PracticeFeedback = {
   score: number;
@@ -52,7 +61,11 @@ export type PracticeQuestion = {
   response: { value: { text?: string; selected?: string[] }; score: number | null; submitted: boolean; feedback: PracticeFeedback | null } | null;
 };
 export type PracticeAttempt = { id: string; status: "in_progress" | "passed" | "needs_work"; score: number | null; submitted: number; total: number; passed: boolean; answersUnlocked: boolean; questionSetVersion: number };
-export type PracticeQuestionSet = { lessonId: string; version: number; attempt: PracticeAttempt | null; questions: PracticeQuestion[] };
+export type PracticeQuestionSet = {
+  lessonId: string; version: number; latestVersion: number;
+  attempt: PracticeAttempt | null; questions: PracticeQuestion[];
+  otherInProgress: Array<{ id: string; version: number }>;
+};
 export type MechanismStep = { title: string; description: string };
 export type FailureMode = { cause: string; symptom: string; prevention: string; recovery: string; monitoring: string };
 export type ConceptContent = {
@@ -167,6 +180,7 @@ export type Lesson = LessonSummary & {
   concepts: Array<{ id?: string; slug: string; title: string; group: string; intro: string; content?: ConceptContent }>;
   learningConcept: { id?: string; slug: string; title: string; group: string; intro: string; content: ConceptContent } | null;
   learningContent: LessonLearningContent;
+  guidedLesson?: GuidedLesson | null;
   contentDepth: "full" | "brief";
   canonicalPath: string;
   retiredFrom: { id: string; title: string; reason: string } | null;

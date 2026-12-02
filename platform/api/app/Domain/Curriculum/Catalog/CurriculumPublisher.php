@@ -39,10 +39,13 @@ final class CurriculumPublisher
         $changed = [];
         $created = [];
         $changedTracks = 0;
+        $existingTrackIds = [];
+        $categoryIds = DB::table('categories')->pluck('id', 'slug');
         foreach ($this->catalog->tracks() as $definition) {
             $track = $definition['track'];
             $existing = DB::table('tracks')->where('legacy_key', $track['legacyKey'])->first();
-            if (! $existing || ! $this->trackMatches($existing, $track)) {
+            $existingTrackIds[$track['legacyKey']] = $existing?->id;
+            if (! $existing || ! $this->trackMatches($existing, $track, $categoryIds[$track['categorySlug']] ?? null)) {
                 $changedTracks++;
             }
         }
@@ -53,7 +56,8 @@ final class CurriculumPublisher
                 continue;
             }
             $compiled = $this->compiler->compile($definition);
-            if ($this->lessonDiffers($existing, $compiled['fields'])
+            if ($existing->track_id !== $existingTrackIds[$definition->trackLegacyKey]
+                || $this->lessonDiffers($existing, $compiled['fields'])
                 || $this->criteriaDiffer($existing->id, $compiled['criteria'])
                 || $this->sourcesDiffer($existing->id, $compiled['sourceKeys'])) {
                 $changed[] = $definition->legacyKey;
@@ -93,7 +97,7 @@ final class CurriculumPublisher
                 'icon' => $track['icon'],
                 'position' => $track['position'],
                 'created_at' => $existing?->created_at ?? now(),
-                'updated_at' => $existing && $this->trackMatches($existing, $track) ? $existing->updated_at : now(),
+                'updated_at' => $existing && $this->trackMatches($existing, $track, $categoryId) ? $existing->updated_at : now(),
             ]);
             $ids[$track['legacyKey']] = $id;
         }
@@ -169,8 +173,20 @@ final class CurriculumPublisher
     {
         $sources = DB::table('content_sources')->whereIn('source_key', $sourceKeys)->pluck('id', 'source_key');
         if ($sources->count() !== count($sourceKeys)) {
-            $missing = array_values(array_diff($sourceKeys, $sources->keys()->all()));
-            throw new RuntimeException('Unknown curriculum source keys: '.implode(', ', $missing));
+            $registry = config('curriculum_sources.sources', []);
+            foreach (array_diff($sourceKeys, $sources->keys()->all()) as $key) {
+                $source = $registry[$key] ?? throw new RuntimeException("Unknown curriculum source key: {$key}");
+                DB::table('content_sources')->insertOrIgnore([
+                    'id' => (string) Str::ulid(), 'source_key' => $key, 'title' => $source['title'],
+                    'publisher' => $source['publisher'], 'url' => $source['url'], 'applicable_version' => $source['version'],
+                    'section_locator' => $source['section'], 'reviewed_at' => config('curriculum_sources.reviewed_at'),
+                    'created_at' => now(), 'updated_at' => now(),
+                ]);
+            }
+            $sources = DB::table('content_sources')->whereIn('source_key', $sourceKeys)->pluck('id', 'source_key');
+            if ($sources->count() !== count($sourceKeys)) {
+                throw new RuntimeException('Could not register all required curriculum sources.');
+            }
         }
         DB::table('content_source_links')->where('resource_type', 'lesson')->where('resource_id', $lessonId)
             ->whereNotIn('content_source_id', $sources->values()->all())->delete();
@@ -246,8 +262,11 @@ final class CurriculumPublisher
         return $fields;
     }
 
-    private function trackMatches(object $existing, array $track): bool
+    private function trackMatches(object $existing, array $track, ?string $categoryId): bool
     {
+        if ($existing->category_id !== $categoryId) {
+            return false;
+        }
         foreach (['slug', 'title', 'description', 'color', 'icon', 'position'] as $field) {
             if ($existing->{$field} != $track[$field]) {
                 return false;

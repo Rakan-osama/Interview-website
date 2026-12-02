@@ -6,6 +6,7 @@ use App\Domain\Curriculum\Catalog\CurriculumCatalog;
 use App\Domain\Curriculum\Catalog\CurriculumValidationException;
 use App\Domain\Curriculum\Catalog\CurriculumValidator;
 use App\Domain\Curriculum\Catalog\LessonContentCompiler;
+use App\Domain\Curriculum\GuidedLesson;
 use App\Infrastructure\AI\DeterministicRubricEvaluator;
 use App\Models\Lesson;
 use Illuminate\Console\Command;
@@ -15,25 +16,68 @@ use Throwable;
 
 final class AuditCurriculum extends Command
 {
+    private const GUIDED_COMPLETION_TARGET = 435;
+
+    private const REQUIRED_CURRICULUM_ADDITIONS = [
+        'consumer-driven-api-contract-testing',
+        'trace-context-across-api-and-queue',
+        'accessible-forms-and-validation-feedback',
+    ];
+
     private const APPROVED_SOURCE_HOSTS = [
         'abseil.io',
+        'agilealliance.org',
+        'alistair.cockburn.us',
+        'avro.apache.org',
+        'aws.amazon.com',
+        'bpb-us-e1.wpmucdn.com',
         'cheatsheetseries.owasp.org',
         'dev.mysql.com',
+        'docs.aws.amazon.com',
+        'docs.pact.io',
         'docs.docker.com',
         'docs.github.com',
+        'docs.nginx.com',
+        'docs.stripe.com',
+        'docs.tigerbeetle.com',
+        'fetch.spec.whatwg.org',
+        'getcomposer.org',
         'git-scm.com',
+        'google.aip.dev',
+        'google.github.io',
+        'grafana.com',
+        'groups.csail.mit.edu',
+        'hypothesis.readthedocs.io',
+        'infection.github.io',
+        'jepsen.io',
+        'json-schema.org',
+        'kafka.apache.org',
         'kubernetes.io',
         'laravel.com',
+        'learn.microsoft.com',
+        'martinfowler.com',
+        'ocw.mit.edu',
+        'openid.net',
+        'opentelemetry.io',
         'owasp.org',
+        'pages.nist.gov',
         'redis.io',
         'refactoring.guru',
+        'reproducible-builds.org',
+        'sandimetz.com',
         'sre.google',
+        'www.cognitect.com',
+        'www.finops.org',
+        'www.informit.com',
+        'www.nasa.gov',
+        'www.nist.gov',
         'www.php.net',
         'www.postgresql.org',
         'www.rfc-editor.org',
+        'www.w3.org',
     ];
 
-    protected $signature = 'curriculum:audit {--links : Send requests to every source URL}';
+    protected $signature = 'curriculum:audit {--links : Send requests to every source URL} {--guided-complete : Require guided coverage for every active lesson}';
 
     protected $description = 'Validate the canonical catalog, published content, evidence, sources, diagrams, and answers.';
 
@@ -50,6 +94,15 @@ final class AuditCurriculum extends Command
         $publishedKeys = DB::table('lessons')->whereNull('retired_at')->pluck('legacy_key')->sort()->values()->all();
         if ($catalogKeys !== $publishedKeys) {
             $failures[] = 'Published active lesson keys do not exactly match the canonical catalog.';
+        }
+        if ($this->option('guided-complete')) {
+            if (count($catalogLessons) < self::GUIDED_COMPLETION_TARGET) {
+                $failures[] = 'The guided completion target is '.self::GUIDED_COMPLETION_TARGET.' lessons; the catalog contains '.count($catalogLessons).'.';
+            }
+            $missingAdditions = array_diff(self::REQUIRED_CURRICULUM_ADDITIONS, collect($catalogLessons)->pluck('slug')->all());
+            if ($missingAdditions !== []) {
+                $failures[] = 'Required curriculum additions are missing: '.implode(', ', $missingAdditions).'.';
+            }
         }
         $this->expectCount($failures, 'concepts', 184);
         $this->expectCount($failures, 'competencies', 4);
@@ -323,11 +376,36 @@ final class AuditCurriculum extends Command
 
     private function auditPracticeQuestions(array &$failures): void
     {
-        $requiredTypes = ['short_answer', 'single_choice', 'multiple_choice', 'artifact_analysis', 'feature_design', 'production_incident'];
+        $legacyTypes = ['short_answer', 'single_choice', 'multiple_choice', 'artifact_analysis', 'feature_design', 'production_incident'];
+        $active = 0;
+        $guided = 0;
         $seenPrompts = [];
         $questionCount = 0;
         foreach (DB::table('lessons')->whereNull('retired_at')->get(['id', 'legacy_key']) as $lesson) {
+            $active++;
             $version = (int) DB::table('lesson_questions')->where('lesson_id', $lesson->id)->max('version');
+            $definition = GuidedLesson::find($lesson->legacy_key);
+            $isExam = $version >= 3;
+            if ($isExam !== ($definition !== null)) {
+                $failures[] = "{$lesson->legacy_key} has inconsistent guided lesson and exam coverage.";
+            } elseif ($isExam) {
+                $guided++;
+                if ($version !== ($definition['examVersion'] ?? 3)) {
+                    $failures[] = "{$lesson->legacy_key} differs from its authored exam version.";
+                }
+                $exercise = $definition['exercise'] ?? [];
+                $hasVerification = match ($exercise['kind'] ?? 'browser-php') {
+                    'browser-php' => ! empty($definition['checks']),
+                    'fixture' => ! empty($definition['checks']) && ! empty($exercise['fileName'])
+                        && ! empty($exercise['requirements']) && ! empty($exercise['runCommand']),
+                    'artifact' => ! empty($exercise['label']) && ! empty($exercise['verification']),
+                    default => false,
+                };
+                if (empty($definition['starter']) || empty($definition['solution']) || ! $hasVerification
+                    || empty($definition['steps']) || empty($definition['sources'])) {
+                    $failures[] = "{$lesson->legacy_key} is missing a guided example, check, walkthrough, or source.";
+                }
+            }
             $questions = DB::table('lesson_questions')->where('lesson_id', $lesson->id)
                 ->where('version', $version)->orderBy('position')->get();
             $questionCount += $questions->count();
@@ -337,7 +415,10 @@ final class AuditCurriculum extends Command
                 continue;
             }
             $types = $questions->pluck('type')->all();
-            foreach ($requiredTypes as $type) {
+            if ($isExam && $types !== ['single_choice', 'single_choice', 'single_choice', 'single_choice', 'artifact_analysis', 'short_answer']) {
+                $failures[] = "{$lesson->legacy_key} has an unexpected exam question mix.";
+            }
+            foreach ($isExam ? [] : $legacyTypes as $type) {
                 if (! in_array($type, $types, true)) {
                     $failures[] = "{$lesson->legacy_key} is missing {$type}.";
                 }
@@ -346,8 +427,14 @@ final class AuditCurriculum extends Command
                 $failures[] = "{$lesson->legacy_key} required question weights do not total 100.";
             }
             foreach ($questions as $question) {
-                if (! trim((string) $question->learning_section_key)) {
+                if (! $isExam && ! trim((string) $question->learning_section_key)) {
                     $failures[] = "Practice question {$question->id} is not mapped to a learning section.";
+                }
+                if ($isExam) {
+                    $artifact = json_decode($question->artifact ?? 'null', true, flags: JSON_THROW_ON_ERROR);
+                    if (empty($artifact['content']) || ($artifact['kind'] ?? null) === 'engineering-contract') {
+                        $failures[] = "Exam question {$question->id} has no concrete artifact.";
+                    }
                 }
                 $prompt = $this->normalizeText($question->prompt);
                 if ($prompt === '' || isset($seenPrompts[$prompt])) {
@@ -361,14 +448,14 @@ final class AuditCurriculum extends Command
                     }
                 }
                 $directWords = str_word_count((string) ($answer['direct'] ?? ''));
-                if ($directWords < 30 || $directWords > 90) {
+                if (! $isExam && ($directWords < 30 || $directWords > 90)) {
                     $failures[] = "Practice question {$question->id} direct answer has {$directWords} words; expected 30-90.";
                 }
                 $options = DB::table('question_options')->where('lesson_question_id', $question->id)->get();
                 if (in_array($question->type, ['single_choice', 'multiple_choice'], true)) {
                     $correct = $options->where('is_correct', true)->count();
                     $expected = $question->type === 'single_choice' ? 1 : 2;
-                    if ($options->count() !== 4 || $correct !== $expected || $options->contains(fn ($option): bool => trim($option->rationale) === '')) {
+                    if (($isExam ? $options->count() < 3 : $options->count() !== 4) || $correct !== $expected || $options->contains(fn ($option): bool => trim($option->rationale) === '')) {
                         $failures[] = "Practice question {$question->id} has invalid options or rationales.";
                     }
                 } elseif (DB::table('question_rubric_criteria')->where('lesson_question_id', $question->id)->count() !== 4) {
@@ -378,6 +465,10 @@ final class AuditCurriculum extends Command
         }
         if (count($seenPrompts) !== $questionCount) {
             $failures[] = 'Practice question prompts must be unique; found '.count($seenPrompts)." unique prompts for {$questionCount} questions.";
+        }
+        $this->info("Guided lesson and exam coverage: {$guided}/{$active} active lessons.");
+        if ($this->option('guided-complete') && $guided !== $active) {
+            $failures[] = 'Guided curriculum coverage is incomplete.';
         }
     }
 

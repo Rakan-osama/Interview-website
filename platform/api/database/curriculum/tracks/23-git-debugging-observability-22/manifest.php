@@ -49,5 +49,6 @@ return array (
       'legacyKey' => '22-6',
       'file' => 'lessons/07-merge-rebase-and-conflicts-6.php',
     ),
+    7 => ['legacyKey' => '22-7', 'file' => 'lessons/08-trace-context.php'],
   ),
 );

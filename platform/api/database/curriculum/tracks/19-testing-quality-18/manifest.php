@@ -54,5 +54,6 @@ return array (
       'legacyKey' => '18-7',
       'file' => 'lessons/08-performance-regression-tests-7.php',
     ),
+    8 => ['legacyKey' => '18-8', 'file' => 'lessons/09-consumer-contracts.php'],
   ),
 );

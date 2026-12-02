@@ -156,6 +156,12 @@ importers:
 
   platform/web:
     dependencies:
+      '@php-wasm/universal':
+        specifier: 3.1.60
+        version: 3.1.60
+      '@php-wasm/web-8-3':
+        specifier: 3.1.60
+        version: 3.1.60
       '@tanstack/react-query':
         specifier: ^5.90.11
         version: 5.107.1(@types/react@19.2.14)(react@19.2.6)
@@ -1434,6 +1440,29 @@ packages:
 
   '@oxc-project/types@0.130.0':
     resolution: {integrity: sha512-ibD2usx9JRu7f5pu2tMKMI4cpA4NgXJQoYRP4pQ7Pxmn1l6k/53qWtQWZayhYy3X4QZkt90Ot+mJEaeXouio6Q==}
+
+  '@php-wasm/logger@3.1.60':
+    resolution: {integrity: sha512-8tRxcpzdjU5CE/UnmWKfXNi+LDIpMVioETbXKsWQ3W4dv4p3W/84fGK5nFP6xz/iFfBwDU20ioEKaAGqahHSoQ==}
+    engines: {node: '>=24.18.0', npm: '>=11.16.0'}
+
+  '@php-wasm/progress@3.1.60':
+    resolution: {integrity: sha512-r9tUvCkNbLPQWNmORPgp2JLHShkwzAufeZNXy/SQ/X0rZAkPmODghDwgxmQQh0VzhmNXuipBtGD7BdZzPde9Ag==}
+    engines: {node: '>=24.18.0', npm: '>=11.16.0'}
+
+  '@php-wasm/stream-compression@3.1.60':
+    resolution: {integrity: sha512-GgB1J08XW3tzIzVnAqGVxg6P7NBDGwnt7P+V7L/M4Fz4ZpMdjuY2euUDQQRE1W3yA4hOdI8qtUjc2l3WznkjpA==}
+
+  '@php-wasm/universal@3.1.60':
+    resolution: {integrity: sha512-iF3Hg/JO1gRl9jXaFsbpqCj79O8L2FO+H/OoWTrYwH/ot4lTCuskVBJ9d6o/XMwYR9ncovP70K9dxwuu7I2d9w==}
+    engines: {node: '>=24.18.0', npm: '>=11.16.0'}
+
+  '@php-wasm/util@3.1.60':
+    resolution: {integrity: sha512-SSrUJFd9+g45d/jvvC+NysSeOyTFQDNYlHQCtfMkzi8yq6+zRj9YFx6LnR2wpuPzcyZ7rDlh7yoOvYnu6xbhbg==}
+    engines: {node: '>=24.18.0', npm: '>=11.16.0'}
+
+  '@php-wasm/web-8-3@3.1.60':
+    resolution: {integrity: sha512-UNEfqfjfcD8X8a8arz2PvpFmmO7JabN2T5pmd0kdSPr9oSJqO2S/twlF0jJJnyqe1v2KSmS6FjzR4EN+rh9NDA==}
+    engines: {node: '>=24.18.0', npm: '>=11.16.0'}
 
   '@poppinss/colors@4.1.6':
     resolution: {integrity: sha512-H9xkIdFswbS8n1d6vmRd8+c10t2Qe+rZITbbDHHkQixH5+2x1FDGmi/0K+WgWiqQFKPSlIYB7jlH6Kpfn6Fleg==}
@@ -3907,6 +3936,10 @@ packages:
   inherits@2.0.4:
     resolution: {integrity: sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ==}
 
+  ini@4.1.2:
+    resolution: {integrity: sha512-AMB1mvwR1pyBFY/nSevUX6y8nJWS63/SzUKD3JyQn97s4xgIdgQPT75IRouIiBAN4yLQBUShNYVW0+UG25daCw==}
+    engines: {node: ^14.17.0 || ^16.13.0 || >=18.0.0}
+
   input-otp@1.4.2:
     resolution: {integrity: sha512-l3jWwYNvrEa6NTCt7BECfCm48GvwuZzkoeG3gBL2w4CHeOXW3eKFmf9UNYkNfYc3mxMrthMnxjIE07MT0zLBQA==}
     peerDependencies:
@@ -5300,6 +5333,9 @@ packages:
       jsdom:
         optional: true
 
+  wasm-feature-detect@1.8.0:
+    resolution: {integrity: sha512-zksaLKM2fVlnB5jQQDqKXXwYHLQUVH9es+5TOOHwGOVJOCeRBCiPjwSg+3tN2AdTCzjgli4jijCH290kXb/zWQ==}
+
   watchpack@2.5.1:
     resolution: {integrity: sha512-Zn5uXdcFNIA1+1Ei5McRd+iRzfhENPCe7LeABkJtNulSxjma+l7ltNx55BWZkRlwRnpOgHqxnjyaDgJnNXnqzg==}
     engines: {node: '>=10.13.0'}
@@ -6222,6 +6258,31 @@ snapshots:
   '@nolyfill/is-core-module@1.0.39': {}
 
   '@oxc-project/types@0.130.0': {}
+
+  '@php-wasm/logger@3.1.60': {}
+
+  '@php-wasm/progress@3.1.60':
+    dependencies:
+      '@php-wasm/logger': 3.1.60
+
+  '@php-wasm/stream-compression@3.1.60':
+    dependencies:
+      '@php-wasm/util': 3.1.60
+
+  '@php-wasm/universal@3.1.60':
+    dependencies:
+      '@php-wasm/logger': 3.1.60
+      '@php-wasm/progress': 3.1.60
+      '@php-wasm/stream-compression': 3.1.60
+      '@php-wasm/util': 3.1.60
+      ini: 4.1.2
+
+  '@php-wasm/util@3.1.60': {}
+
+  '@php-wasm/web-8-3@3.1.60':
+    dependencies:
+      '@php-wasm/universal': 3.1.60
+      wasm-feature-detect: 1.8.0
 
   '@poppinss/colors@4.1.6':
     dependencies:
@@ -8772,6 +8833,8 @@ snapshots:
 
   inherits@2.0.4: {}
 
+  ini@4.1.2: {}
+
   input-otp@1.4.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6):
     dependencies:
       react: 19.2.6
@@ -10205,6 +10268,8 @@ snapshots:
       '@types/node': 22.19.19
     transitivePeerDependencies:
       - msw
+
+  wasm-feature-detect@1.8.0: {}
 
   watchpack@2.5.1:
     dependencies:

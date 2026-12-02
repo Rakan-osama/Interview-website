@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Check } from "lucide-react";
-import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useState } from "react";
+import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import type { Lesson, Track } from "../../entities/curriculum";
 import { apiRequest } from "../../shared/api/client";
 import { LessonLearningStage } from "./LessonLearningStage";
@@ -14,16 +14,16 @@ export default function LessonPage() {
 }
 
 function LessonExperience({ trackSlug, lessonSlug }: { trackSlug: string; lessonSlug: string }) {
-  const navigate = useNavigate();
-  const [tab, setTab] = useState<TrainingTab>("learn");
+  const { search, hash } = useLocation();
+  const [tab, setTab] = useState<TrainingTab>(() => new URLSearchParams(search).get("tab") === "practice" ? "practice" : "learn");
   const lessonQuery = useQuery({ queryKey: ["lesson", trackSlug, lessonSlug], queryFn: () => apiRequest<Lesson>(`/tracks/${trackSlug}/lessons/${lessonSlug}`) });
   const trackQuery = useQuery({ queryKey: ["track", trackSlug], queryFn: () => apiRequest<Track>(`/tracks/${trackSlug}`) });
-  useEffect(() => {
-    if (lessonQuery.data?.retiredFrom && lessonQuery.data.canonicalPath !== `/tracks/${trackSlug}/lessons/${lessonSlug}`) navigate(lessonQuery.data.canonicalPath, { replace: true });
-  }, [lessonQuery.data, lessonSlug, navigate, trackSlug]);
   if (lessonQuery.isPending) return <div className="page-state">Loading the lesson…</div>;
   if (!lessonQuery.data) return <div className="page-state error">The lesson could not be found.</div>;
   const lesson = lessonQuery.data;
+  if (lesson.canonicalPath && lesson.canonicalPath !== `/tracks/${trackSlug}/lessons/${lessonSlug}`) {
+    return <Navigate to={`${lesson.canonicalPath}${search}${hash}`} replace />;
+  }
   const reviewSection = (sectionId: string) => {
     setTab("learn");
     window.setTimeout(() => document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
@@ -36,7 +36,7 @@ function LessonExperience({ trackSlug, lessonSlug }: { trackSlug: string; lesson
 }
 
 function LessonNavigation({ track, trackSlug, lessonSlug }: { track?: Track; trackSlug: string; lessonSlug: string }) {
-  return <aside className="training-parts"><strong>Lessons in this track</strong>{track?.lessons.map((item, index) => <Link className={item.slug === lessonSlug ? "active" : ""} key={item.id} to={`/tracks/${trackSlug}/lessons/${item.slug}`}><span className={item.completed ? "completed" : ""}>{item.completed ? <Check size={14} /> : String(index + 1).padStart(2, "0")}</span><b>{item.title}</b></Link>)}</aside>;
+  return <aside className="training-parts"><strong>Lessons in this track</strong>{track?.lessons.map((item, index) => <Link className={item.slug === lessonSlug ? "active" : ""} key={item.id} to={`/tracks/${trackSlug}/lessons/${item.slug}${item.isTrackExam ? "?tab=practice" : ""}`}><span className={item.completed ? "completed" : ""}>{item.completed ? <Check size={14} /> : String(index + 1).padStart(2, "0")}</span><b>{item.title}</b></Link>)}</aside>;
 }
 
 function TrainingTabs({ tab, setTab, answersPath }: { tab: TrainingTab; setTab: (tab: TrainingTab) => void; answersPath: string }) {

@@ -4,6 +4,7 @@ import react from "@vitejs/plugin-react";
 export default defineConfig(({ command }) => ({
   base: command === "build" ? "/spa/" : "/",
   plugins: [react()],
+  worker: { format: "es" },
   server: {
     port: 5174,
     proxy: {

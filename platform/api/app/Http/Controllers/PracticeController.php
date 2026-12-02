@@ -17,19 +17,34 @@ final class PracticeController extends Controller
 
     public function questions(Request $request, Lesson $lesson): JsonResponse
     {
-        $attempt = PracticeAttempt::with('responses')->where('user_id', $request->user()->id)
-            ->where('lesson_id', $lesson->id)->latest('created_at')->first();
-        $version = $attempt?->question_set_version ?? $this->latestVersion($lesson->id);
+        $attempts = PracticeAttempt::query()->where('user_id', $request->user()->id)->where('lesson_id', $lesson->id);
+        $selected = $request->validate(['attempt' => ['sometimes', 'string', 'ulid']])['attempt'] ?? null;
+        $attempt = $selected !== null
+            ? (clone $attempts)->with('responses')->findOrFail($selected)
+            : (clone $attempts)->with('responses')->latest('created_at')->latest('id')->first();
+        $latestVersion = $this->latestVersion($lesson->id);
+        $version = $attempt?->question_set_version ?? $latestVersion;
 
-        return response()->json(['data' => $this->questionSetPayload($lesson, $version, $attempt)]);
+        return response()->json(['data' => [
+            ...$this->questionSetPayload($lesson, $version, $attempt),
+            'latestVersion' => $latestVersion,
+            'otherInProgress' => $attempts->where('status', 'in_progress')->where('id', '!=', $attempt?->id ?? '')
+                ->latest('created_at')->latest('id')->get(['id', 'question_set_version'])->map(fn (PracticeAttempt $saved): array => [
+                    'id' => $saved->id,
+                    'version' => $saved->question_set_version,
+                ])->all(),
+        ]]);
     }
 
     public function start(Request $request, Lesson $lesson): JsonResponse
     {
+        $latest = $request->validate(['latest' => ['sometimes', 'boolean']])['latest'] ?? false;
+        $version = $this->latestVersion($lesson->id);
         $attempt = PracticeAttempt::where('user_id', $request->user()->id)->where('lesson_id', $lesson->id)
-            ->where('status', 'in_progress')->latest('created_at')->first();
+            ->where('status', 'in_progress')
+            ->when($latest, fn ($query) => $query->where('question_set_version', $version))
+            ->latest('created_at')->latest('id')->first();
         if (! $attempt) {
-            $version = $this->latestVersion($lesson->id);
             abort_if($version === 0, 409, 'This lesson does not have a practice question set.');
             $attempt = PracticeAttempt::create([
                 'user_id' => $request->user()->id, 'lesson_id' => $lesson->id,
@@ -72,9 +87,9 @@ final class PracticeController extends Controller
         ]);
 
         return response()->json(['data' => [
-            'value' => $record->response, 'score' => $record->score,
+            'value' => $record->response, 'score' => $attempt->question_set_version >= 3 ? null : $record->score,
             'submitted' => $record->submitted_at !== null,
-            'feedback' => $record->submitted_at ? $record->feedback : null,
+            'feedback' => $record->submitted_at && $attempt->question_set_version < 3 ? $record->feedback : null,
         ]]);
     }
 
@@ -97,10 +112,8 @@ final class PracticeController extends Controller
         $completed = PracticeAttempt::where('user_id', $request->user()->id)->where('lesson_id', $lesson->id)
             ->whereNotNull('completed_at');
         abort_unless((clone $completed)->exists(), 403, 'Complete one full practice set to unlock the answer reference.');
-        $version = $request->integer('version') ?: $this->latestVersion($lesson->id);
-        if ($request->has('version')) {
-            abort_unless((clone $completed)->where('question_set_version', $version)->exists(), 403, 'Complete this question-set version to view its answer reference.');
-        }
+        $version = $request->integer('version') ?: (int) (clone $completed)->max('question_set_version');
+        abort_unless((clone $completed)->where('question_set_version', $version)->exists(), 403, 'Complete this question-set version to view its answer reference.');
         $questions = LessonQuestion::with(['options', 'criteria'])->where('lesson_id', $lesson->id)
             ->where('version', $version)->orderBy('position')->get();
 
@@ -136,6 +149,10 @@ final class PracticeController extends Controller
             $correct = $question->options->where('is_correct', true)->pluck('option_key')->sort()->values()->all();
             $score = $selected === $correct ? 100 : 0;
             return [$score, $this->feedback($question, $score, $score === 100 ? ['Correct selection and reasoning.'] : [], $score === 100 ? [] : ['Compare every selected option with the stated production guarantee.'])];
+        }
+
+        if ($question->version >= 3) {
+            return [null, $this->feedback($question, 0, [], [])];
         }
 
         $text = mb_strtolower(trim((string) ($response['text'] ?? '')));
@@ -190,6 +207,7 @@ final class PracticeController extends Controller
         $questions = LessonQuestion::with('options')->where('lesson_id', $lesson->id)
             ->where('version', $version)->orderBy('position')->get();
         $responses = $attempt?->responses->keyBy('lesson_question_id') ?? collect();
+        $sealed = $version >= 3 && $attempt?->completed_at === null;
 
         return [
             'lessonId' => $lesson->id, 'version' => $version,
@@ -201,13 +219,15 @@ final class PracticeController extends Controller
                 'learningSectionKey' => $question->learning_section_key,
                 'artifact' => $question->artifact, 'required' => $question->is_required,
                 'weight' => $question->weight, 'position' => $question->position,
-                'options' => $question->options->map(fn ($option): array => [
+                'options' => ($attempt
+                    ? $question->options->sortBy(fn ($option): string => hash_hmac('sha256', $option->option_key, $attempt->id.':'.$question->id))
+                    : ($version >= 3 ? collect() : $question->options))->map(fn ($option): array => [
                     'key' => $option->option_key, 'text' => $option->text,
                 ])->values(),
                 'response' => ($response = $responses->get($question->id)) ? [
-                    'value' => $response->response, 'score' => $response->score,
+                    'value' => $response->response, 'score' => $sealed ? null : $response->score,
                     'submitted' => $response->submitted_at !== null,
-                    'feedback' => $response->submitted_at ? $response->feedback : null,
+                    'feedback' => $response->submitted_at && ! $sealed ? $response->feedback : null,
                 ] : null,
             ])->values(),
         ];

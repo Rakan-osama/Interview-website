@@ -3,6 +3,37 @@
 return [
     'reviewed_at' => '2026-11-24',
     'sources' => [
+        ...require __DIR__.'/laravel_curriculum_sources.php',
+        'pact-how-it-works' => [
+            'title' => 'How Pact works', 'publisher' => 'Pact',
+            'url' => 'https://docs.pact.io/getting_started/how_pact_works', 'version' => 'Pact documentation', 'section' => 'Consumer test and provider verification',
+            'keywords' => ['consumer-driven api contract testing'],
+        ],
+        'pact-matching' => [
+            'title' => 'Pact matching', 'publisher' => 'Pact',
+            'url' => 'https://docs.pact.io/getting_started/matching', 'version' => 'Pact documentation', 'section' => 'Matching rules and examples',
+            'keywords' => ['consumer matchers'],
+        ],
+        'otel-context-propagation' => [
+            'title' => 'Context propagation', 'publisher' => 'OpenTelemetry',
+            'url' => 'https://opentelemetry.io/docs/concepts/context-propagation/', 'version' => 'OpenTelemetry documentation', 'section' => 'Propagation and traces',
+            'keywords' => ['trace context across api and queue'],
+        ],
+        'w3c-trace-context' => [
+            'title' => 'Trace Context', 'publisher' => 'W3C',
+            'url' => 'https://www.w3.org/TR/trace-context/', 'version' => 'W3C Recommendation', 'section' => 'Traceparent field',
+            'keywords' => ['traceparent field'],
+        ],
+        'w3c-form-labels' => [
+            'title' => 'Labeling Controls', 'publisher' => 'W3C Web Accessibility Initiative',
+            'url' => 'https://www.w3.org/WAI/tutorials/forms/labels/', 'version' => 'WAI Forms Tutorial', 'section' => 'Associating labels explicitly',
+            'keywords' => ['accessible forms'],
+        ],
+        'w3c-form-notifications' => [
+            'title' => 'User Notifications', 'publisher' => 'W3C Web Accessibility Initiative',
+            'url' => 'https://www.w3.org/WAI/tutorials/forms/notifications/', 'version' => 'WAI Forms Tutorial', 'section' => 'Inline feedback',
+            'keywords' => ['validation feedback'],
+        ],
         'php-strict-types' => [
             'title' => 'PHP Manual: Type declarations', 'publisher' => 'The PHP Documentation Group',
             'url' => 'https://www.php.net/manual/en/language.types.declarations.php', 'version' => 'PHP 8.x', 'section' => 'Strict typing',
@@ -32,6 +63,31 @@ return [
             'title' => 'PHP Manual: Objects and references', 'publisher' => 'The PHP Documentation Group',
             'url' => 'https://www.php.net/manual/en/language.oop5.references.php', 'version' => 'PHP 8.x', 'section' => 'Object identifiers and references',
             'keywords' => ['value semantics and objects', 'object identifier', 'copy-on-write'],
+        ],
+        'php-oop-manual' => [
+            'title' => 'PHP Manual: Classes and Objects', 'publisher' => 'The PHP Documentation Group',
+            'url' => 'https://www.php.net/manual/en/language.oop5.php', 'version' => 'PHP 8.x',
+            'section' => 'Classes, methods, properties and visibility', 'keywords' => ['php classes', 'oop'],
+        ],
+        'php-oop-inheritance' => [
+            'title' => 'PHP Manual: Object Inheritance', 'publisher' => 'The PHP Documentation Group',
+            'url' => 'https://www.php.net/manual/en/language.oop5.inheritance.php', 'version' => 'PHP 8.x',
+            'section' => 'Inherited visibility and overriding', 'keywords' => ['inheritance', 'override'],
+        ],
+        'php-oop-cloning' => [
+            'title' => 'PHP Manual: Object Cloning', 'publisher' => 'The PHP Documentation Group',
+            'url' => 'https://www.php.net/manual/en/language.oop5.cloning.php', 'version' => 'PHP 8.x',
+            'section' => 'Shallow copying and the clone hook', 'keywords' => ['clone', 'object identity'],
+        ],
+        'php-oop-constructors' => [
+            'title' => 'PHP Manual: Constructors and Destructors', 'publisher' => 'The PHP Documentation Group',
+            'url' => 'https://www.php.net/manual/en/language.oop5.decon.php', 'version' => 'PHP 8.x',
+            'section' => 'Object lifecycle and destruction', 'keywords' => ['constructor', 'destructor'],
+        ],
+        'php-oop-anonymous' => [
+            'title' => 'PHP Manual: Anonymous Classes', 'publisher' => 'The PHP Documentation Group',
+            'url' => 'https://www.php.net/manual/en/language.oop5.anonymous.php', 'version' => 'PHP 8.x',
+            'section' => 'One-off classes implementing contracts', 'keywords' => ['anonymous classes'],
         ],
         'php-closures' => [
             'title' => 'PHP Manual: Anonymous functions', 'publisher' => 'The PHP Documentation Group',
@@ -142,6 +198,26 @@ return [
             'title' => 'PostgreSQL Documentation', 'publisher' => 'PostgreSQL Global Development Group',
             'url' => 'https://www.postgresql.org/docs/current/', 'version' => 'Current', 'section' => 'Transactions, Indexes, and Concurrency Control',
             'keywords' => ['database', 'sql', 'transaction', 'index', 'lock', 'isolation', 'query'],
+        ],
+        'postgresql-sql-tutorial' => [
+            'title' => 'PostgreSQL: The SQL Language', 'publisher' => 'PostgreSQL',
+            'url' => 'https://www.postgresql.org/docs/current/tutorial-sql.html', 'version' => 'Current',
+            'section' => 'Creating tables, querying, and changing data', 'keywords' => ['sql beginner', 'sql statements'],
+        ],
+        'postgresql-explain' => [
+            'title' => 'PostgreSQL: Using EXPLAIN', 'publisher' => 'PostgreSQL',
+            'url' => 'https://www.postgresql.org/docs/current/using-explain.html', 'version' => 'Current',
+            'section' => 'Interpreting plan nodes, conditions, and actual execution', 'keywords' => ['explain analyze', 'query plans'],
+        ],
+        'postgresql-cte' => [
+            'title' => 'PostgreSQL: WITH Queries', 'publisher' => 'PostgreSQL',
+            'url' => 'https://www.postgresql.org/docs/current/queries-with.html', 'version' => 'Current',
+            'section' => 'Common table expressions and materialization', 'keywords' => ['common table expressions'],
+        ],
+        'postgresql-partial-indexes' => [
+            'title' => 'PostgreSQL: Partial Indexes', 'publisher' => 'PostgreSQL',
+            'url' => 'https://www.postgresql.org/docs/current/indexes-partial.html', 'version' => 'Current',
+            'section' => 'Partial-index predicates and parameterized queries', 'keywords' => ['partial indexes'],
         ],
         'kubernetes-docs' => [
             'title' => 'Kubernetes Documentation', 'publisher' => 'Cloud Native Computing Foundation',

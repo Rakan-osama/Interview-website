@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Domain\Curriculum\GuidedLesson;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -16,22 +17,33 @@ final class PracticeQuestionSeeder extends Seeder
             $trackTitles = DB::table('tracks')->pluck('title', 'id');
             DB::table('lessons')->whereNull('retired_at')->orderBy('id')->get()->each(function (object $lesson) use ($trackTitles): void {
                 $criteria = DB::table('rubric_criteria')->where('lesson_id', $lesson->id)->orderBy('position')->get();
-                $questions = $this->questions($lesson, $criteria->all(), (string) $trackTitles[$lesson->track_id]);
+                $guidedLesson = GuidedLesson::find($lesson->legacy_key);
+                $exam = $guidedLesson['questions'] ?? null;
+                $version = $exam ? ($guidedLesson['examVersion'] ?? 3) : self::VERSION;
+                if (DB::table('lesson_questions')->where('lesson_id', $lesson->id)->where('version', $version)->exists()) {
+                    return;
+                }
+                $questions = $exam ?? $this->questions($lesson, $criteria->all(), (string) $trackTitles[$lesson->track_id]);
                 foreach ($questions as $position => $question) {
                     $existing = DB::table('lesson_questions')->where('lesson_id', $lesson->id)
-                        ->where('version', self::VERSION)->where('slug', $question['slug'])->first();
+                        ->where('version', $version)->where('slug', $question['slug'] ?? 'exam-'.($position + 1))->first();
                     $questionId = $existing?->id ?? (string) Str::ulid();
                     DB::table('lesson_questions')->updateOrInsert(
-                        ['lesson_id' => $lesson->id, 'version' => self::VERSION, 'slug' => $question['slug']],
+                        ['lesson_id' => $lesson->id, 'version' => $version, 'slug' => $question['slug'] ?? 'exam-'.($position + 1)],
                         [
                             'id' => $questionId,
-                            'type' => $question['type'], 'difficulty' => $question['difficulty'],
-                            'title' => $question['title'], 'prompt' => $question['prompt'],
+                            'type' => $question['type'], 'difficulty' => $question['difficulty'] ?? 'applied',
+                            'title' => $question['title'] ?? match ($position) {
+                                3 => 'Predict the behavior',
+                                4 => 'Diagnose and fix',
+                                5 => 'Prove the fix',
+                                default => 'Apply the concept',
+                            }, 'prompt' => $question['prompt'],
                             'context' => $question['context'] ?? null,
-                            'learning_section_key' => $question['learningSectionKey'],
+                            'learning_section_key' => $question['learningSectionKey'] ?? null,
                             'artifact' => isset($question['artifact']) ? json_encode($question['artifact'], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) : null,
                             'answer' => json_encode($question['answer'], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
-                            'is_required' => true, 'weight' => $position < 4 ? 17 : 16,
+                            'is_required' => true, 'weight' => $exam ? ($position < 4 ? 25 : 0) : ($position < 4 ? 17 : 16),
                             'position' => $position,
                             'created_at' => $existing?->created_at ?? now(), 'updated_at' => now(),
                         ],
@@ -40,7 +52,8 @@ final class PracticeQuestionSeeder extends Seeder
                     foreach ($question['options'] ?? [] as $optionPosition => $option) {
                         DB::table('question_options')->insert([
                             'id' => (string) Str::ulid(), 'lesson_question_id' => $questionId,
-                            'option_key' => chr(65 + $optionPosition), 'text' => $option['text'],
+                            'option_key' => $exam ? Str::lower(Str::random(8)) : chr(65 + $optionPosition),
+                            'text' => $option['text'],
                             'is_correct' => $option['correct'], 'rationale' => $option['rationale'],
                             'position' => $optionPosition, 'created_at' => now(), 'updated_at' => now(),
                         ]);

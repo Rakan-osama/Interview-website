@@ -5,8 +5,10 @@ import type { Lesson, LessonLearningContent } from "../../entities/curriculum";
 import { TechnicalDiagram } from "../../shared/components/TechnicalDiagram";
 import { LessonDocumentSection as ContentSection, PracticeLinks } from "./LessonDocumentSection";
 import { buildLessonDocumentOutline } from "./lessonDocumentOutline";
+import { GuidedLessonView } from "./GuidedPhpLesson";
 
 export function LessonLearningStage({ lesson, startAnswer }: { lesson: Lesson; startAnswer: () => void }) {
+  if (lesson.guidedLesson) return <GuidedLessonView lesson={lesson.guidedLesson} startExam={startAnswer} />;
   const content = lesson.learningContent;
   const sections = buildLessonDocumentOutline(content, {
     hasVisuals: lesson.visuals.length > 0,

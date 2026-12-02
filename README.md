@@ -1,6 +1,6 @@
 # Interview Platform
 
-An English-only interview-preparation platform containing 63 learning tracks, 432 lessons, 184 canonical concepts, 4 ordered competency hubs, 16 feature-design guides, 12 resources, and 7 applied projects.
+An English-only interview-preparation platform containing 63 learning tracks, 435 lessons, 184 canonical concepts, 4 ordered competency hubs, 16 feature-design guides, 12 resources, and 7 applied projects.
 
 The platform provides schema-v3 guided explanations, production scenarios, code examples, accessible semantic diagrams, claim-based assessment rubrics, persistent learner answers, and progress tracking. Competency hubs cover delivery engineering, caching and asynchronous work, secure backend engineering, and relational data engineering without copying lesson progress.
 

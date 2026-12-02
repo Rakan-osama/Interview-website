@@ -44,5 +44,6 @@ return array (
       'legacyKey' => '11-5',
       'file' => 'lessons/06-request-normalization-5.php',
     ),
+    6 => ['legacyKey' => '11-6', 'file' => 'lessons/07-accessible-forms.php'],
   ),
 );

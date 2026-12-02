@@ -1,0 +1,93 @@
+<?php
+
+$review = require __DIR__.'/support/artifact-exercise.php';
+$prefix = 'se:application-security-2025:';
+$top = ['OWASP Top 10 2025' => 'https://owasp.org/Top10/2025/'];
+$cheats = 'https://cheatsheetseries.owasp.org/cheatsheets/';
+
+return [
+    $prefix.'threat-modeling' => $review(
+        'Start with what you protect, who can act, and where inputs cross into systems with different authority. Turn the highest-impact trust transitions into named controls with observable acceptance tests.',
+        'Threat-model a private report shared across application, worker, and storage.',
+        "Actors: finance user, reviewer, export worker.\nData: tenant invoices and a generated archive.\nBoundaries: request → queued job → private storage → download.\nRevoked users must be denied on new downloads.",
+        ['Mark the assets and scope of each actor.', 'Mark each trust boundary and name its expected control.', 'Write tests for same-tenant authorized retrieval and revoked or unrelated actors.'],
+        'The model identifies which component enforces tenant selection, worker reads, private storage, and current retrieval authority.',
+        'Follow one invoice from authoritative row to its generated copies.',
+        'Scope selection, preserve validated context in the job, keep objects private, and apply current authorization at retrieval. Attach evidence and owners to the highest-impact controls.',
+        ['Verify a job cannot include another tenant’s rows.', 'Check a revoked reviewer receives no bytes.', 'Review audit data and artifact cleanup.'],
+        $top + ['OWASP threat modeling' => $cheats.'Threat_Modeling_Cheat_Sheet.html'],
+        'An import tool accepts spreadsheets, validates data in a worker, and shares a private rejection report. Support can approve repair of rejected rows but cannot read other tenants’ reports.',
+        [
+            ['What should the data-flow review include?', 'Submitted file, worker, rejection data, storage and authorized retrieval', 'These are separate classes of authority.', 'Only the route where users select files', 'It misses later data transfers.', 'Only the database table names', 'They omit actor and storage boundaries.'],
+            ['What makes an identified risk actionable?', 'A named control, enforcement boundary, owner, and verifying test', 'The team can observe whether the design addresses it.', 'A general statement that files are sensitive', 'That does not define how to protect them.', 'A list of supported browsers only', 'It does not identify data authority.'],
+            ['Which rule protects tenant report retrieval?', 'Current scoped permission on the report record', 'The file store should not independently broaden authorization.', 'A private cache hit with no scope validation', 'Previously cached state can belong elsewhere.', 'A successful upload from any tenant', 'Upload authority does not authorize all retrieval.'],
+            ['Which check should recur after changing the worker?', 'Verify the new flow maintains tenant data scope and private output', 'New paths can alter previous controls.', 'Check only whether the old threat model exists', 'Existence does not verify new behavior.', 'Treat the earlier successful production launch as complete evidence', 'Changed behavior needs current evidence.'],
+        ],
+        ['Name two boundaries and a testable control for each.', 'At worker entry verify trusted scope and parse within limits. At download resolve the current user’s authority for the report and reject access without returning bytes.'],
+        ['What evidence validates a revoked-support scenario?', 'Authorize a test actor to open the correct report, revoke that actor, and verify the next retrieval returns no data and leaves a safe audit event.'],
+        label: 'Map trust changes through a private-report workflow',
+    ),
+    $prefix.'broken-access-control' => $review(
+        'Authorization applies to each object and action on the server. An admin screen can hide buttons but cannot enforce API permissions. Use a clear default-deny rule and test the business effect, not just an HTTP result.',
+        'Design an access decision for refund requests that vary by role and amount.',
+        "Tenant A managers may request refunds under 100.\nTenant B manager has no role in A.\nA’s view-only support role can inspect refund status.\nA direct API call and dashboard both reach the same mutation.",
+        ['Define actor, tenant, action, and amount conditions.', 'Apply the same decision at the real mutation boundary.', 'Check desired success, denied scope, wrong role, and amount boundary independently.'],
+        'Only scoped authorized actions create a refund intent. Denied mutations leave money and records unchanged.',
+        'The user’s role is scoped to the actual business object and requested action.',
+        'Resolve trusted scope and invoke a centralized reusable policy before the guarded mutation. Deny unknown or failed contexts and assert protected effects.',
+        ['Vary tenant, role and amount one at a time.', 'Check direct API denies the same cases as the dashboard.', 'Verify denied operations do not reserve or dispatch a refund.'],
+        $top + ['OWASP authorization' => $cheats.'Authorization_Cheat_Sheet.html'],
+        'A team may archive its draft by permission, but a reviewer only reads it. The same draft is available through web and mobile API views.',
+        [
+            ['Which rule determines archive authority?', 'Scoped permission for the archive action and current draft state', 'Viewing and archiving are distinct grants.', 'Read access plus ownership of a related comment', 'That does not authorize archiving the draft.', 'Any valid session for one of the product interfaces', 'Authentication establishes identity only.'],
+            ['Where should enforcement live?', 'In the authoritative server path used by every entry point', 'UI choices only communicate the policy.', 'In the dashboard button implementation only', 'Other paths would not enforce it.', 'Only in the list query used before loading the edit page', 'The mutation needs its own authorization.'],
+            ['Which fixture isolates tenant scope?', 'Same role and state, but compare the actor’s own team with another', 'The resource scope is the changed condition.', 'Change role and state together', 'A denial then gives weak attribution.', 'Use two actors from the same team and keep the same role', 'It does not vary tenant.'],
+            ['Which assertion catches an unexpected partial write?', 'Draft remains unchanged and no activity event is created for a denial', 'Status alone cannot show effects.', 'Only assert a forbidden response', 'A write might have occurred before denial.', 'Verify successful archive elsewhere in the suite', 'It does not check the negative case.'],
+        ],
+        ['Write the server-side archive decision.', 'Authenticate, resolve within trusted resource scope, require archive authority and the acceptable state, and commit the guarded action only on success.'],
+        ['Give a test matrix for permission and effect.', 'Use a valid actor, same-tenant reader, other-tenant matching role, and valid actor against a terminal draft. Verify no writes on each denial.'],
+        label: 'Verify authorization at the real mutation boundary',
+    ),
+    $prefix.'security-misconfiguration' => $review(
+        'Safe code can be exposed by unsafe deployment settings. Keep production defaults deliberate, verify each environment’s effective configuration, and exercise customer-visible behavior after deployment.',
+        'Review a release configuration with debug output and overly broad service permissions.',
+        "Staging enables verbose debug.\nProduction environment mistakenly inherited DEBUG=true.\nA document worker has blanket bucket permissions.\nApplication should serve generic errors and let the worker access only its required private prefix.",
+        ['Propose minimal environment and role changes.', 'Verify runtime settings instead of relying on sample files.', 'Retain safe diagnostics with a correlation ID outside user-facing responses.'],
+        'Production uses safe error rendering and scoped worker rights. Operations can still correlate an incident from protected logs.',
+        'Compare the running deployment’s actual behavior against its environment contract.',
+        'Define approved configuration per environment, fail deployment on inappropriate debug settings, use least-privilege roles, and smoke-test error handling and affected permissions.',
+        ['Trigger a known failure and inspect the public response.', 'Verify the production worker can read its own required input and cannot read outside its scope.', 'Confirm effective deployment values match expected policy.'],
+        $top + ['Laravel deployment configuration' => 'https://laravel.com/docs/12.x/deployment'],
+        'A preview and a production instance use the same image. Preview is allowed detailed errors behind a restricted environment. Production should show a generic response and safe internal logs.',
+        [
+            ['What can explain different security behavior from one image?', 'Environment configuration and runtime permissions can differ', 'Build identity does not fix every deployment setting.', 'Identical image bytes necessarily guarantee identical exposed runtime state', 'External configuration can change execution.', 'The production route necessarily uses different source code', 'Configuration alone can alter the behavior.'],
+            ['Which proof detects leaked public diagnostics?', 'Trigger a controlled production-like request failure and examine the actual response', 'It crosses the deployed presentation boundary.', 'Only find `APP_DEBUG=false` in a template', 'The runtime may override it.', 'Only check whether protected logs contain a trace', 'Internal observability does not show public disclosure.'],
+            ['What should least privilege apply to?', 'The worker’s actual operations and resource scope', 'Its access should match the job’s requirements.', 'The service’s entire cloud role if some files are private', 'Private data still needs scoped IAM.', 'Only the displayed bucket name', 'A name does not configure permissions.'],
+            ['What is a useful public error body?', 'A generic response with an optional safe correlation ID', 'It supports users and operators without exposing stack details.', 'A full trace and unfiltered request settings', 'They may reveal internal implementation or secrets.', 'Different output only when production code is rebuilt', 'Runtime error policy can govern the response.'],
+        ],
+        ['Draft runtime rules and acceptance evidence.', 'Specify production-safe error handling, required least-privilege roles, and environment validation. Verify effective configuration and controlled outcomes through the deployed entry point.'],
+        ['How would you detect drift on the next release?', 'Make environment validation and a safe-error smoke test part of release verification. Exercise expected scoped access and refusal against the effective role.'],
+        label: 'Verify production configuration through observable behavior',
+    ),
+    $prefix.'supply-chain-failures' => $review(
+        'Dependencies, build actions, base images, and registry paths supply code to a release. Pin what you intend to run, inspect the dependency graph, and verify the deployed digest and its provenance at the pipeline boundary.',
+        'Review a build with a floating base image and an unreviewed dependency change.',
+        "CI uses base image latest and a third-party action tagged v2.\nLockfile was regenerated with several transitive updates.\nStaging passed tests for digest A.\nRelease process rebuilds from the same commit for production.",
+        ['Identify material inputs that can change without source edits.', 'Review both direct and transitive lockfile differences and advisories.', 'Promote the verified digest and check it against trusted provenance.'],
+        'Known immutable inputs make source/build relationships traceable. Production uses the exact trusted artifact tested in staging.',
+        'A Git commit is only one part of a build’s input graph.',
+        'Pin release dependencies, workflows and base images under approved policy. Review updates, verify provenance and SBOM, and promote immutable digests with a tested rollback.',
+        ['Review the lockfile delta and associated dependency checks.', 'Build and test one digest using the approved inputs.', 'Verify admission rejects an unexpected artifact identity.'],
+        $top + ['GitHub artifact attestations' => 'https://docs.github.com/en/actions/concepts/security/artifact-attestations'],
+        'A release package is rebuilt using a workflow action’s mutable version label. An attestation exists for the validated CI artifact but production is about to deploy a different digest.',
+        [
+            ['What should the release gate compare?', 'The candidate digest and its expected trusted build provenance', 'This binds checks to the actual artifact being deployed.', 'Only equality of user-facing version labels', 'Labels can refer to different content.', 'Only the number of dependency files', 'Counts do not establish origin or content.'],
+            ['What does a dependency lockfile contribute?', 'A recorded dependency resolution that can be reviewed and reproduced under supported tools', 'It records versions beyond direct declarations.', 'Proof that none of the packages contain defects', 'Audit, review and runtime controls still matter.', 'Replacement for container and workflow pinning', 'They are separate build inputs.'],
+            ['Which artifact should be used for a rollback?', 'An independently retained approved immutable digest', 'It restores known tested content.', 'A new rebuild from an old floating label', 'Supporting inputs can have changed.', 'Any digest with the same tag text', 'The tag may not identify the approved object.'],
+            ['Which test exercises the artifact trust gate?', 'Offer a candidate whose digest or build identity does not match the expected policy and verify refusal', 'The gate has to enforce the claim.', 'Only run one test for the approved artifact', 'It does not test refusal.', 'Print an SBOM location without reviewing provenance', 'It is weak evidence of the enforcement boundary.'],
+        ],
+        ['List inputs to pin and checks to apply on update.', 'Pin the relevant lockfiles, actions, base images and deploy artifacts. Review version changes, advisory and transitive information, and verify actual provenance for the deployed digest.'],
+        ['Describe the evidence a reviewer should see.', 'Record sources, verified artifact digest, provenance and dependency inventory linked to tests. Verify that deploying an unmatched digest is denied.'],
+        label: 'Bind a deployed artifact to its verified supply chain',
+    ),
+];
