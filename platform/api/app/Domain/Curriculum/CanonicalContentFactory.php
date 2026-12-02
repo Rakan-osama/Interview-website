@@ -2,6 +2,7 @@
 
 namespace App\Domain\Curriculum;
 
+use App\Domain\Curriculum\Catalog\LessonContentCompiler;
 use Illuminate\Support\Str;
 use LogicException;
 
@@ -148,6 +149,7 @@ final class CanonicalContentFactory
         ])->filter(fn (array $step): bool => $step['description'] !== '')->values()->all();
         $criterionFocus = collect($criteria)->take(3)->values()->map(function (array $criterion, int $index): array {
             $terms = collect($criterion['terms'] ?? [])->filter()->take(5)->implode(', ');
+
             return [
                 'id' => 'focus-'.($index + 1),
                 'title' => trim((string) $criterion['label']),
@@ -184,7 +186,7 @@ final class CanonicalContentFactory
             [
                 'id' => 'check-mechanism', 'afterSection' => 'how-it-works',
                 'question' => "For {$topicContext}, which mechanism steps should you trace first?",
-                'answer' => $this->quickCheckAnswer(collect($mechanism)->map(fn (array $step): string => $step['title'].': '.$step['description'])->implode(' ')),
+                'answer' => $this->quickCheckAnswer('Trace these decisions in order: '.collect($mechanism)->pluck('title')->implode(', ').'. For each decision, explain what changes in the scenario, why it preserves the lesson guarantee, and which test, state, log, metric, or query proves the expected result.'),
                 'relatedQuestionSlugs' => ['choose-the-sound-decision', 'select-production-evidence'],
             ],
             [
@@ -203,7 +205,7 @@ final class CanonicalContentFactory
 
         return [
             'schemaVersion' => 2,
-            'contentRevision' => 2,
+            'contentRevision' => LessonContentCompiler::CONTENT_REVISION,
             'depth' => $depth,
             'readingMinutes' => 10,
             'topicKeywords' => $keywords,
@@ -250,7 +252,7 @@ final class CanonicalContentFactory
                 'input' => "The request, state, or event described by the {$title} scenario.",
                 'decision' => $definition,
                 'outcome' => "A testable result that satisfies the {$title} objective.",
-                'explanation' => "Compare the observed result with the definition and verify the named failure does not invalidate it.",
+                'explanation' => 'Compare the observed result with the definition and verify the named failure does not invalidate it.',
             ],
             'artifacts' => [[
                 'kind' => $artifactKind, 'language' => $artifactLanguage, 'label' => "{$title} worked artifact",
@@ -269,7 +271,7 @@ final class CanonicalContentFactory
             'commonMistakes' => [[
                 'mistake' => $pitfall,
                 'consequence' => "The implementation can appear to use {$title} while failing the guarantee required by the scenario.",
-                'correction' => "Test the failing condition directly and verify the authoritative result before accepting the implementation.",
+                'correction' => 'Test the failing condition directly and verify the authoritative result before accepting the implementation.',
             ]],
             'production' => [
                 'constraints' => [$scenario], 'failure' => $pitfall,
@@ -317,7 +319,9 @@ final class CanonicalContentFactory
 
     private function artifactLanguage(string $content, string $kind): string
     {
-        if ($kind !== 'code') return 'plain-text';
+        if ($kind !== 'code') {
+            return 'plain-text';
+        }
         $value = mb_strtolower($content);
 
         return match (true) {
@@ -332,11 +336,36 @@ final class CanonicalContentFactory
 
     private function quickCheckAnswer(string $answer): string
     {
+        $answer = trim((string) preg_replace('/\s+/u', ' ', $answer));
         if (str_word_count($answer) < 30) {
             $answer .= ' Connect the mechanism to the lesson scenario, identify the condition that keeps its guarantee valid, and verify the result with concrete evidence.';
         }
 
-        return Str::words($answer, 50, '');
+        if (str_word_count($answer) <= 60) {
+            return $this->completeSentence($answer);
+        }
+
+        $sentences = preg_split('/(?<=[.!?])\s+/u', $answer) ?: [];
+        $complete = [];
+        $words = 0;
+        foreach ($sentences as $sentence) {
+            $sentenceWords = str_word_count($sentence);
+            if ($words + $sentenceWords > 60) {
+                break;
+            }
+            $complete[] = trim($sentence);
+            $words += $sentenceWords;
+        }
+        if ($words >= 30) {
+            return $this->completeSentence(implode(' ', $complete));
+        }
+
+        return 'A complete response identifies the lesson mechanism and its required condition, connects both to the scenario decision, and finishes with observable evidence such as a focused assertion, state query, structured log, metric, or verified state transition.';
+    }
+
+    private function completeSentence(string $answer): string
+    {
+        return preg_match('/[.!?]$/u', $answer) === 1 ? $answer : $answer.'.';
     }
 
     private function topicKeywords(string $title, array $criteria): array

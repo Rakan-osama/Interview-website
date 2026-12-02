@@ -2,7 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Application\ContentManagement\UpdateLesson;
+use App\Domain\Curriculum\Catalog\CurriculumCatalog;
+use App\Models\Lesson;
 use App\Models\User;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -15,8 +19,9 @@ final class ProfessionalCurriculumTest extends TestCase
     public function test_exact_professional_curriculum_counts_and_hub_membership(): void
     {
         $this->seed();
-        $this->assertDatabaseCount('tracks', 63);
-        $this->assertDatabaseCount('lessons', 432);
+        $catalog = app(CurriculumCatalog::class);
+        $this->assertDatabaseCount('tracks', count($catalog->tracks()));
+        $this->assertDatabaseCount('lessons', count($catalog->lessons()));
         $this->assertDatabaseCount('concepts', 184);
         $this->assertDatabaseCount('competencies', 4);
         $this->assertDatabaseCount('projects', 7);
@@ -54,10 +59,17 @@ final class ProfessionalCurriculumTest extends TestCase
 
         $this->actingAs($learner)->getJson('/api/v1/admin/content-audit')->assertForbidden();
         $this->actingAs($admin)->getJson('/api/v1/admin/content-audit')->assertOk()
-            ->assertJsonPath('data.counts.lessons', 432)
+            ->assertJsonPath('data.counts.lessons', count(app(CurriculumCatalog::class)->lessons()))
             ->assertJsonPath('data.issues.placeholderPseudocode', 0);
         $this->actingAs($admin)->putJson("/api/v1/admin/content/lesson/{$lessonId}/review", [
             'status' => 'editorial_reviewed', 'notes' => 'Technical claims and source locators reviewed.',
         ])->assertOk()->assertJsonPath('data.status', 'editorial_reviewed');
+
+        try {
+            app(UpdateLesson::class)->handle($admin, Lesson::findOrFail($lessonId), [], null);
+            $this->fail('Catalog-backed lessons must be preview and review-only in the CMS.');
+        } catch (HttpResponseException $exception) {
+            $this->assertSame(409, $exception->getResponse()->getStatusCode());
+        }
     }
 }

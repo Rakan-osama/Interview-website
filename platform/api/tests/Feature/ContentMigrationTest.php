@@ -4,10 +4,12 @@ namespace Tests\Feature;
 
 use App\Application\Curriculum\LearningSourceRegistry;
 use App\Application\Learning\ImportLegacyProgress;
+use App\Domain\Curriculum\Catalog\CurriculumCatalog;
+use App\Domain\Curriculum\Catalog\LessonContentCompiler;
 use App\Models\Lesson;
 use App\Models\User;
-use Database\Seeders\LegacyContentSeeder;
 use Database\Seeders\DocumentationCurriculumSeeder;
+use Database\Seeders\LegacyContentSeeder;
 use Database\Seeders\SoftwareEngineeringCurriculumSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -40,8 +42,8 @@ class ContentMigrationTest extends TestCase
     public function test_software_engineering_expansion_is_complete_and_idempotent(): void
     {
         $this->seed();
-        $this->assertDatabaseCount('tracks', 63);
-        $this->assertDatabaseCount('lessons', 432);
+        $this->assertDatabaseCount('tracks', count(app(CurriculumCatalog::class)->tracks()));
+        $this->assertDatabaseCount('lessons', count(app(CurriculumCatalog::class)->lessons()));
         $this->assertDatabaseCount('concepts', 184);
         $this->assertDatabaseCount('feature_guides', 16);
 
@@ -53,7 +55,7 @@ class ContentMigrationTest extends TestCase
         $ids = DB::table('lessons')->where('legacy_key', 'like', 'se:%')->orderBy('legacy_key')->pluck('id')->all();
         $this->seed(SoftwareEngineeringCurriculumSeeder::class);
         $this->assertSame($ids, DB::table('lessons')->where('legacy_key', 'like', 'se:%')->orderBy('legacy_key')->pluck('id')->all());
-        $this->assertDatabaseCount('lessons', 432);
+        $this->assertDatabaseCount('lessons', count(app(CurriculumCatalog::class)->lessons()));
     }
 
     public function test_new_identity_training_uses_authoritative_sources(): void
@@ -177,7 +179,7 @@ class ContentMigrationTest extends TestCase
         $linkedLessonId = DB::table('concept_lesson')->value('lesson_id');
         $lesson = Lesson::with('track')->findOrFail($linkedLessonId);
 
-        $this->assertSame(12, DB::table('lessons')->whereNotNull('plain_explanation')->count());
+        $this->assertSame(count(app(CurriculumCatalog::class)->lessons()), DB::table('lessons')->whereNotNull('plain_explanation')->count());
         $this->actingAs($user)->getJson('/api/v1/lessons/'.$lesson->id)->assertOk()
             ->assertJsonPath('data.id', $lesson->id)
             ->assertJsonStructure(['data' => [
@@ -209,11 +211,21 @@ class ContentMigrationTest extends TestCase
             $this->assertNotEmpty($lesson->criteria, "{$lesson->legacy_key} has no rubric criteria");
             $content = $lesson->learning_content;
             $this->assertSame(2, $content['schemaVersion'], "{$lesson->legacy_key} must use documentation schema v2");
+            $this->assertSame(LessonContentCompiler::CONTENT_REVISION, $content['contentRevision'], "{$lesson->legacy_key} must use the canonical catalog revision");
             $this->assertCount(4, $content['quickChecks'], "{$lesson->legacy_key} must have four quick checks");
+            foreach ($content['quickChecks'] as $quickCheck) {
+                $this->assertMatchesRegularExpression('/[.!?]$/u', trim($quickCheck['answer']), "{$lesson->legacy_key} contains a cut-off quick-check answer");
+            }
             $this->assertGreaterThanOrEqual(4, count($content['focusPoints']), "{$lesson->legacy_key} needs focused learning points");
             $this->assertGreaterThanOrEqual(5, count($content['sections']), "{$lesson->legacy_key} needs documentation sections");
             $this->assertNotEmpty($content['artifacts'], "{$lesson->legacy_key} needs a worked artifact");
         }
+
+        $money = Lesson::query()->where('title', 'Money and numeric precision')->firstOrFail()->learning_content;
+        $mechanismAnswer = $money['quickChecks'][1]['answer'];
+        $this->assertStringContainsString('currency rounding', $mechanismAnswer);
+        $this->assertStringContainsString('boundary tests', $mechanismAnswer);
+        $this->assertStringEndsWith('.', $mechanismAnswer);
     }
 
     public function test_documentation_revision_is_idempotent_and_does_not_feed_on_its_own_summary(): void
@@ -221,12 +233,18 @@ class ContentMigrationTest extends TestCase
         $this->seed();
         $lesson = Lesson::query()->where('title', 'Comparison pitfalls')->firstOrFail();
         $before = $lesson->learning_content;
+        $lessonRows = DB::table('lessons')->orderBy('legacy_key')->get()->map(fn (object $row): array => (array) $row)->all();
+        $criterionRows = DB::table('rubric_criteria')->orderBy('lesson_id')->orderBy('position')->get()->map(fn (object $row): array => (array) $row)->all();
+        $sourceRows = DB::table('content_source_links')->where('resource_type', 'lesson')->orderBy('resource_id')->orderBy('content_source_id')->get()->map(fn (object $row): array => (array) $row)->all();
 
         $this->seed(DocumentationCurriculumSeeder::class);
 
         $after = $lesson->fresh()->learning_content;
         $this->assertSame($before, $after);
-        $this->assertSame(1, substr_count($after['overview']['summary'], 'In PHP Fundamentals'));
+        $this->assertSame(0, substr_count($after['overview']['summary'], 'In PHP Fundamentals'));
+        $this->assertSame($lessonRows, DB::table('lessons')->orderBy('legacy_key')->get()->map(fn (object $row): array => (array) $row)->all());
+        $this->assertSame($criterionRows, DB::table('rubric_criteria')->orderBy('lesson_id')->orderBy('position')->get()->map(fn (object $row): array => (array) $row)->all());
+        $this->assertSame($sourceRows, DB::table('content_source_links')->where('resource_type', 'lesson')->orderBy('resource_id')->orderBy('content_source_id')->get()->map(fn (object $row): array => (array) $row)->all());
     }
 
     public function test_legacy_progress_import_is_previewable_and_idempotent(): void

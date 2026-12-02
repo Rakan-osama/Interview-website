@@ -77,6 +77,7 @@ export type ConceptContent = {
 export type LessonLearningContent = {
   schemaVersion: number;
   contentRevision: number;
+  contentHash?: string;
   depth: "full" | "brief";
   readingMinutes: number;
   topicKeywords: string[];

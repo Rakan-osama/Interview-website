@@ -1,30 +1,21 @@
 import { BookOpen, Check, Clipboard, ClipboardCheck, ExternalLink, Lightbulb } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { Lesson, LessonLearningContent } from "../../entities/curriculum";
 import { TechnicalDiagram } from "../../shared/components/TechnicalDiagram";
-
-type SectionLink = { id: string; label: string };
+import { LessonDocumentSection as ContentSection, PracticeLinks } from "./LessonDocumentSection";
+import { buildLessonDocumentOutline } from "./lessonDocumentOutline";
 
 export function LessonLearningStage({ lesson, startAnswer }: { lesson: Lesson; startAnswer: () => void }) {
   const content = lesson.learningContent;
-  const sections: SectionLink[] = [
-    { id: "overview", label: "In one minute" },
-    { id: "focus", label: "What you must understand" },
-    ...content.sections.map((section) => ({ id: section.id, label: section.title })),
-    { id: "artifact", label: "Worked artifact" },
-    { id: "checks", label: "Check your understanding" },
-    { id: "deep-dive", label: "Staff-level deep dive" },
-    ...(lesson.visuals.length ? [{ id: "visuals", label: "Technical visual" }] : []),
-    { id: "glossary", label: "Key terms" },
-    { id: "practice", label: "Practice map" },
-    { id: "sources", label: "Sources" },
-  ];
+  const sections = buildLessonDocumentOutline(content, {
+    hasVisuals: lesson.visuals.length > 0,
+    hasConcepts: lesson.concepts.length > 0,
+  });
 
   return <article className="training-body lesson-learning documentation-lesson">
     <div className="lesson-reading-meta"><span className="status-pill">Documentation lesson</span><span>{content.readingMinutes} minute read</span><span>{content.depth === "full" ? "Core to Staff" : "Focused brief"}</span></div>
     <h2>{lesson.title}</h2>
-    <p className="learning-intro">{content.overview.summary}</p>
     <nav className="lesson-toc" aria-label="On this page"><strong>On this page</strong><ol>{sections.map(({ id, label }) => <li key={id}><a href={`#${id}`}>{label}</a></li>)}</ol></nav>
 
     <ContentSection id="overview" label="In one minute" title={`Why ${lesson.title} matters`}>
@@ -66,7 +57,7 @@ export function LessonLearningStage({ lesson, startAnswer }: { lesson: Lesson; s
       <ol className="answer-points">{lesson.questionBrief.requirements.map((item) => <li key={item.id}><Check /><div><strong>{item.title}</strong><p>{item.explanation}</p></div></li>)}</ol>
     </ContentSection>
 
-    {lesson.concepts.length > 0 && <ContentSection label="Related library references" title="Optional concepts for deeper study"><div className="related-concepts">{lesson.concepts.map((item) => <Link to={`/concepts/${item.slug}`} key={item.slug}><span>{item.group}</span><strong>{item.title}</strong><p>{item.intro}</p></Link>)}</div></ContentSection>}
+    {lesson.concepts.length > 0 && <ContentSection id="related-concepts" label="Related library references" title="Optional concepts for deeper study"><div className="related-concepts">{lesson.concepts.map((item) => <Link to={`/concepts/${item.slug}`} key={item.slug}><span>{item.group}</span><strong>{item.title}</strong><p>{item.intro}</p></Link>)}</div></ContentSection>}
     <ContentSection id="sources" label="Primary sources and version notes" title="Verify the lesson in authoritative documentation"><div className="lesson-sources">{content.sources.map((source) => <a href={source.url} target="_blank" rel="noreferrer" key={source.url}><BookOpen /><div><span>{source.publisher}</span><strong>{source.title}</strong><p>{[source.applicableVersion, source.sectionLocator, source.reviewedAt && `Reviewed ${source.reviewedAt}`].filter(Boolean).join(" - ")}</p></div><ExternalLink /></a>)}</div></ContentSection>
 
     <aside className="ready-callout"><Lightbulb /><div><strong>Ready to apply it?</strong><p>Use the linked sections when you need evidence, but answer the exact scenario in your own words.</p></div></aside>
@@ -99,13 +90,4 @@ function QuickCheck({ check, number }: { check: LessonLearningContent["quickChec
     <button type="button" className="reveal-answer" aria-expanded={open} aria-controls={`${check.id}-answer`} onClick={() => setOpen((value) => !value)}>{open ? "Hide answer" : "Reveal answer"}</button>
     <div id={`${check.id}-answer`} hidden={!open}><p>{check.answer}</p><PracticeLinks slugs={check.relatedQuestionSlugs} /></div>
   </article>;
-}
-
-function PracticeLinks({ slugs }: { slugs: string[] }) {
-  if (!slugs.length) return null;
-  return <div className="practice-links" aria-label="Related practice questions">{slugs.map((slug) => <span key={slug}>{slug.replaceAll("-", " ")}</span>)}</div>;
-}
-
-function ContentSection({ id, label, title, children }: { id?: string; label: string; title: string; children: ReactNode }) {
-  return <section id={id} className="lesson-block"><span className="lesson-block-label">{label}</span><h3>{title}</h3>{children}</section>;
 }

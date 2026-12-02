@@ -13,6 +13,11 @@ final class UpdateLesson
     {
         return DB::transaction(function () use ($actor, $lesson, $data, $requestId): Lesson {
             $locked = Lesson::query()->lockForUpdate()->findOrFail($lesson->id);
+            if ((int) data_get($locked->learning_content, 'contentRevision', 0) >= 4) {
+                throw new HttpResponseException(response()->json([
+                    'message' => 'This lesson is repository-owned. Edit its canonical curriculum file, validate it, and publish the catalog.',
+                ], 409));
+            }
             if ($locked->version !== $data['version']) {
                 throw new HttpResponseException(response()->json([
                     'message' => 'The lesson changed after you loaded it.',

@@ -76,6 +76,33 @@ final class PracticeQuestionTest extends TestCase
         $this->assertDatabaseHas('practice_attempts', ['id' => $attempt['id'], 'status' => 'in_progress']);
     }
 
+    public function test_answering_every_required_question_completes_the_lesson_regardless_of_score(): void
+    {
+        $this->seed();
+        $user = User::factory()->create();
+        $lesson = DB::table('lessons')->whereNull('retired_at')->first();
+        $attempt = $this->actingAs($user)->postJson("/api/v1/lessons/{$lesson->id}/practice-attempts")
+            ->assertCreated()->json('data');
+
+        $questions = DB::table('lesson_questions')->where('lesson_id', $lesson->id)->orderBy('position')->get();
+        foreach ($questions as $question) {
+            $response = in_array($question->type, ['single_choice', 'multiple_choice'], true)
+                ? ['selected' => ['wrong']]
+                : ['text' => 'submitted'];
+            $this->putJson("/api/v1/practice-attempts/{$attempt['id']}/responses/{$question->id}", [
+                'response' => $response, 'submit' => true,
+            ])->assertOk()->assertJsonPath('data.submitted', true);
+        }
+
+        $this->postJson("/api/v1/practice-attempts/{$attempt['id']}/complete")
+            ->assertOk()
+            ->assertJsonPath('data.score', 0)
+            ->assertJsonPath('data.passed', true);
+        $this->getJson("/api/v1/lessons/{$lesson->id}")
+            ->assertOk()
+            ->assertJsonPath('data.completed', true);
+    }
+
     public function test_old_attempts_keep_their_immutable_question_set_when_a_new_version_is_seeded(): void
     {
         $this->seed();

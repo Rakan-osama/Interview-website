@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Curriculum\Catalog\CurriculumCatalog;
 use App\Rules\EnglishAuthoredContent;
 use Database\Seeders\LegacyContentSeeder;
 use Database\Seeders\SnapshotExistingCurriculumSeeder;
@@ -18,15 +19,16 @@ final class EnglishCurriculumTest extends TestCase
     {
         $this->seed();
 
-        $this->assertDatabaseCount('tracks', 63);
-        $this->assertDatabaseCount('lessons', 432);
+        $catalog = app(CurriculumCatalog::class);
+        $this->assertDatabaseCount('tracks', count($catalog->tracks()));
+        $this->assertDatabaseCount('lessons', count($catalog->lessons()));
         $this->assertDatabaseCount('concepts', 184);
         $this->assertDatabaseCount('feature_guides', 16);
         $this->assertDatabaseCount('resources', 12);
         $this->assertDatabaseCount('projects', 7);
         $this->assertDatabaseCount('competencies', 4);
         $this->assertSame(222, DB::table('concept_lesson')->distinct()->count('lesson_id'));
-        $this->assertSame(432, DB::table('lessons')->whereNotNull('learning_content')->count());
+        $this->assertSame(count($catalog->lessons()), DB::table('lessons')->whereNotNull('learning_content')->count());
         $this->assertSame(0, DB::table('rubric_criteria')->whereNull('description')->count());
         $linkedCriteria = DB::table('rubric_criteria')->whereExists(fn ($query) => $query->selectRaw('1')
             ->from('concept_lesson')->whereColumn('concept_lesson.lesson_id', 'rubric_criteria.lesson_id'))->count();

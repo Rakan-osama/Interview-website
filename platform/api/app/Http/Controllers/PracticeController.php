@@ -87,7 +87,7 @@ final class PracticeController extends Controller
         abort_if($required->contains(fn ($question): bool => ! $responses->has($question->id)), 422, 'Submit every required question before completing the lesson.');
         $weight = max(1, (int) $required->sum('weight'));
         $score = (int) round($required->sum(fn ($question): int => ((int) $responses[$question->id]->score) * $question->weight) / $weight);
-        $attempt->update(['score' => $score, 'status' => $score >= 70 ? 'passed' : 'needs_work', 'completed_at' => now()]);
+        $attempt->update(['score' => $score, 'status' => 'passed', 'completed_at' => now()]);
 
         return response()->json(['data' => $this->attemptPayload($attempt->fresh())]);
     }

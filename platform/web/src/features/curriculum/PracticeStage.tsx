@@ -17,7 +17,13 @@ export function PracticeStage({ lesson, reviewSection }: { lesson: Lesson; revie
   });
   const complete = useMutation({
     mutationFn: () => apiRequest<PracticeAttempt>(`/practice-attempts/${query.data!.attempt!.id}/complete`, { method: "POST" }),
-    onSuccess: () => { void client.invalidateQueries({ queryKey: key }); void client.invalidateQueries({ queryKey: ["dashboard"] }); void client.invalidateQueries({ queryKey: ["tracks"] }); },
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: key });
+      void client.invalidateQueries({ queryKey: ["lesson", lesson.track.slug, lesson.slug] });
+      void client.invalidateQueries({ queryKey: ["track", lesson.track.slug] });
+      void client.invalidateQueries({ queryKey: ["dashboard"] });
+      void client.invalidateQueries({ queryKey: ["tracks"] });
+    },
   });
   if (query.isPending) return <div className="training-body"><p>Loading the practice set…</p></div>;
   if (query.isError || !query.data) return <div className="training-body"><p className="error">The practice set could not be loaded.</p></div>;
@@ -42,7 +48,7 @@ export function PracticeStage({ lesson, reviewSection }: { lesson: Lesson; revie
 }
 
 function PracticeIntroduction({ count, pending, error, start }: { count: number; pending: boolean; error: unknown; start: () => void }) {
-  return <div className="training-body practice-intro"><span className="status-pill">Junior to Staff progression</span><h2>Practice the topic from fundamentals to production</h2><p>This set contains {count} focused questions: a short explanation, two objective checks, an artifact review, a feature design, and a production incident.</p><ul><li>Answers save as you work.</li><li>Submitted questions reveal a concise answer and reasoning immediately.</li><li>Attempt every required question and score 70% to pass.</li></ul><button className="button" disabled={pending} onClick={start}><Target size={17} /> {pending ? "Starting…" : "Start practice set"}</button>{Boolean(error) && <p className="error">{apiErrorMessage(error, "The practice set could not be started.")}</p>}</div>;
+  return <div className="training-body practice-intro"><span className="status-pill">Junior to Staff progression</span><h2>Practice the topic from fundamentals to production</h2><p>This set contains {count} focused questions: a short explanation, two objective checks, an artifact review, a feature design, and a production incident.</p><ul><li>Answers save as you work.</li><li>Submitted questions reveal a concise answer and reasoning immediately.</li><li>Submit every required question to complete the lesson. Your score is still saved as feedback.</li></ul><button className="button" disabled={pending} onClick={start}><Target size={17} /> {pending ? "Starting…" : "Start practice set"}</button>{Boolean(error) && <p className="error">{apiErrorMessage(error, "The practice set could not be started.")}</p>}</div>;
 }
 
 function QuestionCard({ attemptId, question, refresh }: { attemptId: string; question: PracticeQuestion; refresh: () => Promise<unknown> }) {
@@ -72,7 +78,7 @@ function QuestionFeedback({ question }: { question: PracticeQuestion }) {
 }
 
 function AttemptResult({ lesson, attempt, retry, pending }: { lesson: Lesson; attempt: PracticeAttempt; retry: () => void; pending: boolean }) {
-  return <div className="training-body attempt-result"><span className={`result-score ${attempt.passed ? "passed" : "retry"}`}>{attempt.score}</span><h2>{attempt.passed ? "Lesson passed" : "Review and try again"}</h2><p>{attempt.passed ? "You attempted every required question and demonstrated the lesson at the required level." : "Your complete attempt is saved. Use the answer reference to close the gaps, then start a fresh attempt."}</p><div className="button-row"><Link className="button" to={`/tracks/${lesson.track.slug}/lessons/${lesson.slug}/answers`}>Open full answer reference</Link><button className="button secondary" disabled={pending} onClick={retry}><RotateCcw size={17} /> Retry question set</button></div></div>;
+  return <div className="training-body attempt-result"><span className="result-score passed">{attempt.score}</span><h2>Lesson complete</h2><p>You submitted every required answer. Your score is saved as feedback and does not affect lesson completion.</p><div className="button-row"><Link className="button" to={`/tracks/${lesson.track.slug}/lessons/${lesson.slug}/answers`}>Open full answer reference</Link><button className="button secondary" disabled={pending} onClick={retry}><RotateCcw size={17} /> Retry question set</button></div></div>;
 }
 
 function typeLabel(type: PracticeQuestion["type"]): string {

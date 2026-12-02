@@ -68,8 +68,10 @@ export default function AdminPage() {
   </div>;
   if (lesson.isPending) return <div className="page-state">Loading editor…</div>;
   if (lesson.isError) return <div className="page-state error">The lesson could not be loaded, or you need to sign in.</div>;
+  const catalogBacked = (lesson.data?.learningContent.contentRevision ?? 0) >= 4;
   return <div className="page"><h1>Content management</h1><div className="lesson-layout">
     <form className="card" onSubmit={form.handleSubmit((values) => save.mutate(values))}>
+      {catalogBacked ? <section><h2>Repository-owned lesson</h2><p>This lesson is preview and review-only here. Edit its canonical topic file, run <code>curriculum:validate</code>, and publish the catalog to change learner content.</p></section> : <>
       {fields.map(([name, label, rows]) => <label className="form-field" key={name}>{label}<textarea rows={rows} {...form.register(name as keyof LessonEditor)} /></label>)}
       <label className="form-field">Structured learning content<textarea key={lesson.data?.version} rows={18} defaultValue={JSON.stringify(lesson.data?.learningContent ?? {}, null, 2)} onChange={(event) => {
         try { form.setValue("learningContent", JSON.parse(event.target.value) as LessonLearningContent); } catch { /* save remains disabled by server validation until JSON is valid */ }
@@ -82,6 +84,7 @@ export default function AdminPage() {
       }} /></label><label className="form-field">Weight<input type="number" min="1" max="100" {...form.register(`rubric.${index}.weight`, { valueAsNumber: true })} /></label></fieldset>)}
       <button className="button" disabled={save.isPending}>{save.isPending ? "Saving…" : "Save and publish"}</button>
       {save.isSuccess && <p role="status">Published with a restorable revision.</p>}{save.isError && <p className="error">Save failed. Refresh if another administrator changed this version.</p>}
+      </>}
       <div className="review-actions"><button type="button" className="button secondary" onClick={() => review.mutate("editorial_reviewed")}>Mark editorially reviewed</button><button type="button" className="button secondary" onClick={() => review.mutate("needs_update")}>Mark as needing an update</button></div>
       {review.isSuccess && <p role="status">Review status updated.</p>}{review.isError && <p className="error">The review status could not be updated.</p>}
     </form>

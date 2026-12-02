@@ -70,25 +70,6 @@ final class EnglishCurriculumSeeder extends Seeder
         foreach (DB::table('lessons')->orderBy('track_id')->orderBy('position')->get() as $lesson) {
             $lessonData = (array) $lesson;
             $lessonData = $this->sanitizeLesson($lessonData);
-            $criteria = DB::table('rubric_criteria')->where('lesson_id', $lesson->id)->orderBy('position')->get()
-                ->map(function (object $criterion): array {
-                    $data = (array) $criterion;
-                    $data['terms'] = json_decode($criterion->terms ?: '[]', true) ?: [];
-
-                    return $data;
-                })->all();
-            $learningContent = $this->factory->lesson($lessonData, $criteria);
-            // DocumentationCurriculumSeeder owns the published schema-v2 revision.
-            // This intermediate revision keeps the English sanitization pass composable
-            // and prevents it from bypassing track-aware documentation authoring.
-            $learningContent['schemaVersion'] = 1;
-            $learningContent['contentRevision'] = 1;
-            DB::table('lessons')->where('id', $lesson->id)->update([
-                ...$lessonData,
-                'learning_content' => json_encode($learningContent, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
-                'content_depth' => $learningContent['depth'],
-                'updated_at' => now(),
-            ]);
             $title = $lessonData['title'];
 
             $concept = DB::table('concepts')
