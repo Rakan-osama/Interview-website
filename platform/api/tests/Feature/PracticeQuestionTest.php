@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Curriculum\GuidedLesson;
 use App\Models\User;
 use Database\Seeders\PracticeQuestionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -94,7 +95,7 @@ final class PracticeQuestionTest extends TestCase
         $questions = DB::table('lesson_questions')->where('lesson_id', $lesson->id)->orderBy('position')->get();
         foreach ($questions as $question) {
             $response = in_array($question->type, ['single_choice', 'multiple_choice'], true)
-                ? ['selected' => ['wrong']]
+                ? ['selected' => [DB::table('question_options')->where('lesson_question_id', $question->id)->where('is_correct', false)->value('option_key')]]
                 : ['text' => 'submitted'];
             $this->putJson("/api/v1/practice-attempts/{$attempt['id']}/responses/{$question->id}", [
                 'response' => $response, 'submit' => true,
@@ -123,11 +124,12 @@ final class PracticeQuestionTest extends TestCase
             ->assertOk()->assertJsonPath('data.version', 1)->json('data.questions.*.id');
 
         $this->seed(PracticeQuestionSeeder::class);
+        $currentVersion = GuidedLesson::find($lesson->legacy_key)['examVersion'];
         DB::table('practice_attempts')->where('id', $oldAttempt['id'])->update(['status' => 'needs_work', 'completed_at' => now()]);
         $newAttempt = $this->postJson("/api/v1/lessons/{$lesson->id}/practice-attempts")
-            ->assertCreated()->assertJsonPath('data.questionSetVersion', 3)->json('data');
+            ->assertCreated()->assertJsonPath('data.questionSetVersion', $currentVersion)->json('data');
         $newQuestionIds = $this->getJson("/api/v1/practice-attempts/{$newAttempt['id']}")
-            ->assertOk()->assertJsonPath('data.version', 3)->json('data.questions.*.id');
+            ->assertOk()->assertJsonPath('data.version', $currentVersion)->json('data.questions.*.id');
 
         $this->assertNotSame($oldQuestionIds, $newQuestionIds);
         $this->getJson("/api/v1/practice-attempts/{$oldAttempt['id']}")
@@ -136,8 +138,15 @@ final class PracticeQuestionTest extends TestCase
 
     private function legacyFixture(): object
     {
-        $lesson = DB::table('lessons')->where('legacy_key', '0-15')->first();
+        $lesson = DB::table('lessons')->where('legacy_key', '5-9')->first();
         DB::table('lesson_questions')->where('lesson_id', $lesson->id)->update(['version' => 2]);
+        $writtenQuestions = DB::table('lesson_questions')->where('lesson_id', $lesson->id)->where('position', '>=', 4)->get();
+        foreach ($writtenQuestions as $written) {
+            $answer = json_decode($written->answer, true, flags: JSON_THROW_ON_ERROR);
+            DB::table('question_rubric_criteria')->where('lesson_question_id', $written->id)->update([
+                'evidence_terms' => json_encode([trim($answer['detailed'])], JSON_THROW_ON_ERROR),
+            ]);
+        }
         $question = DB::table('lesson_questions')->where('lesson_id', $lesson->id)->where('position', 0)->first();
         DB::table('lesson_questions')->where('id', $question->id)->update(['type' => 'multiple_choice']);
         $extraOption = DB::table('question_options')->where('lesson_question_id', $question->id)

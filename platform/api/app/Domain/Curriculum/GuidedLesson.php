@@ -13,14 +13,36 @@ final class GuidedLesson
     {
         static $lessons;
         if ($lessons === null) {
-            $lessons = [];
+            $load = static fn (string $file): array => require $file;
+            $catalog = [];
             foreach (glob(database_path('curriculum/guided/*.php')) ?: [] as $file) {
-                $batch = require $file;
-                if (array_intersect_key($lessons, $batch)) {
+                $batch = $load($file);
+                if (array_intersect_key($catalog, $batch)) {
                     throw new \LogicException("Duplicate guided lesson in {$file}.");
                 }
-                $lessons += $batch;
+                $catalog += $batch;
             }
+            foreach (glob(database_path('curriculum/guided/reviewed/*.php')) ?: [] as $file) {
+                foreach ($load($file) as $key => $revision) {
+                    if (! isset($catalog[$key]) || (isset($revision['questions'])
+                        && ($catalog[$key]['examVersion'] ?? 3) >= ($revision['examVersion'] ?? 0))) {
+                        throw new \LogicException("Question-set review for {$key} must advance an existing version.");
+                    }
+                    $catalog[$key] = array_replace($catalog[$key], $revision);
+                }
+            }
+            $catalog = array_map(BrowserPractice::addTo(...), $catalog);
+            foreach (glob(database_path('curriculum/guided/practice/*.php')) ?: [] as $file) {
+                foreach ($load($file) as $key => $revise) {
+                    $previous = $catalog[$key] ?? throw new \LogicException("Unknown practice lesson {$key}.");
+                    $revised = $revise($previous);
+                    if (str_starts_with($key, 'track-exam:') || $revised['examVersion'] <= ($previous['examVersion'] ?? 3)) {
+                        throw new \LogicException("Invalid practice revision for {$key}.");
+                    }
+                    $catalog[$key] = $revised + ['practiceReviewed' => true];
+                }
+            }
+            $lessons = $catalog;
         }
 
         return $lessons;

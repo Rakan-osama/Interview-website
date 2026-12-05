@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Application\Curriculum\LearningSourceRegistry;
+use App\Domain\Assessment\PracticeGrade;
+use App\Domain\Assessment\PracticeRubric;
+use App\Jobs\EvaluatePracticeResponse;
 use App\Models\Lesson;
 use App\Models\LessonQuestion;
 use App\Models\PracticeAttempt;
@@ -10,6 +13,7 @@ use App\Models\QuestionResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 final class PracticeController extends Controller
 {
@@ -28,10 +32,23 @@ final class PracticeController extends Controller
         return response()->json(['data' => [
             ...$this->questionSetPayload($lesson, $version, $attempt),
             'latestVersion' => $latestVersion,
+            'latestFeedbackMode' => $this->feedbackMode($lesson),
             'otherInProgress' => $attempts->where('status', 'in_progress')->where('id', '!=', $attempt?->id ?? '')
                 ->latest('created_at')->latest('id')->get(['id', 'question_set_version'])->map(fn (PracticeAttempt $saved): array => [
                     'id' => $saved->id,
                     'version' => $saved->question_set_version,
+                ])->all(),
+            'recentResults' => PracticeAttempt::where('user_id', $request->user()->id)->where('lesson_id', $lesson->id)
+                ->whereNotNull('completed_at')->where('id', '!=', $attempt?->id ?? '')
+                ->latest('completed_at')->latest('id')->limit(12)->get(['id', 'question_set_version', 'completed_at'])
+                ->map(fn (PracticeAttempt $saved): array => [
+                    'id' => $saved->id, 'version' => $saved->question_set_version, 'completedAt' => $saved->completed_at,
+                ])->all(),
+            'recentResults' => PracticeAttempt::where('user_id', $request->user()->id)->where('lesson_id', $lesson->id)
+                ->whereNotNull('completed_at')->where('id', '!=', $attempt?->id ?? '')
+                ->latest('completed_at')->latest('id')->limit(12)->get(['id', 'question_set_version', 'completed_at'])
+                ->map(fn (PracticeAttempt $saved): array => [
+                    'id' => $saved->id, 'version' => $saved->question_set_version, 'completedAt' => $saved->completed_at,
                 ])->all(),
         ]]);
     }
@@ -42,13 +59,15 @@ final class PracticeController extends Controller
         $version = $this->latestVersion($lesson->id);
         $attempt = PracticeAttempt::where('user_id', $request->user()->id)->where('lesson_id', $lesson->id)
             ->where('status', 'in_progress')
-            ->when($latest, fn ($query) => $query->where('question_set_version', $version))
+            ->when($latest, fn ($query) => $query->where('question_set_version', $version)
+                ->where('feedback_mode', $version < 3 ? null : $this->feedbackMode($lesson)))
             ->latest('created_at')->latest('id')->first();
         if (! $attempt) {
             abort_if($version === 0, 409, 'This lesson does not have a practice question set.');
             $attempt = PracticeAttempt::create([
                 'user_id' => $request->user()->id, 'lesson_id' => $lesson->id,
                 'status' => 'in_progress', 'question_set_version' => $version,
+                'feedback_mode' => $version < 3 ? null : $this->feedbackMode($lesson),
             ]);
         }
 
@@ -60,49 +79,63 @@ final class PracticeController extends Controller
         $this->authorizeAttempt($request, $attempt);
         abort_unless($question->lesson_id === $attempt->lesson_id, 422, 'Question does not belong to this attempt.');
         abort_unless((int) $question->version === (int) $attempt->question_set_version, 409, 'Question version does not belong to this attempt.');
-        abort_if($attempt->status !== 'in_progress', 409, 'Completed attempts cannot be changed. Start a retry.');
         $validated = $request->validate([
             'response' => ['required', 'array'],
             'response.text' => ['nullable', 'string', 'max:30000'],
+            'response.code' => ['nullable', 'string', 'max:16000'],
             'response.selected' => ['nullable', 'array', 'max:8'],
             'response.selected.*' => ['string', 'max:8'],
             'submit' => ['sometimes', 'boolean'],
         ]);
         $submit = (bool) ($validated['submit'] ?? false);
-        $responseValue = $validated['response'];
-        $existingResponse = QuestionResponse::where('practice_attempt_id', $attempt->id)->where('lesson_question_id', $question->id)->first();
-        abort_if($existingResponse?->submitted_at !== null, 409, 'A submitted answer is immutable within this attempt. Start a retry to answer again.');
-        if ($submit) {
-            $hasText = trim((string) ($responseValue['text'] ?? '')) !== '';
-            $hasSelection = count($responseValue['selected'] ?? []) > 0;
-            abort_unless($hasText || $hasSelection, 422, 'Write or select an answer before submitting.');
+        $question->load(['options', 'criteria']);
+        $responseValue = $this->responseValue($question, $validated['response'], $submit);
+        $record = DB::transaction(function () use ($attempt, $question, $submit, $responseValue): QuestionResponse {
+            $locked = PracticeAttempt::lockForUpdate()->findOrFail($attempt->id);
+            abort_if($locked->status !== 'in_progress', 409, 'Completed attempts cannot be changed. Start a retry.');
+            $record = $locked->responses()->firstOrNew(['lesson_question_id' => $question->id]);
+            if ($record->submitted_at !== null) {
+                abort_unless($submit && $record->response === $responseValue, 409, 'This answer was already submitted.');
+
+                return $record;
+            }
+            [$score, $feedback] = $submit ? $this->grade($question, $responseValue, $locked) : [null, null];
+            $record->fill(['response' => $responseValue, 'score' => $score, 'feedback' => $feedback, 'submitted_at' => $submit ? now() : null])->save();
+
+            return $record;
+        });
+        if (($record->feedback['state'] ?? null) === 'pending') {
+            try {
+                EvaluatePracticeResponse::dispatch($record->id);
+            } catch (Throwable $error) {
+                report($error);
+                (new EvaluatePracticeResponse($record->id))->failed();
+            }
+            $record->refresh();
         }
 
-        $grade = $submit ? $this->grade($question->load(['options', 'criteria']), $responseValue) : [null, null];
-        $record = QuestionResponse::updateOrCreate([
-            'practice_attempt_id' => $attempt->id, 'lesson_question_id' => $question->id,
-        ], [
-            'response' => $responseValue, 'score' => $grade[0], 'feedback' => $grade[1],
-            'submitted_at' => $submit ? now() : null,
-        ]);
-
-        return response()->json(['data' => [
-            'value' => $record->response, 'score' => $attempt->question_set_version >= 3 ? null : $record->score,
-            'submitted' => $record->submitted_at !== null,
-            'feedback' => $record->submitted_at && $attempt->question_set_version < 3 ? $record->feedback : null,
-        ]]);
+        return response()->json(['data' => $this->responsePayload($record, $this->sealed($attempt))]);
     }
 
     public function complete(Request $request, PracticeAttempt $attempt): JsonResponse
     {
         $this->authorizeAttempt($request, $attempt);
-        $required = LessonQuestion::where('lesson_id', $attempt->lesson_id)
-            ->where('version', $attempt->question_set_version)->where('is_required', true)->get(['id', 'weight']);
-        $responses = QuestionResponse::where('practice_attempt_id', $attempt->id)->whereNotNull('submitted_at')->get()->keyBy('lesson_question_id');
-        abort_if($required->contains(fn ($question): bool => ! $responses->has($question->id)), 422, 'Submit every required question before completing the lesson.');
-        $weight = max(1, (int) $required->sum('weight'));
-        $score = (int) round($required->sum(fn ($question): int => ((int) $responses[$question->id]->score) * $question->weight) / $weight);
-        $attempt->update(['score' => $score, 'status' => 'passed', 'completed_at' => now()]);
+        $attempt = DB::transaction(function () use ($attempt): PracticeAttempt {
+            $locked = PracticeAttempt::lockForUpdate()->findOrFail($attempt->id);
+            if ($locked->completed_at !== null) {
+                return $locked;
+            }
+            $required = LessonQuestion::where('lesson_id', $locked->lesson_id)
+                ->where('version', $locked->question_set_version)->where('is_required', true)->get(['id', 'weight', 'type', 'version']);
+            $responses = $locked->responses()->whereNotNull('submitted_at')->get()->keyBy('lesson_question_id');
+            abort_if($required->contains(fn ($question): bool => ! $responses->has($question->id)), 422, 'Submit every required question before completing the lesson.');
+            $score = $locked->feedback_mode !== null
+                ? PracticeGrade::summarize($locked, $required)['score']
+                : (int) round($required->sum(fn ($question): int => ((int) $responses[$question->id]->score) * $question->weight) / max(1, $required->sum('weight')));
+            $locked->update(['score' => $score, 'status' => 'passed', 'completed_at' => now()]);
+
+            return $locked;
+        });
 
         return response()->json(['data' => $this->attemptPayload($attempt->fresh())]);
     }
@@ -141,14 +174,41 @@ final class PracticeController extends Controller
         return response()->json(['data' => $this->questionSetPayload($lesson, (int) $attempt->question_set_version, $attempt->load('responses'))]);
     }
 
-    private function grade(LessonQuestion $question, array $response): array
+    private function responseValue(LessonQuestion $question, array $input, bool $submit): array
+    {
+        if (in_array($question->type, ['single_choice', 'multiple_choice'], true)) {
+            $selected = array_values(array_unique($input['selected'] ?? []));
+            sort($selected);
+            abort_if(array_diff($selected, $question->options->pluck('option_key')->all()) !== [], 422, 'Select an option from this question.');
+            abort_if(count($selected) > 1 && $question->type === 'single_choice', 422, 'Select one answer.');
+            abort_if($submit && $selected === [], 422, 'Select an answer before submitting.');
+
+            return ['selected' => $selected];
+        }
+        $field = ($question->artifact['kind'] ?? null) === 'php-practice' ? 'code' : 'text';
+        $value = (string) ($input[$field] ?? '');
+        abort_if($submit && trim($value) === '', 422, 'Write an answer before submitting.');
+
+        return [$field => $value];
+    }
+
+    private function grade(LessonQuestion $question, array $response, PracticeAttempt $attempt): array
     {
         $selected = array_values(array_unique($response['selected'] ?? []));
         sort($selected);
         if (in_array($question->type, ['single_choice', 'multiple_choice'], true)) {
             $correct = $question->options->where('is_correct', true)->pluck('option_key')->sort()->values()->all();
             $score = $selected === $correct ? 100 : 0;
-            return [$score, $this->feedback($question, $score, $score === 100 ? ['Correct selection and reasoning.'] : [], $score === 100 ? [] : ['Compare every selected option with the stated production guarantee.'])];
+            return [$score, $this->feedback($question, $score, $score === 100 ? ['You selected the right answer.'] : [], [])];
+        }
+
+        if ($attempt->feedback_mode !== null) {
+            $criteria = PracticeRubric::for($question);
+            $configured = config('assessment.driver') === 'openai' && filled(config('assessment.openai.key'));
+            $state = array_key_exists('code', $response) ? (isset($question->artifact['localRun']) ? 'local' : 'browser')
+                : ($configured && $criteria !== [] ? 'pending' : 'ungraded');
+
+            return [null, array_replace($this->feedback($question, null, [], []), ['state' => $state, 'criteria' => $criteria])];
         }
 
         if ($question->version >= 3) {
@@ -168,7 +228,7 @@ final class PracticeController extends Controller
         return [$score, $this->feedback($question, $score, $strengths, $gaps)];
     }
 
-    private function feedback(LessonQuestion $question, int $score, array $strengths, array $gaps): array
+    private function feedback(LessonQuestion $question, ?int $score, array $strengths, array $gaps): array
     {
         return [
             'score' => $score, 'strengths' => $strengths, 'gaps' => $gaps,
@@ -184,6 +244,30 @@ final class PracticeController extends Controller
         abort_unless($attempt->user_id === $request->user()->id, 404);
     }
 
+    private function feedbackMode(Lesson $lesson): string
+    {
+        return str_starts_with((string) $lesson->legacy_key, 'track-exam:') ? 'sealed' : 'immediate';
+    }
+
+    private function modeForAttempt(PracticeAttempt $attempt): string
+    {
+        return $attempt->feedback_mode ?? ($attempt->question_set_version >= 3 ? 'sealed' : 'immediate');
+    }
+
+    private function sealed(PracticeAttempt $attempt): bool
+    {
+        return $attempt->completed_at === null && $this->modeForAttempt($attempt) === 'sealed';
+    }
+
+    private function responsePayload(QuestionResponse $response, bool $sealed): array
+    {
+        return [
+            'value' => $response->response, 'score' => $sealed ? null : $response->score,
+            'submitted' => $response->submitted_at !== null,
+            'feedback' => $response->submitted_at && ! $sealed ? $response->feedback : null,
+        ];
+    }
+
     private function attemptPayload(PracticeAttempt $attempt): array
     {
         $submitted = $attempt->responses()->whereNotNull('submitted_at')->count();
@@ -193,6 +277,8 @@ final class PracticeController extends Controller
             'id' => $attempt->id, 'status' => $attempt->status, 'score' => $attempt->score,
             'submitted' => $submitted, 'total' => $total, 'passed' => $attempt->status === 'passed',
             'answersUnlocked' => $attempt->completed_at !== null, 'questionSetVersion' => (int) $attempt->question_set_version,
+            'feedbackMode' => $this->modeForAttempt($attempt),
+            ...($attempt->feedback_mode !== null && $attempt->completed_at ? PracticeGrade::summarize($attempt) : []),
         ];
     }
 
@@ -207,10 +293,11 @@ final class PracticeController extends Controller
         $questions = LessonQuestion::with('options')->where('lesson_id', $lesson->id)
             ->where('version', $version)->orderBy('position')->get();
         $responses = $attempt?->responses->keyBy('lesson_question_id') ?? collect();
-        $sealed = $version >= 3 && $attempt?->completed_at === null;
+        $sealed = ! $attempt || $this->sealed($attempt);
 
         return [
             'lessonId' => $lesson->id, 'version' => $version,
+            'feedbackMode' => $attempt ? $this->modeForAttempt($attempt) : $this->feedbackMode($lesson),
             'attempt' => $attempt ? $this->attemptPayload($attempt) : null,
             'questions' => $questions->map(fn (LessonQuestion $question): array => [
                 'id' => $question->id, 'slug' => $question->slug, 'type' => $question->type,
@@ -218,17 +305,14 @@ final class PracticeController extends Controller
                 'prompt' => $question->prompt, 'context' => $question->context,
                 'learningSectionKey' => $question->learning_section_key,
                 'artifact' => $question->artifact, 'required' => $question->is_required,
-                'weight' => $question->weight, 'position' => $question->position,
+                'weight' => $attempt?->feedback_mode !== null ? PracticeGrade::weight($question) : $question->weight,
+                'position' => $question->position,
                 'options' => ($attempt
                     ? $question->options->sortBy(fn ($option): string => hash_hmac('sha256', $option->option_key, $attempt->id.':'.$question->id))
                     : ($version >= 3 ? collect() : $question->options))->map(fn ($option): array => [
                     'key' => $option->option_key, 'text' => $option->text,
                 ])->values(),
-                'response' => ($response = $responses->get($question->id)) ? [
-                    'value' => $response->response, 'score' => $sealed ? null : $response->score,
-                    'submitted' => $response->submitted_at !== null,
-                    'feedback' => $response->submitted_at && ! $sealed ? $response->feedback : null,
-                ] : null,
+                'response' => ($response = $responses->get($question->id)) ? $this->responsePayload($response, $sealed) : null,
             ])->values(),
         ];
     }

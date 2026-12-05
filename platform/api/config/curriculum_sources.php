@@ -4,6 +4,17 @@ return [
     'reviewed_at' => '2026-11-24',
     'sources' => [
         ...require __DIR__.'/laravel_curriculum_sources.php',
+        'openapi-3-1' => [
+            'title' => 'OpenAPI Specification 3.1.1', 'publisher' => 'OpenAPI Initiative',
+            'url' => 'https://spec.openapis.org/oas/v3.1.1.html', 'version' => '3.1.1',
+            'section' => 'Operation, Response and Schema Objects', 'keywords' => ['openapi contract validation'],
+        ],
+        'aws-transactional-outbox' => [
+            'title' => 'Transactional Outbox Pattern', 'publisher' => 'AWS',
+            'url' => 'https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html',
+            'version' => 'Online edition', 'section' => 'Dual writes and duplicate delivery',
+            'keywords' => ['transactional outbox recovery'],
+        ],
         'pact-how-it-works' => [
             'title' => 'How Pact works', 'publisher' => 'Pact',
             'url' => 'https://docs.pact.io/getting_started/how_pact_works', 'version' => 'Pact documentation', 'section' => 'Consumer test and provider verification',

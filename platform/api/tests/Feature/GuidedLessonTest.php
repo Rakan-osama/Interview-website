@@ -18,6 +18,16 @@ final class GuidedLessonTest extends TestCase
         foreach (GuidedLesson::all() as $key => $lesson) {
             $this->assertCount(6, $lesson['questions']);
             $this->assertNotEmpty($lesson['sources']);
+            foreach ($lesson['teaching']['examples'] ?? [] as $example) {
+                if (($example['runnable'] ?? true) && $example['language'] === 'php') {
+                    $this->assertSame($example['expected'], trim($this->runPhp($example['code'])), $key);
+                }
+            }
+            foreach ($lesson['teaching']['examples'] ?? [] as $example) {
+                if (($example['runnable'] ?? true) && $example['language'] === 'php') {
+                    $this->assertSame($example['expected'], trim($this->runPhp($example['code'])), $key);
+                }
+            }
             if (($lesson['exercise']['kind'] ?? null) === 'artifact') {
                 $this->assertNotEmpty($lesson['exercise']['verification'], $key);
                 continue;
@@ -28,6 +38,22 @@ final class GuidedLessonTest extends TestCase
             $this->assertStringContainsString('FAIL ', $broken, $key);
             $this->assertStringNotContainsString('FAIL ', $fixed, $key);
             $this->assertGreaterThanOrEqual(4, substr_count($fixed, 'PASS '), $key);
+            foreach ($lesson['questions'] as $question) {
+                if (($question['artifact']['kind'] ?? null) !== 'php-practice' || $question['artifact']['content'] === $lesson['starter']) {
+                    continue;
+                }
+                $checks = $question['artifact']['checks'];
+                $this->assertStringContainsString('FAIL ', $this->runPhp($question['artifact']['content']."\n".$checks), $key);
+                $this->assertStringNotContainsString('FAIL ', $this->runPhp($question['answer']['code']."\n".$checks), $key);
+            }
+            foreach ($lesson['questions'] as $question) {
+                if (($question['artifact']['kind'] ?? null) !== 'php-practice' || $question['artifact']['content'] === $lesson['starter']) {
+                    continue;
+                }
+                $checks = $question['artifact']['checks'];
+                $this->assertStringContainsString('FAIL ', $this->runPhp($question['artifact']['content']."\n".$checks), $key);
+                $this->assertStringNotContainsString('FAIL ', $this->runPhp($question['answer']['code']."\n".$checks), $key);
+            }
         }
 
         $booking = GuidedLesson::find('0-15');
@@ -60,7 +86,7 @@ final class GuidedLessonTest extends TestCase
             ->count();
         $this->assertSame(4 * count($publishedGuidedKeys), $correctChoices);
 
-        $lesson = DB::table('lessons')->where('legacy_key', '0-15')->first();
+        $lesson = DB::table('lessons')->where('legacy_key', 'track-exam:laravel-architecture')->first();
         $this->actingAs(User::factory()->create());
         $exerciseModes = [
             '3-0' => 'fixture', '4-2' => 'fixture', '5-9' => 'artifact', '6-1' => 'fixture',
@@ -83,7 +109,7 @@ final class GuidedLessonTest extends TestCase
             $this->assertSame(2, DB::table('content_source_links')->where('resource_type', 'lesson')
                 ->where('resource_id', $addition->id)->count());
             $this->getJson("/api/v1/lessons/{$addition->id}/questions")->assertOk()
-                ->assertJsonPath('data.version', 3)->assertJsonCount(6, 'data.questions');
+                ->assertJsonPath('data.version', GuidedLesson::find($key)['examVersion'] ?? 3)->assertJsonCount(6, 'data.questions');
         }
         $base = "/api/v1/lessons/{$lesson->id}";
         $this->getJson($base.'/questions')->assertJsonPath('data.version', 3)->assertJsonCount(0, 'data.questions.0.options');
@@ -115,7 +141,7 @@ final class GuidedLessonTest extends TestCase
     public function test_explicit_upgrade_and_resume_keep_earlier_exam_responses(): void
     {
         $this->seed();
-        $lesson = DB::table('lessons')->where('legacy_key', '1-0')->first();
+        $lesson = DB::table('lessons')->where('legacy_key', 'track-exam:laravel-routing')->first();
         $base = "/api/v1/lessons/{$lesson->id}";
         DB::table('lesson_questions')->where('lesson_id', $lesson->id)->update(['version' => 2]);
 

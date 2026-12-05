@@ -20,6 +20,7 @@ $chapters = [
     'localization' => 'Localization',
     'http-client' => 'HTTP Client',
     'testing' => 'Testing',
+    'http-tests' => 'HTTP Tests',
     'artisan' => 'Artisan Console',
     'scheduling' => 'Task Scheduling',
     'events' => 'Events',

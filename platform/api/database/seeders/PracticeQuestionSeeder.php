@@ -43,7 +43,8 @@ final class PracticeQuestionSeeder extends Seeder
                             'learning_section_key' => $question['learningSectionKey'] ?? null,
                             'artifact' => isset($question['artifact']) ? json_encode($question['artifact'], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) : null,
                             'answer' => json_encode($question['answer'], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
-                            'is_required' => true, 'weight' => $exam ? ($position < 4 ? 25 : 0) : ($position < 4 ? 17 : 16),
+                            'is_required' => true,
+                            'weight' => $version >= 5 ? $question['weight'] : ($exam ? ($position < 4 ? 25 : 0) : ($position < 4 ? 17 : 16)),
                             'position' => $position,
                             'created_at' => $existing?->created_at ?? now(), 'updated_at' => now(),
                         ],
@@ -59,12 +60,12 @@ final class PracticeQuestionSeeder extends Seeder
                         ]);
                     }
                     DB::table('question_rubric_criteria')->where('lesson_question_id', $questionId)->delete();
-                    foreach ($this->rubric($lesson, $criteria->all(), $question['type']) as $criterionPosition => $criterion) {
+                    foreach ($question['rubric'] ?? $this->rubric($lesson, $criteria->all(), $question['type']) as $criterionPosition => $criterion) {
                         DB::table('question_rubric_criteria')->insert([
                             'id' => (string) Str::ulid(), 'lesson_question_id' => $questionId,
                             'label' => $criterion['label'], 'description' => $criterion['description'],
-                            'evidence_terms' => json_encode($criterion['terms'], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
-                            'weight' => 25, 'position' => $criterionPosition,
+                            'evidence_terms' => json_encode($criterion['terms'] ?? [], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+                            'weight' => $criterion['weight'] ?? 25, 'position' => $criterionPosition,
                             'created_at' => now(), 'updated_at' => now(),
                         ]);
                     }

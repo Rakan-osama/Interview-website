@@ -46,7 +46,12 @@ class CurriculumController extends Controller
             $track = $query->where('legacy_key', $key)->firstOrFail();
         }
 
-        return response()->json(['data' => $this->trackPayload($track, $this->completedLessonIds($request))]);
+        $projectCases = require database_path('curriculum/project-cases.php');
+
+        return response()->json(['data' => [
+            ...$this->trackPayload($track, $this->completedLessonIds($request)),
+            'projectCase' => $projectCases[$track->slug] ?? null,
+        ]]);
     }
 
     public function lesson(Request $request, Lesson $lesson): JsonResponse
@@ -171,7 +176,7 @@ class CurriculumController extends Controller
             'commonMistake' => $lesson->common_mistake ?? '', 'referenceSolution' => $lesson->reference_solution ?? '',
             'concepts' => $concepts, 'sources' => $sources,
             'learningContent' => $learningContent,
-            'guidedLesson' => collect(\App\Domain\Curriculum\GuidedLesson::find($lesson->legacy_key))->except(['questions', 'trackExam'])->all() ?: null,
+            'guidedLesson' => collect(\App\Domain\Curriculum\GuidedLesson::find($lesson->legacy_key))->except(['questions', 'trackExam', 'practiceReviewed'])->all() ?: null,
             'contentDepth' => $lesson->content_depth,
             'retiredAt' => $lesson->retired_at?->toIso8601String(),
             'supersededByLessonId' => $lesson->superseded_by_lesson_id,

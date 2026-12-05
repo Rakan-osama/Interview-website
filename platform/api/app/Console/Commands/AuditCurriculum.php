@@ -21,6 +21,8 @@ final class AuditCurriculum extends Command
     private const REQUIRED_CURRICULUM_ADDITIONS = [
         'consumer-driven-api-contract-testing',
         'trace-context-across-api-and-queue',
+        'openapi-contract-validation-in-ci',
+        'transactional-outbox-recovery-and-replay',
         'accessible-forms-and-validation-feedback',
     ];
 
@@ -34,6 +36,7 @@ final class AuditCurriculum extends Command
         'cheatsheetseries.owasp.org',
         'dev.mysql.com',
         'docs.aws.amazon.com',
+        'spec.openapis.org',
         'docs.pact.io',
         'docs.docker.com',
         'docs.github.com',
@@ -77,7 +80,7 @@ final class AuditCurriculum extends Command
         'www.w3.org',
     ];
 
-    protected $signature = 'curriculum:audit {--links : Send requests to every source URL} {--guided-complete : Require guided coverage for every active lesson}';
+    protected $signature = 'curriculum:audit {--links : Send requests to every source URL} {--guided-complete : Require guided coverage for every active lesson} {--teaching-complete : Require expanded examples and project cases throughout the catalog} {--practice-reviewed-complete : Require focused practice revisions for every teaching lesson}';
 
     protected $description = 'Validate the canonical catalog, published content, evidence, sources, diagrams, and answers.';
 
@@ -124,6 +127,7 @@ final class AuditCurriculum extends Command
         $this->auditCanonicalContent($failures, $evaluator);
         $this->auditDeliveryContent($failures, $evaluator);
         $this->auditPracticeQuestions($failures);
+        $this->auditTeaching($catalog, $failures);
         $this->auditEncoding($failures);
         $this->auditExactParagraphDuplicates($failures);
         if ($this->option('links')) {
@@ -141,6 +145,50 @@ final class AuditCurriculum extends Command
         $this->info('Curriculum audit passed: '.count($catalogLessons).' catalog lessons with validated content, practice, evidence, sources, and projects.');
 
         return self::SUCCESS;
+    }
+
+    private function auditTeaching(CurriculumCatalog $catalog, array &$failures): void
+    {
+        $projectCases = require database_path('curriculum/project-cases.php');
+        $totalTracks = $totalLessons = $expanded = $withProject = 0;
+        foreach ($catalog->tracks() as $track) {
+            $totalTracks++;
+            $slug = $track['track']['slug'];
+            if ($case = $projectCases[$slug] ?? null) {
+                $withProject++;
+                foreach (['title', 'source', 'constraint', 'failure', 'verification', 'code'] as $field) {
+                    if (trim((string) ($case[$field] ?? '')) === '') {
+                        $failures[] = "{$slug} has an incomplete project case.";
+                        break;
+                    }
+                }
+            }
+            foreach ($track['lessons'] as $lesson) {
+                $key = $lesson['legacyKey'];
+                if (str_starts_with($key, 'track-exam:')) {
+                    continue;
+                }
+                $totalLessons++;
+                $guided = GuidedLesson::find($key);
+                if (! isset($guided['teaching'])) {
+                    continue;
+                }
+                $teaching = $guided['teaching'];
+                $examples = collect($teaching['examples'] ?? []);
+                $sections = collect($teaching['sections'] ?? []);
+                if ($examples->pluck('code')->unique()->count() < 2
+                    || $examples->contains(fn ($example) => ! filled($example['expected'] ?? null) || ! filled($example['walkthrough'] ?? null))
+                    || $sections->count() < 2 || $sections->contains(fn ($section) => ! filled($section['text'] ?? null))) {
+                    $failures[] = "{$key} must have two distinct worked examples and substantive explanation sections.";
+                } else {
+                    $expanded++;
+                }
+            }
+        }
+        $this->info("Expanded teaching: {$expanded}/{$totalLessons} lessons. Real project cases: {$withProject}/{$totalTracks} tracks.");
+        if ($this->option('teaching-complete') && ($expanded !== $totalLessons || $withProject !== $totalTracks)) {
+            $failures[] = 'Expanded teaching and real project case coverage is incomplete.';
+        }
     }
 
     private function expectCount(array &$failures, string $table, int $expected): void
@@ -381,10 +429,15 @@ final class AuditCurriculum extends Command
         $guided = 0;
         $seenPrompts = [];
         $questionCount = 0;
+        $practiceLessons = $reviewedPractice = 0;
         foreach (DB::table('lessons')->whereNull('retired_at')->get(['id', 'legacy_key']) as $lesson) {
             $active++;
             $version = (int) DB::table('lesson_questions')->where('lesson_id', $lesson->id)->max('version');
             $definition = GuidedLesson::find($lesson->legacy_key);
+            if (! str_starts_with($lesson->legacy_key, 'track-exam:')) {
+                $practiceLessons++;
+                $reviewedPractice += (int) (($definition['practiceReviewed'] ?? false) && $version === $definition['examVersion']);
+            }
             $isExam = $version >= 3;
             if ($isExam !== ($definition !== null)) {
                 $failures[] = "{$lesson->legacy_key} has inconsistent guided lesson and exam coverage.";
@@ -427,11 +480,11 @@ final class AuditCurriculum extends Command
                 $failures[] = "{$lesson->legacy_key} required question weights do not total 100.";
             }
             foreach ($questions as $question) {
+                $artifact = json_decode($question->artifact ?? 'null', true, flags: JSON_THROW_ON_ERROR);
                 if (! $isExam && ! trim((string) $question->learning_section_key)) {
                     $failures[] = "Practice question {$question->id} is not mapped to a learning section.";
                 }
                 if ($isExam) {
-                    $artifact = json_decode($question->artifact ?? 'null', true, flags: JSON_THROW_ON_ERROR);
                     if (empty($artifact['content']) || ($artifact['kind'] ?? null) === 'engineering-contract') {
                         $failures[] = "Exam question {$question->id} has no concrete artifact.";
                     }
@@ -458,8 +511,16 @@ final class AuditCurriculum extends Command
                     if (($isExam ? $options->count() < 3 : $options->count() !== 4) || $correct !== $expected || $options->contains(fn ($option): bool => trim($option->rationale) === '')) {
                         $failures[] = "Practice question {$question->id} has invalid options or rationales.";
                     }
-                } elseif (DB::table('question_rubric_criteria')->where('lesson_question_id', $question->id)->count() !== 4) {
-                    $failures[] = "Written practice question {$question->id} must have four rubric criteria.";
+                } elseif (($artifact['kind'] ?? null) === 'php-practice') {
+                    if (empty($artifact['checks']) || empty($answer['code']) || (int) $question->weight !== 0
+                        || str_starts_with($lesson->legacy_key, 'track-exam:')) {
+                        $failures[] = "PHP practice question {$question->id} has an invalid browser check or grade policy.";
+                    }
+                } else {
+                    $rubric = DB::table('question_rubric_criteria')->where('lesson_question_id', $question->id)->get();
+                    if ($version >= 5 ? $rubric->isEmpty() || (int) $rubric->sum('weight') !== 100 : $rubric->count() !== 4) {
+                        $failures[] = "Written practice question {$question->id} has an invalid rubric.";
+                    }
                 }
             }
         }
@@ -467,6 +528,10 @@ final class AuditCurriculum extends Command
             $failures[] = 'Practice question prompts must be unique; found '.count($seenPrompts)." unique prompts for {$questionCount} questions.";
         }
         $this->info("Guided lesson and exam coverage: {$guided}/{$active} active lessons.");
+        $this->info("Focused practice revisions: {$reviewedPractice}/{$practiceLessons} teaching lessons.");
+        if ($this->option('practice-reviewed-complete') && $reviewedPractice !== $practiceLessons) {
+            $failures[] = 'Focused practice revision coverage is incomplete.';
+        }
         if ($this->option('guided-complete') && $guided !== $active) {
             $failures[] = 'Guided curriculum coverage is incomplete.';
         }
