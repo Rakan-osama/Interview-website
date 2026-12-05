@@ -31,6 +31,7 @@ export type Track = {
   description: string;
   category: string;
   section?: { slug: string; title: string; position: number } | null;
+  projectCase?: { title: string; source: string; constraint: string; failure: string; code: string; verification: string } | null;
   lessons: LessonSummary[];
 };
 
@@ -40,15 +41,22 @@ export type GuidedLesson = {
   intro: string; goal: string; steps: string[]; expected: string; hint: string;
   starter: string; solution: string; checks: string;
   sources: Array<{ title: string; url: string }>;
+  teaching?: {
+    references?: Array<{ title: string; url: string }>;
+    sections: Array<{ title: string; text: string }>;
+    examples: Array<{ title: string; language: string; code: string; expected: string; walkthrough: string; runnable?: boolean }>;
+  };
   exercise?: { kind: "fixture"; fileName: string; requirements: string; runCommand: string }
     | { kind: "artifact"; label: string; verification: string[] };
 };
 export type PracticeOption = { key: string; text: string };
 export type PracticeFeedback = {
-  score: number;
+  score: number | null;
+  state?: "pending" | "graded" | "ungraded" | "browser" | "local";
+  criteria?: Array<{ label: string; description: string; score?: number; evidence?: string; feedback?: string }>;
   strengths: string[];
   gaps: string[];
-  answer: { direct: string; reasoning: string; detailed: string; commonMistake: string };
+  answer: { direct: string; reasoning: string; detailed: string; commonMistake: string; code?: string };
   options: Array<{ key: string; correct: boolean; rationale: string }>;
 };
 export type PracticeQuestion = {
@@ -56,15 +64,16 @@ export type PracticeQuestion = {
   difficulty: "foundation" | "applied" | "production" | "staff";
   title: string; prompt: string; context: string | null;
   learningSectionKey: string | null;
-  artifact: { kind: string; language: string; content: string } | null;
+  artifact: { kind: string; language: string; content: string; checks?: string; expected?: string; requirements?: string; localRun?: { fileName: string; requirements: string; command: string } } | null;
   required: boolean; weight: number; position: number; options: PracticeOption[];
-  response: { value: { text?: string; selected?: string[] }; score: number | null; submitted: boolean; feedback: PracticeFeedback | null } | null;
+  response: { value: { text?: string; code?: string; selected?: string[] }; score: number | null; submitted: boolean; feedback: PracticeFeedback | null } | null;
 };
-export type PracticeAttempt = { id: string; status: "in_progress" | "passed" | "needs_work"; score: number | null; submitted: number; total: number; passed: boolean; answersUnlocked: boolean; questionSetVersion: number };
+export type PracticeAttempt = { id: string; status: "in_progress" | "passed" | "needs_work"; score: number | null; submitted: number; total: number; passed: boolean; answersUnlocked: boolean; questionSetVersion: number; feedbackMode: "immediate" | "sealed"; gradingPending?: boolean; gradeScope?: "full" | "objective" | "partial"; scoredWeight?: number; possibleWeight?: number };
 export type PracticeQuestionSet = {
-  lessonId: string; version: number; latestVersion: number;
+  lessonId: string; version: number; latestVersion: number; feedbackMode: "immediate" | "sealed"; latestFeedbackMode: "immediate" | "sealed";
   attempt: PracticeAttempt | null; questions: PracticeQuestion[];
   otherInProgress: Array<{ id: string; version: number }>;
+  recentResults: Array<{ id: string; version: number; completedAt: string }>;
 };
 export type MechanismStep = { title: string; description: string };
 export type FailureMode = { cause: string; symptom: string; prevention: string; recovery: string; monitoring: string };

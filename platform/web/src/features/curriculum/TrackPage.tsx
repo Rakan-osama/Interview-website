@@ -3,6 +3,7 @@ import { ArrowRight, Check, Circle } from "lucide-react";
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import type { Track } from "../../entities/curriculum";
 import { apiRequest } from "../../shared/api/client";
+import { CodeExampleBlock } from "./PhpEditor";
 
 export default function TrackPage() {
   const { trackSlug } = useParams();
@@ -18,6 +19,17 @@ export default function TrackPage() {
   return <div className="page"><Link className="back-link" to="/tracks">All learning tracks</Link>
     <header className="track-header"><div>{track.section && <Link className="eyebrow" to={`/tracks#section-${track.section.slug}`}>{track.section.title}</Link>}<h1>{track.title}</h1><p>{track.description}</p></div><div className="track-score"><strong>{completed}/{lessons.length}</strong><span>lessons complete</span></div></header>
     <section className="lesson-sequence"><h2>Lessons in this track</h2>{lessons.map((lesson, index) => <Link key={lesson.id} to={`/tracks/${track.slug}/lessons/${lesson.slug}`} className="lesson-row"><span className={`lesson-index ${lesson.completed ? "done" : ""}`}>{lesson.completed ? <Check size={17} /> : String(index + 1).padStart(2, "0")}</span><div><strong>{lesson.title}</strong><small>{lesson.objective}</small></div>{lesson.completed ? <span className="status-pill">Complete</span> : <Circle size={15} />}<ArrowRight size={18} /></Link>)}</section>
+    {track.projectCase && <section className="lesson-sequence">
+      <h2>Advanced project case</h2>
+      <article className="lesson-block">
+        <h3>{track.projectCase.title}</h3>
+        <p>{track.projectCase.constraint}</p>
+        <p><strong>Failure to watch for</strong> {track.projectCase.failure}</p>
+        <CodeExampleBlock code={track.projectCase.code} language="php" label={track.projectCase.title} />
+        <p><strong>How to verify</strong> {track.projectCase.verification}</p>
+        <small>{track.projectCase.source}</small>
+      </article>
+    </section>}
     {exam && <section className="lesson-sequence">
       <h2>Track exam</h2>
       <Link to={`/tracks/${track.slug}/lessons/${exam.slug}?tab=practice`} className="lesson-row">

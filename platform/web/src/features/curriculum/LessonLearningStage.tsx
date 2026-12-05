@@ -6,9 +6,10 @@ import { TechnicalDiagram } from "../../shared/components/TechnicalDiagram";
 import { LessonDocumentSection as ContentSection, PracticeLinks } from "./LessonDocumentSection";
 import { buildLessonDocumentOutline } from "./lessonDocumentOutline";
 import { GuidedLessonView } from "./GuidedPhpLesson";
+import { CodeExampleBlock } from "./PhpEditor";
 
 export function LessonLearningStage({ lesson, startAnswer }: { lesson: Lesson; startAnswer: () => void }) {
-  if (lesson.guidedLesson) return <GuidedLessonView lesson={lesson.guidedLesson} startExam={startAnswer} />;
+  if (lesson.guidedLesson) return <GuidedLessonView lesson={lesson.guidedLesson} content={lesson.learningContent} startExam={startAnswer} />;
   const content = lesson.learningContent;
   const sections = buildLessonDocumentOutline(content, {
     hasVisuals: lesson.visuals.length > 0,
@@ -78,7 +79,7 @@ function ArtifactCard({ artifact }: { artifact: LessonLearningContent["artifacts
     <header><div><span>{artifact.kind} · {artifact.language}</span><h4>{artifact.label}</h4></div><button type="button" className="copy-code" onClick={() => void copy()} aria-label={`Copy ${artifact.label}`}>{copied ? <ClipboardCheck /> : <Clipboard />}{copied ? "Copied" : "Copy"}</button></header>
     <p>{artifact.purpose}</p>
     {!!artifact.assumptions.length && <aside><strong>Assumptions</strong><ul>{artifact.assumptions.map((item) => <li key={item}>{item}</li>)}</ul></aside>}
-    <pre dir="ltr"><code>{artifact.content}</code></pre>
+    <CodeExampleBlock code={artifact.content} language={artifact.language} label={artifact.label} />
     <h5>Walkthrough</h5><ol>{artifact.walkthrough.map((step) => <li key={step}>{step}</li>)}</ol>
     <p><strong>Expected result:</strong> {artifact.expectedResult}</p>
     <PracticeLinks slugs={artifact.relatedQuestionSlugs} />
