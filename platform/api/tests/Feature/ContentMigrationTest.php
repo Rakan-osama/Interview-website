@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Application\Curriculum\LearningSourceRegistry;
 use App\Application\Learning\ImportLegacyProgress;
+use App\Domain\Curriculum\AuthoredConcepts;
 use App\Domain\Curriculum\Catalog\CurriculumCatalog;
 use App\Domain\Curriculum\Catalog\LessonContentCompiler;
 use App\Models\Lesson;
@@ -42,20 +43,19 @@ class ContentMigrationTest extends TestCase
     public function test_software_engineering_expansion_is_complete_and_idempotent(): void
     {
         $this->seed();
-        $this->assertDatabaseCount('tracks', count(app(CurriculumCatalog::class)->tracks()));
-        $this->assertDatabaseCount('lessons', count(app(CurriculumCatalog::class)->lessons()));
+        $this->assertSame(count(app(CurriculumCatalog::class)->tracks()), DB::table('lessons')->whereNull('retired_at')->distinct()->count('track_id'));
+        $this->assertSame(count(app(CurriculumCatalog::class)->lessons()), DB::table('lessons')->whereNull('retired_at')->count());
         $this->assertDatabaseCount('concepts', 184);
         $this->assertDatabaseCount('feature_guides', 16);
 
-        $this->assertSame(23, DB::table('lessons')->join('tracks', 'tracks.id', '=', 'lessons.track_id')
-            ->where('tracks.legacy_key', 'like', 'se:patterns-%')->count());
+        $this->assertSame(11, DB::table('lessons')->whereNull('retired_at')->where('legacy_key', 'like', 'se:patterns-%')->count());
         $this->assertSame(12, DB::table('lessons')->join('tracks', 'tracks.id', '=', 'lessons.track_id')
             ->where('tracks.legacy_key', 'se:application-security-2025')->count());
 
         $ids = DB::table('lessons')->where('legacy_key', 'like', 'se:%')->orderBy('legacy_key')->pluck('id')->all();
         $this->seed(SoftwareEngineeringCurriculumSeeder::class);
         $this->assertSame($ids, DB::table('lessons')->where('legacy_key', 'like', 'se:%')->orderBy('legacy_key')->pluck('id')->all());
-        $this->assertDatabaseCount('lessons', count(app(CurriculumCatalog::class)->lessons()));
+        $this->assertSame(count(app(CurriculumCatalog::class)->lessons()), DB::table('lessons')->whereNull('retired_at')->count());
     }
 
     public function test_new_identity_training_uses_authoritative_sources(): void
@@ -83,15 +83,19 @@ class ContentMigrationTest extends TestCase
             ->assertJsonPath('data.0.legacy_key', '0')->assertJsonCount(5, 'data.0.content.deliverables');
     }
 
-    public function test_php_fundamentals_uses_distinct_lesson_owned_questions_without_fallback_concepts(): void
+    public function test_php_fundamentals_uses_distinct_lesson_questions_and_explicit_concept_owners(): void
     {
         $this->seed();
         $user = User::factory()->create();
         $track = DB::table('tracks')->where('legacy_key', '0')->first();
-        $lessons = DB::table('lessons')->where('track_id', $track->id)->orderBy('position')->get();
+        $lessons = DB::table('lessons')->where('track_id', $track->id)->whereNull('retired_at')->orderBy('position')->get();
 
         $this->assertCount(20, $lessons);
-        $this->assertSame(0, DB::table('concept_lesson')->whereIn('lesson_id', $lessons->pluck('id'))->count());
+        foreach (DB::table('concept_lesson')->join('concepts', 'concepts.id', '=', 'concept_lesson.concept_id')
+            ->join('lessons', 'lessons.id', '=', 'concept_lesson.lesson_id')->whereIn('lesson_id', $lessons->pluck('id'))
+            ->get(['concepts.slug', 'lessons.legacy_key']) as $link) {
+            $this->assertSame($link->legacy_key, AuthoredConcepts::definitions()[$link->slug][0]);
+        }
         $questions = [];
         foreach ($lessons as $lesson) {
             $content = json_decode($lesson->learning_content, true, flags: JSON_THROW_ON_ERROR);
@@ -107,7 +111,7 @@ class ContentMigrationTest extends TestCase
         $last = $lessons->last();
         $firstPayload = $this->actingAs($user)->getJson("/api/v1/lessons/{$first->id}")->assertOk()->json('data');
         $lastPayload = $this->actingAs($user)->getJson("/api/v1/lessons/{$last->id}")->assertOk()->json('data');
-        $this->assertNull($firstPayload['learningConcept']);
+        $this->assertSame('php-types', $firstPayload['learningConcept']['slug']);
         $this->assertNull($lastPayload['learningConcept']);
         $this->assertNotSame($firstPayload['learningContent']['guidedQuestions'], $lastPayload['learningContent']['guidedQuestions']);
         $this->assertContains('https://www.php.net/manual/en/language.types.declarations.php', array_column($firstPayload['sources'], 'url'));
@@ -138,7 +142,10 @@ class ContentMigrationTest extends TestCase
         $payload = $this->actingAs($user)->getJson("/api/v1/tracks/{$track->slug}/lessons/{$retired->slug}")
             ->assertOk()->assertJsonPath('data.id', $successor->id)
             ->assertJsonPath('data.retiredFrom.id', $retired->id)
+            ->assertJsonPath('data.retiredFrom.historyPath', "/tracks/{$track->slug}/lessons/{$retired->slug}?history=1")
             ->assertJsonPath('data.learnerState.completed', true)->json('data');
+        $this->getJson("/api/v1/tracks/{$track->slug}/lessons/{$retired->slug}?history=1")
+            ->assertOk()->assertJsonPath('data.learnerState.answer', str_repeat('A retained historical answer. ', 3));
         $this->assertSame("/tracks/{$track->slug}/lessons/{$successor->slug}", $payload['canonicalPath']);
         $this->actingAs($user)->getJson("/api/v1/tracks/{$track->slug}")->assertOk()->assertJsonCount(19, 'data.lessons');
         $this->assertDatabaseHas('draft_answers', ['user_id' => $user->id, 'lesson_id' => $retired->id]);
@@ -153,7 +160,7 @@ class ContentMigrationTest extends TestCase
             $content = json_decode($concept->content, true, flags: JSON_THROW_ON_ERROR);
             foreach ($required as $field) {
                 $this->assertArrayHasKey($field, $content, "{$concept->slug} is missing {$field}");
-                if ($field !== 'codeExamples') {
+                if (! in_array($field, ['codeExamples', 'reviewedAt'], true)) {
                     $this->assertNotEmpty($content[$field], "{$concept->slug}.{$field} must not be empty");
                 }
             }
@@ -206,7 +213,7 @@ class ContentMigrationTest extends TestCase
     {
         $this->seed();
 
-        foreach (Lesson::with('criteria')->get() as $lesson) {
+        foreach (Lesson::with('criteria')->whereNull('retired_at')->get() as $lesson) {
             $this->assertGreaterThan(40, mb_strlen($lesson->interview_question), "{$lesson->legacy_key} has no explicit task");
             $this->assertNotEmpty($lesson->criteria, "{$lesson->legacy_key} has no rubric criteria");
             $content = $lesson->learning_content;

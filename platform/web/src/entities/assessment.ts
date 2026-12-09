@@ -16,4 +16,5 @@ export type Assessment = {
   gaps: string[];
   nextSteps: string[];
   confidence: number | null;
+  assessmentKind?: "evidence_matching" | "rubric_feedback";
 };

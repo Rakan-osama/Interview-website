@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Application\Learning\LearnerProgress;
+use App\Domain\Curriculum\InterviewCoverage;
 use App\Models\Competency;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -56,6 +57,7 @@ final class CompetencyController extends Controller
                         'id' => $lesson->id, 'slug' => $lesson->slug, 'legacyKey' => $lesson->legacy_key,
                         'title' => $lesson->title, 'objective' => $lesson->objective ?? '',
                         'sortOrder' => $lesson->position, 'completed' => in_array($lesson->id, $completed, true),
+                        'interviewTopics' => InterviewCoverage::headings($lesson->learning_content),
                         'track' => ['slug' => $lesson->track->slug, 'title' => $lesson->track->title],
                     ])->values();
                 }

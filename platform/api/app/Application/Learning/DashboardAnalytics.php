@@ -208,7 +208,7 @@ final class DashboardAnalytics
         $attemptsByLesson = $latestAttempts->keyBy('lesson_id');
 
         return DB::table('lessons')->join('tracks', 'tracks.id', '=', 'lessons.track_id')
-            ->whereIn('lessons.id', $retryIds)->get([
+            ->whereNull('lessons.retired_at')->whereIn('lessons.id', $retryIds)->get([
                 'lessons.id', 'lessons.slug', 'lessons.title', 'tracks.slug as track_slug', 'tracks.title as track_title',
             ])->map(function (object $lesson) use ($attemptsByLesson): array {
                 $attempt = $attemptsByLesson[$lesson->id];
@@ -248,7 +248,7 @@ final class DashboardAnalytics
                 'kind' => 'practice',
                 'lessonTitle' => $attempt->lesson_title,
                 'trackTitle' => $attempt->track_title,
-                'href' => "/tracks/{$attempt->track_slug}/lessons/{$attempt->lesson_slug}",
+                'href' => "/tracks/{$attempt->track_slug}/lessons/{$attempt->lesson_slug}?tab=practice&history=1&attempt={$attempt->id}",
                 'status' => $attempt->status,
                 'score' => $attempt->score === null ? null : (int) $attempt->score,
                 'submittedQuestions' => $answered,

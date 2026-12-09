@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'project-0' => ['session' => ['id' => 'S1', 'capacity' => 1], 'buyers' => ['A', 'B'],
+        'hold' => ['id' => 'H1', 'buyer' => 'A', 'expiresAt' => '2026-12-06T12:00:00Z'],
+        'events' => [['at' => '2026-12-06T12:00:01Z', 'kind' => 'hold_expired', 'hold' => 'H1'], ['at' => '2026-12-06T12:01:00Z', 'kind' => 'payment_succeeded', 'hold' => 'H1', 'providerId' => 'P1']]],
+    'project-1' => ['tenants' => ['A', 'B'], 'rows' => [['tenant' => 'A', 'externalId' => 'X1', 'quantity' => 2], ['tenant' => 'A', 'externalId' => 'X2', 'quantity' => 0], ['tenant' => 'A', 'externalId' => 'X1', 'quantity' => 2], ['tenant' => 'B', 'externalId' => 'X1', 'quantity' => 9]],
+        'quantityRule' => 'positive integer', 'identity' => ['tenant', 'externalId'], 'restartAfterCommittedChunk' => 1,
+        'scaleCase' => ['rowCount' => 10000, 'invalidRows' => 2, 'repeatedIdentities' => 3, 'seed' => 42]],
+    'project-2' => ['operation' => ['id' => 'OP1', 'amountMinor' => 700, 'currency' => 'USD'],
+        'providerModes' => ['success', 'decline', 'commit_then_drop_response', 'temporary_failure'],
+        'retry' => ['operationId' => 'OP1', 'deadlineMs' => 1000, 'maxAttempts' => 2],
+        'conflictingReplay' => ['operationId' => 'OP1', 'amountMinor' => 900]],
+    'delivery' => ['sourceRevision' => 'fixture-commit-001', 'testedArtifact' => 'sha256:'.str_repeat('a', 64),
+        'previousArtifact' => 'sha256:'.str_repeat('b', 64), 'healthResults' => ['staging' => 'pass', 'candidate' => 'fail', 'rollback' => 'pass'],
+        'workflowActors' => ['trusted-main', 'untrusted-fork'], 'note' => 'Synthetic identifiers; replace with locally built artifact digests during the exercise.'],
+    'redis-incident' => ['arrivalPerSecond' => 200, 'completionPerSecond' => 80, 'oldestJobSeconds' => 180,
+        'workerConcurrency' => 8, 'providerLatencyMs' => 1000, 'memoryBudgetMiB' => 64,
+        'faults' => ['cache_unavailable', 'provider_timeout', 'worker_restart_after_acceptance']],
+    'secure-api' => ['tenants' => ['A', 'B'], 'resources' => [['tenant' => 'A', 'localId' => 7], ['tenant' => 'B', 'localId' => 7]],
+        'actor' => ['id' => 'U1', 'tenant' => 'A', 'roleAtRequest' => 'admin', 'roleAtDownload' => 'viewer'],
+        'export' => ['tenant' => 'A', 'requestedBy' => 'U1', 'visibility' => 'private'],
+        'recoveryChallenge' => ['id' => 'R1', 'simultaneousRedemptions' => 2]],
+    'transactional-database' => ['product' => ['id' => 'P1', 'stock' => 1, 'unitPriceMinor' => 500],
+        'coupon' => ['id' => 'C1', 'remainingUses' => 1], 'buyers' => ['A', 'B'],
+        'laterCatalogPriceMinor' => 800, 'requiredOrderSnapshotMinor' => 500,
+        'faults' => ['concurrent_checkout', 'transaction_rollback', 'payment_success_after_expiry']],
+];

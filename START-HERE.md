@@ -52,6 +52,15 @@ After frontend changes, rebuild the SPA served by Laravel:
 pnpm.cmd --filter @interview-platform/web build
 ```
 
+When upgrading an existing installation to add the Study Planner, run these commands from `platform/api`.
+
+```powershell
+C:\xampp\php\php.exe artisan migrate --force
+C:\xampp\php\php.exe artisan planner:backfill-practice
+C:\xampp\php\php.exe artisan curriculum:enhance --dry-run
+C:\xampp\php\php.exe artisan curriculum:enhance
+```
+
 ## Useful commands
 
 ```powershell

@@ -1,0 +1,26 @@
+.interview-checklist, .interview-index, .interview-level, .interview-topic { scroll-margin-top: 90px; }
+.interview-checklist { background: #fbf8ff; border: 1px solid var(--color-border); border-radius: 12px; margin: 18px 0; padding: clamp(14px, 2.5vw, 24px); }
+.interview-checklist h2, .interview-index h2 { margin: 0 0 8px; }
+.interview-jump { border-bottom: 1px solid var(--color-border); padding-bottom: 12px; }
+.interview-jump h3 { font-size: 1rem; margin: 0 0 5px; }
+.interview-jump ul { display: grid; gap: 5px 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); list-style: none; margin: 0; padding: 0; }
+.interview-jump a { display: block; font-size: .86rem; line-height: 1.35; overflow-wrap: anywhere; padding-block: 2px; }
+.interview-checklist .interview-level h3, .interview-index h3 { color: var(--color-brand-700); font-size: 1rem; margin: 14px 0 5px; }
+.interview-topics { display: grid; gap: 9px; list-style: none; margin: 0; padding: 0; }
+.interview-topic { background: white; border: 1px solid var(--color-border); border-radius: 8px; min-width: 0; overflow-wrap: anywhere; padding: 9px 12px; }
+.interview-topic:target { border-color: #9570bd; box-shadow: 0 0 0 2px #efe3fa; }
+.interview-topic h4 { margin: 0; }
+.interview-topic p { margin: 4px 0 8px; }
+.interview-topic-links { align-items: baseline; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .8rem; }
+.interview-topic-links span { color: var(--color-muted); font-weight: 400; }
+.interview-topic-links .button { font-size: .8rem; padding: 3px 7px; }
+.interview-topic .lesson-disclosure { margin-bottom: 7px; }
+.interview-topic .lesson-disclosure summary { min-height: 36px; padding-block: 5px; }
+.interview-table { max-width: 100%; overflow-x: auto; }
+.interview-table table { border-collapse: collapse; min-width: 390px; width: 100%; }
+.interview-table th, .interview-table td { border: 1px solid var(--color-border); padding: 6px 8px; text-align: left; vertical-align: top; }
+.interview-table thead { background: #f1e9fa; }
+.interview-example { margin-block: 10px; min-width: 0; }
+.interview-index nav { display: flex; flex-wrap: wrap; gap: 12px; }
+.interview-index .interview-level ul { display: grid; gap: 4px 22px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); margin: 0; padding-inline-start: 20px; }
+.interview-index li { overflow-wrap: anywhere; }

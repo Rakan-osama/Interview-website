@@ -8,11 +8,13 @@ use App\Http\Controllers\CompetencyController;
 use App\Http\Controllers\ContentReviewController;
 use App\Http\Controllers\CurriculumController;
 use App\Http\Controllers\DraftAnswerController;
+use App\Http\Controllers\LearningNoteController;
 use App\Http\Controllers\LegacyProgressController;
 use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\ProgressController;
 use App\Http\Controllers\PracticeController;
 use App\Http\Controllers\SystemHealthController;
+use App\Http\Controllers\StudyPlannerController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -36,8 +38,20 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/guides/{slug}', [LibraryController::class, 'guide']);
         Route::get('/resources', [LibraryController::class, 'resources']);
         Route::get('/projects', [LibraryController::class, 'projects']);
+        Route::get('/projects/{slug}', [LibraryController::class, 'project']);
         Route::get('/me', fn (Request $request) => ['data' => $request->user()]);
         Route::get('/me/dashboard', [ProgressController::class, 'dashboard']);
+        Route::get('/me/notes', [LearningNoteController::class, 'index']);
+        Route::get('/me/notes/custom-lessons', [LearningNoteController::class, 'customLessons']);
+        Route::post('/me/notes/custom-lessons', [LearningNoteController::class, 'createCustomLesson']);
+        Route::get('/me/notes/{note}', [LearningNoteController::class, 'show'])->whereUuid('note');
+        Route::put('/me/notes/{note}', [LearningNoteController::class, 'save'])->whereUuid('note')->middleware('throttle:120,1');
+        Route::delete('/me/notes/{note}', [LearningNoteController::class, 'destroy'])->whereUuid('note');
+        Route::get('/me/planner', [StudyPlannerController::class, 'show']);
+        Route::post('/me/planner/tasks', [StudyPlannerController::class, 'store']);
+        Route::post('/me/planner/tasks/move-overdue', [StudyPlannerController::class, 'moveOverdue']);
+        Route::patch('/me/planner/tasks/{task}', [StudyPlannerController::class, 'update'])->whereUuid('task');
+        Route::delete('/me/planner/tasks/{task}', [StudyPlannerController::class, 'destroy'])->whereUuid('task');
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::post('/email/verification-notification', function (Request $request) {
             if (! $request->user()->hasVerifiedEmail()) {

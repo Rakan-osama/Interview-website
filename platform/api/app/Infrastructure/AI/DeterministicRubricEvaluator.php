@@ -28,7 +28,7 @@ final class DeterministicRubricEvaluator implements AnswerEvaluator
                     ? 'No clear evidence matched this claim.'
                     : 'Matched evidence: '.implode(', ', $matched),
                 'feedback' => $ratio >= 1
-                    ? 'The answer covers every required evidence group. Keep the causal explanation and production decision explicit.'
+                    ? 'All configured evidence terms matched. Compare their meaning and the causal explanation with the worked answer; matches alone do not verify understanding.'
                     : 'Explain the missing claim in your own words, connect it to the scenario, and add a concrete verification step.',
             ];
         })->all();
@@ -56,7 +56,7 @@ final class DeterministicRubricEvaluator implements AnswerEvaluator
                 ? ['Compare the structure with the canonical answer and remove any wording that does not support a rubric claim.']
                 : ['Add specific evidence for: '.implode(', ', $gaps).'.'],
             0.55,
-            ['provider' => 'deterministic'],
+            ['provider' => 'deterministic', 'assessment_kind' => 'evidence_matching', 'establishes_mastery' => false],
         );
     }
 

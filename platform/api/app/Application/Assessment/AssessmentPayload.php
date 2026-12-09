@@ -14,6 +14,8 @@ final class AssessmentPayload
             ? DB::table('assessment_results')->where('assessment_job_id', $job->id)->first()
             : null;
 
+        $metadata = $result ? $this->json($result->raw_metadata) : [];
+
         return [
             'id' => $attempt->id,
             'status' => $this->status($attempt->status),
@@ -23,6 +25,7 @@ final class AssessmentPayload
             'gaps' => $this->json($result?->gaps),
             'nextSteps' => $this->json($result?->next_steps),
             'confidence' => $result?->confidence ? (float) $result->confidence : null,
+            'assessmentKind' => ($metadata['provider'] ?? null) === 'deterministic' ? 'evidence_matching' : 'rubric_feedback',
         ];
     }
 

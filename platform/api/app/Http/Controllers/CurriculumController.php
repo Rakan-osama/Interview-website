@@ -7,6 +7,13 @@ use App\Application\Curriculum\BuildQuestionBrief;
 use App\Application\Curriculum\LearningSourceRegistry;
 use App\Application\Learning\LearnerProgress;
 use App\Domain\Curriculum\Catalog\CurriculumCatalog;
+use App\Domain\Curriculum\ContentFingerprint;
+use App\Domain\Curriculum\CurriculumMetadata;
+use App\Domain\Curriculum\FocusedDesign;
+use App\Domain\Curriculum\GuidedLesson;
+use App\Domain\Curriculum\InterviewCoverage;
+use App\Domain\Curriculum\WalletTeaching;
+use App\Domain\Curriculum\TrackProjectCases;
 use App\Models\Attempt;
 use App\Models\DraftAnswer;
 use App\Models\Lesson;
@@ -24,11 +31,12 @@ class CurriculumController extends Controller
         private readonly LearnerProgress $progress,
         private readonly AssessmentPayload $assessments,
         private readonly CurriculumCatalog $catalog,
+        private readonly InterviewCoverage $interviewCoverage,
     ) {}
 
     public function tracks(Request $request): JsonResponse
     {
-        $tracks = Track::query()->with(['category', 'lessons' => fn ($query) => $query
+        $tracks = Track::query()->whereHas('lessons', fn ($query) => $query->whereNull('retired_at'))->with(['category', 'lessons' => fn ($query) => $query
             ->whereNull('retired_at')->select('id', 'track_id', 'slug', 'legacy_key', 'title', 'objective', 'position')])
             ->orderBy('position')->get();
         $completed = $this->completedLessonIds($request);
@@ -38,6 +46,7 @@ class CurriculumController extends Controller
 
     public function track(Request $request, string $trackSlug): JsonResponse
     {
+        $trackSlug = FocusedDesign::TRACK_ALIASES[$trackSlug] ?? $trackSlug;
         $query = Track::with(['category', 'lessons' => fn ($query) => $query->whereNull('retired_at')]);
         $track = (clone $query)->where('slug', $trackSlug)->first();
         if (! $track) {
@@ -46,10 +55,10 @@ class CurriculumController extends Controller
             $track = $query->where('legacy_key', $key)->firstOrFail();
         }
 
-        $projectCases = require database_path('curriculum/project-cases.php');
+        $projectCases = TrackProjectCases::all($this->catalog);
 
         return response()->json(['data' => [
-            ...$this->trackPayload($track, $this->completedLessonIds($request)),
+            ...$this->trackPayload($track, $this->completedLessonIds($request), withInterview: true),
             'projectCase' => $projectCases[$track->slug] ?? null,
         ]]);
     }
@@ -57,7 +66,7 @@ class CurriculumController extends Controller
     public function lesson(Request $request, Lesson $lesson): JsonResponse
     {
         $requested = $lesson;
-        $lesson = $this->activeLesson($lesson);
+        $lesson = $this->lessonForRequest($request, $lesson);
 
         return response()->json(['data' => $this->lessonPayload(
             $lesson->load(['track', 'criteria.claims', 'visuals']),
@@ -76,7 +85,7 @@ class CurriculumController extends Controller
             abort_if($key === null, 404);
             $requested = Lesson::where('legacy_key', $key)->firstOrFail();
         }
-        $lesson = $this->activeLesson($requested)->load(['track', 'criteria.claims', 'visuals']);
+        $lesson = $this->lessonForRequest($request, $requested)->load(['track', 'criteria.claims', 'visuals']);
 
         return response()->json(['data' => $this->lessonPayload(
             $lesson,
@@ -89,7 +98,7 @@ class CurriculumController extends Controller
     {
         if ($legacyKey = $request->query('question')) {
             $lesson = Lesson::with('track')->where('legacy_key', $legacyKey)->firstOrFail();
-            $lesson = $this->activeLesson($lesson)->load('track');
+            $lesson = $this->lessonForRequest($request, $lesson)->load('track');
 
             return response()->json(['data' => ['path' => "/tracks/{$lesson->track->slug}/lessons/{$lesson->slug}"]]);
         }
@@ -99,7 +108,7 @@ class CurriculumController extends Controller
         return response()->json(['data' => ['path' => $paths[$view] ?? '/dashboard']]);
     }
 
-    private function trackPayload(Track $track, array $completed = []): array
+    private function trackPayload(Track $track, array $completed = [], bool $withInterview = false): array
     {
         return [
             'id' => $track->id, 'slug' => $track->slug, 'title' => $track->title,
@@ -111,6 +120,10 @@ class CurriculumController extends Controller
                 'title' => $lesson->title, 'objective' => $lesson->objective ?? '',
                 'sortOrder' => $lesson->position, 'completed' => in_array($lesson->id, $completed, true),
                 'isTrackExam' => $lesson->legacy_key === 'track-exam:'.$track->slug,
+                'group' => FocusedDesign::group((string) $lesson->legacy_key),
+                'examQuestionCount' => str_starts_with((string) $lesson->legacy_key, 'track-exam:')
+                    ? count(GuidedLesson::find($lesson->legacy_key)['questions'] ?? []) : null,
+                ...($withInterview ? ['interviewTopics' => InterviewCoverage::headings($lesson->learning_content)] : []),
             ]),
         ];
     }
@@ -160,9 +173,26 @@ class CurriculumController extends Controller
             'altText' => $visual->alt_text,
             'data' => $visual->data,
         ])->values()->all();
+        $guided = GuidedLesson::find($lesson->legacy_key);
+        if ($guided['teaching']['focusedPractice'] ?? false) {
+            $diagram = FocusedDesign::visual((string) $lesson->legacy_key);
+            $visuals = $diagram ? [$diagram] : [];
+        }
+        $visualIds = $guided['teaching']['visualIds'] ?? [];
+        if ($visualIds !== []) {
+            $visuals = [...$visuals, ...array_values(array_filter(WalletTeaching::visuals(), fn ($visual) => in_array($visual['id'], $visualIds, true)))];
+        }
         $sources = $this->sources->for($lesson);
         $learningContent = $this->normalizeLearningContent($lesson, $brief);
         $learningContent['sources'] = $sources;
+        $learningContent['reviewStatus'] = ContentFingerprint::reviewStatus('lesson', $lesson->id);
+        $metadata = CurriculumMetadata::all($this->catalog)[$lesson->legacy_key] ?? null;
+        if ($metadata) {
+            $prerequisites = DB::table('lessons')->join('tracks', 'tracks.id', '=', 'lessons.track_id')
+                ->whereIn('lessons.legacy_key', $metadata['prerequisiteKeys'])
+                ->get(['lessons.id', 'lessons.title', 'lessons.slug', 'lessons.legacy_key', 'tracks.slug as trackSlug'])->keyBy('legacy_key');
+            $metadata['prerequisites'] = array_map(fn ($key) => (array) $prerequisites[$key], $metadata['prerequisiteKeys']);
+        }
         $canonicalCodeExamples = $learningContent['codeExamples'] ?? [];
 
         return [
@@ -176,16 +206,25 @@ class CurriculumController extends Controller
             'commonMistake' => $lesson->common_mistake ?? '', 'referenceSolution' => $lesson->reference_solution ?? '',
             'concepts' => $concepts, 'sources' => $sources,
             'learningContent' => $learningContent,
-            'guidedLesson' => collect(\App\Domain\Curriculum\GuidedLesson::find($lesson->legacy_key))->except(['questions', 'trackExam', 'practiceReviewed'])->all() ?: null,
+            'metadata' => $metadata,
+            'guidedLesson' => $guided ? $this->guidedPayload($guided) : null,
             'contentDepth' => $lesson->content_depth,
             'retiredAt' => $lesson->retired_at?->toIso8601String(),
             'supersededByLessonId' => $lesson->superseded_by_lesson_id,
             'retirementReason' => $lesson->retirement_reason,
             'canonicalPath' => "/tracks/{$lesson->track->slug}/lessons/{$lesson->slug}",
+            'archive' => $lesson->retired_at ? [
+                'trackSlug' => $this->archiveTrack($lesson),
+                'hasPractice' => DB::table('practice_attempts')->where('user_id', $user?->id)->where('lesson_id', $lesson->id)->exists(),
+                'studyTopic' => $this->interviewCoverage->archivedTopic($lesson->legacy_key),
+            ] : null,
             'retiredFrom' => $retiredFrom ? [
                 'id' => $retiredFrom->id,
                 'title' => $retiredFrom->title,
                 'reason' => $retiredFrom->retirement_reason,
+                'studyTopic' => $this->interviewCoverage->archivedTopic($retiredFrom->legacy_key),
+                'historyPath' => $this->hasSavedWork($user, $retiredFrom)
+                    ? "/tracks/{$retiredFrom->track->slug}/lessons/{$retiredFrom->slug}?history=1" : null,
             ] : null,
             'questionBrief' => $brief,
             'learnerState' => $learnerState,
@@ -203,6 +242,49 @@ class CurriculumController extends Controller
             ]] : []),
             'visuals' => $visuals,
         ];
+    }
+
+    private function guidedPayload(array $guided): array
+    {
+        $guided = collect($guided)->except(['questions', 'trackExam', 'practiceReviewed'])->all();
+        if ($guided['teaching']['focusedPractice'] ?? false) {
+            return array_replace($guided, ['starter' => '', 'solution' => '', 'checks' => '', 'steps' => [], 'expected' => '', 'hint' => '']);
+        }
+        if (isset($guided['teaching']['examples'])) {
+            $guided['teaching']['examples'] = array_values(array_filter(
+                $guided['teaching']['examples'], fn ($example) => empty($example['practiceReference']),
+            ));
+        }
+
+        return $guided;
+    }
+
+    private function lessonForRequest(Request $request, Lesson $lesson): Lesson
+    {
+        if ($lesson->retired_at && ($request->boolean('history') || FocusedDesign::archiveTrack((string) $lesson->legacy_key))) {
+            return $lesson;
+        }
+
+        return $this->activeLesson($lesson);
+    }
+
+    private function archiveTrack(Lesson $lesson): string
+    {
+        if ($lesson->superseded_by_lesson_id) {
+            return $this->activeLesson($lesson)->track->slug;
+        }
+
+        return FocusedDesign::archiveTrack((string) $lesson->legacy_key) ?? $lesson->track->slug;
+    }
+
+    private function hasSavedWork(?User $user, Lesson $lesson): bool
+    {
+        if (! $user) {
+            return false;
+        }
+
+        return DB::table('practice_attempts')->where('user_id', $user->id)->where('lesson_id', $lesson->id)->exists()
+            || DB::table('draft_answers')->where('user_id', $user->id)->where('lesson_id', $lesson->id)->where('answer', '!=', '')->exists();
     }
 
     private function activeLesson(Lesson $lesson): Lesson

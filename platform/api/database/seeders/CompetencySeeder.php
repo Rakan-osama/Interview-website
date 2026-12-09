@@ -19,6 +19,16 @@ final class CompetencySeeder extends Seeder
         });
     }
 
+    public function roles(): void
+    {
+        foreach (require database_path('curriculum/backend-paths.php') as $slug => $path) {
+            $this->upsertHub(4 + array_search($slug, array_keys(require database_path('curriculum/backend-paths.php')), true), [
+                'slug' => $slug, 'title' => $path['title'], 'summary' => $path['summary'], 'outcomes' => $path['outcomes'],
+                'modules' => array_map(fn (array $module, int $index): array => $this->keyModule('stage-'.($index + 1), $module[0], $module[0], $module[1]), $path['modules'], array_keys($path['modules'])),
+            ]);
+        }
+    }
+
     private function upsertHub(int $position, array $hub): void
     {
         $existing = DB::table('competencies')->where('slug', $hub['slug'])->first();

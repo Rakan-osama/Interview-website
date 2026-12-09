@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Domain\Curriculum\ContentFingerprint;
 use App\Models\ContentReview;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,7 +19,7 @@ final class ContentReviewController extends Controller
     public function audit(Request $request): JsonResponse
     {
         $this->authorizeAdmin($request);
-        $reviewCounts = ContentReview::query()->select('status', DB::raw('COUNT(*) AS total'))->groupBy('status')->pluck('total', 'status');
+        $reviewCounts = ContentReview::query()->get()->countBy(fn ($review) => ContentFingerprint::reviewStatus($review->resource_type, $review->resource_id));
         $sourceCounts = DB::table('lessons')
             ->leftJoin('content_source_links', function ($join): void {
                 $join->on('content_source_links.resource_id', '=', 'lessons.id')->where('content_source_links.resource_type', 'lesson');
@@ -29,7 +30,7 @@ final class ContentReviewController extends Controller
 
         return response()->json(['data' => [
             'counts' => [
-                'tracks' => DB::table('tracks')->count(), 'lessons' => DB::table('lessons')->whereNull('retired_at')->count(),
+                'tracks' => DB::table('lessons')->whereNull('retired_at')->distinct()->count('track_id'), 'lessons' => DB::table('lessons')->whereNull('retired_at')->count(),
                 'retiredLessons' => DB::table('lessons')->whereNotNull('retired_at')->count(),
                 'concepts' => DB::table('concepts')->count(), 'competencies' => DB::table('competencies')->count(),
                 'guides' => DB::table('feature_guides')->count(), 'resources' => DB::table('resources')->count(),
@@ -42,7 +43,9 @@ final class ContentReviewController extends Controller
                 'lessonsWithFewerThanTwoSources' => $lessonsWithTooFewSources,
                 'lessonsWithoutOwnedContent' => DB::table('lessons')->whereNull('retired_at')->whereNull('learning_content')->count(),
                 'retiredLessonsWithoutSuccessor' => DB::table('lessons')->whereNotNull('retired_at')->where(function ($query): void {
-                    $query->whereNull('superseded_by_lesson_id')->orWhereNull('retirement_reason');
+                    $query->where(fn ($unmapped) => $unmapped->whereNull('superseded_by_lesson_id')
+                        ->whereNotIn('legacy_key', array_keys(array_filter(\App\Domain\Curriculum\FocusedDesign::retirements(), fn ($target) => $target === null))))
+                        ->orWhereNull('retirement_reason');
                 })->count(),
                 'claimsWithoutSources' => DB::table('concept_claims')->leftJoin('concept_claim_source', 'concept_claim_source.concept_claim_id', '=', 'concept_claims.id')->whereNull('concept_claim_source.concept_claim_id')->count(),
                 'duplicateVisualFingerprints' => DB::table('lesson_visuals')->whereNotNull('fingerprint')->groupBy('fingerprint')->havingRaw('COUNT(*) > 1')->count(),
@@ -77,8 +80,6 @@ final class ContentReviewController extends Controller
 
     private function contentHash(string $type, string $id): string
     {
-        $record = DB::table(self::RESOURCE_TABLES[$type])->where('id', $id)->first();
-
-        return hash('sha256', json_encode($record, JSON_THROW_ON_ERROR));
+        return ContentFingerprint::for($type, $id);
     }
 }

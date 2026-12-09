@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { BookOpen, Boxes, FolderKanban, Gauge, Layers3, Library, LogOut, Menu, Route, TrendingUp, X } from "lucide-react";
+import { BookOpen, Boxes, CalendarDays, FolderKanban, Gauge, Layers3, Library, LogOut, Menu, NotebookPen, Route, TrendingUp, X } from "lucide-react";
 import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { apiRequest, ensureCsrfCookie } from "../../shared/api/client";
@@ -9,6 +9,8 @@ import { useCurrentUser } from "../auth/useCurrentUser";
 const primaryLinks = [
   ["/dashboard", "Training dashboard", Gauge], ["/tracks", "Learning tracks", BookOpen],
   ["/competencies", "Competency paths", Route],
+  ["/planner", "Study planner", CalendarDays],
+  ["/notes", "Notes", NotebookPen],
   ["/progress", "My progress", TrendingUp], ["/concepts", "Concept library", Library],
 ] as const;
 const practiceLinks = [

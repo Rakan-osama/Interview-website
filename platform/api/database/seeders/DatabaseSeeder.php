@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
             DocumentationCurriculumSeeder::class,
             PracticeQuestionSeeder::class,
             ProjectUpgradeSeeder::class,
+            CurriculumEnhancementSeeder::class,
         ]);
     }
 }

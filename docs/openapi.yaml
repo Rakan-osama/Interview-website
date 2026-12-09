@@ -111,10 +111,172 @@ paths:
                 type: object
                 required: [data]
                 properties: { data: { $ref: '#/components/schemas/Dashboard' } }
+  /me/notes:
+    get:
+      operationId: listLearningNotes
+      security: [{ sanctum: [] }]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+      responses:
+        '200':
+          description: Learning note summaries ordered by learning date and last update
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [items, nextPage]
+                    properties:
+                      items: { type: array, items: { $ref: '#/components/schemas/LearningNoteSummary' } }
+                      nextPage: { type: [integer, 'null'] }
+  /me/notes/{note}:
+    parameters:
+      - { name: note, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: getLearningNote
+      security: [{ sanctum: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/LearningNote' }
+        '404': { description: Note unavailable }
+    put:
+      operationId: saveLearningNote
+      security: [{ sanctum: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, date, lesson, document, version, saveId]
+              properties:
+                title: { type: [string, 'null'], maxLength: 180 }
+                date: { type: string, format: date }
+                lesson:
+                  oneOf:
+                    - { $ref: '#/components/schemas/NoteLessonReference' }
+                    - { type: 'null' }
+                document: { $ref: '#/components/schemas/NoteDocument' }
+                version: { type: integer, minimum: 0, description: Use zero for a new note. }
+                saveId: { type: string, format: uuid, description: Reuse the same ID when retrying the same save. }
+      responses:
+        '200': { $ref: '#/components/responses/LearningNote' }
+        '201': { $ref: '#/components/responses/LearningNote' }
+        '409': { description: The note changed since the supplied version. }
+        '422': { description: The note or lesson link failed validation. }
+    delete:
+      operationId: deleteLearningNote
+      security: [{ sanctum: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version]
+              properties:
+                version: { type: integer, minimum: 1 }
+      responses:
+        '204': { description: Note deleted }
+        '404': { description: Note unavailable }
+        '409': { description: The note changed since the supplied version. }
+  /me/notes/custom-lessons:
+    get:
+      operationId: listNoteCustomLessons
+      security: [{ sanctum: [] }]
+      responses:
+        '200':
+          description: The account's private custom lessons
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/NoteCustomLesson' } }
+    post:
+      operationId: createNoteCustomLesson
+      security: [{ sanctum: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NoteCustomLesson' }
+      responses:
+        '200': { $ref: '#/components/responses/NoteCustomLesson' }
+        '201': { $ref: '#/components/responses/NoteCustomLesson' }
+        '409': { description: The custom lesson ID is unavailable. }
+        '422': { description: The custom lesson failed validation. }
 components:
   securitySchemes:
     sanctum: { type: apiKey, in: cookie, name: interview-platform-session }
+  responses:
+    LearningNote:
+      description: The current note and its editor document
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                allOf:
+                  - { $ref: '#/components/schemas/LearningNoteSummary' }
+                  - type: object
+                    required: [document]
+                    properties:
+                      document: { $ref: '#/components/schemas/NoteDocument' }
+    NoteCustomLesson:
+      description: A private custom lesson
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: { $ref: '#/components/schemas/NoteCustomLesson' }
   schemas:
+    NoteDocument:
+      type: object
+      required: [type, content]
+      properties:
+        type: { const: doc }
+        content: { type: array, minItems: 1, items: { type: object, additionalProperties: true } }
+      description: Tiptap document using the node and mark types supported by the Notes editor.
+    NoteLessonReference:
+      type: object
+      required: [kind, id]
+      properties:
+        kind: { type: string, enum: [curriculum, custom] }
+        id: { type: string }
+    NoteCustomLesson:
+      type: object
+      required: [id, title]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string, minLength: 1, maxLength: 180 }
+    LearningNoteSummary:
+      type: object
+      required: [id, title, date, preview, version, updatedAt, lesson]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: [string, 'null'] }
+        date: { type: string, format: date }
+        preview: { type: string }
+        version: { type: integer }
+        updatedAt: { type: string, format: date-time }
+        lesson:
+          oneOf:
+            - type: 'null'
+            - allOf:
+                - { $ref: '#/components/schemas/NoteLessonReference' }
+                - type: object
+                  required: [title, href]
+                  properties:
+                    title: { type: string }
+                    href: { type: [string, 'null'] }
     LessonSummary:
       type: object
       required: [id, slug, legacyKey, title, completed]
@@ -125,6 +287,56 @@ components:
         title: { type: string }
         objective: { type: string }
         completed: { type: boolean }
+        interviewTopics:
+          type: array
+          description: Interview checklist headings included in track and competency detail results.
+          items: { $ref: '#/components/schemas/InterviewTopicHeading' }
+    InterviewTopicHeading:
+      type: object
+      required: [id, title, level]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        level: { type: string, enum: [junior, mid-level, senior] }
+    InterviewTopicLink:
+      type: object
+      required: [id, title, href]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        href: { type: string }
+    InterviewTopic:
+      allOf:
+        - { $ref: '#/components/schemas/InterviewTopicHeading' }
+        - type: object
+          required: [summary, sourceKey, source]
+          properties:
+            summary: { type: string }
+            sourceKey: { type: string }
+            source:
+              type: object
+              required: [title, url, version, locator]
+              properties:
+                title: { type: string }
+                url: { type: string, format: uri }
+                version: { type: string }
+                locator: { type: string }
+            details: { type: array, items: { type: string } }
+            related: { $ref: '#/components/schemas/InterviewTopicLink' }
+            practice: { type: boolean }
+            table:
+              type: object
+              required: [columns, rows]
+              properties:
+                columns: { type: array, items: { type: string } }
+                rows: { type: array, items: { type: array, items: { type: string } } }
+            example:
+              type: object
+              required: [language, code, expected]
+              properties:
+                language: { type: string }
+                code: { type: string }
+                expected: { type: string }
     Track:
       type: object
       required: [id, slug, title, lessons]
@@ -138,7 +350,18 @@ components:
     LessonResponse:
       type: object
       required: [data]
-      properties: { data: { $ref: '#/components/schemas/LessonSummary' } }
+      properties:
+        data:
+          allOf:
+            - { $ref: '#/components/schemas/LessonSummary' }
+            - type: object
+              properties:
+                learningContent:
+                  type: object
+                  additionalProperties: true
+                  properties:
+                    interviewTopics: { type: array, items: { $ref: '#/components/schemas/InterviewTopic' } }
+                    interviewExamTopics: { type: array, items: { $ref: '#/components/schemas/InterviewTopicLink' } }
     Attempt:
       type: object
       required: [id, status]

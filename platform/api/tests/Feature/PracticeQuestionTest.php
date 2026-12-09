@@ -23,7 +23,7 @@ final class PracticeQuestionTest extends TestCase
             })
             ->join('lessons', 'lessons.id', '=', 'lesson_questions.lesson_id')
             ->whereNull('lessons.retired_at')->count();
-        $this->assertSame(6 * DB::table('lessons')->whereNull('retired_at')->count(), $latestQuestionCount);
+        $this->assertSame(6 * DB::table('lessons')->whereNull('retired_at')->count() + 2, $latestQuestionCount);
         $this->assertSame(0, DB::table('lessons')->whereNull('retired_at')->whereNotExists(function ($query): void {
             $query->selectRaw('1')->from('lesson_questions')->whereColumn('lesson_questions.lesson_id', 'lessons.id');
         })->count());

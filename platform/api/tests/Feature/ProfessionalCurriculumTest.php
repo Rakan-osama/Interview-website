@@ -6,8 +6,8 @@ use App\Application\ContentManagement\UpdateLesson;
 use App\Domain\Curriculum\Catalog\CurriculumCatalog;
 use App\Models\Lesson;
 use App\Models\User;
-use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -20,10 +20,10 @@ final class ProfessionalCurriculumTest extends TestCase
     {
         $this->seed();
         $catalog = app(CurriculumCatalog::class);
-        $this->assertDatabaseCount('tracks', count($catalog->tracks()));
-        $this->assertDatabaseCount('lessons', count($catalog->lessons()));
+        $this->assertSame(count($catalog->tracks()), DB::table('lessons')->whereNull('retired_at')->distinct()->count('track_id'));
+        $this->assertSame(count($catalog->lessons()), DB::table('lessons')->whereNull('retired_at')->count());
         $this->assertDatabaseCount('concepts', 184);
-        $this->assertDatabaseCount('competencies', 4);
+        $this->assertDatabaseCount('competencies', 7);
         $this->assertDatabaseCount('projects', 7);
 
         $expected = ['delivery-engineering' => 18, 'caching-asynchronous-work' => 27, 'secure-backend-engineering' => 32, 'relational-data-engineering' => 24];

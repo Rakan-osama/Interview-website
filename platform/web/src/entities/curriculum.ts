@@ -21,6 +21,23 @@ export type LessonSummary = {
   sortOrder: number;
   completed: boolean;
   isTrackExam?: boolean;
+  group?: string | null;
+  examQuestionCount?: number | null;
+  interviewTopics?: InterviewTopicHeading[];
+};
+
+export type InterviewLevel = "junior" | "mid-level" | "senior";
+export type InterviewTopicHeading = { id: string; title: string; level: InterviewLevel };
+export type InterviewTopicLink = { id: string; title: string; href: string };
+export type InterviewTopic = InterviewTopicHeading & {
+  summary: string;
+  sourceKey: string;
+  source: { title: string; url: string; version: string; locator: string };
+  details?: string[];
+  related?: InterviewTopicLink;
+  table?: { columns: string[]; rows: string[][] };
+  example?: { language: string; code: string; expected: string };
+  practice?: boolean;
 };
 
 export type Track = {
@@ -31,20 +48,26 @@ export type Track = {
   description: string;
   category: string;
   section?: { slug: string; title: string; position: number } | null;
-  projectCase?: { title: string; source: string; constraint: string; failure: string; code: string; verification: string } | null;
+  projectCase?: { title: string; source: string; constraint: string; failure: string; code: string; verification: string; language?: string; expected?: string; projectSlug?: string } | null;
   lessons: LessonSummary[];
 };
 
 export type CodeExample = { language: string; label: string; code: string; walkthrough: string; expectedResult?: string };
 export type GuidedQuestion = { question: string; answer: string };
+export type TeachingExample = { title: string; language: string; code: string; expected: string; walkthrough: string; runnable?: boolean };
 export type GuidedLesson = {
   intro: string; goal: string; steps: string[]; expected: string; hint: string;
   starter: string; solution: string; checks: string;
   sources: Array<{ title: string; url: string }>;
   teaching?: {
+    presentation?: "code" | "scenario" | "focused" | "deep";
+    focusedPractice?: boolean;
+    interview?: { answer: string; followUps: Array<{ question: string; guidance: string }> };
+    opening?: TeachingExample;
+    misconceptions?: Array<{ question: string; mistake: string; why: string; correction: string }>;
     references?: Array<{ title: string; url: string }>;
     sections: Array<{ title: string; text: string }>;
-    examples: Array<{ title: string; language: string; code: string; expected: string; walkthrough: string; runnable?: boolean }>;
+    examples: TeachingExample[];
   };
   exercise?: { kind: "fixture"; fileName: string; requirements: string; runCommand: string }
     | { kind: "artifact"; label: string; verification: string[] };
@@ -64,11 +87,12 @@ export type PracticeQuestion = {
   difficulty: "foundation" | "applied" | "production" | "staff";
   title: string; prompt: string; context: string | null;
   learningSectionKey: string | null;
+  hint?: string | null;
   artifact: { kind: string; language: string; content: string; checks?: string; expected?: string; requirements?: string; localRun?: { fileName: string; requirements: string; command: string } } | null;
   required: boolean; weight: number; position: number; options: PracticeOption[];
   response: { value: { text?: string; code?: string; selected?: string[] }; score: number | null; submitted: boolean; feedback: PracticeFeedback | null } | null;
 };
-export type PracticeAttempt = { id: string; status: "in_progress" | "passed" | "needs_work"; score: number | null; submitted: number; total: number; passed: boolean; answersUnlocked: boolean; questionSetVersion: number; feedbackMode: "immediate" | "sealed"; gradingPending?: boolean; gradeScope?: "full" | "objective" | "partial"; scoredWeight?: number; possibleWeight?: number };
+export type PracticeAttempt = { id: string; status: "in_progress" | "passed" | "needs_work"; score: number | null; submitted: number; total: number; passed: boolean; answersUnlocked: boolean; questionSetVersion: number; feedbackMode: "immediate" | "sealed"; gradingPending?: boolean; gradeScope?: "full" | "objective" | "partial"; scoredWeight?: number; possibleWeight?: number; plannerOutcome?: "pending" | "passed" | "needs_work" | "ungraded" | null };
 export type PracticeQuestionSet = {
   lessonId: string; version: number; latestVersion: number; feedbackMode: "immediate" | "sealed"; latestFeedbackMode: "immediate" | "sealed";
   attempt: PracticeAttempt | null; questions: PracticeQuestion[];
@@ -94,7 +118,7 @@ export type ConceptContent = {
   glossary?: Array<{ term: string; definition: string }>;
   verificationChecklist?: string[];
   reviewStatus?: "draft" | "automated_verified" | "editorial_reviewed" | "needs_update";
-  reviewedAt?: string;
+  reviewedAt?: string | null;
 };
 export type LessonLearningContent = {
   schemaVersion: number;
@@ -135,8 +159,10 @@ export type LessonLearningContent = {
   verificationChecklist: string[];
   codeExamples: CodeExample[];
   sources: LearningSource[];
+  interviewTopics?: InterviewTopic[];
+  interviewExamTopics?: InterviewTopicLink[];
   reviewStatus?: "draft" | "automated_verified" | "editorial_reviewed" | "needs_update";
-  reviewedAt?: string;
+  reviewedAt?: string | null;
 };
 export type LessonVisual = {
   id: string;
@@ -147,7 +173,9 @@ export type LessonVisual = {
   caption: string;
   altText: string;
   data: {
-    nodes: Array<{ id: string; label: string; group?: string }>;
+    width?: number;
+    height?: number;
+    nodes: Array<{ id: string; label: string; group?: string; x?: number; y?: number }>;
     edges: Array<{ from: string; to: string; label?: string }>;
     annotations?: Array<{ label: string; text: string }>;
   };
@@ -159,7 +187,7 @@ export type LearningSource = {
   publisher: string;
   applicableVersion?: string | null;
   sectionLocator?: string | null;
-  reviewedAt?: string;
+  reviewedAt?: string | null;
   isPrimary?: boolean;
 };
 
@@ -176,6 +204,7 @@ export type Competency = {
 };
 
 export type Lesson = LessonSummary & {
+  metadata?: { level: "foundation" | "applied" | "production"; outcomes: string[]; prerequisites: Array<{ id: string; title: string; slug: string; trackSlug: string }> } | null;
   explanation: string;
   plainExplanation: string;
   interviewQuestion: string;
@@ -192,7 +221,8 @@ export type Lesson = LessonSummary & {
   guidedLesson?: GuidedLesson | null;
   contentDepth: "full" | "brief";
   canonicalPath: string;
-  retiredFrom: { id: string; title: string; reason: string } | null;
+  retiredFrom: { id: string; title: string; reason: string; historyPath?: string | null; studyTopic?: InterviewTopicLink | null } | null;
+  archive?: { trackSlug: string; hasPractice: boolean; studyTopic?: InterviewTopicLink | null } | null;
   sources: LearningSource[];
   rubric: RubricCriterion[];
   interview: { scenario: string; question: string; answerStructure: string[]; modelAnswer: string };

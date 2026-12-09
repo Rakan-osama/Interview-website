@@ -2,7 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Domain\Curriculum\ContentFingerprint;
+use App\Domain\Curriculum\ProjectWalkthrough;
+use App\Domain\Curriculum\WalletTeaching;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class LibraryController extends Controller
@@ -29,10 +33,19 @@ class LibraryController extends Controller
                 'reviewedAt' => $source->reviewed_at, 'isPrimary' => (bool) $source->is_primary,
             ]);
 
+        $review = DB::table('content_reviews')->where('resource_type', 'concept')->where('resource_id', $concept->id)->first();
+        $reviewStatus = ContentFingerprint::reviewStatus('concept', $concept->id);
+        $content = json_decode($concept->content, true, flags: JSON_THROW_ON_ERROR);
+        $lesson = isset($content['exampleLessonKey']) ? DB::table('lessons as l')->join('tracks as t', 't.id', '=', 'l.track_id')
+            ->where('l.legacy_key', $content['exampleLessonKey'])->whereNull('l.retired_at')
+            ->select('l.slug', 'l.title', 't.slug as trackSlug')->first() : null;
+
         return response()->json(['data' => [
             ...(array) $concept,
             'group' => $concept->group_name,
-            'content' => json_decode($concept->content, true),
+            'content' => [...$content, 'reviewStatus' => $reviewStatus,
+                'reviewedAt' => $reviewStatus === 'editorial_reviewed' ? $review?->reviewed_at : null],
+            'exampleLesson' => $lesson,
             'references' => $sources,
         ]]);
     }
@@ -48,7 +61,9 @@ class LibraryController extends Controller
         abort_unless($guide, 404);
         $sections = DB::table('guide_sections')->where('feature_guide_id', $guide->id)->orderBy('position')->get()->map(fn ($section) => [...(array) $section, 'content' => json_decode($section->content, true)]);
 
-        return response()->json(['data' => [...(array) $guide, 'sections' => $sections]]);
+        return response()->json(['data' => [...(array) $guide, 'sections' => $sections] + ($slug === 'wallet'
+            ? ['visuals' => WalletTeaching::visuals(), 'references' => WalletTeaching::SOURCES, 'projectSlug' => 'project-2']
+            : [])]);
     }
 
     public function resources(): JsonResponse
@@ -65,8 +80,29 @@ class LibraryController extends Controller
     public function projects(): JsonResponse
     {
         $projects = DB::table('projects')->get()->sortBy(fn ($project) => (int) $project->legacy_key)->values()
-            ->map(fn ($project) => [...(array) $project, 'content' => json_decode($project->content, true)]);
+            ->map($this->projectPayload(...));
 
         return response()->json(['data' => $projects]);
+    }
+
+    public function project(Request $request, string $slug): JsonResponse
+    {
+        $project = DB::table('projects')->where('slug', $slug)->first();
+        abort_unless($project, 404);
+
+        $tasks = DB::table('study_tasks')->where('user_id', $request->user()->id)->where('project_slug', $slug)
+            ->get(['project_step', 'completed_at'])->mapWithKeys(fn ($task) => [
+                $task->project_step => $task->completed_at ? 'done' : 'planned',
+            ]);
+
+        return response()->json(['data' => $this->projectPayload($project) + ['taskStatus' => (object) $tasks->all()]]);
+    }
+
+    private function projectPayload(object $project): array
+    {
+        return [...(array) $project, 'content' => [
+            ...json_decode($project->content, true, flags: JSON_THROW_ON_ERROR),
+            'walkthrough' => ProjectWalkthrough::for($project->slug),
+        ]];
     }
 }

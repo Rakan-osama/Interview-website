@@ -3,6 +3,9 @@
 namespace Tests\Feature;
 
 use App\Domain\Curriculum\Catalog\CurriculumCatalog;
+use App\Domain\Curriculum\FocusedDesign;
+use App\Models\LessonQuestion;
+use App\Models\PracticeAttempt;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -18,20 +21,25 @@ final class CurriculumLearningPathTest extends TestCase
         $this->actingAs(User::factory()->create());
         $tracks = collect($this->getJson('/api/v1/tracks')->assertOk()->json('data'));
         $this->assertSame([
-            'php', 'oop', 'solid', 'laravel', 'patterns', 'system-design', 'sql', 'apis', 'problem-solving', 'security',
-            'computing', 'delivery', 'feature-design', 'commerce', 'engineering-practice',
+            'php', 'oop', 'solid', 'problem-solving', 'computing', 'sql', 'apis', 'laravel', 'patterns', 'security',
+            'system-design', 'delivery', 'feature-design', 'commerce', 'engineering-practice',
         ], $tracks->pluck('section.slug')->unique()->values()->all());
         $this->assertEqualsCanonicalizing(
             collect(app(CurriculumCatalog::class)->lessons())->pluck('legacyKey')->all(),
             $tracks->pluck('lessons')->flatten(1)->pluck('legacyKey')->all(),
         );
-        $this->assertSame(['1-1', '1-4', '1-2', '1-5', '1-0'], array_column(
-            $tracks->firstWhere('slug', 'solid-principles')['lessons'],
-            'legacyKey',
-        ));
+        foreach (FocusedDesign::TRACKS as $slug => $keys) {
+            $lessons = $tracks->firstWhere('slug', $slug)['lessons'];
+            $this->assertSame([...$keys, 'track-exam:'.$slug], array_column($lessons, 'legacyKey'));
+            $this->assertSame($slug === 'design-patterns-7' ? 8 : 6, end($lessons)['examQuestionCount']);
+        }
+        $this->assertSame(['Encapsulation', 'Abstraction', 'Inheritance', 'Polymorphism', 'Object-Oriented Programming Exam'],
+            array_column($tracks->firstWhere('slug', 'oop-solid-1')['lessons'], 'title'));
         $patterns = $tracks->where('section.slug', 'patterns')->values();
-        $this->assertSame(['Creational Patterns', 'Structural Patterns', 'Behavioral Patterns', 'Applied Design Patterns'], $patterns->pluck('title')->all());
-        $this->assertSame([5, 7, 11], $patterns->take(3)->map(fn (array $track): int => count($track['lessons']))->all());
+        $this->assertSame(['Design Patterns'], $patterns->pluck('title')->all());
+        $this->assertSame(['Creational', 'Structural', 'Behavioral', 'Data access'], array_values(array_unique(array_filter(
+            array_column($patterns->sole()['lessons'], 'group'),
+        ))));
         $sql = $tracks->where('section.slug', 'sql')->values();
         $this->assertSame(['SQL Fundamentals', 'Relational Data Modeling', 'Database Performance', 'Database Internals'], $sql->pluck('title')->all());
         $this->assertSame(['sql-foundation:crud', 'sql-foundation:select'], array_slice(array_column($sql->first()['lessons'], 'legacyKey'), 0, 2));
@@ -69,5 +77,52 @@ final class CurriculumLearningPathTest extends TestCase
         foreach ($examQuestions as $question) {
             $this->assertStringNotContainsString($question['prompt'], $publicContent);
         }
+
+        $this->getJson('/api/v1/tracks/software-engineering-patterns-behavioral')
+            ->assertOk()->assertJsonPath('data.slug', 'design-patterns-7');
+        $strategy = DB::table('lessons')->where('legacy_key', 'se:patterns-behavioral:strategy')->first();
+        $oldStrategy = DB::table('lessons')->where('legacy_key', '7-0')->first();
+        $saved = PracticeAttempt::create([
+            'user_id' => auth()->id(), 'lesson_id' => $oldStrategy->id, 'score' => 85,
+            'status' => 'passed', 'question_set_version' => 6, 'completed_at' => now(),
+        ]);
+        $savedQuestion = LessonQuestion::create([
+            'lesson_id' => $oldStrategy->id, 'version' => 6, 'slug' => 'saved-question',
+            'type' => 'short_answer', 'difficulty' => 'applied', 'title' => 'Saved Strategy question',
+            'prompt' => 'Which rate policy should execute?', 'answer' => ['direct' => 'The selected rate policy.'],
+            'weight' => 100, 'is_required' => true, 'position' => 0,
+        ]);
+        $saved->responses()->create(['lesson_question_id' => $savedQuestion->id,
+            'response' => ['text' => 'Use the selected implementation.'], 'score' => 85, 'submitted_at' => now()]);
+        $this->getJson('/api/v1/tracks/design-patterns-7/lessons/strategy-0')
+            ->assertOk()->assertJsonPath('data.id', $strategy->id)->assertJsonPath('data.completed', true);
+        $this->getJson('/api/v1/tracks/design-patterns-7/lessons/strategy-0?history=1')
+            ->assertOk()->assertJsonPath('data.id', $oldStrategy->id)->assertJsonPath('data.archive.hasPractice', true);
+        $this->postJson('/api/v1/lessons/'.$oldStrategy->id.'/practice-attempts')->assertGone();
+        $this->assertDatabaseHas('practice_attempts', ['id' => $saved->id, 'lesson_id' => $oldStrategy->id, 'score' => 85]);
+        $this->getJson('/api/v1/lessons/'.$oldStrategy->id.'/questions?attempt='.$saved->id)->assertOk()
+            ->assertJsonPath('data.version', 6)->assertJsonPath('data.questions.0.response.value.text', 'Use the selected implementation.');
+        $this->getJson('/api/v1/tracks/software-engineering-patterns-creational/lessons/singleton')
+            ->assertOk()->assertJsonPath('data.archive.trackSlug', 'design-patterns-7');
+        $patternsExam = collect($patterns->sole()['lessons'])->last();
+        $this->getJson('/api/v1/lessons/'.$patternsExam['id'].'/questions')->assertOk()
+            ->assertJsonCount(8, 'data.questions')->assertJsonPath('data.feedbackMode', 'sealed');
+        $base = '/api/v1/lessons/'.$patternsExam['id'];
+        $this->getJson($base.'/answers')->assertForbidden();
+        config(['assessment.openai.key' => null]);
+        $examAttempt = $this->postJson($base.'/practice-attempts', ['latest' => true])->assertCreated()
+            ->assertJsonPath('data.questionSetVersion', 8)->assertJsonPath('data.total', 8)->json('data.id');
+        $attemptPath = '/api/v1/practice-attempts/'.$examAttempt;
+        $questions = $this->getJson($attemptPath)->assertOk()->json('data.questions');
+        foreach ($questions as $question) {
+            $correct = DB::table('question_options')->where('lesson_question_id', $question['id'])
+                ->where('is_correct', true)->value('option_key');
+            $this->putJson($attemptPath.'/responses/'.$question['id'], [
+                'response' => $correct ? ['selected' => [$correct]] : ['text' => 'I would explain the boundary and verify how it behaves on failure.'],
+                'submit' => true,
+            ])->assertOk()->assertJsonPath('data.feedback', null);
+        }
+        $this->postJson($attemptPath.'/complete')->assertOk()->assertJsonPath('data.answersUnlocked', true);
+        $this->getJson($base.'/answers?version=8')->assertOk()->assertJsonCount(8, 'data.questions');
     }
 }

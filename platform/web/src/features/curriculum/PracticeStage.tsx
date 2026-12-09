@@ -1,22 +1,28 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, RotateCcw, Target } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import type { Lesson, PracticeAttempt, PracticeQuestion, PracticeQuestionSet } from "../../entities/curriculum";
 import { apiErrorMessage, apiRequest } from "../../shared/api/client";
 import { CodeExampleBlock } from "./PhpEditor";
 import { PhpWorkspace } from "./PhpWorkspace";
+import { ExerciseHint } from "./GuidedPhpLesson";
+import { plannerKey } from "../planner/plannerApi";
 
-export function PracticeStage({ lesson, reviewSection }: { lesson: Lesson; reviewSection: (sectionId: string) => void }) {
+export function PracticeStage({ lesson, reviewSection, initialAttempt }: { lesson: Lesson; reviewSection: (sectionId: string) => void; initialAttempt?: string }) {
   const client = useQueryClient();
   const key = ["practice", lesson.id];
-  const [selectedAttempt, setSelectedAttempt] = useState<string>();
+  const [selectedAttempt, setSelectedAttempt] = useState(initialAttempt);
   const query = useQuery({
     queryKey: [...key, selectedAttempt],
     queryFn: () => apiRequest<PracticeQuestionSet>(`/lessons/${lesson.id}/questions${selectedAttempt ? `?attempt=${encodeURIComponent(selectedAttempt)}` : ""}`),
     refetchInterval: ({ state }) => state.data?.attempt?.gradingPending || state.data?.questions.some((question) => question.response?.feedback?.state === "pending") ? 2000 : false,
   });
   const [index, setIndex] = useState(0);
+  const plannerOutcome = query.data?.attempt?.plannerOutcome;
+  useEffect(() => {
+    if (plannerOutcome === "passed") void client.invalidateQueries({ queryKey: plannerKey });
+  }, [client, plannerOutcome, query.data?.attempt?.id]);
   const questions = query.data?.questions ?? [];
   const start = useMutation({
     mutationFn: (latest: boolean) => apiRequest<PracticeAttempt>(`/lessons/${lesson.id}/practice-attempts`, { method: "POST", body: JSON.stringify({ latest }) }),
@@ -34,6 +40,7 @@ export function PracticeStage({ lesson, reviewSection }: { lesson: Lesson; revie
       void client.invalidateQueries({ queryKey: ["track", lesson.track.slug] });
       void client.invalidateQueries({ queryKey: ["dashboard"] });
       void client.invalidateQueries({ queryKey: ["tracks"] });
+      void client.invalidateQueries({ queryKey: plannerKey });
     },
   });
   if (query.isPending) return <div className="training-body"><p>Loading the practice set…</p></div>;
@@ -42,7 +49,7 @@ export function PracticeStage({ lesson, reviewSection }: { lesson: Lesson; revie
   const attempt = query.data.attempt;
   const latestVersion = query.data.latestVersion;
   const switchAttempt = <div className="button-row">
-    {(latestVersion > attempt.questionSetVersion || query.data.latestFeedbackMode !== attempt.feedbackMode) && <button type="button" className="button secondary" disabled={start.isPending} onClick={() => start.mutate(true)}>Open updated question set</button>}
+    {!lesson.archive && (latestVersion > attempt.questionSetVersion || query.data.latestFeedbackMode !== attempt.feedbackMode) && <button type="button" className="button secondary" disabled={start.isPending} onClick={() => start.mutate(true)}>Open updated question set</button>}
     {query.data.otherInProgress.map((saved) => <button key={saved.id} type="button" className="button secondary" disabled={start.isPending} onClick={() => { setSelectedAttempt(saved.id); setIndex(0); }}>Resume saved attempt (version {saved.version})</button>)}
     {query.data.recentResults.length > 0 && <label>
       <span>Previous results</span>{" "}
@@ -116,6 +123,7 @@ function QuestionCard({ attemptId, question, refresh }: { attemptId: string; que
         </label>)}
       </fieldset>
       : <label className="written-response"><span>Your written answer</span><textarea readOnly={submitted || responseMutation.isPending} value={text} onChange={(event) => setText(event.target.value)} placeholder="Answer the question in one to three sentences." /></label>}
+    {!submitted && coding && question.hint && <ExerciseHint hint={question.hint} />}
     {!submitted && <div className="answer-actions">
       <button className="button secondary" disabled={responseMutation.isPending || !canSubmit} onClick={() => responseMutation.mutate(false)}>Save draft</button>
       <button className="button" disabled={responseMutation.isPending || !canSubmit} onClick={() => responseMutation.mutate(true)}>{coding ? "Submit code" : "Submit answer"}</button>
@@ -172,8 +180,11 @@ function AttemptResult({ lesson, attempt, questions, retry, pending }: { lesson:
     <h2>{attempt.feedbackMode === "sealed" ? "Exam complete" : "Practice complete"}</h2>
     {attempt.score !== null && <p className="result-score passed">{label} {attempt.score} / 100</p>}
     {attempt.gradingPending && <p role="status">Written grading is in progress. This page updates when feedback arrives.</p>}
+    {attempt.plannerOutcome === "passed" && <p><CheckCircle2 size={17} aria-hidden="true" /> Passed for your <Link to="/planner">study planner</Link>.</p>}
+    {attempt.plannerOutcome === "needs_work" && <p>Your study planner records a pass at 70% of graded work. Review the feedback and try again.</p>}
+    {attempt.plannerOutcome === "ungraded" && <p>A graded result is needed to record a pass in your study planner.</p>}
     {attempt.scoredWeight !== undefined && attempt.scoredWeight !== attempt.possibleWeight && <p>{attempt.scoredWeight} of {attempt.possibleWeight} available points were graded.</p>}
-    <div className="button-row"><Link className="button" to={`/tracks/${lesson.track.slug}/lessons/${lesson.slug}/answers?version=${attempt.questionSetVersion}`}>Full answer reference</Link><button className="button secondary" disabled={pending} onClick={retry}><RotateCcw size={17} /> Retry set</button></div>
+    <div className="button-row"><Link className="button" to={`/tracks/${lesson.track.slug}/lessons/${lesson.slug}/answers?version=${attempt.questionSetVersion}${lesson.archive ? "&history=1" : ""}`}>Full answer reference</Link>{!lesson.archive && <button className="button secondary" disabled={pending} onClick={retry}><RotateCcw size={17} /> Retry set</button>}</div>
     <section className="practice-review" aria-label="Your answers and worked solutions">
       {questions.map((question) => <details key={question.id}>
         <summary>{question.prompt}</summary>

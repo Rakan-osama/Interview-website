@@ -1,19 +1,24 @@
-import { useState } from "react";
+import { ChevronDown, Lightbulb } from "lucide-react";
+import { useId, useState, type ReactNode } from "react";
 import type { GuidedLesson, LessonLearningContent } from "../../entities/curriculum";
 import { CodeExampleBlock } from "./PhpEditor";
 import { downloadExercise, PhpWorkspace } from "./PhpWorkspace";
 
-type GuidedProps = { lesson: GuidedLesson; content?: LessonLearningContent; startExam: () => void };
+type GuidedProps = { lesson: GuidedLesson; content?: LessonLearningContent; startExam: () => void; embedded?: boolean; visuals?: ReactNode; overview?: ReactNode };
 
-export function GuidedLessonView({ lesson, content, startExam }: GuidedProps) {
+export function GuidedLessonView({ lesson, content, startExam, embedded = false, visuals, overview }: GuidedProps) {
   const exercise = lesson.exercise;
-  if (!exercise) return <GuidedPhpLesson lesson={lesson} content={content} startExam={startExam} />;
+  if (lesson.teaching?.focusedPractice) return <article className={embedded ? "lesson-learning guided-lesson-content" : "training-body lesson-learning"}>
+    <GuidedOpening lesson={lesson} visuals={visuals} overview={overview} />
+    <div id="how-it-works"><TopicDetails lesson={lesson} content={content} /></div>
+    <Interview lesson={lesson} />
+    <GuidedSources lesson={lesson} content={content} startExam={startExam} />
+  </article>;
+  if (!exercise) return <GuidedPhpLesson lesson={lesson} content={content} startExam={startExam} embedded={embedded} visuals={visuals} overview={overview} />;
 
-  return <article className="training-body lesson-learning">
-    <h2>What it means</h2>
-    <p>{lesson.intro}</p>
-    <p><strong>Your goal</strong> {lesson.goal}</p>
-    <section className="lesson-block">
+  return <article className={embedded ? "lesson-learning guided-lesson-content" : "training-body lesson-learning"}>
+    <GuidedOpening lesson={lesson} visuals={visuals} overview={overview} />
+    <section className="lesson-block" id="exercise">
       <h3>{exercise.kind === "fixture" ? "Run the local exercise" : exercise.label}</h3>
       {exercise.kind === "fixture" && <>
         <p>{exercise.requirements}</p>
@@ -22,64 +27,141 @@ export function GuidedLessonView({ lesson, content, startExam }: GuidedProps) {
         <pre dir="ltr"><code>{exercise.runCommand}</code></pre>
       </>}
       <CodeExampleBlock code={lesson.starter} language={exercise.kind === "fixture" ? "php" : undefined} />
-      <details><summary>Reveal a hint</summary><p>{lesson.hint}</p></details>
+      <ExerciseHint hint={lesson.hint} />
     </section>
-    <section className="lesson-block">
+    <section className="lesson-block" id="how-it-works">
       <h3>Walk through what happens</h3>
       <ol>{lesson.steps.map((step) => <li key={step}>{step}</li>)}</ol>
       <p>{lesson.expected}</p>
-      <details><summary>Show the worked fix</summary>
+      <LessonDisclosure label="Worked solution">
         <CodeExampleBlock code={lesson.solution} language={exercise.kind === "fixture" ? "php" : undefined} label="Reference fix" />
         {exercise.kind === "fixture"
           ? <button className="button secondary" onClick={() => downloadExercise(lesson.solution + "\n" + lesson.checks, exercise.fileName)}>Download reference fix with checks</button>
           : <ul>{exercise.verification.map((step) => <li key={step}>{step}</li>)}</ul>}
-      </details>
+      </LessonDisclosure>
     </section>
     <TopicDetails lesson={lesson} content={content} />
-    <GuidedSources lesson={lesson} startExam={startExam} />
+    <Interview lesson={lesson} />
+    <GuidedSources lesson={lesson} content={content} startExam={startExam} />
   </article>;
 }
 
-function GuidedSources({ lesson, startExam }: { lesson: GuidedLesson; startExam: () => void }) {
+function GuidedSources({ lesson, content, startExam }: GuidedProps) {
   const sources = Array.from(new Map([...lesson.sources, ...(lesson.teaching?.references ?? [])].map((source) => [source.url, source])).values());
   return <section className="lesson-block">
     <h3>Sources</h3>
-    <ul>{sources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.title}</a></li>)}</ul>
-    <button type="button" className="button" onClick={startExam}>Open practice</button>
+    <ul>{sources.map((source) => {
+      const metadata = content?.sources.find((item) => item.url === source.url);
+      return <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.title}</a>{metadata && <p>{[metadata.applicableVersion, metadata.sectionLocator].filter(Boolean).join(" — ")}</p>}</li>;
+    })}</ul>
+    <button type="button" id={lesson.teaching?.focusedPractice ? "exercise" : undefined} className="button" onClick={startExam}>Open practice</button>
   </section>;
 }
 
-export function GuidedPhpLesson({ lesson, content, startExam }: GuidedProps) {
+export function GuidedPhpLesson({ lesson, content, startExam, embedded = false, visuals, overview }: GuidedProps) {
   const [code, setCode] = useState(lesson.starter);
 
-  return <article className="training-body lesson-learning">
-    <h2>What it means</h2>
-    <p>{lesson.intro}</p>
-    <p><strong>Your goal</strong> {lesson.goal}</p>
-    <section className="lesson-block">
+  return <article className={embedded ? "lesson-learning guided-lesson-content" : "training-body lesson-learning"}>
+    <GuidedOpening lesson={lesson} visuals={visuals} overview={overview} />
+    <section className="lesson-block" id="exercise">
       <h3>Try the code</h3>
       <p>Predict what the starter prints. Run it, edit it, then check your fix.</p>
       <PhpWorkspace code={code} onChange={setCode} starter={lesson.starter} checks={lesson.checks} expected={lesson.expected} />
-      {!!lesson.checks && <details><summary>Inspect the test cases</summary><CodeExampleBlock code={lesson.checks} language="php" label="Exercise test cases" /></details>}
+      {!!lesson.checks && <LessonDisclosure label="Test cases"><CodeExampleBlock code={lesson.checks} language="php" label="Exercise test cases" /></LessonDisclosure>}
       <p>To run the downloaded script locally with PHP 8.3, use <code>php exercise.php</code>.</p>
-      <details><summary>Reveal a hint</summary><p>{lesson.hint}</p></details>
+      <ExerciseHint hint={lesson.hint} />
     </section>
-    <section className="lesson-block">
+    <section className="lesson-block" id="how-it-works">
       <h3>Walk through what happens</h3>
       <ol>{lesson.steps.map((step) => <li key={step}>{step}</li>)}</ol>
       <p>{lesson.expected}</p>
-      <details><summary>Show the reference fix</summary><CodeExampleBlock code={lesson.solution} language="php" label="Reference fix" /><button type="button" className="button secondary" onClick={() => setCode(lesson.solution)}>Load fix in editor</button></details>
+      <LessonDisclosure label="Worked solution">
+        <CodeExampleBlock code={lesson.solution} language="php" label="Reference fix" />
+        <button type="button" className="button secondary" onClick={() => setCode(lesson.solution)}>Load fix in editor</button>
+      </LessonDisclosure>
     </section>
     <TopicDetails lesson={lesson} content={content} />
-    <GuidedSources lesson={lesson} startExam={startExam} />
+    <Interview lesson={lesson} />
+    <GuidedSources lesson={lesson} content={content} startExam={startExam} />
   </article>;
 }
 
-function TopicDetails({ lesson, content }: Omit<GuidedProps, "startExam">) {
-  if (lesson.teaching) return <>
-    {lesson.teaching.sections.map(({ title, text }) => <section className="lesson-block" key={title}><h3>{title}</h3><p>{text}</p></section>)}
-    {lesson.teaching.examples.map((item) => <WorkedExample key={item.title} {...item} runnable={item.runnable ?? item.language === "php"} />)}
+function GuidedOpening({ lesson, visuals, overview }: { lesson: GuidedLesson; visuals?: ReactNode; overview?: ReactNode }) {
+  const { presentation, opening, interview, focusedPractice } = lesson.teaching ?? {};
+  return <>
+    {presentation === "deep" && <nav className="lesson-toc" aria-label="On this page"><strong>On this page</strong>
+      <ol><li><a href="#core-idea">Core idea</a></li>
+        <li><a href="#how-it-works">{focusedPractice ? "Explanation and examples" : "Walkthrough"}</a></li>
+        {interview && <li><a href="#in-the-interview">Interview practice</a></li>}
+        <li><a href="#exercise">{focusedPractice ? "Lesson practice" : "Exercise"}</a></li></ol>
+    </nav>}
+    {opening && <WorkedExample {...opening} />}
+    {overview}
+    {presentation === "scenario" && visuals}
+    <section id="core-idea" className="guided-opening">
+      <h2>{presentation === "scenario" ? "The scenario" : "What it means"}</h2>
+      <p>{lesson.intro}</p><p><strong>Your goal</strong> {lesson.goal}</p>
+    </section>
+    {presentation !== "scenario" && visuals}
   </>;
+}
+
+export function ExerciseHint({ hint }: { hint: string }) {
+  const id = useId();
+  const [open, show] = useState(false);
+  if (!hint) return null;
+  return <aside className="exercise-hint">
+    <button type="button" className="button secondary" aria-expanded={open} aria-controls={id} onClick={() => show(!open)}>
+      <Lightbulb size={18} aria-hidden="true" /> {open ? "Hide hint" : "Show hint"} <ChevronDown size={16} aria-hidden="true" />
+    </button>
+    <div id={id} hidden={!open}><p>{hint}</p></div>
+  </aside>;
+}
+
+function Interview({ lesson }: { lesson: GuidedLesson }) {
+  const interview = lesson.teaching?.interview;
+  if (!interview) return null;
+  return <section id="in-the-interview" className="lesson-block lesson-interview">
+    <h3>Interview practice</h3>
+    <div className="lesson-interview-answer">
+      <h4>Example opening answer</h4>
+      <p>{interview.answer}</p>
+    </div>
+    {interview.followUps.length > 0 && <div className="lesson-interview-questions">
+      <h4>Follow-up questions</h4>
+      {interview.followUps.map(({ question, guidance }) => <LessonDisclosure key={question} label={question} action="answer">
+        <p>{guidance}</p>
+      </LessonDisclosure>)}
+    </div>}
+  </section>;
+}
+
+function LessonDisclosure({ label, action, children }: { label: string; action?: string; children: ReactNode }) {
+  return <details className="lesson-disclosure">
+    <summary>
+      <span>{label}</span>
+      <span className="lesson-disclosure-indicator" aria-hidden="true">
+        {action && <span className="lesson-disclosure-action"><span>Show {action}</span><span>Hide {action}</span></span>}
+        <ChevronDown size={18} />
+      </span>
+    </summary>
+    <div className="lesson-disclosure-body">{children}</div>
+  </details>;
+}
+
+function TopicDetails({ lesson, content }: Omit<GuidedProps, "startExam">) {
+  if (lesson.teaching) {
+    const sections = lesson.teaching.sections.filter(({ text }) => ![lesson.intro, lesson.expected, lesson.steps.join(" ")].includes(text));
+    const examples = lesson.teaching.examples.filter((example) => example.code !== lesson.solution && example.code !== lesson.teaching?.opening?.code);
+    const details = <>
+    {sections.map(({ title, text }) => <section className="lesson-block" key={title}><h3>{title}</h3><p>{text}</p></section>)}
+    {!!lesson.teaching.misconceptions?.length && <section className="lesson-block" id="common-mistakes"><h3>Common misunderstandings</h3>{lesson.teaching.misconceptions.map((item) => <article key={item.question}><h4>{item.question}</h4><p><strong>Mistaken answer:</strong> {item.mistake}</p><p><strong>Why it fails:</strong> {item.why}</p><p><strong>Better reasoning:</strong> {item.correction}</p></article>)}</section>}
+    {examples.map((item) => <WorkedExample key={item.title} {...item} runnable={item.runnable ?? item.language === "php"} />)}
+    </>;
+    return lesson.teaching.presentation === "focused" && (sections.length > 0 || examples.length > 0)
+      ? <details className="lesson-block supplemental-lesson"><summary>More explanation and examples</summary>{details}</details>
+      : details;
+  }
   if (!content) return null;
   const sections = content.sections.filter(({ id }) => ["how-it-works", "common-mistakes", "production-use"].includes(id));
   const example = content.artifacts.find(({ kind, content: code, expectedResult }) =>

@@ -16,6 +16,8 @@ const LibraryDetailPage = lazy(() => import("../features/library/LibraryDetailPa
 const ProgressPage = lazy(() => import("../features/progress/ProgressPage"));
 const TrackPage = lazy(() => import("../features/curriculum/TrackPage"));
 const ProjectsPage = lazy(() => import("../features/projects/ProjectsPage"));
+const PlannerPage = lazy(() => import("../features/planner/PlannerPage"));
+const NotesPage = lazy(() => import("../features/notes/NotesPage"));
 const CompetenciesPage = lazy(() => import("../features/competencies/CompetenciesPage"));
 const CompetencyDetailPage = lazy(() => import("../features/competencies/CompetencyDetailPage"));
 
@@ -32,6 +34,8 @@ const router = createBrowserRouter([
       { path: "/competencies/:slug", element: <CompetencyDetailPage /> },
       { path: "/tracks/:trackSlug", element: <TrackPage /> },
       { path: "/progress", element: <ProgressPage /> },
+      { path: "/planner", element: <PlannerPage /> },
+      { path: "/notes/:noteId?", element: <NotesPage /> },
       { path: "/tracks/:trackSlug/lessons/:lessonSlug", element: <LessonPage /> },
       { path: "/tracks/:trackSlug/lessons/:lessonSlug/answers", element: <AnswerReferencePage /> },
       { path: "/admin", element: <AdminPage /> },
@@ -42,6 +46,7 @@ const router = createBrowserRouter([
       { path: "/guides/:slug", element: <LibraryDetailPage /> },
       { path: "/resources", element: <LibraryPage /> },
       { path: "/projects", element: <ProjectsPage /> },
+      { path: "/projects/:projectSlug", element: <ProjectsPage /> },
       { path: "*", element: <Navigate to="/dashboard" replace /> },
     ],
   }] },

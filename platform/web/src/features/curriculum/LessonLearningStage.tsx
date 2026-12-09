@@ -7,9 +7,24 @@ import { LessonDocumentSection as ContentSection, PracticeLinks } from "./Lesson
 import { buildLessonDocumentOutline } from "./lessonDocumentOutline";
 import { GuidedLessonView } from "./GuidedPhpLesson";
 import { CodeExampleBlock } from "./PhpEditor";
+import { InterviewChecklist } from "./InterviewChecklist";
 
 export function LessonLearningStage({ lesson, startAnswer }: { lesson: Lesson; startAnswer: () => void }) {
-  if (lesson.guidedLesson) return <GuidedLessonView lesson={lesson.guidedLesson} content={lesson.learningContent} startExam={startAnswer} />;
+  const { interviewTopics, interviewExamTopics } = lesson.learningContent;
+  const checklist = Boolean(interviewTopics?.length || interviewExamTopics?.length) &&
+    <InterviewChecklist topics={interviewTopics} examTopics={interviewExamTopics} startPractice={startAnswer} />;
+  if (lesson.guidedLesson) return <div className="training-body lesson-learning guided-lesson-document">
+    {checklist}
+    <GuidedLessonView lesson={lesson.guidedLesson} content={lesson.learningContent} startExam={startAnswer} embedded
+      overview={lesson.metadata && <section className="lesson-overview" aria-label="Learning goals and prerequisites">
+        <span className="status-pill">{lesson.metadata.level}</span>
+        <h2>What you will learn</h2><ul>{lesson.metadata.outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}</ul>
+        {lesson.metadata.prerequisites.length > 0 && <><h3>Helpful prerequisites</h3><ul>{lesson.metadata.prerequisites.map((item) => <li key={item.id}><Link to={`/tracks/${item.trackSlug}/lessons/${item.slug}`}>{item.title}</Link></li>)}</ul></>}
+      </section>}
+      visuals={lesson.visuals.length > 0 ? <section className="lesson-block" aria-label="Technical diagrams"><h2>See the flow</h2>{lesson.visuals.map((visual) => <TechnicalDiagram key={visual.id} visual={visual} />)}</section> : undefined} />
+    {lesson.learningContent.glossary.length > 0 && <section className="lesson-block"><h2>Key terms</h2><dl className="lesson-glossary">{lesson.learningContent.glossary.map((item) => <div key={item.term}><dt>{item.term}</dt><dd>{item.definition}</dd></div>)}</dl></section>}
+    {lesson.concepts.length > 0 && <section className="lesson-block"><h2>Related concepts</h2><ul>{lesson.concepts.map((item) => <li key={item.slug}><Link to={`/concepts/${item.slug}`}>{item.title}</Link></li>)}</ul></section>}
+  </div>;
   const content = lesson.learningContent;
   const sections = buildLessonDocumentOutline(content, {
     hasVisuals: lesson.visuals.length > 0,
@@ -20,6 +35,8 @@ export function LessonLearningStage({ lesson, startAnswer }: { lesson: Lesson; s
     <div className="lesson-reading-meta"><span className="status-pill">Documentation lesson</span><span>{content.readingMinutes} minute read</span><span>{content.depth === "full" ? "Core to Staff" : "Focused brief"}</span></div>
     <h2>{lesson.title}</h2>
     <nav className="lesson-toc" aria-label="On this page"><strong>On this page</strong><ol>{sections.map(({ id, label }) => <li key={id}><a href={`#${id}`}>{label}</a></li>)}</ol></nav>
+
+    {checklist}
 
     <ContentSection id="overview" label="In one minute" title={`Why ${lesson.title} matters`}>
       <p>{content.overview.summary}</p>

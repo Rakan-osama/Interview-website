@@ -3,6 +3,8 @@
 return [
     'reviewed_at' => '2026-11-24',
     'sources' => [
+        ...require __DIR__.'/foundation_sources.php',
+        ...require __DIR__.'/interview_sources.php',
         ...require __DIR__.'/laravel_curriculum_sources.php',
         'openapi-3-1' => [
             'title' => 'OpenAPI Specification 3.1.1', 'publisher' => 'OpenAPI Initiative',
@@ -244,6 +246,12 @@ return [
             'title' => 'Software Engineering at Google', 'publisher' => 'Google',
             'url' => 'https://abseil.io/resources/swe-book/html/toc.html', 'version' => 'Online edition', 'section' => 'Engineering Practices and Maintainability',
             'keywords' => ['design', 'testing', 'maintenance', 'review', 'architecture', 'pattern'],
+        ],
+        'clean-coder-srp' => [
+            'title' => 'The Single Responsibility Principle', 'publisher' => 'Robert C. Martin',
+            'url' => 'https://blog.cleancoder.com/uncle-bob/2014/05/08/SingleReponsibilityPrinciple.html',
+            'version' => '2014', 'section' => 'Responsibility and actors',
+            'keywords' => ['solid', 'responsibility', 'cohesion'],
         ],
         'refactoring-guru-patterns' => [
             'title' => 'Design Patterns Catalog', 'publisher' => 'Refactoring.Guru',

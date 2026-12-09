@@ -20,21 +20,21 @@ final class EnglishCurriculumTest extends TestCase
         $this->seed();
 
         $catalog = app(CurriculumCatalog::class);
-        $this->assertDatabaseCount('tracks', count($catalog->tracks()));
-        $this->assertDatabaseCount('lessons', count($catalog->lessons()));
+        $this->assertSame(count($catalog->tracks()), DB::table('lessons')->whereNull('retired_at')->distinct()->count('track_id'));
+        $this->assertSame(count($catalog->lessons()), DB::table('lessons')->whereNull('retired_at')->count());
         $this->assertDatabaseCount('concepts', 184);
         $this->assertDatabaseCount('feature_guides', 16);
         $this->assertDatabaseCount('resources', 12);
         $this->assertDatabaseCount('projects', 7);
-        $this->assertDatabaseCount('competencies', 4);
-        $this->assertSame(222, DB::table('concept_lesson')->distinct()->count('lesson_id'));
-        $this->assertSame(count($catalog->lessons()), DB::table('lessons')->whereNotNull('learning_content')->count());
+        $this->assertDatabaseCount('competencies', 7);
+        $this->assertSame(0, DB::table('concepts')->whereNotExists(fn ($q) => $q->selectRaw('1')->from('concept_lesson')->whereColumn('concept_lesson.concept_id', 'concepts.id'))->count());
+        $this->assertSame(count($catalog->lessons()), DB::table('lessons')->whereNull('retired_at')->whereNotNull('learning_content')->count());
         $this->assertSame(0, DB::table('rubric_criteria')->whereNull('description')->count());
         $linkedCriteria = DB::table('rubric_criteria')->whereExists(fn ($query) => $query->selectRaw('1')
             ->from('concept_lesson')->whereColumn('concept_lesson.lesson_id', 'rubric_criteria.lesson_id'))->count();
-        $this->assertSame($linkedCriteria, DB::table('rubric_criterion_claim')->count());
+        $this->assertSame($linkedCriteria, DB::table('rubric_criterion_claim')->distinct()->count('rubric_criterion_id'));
 
-        foreach (DB::table('lessons')->get() as $lesson) {
+        foreach (DB::table('lessons')->whereNull('retired_at')->get() as $lesson) {
             $this->assertSame(0, DB::table('content_source_links')->where('resource_type', 'lesson')->where('resource_id', $lesson->id)->count() < 2 ? 1 : 0, "{$lesson->legacy_key} needs two sources");
             $this->assertNoArabic((array) $lesson, "lesson {$lesson->legacy_key}");
             $this->assertNoExactParagraphDuplication((array) $lesson, "lesson {$lesson->legacy_key}");

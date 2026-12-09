@@ -2,6 +2,8 @@
 
 namespace App\Domain\Curriculum\Catalog;
 
+use App\Domain\Curriculum\FoundationLessons;
+use App\Domain\Curriculum\FocusedDesign;
 use App\Domain\Curriculum\GuidedLesson;
 use RuntimeException;
 
@@ -33,6 +35,17 @@ final class CurriculumCatalog
         }
 
         $path = $this->learningPath();
+        $additions = [];
+        foreach ($path as [, $tracks]) {
+            foreach ($tracks as $key => $specification) {
+                $slug = $specification['slug'] ?? $original[$specification['from'] ?? $key]['track']['slug'];
+                $file = database_path("curriculum/additions/{$slug}.php");
+                $additions[$slug] = is_file($file) ? require $file : [];
+                foreach ($additions[$slug] as $addition) {
+                    $lessons[$addition['legacyKey']] = $addition;
+                }
+            }
+        }
         $selected = [];
         foreach ($path as [, $tracks]) {
             foreach ($tracks as $specification) {
@@ -59,8 +72,8 @@ final class CurriculumCatalog
                 ];
                 $trackLessons = array_key_exists('lessons', $specification)
                     ? array_map(fn (string $lessonKey): array => $lessons[$lessonKey], $specification['lessons'])
-                    : array_values(array_filter($source['lessons'], fn (array $lesson): bool => ! isset($selected[$lesson['legacyKey']])));
-                $trackLessons = $this->addLessons($track, $trackLessons);
+                    : array_values(array_filter($source['lessons'], fn (array $lesson): bool => ! array_key_exists($lesson['legacyKey'], $selected + FocusedDesign::retirements())));
+                $trackLessons = $this->addLessons($track, $trackLessons, $additions[$track['slug']], $selected);
                 if ($trackLessons === []) {
                     throw new RuntimeException("Track {$key} has no lessons.");
                 }
@@ -70,24 +83,26 @@ final class CurriculumCatalog
                         throw new RuntimeException("Repeated lesson {$lessonKey} in the learning path.");
                     }
                     $assigned[$lessonKey] = true;
+                    $lesson = $this->focusedLesson($lesson);
                     $lesson['position'] = $position;
                 }
                 unset($lesson);
                 $orderedTracks[] = ['track' => $track, 'lessons' => $trackLessons];
             }
         }
-        if ($missing = array_diff_key($lessons, $assigned)) {
+        if ($missing = array_diff_key($lessons, $assigned, FocusedDesign::retirements())) {
             throw new RuntimeException('Unassigned canonical lessons: '.implode(', ', array_keys($missing)));
         }
 
         return $this->orderedTracks = $orderedTracks;
     }
 
-    private function addLessons(array $track, array $lessons): array
+    private function addLessons(array $track, array $lessons, array $authored, array $selected): array
     {
         $slug = $track['slug'];
-        $file = database_path("curriculum/additions/{$slug}.php");
-        $additions = is_file($file) ? require $file : [];
+        $excluded = $selected + FocusedDesign::retirements();
+        $additions = array_filter([...$authored, ...FoundationLessons::entriesFor($slug)],
+            fn (array $entry): bool => ! array_key_exists($entry['legacyKey'], $excluded));
         $examKey = 'track-exam:'.$slug;
         if ($exam = GuidedLesson::find($examKey)['trackExam'] ?? null) {
             $entry = require database_path('curriculum/guided/support/lesson-addition.php');
@@ -101,6 +116,7 @@ final class CurriculumCatalog
             $before = $addition['before'] ?? null;
             if ($before === null) {
                 $lessons[] = $addition;
+
                 continue;
             }
             $position = array_search($before, array_column($lessons, 'legacyKey'), true);
@@ -112,6 +128,48 @@ final class CurriculumCatalog
         }
 
         return $lessons;
+    }
+
+    private function focusedLesson(array $lesson): array
+    {
+        $topic = FocusedDesign::topic($lesson['legacyKey']);
+        if (! $topic) {
+            return $lesson;
+        }
+
+        $lesson['title'] = $topic['title'];
+        $answer = implode(' ', [$topic['interview'][2], $topic['definition'], $topic['sections'][0][1], $topic['examples'][0][3]]);
+        $lesson['fields'] = array_replace($lesson['fields'], [
+            'objective' => "Explain and apply {$topic['title']} in a PHP code review and verify the resulting behavior.",
+            'explanation' => $topic['definition'], 'plain_explanation' => $topic['definition'],
+            'interview_question' => $topic['interview'][1], 'model_answer' => $answer,
+            'reference_solution' => $answer, 'pitfall' => $topic['sections'][2][1],
+            'common_mistake' => $topic['sections'][2][1], 'practical_example' => $topic['examples'][0][3],
+            'code' => "<?php\n".$topic['examples'][0][1],
+        ]);
+        $lesson['content']['overview']['summary'] = $topic['definition'];
+        $lesson['content']['overview']['whyItMatters'] = $topic['examples'][0][3];
+        $lesson['content']['overview']['learningOutcome'] = $lesson['fields']['objective'];
+        $lesson['content']['definition'] = $topic['definition'];
+        $lesson['content']['brief'] = $topic['definition'];
+        $lesson['content']['readingMinutes'] = 10;
+        foreach ($lesson['content']['sections'] as $index => &$section) {
+            $section['paragraphs'] = [match ($index) {
+                0, 1, 3 => $topic['sections'][$index === 3 ? 2 : $index][1],
+                2 => $topic['examples'][1][3],
+                default => $topic['practice'][2][2],
+            }];
+            $section['bullets'] = [];
+        }
+        unset($section);
+        $lesson['content']['artifacts'] = array_map(fn (array $sample): array => [
+            'kind' => 'code', 'language' => 'php', 'label' => $sample[0], 'purpose' => $sample[3],
+            'assumptions' => [], 'content' => "<?php\n".$sample[1],
+            'walkthrough' => [$sample[3], $topic['sections'][1][1], 'Run the example and verify the output.'],
+            'expectedResult' => $sample[2], 'relatedQuestionSlugs' => [],
+        ], $topic['examples']);
+
+        return $lesson;
     }
 
     public function sectionFor(string $trackKey): ?array
@@ -163,7 +221,10 @@ final class CurriculumCatalog
 
     private function learningPath(): array
     {
-        return require database_path('curriculum/learning-path.php');
+        $path = require database_path('curriculum/learning-path.php');
+        $order = ['php', 'oop', 'solid', 'problem-solving', 'computing', 'sql', 'apis', 'laravel', 'patterns', 'security', 'system-design', 'delivery', 'feature-design', 'commerce', 'engineering-practice'];
+
+        return array_replace(array_fill_keys($order, null), $path);
     }
 
     private function manifestFiles(): array
@@ -196,6 +257,20 @@ final class CurriculumCatalog
             $lesson = require $lessonFile;
             if (! is_array($lesson) || ($lesson['legacyKey'] ?? null) !== $reference['legacyKey']) {
                 throw new RuntimeException("Lesson reference does not match {$lessonFile}");
+            }
+            if (preg_match('/Case \d+$/', $lesson['title'])) {
+                $goal = GuidedLesson::find($lesson['legacyKey'])['goal'] ?? null;
+                if ($goal) {
+                    $oldTitle = $lesson['title'];
+                    $lesson['title'] = rtrim($goal, '.');
+                    $replace = static function (mixed $value) use (&$replace, $oldTitle, $lesson): mixed {
+                        return is_array($value) ? array_map($replace, $value)
+                            : (is_string($value) ? str_replace($oldTitle, $lesson['title'], $value) : $value);
+                    };
+                    foreach (['content', 'fields'] as $field) {
+                        $lesson[$field] = $replace($lesson[$field]);
+                    }
+                }
             }
 
             return $lesson;

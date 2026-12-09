@@ -2,6 +2,7 @@
 
 namespace App\Domain\Curriculum\Catalog;
 
+use App\Domain\Curriculum\FocusedDesign;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -19,18 +20,37 @@ final class CurriculumPublisher
         $lessons = $this->catalog->lessons();
         $this->validator->validate($lessons);
         $changes = $this->changes($lessons);
-        if ($dryRun || ($changes['changed'] === 0 && $changes['changedTracks'] === 0)) {
+        if ($dryRun || ($changes['changed'] === 0 && $changes['changedTracks'] === 0 && $changes['retired'] === 0)) {
             return $changes;
         }
 
-        DB::transaction(function () use ($lessons): void {
+        DB::transaction(function () use ($lessons, $changes): void {
             $trackIds = $this->publishTracks($this->catalog->tracks());
             foreach ($lessons as $definition) {
                 $this->publishLesson($definition, $trackIds[$definition->trackLegacyKey]);
             }
+            $this->retireLessons($changes['retiredKeys']);
         });
 
         return $changes;
+    }
+
+    private function retireLessons(array $keys): void
+    {
+        $map = FocusedDesign::retirements();
+        $successors = DB::table('lessons')->whereIn('legacy_key', array_values(FocusedDesign::MERGED))
+            ->whereNull('retired_at')->pluck('id', 'legacy_key');
+        foreach ($keys as $key) {
+            $target = $map[$key];
+            if ($target !== null && ! isset($successors[$target])) {
+                throw new RuntimeException("Missing active successor {$target} for {$key}.");
+            }
+            DB::table('lessons')->where('legacy_key', $key)->whereNull('retired_at')->update([
+                'retired_at' => now(), 'superseded_by_lesson_id' => $target ? $successors[$target] : null,
+                'retirement_reason' => $target ? 'Merged into the canonical lesson.' : 'Archived when the track was consolidated.',
+                'updated_at' => now(),
+            ]);
+        }
     }
 
     /** @param LessonDefinition[] $lessons */
@@ -64,6 +84,9 @@ final class CurriculumPublisher
             }
         }
 
+        $retired = DB::table('lessons')->whereNull('retired_at')->whereIn('legacy_key', array_keys(FocusedDesign::retirements()))
+            ->orderBy('legacy_key')->pluck('legacy_key')->all();
+
         return [
             'catalogLessons' => count($lessons),
             'created' => count($created),
@@ -72,6 +95,8 @@ final class CurriculumPublisher
             'changedTracks' => $changedTracks,
             'createdKeys' => $created,
             'changedKeys' => $changed,
+            'retired' => count($retired),
+            'retiredKeys' => $retired,
         ];
     }
 

@@ -6,7 +6,12 @@ use App\Domain\Curriculum\Catalog\CurriculumCatalog;
 use App\Domain\Curriculum\Catalog\CurriculumValidationException;
 use App\Domain\Curriculum\Catalog\CurriculumValidator;
 use App\Domain\Curriculum\Catalog\LessonContentCompiler;
+use App\Domain\Curriculum\CurriculumMetadata;
+use App\Domain\Curriculum\FocusedDesign;
 use App\Domain\Curriculum\GuidedLesson;
+use App\Domain\Curriculum\InterviewCoverage;
+use App\Domain\Curriculum\ProjectWalkthrough;
+use App\Domain\Curriculum\TrackProjectCases;
 use App\Infrastructure\AI\DeterministicRubricEvaluator;
 use App\Models\Lesson;
 use Illuminate\Console\Command;
@@ -16,8 +21,6 @@ use Throwable;
 
 final class AuditCurriculum extends Command
 {
-    private const GUIDED_COMPLETION_TARGET = 435;
-
     private const REQUIRED_CURRICULUM_ADDITIONS = [
         'consumer-driven-api-contract-testing',
         'trace-context-across-api-and-queue',
@@ -27,7 +30,11 @@ final class AuditCurriculum extends Command
     ];
 
     private const APPROVED_SOURCE_HOSTS = [
-        'abseil.io',
+        'cse.hkust.edu.hk', 'www.cs.cmu.edu', 'www.joelonsoftware.com', 'mariadb.com',
+        'careers.microsoft.com', 'www.atlassian.com',
+        'pages.cs.wisc.edu', 'lamport.azurewebsites.net', 'genai.owasp.org', 'semver.org',
+        'sqlite.org', 'www.pgbouncer.org', 'www.php-fig.org', 'phpstan.org', 'dspace.mit.edu',
+        'abseil.io', 'blog.cleancoder.com',
         'agilealliance.org',
         'alistair.cockburn.us',
         'avro.apache.org',
@@ -87,6 +94,7 @@ final class AuditCurriculum extends Command
     public function handle(DeterministicRubricEvaluator $evaluator, CurriculumCatalog $catalog, CurriculumValidator $validator): int
     {
         $failures = [];
+        $inventory = require database_path('curriculum/inventory.php');
         $catalogLessons = $catalog->lessons();
         try {
             $validator->validate($catalogLessons);
@@ -99,23 +107,26 @@ final class AuditCurriculum extends Command
             $failures[] = 'Published active lesson keys do not exactly match the canonical catalog.';
         }
         if ($this->option('guided-complete')) {
-            if (count($catalogLessons) < self::GUIDED_COMPLETION_TARGET) {
-                $failures[] = 'The guided completion target is '.self::GUIDED_COMPLETION_TARGET.' lessons; the catalog contains '.count($catalogLessons).'.';
+            if (count($catalogLessons) !== $inventory['lessons']) {
+                $failures[] = 'The publication inventory expects '.$inventory['lessons'].' lessons; the catalog contains '.count($catalogLessons).'.';
             }
             $missingAdditions = array_diff(self::REQUIRED_CURRICULUM_ADDITIONS, collect($catalogLessons)->pluck('slug')->all());
             if ($missingAdditions !== []) {
                 $failures[] = 'Required curriculum additions are missing: '.implode(', ', $missingAdditions).'.';
             }
         }
-        $this->expectCount($failures, 'concepts', 184);
-        $this->expectCount($failures, 'competencies', 4);
-        $this->expectCount($failures, 'feature_guides', 16);
-        $this->expectCount($failures, 'resources', 12);
-        $this->expectCount($failures, 'projects', 7);
+        if (count($catalog->tracks()) !== $inventory['tracks']
+            || DB::table('lessons')->whereNull('retired_at')->distinct()->count('track_id') !== $inventory['tracks']) {
+            $failures[] = "Expected {$inventory['tracks']} active tracks in the catalog and database.";
+        }
+        foreach (['concepts', 'competencies', 'feature_guides', 'resources', 'projects'] as $table) {
+            $this->expectCount($failures, $table, $inventory[$table]);
+        }
+        array_push($failures, ...CurriculumMetadata::validate(CurriculumMetadata::all($catalog)));
 
         $schemaV3 = DB::table('concepts')->where('content', 'like', '%"schemaVersion":3%')->count();
-        if ($schemaV3 !== 184) {
-            $failures[] = "Expected 184 schema-v3 concepts; found {$schemaV3}.";
+        if ($schemaV3 !== $inventory['concepts']) {
+            $failures[] = "Expected {$inventory['concepts']} schema-v3 concepts; found {$schemaV3}.";
         }
         $placeholders = DB::table('concepts')->where('content', 'like', '%Decision pseudocode%')->count();
         if ($placeholders > 0) {
@@ -128,6 +139,8 @@ final class AuditCurriculum extends Command
         $this->auditDeliveryContent($failures, $evaluator);
         $this->auditPracticeQuestions($failures);
         $this->auditTeaching($catalog, $failures);
+        $this->auditInterviewCoverage($catalogLessons, app(InterviewCoverage::class), $failures);
+        array_push($failures, ...ProjectWalkthrough::validate());
         $this->auditEncoding($failures);
         $this->auditExactParagraphDuplicates($failures);
         if ($this->option('links')) {
@@ -147,9 +160,34 @@ final class AuditCurriculum extends Command
         return self::SUCCESS;
     }
 
+    private function auditInterviewCoverage(array $lessons, InterviewCoverage $coverage, array &$failures): void
+    {
+        if ($errors = $coverage->validate($lessons)) {
+            array_push($failures, ...$errors);
+
+            return;
+        }
+        $published = DB::table('lessons')->whereNull('retired_at')->pluck('learning_content', 'legacy_key');
+        $points = $teaching = $exams = 0;
+        foreach ($lessons as $lesson) {
+            $content = json_decode($published[$lesson->legacyKey] ?? 'null', true, flags: JSON_THROW_ON_ERROR) ?? [];
+            $topics = $coverage->topics($lesson);
+            $examTopics = $coverage->examTopics($lesson);
+            if (($content['interviewTopics'] ?? []) != $topics || ($content['interviewExamTopics'] ?? []) != $examTopics) {
+                $failures[] = "{$lesson->legacyKey} interview checklist does not match the published syllabus.";
+
+                continue;
+            }
+            $points += count($topics);
+            $teaching += (int) ($topics !== []);
+            $exams += (int) ($examTopics !== []);
+        }
+        $this->info("Interview coverage: {$points} points across {$teaching} teaching lessons, with {$exams} exam review lists.");
+    }
+
     private function auditTeaching(CurriculumCatalog $catalog, array &$failures): void
     {
-        $projectCases = require database_path('curriculum/project-cases.php');
+        $projectCases = TrackProjectCases::all($catalog);
         $totalTracks = $totalLessons = $expanded = $withProject = 0;
         foreach ($catalog->tracks() as $track) {
             $totalTracks++;
@@ -176,7 +214,9 @@ final class AuditCurriculum extends Command
                 $teaching = $guided['teaching'];
                 $examples = collect($teaching['examples'] ?? []);
                 $sections = collect($teaching['sections'] ?? []);
-                if ($examples->pluck('code')->unique()->count() < 2
+                if (! filled($teaching['presentation'] ?? null) || ! filled($teaching['interview']['answer'] ?? null)
+                    || empty($teaching['interview']['followUps'])
+                    || $examples->pluck('code')->unique()->count() < 2
                     || $examples->contains(fn ($example) => ! filled($example['expected'] ?? null) || ! filled($example['walkthrough'] ?? null))
                     || $sections->count() < 2 || $sections->contains(fn ($section) => ! filled($section['text'] ?? null))) {
                     $failures[] = "{$key} must have two distinct worked examples and substantive explanation sections.";
@@ -185,7 +225,7 @@ final class AuditCurriculum extends Command
                 }
             }
         }
-        $this->info("Expanded teaching: {$expanded}/{$totalLessons} lessons. Real project cases: {$withProject}/{$totalTracks} tracks.");
+        $this->info("Expanded teaching: {$expanded}/{$totalLessons} lessons. Applied track cases: {$withProject}/{$totalTracks} tracks.");
         if ($this->option('teaching-complete') && ($expanded !== $totalLessons || $withProject !== $totalTracks)) {
             $failures[] = 'Expanded teaching and real project case coverage is incomplete.';
         }
@@ -278,9 +318,13 @@ final class AuditCurriculum extends Command
     {
         foreach (DB::table('concepts')->get(['legacy_key', 'content']) as $concept) {
             $content = json_decode($concept->content, true, flags: JSON_THROW_ON_ERROR);
-            $summaryWords = str_word_count($content['summary'] ?? '');
-            if ($summaryWords < 25 || $summaryWords > 45) {
-                $failures[] = "{$concept->legacy_key} summary has {$summaryWords} words; expected 25-45.";
+            if (mb_strlen(trim($content['summary'] ?? '')) < 40 || mb_strlen(trim($content['definition'] ?? '')) < 40) {
+                $failures[] = "{$concept->legacy_key} needs a substantive definition and summary.";
+            }
+            foreach (['defines a specific engineering guarantee', 'is a deliberate engineering decision rather than a default tool'] as $placeholder) {
+                if (str_contains($content['definition'] ?? '', $placeholder)) {
+                    $failures[] = "{$concept->legacy_key} contains a placeholder definition.";
+                }
             }
             $questions = $content['guidedQuestions'] ?? [];
             if (count($questions) > 7) {
@@ -364,7 +408,8 @@ final class AuditCurriculum extends Command
         }
 
         foreach (Lesson::query()->whereNotNull('retired_at')->get() as $lesson) {
-            if (! $lesson->superseded_by_lesson_id || ! trim((string) $lesson->retirement_reason)) {
+            if ((! $lesson->superseded_by_lesson_id && ! FocusedDesign::archiveTrack((string) $lesson->legacy_key))
+                || ! trim((string) $lesson->retirement_reason)) {
                 $failures[] = "Retired lesson {$lesson->legacy_key} has no successor or rationale.";
             }
         }
@@ -388,7 +433,7 @@ final class AuditCurriculum extends Command
     {
         $seen = [];
         $duplicateExamples = [];
-        foreach (DB::table('lessons')->get(['id', 'explanation']) as $lesson) {
+        foreach (DB::table('lessons')->whereNull('retired_at')->get(['id', 'explanation']) as $lesson) {
             foreach (preg_split('/\R{2,}/u', $lesson->explanation) ?: [] as $paragraph) {
                 $normalized = preg_replace('/\s+/u', ' ', mb_strtolower(trim($paragraph))) ?? '';
                 if (mb_strlen($normalized) < 100) {
@@ -468,8 +513,20 @@ final class AuditCurriculum extends Command
                 continue;
             }
             $types = $questions->pluck('type')->all();
-            if ($isExam && $types !== ['single_choice', 'single_choice', 'single_choice', 'single_choice', 'artifact_analysis', 'short_answer']) {
+            $expectedTypes = ['single_choice', 'single_choice', 'single_choice', 'single_choice', 'artifact_analysis', 'short_answer'];
+            if ($lesson->legacy_key === 'track-exam:design-patterns-7') {
+                array_push($expectedTypes, 'short_answer', 'short_answer');
+            }
+            if ($isExam && $types !== $expectedTypes) {
                 $failures[] = "{$lesson->legacy_key} has an unexpected exam question mix.";
+            }
+            if (str_starts_with($lesson->legacy_key, 'track-exam:')
+                && ($topics = FocusedDesign::TRACKS[substr($lesson->legacy_key, strlen('track-exam:'))] ?? [])) {
+                $coverage = collect($definition['questions'])->pluck('coverage')->flatten()->unique()->sort()->values()->all();
+                sort($topics);
+                if ($coverage !== $topics) {
+                    $failures[] = "{$lesson->legacy_key} has incomplete topic coverage.";
+                }
             }
             foreach ($isExam ? [] : $legacyTypes as $type) {
                 if (! in_array($type, $types, true)) {

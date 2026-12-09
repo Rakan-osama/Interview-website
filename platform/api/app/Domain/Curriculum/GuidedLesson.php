@@ -42,7 +42,12 @@ final class GuidedLesson
                     $catalog[$key] = $revised + ['practiceReviewed' => true];
                 }
             }
-            $lessons = $catalog;
+            $lessons = [];
+            foreach ($catalog as $key => $lesson) {
+                $lessons[$key] = FocusedDesign::topic($key)
+                    ? FocusedDesign::revise($key, $lesson)
+                    : TeachingMaterial::expand($key, $lesson);
+            }
         }
 
         return $lessons;

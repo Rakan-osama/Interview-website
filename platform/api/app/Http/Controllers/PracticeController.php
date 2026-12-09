@@ -2,9 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Application\Learning\PlannerPractice;
+use App\Application\Learning\StudyPlanner;
+
 use App\Application\Curriculum\LearningSourceRegistry;
 use App\Domain\Assessment\PracticeGrade;
 use App\Domain\Assessment\PracticeRubric;
+use App\Domain\Curriculum\GuidedLesson;
 use App\Jobs\EvaluatePracticeResponse;
 use App\Models\Lesson;
 use App\Models\LessonQuestion;
@@ -55,6 +59,7 @@ final class PracticeController extends Controller
 
     public function start(Request $request, Lesson $lesson): JsonResponse
     {
+        abort_if($lesson->retired_at, 410, 'This lesson is archived. You can open an existing attempt.');
         $latest = $request->validate(['latest' => ['sometimes', 'boolean']])['latest'] ?? false;
         $version = $this->latestVersion($lesson->id);
         $attempt = PracticeAttempt::where('user_id', $request->user()->id)->where('lesson_id', $lesson->id)
@@ -129,13 +134,18 @@ final class PracticeController extends Controller
                 ->where('version', $locked->question_set_version)->where('is_required', true)->get(['id', 'weight', 'type', 'version']);
             $responses = $locked->responses()->whereNotNull('submitted_at')->get()->keyBy('lesson_question_id');
             abort_if($required->contains(fn ($question): bool => ! $responses->has($question->id)), 422, 'Submit every required question before completing the lesson.');
-            $score = $locked->feedback_mode !== null
-                ? PracticeGrade::summarize($locked, $required)['score']
-                : (int) round($required->sum(fn ($question): int => ((int) $responses[$question->id]->score) * $question->weight) / max(1, $required->sum('weight')));
-            $locked->update(['score' => $score, 'status' => 'passed', 'completed_at' => now()]);
+            $grade = $locked->feedback_mode !== null ? PracticeGrade::summarize($locked, $required) : null;
+            $score = $grade === null
+                ? (int) round($required->sum(fn ($question): int => ((int) $responses[$question->id]->score) * $question->weight) / max(1, $required->sum('weight')))
+                : $grade['score'];
+            $locked->update([
+                'score' => $score, 'status' => 'passed', 'completed_at' => now(),
+                'planner_submitted_at' => StudyPlanner::timestamp(),
+            ]);
+            PlannerPractice::record($locked, $grade);
 
             return $locked;
-        });
+        }, 3);
 
         return response()->json(['data' => $this->attemptPayload($attempt->fresh())]);
     }
@@ -273,12 +283,15 @@ final class PracticeController extends Controller
         $submitted = $attempt->responses()->whereNotNull('submitted_at')->count();
         $total = LessonQuestion::where('lesson_id', $attempt->lesson_id)
             ->where('version', $attempt->question_set_version)->where('is_required', true)->count();
+        $grade = $attempt->feedback_mode !== null && $attempt->completed_at ? PracticeGrade::summarize($attempt) : null;
+
         return [
             'id' => $attempt->id, 'status' => $attempt->status, 'score' => $attempt->score,
             'submitted' => $submitted, 'total' => $total, 'passed' => $attempt->status === 'passed',
             'answersUnlocked' => $attempt->completed_at !== null, 'questionSetVersion' => (int) $attempt->question_set_version,
             'feedbackMode' => $this->modeForAttempt($attempt),
-            ...($attempt->feedback_mode !== null && $attempt->completed_at ? PracticeGrade::summarize($attempt) : []),
+            'plannerOutcome' => PlannerPractice::outcome($attempt, $grade),
+            ...($grade ?? []),
         ];
     }
 
@@ -294,6 +307,8 @@ final class PracticeController extends Controller
             ->where('version', $version)->orderBy('position')->get();
         $responses = $attempt?->responses->keyBy('lesson_question_id') ?? collect();
         $sealed = ! $attempt || $this->sealed($attempt);
+        $guided = $version >= 8 ? GuidedLesson::find($lesson->legacy_key) : null;
+        $hint = ($guided['teaching']['focusedPractice'] ?? false) && $guided['examVersion'] === $version ? $guided['hint'] : null;
 
         return [
             'lessonId' => $lesson->id, 'version' => $version,
@@ -304,6 +319,7 @@ final class PracticeController extends Controller
                 'difficulty' => $question->difficulty, 'title' => $question->title,
                 'prompt' => $question->prompt, 'context' => $question->context,
                 'learningSectionKey' => $question->learning_section_key,
+                'hint' => ($question->artifact['kind'] ?? null) === 'php-practice' ? $hint : null,
                 'artifact' => $question->artifact, 'required' => $question->is_required,
                 'weight' => $attempt?->feedback_mode !== null ? PracticeGrade::weight($question) : $question->weight,
                 'position' => $question->position,

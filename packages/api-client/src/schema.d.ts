@@ -100,10 +100,93 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listLearningNotes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/notes/{note}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                note: string;
+            };
+            cookie?: never;
+        };
+        get: operations["getLearningNote"];
+        put: operations["saveLearningNote"];
+        post?: never;
+        delete: operations["deleteLearningNote"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/notes/custom-lessons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listNoteCustomLessons"];
+        put?: never;
+        post: operations["createNoteCustomLesson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description Tiptap document using the node and mark types supported by the Notes editor. */
+        NoteDocument: {
+            /** @constant */
+            type: "doc";
+            content: {
+                [key: string]: unknown;
+            }[];
+        };
+        NoteLessonReference: {
+            /** @enum {string} */
+            kind: "curriculum" | "custom";
+            id: string;
+        };
+        NoteCustomLesson: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+        };
+        LearningNoteSummary: {
+            /** Format: uuid */
+            id: string;
+            title: string | null;
+            /** Format: date */
+            date: string;
+            preview: string;
+            version: number;
+            /** Format: date-time */
+            updatedAt: string;
+            lesson: null | (components["schemas"]["NoteLessonReference"] & {
+                title: string;
+                href: string | null;
+            });
+        };
         LessonSummary: {
             id: string;
             slug: string;
@@ -111,6 +194,42 @@ export interface components {
             title: string;
             objective?: string;
             completed: boolean;
+            /** @description Interview checklist headings included in track and competency detail results. */
+            interviewTopics?: components["schemas"]["InterviewTopicHeading"][];
+        };
+        InterviewTopicHeading: {
+            id: string;
+            title: string;
+            /** @enum {string} */
+            level: "junior" | "mid-level" | "senior";
+        };
+        InterviewTopicLink: {
+            id: string;
+            title: string;
+            href: string;
+        };
+        InterviewTopic: components["schemas"]["InterviewTopicHeading"] & {
+            summary: string;
+            sourceKey: string;
+            source: {
+                title: string;
+                /** Format: uri */
+                url: string;
+                version: string;
+                locator: string;
+            };
+            details?: string[];
+            related?: components["schemas"]["InterviewTopicLink"];
+            practice?: boolean;
+            table?: {
+                columns: string[];
+                rows: string[][];
+            };
+            example?: {
+                language: string;
+                code: string;
+                expected: string;
+            };
         };
         Track: {
             id: string;
@@ -121,7 +240,14 @@ export interface components {
             lessons: components["schemas"]["LessonSummary"][];
         };
         LessonResponse: {
-            data: components["schemas"]["LessonSummary"];
+            data: components["schemas"]["LessonSummary"] & {
+                learningContent?: {
+                    interviewTopics?: components["schemas"]["InterviewTopic"][];
+                    interviewExamTopics?: components["schemas"]["InterviewTopicLink"][];
+                } & {
+                    [key: string]: unknown;
+                };
+            };
         };
         Attempt: {
             id: string;
@@ -144,7 +270,32 @@ export interface components {
             already_imported?: boolean;
         };
     };
-    responses: never;
+    responses: {
+        /** @description The current note and its editor document */
+        LearningNote: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["LearningNoteSummary"] & {
+                        document: components["schemas"]["NoteDocument"];
+                    };
+                };
+            };
+        };
+        /** @description A private custom lesson */
+        NoteCustomLesson: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["NoteCustomLesson"];
+                };
+            };
+        };
+    };
     parameters: never;
     requestBodies: never;
     headers: never;
@@ -315,6 +466,193 @@ export interface operations {
                         data: components["schemas"]["Dashboard"];
                     };
                 };
+            };
+        };
+    };
+    listLearningNotes: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Learning note summaries ordered by learning date and last update */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            items: components["schemas"]["LearningNoteSummary"][];
+                            nextPage: number | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getLearningNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                note: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["LearningNote"];
+            /** @description Note unavailable */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    saveLearningNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                note: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title: string | null;
+                    /** Format: date */
+                    date: string;
+                    lesson: components["schemas"]["NoteLessonReference"] | null;
+                    document: components["schemas"]["NoteDocument"];
+                    /** @description Use zero for a new note. */
+                    version: number;
+                    /**
+                     * Format: uuid
+                     * @description Reuse the same ID when retrying the same save.
+                     */
+                    saveId: string;
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["LearningNote"];
+            201: components["responses"]["LearningNote"];
+            /** @description The note changed since the supplied version. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The note or lesson link failed validation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    deleteLearningNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                note: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    version: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Note deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Note unavailable */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The note changed since the supplied version. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listNoteCustomLessons: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The account's private custom lessons */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["NoteCustomLesson"][];
+                    };
+                };
+            };
+        };
+    };
+    createNoteCustomLesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteCustomLesson"];
+            };
+        };
+        responses: {
+            200: components["responses"]["NoteCustomLesson"];
+            201: components["responses"]["NoteCustomLesson"];
+            /** @description The custom lesson ID is unavailable. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The custom lesson failed validation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

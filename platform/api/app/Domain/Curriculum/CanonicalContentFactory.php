@@ -416,67 +416,6 @@ final class CanonicalContentFactory
         };
     }
 
-    public function concept(string $title, array $lesson, array $existing): array
-    {
-        if (($existing['schemaVersion'] ?? null) === 3 && ($existing['contentRevision'] ?? null) === 7) {
-            return [...$existing, 'reviewedAt' => config('curriculum_sources.reviewed_at')];
-        }
-
-        $directAnswer = trim(explode("\n\n", (string) ($lesson['model_answer'] ?? ''))[0]);
-        $sentences = preg_split('/(?<=[.!?])\s+/u', $directAnswer) ?: [];
-        $definition = trim(implode(' ', array_slice($sentences, 0, 2)));
-        $definition = $definition !== '' ? $definition : "{$title} is an engineering mechanism whose guarantees must match a documented system constraint.";
-        $summary = Str::words(($sentences[0] ?? "{$title} provides a concrete engineering guarantee.")." This lesson explains how {$title} works at a production boundary, when its guarantee is justified, which failure mode matters most, and what observable evidence verifies the result.", 42, '');
-        $scenario = trim((string) ($lesson['practical_example'] ?? "Apply {$title} to a production change with an explicit constraint and observable outcome."));
-        $pitfall = trim((string) ($lesson['pitfall'] ?? "Using {$title} without a named constraint can add complexity without protecting an invariant."));
-        $question = trim((string) ($lesson['interview_question'] ?? "How should {$title} be applied and verified?"));
-        $mechanism = [
-            ['title' => 'Establish the boundary', 'description' => "Identify the input, owner, constraint, and trust boundary relevant to {$title}."],
-            ['title' => 'Protect the invariant', 'description' => "Apply the guarantee described in the canonical answer: {$definition}"],
-            ['title' => 'Handle failure', 'description' => "Exercise the realistic failure path for {$title} instead of assuming the happy path always completes."],
-            ['title' => 'Verify the result', 'description' => "Observe a test, state transition, log, metric, or query result that proves {$title} behaved as intended."],
-        ];
-
-        return [
-            'schemaVersion' => 3,
-            'contentRevision' => 7,
-            'summary' => $summary,
-            'definition' => $definition,
-            'guidedQuestions' => [
-                ['question' => "What does {$title} mean in this lesson?", 'answer' => $definition.' This definition matters because the interview question is: '.$question." A useful answer must name the protected invariant and the component that owns the decision. Do not stop at a label. Explain which input enters the boundary, which state or result is authoritative, and what another engineer could observe to distinguish correct {$title} behavior from a plausible but incorrect implementation."],
-                ['question' => "How does {$title} work step by step?", 'answer' => collect($mechanism)->map(fn (array $step): string => $step['title'].': '.$step['description'])->implode(' ')." Read these steps as a causal chain, not four independent tips. For {$title}, each output becomes the next step's input, and the invariant must still hold when the named dependency fails, a request is repeated, or concurrent work reaches the same boundary."],
-                ['question' => "Where would {$title} be used in production?", 'answer' => $scenario." The engineer should state the scale and constraint, select the smallest mechanism that protects the invariant, and describe what evidence proves the decision works. Compare the operational cost with a simpler alternative, identify who owns recovery, and confirm that {$title} solves the scenario's actual bottleneck or risk rather than an imagined future requirement. Document the rejected alternative and the condition that would justify revisiting this decision as workload, team size, or reliability requirements change."],
-                ['question' => "What can go wrong with {$title}?", 'answer' => $pitfall." Detect the symptom through a focused regression test and an operational signal. Recovery must restore the invariant without silently discarding user data or hiding partial failure. The runbook should name the first safe operator action, the data that needs reconciliation, and the metric or log that proves {$title} has returned to normal rather than merely stopped producing visible errors. Record the incident decision and convert the discovered gap into a repeatable test."],
-            ],
-            'mechanismSteps' => $mechanism,
-            'whenToUse' => ["Use {$title} when its guarantee is required by the production scenario and can be verified."],
-            'whenNotToUse' => ["Do not add {$title} only because it is common; prefer the simplest design that satisfies the invariant."],
-            'productionScenarios' => [['context' => $scenario, 'decision' => $definition, 'constraints' => $pitfall]],
-            'failureModes' => [[
-                'cause' => $pitfall,
-                'symptom' => "The expected guarantee of {$title} no longer holds under the lesson scenario.",
-                'prevention' => "Make the {$title} boundary explicit and cover its failure path with a regression test.",
-                'recovery' => 'Restore the authoritative state, retry only idempotent work, and record any manual repair.',
-                'monitoring' => "Measure the observable result named for {$title} and alert when its invariant is violated.",
-            ]],
-            'codeExamples' => empty($lesson['code']) ? [] : [[
-                'language' => 'php',
-                'label' => 'Production-oriented example',
-                'code' => $lesson['code'],
-                'walkthrough' => 'Identify the input boundary, the guarantee enforced by each important line, the failure path, and the expected observable result.',
-                'expectedResult' => "The example preserves the {$title} invariant and exposes a result that an automated test can verify.",
-            ]],
-            'glossary' => [],
-            'verificationChecklist' => [
-                "State the invariant protected by {$title}.",
-                'Test the happy path and the named failure path.',
-                'Confirm the observable result and recovery behavior.',
-            ],
-            'reviewStatus' => 'automated_verified',
-            'reviewedAt' => config('curriculum_sources.reviewed_at'),
-        ];
-    }
-
     public function visualKind(string $value): ?string
     {
         $value = mb_strtolower($value);

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Domain\Curriculum\AuthoredConcepts;
 use App\Domain\Curriculum\CanonicalContentFactory;
 use App\Domain\Curriculum\EnglishText;
 use Illuminate\Database\Seeder;
@@ -85,7 +86,8 @@ final class EnglishCurriculumSeeder extends Seeder
             if ($concept) {
                 if (! isset($visitedConcepts[$concept->id])) {
                     $conceptTitle = $this->english->title($concept->title, $concept->legacy_key);
-                    $content = $this->factory->concept($conceptTitle, $lessonData, json_decode($concept->content, true) ?: []);
+                    $content = AuthoredConcepts::content($concept->slug)
+                        ?? json_decode($concept->content, true, flags: JSON_THROW_ON_ERROR);
                     DB::table('concepts')->where('id', $concept->id)->update([
                         'title' => $conceptTitle,
                         'group_name' => $this->english->title($concept->group_name, 'Core concepts'),
@@ -227,14 +229,21 @@ final class EnglishCurriculumSeeder extends Seeder
                 continue;
             }
             $title = $this->english->title($concept->title, $concept->legacy_key);
-            $placeholder = ['model_answer' => "{$title} defines a specific engineering guarantee at a system boundary.", 'practical_example' => "Apply {$title} to a production constraint.", 'pitfall' => "Do not use {$title} without verification.", 'code' => null];
+            $content = AuthoredConcepts::content($concept->slug);
+            if ($content === null) {
+                // Delivery concepts have their own authored publisher later in the pipeline.
+                if (str_starts_with($concept->legacy_key, 'concept:delivery:')) {
+                    continue;
+                }
+                throw new \LogicException("An authored definition is required for {$concept->slug}.");
+            }
             DB::table('concepts')->where('id', $concept->id)->update([
                 'title' => $title,
                 'group_name' => $this->english->title($concept->group_name, 'Core concepts'),
-                'content' => json_encode($this->factory->concept($title, $placeholder, []), JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+                'content' => json_encode($content, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
                 'updated_at' => now(),
             ]);
-            $this->upsertReview('concept', $concept->id, json_encode($this->factory->concept($title, $placeholder, []), JSON_THROW_ON_ERROR));
+            $this->upsertReview('concept', $concept->id, json_encode($content, JSON_THROW_ON_ERROR));
             $this->linkSources('concept', $concept->id, ['software-engineering-google', 'http-semantics'], $sourceIds);
         }
     }

@@ -2,6 +2,8 @@
 
 namespace App\Domain\Curriculum\Catalog;
 
+use App\Domain\Curriculum\InterviewCoverage;
+
 final class CurriculumValidator
 {
     private const REQUIRED_SECTION_IDS = ['core-idea', 'how-it-works', 'worked-example', 'common-mistakes', 'production-use'];
@@ -14,12 +16,15 @@ final class CurriculumValidator
         'do not name %s as a solution without explaining',
     ];
 
-    public function __construct(private readonly LessonContentCompiler $compiler) {}
+    public function __construct(private readonly LessonContentCompiler $compiler, private readonly InterviewCoverage $interview) {}
 
     /** @param LessonDefinition[] $lessons */
     public function validate(array $lessons): void
     {
         $errors = [];
+        if ($errors = $this->interview->validate($lessons)) {
+            throw new CurriculumValidationException($errors);
+        }
         $keys = [];
         $slugs = [];
         $trackPositions = [];

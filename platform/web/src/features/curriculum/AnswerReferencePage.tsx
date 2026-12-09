@@ -8,10 +8,11 @@ import { ApiError, apiRequest } from "../../shared/api/client";
 type Reference = { version: number; lesson: { id: string; title: string }; sources: LearningSource[]; questions: Array<{ id: string; type: string; difficulty: string; title: string; prompt: string; context: string | null; artifact: { kind: string; language: string; content: string } | null; answer: { direct: string; reasoning: string; detailed: string; commonMistake: string; code?: string }; options: Array<{ key: string; text: string; correct: boolean; rationale: string }> }> };
 export default function AnswerReferencePage() {
   const { trackSlug = "", lessonSlug = "" } = useParams();
-  const lesson = useQuery({ queryKey: ["lesson", trackSlug, lessonSlug], queryFn: () => apiRequest<Lesson>(`/tracks/${trackSlug}/lessons/${lessonSlug}`) });
   const { search: queryString, hash } = useLocation();
   const [search] = useSearchParams();
   const version = search.get("version");
+  const history = search.get("history") === "1";
+  const lesson = useQuery({ queryKey: ["lesson", trackSlug, lessonSlug, history], queryFn: () => apiRequest<Lesson>(`/tracks/${trackSlug}/lessons/${lessonSlug}${history ? "?history=1" : ""}`) });
   const reference = useQuery({ queryKey: ["answers", lesson.data?.id, version], queryFn: () => apiRequest<Reference>(`/lessons/${lesson.data!.id}/answers${version ? `?version=${encodeURIComponent(version)}` : ""}`), enabled: Boolean(lesson.data?.id), retry: false });
   if (lesson.data?.canonicalPath && lesson.data.canonicalPath !== `/tracks/${trackSlug}/lessons/${lessonSlug}`) {
     return <Navigate to={`${lesson.data.canonicalPath}/answers${queryString}${hash}`} replace />;

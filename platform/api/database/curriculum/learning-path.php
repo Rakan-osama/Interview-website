@@ -9,17 +9,16 @@ return [
     ]],
     'oop' => ['Object-Oriented Programming', [
         '1' => [
-            'title' => 'PHP OOP Fundamentals',
-            'description' => 'Build PHP objects with explicit state, visibility, construction rules, inheritance, composition, and polymorphism.',
-            'lessons' => ['1-9', '1-3', '0-15', '1-7', '1-6', '1-8', '10-2', '10-3', '0-21'],
+            'title' => 'Object-Oriented Programming',
+            'description' => 'Practice the four pillars of OOP in PHP, then apply them together in a code-review exam.',
+            'lessons' => \App\Domain\Curriculum\FocusedDesign::TRACKS['oop-solid-1'],
         ],
-        '2' => ['title' => 'PHP Abstraction and Interfaces'],
     ]],
     'solid' => ['SOLID Principles', [
         'php-solid' => [
-            'from' => '1', 'slug' => 'solid-principles', 'title' => 'The Five SOLID Principles',
+            'from' => '1', 'slug' => 'solid-principles', 'title' => 'SOLID',
             'description' => 'Apply single responsibility, open/closed, Liskov substitution, interface segregation, and dependency inversion with PHP examples.',
-            'lessons' => ['1-1', '1-4', '1-2', '1-5', '1-0'],
+            'lessons' => \App\Domain\Curriculum\FocusedDesign::TRACKS['solid-principles'],
         ],
     ]],
     'laravel' => ['Laravel', [
@@ -55,10 +54,11 @@ return [
         'laravel-deployment' => ['from' => '17', 'slug' => 'laravel-deployment', 'title' => 'Laravel Deployment', 'description' => 'Release Laravel applications with compatible changes and meaningful health checks.', 'lessons' => ['17-3', '17-5']],
     ]],
     'patterns' => ['Design Patterns', [
-        'se:patterns-creational' => ['title' => 'Creational Patterns'],
-        'se:patterns-structural' => ['title' => 'Structural Patterns'],
-        'se:patterns-behavioral' => ['title' => 'Behavioral Patterns'],
-        '7' => ['title' => 'Applied Design Patterns'],
+        '7' => [
+            'title' => 'Design Patterns',
+            'description' => 'Choose and implement core PHP and Laravel patterns, then compare them in an interview case.',
+            'lessons' => \App\Domain\Curriculum\FocusedDesign::TRACKS['design-patterns-7'],
+        ],
     ]],
     'system-design' => ['System Design', [
         '8' => [], '31' => [], '32' => [], '33' => [], 'se:production-scaling' => [], 'se:cache-redis' => [],

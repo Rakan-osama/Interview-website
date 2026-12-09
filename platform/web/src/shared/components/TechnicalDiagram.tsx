@@ -1,93 +1,115 @@
+import { Maximize2, X } from "lucide-react";
+import { useId, useRef } from "react";
 import type { LessonVisual } from "../../entities/curriculum";
 
-const WIDTH = 820;
-const HEIGHT = 330;
-type PositionedNode = LessonVisual["data"]["nodes"][number] & { x: number; y: number };
+const NODE_WIDTH = 176;
+const NODE_HEIGHT = 76;
+type VisualNode = LessonVisual["data"]["nodes"][number];
+type PositionedNode = VisualNode & { x: number; y: number };
 
 export function TechnicalDiagram({ visual }: { visual: LessonVisual }) {
-  const positions = positionNodes(visual);
-  const byId = new Map(positions.map((node) => [node.id, node]));
-  const markerId = `arrow-${visual.id}`;
+  const id = useId();
+  const dialog = useRef<HTMLDialogElement>(null);
+  return <figure className={`technical-diagram diagram-${visual.kind}`} aria-labelledby={`${id}-heading`}>
+    <div className="diagram-header"><strong id={`${id}-heading`}>{visual.title}</strong>
+      <button type="button" className="diagram-expand" onClick={() => dialog.current?.showModal()}><Maximize2 size={15} /> Expand</button></div>
+    <DiagramCanvas visual={visual} />
+    {visual.data.annotations?.map((annotation) => <aside className="diagram-annotation" key={`${annotation.label}-${annotation.text}`}><strong>{annotation.label}</strong><span>{annotation.text}</span></aside>)}
+    <figcaption>{visual.caption}</figcaption>
+    <details><summary>Read diagram description</summary><p>{visual.altText}</p></details>
+    <dialog ref={dialog} className="diagram-dialog" aria-labelledby={`${id}-expanded`}>
+      <div className="diagram-header"><strong id={`${id}-expanded`}>{visual.title}</strong>
+        <button type="button" className="diagram-expand" onClick={() => dialog.current?.close()}><X size={18} /> Close</button></div>
+      <DiagramCanvas visual={visual} />
+      <p>{visual.altText}</p>
+    </dialog>
+  </figure>;
+}
 
-  return <figure className={`technical-diagram diagram-${visual.kind}`} aria-labelledby={`diagram-${visual.id}-title`}>
-    <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-labelledby={`diagram-${visual.id}-title diagram-${visual.id}-description`}>
-      <title id={`diagram-${visual.id}-title`}>{visual.title}</title>
-      <desc id={`diagram-${visual.id}-description`}>{visual.altText}</desc>
-      <defs><marker id={markerId} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" /></marker></defs>
-      <Swimlanes visible={["pipeline", "data-flow", "transaction-timeline"].includes(visual.kind)} />
+function DiagramCanvas({ visual }: { visual: LessonVisual }) {
+  const id = useId().replaceAll(":", "");
+  const { nodes, width, height } = placeNodes(visual);
+  const byId = new Map(nodes.map((node) => [node.id, node]));
+  return <div className="diagram-canvas" tabIndex={0} role="region" aria-label={visual.title}>
+    <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-labelledby={`${id}-title ${id}-description`} style={{ minWidth: Math.min(width, 660) }}>
+      <title id={`${id}-title`}>{visual.title}</title>
+      <desc id={`${id}-description`}>{visual.altText}</desc>
+      <defs><marker id={`${id}-arrow`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 0 L 10 5 L 0 10 z" />
+      </marker></defs>
       {visual.data.edges.map((edge, index) => {
         const start = byId.get(edge.from);
         const end = byId.get(edge.to);
         if (!start || !end) return null;
-        const path = edgePath(start, end, visual.kind);
-        const labelX = (start.x + end.x) / 2;
-        const labelY = (start.y + end.y) / 2 - 12;
+        const { path, labelX, labelY } = connection(start, end);
         return <g key={`${edge.from}-${edge.to}-${index}`} className="diagram-edge">
-          <path d={path} markerEnd={`url(#${markerId})`} />
+          <path d={path} markerEnd={`url(#${id}-arrow)`} />
           {edge.label && <text x={labelX} y={labelY} textAnchor="middle">{edge.label}</text>}
         </g>;
       })}
-      {positions.map((node) => <DiagramNode key={node.id} node={node} kind={visual.kind} />)}
+      {nodes.map((node) => <DiagramNode key={node.id} node={node} kind={visual.kind} />)}
     </svg>
-    {visual.data.annotations?.map((annotation) => <aside className="diagram-annotation" key={`${annotation.label}-${annotation.text}`}><strong>{annotation.label}</strong><span>{annotation.text}</span></aside>)}
-    <figcaption>{visual.caption}</figcaption>
-    <details><summary>Text alternative</summary><p>{visual.altText}</p></details>
-  </figure>;
-}
-
-function Swimlanes({ visible }: { visible: boolean }) {
-  if (!visible) return null;
-  return <g className="diagram-lanes" aria-hidden="true">
-    <rect x="18" y="45" width="242" height="235" rx="12" /><rect x="289" y="45" width="242" height="235" rx="12" /><rect x="560" y="45" width="242" height="235" rx="12" />
-    <text x="32" y="68">Input</text><text x="303" y="68">Processing</text><text x="574" y="68">Outcome</text>
-  </g>;
+  </div>;
 }
 
 function DiagramNode({ node, kind }: { node: PositionedNode; kind: LessonVisual["kind"] }) {
   const lines = splitLabel(node.label);
-  const shape = kind === "state-machine" ? <ellipse cx={node.x} cy={node.y} rx="88" ry="39" /> : <rect x={node.x - 88} y={node.y - 39} width="176" height="78" rx={kind === "entity-relationship" ? 4 : 13} />;
   return <g className={`diagram-node group-${node.group ?? "process"}`}>
-    {shape}
-    {lines.map((line, index) => <text key={line} x={node.x} y={node.y + (index - (lines.length - 1) / 2) * 17 + 5} textAnchor="middle">{line}</text>)}
+    <rect x={node.x - NODE_WIDTH / 2} y={node.y - NODE_HEIGHT / 2} width={NODE_WIDTH} height={NODE_HEIGHT}
+      rx={kind === "state-machine" || kind === "state" ? 23 : 12} />
+    {lines.map((line, index) => <text key={`${index}-${line}`} x={node.x} y={node.y + (index - (lines.length - 1) / 2) * 17 + 5} textAnchor="middle">{line}</text>)}
   </g>;
 }
 
-function positionNodes(visual: LessonVisual): PositionedNode[] {
-  const nodes = visual.data.nodes;
-  if (["architecture", "entity-relationship"].includes(visual.kind)) {
-    const grid = [[210, 110], [610, 110], [210, 245], [610, 245]];
-    return nodes.map((node, index) => ({ ...node, x: grid[index % grid.length][0], y: grid[index % grid.length][1] }));
+function placeNodes(visual: LessonVisual): { width: number; height: number; nodes: PositionedNode[] } {
+  const { nodes, width, height } = visual.data;
+  if (width && height && nodes.every((node) => node.x !== undefined && node.y !== undefined)) {
+    return { width, height, nodes: nodes.map((node) => ({ ...node, x: node.x!, y: node.y! })) };
   }
-  if (visual.kind === "comparison") {
-    const fork = [[125, 165], [365, 95], [365, 235], [675, 165]];
-    return nodes.map((node, index) => ({ ...node, x: fork[index % fork.length][0], y: fork[index % fork.length][1] }));
+  if (nodes.length === 4 && ["comparison", "state-machine", "state"].includes(visual.kind)) {
+    const fork = [[110, 148], [365, 64], [365, 232], [620, 148]];
+    const state = [fork[0], fork[1], fork[3], fork[2]];
+    const positions = visual.kind === "comparison" ? fork : state;
+    return { width: 730, height: 296, nodes: nodes.map((node, index) => ({ ...node, x: positions[index][0], y: positions[index][1] })) };
   }
-  if (["data-flow", "flow"].includes(visual.kind)) {
-    return nodes.map((node, index) => ({ ...node, x: 115 + index * 195, y: index % 2 ? 215 : 115 }));
-  }
-  if (["state-machine", "state"].includes(visual.kind)) {
-    const state = [[125, 165], [340, 90], [670, 165], [340, 245]];
-    return nodes.map((node, index) => ({ ...node, x: state[index % state.length][0], y: state[index % state.length][1] }));
-  }
-  return nodes.map((node, index) => ({ ...node, x: 110 + index * (600 / Math.max(1, nodes.length - 1)), y: 165 }));
+  const columns = Math.max(1, Math.min(nodes.length, ["architecture", "entity-relationship"].includes(visual.kind) ? 3 : 4));
+  const rows = Math.max(1, Math.ceil(nodes.length / columns));
+  return {
+    width: columns * 225, height: rows * 145,
+    nodes: nodes.map((node, index) => {
+      const row = Math.floor(index / columns);
+      const column = row % 2 ? columns - index % columns - 1 : index % columns;
+      return { ...node, x: 112 + column * 225, y: 72 + row * 145 };
+    }),
+  };
 }
 
-function edgePath(start: PositionedNode, end: PositionedNode, kind: LessonVisual["kind"]): string {
-  if (["architecture", "entity-relationship", "comparison", "state-machine", "state"].includes(kind)) {
-    const middleX = (start.x + end.x) / 2;
-    return `M ${start.x} ${start.y} C ${middleX} ${start.y}, ${middleX} ${end.y}, ${end.x} ${end.y}`;
+function connection(start: PositionedNode, end: PositionedNode) {
+  if (start.id === end.id) {
+    return { path: `M ${start.x - 30} ${start.y - 38} C ${start.x - 62} ${start.y - 78}, ${start.x + 62} ${start.y - 78}, ${start.x + 30} ${start.y - 38}`, labelX: start.x, labelY: start.y - 71 };
   }
-  return `M ${start.x + 88} ${start.y} L ${end.x - 94} ${end.y}`;
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  if (Math.abs(dy) >= Math.abs(dx) * .6) {
+    const direction = Math.sign(dy);
+    const y1 = start.y + direction * NODE_HEIGHT / 2;
+    const y2 = end.y - direction * (NODE_HEIGHT / 2 + 3);
+    const middle = (y1 + y2) / 2;
+    return { path: `M ${start.x} ${y1} C ${start.x} ${middle}, ${end.x} ${middle}, ${end.x} ${y2}`, labelX: (start.x + end.x) / 2, labelY: middle - 7 };
+  }
+  const direction = Math.sign(dx);
+  const x1 = start.x + direction * NODE_WIDTH / 2;
+  const x2 = end.x - direction * (NODE_WIDTH / 2 + 3);
+  const middle = (x1 + x2) / 2;
+  return { path: `M ${x1} ${start.y} C ${middle} ${start.y}, ${middle} ${end.y}, ${x2} ${end.y}`, labelX: middle, labelY: (start.y + end.y) / 2 - 7 };
 }
 
 function splitLabel(label: string): string[] {
-  if (label.length <= 24) return [label];
-  const words = label.split(" ");
   const lines: string[] = [];
-  for (const word of words) {
-    const current = lines.at(-1);
-    if (!current || current.length + word.length > 24) lines.push(word);
-    else lines[lines.length - 1] = `${current} ${word}`;
+  for (const word of label.split(/\s+/)) {
+    const index = lines.length - 1;
+    if (index < 0 || lines[index].length + word.length > 21) lines.push(word);
+    else lines[index] += ` ${word}`;
   }
   return lines.slice(0, 3);
 }

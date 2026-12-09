@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Application\Learning\PlannerPractice;
 use App\Domain\Assessment\PracticeGrade;
 use App\Domain\Assessment\PracticeRubric;
 use App\Infrastructure\AI\OpenAIAnswerEvaluator;
@@ -93,8 +94,10 @@ final class EvaluatePracticeResponse implements ShouldQueue, ShouldBeUnique
             }
             $response->update(['score' => $score, 'feedback' => array_replace($response->feedback, $feedback)]);
             if ($attempt->completed_at) {
-                $attempt->update(['score' => PracticeGrade::summarize($attempt)['score']]);
+                $grade = PracticeGrade::summarize($attempt);
+                $attempt->update(['score' => $grade['score']]);
+                PlannerPractice::record($attempt, $grade);
             }
-        });
+        }, 3);
     }
 }
