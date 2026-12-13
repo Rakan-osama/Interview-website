@@ -7,7 +7,7 @@
 | P02 Database and migration | VERIFIED | S05 | 98b3778 | P03 S01 |
 | P03 UI and navigation | VERIFIED | S05 | c187518 | P04 S01 |
 | P04 Learning engine | VERIFIED | S05 | 85504ee | P05 S01 |
-| P05 Curriculum rebuild | IN_PROGRESS | S05 (B003) | P05-B003 dataset and reconciliation | S03 review B004 starting at static-methods-and-testability-7 |
+| P05 Curriculum rebuild | IN_PROGRESS | S05 (B004) | P05.md retirement review | S03 review B005 starting at dto-versus-domain-object-6 |
 | P06 Question engine | TODO | — | — | S01 |
 | P07 Code editor | TODO | — | — | S01 |
 | P08 My Notes | TODO | — | — | S01 |
@@ -113,3 +113,5 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P05 B003 S03 and S04 VERIFIED for five active rewrites and five archived dispositions. Five PHP example outputs passed. P05.md records retirement decisions. S05 IN_PROGRESS.
 
 - P05 B003 S05 VERIFIED. Seeded the disposable copy and seeded backend_lab twice. Reconciliation passed 16 counts, 33 foreign keys, 25 revised lessons and 498 original answers. B004 S03 IN_PROGRESS.
+
+- P05 B004 S03–S05 VERIFIED for retirement dispositions. Reviewed all ten original objectives, two successor links and 288 archived questions against the inventory. No lesson publication in this batch. B005 S03 IN_PROGRESS.
