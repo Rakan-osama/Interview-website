@@ -1,0 +1,35 @@
+<?php
+// Read-only P02 reconciliation against the restored copy, using local XAMPP.
+if (PHP_SAPI !== 'cli' || !in_array($argv[1] ?? '', ['backend_lab_p02_test','backend_lab'], true)) exit(2);
+$db = new PDO("mysql:host=127.0.0.1;dbname={$argv[1]};charset=utf8mb4",'root','');
+$db->exec('START TRANSACTION READ ONLY');
+function checkCount(string $query, int $expected=0): void {
+    global $db;
+    $actual = (int)$db->query(str_replace('old.', 'p00_20261213_interview_platform.', $query))->fetchColumn();
+    if ($actual !== $expected) throw new RuntimeException("$query yielded $actual instead of $expected");
+}
+$counts=['domains'=>10,'tracks'=>83,'lesson_groups'=>83,'lessons'=>523,'questions'=>15404,
+'question_variants'=>15404,'question_options'=>27048,'users'=>2,'notes'=>1,'tasks'=>1,
+'draft_answers'=>12,'mcq_attempts'=>44,'mcq_attempt_question_option'=>45,'legacy_history'=>146,
+'lesson_progress'=>0,'skills'=>6];
+foreach($counts as $table=>$n)checkCount("SELECT COUNT(*) FROM $table",$n);
+$keys=$db->query("SELECT table_name,column_name,referenced_table_name,referenced_column_name FROM information_schema.key_column_usage WHERE table_schema=database() AND referenced_table_name IS NOT NULL")->fetchAll(PDO::FETCH_NUM);
+foreach($keys as [$child,$column,$parent,$id]){
+    checkCount("SELECT COUNT(*) FROM $child c LEFT JOIN $parent p ON c.$column=p.$id WHERE c.$column IS NOT NULL AND p.$id IS NULL");
+}
+checkCount("SELECT COUNT(*) FROM lessons WHERE retired_at IS NOT NULL",25);
+checkCount("SELECT COUNT(*) FROM lessons WHERE successor_id IS NOT NULL",8);
+checkCount("SELECT COUNT(*) FROM old.lessons s JOIN lessons d ON d.source_key=s.id LEFT JOIN lessons n ON d.successor_id=n.id
+ WHERE BINARY d.title=BINARY s.title AND (n.source_key <=> s.superseded_by_lesson_id)
+ AND BINARY JSON_UNQUOTE(JSON_EXTRACT(d.article,'$.model_answer'))=BINARY s.model_answer",523);
+checkCount("SELECT COUNT(*) FROM old.lesson_questions s JOIN question_variants v ON v.source_key=s.id JOIN questions q ON q.id=v.question_id JOIN lessons l ON l.id=q.lesson_id
+ WHERE l.source_key=s.lesson_id AND q.source_key=s.id AND BINARY v.prompt=BINARY s.prompt AND BINARY v.answer=BINARY s.answer",15404);
+checkCount("SELECT COUNT(*) FROM old.question_options s JOIN question_options o ON o.source_key=s.id JOIN question_variants v ON v.id=o.question_variant_id WHERE v.source_key=s.lesson_question_id AND BINARY o.text=BINARY s.text AND s.is_correct=o.is_correct",27048);
+checkCount("SELECT COUNT(*) FROM old.users s JOIN users u ON s.id=u.source_key WHERE BINARY u.password=BINARY s.password AND u.email=s.email",2);
+foreach(['notes'=>['learning_notes','document',1],'tasks'=>['study_tasks','title',1],'draft_answers'=>['draft_answers','answer',12]] as $dest=>[$src,$field,$n]){
+    checkCount("SELECT COUNT(*) FROM old.$src s JOIN $dest d ON s.id=d.source_key JOIN users u ON u.id=d.user_id LEFT JOIN lessons l ON l.id=d.lesson_id WHERE u.source_key=s.user_id AND (l.source_key <=> s.lesson_id) AND (BINARY d.$field <=> BINARY s.$field)",$n);
+}
+checkCount("SELECT COUNT(*) FROM mcq_attempt_question_option p JOIN mcq_attempts a ON p.mcq_attempt_id=a.id JOIN question_options o ON p.question_option_id=o.id WHERE a.question_variant_id<>o.question_variant_id");
+checkCount("SELECT COUNT(*) FROM old.reading_states");
+checkCount("SELECT COUNT(*) FROM legacy_history WHERE kind='question_responses'",67);
+echo count($counts)." counts, ".count($keys)." FK checks, lesson, question, option, owner and history comparisons passed\n";

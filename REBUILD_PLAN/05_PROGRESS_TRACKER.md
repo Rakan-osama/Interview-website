@@ -4,7 +4,7 @@
 |---|---|---|---|---|
 | P00 Audit and backup | VERIFIED | S05 | 1bb66c3 | P01 S01 |
 | P01 Clean Laravel foundation | VERIFIED | S05 | c50dbd2 | P02 S01 |
-| P02 Database and migration | TODO | — | — | S01 |
+| P02 Database and migration | VERIFIED | S05 | f512abd | P03 S01 |
 | P03 UI and navigation | TODO | — | — | S01 |
 | P04 Learning engine | TODO | — | — | S01 |
 | P05 Curriculum rebuild | TODO | — | — | S01 |
@@ -47,3 +47,15 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P01 S04 VERIFIED. Both assessment jobs retire with text grading. No upload handler in legacy app. config/queue.php sync, PrivateFileTest fake private disk validation and access passed, 4 tests 38 assertions. S05 IN_PROGRESS (base c50dbd2). Next - S05 bind Apache to loopback and verify gate.
 
 - P01 S05 VERIFIED. P01.md, backend-lab.conf, README and D002. HTTP, MariaDB, security and test checks passed (base c50dbd2). Next - P02 S01.
+
+- P02 S01 IN_PROGRESS. Plan P02.md. P00 gate c50dbd2, P01 gate f512abd (base f512abd). Next - S01 profile restored data.
+
+- P02 S01 VERIFIED. P02.md schema contract. Restored SQL profile 5606 duplicate lesson/slug groups, 8 successors, 44 choice responses and two bcrypt accounts. S02 IN_PROGRESS (base f512abd). Next - S02 create and test migrations.
+
+- P02 S02 VERIFIED. create_workspace migration and DatabaseSeeder. Disposable backend_lab_p02_test migrated, rollback step 1, reapply and two seeds yielded 6 skills, 33 FKs. 4 tests passed. S03 IN_PROGRESS (base f512abd). Next - S03 implement verified snapshot importer.
+
+- P02 S03 VERIFIED. ImportLegacy.php and LegacyImport.php. Repaired packet overflow and missing selected for text/code. Private rejection at response 20 rolled back. Successful dry run 523 lessons, 15404 questions, 146 histories, 44 MCQs, zero retained lessons. S04 IN_PROGRESS (base f512abd). Next - S04 apply to isolated databases.
+
+- P02 S04 VERIFIED. Trial and backend_lab commits reported 523 lessons, 15404 variants, 2 accounts, 146 histories and 44 MCQs. P02.md details retained snapshot. S05 IN_PROGRESS (base f512abd). Next - S05 compare target and rerun on test schema.
+
+- P02 S05 VERIFIED. reconcile.php both schemas after rerun 16 counts and 33 FK checks passed. 4 tests 38 assertions. P02.md, D003 and gate updated (base f512abd). Next - P03 S01.
