@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind SaaS Billing · Case 3, apply it to the decision \'A January success event arrives in March. How should it affect access?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Validate the original billing period. Do not extend from event arrival time.
+    'objective' => 'Fix an old paid-invoice event that incorrectly creates current premium access.',
+    'explanation' => 'A delayed billing event reports a particular invoice period. Apply entitlement from that original period and other trusted state, never from the date the notification happened to arrive.
 
-The core idea
-Check subscription version and trusted state.
-
-Treat SaaS Billing · Case 3 as a contract at the boundary raised by this question: A January success event arrives in March. How should it affect access? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace SaaS Billing · Case 3 from the scenario input through the decision point to the result for \'A January success event arrives in March. How should it affect access?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing SaaS Billing · Case 3 and must resolve this concrete requirement: A January success event arrives in March. How should it affect access? Acceptance evidence covers Validate the original billing period, Do not extend from event arrival time, Check subscription version and trusted state, Apply the source once and reconcile mismatches, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible SaaS Billing · Case 3 decision answers \'A January success event arrives in March. How should it affect access?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The SaaS Billing · Case 3 implementation answers \'A January success event arrives in March. How should it affect access?\' without proving Validate the original billing period. The result can appear correct while Apply the source once and reconcile mismatches remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the SaaS Billing · Case 3 design for \'A January success event arrives in March. How should it affect access?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of SaaS Billing · Case 3 for \'A January success event arrives in March. How should it affect access?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Validate the original billing period. Do not extend from event arrival time.',
-    'practical_example' => 'The team is implementing SaaS Billing · Case 3 and must resolve this concrete requirement: A January success event arrives in March. How should it affect access? Acceptance evidence covers Validate the original billing period, Do not extend from event arrival time, Check subscription version and trusted state, Apply the source once and reconcile mismatches, so the review can distinguish the intended result from a superficially successful implementation.',
+Run a January invoice paid event observed in March. Use the invoice’s stored period when deciding which date it covers. Verify exclusive end and a date inside the covered period.',
+    'plain_explanation' => 'A delayed billing event reports a particular invoice period. Apply entitlement from that original period and other trusted state, never from the date the notification happened to arrive.',
+    'practical_example' => 'Starter grants March access to a January invoice. Fixed recognizes only dates inside the original half-open billing window.',
     'interview_question' => 'A January success event arrives in March. How should it affect access? Answer requirements: address Validate the original billing period; Do not extend from event arrival time; Check subscription version and trusted state; Apply the source once and reconcile mismatches. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Validate the original billing period. Do not extend from event arrival time. Check subscription version and trusted state. Validate the original billing period. Do not extend from event arrival time. The main failure to prevent is: The SaaS Billing · Case 3 implementation answers \'A January success event arrives in March. How should it affect access?\' without proving Validate the original billing period. The result can appear correct while Apply the source once and reconcile mismatches remains unverified, leaving the exact failure named by the question undetected. Verify Validate the original billing period with a focused assertion, state query, log, metric, or reproducible operational check for SaaS Billing · Case 3.',
+    'model_answer' => 'Validate the original billing period. Do not extend from event arrival time. Check subscription version and trusted state. A delayed billing event reports a particular invoice period. Apply entitlement from that original period and other trusted state, never from the date the notification happened to arrive. Starter grants March access to a January invoice. Fixed recognizes only dates inside the original half-open billing window.',
     'code' => NULL,
-    'reference_solution' => 'Validate the original billing period. Do not extend from event arrival time. Check subscription version and trusted state. Validate the original billing period. Do not extend from event arrival time. The main failure to prevent is: The SaaS Billing · Case 3 implementation answers \'A January success event arrives in March. How should it affect access?\' without proving Validate the original billing period. The result can appear correct while Apply the source once and reconcile mismatches remains unverified, leaving the exact failure named by the question undetected. Verify Validate the original billing period with a focused assertion, state query, log, metric, or reproducible operational check for SaaS Billing · Case 3.',
-    'common_mistake' => 'The SaaS Billing · Case 3 implementation answers \'A January success event arrives in March. How should it affect access?\' without proving Validate the original billing period. The result can appear correct while Apply the source once and reconcile mismatches remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The SaaS Billing · Case 3 implementation answers \'A January success event arrives in March. How should it affect access?\' without proving Validate the original billing period. The result can appear correct while Apply the source once and reconcile mismatches remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Validate the original billing period. Do not extend from event arrival time. Check subscription version and trusted state. A delayed billing event reports a particular invoice period. Apply entitlement from that original period and other trusted state, never from the date the notification happened to arrive. Starter grants March access to a January invoice. Fixed recognizes only dates inside the original half-open billing window.',
+    'common_mistake' => 'Arrival is a delivery timestamp. Read the billed start and end fields for the interval.',
+    'pitfall' => 'Arrival is a delivery timestamp. Read the billed start and end fields for the interval.',
   ),
   'content' => 
   array (

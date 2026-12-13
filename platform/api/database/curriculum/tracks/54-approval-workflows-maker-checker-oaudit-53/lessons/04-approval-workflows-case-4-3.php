@@ -7,37 +7,18 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Approval Workflows · Case 4, apply it to the decision \'What does a useful approval audit trail contain?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Maker and checker identities. Exact subject payload and policy versions.
+    'objective' => 'Reconstruct an adjustment from a weak audit entry reading only “approved”.',
+    'explanation' => 'A useful audit trail links who proposed and reviewed an action to the exact version, policy, decision, and eventual effect. Keep evidence references access-controlled and preserve later corrections as linked records.
 
-The core idea
-Decision reasons and protected evidence references.
-
-Treat Approval Workflows · Case 4 as a contract at the boundary raised by this question: What does a useful approval audit trail contain? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Approval Workflows · Case 4 from the scenario input through the decision point to the result for \'What does a useful approval audit trail contain?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Approval Workflows · Case 4 and must resolve this concrete requirement: What does a useful approval audit trail contain? Acceptance evidence covers Maker and checker identities, Exact subject payload and policy versions, Decision reasons and protected evidence references, Execution references and subsequent corrections, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Approval Workflows · Case 4 decision answers \'What does a useful approval audit trail contain?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Approval Workflows · Case 4 implementation answers \'What does a useful approval audit trail contain?\' without proving Maker and checker identities. The result can appear correct while Execution references and subsequent corrections remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Approval Workflows · Case 4 design for \'What does a useful approval audit trail contain?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Approval Workflows · Case 4 for \'What does a useful approval audit trail contain?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Maker and checker identities. Exact subject payload and policy versions.',
-    'practical_example' => 'The team is implementing Approval Workflows · Case 4 and must resolve this concrete requirement: What does a useful approval audit trail contain? Acceptance evidence covers Maker and checker identities, Exact subject payload and policy versions, Decision reasons and protected evidence references, Execution references and subsequent corrections, so the review can distinguish the intended result from a superficially successful implementation.',
+List facts needed to connect authority to actual contents. Link the resulting journal and correction without overwriting prior events. Choose safe references instead of raw evidence and credentials.',
+    'plain_explanation' => 'A useful audit trail links who proposed and reviewed an action to the exact version, policy, decision, and eventual effect. Keep evidence references access-controlled and preserve later corrections as linked records.',
+    'practical_example' => 'A reviewer can reconstruct the exact reviewed and executed operation, who acted, and what changed afterward without exposing unnecessary private data.',
     'interview_question' => 'What does a useful approval audit trail contain? Answer requirements: address Maker and checker identities; Exact subject payload and policy versions; Decision reasons and protected evidence references; Execution references and subsequent corrections. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Maker and checker identities. Exact subject payload and policy versions. Decision reasons and protected evidence references. Maker and checker identities. Exact subject payload and policy versions. The main failure to prevent is: The Approval Workflows · Case 4 implementation answers \'What does a useful approval audit trail contain?\' without proving Maker and checker identities. The result can appear correct while Execution references and subsequent corrections remains unverified, leaving the exact failure named by the question undetected. Verify Maker and checker identities with a focused assertion, state query, log, metric, or reproducible operational check for Approval Workflows · Case 4.',
+    'model_answer' => 'Maker and checker identities. Exact subject payload and policy versions. Decision reasons and protected evidence references. A useful audit trail links who proposed and reviewed an action to the exact version, policy, decision, and eventual effect. Keep evidence references access-controlled and preserve later corrections as linked records. A reviewer can reconstruct the exact reviewed and executed operation, who acted, and what changed afterward without exposing unnecessary private data.',
     'code' => NULL,
-    'reference_solution' => 'Maker and checker identities. Exact subject payload and policy versions. Decision reasons and protected evidence references. Maker and checker identities. Exact subject payload and policy versions. The main failure to prevent is: The Approval Workflows · Case 4 implementation answers \'What does a useful approval audit trail contain?\' without proving Maker and checker identities. The result can appear correct while Execution references and subsequent corrections remains unverified, leaving the exact failure named by the question undetected. Verify Maker and checker identities with a focused assertion, state query, log, metric, or reproducible operational check for Approval Workflows · Case 4.',
-    'common_mistake' => 'The Approval Workflows · Case 4 implementation answers \'What does a useful approval audit trail contain?\' without proving Maker and checker identities. The result can appear correct while Execution references and subsequent corrections remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Approval Workflows · Case 4 implementation answers \'What does a useful approval audit trail contain?\' without proving Maker and checker identities. The result can appear correct while Execution references and subsequent corrections remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Maker and checker identities. Exact subject payload and policy versions. Decision reasons and protected evidence references. A useful audit trail links who proposed and reviewed an action to the exact version, policy, decision, and eventual effect. Keep evidence references access-controlled and preserve later corrections as linked records. A reviewer can reconstruct the exact reviewed and executed operation, who acted, and what changed afterward without exposing unnecessary private data.',
+    'common_mistake' => 'Audit should answer what was authorized, by whom, and what actually happened next.',
+    'pitfall' => 'Audit should answer what was authorized, by whom, and what actually happened next.',
   ),
   'content' => 
   array (

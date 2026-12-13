@@ -7,33 +7,14 @@ return array (
   'position' => 9,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Quality Gates: Tests, Linting, Static Analysis, and Security Scans, apply it to the decision \'Redesign these quality gates. Explain test layers, parallel feedback, deterministic environments, static analysis, dependency and container scanning, severity policy, flaky-test ownership, and merge-blocking criteria.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'A useful quality gate provides fast, reproducible evidence about a defined risk. Layered tests, formatting, linting, type analysis, dependency review, secret detection, and image scanning should block only on actionable, owned policies.
+    'objective' => 'Catch duplicate charges with a targeted test and prevent the pipeline from treating failures as green.',
+    'explanation' => 'A useful quality gate ties a required check to a failure customers would feel. Checks at different boundaries answer different questions. A unit test can validate math while an integration test verifies how a real database commits the result.
 
-The core idea
-Quality gates are automated acceptance conditions attached to the exact revision or artifact.
-
-Treat Quality Gates: Tests, Linting, Static Analysis, and Security Scans as a contract at the boundary raised by this question: Redesign these quality gates. Explain test layers, parallel feedback, deterministic environments, static analysis, dependency and container scanning, severity policy, flaky-test ownership, and merge-blocking criteria. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Quality Gates: Tests, Linting, Static Analysis, and Security Scans from the scenario input through the decision point to the result for \'Redesign these quality gates. Explain test layers, parallel feedback, deterministic environments, static analysis, dependency and container scanning, severity policy, flaky-test ownership, and merge-blocking criteria.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-A pipeline takes 48 minutes, flakes one run in five, reports hundreds of ignored warnings, and still ships authorization regressions. Developers rerun jobs until green and administrators routinely bypass protection.
-
-A defensible Quality Gates: Tests, Linting, Static Analysis, and Security Scans decision answers \'Redesign these quality gates. Explain test layers, parallel feedback, deterministic environments, static analysis, dependency and container scanning, severity policy, flaky-test ownership, and merge-blocking criteria.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-Nondeterministic tests and noisy scanners train developers to ignore or bypass the pipeline. Frequent reruns, long queues, waived failures, and escaped defects in supposedly covered paths.
-
-Correct the Quality Gates: Tests, Linting, Static Analysis, and Security Scans design for \'Redesign these quality gates. Explain test layers, parallel feedback, deterministic environments, static analysis, dependency and container scanning, severity policy, flaky-test ownership, and merge-blocking criteria.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Quality Gates: Tests, Linting, Static Analysis, and Security Scans for \'Redesign these quality gates. Explain test layers, parallel feedback, deterministic environments, static analysis, dependency and container scanning, severity policy, flaky-test ownership, and merge-blocking criteria.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'A useful quality gate provides fast, reproducible evidence about a defined risk. Layered tests, formatting, linting, type analysis, dependency review, secret detection, and image scanning should block only on actionable, owned policies.',
-    'practical_example' => 'A pipeline takes 48 minutes, flakes one run in five, reports hundreds of ignored warnings, and still ships authorization regressions. Developers rerun jobs until green and administrators routinely bypass protection.',
+Select an integration assertion about durable side effects. Make the integration failure block merge. Exercise the check with an intentionally defective implementation in a test branch.',
+    'plain_explanation' => 'A useful quality gate ties a required check to a failure customers would feel. Checks at different boundaries answer different questions. A unit test can validate math while an integration test verifies how a real database commits the result.',
+    'practical_example' => 'Two concurrent requests with the same key lead to one durable charge. If the integration check observes two effects, the required check fails.',
     'interview_question' => 'Redesign these quality gates. Explain test layers, parallel feedback, deterministic environments, static analysis, dependency and container scanning, severity policy, flaky-test ownership, and merge-blocking criteria.',
-    'model_answer' => 'A useful quality gate provides fast, reproducible evidence about a defined risk. Layered tests, formatting, linting, type analysis, dependency review, secret detection, and image scanning should block only on actionable, owned policies. Quality gates are automated acceptance conditions attached to the exact revision or artifact. A useful quality gate provides fast, reproducible evidence about a defined risk. Layered tests, formatting, linting, type analysis, dependency review, secret detection, and image scanning should block only on actionable, owned policies. The main failure to prevent is: Nondeterministic tests and noisy scanners train developers to ignore or bypass the pipeline. Frequent reruns, long queues, waived failures, and escaped defects in supposedly covered paths. Verify Layered evidence with a focused assertion, state query, log, metric, or reproducible operational check for Quality Gates: Tests, Linting, Static Analysis, and Security Scans.',
+    'model_answer' => 'A useful quality gate provides fast, reproducible evidence about a defined risk. Layered tests, formatting, linting, type analysis, dependency review, secret detection, and image scanning should block only on actionable, owned policies. Quality gates are automated acceptance conditions attached to the exact revision or artifact. A useful quality gate ties a required check to a failure customers would feel. Checks at different boundaries answer different questions. A unit test can validate math while an integration test verifies how a real database commits the result. Two concurrent requests with the same key lead to one durable charge. If the integration check observes two effects, the required check fails.',
     'code' => 'composer validate --strict
 php artisan test --parallel
 pnpm --dir platform/web lint
@@ -41,9 +22,9 @@ pnpm --dir platform/web typecheck
 pnpm --dir platform/web test
 docker build --check .
 # Scan the resulting image digest, not only source files.',
-    'reference_solution' => 'A useful quality gate provides fast, reproducible evidence about a defined risk. Layered tests, formatting, linting, type analysis, dependency review, secret detection, and image scanning should block only on actionable, owned policies. Quality gates are automated acceptance conditions attached to the exact revision or artifact. A useful quality gate provides fast, reproducible evidence about a defined risk. Layered tests, formatting, linting, type analysis, dependency review, secret detection, and image scanning should block only on actionable, owned policies. The main failure to prevent is: Nondeterministic tests and noisy scanners train developers to ignore or bypass the pipeline. Frequent reruns, long queues, waived failures, and escaped defects in supposedly covered paths. Verify Layered evidence with a focused assertion, state query, log, metric, or reproducible operational check for Quality Gates: Tests, Linting, Static Analysis, and Security Scans.',
-    'common_mistake' => 'Nondeterministic tests and noisy scanners train developers to ignore or bypass the pipeline. Frequent reruns, long queues, waived failures, and escaped defects in supposedly covered paths.',
-    'pitfall' => 'Nondeterministic tests and noisy scanners train developers to ignore or bypass the pipeline. Frequent reruns, long queues, waived failures, and escaped defects in supposedly covered paths.',
+    'reference_solution' => 'A useful quality gate provides fast, reproducible evidence about a defined risk. Layered tests, formatting, linting, type analysis, dependency review, secret detection, and image scanning should block only on actionable, owned policies. Quality gates are automated acceptance conditions attached to the exact revision or artifact. A useful quality gate ties a required check to a failure customers would feel. Checks at different boundaries answer different questions. A unit test can validate math while an integration test verifies how a real database commits the result. Two concurrent requests with the same key lead to one durable charge. If the integration check observes two effects, the required check fails.',
+    'common_mistake' => 'An HTTP reply count can differ from the number of committed business effects.',
+    'pitfall' => 'An HTTP reply count can differ from the number of committed business effects.',
   ),
   'content' => 
   array (

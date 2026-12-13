@@ -7,37 +7,18 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Blade escaping and XSS, apply it to the decision \'What is the security difference between {{ $name }} and {!! $html!!}? When is raw output acceptable?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Use escaped Blade output for untrusted text. Raw directives bypass escaping and require trusted/sanitized HTML with a narrowly defined policy.
+    'objective' => 'Review a greeting template that promises to display a name exactly as text.',
+    'explanation' => 'Blade’s escaped interpolation renders dynamic values as text in ordinary HTML text contexts. Raw HTML rendering preserves markup and belongs to a path that intentionally accepts and sanitizes rich content. URL and script contexts need their own APIs and validation.
 
-The core idea
-Use appropriate JSON/script serialization rather than concatenation, and test stored/reflected payloads; CSP helps defense in depth but does not replace encoding.
-
-Treat Blade escaping and XSS as a contract at the boundary raised by this question: What is the security difference between {{ $name }} and {!! $html!!}? When is raw output acceptable? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Blade escaping and XSS from the scenario input through the decision point to the result for \'What is the security difference between {{ $name }} and {!! $html!!}? When is raw output acceptable?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Blade escaping and XSS and must resolve this concrete requirement: What is the security difference between {{ $name }} and {!! $html!!}? When is raw output acceptable? Acceptance evidence covers escaped output, raw trust, context encoding, XSS tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Blade escaping and XSS decision answers \'What is the security difference between {{ $name }} and {!! $html!!}? When is raw output acceptable?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Blade escaping and XSS implementation answers \'What is the security difference between {{ $name }} and {!! $html!!}? When is raw output acceptable?\' without proving escaped output. The result can appear correct while XSS tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Blade escaping and XSS design for \'What is the security difference between {{ $name }} and {!! $html!!}? When is raw output acceptable?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Blade escaping and XSS for \'What is the security difference between {{ $name }} and {!! $html!!}? When is raw output acceptable?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Use escaped Blade output for untrusted text. Raw directives bypass escaping and require trusted/sanitized HTML with a narrowly defined policy.',
-    'practical_example' => 'The team is implementing Blade escaping and XSS and must resolve this concrete requirement: What is the security difference between {{ $name }} and {!! $html!!}? When is raw output acceptable? Acceptance evidence covers escaped output, raw trust, context encoding, XSS tests, so the review can distinguish the intended result from a superficially successful implementation.',
+Compare the component contract with what the raw rendering syntax does to angle brackets. Switch the greeting to escaped interpolation and inspect the rendered text. For a separate rich-content feature, identify where a supported sanitizing policy belongs.',
+    'plain_explanation' => 'Blade’s escaped interpolation renders dynamic values as text in ordinary HTML text contexts. Raw HTML rendering preserves markup and belongs to a path that intentionally accepts and sanitizes rich content. URL and script contexts need their own APIs and validation.',
+    'practical_example' => 'The whole name displays as text, including ampersand and angle brackets.',
     'interview_question' => 'What is the security difference between {{ $name }} and {!! $html!!}? When is raw output acceptable? Answer requirements: address escaped output; raw trust; context encoding; XSS tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Use escaped Blade output for untrusted text. Raw directives bypass escaping and require trusted/sanitized HTML with a narrowly defined policy. Use appropriate JSON/script serialization rather than concatenation, and test stored/reflected payloads; CSP helps defense in depth but does not replace encoding. Use escaped Blade output for untrusted text. Raw directives bypass escaping and require trusted/sanitized HTML with a narrowly defined policy. The main failure to prevent is: The Blade escaping and XSS implementation answers \'What is the security difference between {{ $name }} and {!! $html!!}? When is raw output acceptable?\' without proving escaped output. The result can appear correct while XSS tests remains unverified, leaving the exact failure named by the question undetected. Verify escaped output with a focused assertion, state query, log, metric, or reproducible operational check for Blade escaping and XSS.',
+    'model_answer' => 'Use escaped Blade output for untrusted text. Raw directives bypass escaping and require trusted/sanitized HTML with a narrowly defined policy. Use appropriate JSON/script serialization rather than concatenation, and test stored/reflected payloads; CSP helps defense in depth but does not replace encoding. Blade’s escaped interpolation renders dynamic values as text in ordinary HTML text contexts. Raw HTML rendering preserves markup and belongs to a path that intentionally accepts and sanitizes rich content. URL and script contexts need their own APIs and validation. The whole name displays as text, including ampersand and angle brackets.',
     'code' => NULL,
-    'reference_solution' => 'Use escaped Blade output for untrusted text. Raw directives bypass escaping and require trusted/sanitized HTML with a narrowly defined policy. Use appropriate JSON/script serialization rather than concatenation, and test stored/reflected payloads; CSP helps defense in depth but does not replace encoding. Use escaped Blade output for untrusted text. Raw directives bypass escaping and require trusted/sanitized HTML with a narrowly defined policy. The main failure to prevent is: The Blade escaping and XSS implementation answers \'What is the security difference between {{ $name }} and {!! $html!!}? When is raw output acceptable?\' without proving escaped output. The result can appear correct while XSS tests remains unverified, leaving the exact failure named by the question undetected. Verify escaped output with a focused assertion, state query, log, metric, or reproducible operational check for Blade escaping and XSS.',
-    'common_mistake' => 'The Blade escaping and XSS implementation answers \'What is the security difference between {{ $name }} and {!! $html!!}? When is raw output acceptable?\' without proving escaped output. The result can appear correct while XSS tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Blade escaping and XSS implementation answers \'What is the security difference between {{ $name }} and {!! $html!!}? When is raw output acceptable?\' without proving escaped output. The result can appear correct while XSS tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Use escaped Blade output for untrusted text. Raw directives bypass escaping and require trusted/sanitized HTML with a narrowly defined policy. Use appropriate JSON/script serialization rather than concatenation, and test stored/reflected payloads; CSP helps defense in depth but does not replace encoding. Blade’s escaped interpolation renders dynamic values as text in ordinary HTML text contexts. Raw HTML rendering preserves markup and belongs to a path that intentionally accepts and sanitizes rich content. URL and script contexts need their own APIs and validation. The whole name displays as text, including ampersand and angle brackets.',
+    'common_mistake' => 'Inspect the rendered text as well as the source representation used to produce it.',
+    'pitfall' => 'Inspect the rendered text as well as the source representation used to produce it.',
   ),
   'content' => 
   array (

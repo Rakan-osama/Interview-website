@@ -7,37 +7,18 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind DNS cutover and old connections, apply it to the decision \'After a DNS cutover, some clients still reach the old server. Why and how do you plan migration?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Account for cached records, resolver behavior and long-lived connections. Plan overlap, compatible state and connection draining, validate health on both destinations and monitor traffic during transition.
+    'objective' => 'Read a cutover timeline where old server traffic remains after DNS changes.',
+    'explanation' => 'DNS TTL controls how long a cached DNS answer may be reused. A connection that already exists can continue reaching the old address independently, so plan DNS cache transition and connection draining separately.
 
-The core idea
-Lowering TTL ahead can help some caches but is not an immediate universal invalidation mechanism.
-
-Treat DNS cutover and old connections as a contract at the boundary raised by this question: After a DNS cutover, some clients still reach the old server. Why and how do you plan migration? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace DNS cutover and old connections from the scenario input through the decision point to the result for \'After a DNS cutover, some clients still reach the old server. Why and how do you plan migration?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing DNS cutover and old connections and must resolve this concrete requirement: After a DNS cutover, some clients still reach the old server. Why and how do you plan migration? Acceptance evidence covers DNS cache, connection reuse, overlap draining, monitor, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible DNS cutover and old connections decision answers \'After a DNS cutover, some clients still reach the old server. Why and how do you plan migration?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The DNS cutover and old connections implementation answers \'After a DNS cutover, some clients still reach the old server. Why and how do you plan migration?\' without proving DNS cache. The result can appear correct while monitor remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the DNS cutover and old connections design for \'After a DNS cutover, some clients still reach the old server. Why and how do you plan migration?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of DNS cutover and old connections for \'After a DNS cutover, some clients still reach the old server. Why and how do you plan migration?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Account for cached records, resolver behavior and long-lived connections. Plan overlap, compatible state and connection draining, validate health on both destinations and monitor traffic during transition.',
-    'practical_example' => 'The team is implementing DNS cutover and old connections and must resolve this concrete requirement: After a DNS cutover, some clients still reach the old server. Why and how do you plan migration? Acceptance evidence covers DNS cache, connection reuse, overlap draining, monitor, so the review can distinguish the intended result from a superficially successful implementation.',
+Explain why the previous cached TTL still matters. Distinguish fresh resolutions from existing sessions. Plan measurements and an overlap window for a safe cutover.',
+    'plain_explanation' => 'DNS TTL controls how long a cached DNS answer may be reused. A connection that already exists can continue reaching the old address independently, so plan DNS cache transition and connection draining separately.',
+    'practical_example' => 'Previously cached answers need time to age out, and existing connections may persist independently. Observe both before removing old capacity.',
     'interview_question' => 'After a DNS cutover, some clients still reach the old server. Why and how do you plan migration? Answer requirements: address DNS cache; connection reuse; overlap draining; monitor. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Account for cached records, resolver behavior and long-lived connections. Plan overlap, compatible state and connection draining, validate health on both destinations and monitor traffic during transition. Lowering TTL ahead can help some caches but is not an immediate universal invalidation mechanism. Account for cached records, resolver behavior and long-lived connections. Plan overlap, compatible state and connection draining, validate health on both destinations and monitor traffic during transition. The main failure to prevent is: The DNS cutover and old connections implementation answers \'After a DNS cutover, some clients still reach the old server. Why and how do you plan migration?\' without proving DNS cache. The result can appear correct while monitor remains unverified, leaving the exact failure named by the question undetected. Verify DNS cache with a focused assertion, state query, log, metric, or reproducible operational check for DNS cutover and old connections.',
+    'model_answer' => 'Account for cached records, resolver behavior and long-lived connections. Plan overlap, compatible state and connection draining, validate health on both destinations and monitor traffic during transition. Lowering TTL ahead can help some caches but is not an immediate universal invalidation mechanism. DNS TTL controls how long a cached DNS answer may be reused. A connection that already exists can continue reaching the old address independently, so plan DNS cache transition and connection draining separately. Previously cached answers need time to age out, and existing connections may persist independently. Observe both before removing old capacity.',
     'code' => NULL,
-    'reference_solution' => 'Account for cached records, resolver behavior and long-lived connections. Plan overlap, compatible state and connection draining, validate health on both destinations and monitor traffic during transition. Lowering TTL ahead can help some caches but is not an immediate universal invalidation mechanism. Account for cached records, resolver behavior and long-lived connections. Plan overlap, compatible state and connection draining, validate health on both destinations and monitor traffic during transition. The main failure to prevent is: The DNS cutover and old connections implementation answers \'After a DNS cutover, some clients still reach the old server. Why and how do you plan migration?\' without proving DNS cache. The result can appear correct while monitor remains unverified, leaving the exact failure named by the question undetected. Verify DNS cache with a focused assertion, state query, log, metric, or reproducible operational check for DNS cutover and old connections.',
-    'common_mistake' => 'The DNS cutover and old connections implementation answers \'After a DNS cutover, some clients still reach the old server. Why and how do you plan migration?\' without proving DNS cache. The result can appear correct while monitor remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The DNS cutover and old connections implementation answers \'After a DNS cutover, some clients still reach the old server. Why and how do you plan migration?\' without proving DNS cache. The result can appear correct while monitor remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Account for cached records, resolver behavior and long-lived connections. Plan overlap, compatible state and connection draining, validate health on both destinations and monitor traffic during transition. Lowering TTL ahead can help some caches but is not an immediate universal invalidation mechanism. DNS TTL controls how long a cached DNS answer may be reused. A connection that already exists can continue reaching the old address independently, so plan DNS cache transition and connection draining separately. Previously cached answers need time to age out, and existing connections may persist independently. Observe both before removing old capacity.',
+    'common_mistake' => 'A new DNS setting does not rewrite a resolver’s cached expiry or a connection’s destination.',
+    'pitfall' => 'A new DNS setting does not rewrite a resolver’s cached expiry or a connection’s destination.',
   ),
   'content' => 
   array (

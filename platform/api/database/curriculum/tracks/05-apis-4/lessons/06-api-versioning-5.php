@@ -7,37 +7,18 @@ return array (
   'position' => 5,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind API versioning, apply it to the decision \'A mobile app relies on an old response field. How do you rename it without breaking released clients?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Prefer an additive transition: introduce the new field while preserving the old contract. Use an explicit API version when semantics must break, document deprecation and support windows, measure client usage and maintain contract tests for supported versions before removing fields.
+    'objective' => 'Add amountCents and keep the original v1 total field with the same values and type.',
+    'explanation' => 'An API change must preserve what existing consumers read and what each field means. An additive change can introduce a new field while clients migrate.
 
-The core idea
-Verification and rubric coverage: - additive change: additive, preserve.
-
-Treat API versioning as a contract at the boundary raised by this question: A mobile app relies on an old response field. How do you rename it without breaking released clients? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace API versioning from the scenario input through the decision point to the result for \'A mobile app relies on an old response field. How do you rename it without breaking released clients?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing API versioning and must resolve this concrete requirement: A mobile app relies on an old response field. How do you rename it without breaking released clients? Acceptance evidence covers additive change, version contract, deprecation, contract tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible API versioning decision answers \'A mobile app relies on an old response field. How do you rename it without breaking released clients?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The API versioning implementation answers \'A mobile app relies on an old response field. How do you rename it without breaking released clients?\' without proving additive change. The result can appear correct while contract tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the API versioning design for \'A mobile app relies on an old response field. How do you rename it without breaking released clients?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of API versioning for \'A mobile app relies on an old response field. How do you rename it without breaking released clients?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Prefer an additive transition: introduce the new field while preserving the old contract. Use an explicit API version when semantics must break, document deprecation and support windows, measure client usage and maintain contract tests for supported versions before removing fields.',
-    'practical_example' => 'The team is implementing API versioning and must resolve this concrete requirement: A mobile app relies on an old response field. How do you rename it without breaking released clients? Acceptance evidence covers additive change, version contract, deprecation, contract tests, so the review can distinguish the intended result from a superficially successful implementation.',
+The original client expects total. The starter returns only amountCents, so the consumer cannot read the old contract. Return both names during the compatibility window. Verify values before removing a field in a new version.',
+    'plain_explanation' => 'An API change must preserve what existing consumers read and what each field means. An additive change can introduce a new field while clients migrate.',
+    'practical_example' => 'Starter has only amountCents. Fixed has total and amountCents.',
     'interview_question' => 'A mobile app relies on an old response field. How do you rename it without breaking released clients? Answer requirements: address additive change; version contract; deprecation; contract tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Prefer an additive transition: introduce the new field while preserving the old contract. Use an explicit API version when semantics must break, document deprecation and support windows, measure client usage and maintain contract tests for supported versions before removing fields. Verification and rubric coverage: - additive change: additive, preserve. Prefer an additive transition: introduce the new field while preserving the old contract. Use an explicit API version when semantics must break, document deprecation and support windows, measure client usage and maintain contract tests for supported versions before removing fields. The main failure to prevent is: The API versioning implementation answers \'A mobile app relies on an old response field. How do you rename it without breaking released clients?\' without proving additive change. The result can appear correct while contract tests remains unverified, leaving the exact failure named by the question undetected. Verify additive change with a focused assertion, state query, log, metric, or reproducible operational check for API versioning.',
+    'model_answer' => 'Prefer an additive transition: introduce the new field while preserving the old contract. Use an explicit API version when semantics must break, document deprecation and support windows, measure client usage and maintain contract tests for supported versions before removing fields. Verification and rubric coverage: - additive change: additive, preserve. An API change must preserve what existing consumers read and what each field means. An additive change can introduce a new field while clients migrate. Starter has only amountCents. Fixed has total and amountCents.',
     'code' => NULL,
-    'reference_solution' => 'Prefer an additive transition: introduce the new field while preserving the old contract. Use an explicit API version when semantics must break, document deprecation and support windows, measure client usage and maintain contract tests for supported versions before removing fields. Verification and rubric coverage: - additive change: additive, preserve. Prefer an additive transition: introduce the new field while preserving the old contract. Use an explicit API version when semantics must break, document deprecation and support windows, measure client usage and maintain contract tests for supported versions before removing fields. The main failure to prevent is: The API versioning implementation answers \'A mobile app relies on an old response field. How do you rename it without breaking released clients?\' without proving additive change. The result can appear correct while contract tests remains unverified, leaving the exact failure named by the question undetected. Verify additive change with a focused assertion, state query, log, metric, or reproducible operational check for API versioning.',
-    'common_mistake' => 'The API versioning implementation answers \'A mobile app relies on an old response field. How do you rename it without breaking released clients?\' without proving additive change. The result can appear correct while contract tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The API versioning implementation answers \'A mobile app relies on an old response field. How do you rename it without breaking released clients?\' without proving additive change. The result can appear correct while contract tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Prefer an additive transition: introduce the new field while preserving the old contract. Use an explicit API version when semantics must break, document deprecation and support windows, measure client usage and maintain contract tests for supported versions before removing fields. Verification and rubric coverage: - additive change: additive, preserve. An API change must preserve what existing consumers read and what each field means. An additive change can introduce a new field while clients migrate. Starter has only amountCents. Fixed has total and amountCents.',
+    'common_mistake' => 'Make the new field additive for v1 clients.',
+    'pitfall' => 'Make the new field additive for v1 clients.',
   ),
   'content' => 
   array (

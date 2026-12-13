@@ -7,37 +7,18 @@ return array (
   'position' => 19,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Iterables and type contracts, apply it to the decision \'A function accepts iterable. What may it receive and why might counting or iterating twice be unsafe?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Accept arrays and Traversable implementations. Process in one pass unless the contract explicitly guarantees replayability.
+    'objective' => 'Summarize amounts in a single pass over any iterable of integers.',
+    'explanation' => 'iterable promises that a value can be used in foreach. It does not promise a count, random access, or a second pass. A documented iterable function should work with a generator as well as an array.
 
-The core idea
-Do not assume count works on any iterable; use Countable only when appropriate.
-
-Treat Iterables and type contracts as a contract at the boundary raised by this question: A function accepts iterable. What may it receive and why might counting or iterating twice be unsafe? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Iterables and type contracts from the scenario input through the decision point to the result for \'A function accepts iterable. What may it receive and why might counting or iterating twice be unsafe?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Iterables and type contracts and must resolve this concrete requirement: A function accepts iterable. What may it receive and why might counting or iterating twice be unsafe? Acceptance evidence covers Traversable, single pass, Countable, memory tradeoff, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Iterables and type contracts decision answers \'A function accepts iterable. What may it receive and why might counting or iterating twice be unsafe?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Iterables and type contracts implementation answers \'A function accepts iterable. What may it receive and why might counting or iterating twice be unsafe?\' without proving Traversable. The result can appear correct while memory tradeoff remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Iterables and type contracts design for \'A function accepts iterable. What may it receive and why might counting or iterating twice be unsafe?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Iterables and type contracts for \'A function accepts iterable. What may it receive and why might counting or iterating twice be unsafe?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Accept arrays and Traversable implementations. Process in one pass unless the contract explicitly guarantees replayability.',
-    'practical_example' => 'The team is implementing Iterables and type contracts and must resolve this concrete requirement: A function accepts iterable. What may it receive and why might counting or iterating twice be unsafe? Acceptance evidence covers Traversable, single pass, Countable, memory tradeoff, so the review can distinguish the intended result from a superficially successful implementation.',
+The starter works with arrays because count accepts arrays and Countable objects. A Generator can be traversed but does not implement Countable, so count throws TypeError before the first row is read. Initialize the count to zero. Inside the loop, increase the count and sum for each amount. The summary keeps only two counters and never rewinds the input. Document integer element types separately because iterable alone does not check them.',
+    'plain_explanation' => 'iterable promises that a value can be used in foreach. It does not promise a count, random access, or a second pass. A documented iterable function should work with a generator as well as an array.',
+    'practical_example' => 'Starter shows a TypeError. Fixed prints {"count":2,"total":35}.',
     'interview_question' => 'A function accepts iterable. What may it receive and why might counting or iterating twice be unsafe? Answer requirements: address Traversable; single pass; Countable; memory tradeoff. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Accept arrays and Traversable implementations. Process in one pass unless the contract explicitly guarantees replayability. Do not assume count works on any iterable; use Countable only when appropriate. Accept arrays and Traversable implementations. Process in one pass unless the contract explicitly guarantees replayability. The main failure to prevent is: The Iterables and type contracts implementation answers \'A function accepts iterable. What may it receive and why might counting or iterating twice be unsafe?\' without proving Traversable. The result can appear correct while memory tradeoff remains unverified, leaving the exact failure named by the question undetected. Verify Traversable with a focused assertion, state query, log, metric, or reproducible operational check for Iterables and type contracts.',
+    'model_answer' => 'Accept arrays and Traversable implementations. Process in one pass unless the contract explicitly guarantees replayability. Do not assume count works on any iterable; use Countable only when appropriate. iterable promises that a value can be used in foreach. It does not promise a count, random access, or a second pass. A documented iterable function should work with a generator as well as an array. Starter shows a TypeError. Fixed prints {"count":2,"total":35}.',
     'code' => NULL,
-    'reference_solution' => 'Accept arrays and Traversable implementations. Process in one pass unless the contract explicitly guarantees replayability. Do not assume count works on any iterable; use Countable only when appropriate. Accept arrays and Traversable implementations. Process in one pass unless the contract explicitly guarantees replayability. The main failure to prevent is: The Iterables and type contracts implementation answers \'A function accepts iterable. What may it receive and why might counting or iterating twice be unsafe?\' without proving Traversable. The result can appear correct while memory tradeoff remains unverified, leaving the exact failure named by the question undetected. Verify Traversable with a focused assertion, state query, log, metric, or reproducible operational check for Iterables and type contracts.',
-    'common_mistake' => 'The Iterables and type contracts implementation answers \'A function accepts iterable. What may it receive and why might counting or iterating twice be unsafe?\' without proving Traversable. The result can appear correct while memory tradeoff remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Iterables and type contracts implementation answers \'A function accepts iterable. What may it receive and why might counting or iterating twice be unsafe?\' without proving Traversable. The result can appear correct while memory tradeoff remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Accept arrays and Traversable implementations. Process in one pass unless the contract explicitly guarantees replayability. Do not assume count works on any iterable; use Countable only when appropriate. iterable promises that a value can be used in foreach. It does not promise a count, random access, or a second pass. A documented iterable function should work with a generator as well as an array. Starter shows a TypeError. Fixed prints {"count":2,"total":35}.',
+    'common_mistake' => 'Compute the count as you traverse so counting does not require a separate operation.',
+    'pitfall' => 'Compute the count as you traverse so counting does not require a separate operation.',
   ),
   'content' => 
   array (

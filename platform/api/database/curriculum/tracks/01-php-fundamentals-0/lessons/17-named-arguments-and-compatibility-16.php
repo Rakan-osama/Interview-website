@@ -7,37 +7,20 @@ return array (
   'position' => 16,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Named arguments and compatibility, apply it to the decision \'A package renames a method parameter used by callers as a named argument. Can that break consumers?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Yes. A call using the old parameter name can fail with an unknown named parameter.
+    'objective' => 'Keep existing named and positional callers compatible while using a clearer internal variable.',
+    'explanation' => 'PHP named arguments make call sites read like labels. Once callers rely on a public parameter name, renaming that parameter can break them even when the parameter’s position and type stay the same.
 
-The core idea
-Treat public parameter names as part of compatibility, preserve names where practical, use a migration/deprecation policy and test named as well as positional calls.
+PHP matches a positional argument to the next parameter in order. It matches a named argument to the exact parameter name. A call can supply named arguments out of order and omit optional parameters. An unknown name on an ordinary non-variadic function fails before it enters the body.
 
-Treat Named arguments and compatibility as a contract at the boundary raised by this question: A package renames a method parameter used by callers as a named argument. Can that break consumers? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Named arguments and compatibility from the scenario input through the decision point to the result for \'A package renames a method parameter used by callers as a named argument. Can that break consumers?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Named arguments and compatibility and must resolve this concrete requirement: A package renames a method parameter used by callers as a named argument. Can that break consumers? Acceptance evidence covers compatibility, unknown parameter, migration, test calls, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Named arguments and compatibility decision answers \'A package renames a method parameter used by callers as a named argument. Can that break consumers?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Named arguments and compatibility implementation answers \'A package renames a method parameter used by callers as a named argument. Can that break consumers?\' without proving compatibility. The result can appear correct while test calls remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Named arguments and compatibility design for \'A package renames a method parameter used by callers as a named argument. Can that break consumers?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Named arguments and compatibility for \'A package renames a method parameter used by callers as a named argument. Can that break consumers?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Yes. A call using the old parameter name can fail with an unknown named parameter.',
-    'practical_example' => 'The team is implementing Named arguments and compatibility and must resolve this concrete requirement: A package renames a method parameter used by callers as a named argument. Can that break consumers? Acceptance evidence covers compatibility, unknown parameter, migration, test calls, so the review can distinguish the intended result from a superficially successful implementation.',
+Tests that call a public method only by position can pass when named callers already fail. If a library documents a parameter name, keep it stable or introduce a new entry point and give callers time to migrate. An internal variable can be renamed independently.',
+    'plain_explanation' => 'PHP named arguments make call sites read like labels. Once callers rely on a public parameter name, renaming that parameter can break them even when the parameter’s position and type stay the same.',
+    'practical_example' => 'Starter prints Unknown named parameter $title. Fixed prints Delivery: Today.',
     'interview_question' => 'A package renames a method parameter used by callers as a named argument. Can that break consumers? Answer requirements: address compatibility; unknown parameter; migration; test calls. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Yes. A call using the old parameter name can fail with an unknown named parameter. Treat public parameter names as part of compatibility, preserve names where practical, use a migration/deprecation policy and test named as well as positional calls. Yes. A call using the old parameter name can fail with an unknown named parameter. The main failure to prevent is: The Named arguments and compatibility implementation answers \'A package renames a method parameter used by callers as a named argument. Can that break consumers?\' without proving compatibility. The result can appear correct while test calls remains unverified, leaving the exact failure named by the question undetected. Verify compatibility with a focused assertion, state query, log, metric, or reproducible operational check for Named arguments and compatibility.',
+    'model_answer' => 'Yes. A call using the old parameter name can fail with an unknown named parameter. Treat public parameter names as part of compatibility, preserve names where practical, use a migration/deprecation policy and test named as well as positional calls. PHP named arguments make call sites read like labels. Once callers rely on a public parameter name, renaming that parameter can break them even when the parameter’s position and type stay the same. Starter prints Unknown named parameter $title. Fixed prints Delivery: Today.',
     'code' => NULL,
-    'reference_solution' => 'Yes. A call using the old parameter name can fail with an unknown named parameter. Treat public parameter names as part of compatibility, preserve names where practical, use a migration/deprecation policy and test named as well as positional calls. Yes. A call using the old parameter name can fail with an unknown named parameter. The main failure to prevent is: The Named arguments and compatibility implementation answers \'A package renames a method parameter used by callers as a named argument. Can that break consumers?\' without proving compatibility. The result can appear correct while test calls remains unverified, leaving the exact failure named by the question undetected. Verify compatibility with a focused assertion, state query, log, metric, or reproducible operational check for Named arguments and compatibility.',
-    'common_mistake' => 'The Named arguments and compatibility implementation answers \'A package renames a method parameter used by callers as a named argument. Can that break consumers?\' without proving compatibility. The result can appear correct while test calls remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Named arguments and compatibility implementation answers \'A package renames a method parameter used by callers as a named argument. Can that break consumers?\' without proving compatibility. The result can appear correct while test calls remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Yes. A call using the old parameter name can fail with an unknown named parameter. Treat public parameter names as part of compatibility, preserve names where practical, use a migration/deprecation policy and test named as well as positional calls. PHP named arguments make call sites read like labels. Once callers rely on a public parameter name, renaming that parameter can break them even when the parameter’s position and type stay the same. Starter prints Unknown named parameter $title. Fixed prints Delivery: Today.',
+    'common_mistake' => 'The external label can stay the same while you rename variables inside the function.',
+    'pitfall' => 'The external label can stay the same while you rename variables inside the function.',
   ),
   'content' => 
   array (

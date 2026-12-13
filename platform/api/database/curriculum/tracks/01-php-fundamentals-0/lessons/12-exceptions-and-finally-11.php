@@ -7,37 +7,18 @@ return array (
   'position' => 11,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Exceptions and finally, apply it to the decision \'A file import throws halfway through. Where should cleanup happen, and what is risky about return in finally?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Acquire the resource, process within try, catch only errors you can meaningfully handle, and close in finally. Avoid returning from finally because it can override a return or suppress a pending exception.
+    'objective' => 'Release the importer’s resource once while preserving the result or the original exception.',
+    'explanation' => 'Use finally to release resources regardless of how an operation exits. Returning a value from finally can replace the result the caller was supposed to receive, or even suppress a failure.
 
-The core idea
-Preserve the original failure, log sanitized context and test both success and failure paths.
-
-Treat Exceptions and finally as a contract at the boundary raised by this question: A file import throws halfway through. Where should cleanup happen, and what is risky about return in finally? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Exceptions and finally from the scenario input through the decision point to the result for \'A file import throws halfway through. Where should cleanup happen, and what is risky about return in finally?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Exceptions and finally and must resolve this concrete requirement: A file import throws halfway through. Where should cleanup happen, and what is risky about return in finally? Acceptance evidence covers finally cleanup, specific handling, return risk, tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Exceptions and finally decision answers \'A file import throws halfway through. Where should cleanup happen, and what is risky about return in finally?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Exceptions and finally implementation answers \'A file import throws halfway through. Where should cleanup happen, and what is risky about return in finally?\' without proving finally cleanup. The result can appear correct while tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Exceptions and finally design for \'A file import throws halfway through. Where should cleanup happen, and what is risky about return in finally?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Exceptions and finally for \'A file import throws halfway through. Where should cleanup happen, and what is risky about return in finally?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Acquire the resource, process within try, catch only errors you can meaningfully handle, and close in finally. Avoid returning from finally because it can override a return or suppress a pending exception.',
-    'practical_example' => 'The team is implementing Exceptions and finally and must resolve this concrete requirement: A file import throws halfway through. Where should cleanup happen, and what is risky about return in finally? Acceptance evidence covers finally cleanup, specific handling, return risk, tests, so the review can distinguish the intended result from a superficially successful implementation.',
+The try block reads and prepares to return two rows. Before returning, PHP executes finally and calls the release callback. The starter returns [] from finally. That replaces the intended rows and would also suppress an exception thrown by read. Keep only cleanup in finally. Test success and failure separately, including release count and original error.',
+    'plain_explanation' => 'Use finally to release resources regardless of how an operation exits. Returning a value from finally can replace the result the caller was supposed to receive, or even suppress a failure.',
+    'practical_example' => 'Starter prints Released and []; fixed prints Released and ["alpha","beta"].',
     'interview_question' => 'A file import throws halfway through. Where should cleanup happen, and what is risky about return in finally? Answer requirements: address finally cleanup; specific handling; return risk; tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Acquire the resource, process within try, catch only errors you can meaningfully handle, and close in finally. Avoid returning from finally because it can override a return or suppress a pending exception. Preserve the original failure, log sanitized context and test both success and failure paths. Acquire the resource, process within try, catch only errors you can meaningfully handle, and close in finally. Avoid returning from finally because it can override a return or suppress a pending exception. The main failure to prevent is: The Exceptions and finally implementation answers \'A file import throws halfway through. Where should cleanup happen, and what is risky about return in finally?\' without proving finally cleanup. The result can appear correct while tests remains unverified, leaving the exact failure named by the question undetected. Verify finally cleanup with a focused assertion, state query, log, metric, or reproducible operational check for Exceptions and finally.',
+    'model_answer' => 'Acquire the resource, process within try, catch only errors you can meaningfully handle, and close in finally. Avoid returning from finally because it can override a return or suppress a pending exception. Preserve the original failure, log sanitized context and test both success and failure paths. Use finally to release resources regardless of how an operation exits. Returning a value from finally can replace the result the caller was supposed to receive, or even suppress a failure. Starter prints Released and []; fixed prints Released and ["alpha","beta"].',
     'code' => NULL,
-    'reference_solution' => 'Acquire the resource, process within try, catch only errors you can meaningfully handle, and close in finally. Avoid returning from finally because it can override a return or suppress a pending exception. Preserve the original failure, log sanitized context and test both success and failure paths. Acquire the resource, process within try, catch only errors you can meaningfully handle, and close in finally. Avoid returning from finally because it can override a return or suppress a pending exception. The main failure to prevent is: The Exceptions and finally implementation answers \'A file import throws halfway through. Where should cleanup happen, and what is risky about return in finally?\' without proving finally cleanup. The result can appear correct while tests remains unverified, leaving the exact failure named by the question undetected. Verify finally cleanup with a focused assertion, state query, log, metric, or reproducible operational check for Exceptions and finally.',
-    'common_mistake' => 'The Exceptions and finally implementation answers \'A file import throws halfway through. Where should cleanup happen, and what is risky about return in finally?\' without proving finally cleanup. The result can appear correct while tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Exceptions and finally implementation answers \'A file import throws halfway through. Where should cleanup happen, and what is risky about return in finally?\' without proving finally cleanup. The result can appear correct while tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Acquire the resource, process within try, catch only errors you can meaningfully handle, and close in finally. Avoid returning from finally because it can override a return or suppress a pending exception. Preserve the original failure, log sanitized context and test both success and failure paths. Use finally to release resources regardless of how an operation exits. Returning a value from finally can replace the result the caller was supposed to receive, or even suppress a failure. Starter prints Released and []; fixed prints Released and ["alpha","beta"].',
+    'common_mistake' => 'Let finally finish after releasing the resource. Leave result selection to the try/catch path.',
+    'pitfall' => 'Let finally finish after releasing the resource. Leave result selection to the try/catch path.',
   ),
   'content' => 
   array (

@@ -7,37 +7,18 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Feature Controller · Case 2, apply it to the decision \'Why can a database transaction not make a payment gateway call atomic?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'The provider is outside the local transaction. Avoid network calls while holding locks.
+    'objective' => 'Repair checkout that holds a seat lock while asking a gateway to charge.',
+    'explanation' => 'A local database cannot roll a separate provider’s operation back. Holding local locks during a slow network call can also exhaust capacity. Persist the intent and outbox together, send through a worker, and distinguish an uncertain timeout from a known rejection.
 
-The core idea
-Persist intent and outbox atomically.
-
-Treat Feature Controller · Case 2 as a contract at the boundary raised by this question: Why can a database transaction not make a payment gateway call atomic? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Feature Controller · Case 2 from the scenario input through the decision point to the result for \'Why can a database transaction not make a payment gateway call atomic?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Feature Controller · Case 2 and must resolve this concrete requirement: Why can a database transaction not make a payment gateway call atomic? Acceptance evidence covers The provider is outside the local transaction, Avoid network calls while holding locks, Persist intent and outbox atomically, Resolve unknown outcomes through stable references, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Feature Controller · Case 2 decision answers \'Why can a database transaction not make a payment gateway call atomic?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Feature Controller · Case 2 implementation answers \'Why can a database transaction not make a payment gateway call atomic?\' without proving The provider is outside the local transaction. The result can appear correct while Resolve unknown outcomes through stable references remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Feature Controller · Case 2 design for \'Why can a database transaction not make a payment gateway call atomic?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Feature Controller · Case 2 for \'Why can a database transaction not make a payment gateway call atomic?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'The provider is outside the local transaction. Avoid network calls while holding locks.',
-    'practical_example' => 'The team is implementing Feature Controller · Case 2 and must resolve this concrete requirement: Why can a database transaction not make a payment gateway call atomic? Acceptance evidence covers The provider is outside the local transaction, Avoid network calls while holding locks, Persist intent and outbox atomically, Resolve unknown outcomes through stable references, so the review can distinguish the intended result from a superficially successful implementation.',
+Explain why a database rollback does not resolve the external effect. Move provider delivery out of the seat transaction while preserving the intent durably. Define an identity and status lookup for ambiguous payment outcomes.',
+    'plain_explanation' => 'A local database cannot roll a separate provider’s operation back. Holding local locks during a slow network call can also exhaust capacity. Persist the intent and outbox together, send through a worker, and distinguish an uncertain timeout from a known rejection.',
+    'practical_example' => 'Reservation state and payment intent commit together. A worker uses the stable reference, and uncertainty can be reconciled without silently charging again.',
     'interview_question' => 'Why can a database transaction not make a payment gateway call atomic? Answer requirements: address The provider is outside the local transaction; Avoid network calls while holding locks; Persist intent and outbox atomically; Resolve unknown outcomes through stable references. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'The provider is outside the local transaction. Avoid network calls while holding locks. Persist intent and outbox atomically. The provider is outside the local transaction. Avoid network calls while holding locks. The main failure to prevent is: The Feature Controller · Case 2 implementation answers \'Why can a database transaction not make a payment gateway call atomic?\' without proving The provider is outside the local transaction. The result can appear correct while Resolve unknown outcomes through stable references remains unverified, leaving the exact failure named by the question undetected. Verify The provider is outside the local transaction with a focused assertion, state query, log, metric, or reproducible operational check for Feature Controller · Case 2.',
+    'model_answer' => 'The provider is outside the local transaction. Avoid network calls while holding locks. Persist intent and outbox atomically. A local database cannot roll a separate provider’s operation back. Holding local locks during a slow network call can also exhaust capacity. Persist the intent and outbox together, send through a worker, and distinguish an uncertain timeout from a known rejection. Reservation state and payment intent commit together. A worker uses the stable reference, and uncertainty can be reconciled without silently charging again.',
     'code' => NULL,
-    'reference_solution' => 'The provider is outside the local transaction. Avoid network calls while holding locks. Persist intent and outbox atomically. The provider is outside the local transaction. Avoid network calls while holding locks. The main failure to prevent is: The Feature Controller · Case 2 implementation answers \'Why can a database transaction not make a payment gateway call atomic?\' without proving The provider is outside the local transaction. The result can appear correct while Resolve unknown outcomes through stable references remains unverified, leaving the exact failure named by the question undetected. Verify The provider is outside the local transaction with a focused assertion, state query, log, metric, or reproducible operational check for Feature Controller · Case 2.',
-    'common_mistake' => 'The Feature Controller · Case 2 implementation answers \'Why can a database transaction not make a payment gateway call atomic?\' without proving The provider is outside the local transaction. The result can appear correct while Resolve unknown outcomes through stable references remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Feature Controller · Case 2 implementation answers \'Why can a database transaction not make a payment gateway call atomic?\' without proving The provider is outside the local transaction. The result can appear correct while Resolve unknown outcomes through stable references remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'The provider is outside the local transaction. Avoid network calls while holding locks. Persist intent and outbox atomically. A local database cannot roll a separate provider’s operation back. Holding local locks during a slow network call can also exhaust capacity. Persist the intent and outbox together, send through a worker, and distinguish an uncertain timeout from a known rejection. Reservation state and payment intent commit together. A worker uses the stable reference, and uncertainty can be reconciled without silently charging again.',
+    'common_mistake' => 'Shorten the lock lifetime but keep the ability to recover from a crash between transaction and payment delivery.',
+    'pitfall' => 'Shorten the lock lifetime but keep the ability to recover from a crash between transaction and payment delivery.',
   ),
   'content' => 
   array (

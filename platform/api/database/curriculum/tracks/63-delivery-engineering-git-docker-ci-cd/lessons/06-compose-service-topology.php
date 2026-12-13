@@ -7,33 +7,14 @@ return array (
   'position' => 5,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Docker Compose Networks, Volumes, and Service Dependencies, apply it to the decision \'Design a Compose topology for the application. Explain network boundaries, persistent volumes, health checks, startup dependencies, worker and scheduler roles, migrations, and why clients still need retry behavior.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Compose defines a reproducible multi-service environment with DNS-based service discovery, explicit networks, durable named volumes, health-aware dependencies, and role-specific commands. It models topology but does not replace application-level retries or migrations.
+    'objective' => 'Fix the app database address and handle both initial boot and a later database restart.',
+    'explanation' => 'Service names are DNS names on a Compose network. Localhost inside the web container means that web container. Startup order determines which process starts first. Readiness determines when it can serve useful requests.
 
-The core idea
-Services join project networks and resolve one another by service name.
-
-Treat Docker Compose Networks, Volumes, and Service Dependencies as a contract at the boundary raised by this question: Design a Compose topology for the application. Explain network boundaries, persistent volumes, health checks, startup dependencies, worker and scheduler roles, migrations, and why clients still need retry behavior. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Docker Compose Networks, Volumes, and Service Dependencies from the scenario input through the decision point to the result for \'Design a Compose topology for the application. Explain network boundaries, persistent volumes, health checks, startup dependencies, worker and scheduler roles, migrations, and why clients still need retry behavior.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-New developers run six manual commands for PHP, Nginx, MariaDB, Redis, a queue worker, and a scheduler. Startup races cause connection errors, database data disappears on rebuild, and every service can reach every other service.
-
-A defensible Docker Compose Networks, Volumes, and Service Dependencies decision answers \'Design a Compose topology for the application. Explain network boundaries, persistent volumes, health checks, startup dependencies, worker and scheduler roles, migrations, and why clients still need retry behavior.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The database is running but not ready, or a service name is replaced with localhost inside a container. Intermittent connection refusal and workers that never reach MariaDB or Redis.
-
-Correct the Docker Compose Networks, Volumes, and Service Dependencies design for \'Design a Compose topology for the application. Explain network boundaries, persistent volumes, health checks, startup dependencies, worker and scheduler roles, migrations, and why clients still need retry behavior.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Docker Compose Networks, Volumes, and Service Dependencies for \'Design a Compose topology for the application. Explain network boundaries, persistent volumes, health checks, startup dependencies, worker and scheduler roles, migrations, and why clients still need retry behavior.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Compose defines a reproducible multi-service environment with DNS-based service discovery, explicit networks, durable named volumes, health-aware dependencies, and role-specific commands. It models topology but does not replace application-level retries or migrations.',
-    'practical_example' => 'New developers run six manual commands for PHP, Nginx, MariaDB, Redis, a queue worker, and a scheduler. Startup races cause connection errors, database data disappears on rebuild, and every service can reach every other service.',
+Identify the target that localhost actually reaches. Set the port for traffic inside the Compose network. Define a readiness check and a later reconnection test.',
+    'plain_explanation' => 'Service names are DNS names on a Compose network. Localhost inside the web container means that web container. Startup order determines which process starts first. Readiness determines when it can serve useful requests.',
+    'practical_example' => 'The api connects to db:5432. A database health check can gate startup, and the app can recover from a later replaced connection.',
     'interview_question' => 'Design a Compose topology for the application. Explain network boundaries, persistent volumes, health checks, startup dependencies, worker and scheduler roles, migrations, and why clients still need retry behavior.',
-    'model_answer' => 'Compose defines a reproducible multi-service environment with DNS-based service discovery, explicit networks, durable named volumes, health-aware dependencies, and role-specific commands. It models topology but does not replace application-level retries or migrations. Services join project networks and resolve one another by service name. Compose defines a reproducible multi-service environment with DNS-based service discovery, explicit networks, durable named volumes, health-aware dependencies, and role-specific commands. It models topology but does not replace application-level retries or migrations. The main failure to prevent is: The database is running but not ready, or a service name is replaced with localhost inside a container. Intermittent connection refusal and workers that never reach MariaDB or Redis. Verify Service discovery with a focused assertion, state query, log, metric, or reproducible operational check for Docker Compose Networks, Volumes, and Service Dependencies.',
+    'model_answer' => 'Compose defines a reproducible multi-service environment with DNS-based service discovery, explicit networks, durable named volumes, health-aware dependencies, and role-specific commands. It models topology but does not replace application-level retries or migrations. Services join project networks and resolve one another by service name. Service names are DNS names on a Compose network. Localhost inside the web container means that web container. Startup order determines which process starts first. Readiness determines when it can serve useful requests. The api connects to db:5432. A database health check can gate startup, and the app can recover from a later replaced connection.',
     'code' => 'services:
   app:
     build: .
@@ -48,9 +29,9 @@ Production use of Docker Compose Networks, Volumes, and Service Dependencies for
     volumes: [db-data:/var/lib/mysql]
 volumes:
   db-data:',
-    'reference_solution' => 'Compose defines a reproducible multi-service environment with DNS-based service discovery, explicit networks, durable named volumes, health-aware dependencies, and role-specific commands. It models topology but does not replace application-level retries or migrations. Services join project networks and resolve one another by service name. Compose defines a reproducible multi-service environment with DNS-based service discovery, explicit networks, durable named volumes, health-aware dependencies, and role-specific commands. It models topology but does not replace application-level retries or migrations. The main failure to prevent is: The database is running but not ready, or a service name is replaced with localhost inside a container. Intermittent connection refusal and workers that never reach MariaDB or Redis. Verify Service discovery with a focused assertion, state query, log, metric, or reproducible operational check for Docker Compose Networks, Volumes, and Service Dependencies.',
-    'common_mistake' => 'The database is running but not ready, or a service name is replaced with localhost inside a container. Intermittent connection refusal and workers that never reach MariaDB or Redis.',
-    'pitfall' => 'The database is running but not ready, or a service name is replaced with localhost inside a container. Intermittent connection refusal and workers that never reach MariaDB or Redis.',
+    'reference_solution' => 'Compose defines a reproducible multi-service environment with DNS-based service discovery, explicit networks, durable named volumes, health-aware dependencies, and role-specific commands. It models topology but does not replace application-level retries or migrations. Services join project networks and resolve one another by service name. Service names are DNS names on a Compose network. Localhost inside the web container means that web container. Startup order determines which process starts first. Readiness determines when it can serve useful requests. The api connects to db:5432. A database health check can gate startup, and the app can recover from a later replaced connection.',
+    'common_mistake' => '15432 is the port mapped on the host. Peers use the listening port in the database container.',
+    'pitfall' => '15432 is the port mapped on the host. Peers use the listening port in the database container.',
   ),
   'content' => 
   array (

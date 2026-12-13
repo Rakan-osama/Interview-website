@@ -7,37 +7,18 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Out-of-order events, apply it to the decision \'A payment.failed webhook arrives after payment.succeeded. How do you keep state consistent?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Verify and deduplicate events, apply allowed monotonic state transitions or provider sequence/version rules, and consult the provider when state is ambiguous. Keep an event audit trail, update atomically and test out-of-order delivery; a late failure must not blindly overwrite a confirmed capture.
+    'objective' => 'Maintain the last applied provider version and ignore a stale state message.',
+    'explanation' => 'A delivery timestamp and a business state version answer different questions. Receiving a message later does not make it a newer decision.
 
-The core idea
-Verification and rubric coverage: - deduplication: dedup, unique.
-
-Treat Out-of-order events as a contract at the boundary raised by this question: A payment.failed webhook arrives after payment.succeeded. How do you keep state consistent? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Out-of-order events from the scenario input through the decision point to the result for \'A payment.failed webhook arrives after payment.succeeded. How do you keep state consistent?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Out-of-order events and must resolve this concrete requirement: A payment.failed webhook arrives after payment.succeeded. How do you keep state consistent? Acceptance evidence covers deduplication, transition rules, reconcile, audit and tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Out-of-order events decision answers \'A payment.failed webhook arrives after payment.succeeded. How do you keep state consistent?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Out-of-order events implementation answers \'A payment.failed webhook arrives after payment.succeeded. How do you keep state consistent?\' without proving deduplication. The result can appear correct while audit and tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Out-of-order events design for \'A payment.failed webhook arrives after payment.succeeded. How do you keep state consistent?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Out-of-order events for \'A payment.failed webhook arrives after payment.succeeded. How do you keep state consistent?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Verify and deduplicate events, apply allowed monotonic state transitions or provider sequence/version rules, and consult the provider when state is ambiguous. Keep an event audit trail, update atomically and test out-of-order delivery; a late failure must not blindly overwrite a confirmed capture.',
-    'practical_example' => 'The team is implementing Out-of-order events and must resolve this concrete requirement: A payment.failed webhook arrives after payment.succeeded. How do you keep state consistent? Acceptance evidence covers deduplication, transition rules, reconcile, audit and tests, so the review can distinguish the intended result from a superficially successful implementation.',
+The event pair carries provider versions 4 and 3 but arrives in that order. The starter overwrites the newer state with the second delivery. Keep the highest applied version and corresponding state together. Only use this comparison when the provider actually guarantees a meaningful sequence.',
+    'plain_explanation' => 'A delivery timestamp and a business state version answer different questions. Receiving a message later does not make it a newer decision.',
+    'practical_example' => 'Starter ends in pending. Fixed stays captured at version 4.',
     'interview_question' => 'A payment.failed webhook arrives after payment.succeeded. How do you keep state consistent? Answer requirements: address deduplication; transition rules; reconcile; audit and tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Verify and deduplicate events, apply allowed monotonic state transitions or provider sequence/version rules, and consult the provider when state is ambiguous. Keep an event audit trail, update atomically and test out-of-order delivery; a late failure must not blindly overwrite a confirmed capture. Verification and rubric coverage: - deduplication: dedup, unique. Verify and deduplicate events, apply allowed monotonic state transitions or provider sequence/version rules, and consult the provider when state is ambiguous. Keep an event audit trail, update atomically and test out-of-order delivery; a late failure must not blindly overwrite a confirmed capture. The main failure to prevent is: The Out-of-order events implementation answers \'A payment.failed webhook arrives after payment.succeeded. How do you keep state consistent?\' without proving deduplication. The result can appear correct while audit and tests remains unverified, leaving the exact failure named by the question undetected. Verify deduplication with a focused assertion, state query, log, metric, or reproducible operational check for Out-of-order events.',
+    'model_answer' => 'Verify and deduplicate events, apply allowed monotonic state transitions or provider sequence/version rules, and consult the provider when state is ambiguous. Keep an event audit trail, update atomically and test out-of-order delivery; a late failure must not blindly overwrite a confirmed capture. Verification and rubric coverage: - deduplication: dedup, unique. A delivery timestamp and a business state version answer different questions. Receiving a message later does not make it a newer decision. Starter ends in pending. Fixed stays captured at version 4.',
     'code' => NULL,
-    'reference_solution' => 'Verify and deduplicate events, apply allowed monotonic state transitions or provider sequence/version rules, and consult the provider when state is ambiguous. Keep an event audit trail, update atomically and test out-of-order delivery; a late failure must not blindly overwrite a confirmed capture. Verification and rubric coverage: - deduplication: dedup, unique. Verify and deduplicate events, apply allowed monotonic state transitions or provider sequence/version rules, and consult the provider when state is ambiguous. Keep an event audit trail, update atomically and test out-of-order delivery; a late failure must not blindly overwrite a confirmed capture. The main failure to prevent is: The Out-of-order events implementation answers \'A payment.failed webhook arrives after payment.succeeded. How do you keep state consistent?\' without proving deduplication. The result can appear correct while audit and tests remains unverified, leaving the exact failure named by the question undetected. Verify deduplication with a focused assertion, state query, log, metric, or reproducible operational check for Out-of-order events.',
-    'common_mistake' => 'The Out-of-order events implementation answers \'A payment.failed webhook arrives after payment.succeeded. How do you keep state consistent?\' without proving deduplication. The result can appear correct while audit and tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Out-of-order events implementation answers \'A payment.failed webhook arrives after payment.succeeded. How do you keep state consistent?\' without proving deduplication. The result can appear correct while audit and tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Verify and deduplicate events, apply allowed monotonic state transitions or provider sequence/version rules, and consult the provider when state is ambiguous. Keep an event audit trail, update atomically and test out-of-order delivery; a late failure must not blindly overwrite a confirmed capture. Verification and rubric coverage: - deduplication: dedup, unique. A delivery timestamp and a business state version answer different questions. Receiving a message later does not make it a newer decision. Starter ends in pending. Fixed stays captured at version 4.',
+    'common_mistake' => 'Compare the incoming provider version before applying the event.',
+    'pitfall' => 'Compare the incoming provider version before applying the event.',
   ),
   'content' => 
   array (

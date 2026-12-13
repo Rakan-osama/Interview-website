@@ -7,37 +7,18 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind SaaS Billing · Case 1, apply it to the decision \'How do subscriptions, invoices and entitlements differ?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Subscription defines the recurring contract. Invoice represents a billed period.
+    'objective' => 'Map a single subscription with two invoices and repeated attempts to its current access.',
+    'explanation' => 'A subscription describes the recurring agreement. An invoice bills an amount for a period or adjustment. Attempts are efforts to collect its balance. Entitlements decide what a customer can use under product policy.
 
-The core idea
-Attempts collect payment for the invoice.
-
-Treat SaaS Billing · Case 1 as a contract at the boundary raised by this question: How do subscriptions, invoices and entitlements differ? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace SaaS Billing · Case 1 from the scenario input through the decision point to the result for \'How do subscriptions, invoices and entitlements differ?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing SaaS Billing · Case 1 and must resolve this concrete requirement: How do subscriptions, invoices and entitlements differ? Acceptance evidence covers Subscription defines the recurring contract, Invoice represents a billed period, Attempts collect payment for the invoice, Entitlements define access and limits, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible SaaS Billing · Case 1 decision answers \'How do subscriptions, invoices and entitlements differ?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The SaaS Billing · Case 1 implementation answers \'How do subscriptions, invoices and entitlements differ?\' without proving Subscription defines the recurring contract. The result can appear correct while Entitlements define access and limits remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the SaaS Billing · Case 1 design for \'How do subscriptions, invoices and entitlements differ?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of SaaS Billing · Case 1 for \'How do subscriptions, invoices and entitlements differ?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Subscription defines the recurring contract. Invoice represents a billed period.',
-    'practical_example' => 'The team is implementing SaaS Billing · Case 1 and must resolve this concrete requirement: How do subscriptions, invoices and entitlements differ? Acceptance evidence covers Subscription defines the recurring contract, Invoice represents a billed period, Attempts collect payment for the invoice, Entitlements define access and limits, so the review can distinguish the intended result from a superficially successful implementation.',
+Identify the agreed subscription plan and the billed periods. Separate payment attempts from additional invoices or periods. Derive current feature access under the stated policy.',
+    'plain_explanation' => 'A subscription describes the recurring agreement. An invoice bills an amount for a period or adjustment. Attempts are efforts to collect its balance. Entitlements decide what a customer can use under product policy.',
+    'practical_example' => 'One subscription has two invoices with different collection results. The second June attempt does not buy another period, and access is decided from known covered dates and grace rules.',
     'interview_question' => 'How do subscriptions, invoices and entitlements differ? Answer requirements: address Subscription defines the recurring contract; Invoice represents a billed period; Attempts collect payment for the invoice; Entitlements define access and limits. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Subscription defines the recurring contract. Invoice represents a billed period. Attempts collect payment for the invoice. Subscription defines the recurring contract. Invoice represents a billed period. The main failure to prevent is: The SaaS Billing · Case 1 implementation answers \'How do subscriptions, invoices and entitlements differ?\' without proving Subscription defines the recurring contract. The result can appear correct while Entitlements define access and limits remains unverified, leaving the exact failure named by the question undetected. Verify Subscription defines the recurring contract with a focused assertion, state query, log, metric, or reproducible operational check for SaaS Billing · Case 1.',
+    'model_answer' => 'Subscription defines the recurring contract. Invoice represents a billed period. Attempts collect payment for the invoice. A subscription describes the recurring agreement. An invoice bills an amount for a period or adjustment. Attempts are efforts to collect its balance. Entitlements decide what a customer can use under product policy. One subscription has two invoices with different collection results. The second June attempt does not buy another period, and access is decided from known covered dates and grace rules.',
     'code' => NULL,
-    'reference_solution' => 'Subscription defines the recurring contract. Invoice represents a billed period. Attempts collect payment for the invoice. Subscription defines the recurring contract. Invoice represents a billed period. The main failure to prevent is: The SaaS Billing · Case 1 implementation answers \'How do subscriptions, invoices and entitlements differ?\' without proving Subscription defines the recurring contract. The result can appear correct while Entitlements define access and limits remains unverified, leaving the exact failure named by the question undetected. Verify Subscription defines the recurring contract with a focused assertion, state query, log, metric, or reproducible operational check for SaaS Billing · Case 1.',
-    'common_mistake' => 'The SaaS Billing · Case 1 implementation answers \'How do subscriptions, invoices and entitlements differ?\' without proving Subscription defines the recurring contract. The result can appear correct while Entitlements define access and limits remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The SaaS Billing · Case 1 implementation answers \'How do subscriptions, invoices and entitlements differ?\' without proving Subscription defines the recurring contract. The result can appear correct while Entitlements define access and limits remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Subscription defines the recurring contract. Invoice represents a billed period. Attempts collect payment for the invoice. A subscription describes the recurring agreement. An invoice bills an amount for a period or adjustment. Attempts are efforts to collect its balance. Entitlements decide what a customer can use under product policy. One subscription has two invoices with different collection results. The second June attempt does not buy another period, and access is decided from known covered dates and grace rules.',
+    'common_mistake' => 'Count billing periods from invoice records, not the number of times a provider was called.',
+    'pitfall' => 'Count billing periods from invoice records, not the number of times a provider was called.',
   ),
   'content' => 
   array (

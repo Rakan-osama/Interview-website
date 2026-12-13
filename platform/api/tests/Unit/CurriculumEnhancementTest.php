@@ -59,10 +59,10 @@ final class CurriculumEnhancementTest extends TestCase
             }
             $this->assertCount(6, $lesson['questions']);
             $this->assertSame(100, array_sum(array_column($lesson['questions'], 'weight')));
-            foreach (array_slice($lesson['questions'], 4) as $question) {
+            foreach (array_slice($lesson['questions'], 4, null, true) as $position => $question) {
                 $this->assertSame(100, array_sum(array_column($question['rubric'], 'weight')));
                 $transfer = (require database_path('curriculum/foundation-transfers.php'))[substr($key, strlen('foundation:'))];
-                $this->assertStringContainsString($transfer[1], $question['rubric'][0]['description']);
+                $this->assertSame($position === 4 ? $transfer[1] : $question['answer']['direct'], $question['rubric'][0]['description']);
             }
         }
     }
@@ -71,8 +71,8 @@ final class CurriculumEnhancementTest extends TestCase
     {
         $backtracking = GuidedLesson::find('foundation:backtracking');
         $this->assertStringContainsString('[7,-2,5]', $backtracking['questions'][4]['artifact']['content']);
-        $this->assertStringContainsString('[7,-2] and [5]', $backtracking['questions'][4]['answer']['detailed']);
-        $this->assertStringContainsString('cost 5', GuidedLesson::find('foundation:dijkstra')['questions'][4]['answer']['detailed']);
-        $this->assertStringContainsString('1970', GuidedLesson::find('foundation:fx-quotes')['questions'][4]['answer']['detailed']);
+        $this->assertStringContainsString('[7,-2] and [5]', $backtracking['questions'][4]['answer']['direct']);
+        $this->assertStringContainsString('cost 5', GuidedLesson::find('foundation:dijkstra')['questions'][4]['answer']['direct']);
+        $this->assertStringContainsString('1970', GuidedLesson::find('foundation:fx-quotes')['questions'][4]['answer']['direct']);
     }
 }

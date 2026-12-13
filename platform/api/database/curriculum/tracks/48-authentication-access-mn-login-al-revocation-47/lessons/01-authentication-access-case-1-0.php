@@ -7,37 +7,18 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Authentication & Access · Case 1, apply it to the decision \'Design object authorization for an authenticated order API.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Authentication does not imply ownership. Scope lookup to authorized tenant.
+    'objective' => 'Design an order cancellation check that protects other users and completed orders.',
+    'explanation' => 'Authentication establishes who is making a request. Object authorization decides whether that user can perform this action on this object now. Resolve the resource within trusted tenant scope and check the action’s policy and state.
 
-The core idea
-Enforce action and state policy on server.
-
-Treat Authentication & Access · Case 1 as a contract at the boundary raised by this question: Design object authorization for an authenticated order API. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Authentication & Access · Case 1 from the scenario input through the decision point to the result for \'Design object authorization for an authenticated order API.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Authentication & Access · Case 1 and must resolve this concrete requirement: Design object authorization for an authenticated order API. Acceptance evidence covers Authentication does not imply ownership, Scope lookup to authorized tenant, Enforce action and state policy on server, Test cross-user and cross-tenant access, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Authentication & Access · Case 1 decision answers \'Design object authorization for an authenticated order API.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Authentication & Access · Case 1 implementation answers \'Design object authorization for an authenticated order API.\' without proving Authentication does not imply ownership. The result can appear correct while Test cross-user and cross-tenant access remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Authentication & Access · Case 1 design for \'Design object authorization for an authenticated order API.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Authentication & Access · Case 1 for \'Design object authorization for an authenticated order API.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Authentication does not imply ownership. Scope lookup to authorized tenant.',
-    'practical_example' => 'The team is implementing Authentication & Access · Case 1 and must resolve this concrete requirement: Design object authorization for an authenticated order API. Acceptance evidence covers Authentication does not imply ownership, Scope lookup to authorized tenant, Enforce action and state policy on server, Test cross-user and cross-tenant access, so the review can distinguish the intended result from a superficially successful implementation.',
+Identify which tenant comes from trusted request context. Apply ownership and state rules to the intended object and action. Design a positive and three distinct denial cases.',
+    'plain_explanation' => 'Authentication establishes who is making a request. Object authorization decides whether that user can perform this action on this object now. Resolve the resource within trusted tenant scope and check the action’s policy and state.',
+    'practical_example' => 'Ava can cancel her pending order in tenant 4. Other-owner, other-tenant, and delivered cases remain unchanged.',
     'interview_question' => 'Design object authorization for an authenticated order API. Answer requirements: address Authentication does not imply ownership; Scope lookup to authorized tenant; Enforce action and state policy on server; Test cross-user and cross-tenant access. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Authentication does not imply ownership. Scope lookup to authorized tenant. Enforce action and state policy on server. Authentication does not imply ownership. Scope lookup to authorized tenant. The main failure to prevent is: The Authentication & Access · Case 1 implementation answers \'Design object authorization for an authenticated order API.\' without proving Authentication does not imply ownership. The result can appear correct while Test cross-user and cross-tenant access remains unverified, leaving the exact failure named by the question undetected. Verify Authentication does not imply ownership with a focused assertion, state query, log, metric, or reproducible operational check for Authentication & Access · Case 1.',
+    'model_answer' => 'Authentication does not imply ownership. Scope lookup to authorized tenant. Enforce action and state policy on server. Authentication establishes who is making a request. Object authorization decides whether that user can perform this action on this object now. Resolve the resource within trusted tenant scope and check the action’s policy and state. Ava can cancel her pending order in tenant 4. Other-owner, other-tenant, and delivered cases remain unchanged.',
     'code' => NULL,
-    'reference_solution' => 'Authentication does not imply ownership. Scope lookup to authorized tenant. Enforce action and state policy on server. Authentication does not imply ownership. Scope lookup to authorized tenant. The main failure to prevent is: The Authentication & Access · Case 1 implementation answers \'Design object authorization for an authenticated order API.\' without proving Authentication does not imply ownership. The result can appear correct while Test cross-user and cross-tenant access remains unverified, leaving the exact failure named by the question undetected. Verify Authentication does not imply ownership with a focused assertion, state query, log, metric, or reproducible operational check for Authentication & Access · Case 1.',
-    'common_mistake' => 'The Authentication & Access · Case 1 implementation answers \'Design object authorization for an authenticated order API.\' without proving Authentication does not imply ownership. The result can appear correct while Test cross-user and cross-tenant access remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Authentication & Access · Case 1 implementation answers \'Design object authorization for an authenticated order API.\' without proving Authentication does not imply ownership. The result can appear correct while Test cross-user and cross-tenant access remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Authentication does not imply ownership. Scope lookup to authorized tenant. Enforce action and state policy on server. Authentication establishes who is making a request. Object authorization decides whether that user can perform this action on this object now. Resolve the resource within trusted tenant scope and check the action’s policy and state. Ava can cancel her pending order in tenant 4. Other-owner, other-tenant, and delivered cases remain unchanged.',
+    'common_mistake' => 'An order ID may locate a record only after the application establishes who and which tenant the lookup is for.',
+    'pitfall' => 'An order ID may locate a record only after the application establishes who and which tenant the lookup is for.',
   ),
   'content' => 
   array (

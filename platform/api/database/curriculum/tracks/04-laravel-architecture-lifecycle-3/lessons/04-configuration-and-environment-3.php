@@ -7,37 +7,18 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Configuration and environment, apply it to the decision \'Why can env("PAYMENT_KEY") work locally but return unexpected results after config:cache?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Read environment values inside config files and consume config("services.payment.key") in application code. Build or refresh configuration cache with the correct runtime environment, never commit secrets, and restart long-lived workers when configuration changes.
+    'objective' => 'Use the configured cutoff even when the runtime environment provides no override.',
+    'explanation' => 'Treat environment values as inputs to configuration. Application services should read the resolved configuration so a deployment that caches it behaves like an uncached deployment.
 
-The core idea
-Verify deployment configuration rather than calling env throughout services.
-
-Treat Configuration and environment as a contract at the boundary raised by this question: Why can env("PAYMENT_KEY") work locally but return unexpected results after config:cache? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Configuration and environment from the scenario input through the decision point to the result for \'Why can env("PAYMENT_KEY") work locally but return unexpected results after config:cache?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Configuration and environment and must resolve this concrete requirement: Why can env("PAYMENT_KEY") work locally but return unexpected results after config:cache? Acceptance evidence covers config files, cache refresh, secrets, workers restart, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Configuration and environment decision answers \'Why can env("PAYMENT_KEY") work locally but return unexpected results after config:cache?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Configuration and environment implementation answers \'Why can env("PAYMENT_KEY") work locally but return unexpected results after config:cache?\' without proving config files. The result can appear correct while workers restart remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Configuration and environment design for \'Why can env("PAYMENT_KEY") work locally but return unexpected results after config:cache?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Configuration and environment for \'Why can env("PAYMENT_KEY") work locally but return unexpected results after config:cache?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Read environment values inside config files and consume config("services.payment.key") in application code. Build or refresh configuration cache with the correct runtime environment, never commit secrets, and restart long-lived workers when configuration changes.',
-    'practical_example' => 'The team is implementing Configuration and environment and must resolve this concrete requirement: Why can env("PAYMENT_KEY") work locally but return unexpected results after config:cache? Acceptance evidence covers config files, cache refresh, secrets, workers restart, so the review can distinguish the intended result from a superficially successful implementation.',
+The repository contains the already-resolved configuration. The starter consults the runtime environment snapshot, which is empty in this exercise. Read from the configuration repository. Test a custom configured value and the default for a genuinely absent setting.',
+    'plain_explanation' => 'Treat environment values as inputs to configuration. Application services should read the resolved configuration so a deployment that caches it behaves like an uncached deployment.',
+    'practical_example' => 'Starter prints 0. Fixed prints 17.',
     'interview_question' => 'Why can env("PAYMENT_KEY") work locally but return unexpected results after config:cache? Answer requirements: address config files; cache refresh; secrets; workers restart. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Read environment values inside config files and consume config("services.payment.key") in application code. Build or refresh configuration cache with the correct runtime environment, never commit secrets, and restart long-lived workers when configuration changes. Verify deployment configuration rather than calling env throughout services. Read environment values inside config files and consume config("services.payment.key") in application code. Build or refresh configuration cache with the correct runtime environment, never commit secrets, and restart long-lived workers when configuration changes. The main failure to prevent is: The Configuration and environment implementation answers \'Why can env("PAYMENT_KEY") work locally but return unexpected results after config:cache?\' without proving config files. The result can appear correct while workers restart remains unverified, leaving the exact failure named by the question undetected. Verify config files with a focused assertion, state query, log, metric, or reproducible operational check for Configuration and environment.',
+    'model_answer' => 'Read environment values inside config files and consume config("services.payment.key") in application code. Build or refresh configuration cache with the correct runtime environment, never commit secrets, and restart long-lived workers when configuration changes. Verify deployment configuration rather than calling env throughout services. Treat environment values as inputs to configuration. Application services should read the resolved configuration so a deployment that caches it behaves like an uncached deployment. Starter prints 0. Fixed prints 17.',
     'code' => NULL,
-    'reference_solution' => 'Read environment values inside config files and consume config("services.payment.key") in application code. Build or refresh configuration cache with the correct runtime environment, never commit secrets, and restart long-lived workers when configuration changes. Verify deployment configuration rather than calling env throughout services. Read environment values inside config files and consume config("services.payment.key") in application code. Build or refresh configuration cache with the correct runtime environment, never commit secrets, and restart long-lived workers when configuration changes. The main failure to prevent is: The Configuration and environment implementation answers \'Why can env("PAYMENT_KEY") work locally but return unexpected results after config:cache?\' without proving config files. The result can appear correct while workers restart remains unverified, leaving the exact failure named by the question undetected. Verify config files with a focused assertion, state query, log, metric, or reproducible operational check for Configuration and environment.',
-    'common_mistake' => 'The Configuration and environment implementation answers \'Why can env("PAYMENT_KEY") work locally but return unexpected results after config:cache?\' without proving config files. The result can appear correct while workers restart remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Configuration and environment implementation answers \'Why can env("PAYMENT_KEY") work locally but return unexpected results after config:cache?\' without proving config files. The result can appear correct while workers restart remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Read environment values inside config files and consume config("services.payment.key") in application code. Build or refresh configuration cache with the correct runtime environment, never commit secrets, and restart long-lived workers when configuration changes. Verify deployment configuration rather than calling env throughout services. Treat environment values as inputs to configuration. Application services should read the resolved configuration so a deployment that caches it behaves like an uncached deployment. Starter prints 0. Fixed prints 17.',
+    'common_mistake' => 'Read the resolved key through Repository::get.',
+    'pitfall' => 'Read the resolved key through Repository::get.',
   ),
   'content' => 
   array (

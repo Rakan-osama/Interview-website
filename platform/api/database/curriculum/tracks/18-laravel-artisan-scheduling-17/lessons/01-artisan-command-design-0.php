@@ -7,37 +7,18 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Artisan command design, apply it to the decision \'Design an Artisan command that backfills missing invoice numbers safely in production.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Define validated arguments, dry-run and bounded batches; use a stable cursor and checkpoint. Make updates idempotent with database constraints, report progress and meaningful exit codes, and support graceful interruption.
+    'objective' => 'Repair a reminder command so preview mode and a failed write have distinct outcomes.',
+    'explanation' => 'A command has a contract with two audiences. People need clear output, while scripts need a reliable exit status. A dry run should report the intended changes without performing them.
 
-The core idea
-Test restart behavior and run with controlled production load and observability.
-
-Treat Artisan command design as a contract at the boundary raised by this question: Design an Artisan command that backfills missing invoice numbers safely in production. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Artisan command design from the scenario input through the decision point to the result for \'Design an Artisan command that backfills missing invoice numbers safely in production.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Artisan command design and must resolve this concrete requirement: Design an Artisan command that backfills missing invoice numbers safely in production. Acceptance evidence covers dry run, batches checkpoint, idempotent, exit and restart, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Artisan command design decision answers \'Design an Artisan command that backfills missing invoice numbers safely in production.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Artisan command design implementation answers \'Design an Artisan command that backfills missing invoice numbers safely in production.\' without proving dry run. The result can appear correct while exit and restart remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Artisan command design design for \'Design an Artisan command that backfills missing invoice numbers safely in production.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Artisan command design for \'Design an Artisan command that backfills missing invoice numbers safely in production.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Define validated arguments, dry-run and bounded batches; use a stable cursor and checkpoint. Make updates idempotent with database constraints, report progress and meaningful exit codes, and support graceful interruption.',
-    'practical_example' => 'The team is implementing Artisan command design and must resolve this concrete requirement: Design an Artisan command that backfills missing invoice numbers safely in production. Acceptance evidence covers dry run, batches checkpoint, idempotent, exit and restart, so the review can distinguish the intended result from a superficially successful implementation.',
+Run preview, successful write, and failed write. Branch for preview before invoking the writer. Report failure with a nonzero status. Verify the healthy execution still writes exactly once.',
+    'plain_explanation' => 'A command has a contract with two audiences. People need clear output, while scripts need a reliable exit status. A dry run should report the intended changes without performing them.',
+    'practical_example' => 'The starter calls the writer during preview and reports success after failure. The repair does neither.',
     'interview_question' => 'Design an Artisan command that backfills missing invoice numbers safely in production. Answer requirements: address dry run; batches checkpoint; idempotent; exit and restart. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Define validated arguments, dry-run and bounded batches; use a stable cursor and checkpoint. Make updates idempotent with database constraints, report progress and meaningful exit codes, and support graceful interruption. Test restart behavior and run with controlled production load and observability. Define validated arguments, dry-run and bounded batches; use a stable cursor and checkpoint. Make updates idempotent with database constraints, report progress and meaningful exit codes, and support graceful interruption. The main failure to prevent is: The Artisan command design implementation answers \'Design an Artisan command that backfills missing invoice numbers safely in production.\' without proving dry run. The result can appear correct while exit and restart remains unverified, leaving the exact failure named by the question undetected. Verify dry run with a focused assertion, state query, log, metric, or reproducible operational check for Artisan command design.',
+    'model_answer' => 'Define validated arguments, dry-run and bounded batches; use a stable cursor and checkpoint. Make updates idempotent with database constraints, report progress and meaningful exit codes, and support graceful interruption. Test restart behavior and run with controlled production load and observability. A command has a contract with two audiences. People need clear output, while scripts need a reliable exit status. A dry run should report the intended changes without performing them. The starter calls the writer during preview and reports success after failure. The repair does neither.',
     'code' => NULL,
-    'reference_solution' => 'Define validated arguments, dry-run and bounded batches; use a stable cursor and checkpoint. Make updates idempotent with database constraints, report progress and meaningful exit codes, and support graceful interruption. Test restart behavior and run with controlled production load and observability. Define validated arguments, dry-run and bounded batches; use a stable cursor and checkpoint. Make updates idempotent with database constraints, report progress and meaningful exit codes, and support graceful interruption. The main failure to prevent is: The Artisan command design implementation answers \'Design an Artisan command that backfills missing invoice numbers safely in production.\' without proving dry run. The result can appear correct while exit and restart remains unverified, leaving the exact failure named by the question undetected. Verify dry run with a focused assertion, state query, log, metric, or reproducible operational check for Artisan command design.',
-    'common_mistake' => 'The Artisan command design implementation answers \'Design an Artisan command that backfills missing invoice numbers safely in production.\' without proving dry run. The result can appear correct while exit and restart remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Artisan command design implementation answers \'Design an Artisan command that backfills missing invoice numbers safely in production.\' without proving dry run. The result can appear correct while exit and restart remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Define validated arguments, dry-run and bounded batches; use a stable cursor and checkpoint. Make updates idempotent with database constraints, report progress and meaningful exit codes, and support graceful interruption. Test restart behavior and run with controlled production load and observability. A command has a contract with two audiences. People need clear output, while scripts need a reliable exit status. A dry run should report the intended changes without performing them. The starter calls the writer during preview and reports success after failure. The repair does neither.',
+    'common_mistake' => 'Inspect each branch’s effects and exit code separately.',
+    'pitfall' => 'Inspect each branch’s effects and exit code separately.',
   ),
   'content' => 
   array (

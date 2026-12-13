@@ -7,37 +7,18 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Concurrent sessions, apply it to the decision \'Two requests update the same session cart simultaneously. How might data be lost?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Avoid uncoordinated session read-modify-write. Use supported session blocking with a shared locking driver where appropriate, or persist cart items with atomic database operations and version checks.
+    'objective' => 'Reconstruct a lost update to a shopping cart and choose where the consistency rule belongs.',
+    'explanation' => 'Two requests can read the same session before either writes it. If both save their original snapshot plus one change, the last writer can erase the first. Laravel session blocking can serialize compatible routes sharing a session ID.
 
-The core idea
-Keep locks short, verify driver support and test two simultaneous requests and lock expiry.
-
-Treat Concurrent sessions as a contract at the boundary raised by this question: Two requests update the same session cart simultaneously. How might data be lost? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Concurrent sessions from the scenario input through the decision point to the result for \'Two requests update the same session cart simultaneously. How might data be lost?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Concurrent sessions and must resolve this concrete requirement: Two requests update the same session cart simultaneously. How might data be lost? Acceptance evidence covers lost update, blocking, database alternative, concurrency tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Concurrent sessions decision answers \'Two requests update the same session cart simultaneously. How might data be lost?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Concurrent sessions implementation answers \'Two requests update the same session cart simultaneously. How might data be lost?\' without proving lost update. The result can appear correct while concurrency tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Concurrent sessions design for \'Two requests update the same session cart simultaneously. How might data be lost?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Concurrent sessions for \'Two requests update the same session cart simultaneously. How might data be lost?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Avoid uncoordinated session read-modify-write. Use supported session blocking with a shared locking driver where appropriate, or persist cart items with atomic database operations and version checks.',
-    'practical_example' => 'The team is implementing Concurrent sessions and must resolve this concrete requirement: Two requests update the same session cart simultaneously. How might data be lost? Acceptance evidence covers lost update, blocking, database alternative, concurrency tests, so the review can distinguish the intended result from a superficially successful implementation.',
+Trace the final persisted list and identify which write disappeared. Identify routes that must participate in the same per-session blocking policy. Decide whether a cart shared across different devices needs an authoritative record outside the session.',
+    'plain_explanation' => 'Two requests can read the same session before either writes it. If both save their original snapshot plus one change, the last writer can erase the first. Laravel session blocking can serialize compatible routes sharing a session ID.',
+    'practical_example' => 'The final list originally lacks milk. Serializing participating operations for the same session lets B read the newer list. A shared cross-device cart requires its own consistency rule.',
     'interview_question' => 'Two requests update the same session cart simultaneously. How might data be lost? Answer requirements: address lost update; blocking; database alternative; concurrency tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Avoid uncoordinated session read-modify-write. Use supported session blocking with a shared locking driver where appropriate, or persist cart items with atomic database operations and version checks. Keep locks short, verify driver support and test two simultaneous requests and lock expiry. Avoid uncoordinated session read-modify-write. Use supported session blocking with a shared locking driver where appropriate, or persist cart items with atomic database operations and version checks. The main failure to prevent is: The Concurrent sessions implementation answers \'Two requests update the same session cart simultaneously. How might data be lost?\' without proving lost update. The result can appear correct while concurrency tests remains unverified, leaving the exact failure named by the question undetected. Verify lost update with a focused assertion, state query, log, metric, or reproducible operational check for Concurrent sessions.',
+    'model_answer' => 'Avoid uncoordinated session read-modify-write. Use supported session blocking with a shared locking driver where appropriate, or persist cart items with atomic database operations and version checks. Keep locks short, verify driver support and test two simultaneous requests and lock expiry. Two requests can read the same session before either writes it. If both save their original snapshot plus one change, the last writer can erase the first. Laravel session blocking can serialize compatible routes sharing a session ID. The final list originally lacks milk. Serializing participating operations for the same session lets B read the newer list. A shared cross-device cart requires its own consistency rule.',
     'code' => NULL,
-    'reference_solution' => 'Avoid uncoordinated session read-modify-write. Use supported session blocking with a shared locking driver where appropriate, or persist cart items with atomic database operations and version checks. Keep locks short, verify driver support and test two simultaneous requests and lock expiry. Avoid uncoordinated session read-modify-write. Use supported session blocking with a shared locking driver where appropriate, or persist cart items with atomic database operations and version checks. The main failure to prevent is: The Concurrent sessions implementation answers \'Two requests update the same session cart simultaneously. How might data be lost?\' without proving lost update. The result can appear correct while concurrency tests remains unverified, leaving the exact failure named by the question undetected. Verify lost update with a focused assertion, state query, log, metric, or reproducible operational check for Concurrent sessions.',
-    'common_mistake' => 'The Concurrent sessions implementation answers \'Two requests update the same session cart simultaneously. How might data be lost?\' without proving lost update. The result can appear correct while concurrency tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Concurrent sessions implementation answers \'Two requests update the same session cart simultaneously. How might data be lost?\' without proving lost update. The result can appear correct while concurrency tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Avoid uncoordinated session read-modify-write. Use supported session blocking with a shared locking driver where appropriate, or persist cart items with atomic database operations and version checks. Keep locks short, verify driver support and test two simultaneous requests and lock expiry. Two requests can read the same session before either writes it. If both save their original snapshot plus one change, the last writer can erase the first. Laravel session blocking can serialize compatible routes sharing a session ID. The final list originally lacks milk. Serializing participating operations for the same session lets B read the newer list. A shared cross-device cart requires its own consistency rule.',
+    'common_mistake' => 'Identify the scope of the lock and the scope of the business entity separately.',
+    'pitfall' => 'Identify the scope of the lock and the scope of the business entity separately.',
   ),
   'content' => 
   array (

@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Secure Uploads · Case 3, apply it to the decision \'How do you recover a file processor that crashes after writing output?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Bind work to object and pipeline version. Use deterministic unique output identity.
+    'objective' => 'Make a crashed-then-retried file job resolve one output identity.',
+    'explanation' => 'A file processor can crash after storing a derivative and before recording local completion. Bind output identity to immutable input identity and pipeline version. Retry can then verify and adopt the same output or rebuild it safely.
 
-The core idea
-Make retries adopt or safely rebuild output.
-
-Treat Secure Uploads · Case 3 as a contract at the boundary raised by this question: How do you recover a file processor that crashes after writing output? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Secure Uploads · Case 3 from the scenario input through the decision point to the result for \'How do you recover a file processor that crashes after writing output?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Secure Uploads · Case 3 and must resolve this concrete requirement: How do you recover a file processor that crashes after writing output? Acceptance evidence covers Bind work to object and pipeline version, Use deterministic unique output identity, Make retries adopt or safely rebuild output, Sweep orphaned and stuck operations, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Secure Uploads · Case 3 decision answers \'How do you recover a file processor that crashes after writing output?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Secure Uploads · Case 3 implementation answers \'How do you recover a file processor that crashes after writing output?\' without proving Bind work to object and pipeline version. The result can appear correct while Sweep orphaned and stuck operations remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Secure Uploads · Case 3 design for \'How do you recover a file processor that crashes after writing output?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Secure Uploads · Case 3 for \'How do you recover a file processor that crashes after writing output?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Bind work to object and pipeline version. Use deterministic unique output identity.',
-    'practical_example' => 'The team is implementing Secure Uploads · Case 3 and must resolve this concrete requirement: How do you recover a file processor that crashes after writing output? Acceptance evidence covers Bind work to object and pipeline version, Use deterministic unique output identity, Make retries adopt or safely rebuild output, Sweep orphaned and stuck operations, so the review can distinguish the intended result from a superficially successful implementation.',
+Run two attempts for the same input version. Build the output key from the input identity and pipeline version, not the attempt. Verify changed input versions and changed pipelines remain distinct.',
+    'plain_explanation' => 'A file processor can crash after storing a derivative and before recording local completion. Bind output identity to immutable input identity and pipeline version. Retry can then verify and adopt the same output or rebuild it safely.',
+    'practical_example' => 'Starter names two objects for one logical output. Fixed chooses one identity for both attempts.',
     'interview_question' => 'How do you recover a file processor that crashes after writing output? Answer requirements: address Bind work to object and pipeline version; Use deterministic unique output identity; Make retries adopt or safely rebuild output; Sweep orphaned and stuck operations. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Bind work to object and pipeline version. Use deterministic unique output identity. Make retries adopt or safely rebuild output. Bind work to object and pipeline version. Use deterministic unique output identity. The main failure to prevent is: The Secure Uploads · Case 3 implementation answers \'How do you recover a file processor that crashes after writing output?\' without proving Bind work to object and pipeline version. The result can appear correct while Sweep orphaned and stuck operations remains unverified, leaving the exact failure named by the question undetected. Verify Bind work to object and pipeline version with a focused assertion, state query, log, metric, or reproducible operational check for Secure Uploads · Case 3.',
+    'model_answer' => 'Bind work to object and pipeline version. Use deterministic unique output identity. Make retries adopt or safely rebuild output. A file processor can crash after storing a derivative and before recording local completion. Bind output identity to immutable input identity and pipeline version. Retry can then verify and adopt the same output or rebuild it safely. Starter names two objects for one logical output. Fixed chooses one identity for both attempts.',
     'code' => NULL,
-    'reference_solution' => 'Bind work to object and pipeline version. Use deterministic unique output identity. Make retries adopt or safely rebuild output. Bind work to object and pipeline version. Use deterministic unique output identity. The main failure to prevent is: The Secure Uploads · Case 3 implementation answers \'How do you recover a file processor that crashes after writing output?\' without proving Bind work to object and pipeline version. The result can appear correct while Sweep orphaned and stuck operations remains unverified, leaving the exact failure named by the question undetected. Verify Bind work to object and pipeline version with a focused assertion, state query, log, metric, or reproducible operational check for Secure Uploads · Case 3.',
-    'common_mistake' => 'The Secure Uploads · Case 3 implementation answers \'How do you recover a file processor that crashes after writing output?\' without proving Bind work to object and pipeline version. The result can appear correct while Sweep orphaned and stuck operations remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Secure Uploads · Case 3 implementation answers \'How do you recover a file processor that crashes after writing output?\' without proving Bind work to object and pipeline version. The result can appear correct while Sweep orphaned and stuck operations remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Bind work to object and pipeline version. Use deterministic unique output identity. Make retries adopt or safely rebuild output. A file processor can crash after storing a derivative and before recording local completion. Bind output identity to immutable input identity and pipeline version. Retry can then verify and adopt the same output or rebuild it safely. Starter names two objects for one logical output. Fixed chooses one identity for both attempts.',
+    'common_mistake' => 'The job attempt is operational evidence but does not describe the derivative bytes.',
+    'pitfall' => 'The job attempt is operational evidence but does not describe the derivative bytes.',
   ),
   'content' => 
   array (

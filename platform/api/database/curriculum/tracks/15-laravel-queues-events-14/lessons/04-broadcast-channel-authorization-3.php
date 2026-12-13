@@ -7,37 +7,18 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Broadcast channel authorization, apply it to the decision \'How do you broadcast order updates without exposing another customer’s events?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Use private channels scoped to the order/user/tenant and authorize subscriptions using current resource permissions. Broadcast only necessary fields, exclude secrets and avoid relying on unpredictable channel names.
+    'objective' => 'Complete the channel and payload design for delivery updates.',
+    'explanation' => 'A private broadcast channel has its own subscription permission decision. Choose a resource-scoped channel and a payload appropriate for its authorized readers.
 
-The core idea
-Test unauthorized subscriptions and permission changes, and align event dispatch with committed state.
-
-Treat Broadcast channel authorization as a contract at the boundary raised by this question: How do you broadcast order updates without exposing another customer’s events? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Broadcast channel authorization from the scenario input through the decision point to the result for \'How do you broadcast order updates without exposing another customer’s events?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Broadcast channel authorization and must resolve this concrete requirement: How do you broadcast order updates without exposing another customer’s events? Acceptance evidence covers private channel, subscription auth, minimal payload, commit and tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Broadcast channel authorization decision answers \'How do you broadcast order updates without exposing another customer’s events?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Broadcast channel authorization implementation answers \'How do you broadcast order updates without exposing another customer’s events?\' without proving private channel. The result can appear correct while commit and tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Broadcast channel authorization design for \'How do you broadcast order updates without exposing another customer’s events?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Broadcast channel authorization for \'How do you broadcast order updates without exposing another customer’s events?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Use private channels scoped to the order/user/tenant and authorize subscriptions using current resource permissions. Broadcast only necessary fields, exclude secrets and avoid relying on unpredictable channel names.',
-    'practical_example' => 'The team is implementing Broadcast channel authorization and must resolve this concrete requirement: How do you broadcast order updates without exposing another customer’s events? Acceptance evidence covers private channel, subscription auth, minimal payload, commit and tests, so the review can distinguish the intended result from a superficially successful implementation.',
+Scope the channel to the resolved delivery and authorize each subscription using the current resource policy. Only publish the fields the subscribed feature needs. Internal notes are unnecessary for status updates. Decide how permission changes affect existing subscriptions. Test an authorized listener and a denied one.',
+    'plain_explanation' => 'A private broadcast channel has its own subscription permission decision. Choose a resource-scoped channel and a payload appropriate for its authorized readers.',
+    'practical_example' => 'A private channel returns delivery ID and status to the authorized audience.',
     'interview_question' => 'How do you broadcast order updates without exposing another customer’s events? Answer requirements: address private channel; subscription auth; minimal payload; commit and tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Use private channels scoped to the order/user/tenant and authorize subscriptions using current resource permissions. Broadcast only necessary fields, exclude secrets and avoid relying on unpredictable channel names. Test unauthorized subscriptions and permission changes, and align event dispatch with committed state. Use private channels scoped to the order/user/tenant and authorize subscriptions using current resource permissions. Broadcast only necessary fields, exclude secrets and avoid relying on unpredictable channel names. The main failure to prevent is: The Broadcast channel authorization implementation answers \'How do you broadcast order updates without exposing another customer’s events?\' without proving private channel. The result can appear correct while commit and tests remains unverified, leaving the exact failure named by the question undetected. Verify private channel with a focused assertion, state query, log, metric, or reproducible operational check for Broadcast channel authorization.',
+    'model_answer' => 'Use private channels scoped to the order/user/tenant and authorize subscriptions using current resource permissions. Broadcast only necessary fields, exclude secrets and avoid relying on unpredictable channel names. Test unauthorized subscriptions and permission changes, and align event dispatch with committed state. A private broadcast channel has its own subscription permission decision. Choose a resource-scoped channel and a payload appropriate for its authorized readers. A private channel returns delivery ID and status to the authorized audience.',
     'code' => NULL,
-    'reference_solution' => 'Use private channels scoped to the order/user/tenant and authorize subscriptions using current resource permissions. Broadcast only necessary fields, exclude secrets and avoid relying on unpredictable channel names. Test unauthorized subscriptions and permission changes, and align event dispatch with committed state. Use private channels scoped to the order/user/tenant and authorize subscriptions using current resource permissions. Broadcast only necessary fields, exclude secrets and avoid relying on unpredictable channel names. The main failure to prevent is: The Broadcast channel authorization implementation answers \'How do you broadcast order updates without exposing another customer’s events?\' without proving private channel. The result can appear correct while commit and tests remains unverified, leaving the exact failure named by the question undetected. Verify private channel with a focused assertion, state query, log, metric, or reproducible operational check for Broadcast channel authorization.',
-    'common_mistake' => 'The Broadcast channel authorization implementation answers \'How do you broadcast order updates without exposing another customer’s events?\' without proving private channel. The result can appear correct while commit and tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Broadcast channel authorization implementation answers \'How do you broadcast order updates without exposing another customer’s events?\' without proving private channel. The result can appear correct while commit and tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Use private channels scoped to the order/user/tenant and authorize subscriptions using current resource permissions. Broadcast only necessary fields, exclude secrets and avoid relying on unpredictable channel names. Test unauthorized subscriptions and permission changes, and align event dispatch with committed state. A private broadcast channel has its own subscription permission decision. Choose a resource-scoped channel and a payload appropriate for its authorized readers. A private channel returns delivery ID and status to the authorized audience.',
+    'common_mistake' => 'Decide who can subscribe separately from what the event contains.',
+    'pitfall' => 'Decide who can subscribe separately from what the event contains.',
   ),
   'content' => 
   array (

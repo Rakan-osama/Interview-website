@@ -7,37 +7,18 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Password reset tokens, apply it to the decision \'How do you secure a password reset flow against account enumeration and token abuse?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Use Laravel’s password broker, short-lived single-use tokens and generic responses. Rate-limit requests and submissions, protect reset URLs and logs, invalidate tokens after success and define session revocation policy.
+    'objective' => 'Design one reset request response and single-use completion behavior.',
+    'explanation' => 'Password reset is a limited lifecycle, from issuing proof of control to consuming it and changing the password. Use the supported broker rather than inventing the token flow.
 
-The core idea
-Test expiry, replay and cross-account token reuse without logging reset secrets.
-
-Treat Password reset tokens as a contract at the boundary raised by this question: How do you secure a password reset flow against account enumeration and token abuse? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Password reset tokens from the scenario input through the decision point to the result for \'How do you secure a password reset flow against account enumeration and token abuse?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Password reset tokens and must resolve this concrete requirement: How do you secure a password reset flow against account enumeration and token abuse? Acceptance evidence covers broker token, generic response, expiry replay, rate limit, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Password reset tokens decision answers \'How do you secure a password reset flow against account enumeration and token abuse?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Password reset tokens implementation answers \'How do you secure a password reset flow against account enumeration and token abuse?\' without proving broker token. The result can appear correct while rate limit remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Password reset tokens design for \'How do you secure a password reset flow against account enumeration and token abuse?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Password reset tokens for \'How do you secure a password reset flow against account enumeration and token abuse?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Use Laravel’s password broker, short-lived single-use tokens and generic responses. Rate-limit requests and submissions, protect reset URLs and logs, invalidate tokens after success and define session revocation policy.',
-    'practical_example' => 'The team is implementing Password reset tokens and must resolve this concrete requirement: How do you secure a password reset flow against account enumeration and token abuse? Acceptance evidence covers broker token, generic response, expiry replay, rate limit, so the review can distinguish the intended result from a superficially successful implementation.',
+Return generic user-facing reset-request feedback for known and unknown addresses. Let the framework’s broker handle issuance and verification. Apply expiry and rate limits for the operation. Consume the grant after a successful reset, avoid disclosing it in logs, and decide how existing sessions are revoked.',
+    'plain_explanation' => 'Password reset is a limited lifecycle, from issuing proof of control to consuming it and changing the password. Use the supported broker rather than inventing the token flow.',
+    'practical_example' => 'Only a current valid grant can reset the password, and a successful reset consumes it.',
     'interview_question' => 'How do you secure a password reset flow against account enumeration and token abuse? Answer requirements: address broker token; generic response; expiry replay; rate limit. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Use Laravel’s password broker, short-lived single-use tokens and generic responses. Rate-limit requests and submissions, protect reset URLs and logs, invalidate tokens after success and define session revocation policy. Test expiry, replay and cross-account token reuse without logging reset secrets. Use Laravel’s password broker, short-lived single-use tokens and generic responses. Rate-limit requests and submissions, protect reset URLs and logs, invalidate tokens after success and define session revocation policy. The main failure to prevent is: The Password reset tokens implementation answers \'How do you secure a password reset flow against account enumeration and token abuse?\' without proving broker token. The result can appear correct while rate limit remains unverified, leaving the exact failure named by the question undetected. Verify broker token with a focused assertion, state query, log, metric, or reproducible operational check for Password reset tokens.',
+    'model_answer' => 'Use Laravel’s password broker, short-lived single-use tokens and generic responses. Rate-limit requests and submissions, protect reset URLs and logs, invalidate tokens after success and define session revocation policy. Test expiry, replay and cross-account token reuse without logging reset secrets. Password reset is a limited lifecycle, from issuing proof of control to consuming it and changing the password. Use the supported broker rather than inventing the token flow. Only a current valid grant can reset the password, and a successful reset consumes it.',
     'code' => NULL,
-    'reference_solution' => 'Use Laravel’s password broker, short-lived single-use tokens and generic responses. Rate-limit requests and submissions, protect reset URLs and logs, invalidate tokens after success and define session revocation policy. Test expiry, replay and cross-account token reuse without logging reset secrets. Use Laravel’s password broker, short-lived single-use tokens and generic responses. Rate-limit requests and submissions, protect reset URLs and logs, invalidate tokens after success and define session revocation policy. The main failure to prevent is: The Password reset tokens implementation answers \'How do you secure a password reset flow against account enumeration and token abuse?\' without proving broker token. The result can appear correct while rate limit remains unverified, leaving the exact failure named by the question undetected. Verify broker token with a focused assertion, state query, log, metric, or reproducible operational check for Password reset tokens.',
-    'common_mistake' => 'The Password reset tokens implementation answers \'How do you secure a password reset flow against account enumeration and token abuse?\' without proving broker token. The result can appear correct while rate limit remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Password reset tokens implementation answers \'How do you secure a password reset flow against account enumeration and token abuse?\' without proving broker token. The result can appear correct while rate limit remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Use Laravel’s password broker, short-lived single-use tokens and generic responses. Rate-limit requests and submissions, protect reset URLs and logs, invalidate tokens after success and define session revocation policy. Test expiry, replay and cross-account token reuse without logging reset secrets. Password reset is a limited lifecycle, from issuing proof of control to consuming it and changing the password. Use the supported broker rather than inventing the token flow. Only a current valid grant can reset the password, and a successful reset consumes it.',
+    'common_mistake' => 'Separate information available to the requester from proof the application checks.',
+    'pitfall' => 'Separate information available to the requester from proof the application checks.',
   ),
   'content' => 
   array (

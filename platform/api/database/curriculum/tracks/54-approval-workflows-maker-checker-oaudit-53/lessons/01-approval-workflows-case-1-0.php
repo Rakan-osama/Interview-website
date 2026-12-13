@@ -7,37 +7,18 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Approval Workflows · Case 1, apply it to the decision \'How do you prevent changing a refund amount after approval?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Freeze or version the submitted payload. Bind decisions to fingerprint and version.
+    'objective' => 'Reject a refund if its approved amount changed before execution.',
+    'explanation' => 'Approval authorizes an exact submitted operation. Freeze its parameters or assign immutable versions. The executor verifies its current request matches the approved version and business fields before producing an effect.
 
-The core idea
-Reject execution with mismatched approved version.
-
-Treat Approval Workflows · Case 1 as a contract at the boundary raised by this question: How do you prevent changing a refund amount after approval? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Approval Workflows · Case 1 from the scenario input through the decision point to the result for \'How do you prevent changing a refund amount after approval?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Approval Workflows · Case 1 and must resolve this concrete requirement: How do you prevent changing a refund amount after approval? Acceptance evidence covers Freeze or version the submitted payload, Bind decisions to fingerprint and version, Reject execution with mismatched approved version, Require a new review for changed parameters, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Approval Workflows · Case 1 decision answers \'How do you prevent changing a refund amount after approval?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Approval Workflows · Case 1 implementation answers \'How do you prevent changing a refund amount after approval?\' without proving Freeze or version the submitted payload. The result can appear correct while Require a new review for changed parameters remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Approval Workflows · Case 1 design for \'How do you prevent changing a refund amount after approval?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Approval Workflows · Case 1 for \'How do you prevent changing a refund amount after approval?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Freeze or version the submitted payload. Bind decisions to fingerprint and version.',
-    'practical_example' => 'The team is implementing Approval Workflows · Case 1 and must resolve this concrete requirement: How do you prevent changing a refund amount after approval? Acceptance evidence covers Freeze or version the submitted payload, Bind decisions to fingerprint and version, Reject execution with mismatched approved version, Require a new review for changed parameters, so the review can distinguish the intended result from a superficially successful implementation.',
+Run the original 2500-cent payload and an edited version. Bind approval to version and reviewed data, not just request identity. Verify currency and order identity changes also fail.',
+    'plain_explanation' => 'Approval authorizes an exact submitted operation. Freeze its parameters or assign immutable versions. The executor verifies its current request matches the approved version and business fields before producing an effect.',
+    'practical_example' => 'Starter accepts any payload with the same request ID. Fixed only accepts the exact approved version and fields.',
     'interview_question' => 'How do you prevent changing a refund amount after approval? Answer requirements: address Freeze or version the submitted payload; Bind decisions to fingerprint and version; Reject execution with mismatched approved version; Require a new review for changed parameters. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Freeze or version the submitted payload. Bind decisions to fingerprint and version. Reject execution with mismatched approved version. Freeze or version the submitted payload. Bind decisions to fingerprint and version. The main failure to prevent is: The Approval Workflows · Case 1 implementation answers \'How do you prevent changing a refund amount after approval?\' without proving Freeze or version the submitted payload. The result can appear correct while Require a new review for changed parameters remains unverified, leaving the exact failure named by the question undetected. Verify Freeze or version the submitted payload with a focused assertion, state query, log, metric, or reproducible operational check for Approval Workflows · Case 1.',
+    'model_answer' => 'Freeze or version the submitted payload. Bind decisions to fingerprint and version. Reject execution with mismatched approved version. Approval authorizes an exact submitted operation. Freeze its parameters or assign immutable versions. The executor verifies its current request matches the approved version and business fields before producing an effect. Starter accepts any payload with the same request ID. Fixed only accepts the exact approved version and fields.',
     'code' => NULL,
-    'reference_solution' => 'Freeze or version the submitted payload. Bind decisions to fingerprint and version. Reject execution with mismatched approved version. Freeze or version the submitted payload. Bind decisions to fingerprint and version. The main failure to prevent is: The Approval Workflows · Case 1 implementation answers \'How do you prevent changing a refund amount after approval?\' without proving Freeze or version the submitted payload. The result can appear correct while Require a new review for changed parameters remains unverified, leaving the exact failure named by the question undetected. Verify Freeze or version the submitted payload with a focused assertion, state query, log, metric, or reproducible operational check for Approval Workflows · Case 1.',
-    'common_mistake' => 'The Approval Workflows · Case 1 implementation answers \'How do you prevent changing a refund amount after approval?\' without proving Freeze or version the submitted payload. The result can appear correct while Require a new review for changed parameters remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Approval Workflows · Case 1 implementation answers \'How do you prevent changing a refund amount after approval?\' without proving Freeze or version the submitted payload. The result can appear correct while Require a new review for changed parameters remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Freeze or version the submitted payload. Bind decisions to fingerprint and version. Reject execution with mismatched approved version. Approval authorizes an exact submitted operation. Freeze its parameters or assign immutable versions. The executor verifies its current request matches the approved version and business fields before producing an effect. Starter accepts any payload with the same request ID. Fixed only accepts the exact approved version and fields.',
+    'common_mistake' => 'The approval key must describe which operation was approved and what it would do.',
+    'pitfall' => 'The approval key must describe which operation was approved and what it would do.',
   ),
   'content' => 
   array (

@@ -7,37 +7,18 @@ return array (
   'position' => 6,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Slow query investigation, apply it to the decision \'An endpoint is slow even though query count is low. What would you measure before changing code?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Break down p95 latency into database, network, application and serialization time. Inspect slow query plans, rows scanned, result size, index use and lock waits on representative data.
+    'objective' => 'Find the dominant component and choose an experiment that verifies it.',
+    'explanation' => 'Endpoint latency can grow even when the database is fast. Compare request and component timings for the same slow request before changing indexes.
 
-The core idea
-Measure memory and external calls, change one bottleneck at a time and compare before/after metrics.
-
-Treat Slow query investigation as a contract at the boundary raised by this question: An endpoint is slow even though query count is low. What would you measure before changing code? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Slow query investigation from the scenario input through the decision point to the result for \'An endpoint is slow even though query count is low. What would you measure before changing code?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Slow query investigation and must resolve this concrete requirement: An endpoint is slow even though query count is low. What would you measure before changing code? Acceptance evidence covers latency breakdown, query plan, lock rows, before after, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Slow query investigation decision answers \'An endpoint is slow even though query count is low. What would you measure before changing code?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Slow query investigation implementation answers \'An endpoint is slow even though query count is low. What would you measure before changing code?\' without proving latency breakdown. The result can appear correct while before after remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Slow query investigation design for \'An endpoint is slow even though query count is low. What would you measure before changing code?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Slow query investigation for \'An endpoint is slow even though query count is low. What would you measure before changing code?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Break down p95 latency into database, network, application and serialization time. Inspect slow query plans, rows scanned, result size, index use and lock waits on representative data.',
-    'practical_example' => 'The team is implementing Slow query investigation and must resolve this concrete requirement: An endpoint is slow even though query count is low. What would you measure before changing code? Acceptance evidence covers latency breakdown, query plan, lock rows, before after, so the review can distinguish the intended result from a superficially successful implementation.',
+Serialization is the largest measured component in this request. The response size suggests inspecting the resource shape and number of nested rows before tuning the query plan. Reduce unnecessary response data and compare results on representative requests. If database time later dominates, investigate the database plan and wait profile.',
+    'plain_explanation' => 'Endpoint latency can grow even when the database is fast. Compare request and component timings for the same slow request before changing indexes.',
+    'practical_example' => 'The first experiment reduces serialization and payload size while preserving the public response fields.',
     'interview_question' => 'An endpoint is slow even though query count is low. What would you measure before changing code? Answer requirements: address latency breakdown; query plan; lock rows; before after. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Break down p95 latency into database, network, application and serialization time. Inspect slow query plans, rows scanned, result size, index use and lock waits on representative data. Measure memory and external calls, change one bottleneck at a time and compare before/after metrics. Break down p95 latency into database, network, application and serialization time. Inspect slow query plans, rows scanned, result size, index use and lock waits on representative data. The main failure to prevent is: The Slow query investigation implementation answers \'An endpoint is slow even though query count is low. What would you measure before changing code?\' without proving latency breakdown. The result can appear correct while before after remains unverified, leaving the exact failure named by the question undetected. Verify latency breakdown with a focused assertion, state query, log, metric, or reproducible operational check for Slow query investigation.',
+    'model_answer' => 'Break down p95 latency into database, network, application and serialization time. Inspect slow query plans, rows scanned, result size, index use and lock waits on representative data. Measure memory and external calls, change one bottleneck at a time and compare before/after metrics. Endpoint latency can grow even when the database is fast. Compare request and component timings for the same slow request before changing indexes. The first experiment reduces serialization and payload size while preserving the public response fields.',
     'code' => NULL,
-    'reference_solution' => 'Break down p95 latency into database, network, application and serialization time. Inspect slow query plans, rows scanned, result size, index use and lock waits on representative data. Measure memory and external calls, change one bottleneck at a time and compare before/after metrics. Break down p95 latency into database, network, application and serialization time. Inspect slow query plans, rows scanned, result size, index use and lock waits on representative data. The main failure to prevent is: The Slow query investigation implementation answers \'An endpoint is slow even though query count is low. What would you measure before changing code?\' without proving latency breakdown. The result can appear correct while before after remains unverified, leaving the exact failure named by the question undetected. Verify latency breakdown with a focused assertion, state query, log, metric, or reproducible operational check for Slow query investigation.',
-    'common_mistake' => 'The Slow query investigation implementation answers \'An endpoint is slow even though query count is low. What would you measure before changing code?\' without proving latency breakdown. The result can appear correct while before after remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Slow query investigation implementation answers \'An endpoint is slow even though query count is low. What would you measure before changing code?\' without proving latency breakdown. The result can appear correct while before after remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Break down p95 latency into database, network, application and serialization time. Inspect slow query plans, rows scanned, result size, index use and lock waits on representative data. Measure memory and external calls, change one bottleneck at a time and compare before/after metrics. Endpoint latency can grow even when the database is fast. Compare request and component timings for the same slow request before changing indexes. The first experiment reduces serialization and payload size while preserving the public response fields.',
+    'common_mistake' => 'Compare components from the same trace. Percentiles computed over separate populations do not add up.',
+    'pitfall' => 'Compare components from the same trace. Percentiles computed over separate populations do not add up.',
   ),
   'content' => 
   array (

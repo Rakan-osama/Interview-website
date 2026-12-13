@@ -7,37 +7,18 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind PSR-4 autoloading, apply it to the decision \'A class works on Windows but fails on Linux after deployment. How do you investigate autoloading?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Check namespace, Composer PSR-4 mapping, file path and exact filename case. Regenerate the autoloader after correcting source and verify the class is deployed.
+    'objective' => 'Use the mapping to predict the deployed path and fix the mismatched class filename.',
+    'explanation' => 'PSR-4 maps a namespace prefix to a base directory. The namespace suffix and class name determine the remaining path, including case.
 
-The core idea
-Test on a case-sensitive CI environment and inspect platform requirements; do not patch vendor or add ad-hoc require statements everywhere.
-
-Treat PSR-4 autoloading as a contract at the boundary raised by this question: A class works on Windows but fails on Linux after deployment. How do you investigate autoloading? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace PSR-4 autoloading from the scenario input through the decision point to the result for \'A class works on Windows but fails on Linux after deployment. How do you investigate autoloading?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing PSR-4 autoloading and must resolve this concrete requirement: A class works on Windows but fails on Linux after deployment. How do you investigate autoloading? Acceptance evidence covers namespace mapping, case sensitivity, dump autoload, CI parity, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible PSR-4 autoloading decision answers \'A class works on Windows but fails on Linux after deployment. How do you investigate autoloading?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The PSR-4 autoloading implementation answers \'A class works on Windows but fails on Linux after deployment. How do you investigate autoloading?\' without proving namespace mapping. The result can appear correct while CI parity remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the PSR-4 autoloading design for \'A class works on Windows but fails on Linux after deployment. How do you investigate autoloading?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of PSR-4 autoloading for \'A class works on Windows but fails on Linux after deployment. How do you investigate autoloading?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Check namespace, Composer PSR-4 mapping, file path and exact filename case. Regenerate the autoloader after correcting source and verify the class is deployed.',
-    'practical_example' => 'The team is implementing PSR-4 autoloading and must resolve this concrete requirement: A class works on Windows but fails on Linux after deployment. How do you investigate autoloading? Acceptance evidence covers namespace mapping, case sensitivity, dump autoload, CI parity, so the review can distinguish the intended result from a superficially successful implementation.',
+Strip the mapped prefix and keep Reports and MonthlyReport. Use each remaining namespace segment as a directory, then the exact class name plus .php. Correct the filename and rebuild or regenerate Composer’s autoloader where required. Verify the change in a case-sensitive build.',
+    'plain_explanation' => 'PSR-4 maps a namespace prefix to a base directory. The namespace suffix and class name determine the remaining path, including case.',
+    'practical_example' => 'Composer can locate src/Billing/Reports/MonthlyReport.php on Linux.',
     'interview_question' => 'A class works on Windows but fails on Linux after deployment. How do you investigate autoloading? Answer requirements: address namespace mapping; case sensitivity; dump autoload; CI parity. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Check namespace, Composer PSR-4 mapping, file path and exact filename case. Regenerate the autoloader after correcting source and verify the class is deployed. Test on a case-sensitive CI environment and inspect platform requirements; do not patch vendor or add ad-hoc require statements everywhere. Check namespace, Composer PSR-4 mapping, file path and exact filename case. Regenerate the autoloader after correcting source and verify the class is deployed. The main failure to prevent is: The PSR-4 autoloading implementation answers \'A class works on Windows but fails on Linux after deployment. How do you investigate autoloading?\' without proving namespace mapping. The result can appear correct while CI parity remains unverified, leaving the exact failure named by the question undetected. Verify namespace mapping with a focused assertion, state query, log, metric, or reproducible operational check for PSR-4 autoloading.',
+    'model_answer' => 'Check namespace, Composer PSR-4 mapping, file path and exact filename case. Regenerate the autoloader after correcting source and verify the class is deployed. Test on a case-sensitive CI environment and inspect platform requirements; do not patch vendor or add ad-hoc require statements everywhere. PSR-4 maps a namespace prefix to a base directory. The namespace suffix and class name determine the remaining path, including case. Composer can locate src/Billing/Reports/MonthlyReport.php on Linux.',
     'code' => NULL,
-    'reference_solution' => 'Check namespace, Composer PSR-4 mapping, file path and exact filename case. Regenerate the autoloader after correcting source and verify the class is deployed. Test on a case-sensitive CI environment and inspect platform requirements; do not patch vendor or add ad-hoc require statements everywhere. Check namespace, Composer PSR-4 mapping, file path and exact filename case. Regenerate the autoloader after correcting source and verify the class is deployed. The main failure to prevent is: The PSR-4 autoloading implementation answers \'A class works on Windows but fails on Linux after deployment. How do you investigate autoloading?\' without proving namespace mapping. The result can appear correct while CI parity remains unverified, leaving the exact failure named by the question undetected. Verify namespace mapping with a focused assertion, state query, log, metric, or reproducible operational check for PSR-4 autoloading.',
-    'common_mistake' => 'The PSR-4 autoloading implementation answers \'A class works on Windows but fails on Linux after deployment. How do you investigate autoloading?\' without proving namespace mapping. The result can appear correct while CI parity remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The PSR-4 autoloading implementation answers \'A class works on Windows but fails on Linux after deployment. How do you investigate autoloading?\' without proving namespace mapping. The result can appear correct while CI parity remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Check namespace, Composer PSR-4 mapping, file path and exact filename case. Regenerate the autoloader after correcting source and verify the class is deployed. Test on a case-sensitive CI environment and inspect platform requirements; do not patch vendor or add ad-hoc require statements everywhere. PSR-4 maps a namespace prefix to a base directory. The namespace suffix and class name determine the remaining path, including case. Composer can locate src/Billing/Reports/MonthlyReport.php on Linux.',
+    'common_mistake' => 'Compute the expected path starting at the mapped directory.',
+    'pitfall' => 'Compute the expected path starting at the mapped directory.',
   ),
   'content' => 
   array (

@@ -7,37 +7,18 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Payments · Case 5, apply it to the decision \'How should payment operation idempotency be scoped?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Use actor and operation-scoped stable key. Bind the key to a payload fingerprint.
+    'objective' => 'Define outcomes for identical and conflicting reuses of a payment request key.',
+    'explanation' => 'Idempotency connects retries of one action to its existing result. Scope a key to the actor and operation, bind it to the business request, and keep your own effect uniqueness policy even when a provider expires its keys.
 
-The core idea
-Return current result on identical replay.
-
-Treat Payments · Case 5 as a contract at the boundary raised by this question: How should payment operation idempotency be scoped? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Payments · Case 5 from the scenario input through the decision point to the result for \'How should payment operation idempotency be scoped?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Payments · Case 5 and must resolve this concrete requirement: How should payment operation idempotency be scoped? Acceptance evidence covers Use actor and operation-scoped stable key, Bind the key to a payload fingerprint, Return current result on identical replay, Respect provider retention and keep business uniqueness, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Payments · Case 5 decision answers \'How should payment operation idempotency be scoped?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Payments · Case 5 implementation answers \'How should payment operation idempotency be scoped?\' without proving Use actor and operation-scoped stable key. The result can appear correct while Respect provider retention and keep business uniqueness remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Payments · Case 5 design for \'How should payment operation idempotency be scoped?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Payments · Case 5 for \'How should payment operation idempotency be scoped?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Use actor and operation-scoped stable key. Bind the key to a payload fingerprint.',
-    'practical_example' => 'The team is implementing Payments · Case 5 and must resolve this concrete requirement: How should payment operation idempotency be scoped? Acceptance evidence covers Use actor and operation-scoped stable key, Bind the key to a payload fingerprint, Return current result on identical replay, Respect provider retention and keep business uniqueness, so the review can distinguish the intended result from a superficially successful implementation.',
+Specify the scope of local uniqueness. Decide what data the canonical fingerprint includes. Explain outcomes across identical replay, mismatched replay, and retention expiry.',
+    'plain_explanation' => 'Idempotency connects retries of one action to its existing result. Scope a key to the actor and operation, bind it to the business request, and keep your own effect uniqueness policy even when a provider expires its keys.',
+    'practical_example' => 'Identical replay returns the original outcome. Changed request is a conflict. Unrelated merchant actions use separate scope, and expired provider retention does not erase local effect history.',
     'interview_question' => 'How should payment operation idempotency be scoped? Answer requirements: address Use actor and operation-scoped stable key; Bind the key to a payload fingerprint; Return current result on identical replay; Respect provider retention and keep business uniqueness. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Use actor and operation-scoped stable key. Bind the key to a payload fingerprint. Return current result on identical replay. Use actor and operation-scoped stable key. Bind the key to a payload fingerprint. The main failure to prevent is: The Payments · Case 5 implementation answers \'How should payment operation idempotency be scoped?\' without proving Use actor and operation-scoped stable key. The result can appear correct while Respect provider retention and keep business uniqueness remains unverified, leaving the exact failure named by the question undetected. Verify Use actor and operation-scoped stable key with a focused assertion, state query, log, metric, or reproducible operational check for Payments · Case 5.',
+    'model_answer' => 'Use actor and operation-scoped stable key. Bind the key to a payload fingerprint. Return current result on identical replay. Idempotency connects retries of one action to its existing result. Scope a key to the actor and operation, bind it to the business request, and keep your own effect uniqueness policy even when a provider expires its keys. Identical replay returns the original outcome. Changed request is a conflict. Unrelated merchant actions use separate scope, and expired provider retention does not erase local effect history.',
     'code' => NULL,
-    'reference_solution' => 'Use actor and operation-scoped stable key. Bind the key to a payload fingerprint. Return current result on identical replay. Use actor and operation-scoped stable key. Bind the key to a payload fingerprint. The main failure to prevent is: The Payments · Case 5 implementation answers \'How should payment operation idempotency be scoped?\' without proving Use actor and operation-scoped stable key. The result can appear correct while Respect provider retention and keep business uniqueness remains unverified, leaving the exact failure named by the question undetected. Verify Use actor and operation-scoped stable key with a focused assertion, state query, log, metric, or reproducible operational check for Payments · Case 5.',
-    'common_mistake' => 'The Payments · Case 5 implementation answers \'How should payment operation idempotency be scoped?\' without proving Use actor and operation-scoped stable key. The result can appear correct while Respect provider retention and keep business uniqueness remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Payments · Case 5 implementation answers \'How should payment operation idempotency be scoped?\' without proving Use actor and operation-scoped stable key. The result can appear correct while Respect provider retention and keep business uniqueness remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Use actor and operation-scoped stable key. Bind the key to a payload fingerprint. Return current result on identical replay. Idempotency connects retries of one action to its existing result. Scope a key to the actor and operation, bind it to the business request, and keep your own effect uniqueness policy even when a provider expires its keys. Identical replay returns the original outcome. Changed request is a conflict. Unrelated merchant actions use separate scope, and expired provider retention does not erase local effect history.',
+    'common_mistake' => 'An idempotency key identifies an operation only within its declared scope.',
+    'pitfall' => 'An idempotency key identifies an operation only within its declared scope.',
   ),
   'content' => 
   array (

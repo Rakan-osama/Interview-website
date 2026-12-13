@@ -7,37 +7,18 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Route order and caching, apply it to the decision \'Why might /reports/export resolve as /reports/{report}? How do route constraints and deployment checks help?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Define specific routes appropriately and constrain dynamic parameters, for example numeric IDs or supported UUIDs. Inspect route:list and named routes, test export versus show resolution and run route-cache checks during deployment.
+    'objective' => 'Route export to the literal route and report numbers to the detail route.',
+    'explanation' => 'A wildcard route can match words that belong to a specific page. Constrain what the wildcard represents so route selection follows the actual contract.
 
-The core idea
-Use stable names rather than duplicating URLs throughout the app.
-
-Treat Route order and caching as a contract at the boundary raised by this question: Why might /reports/export resolve as /reports/{report}? How do route constraints and deployment checks help? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Route order and caching from the scenario input through the decision point to the result for \'Why might /reports/export resolve as /reports/{report}? How do route constraints and deployment checks help?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Route order and caching and must resolve this concrete requirement: Why might /reports/export resolve as /reports/{report}? How do route constraints and deployment checks help? Acceptance evidence covers constraints, specific routes, route list, deployment tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Route order and caching decision answers \'Why might /reports/export resolve as /reports/{report}? How do route constraints and deployment checks help?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Route order and caching implementation answers \'Why might /reports/export resolve as /reports/{report}? How do route constraints and deployment checks help?\' without proving constraints. The result can appear correct while deployment tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Route order and caching design for \'Why might /reports/export resolve as /reports/{report}? How do route constraints and deployment checks help?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Route order and caching for \'Why might /reports/export resolve as /reports/{report}? How do route constraints and deployment checks help?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Define specific routes appropriately and constrain dynamic parameters, for example numeric IDs or supported UUIDs. Inspect route:list and named routes, test export versus show resolution and run route-cache checks during deployment.',
-    'practical_example' => 'The team is implementing Route order and caching and must resolve this concrete requirement: Why might /reports/export resolve as /reports/{report}? How do route constraints and deployment checks help? Acceptance evidence covers constraints, specific routes, route list, deployment tests, so the review can distinguish the intended result from a superficially successful implementation.',
+The report detail route is registered first and accepts any segment. When the router sees export, the wildcard matches it as a report. Constrain report to a numeric identifier. Verify the named export and detail routes before and after route caching in an application.',
+    'plain_explanation' => 'A wildcard route can match words that belong to a specific page. Constrain what the wildcard represents so route selection follows the actual contract.',
+    'practical_example' => 'Starter matches /reports/export to reports.show. Fixed selects reports.export.',
     'interview_question' => 'Why might /reports/export resolve as /reports/{report}? How do route constraints and deployment checks help? Answer requirements: address constraints; specific routes; route list; deployment tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Define specific routes appropriately and constrain dynamic parameters, for example numeric IDs or supported UUIDs. Inspect route:list and named routes, test export versus show resolution and run route-cache checks during deployment. Use stable names rather than duplicating URLs throughout the app. Define specific routes appropriately and constrain dynamic parameters, for example numeric IDs or supported UUIDs. Inspect route:list and named routes, test export versus show resolution and run route-cache checks during deployment. The main failure to prevent is: The Route order and caching implementation answers \'Why might /reports/export resolve as /reports/{report}? How do route constraints and deployment checks help?\' without proving constraints. The result can appear correct while deployment tests remains unverified, leaving the exact failure named by the question undetected. Verify constraints with a focused assertion, state query, log, metric, or reproducible operational check for Route order and caching.',
+    'model_answer' => 'Define specific routes appropriately and constrain dynamic parameters, for example numeric IDs or supported UUIDs. Inspect route:list and named routes, test export versus show resolution and run route-cache checks during deployment. Use stable names rather than duplicating URLs throughout the app. A wildcard route can match words that belong to a specific page. Constrain what the wildcard represents so route selection follows the actual contract. Starter matches /reports/export to reports.show. Fixed selects reports.export.',
     'code' => NULL,
-    'reference_solution' => 'Define specific routes appropriately and constrain dynamic parameters, for example numeric IDs or supported UUIDs. Inspect route:list and named routes, test export versus show resolution and run route-cache checks during deployment. Use stable names rather than duplicating URLs throughout the app. Define specific routes appropriately and constrain dynamic parameters, for example numeric IDs or supported UUIDs. Inspect route:list and named routes, test export versus show resolution and run route-cache checks during deployment. The main failure to prevent is: The Route order and caching implementation answers \'Why might /reports/export resolve as /reports/{report}? How do route constraints and deployment checks help?\' without proving constraints. The result can appear correct while deployment tests remains unverified, leaving the exact failure named by the question undetected. Verify constraints with a focused assertion, state query, log, metric, or reproducible operational check for Route order and caching.',
-    'common_mistake' => 'The Route order and caching implementation answers \'Why might /reports/export resolve as /reports/{report}? How do route constraints and deployment checks help?\' without proving constraints. The result can appear correct while deployment tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Route order and caching implementation answers \'Why might /reports/export resolve as /reports/{report}? How do route constraints and deployment checks help?\' without proving constraints. The result can appear correct while deployment tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Define specific routes appropriately and constrain dynamic parameters, for example numeric IDs or supported UUIDs. Inspect route:list and named routes, test export versus show resolution and run route-cache checks during deployment. Use stable names rather than duplicating URLs throughout the app. A wildcard route can match words that belong to a specific page. Constrain what the wildcard represents so route selection follows the actual contract. Starter matches /reports/export to reports.show. Fixed selects reports.export.',
+    'common_mistake' => 'The report parameter is a numeric ID.',
+    'pitfall' => 'The report parameter is a numeric ID.',
   ),
   'content' => 
   array (

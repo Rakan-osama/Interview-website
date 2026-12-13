@@ -7,37 +7,18 @@ return array (
   'position' => 7,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Linked-list cycle detection, apply it to the decision \'Detect a cycle in a singly linked list with O(1) extra space. Why do slow and fast pointers meet?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Advance slow by one and fast by two while fast and its next node exist. Compare node identity, not stored value; a meeting implies a cycle.
+    'objective' => 'Fix the two-pointer algorithm so it detects cycles and leaves ordinary lists unmarked.',
+    'explanation' => 'A linked-list cycle is a repeated node identity. Floyd’s method moves one pointer one node per step and the other pointer two. On an acyclic list the fast pointer reaches the end. Inside a cycle the pointers eventually meet.
 
-The core idea
-Time O(n), space O(1).
-
-Treat Linked-list cycle detection as a contract at the boundary raised by this question: Detect a cycle in a singly linked list with O(1) extra space. Why do slow and fast pointers meet? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Linked-list cycle detection from the scenario input through the decision point to the result for \'Detect a cycle in a singly linked list with O(1) extra space. Why do slow and fast pointers meet?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Linked-list cycle detection and must resolve this concrete requirement: Detect a cycle in a singly linked list with O(1) extra space. Why do slow and fast pointers meet? Acceptance evidence covers two speeds, node identity, null termination, complexity, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Linked-list cycle detection decision answers \'Detect a cycle in a singly linked list with O(1) extra space. Why do slow and fast pointers meet?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Linked-list cycle detection implementation answers \'Detect a cycle in a singly linked list with O(1) extra space. Why do slow and fast pointers meet?\' without proving two speeds. The result can appear correct while complexity remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Linked-list cycle detection design for \'Detect a cycle in a singly linked list with O(1) extra space. Why do slow and fast pointers meet?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Linked-list cycle detection for \'Detect a cycle in a singly linked list with O(1) extra space. Why do slow and fast pointers meet?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Advance slow by one and fast by two while fast and its next node exist. Compare node identity, not stored value; a meeting implies a cycle.',
-    'practical_example' => 'The team is implementing Linked-list cycle detection and must resolve this concrete requirement: Detect a cycle in a singly linked list with O(1) extra space. Why do slow and fast pointers meet? Acceptance evidence covers two speeds, node identity, null termination, complexity, so the review can distinguish the intended result from a superficially successful implementation.',
+Run the starter against an acyclic list and cyclic list. Make the fast pointer advance two nodes while keeping the existing end guard. Verify that equal values in two distinct nodes do not create a cycle.',
+    'plain_explanation' => 'A linked-list cycle is a repeated node identity. Floyd’s method moves one pointer one node per step and the other pointer two. On an acyclic list the fast pointer reaches the end. Inside a cycle the pointers eventually meet.',
+    'practical_example' => 'Starter flags the normal list because the pointers always stay together. Fixed detects cycles by identity and returns false for normal lists.',
     'interview_question' => 'Detect a cycle in a singly linked list with O(1) extra space. Why do slow and fast pointers meet? Answer requirements: address two speeds; node identity; null termination; complexity. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Advance slow by one and fast by two while fast and its next node exist. Compare node identity, not stored value; a meeting implies a cycle. Time O(n), space O(1). Advance slow by one and fast by two while fast and its next node exist. Compare node identity, not stored value; a meeting implies a cycle. The main failure to prevent is: The Linked-list cycle detection implementation answers \'Detect a cycle in a singly linked list with O(1) extra space. Why do slow and fast pointers meet?\' without proving two speeds. The result can appear correct while complexity remains unverified, leaving the exact failure named by the question undetected. Verify two speeds with a focused assertion, state query, log, metric, or reproducible operational check for Linked-list cycle detection.',
+    'model_answer' => 'Advance slow by one and fast by two while fast and its next node exist. Compare node identity, not stored value; a meeting implies a cycle. Time O(n), space O(1). A linked-list cycle is a repeated node identity. Floyd’s method moves one pointer one node per step and the other pointer two. On an acyclic list the fast pointer reaches the end. Inside a cycle the pointers eventually meet. Starter flags the normal list because the pointers always stay together. Fixed detects cycles by identity and returns false for normal lists.',
     'code' => NULL,
-    'reference_solution' => 'Advance slow by one and fast by two while fast and its next node exist. Compare node identity, not stored value; a meeting implies a cycle. Time O(n), space O(1). Advance slow by one and fast by two while fast and its next node exist. Compare node identity, not stored value; a meeting implies a cycle. The main failure to prevent is: The Linked-list cycle detection implementation answers \'Detect a cycle in a singly linked list with O(1) extra space. Why do slow and fast pointers meet?\' without proving two speeds. The result can appear correct while complexity remains unverified, leaving the exact failure named by the question undetected. Verify two speeds with a focused assertion, state query, log, metric, or reproducible operational check for Linked-list cycle detection.',
-    'common_mistake' => 'The Linked-list cycle detection implementation answers \'Detect a cycle in a singly linked list with O(1) extra space. Why do slow and fast pointers meet?\' without proving two speeds. The result can appear correct while complexity remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Linked-list cycle detection implementation answers \'Detect a cycle in a singly linked list with O(1) extra space. Why do slow and fast pointers meet?\' without proving two speeds. The result can appear correct while complexity remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Advance slow by one and fast by two while fast and its next node exist. Compare node identity, not stored value; a meeting implies a cycle. Time O(n), space O(1). A linked-list cycle is a repeated node identity. Floyd’s method moves one pointer one node per step and the other pointer two. On an acyclic list the fast pointer reaches the end. Inside a cycle the pointers eventually meet. Starter flags the normal list because the pointers always stay together. Fixed detects cycles by identity and returns false for normal lists.',
+    'common_mistake' => 'The pointers start on the same node. They become informative only after advancing at different rates.',
+    'pitfall' => 'The pointers start on the same node. They become informative only after advancing at different rates.',
   ),
   'content' => 
   array (

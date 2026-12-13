@@ -7,37 +7,22 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Payment timeouts, apply it to the decision \'A charge request times out after the provider may have processed it. Is retrying safe?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Treat the result as unknown. Retry with the same provider idempotency key for the logical payment, within the provider guarantee, and persist that key.
+    'objective' => 'Choose a recovery decision that avoids assuming an unknown payment failed.',
+    'explanation' => 'A timeout means the response is unknown. Keep the original operation and funds reservation, reconcile against reliable provider evidence, and apply each terminal transition once.
 
-The core idea
-Reconcile via provider status and verified webhooks.
+The provider may have finished before the connection failed. Keep the original logical attempt in an unknown or pending state. Correlate using its stored identity. If permitted by the provider, retry with the same key and payload within its guarantee, or reconcile through the provider’s supported lookup or event path.
 
-Treat Payment timeouts as a contract at the boundary raised by this question: A charge request times out after the provider may have processed it. Is retrying safe? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
+A connection can time out before a request reaches the provider, while the provider processes it, or after the provider commits and loses its response. The local state should represent uncertainty until you get reliable evidence.
 
-How it works
-Trace Payment timeouts from the scenario input through the decision point to the result for \'A charge request times out after the provider may have processed it. Is retrying safe?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Payment timeouts and must resolve this concrete requirement: A charge request times out after the provider may have processed it. Is retrying safe? Acceptance evidence covers unknown outcome, same idempotency key, reconcile, backoff, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Payment timeouts decision answers \'A charge request times out after the provider may have processed it. Is retrying safe?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Payment timeouts implementation answers \'A charge request times out after the provider may have processed it. Is retrying safe?\' without proving unknown outcome. The result can appear correct while backoff remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Payment timeouts design for \'A charge request times out after the provider may have processed it. Is retrying safe?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Payment timeouts for \'A charge request times out after the provider may have processed it. Is retrying safe?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Treat the result as unknown. Retry with the same provider idempotency key for the logical payment, within the provider guarantee, and persist that key.',
-    'practical_example' => 'The team is implementing Payment timeouts and must resolve this concrete requirement: A charge request times out after the provider may have processed it. Is retrying safe? Acceptance evidence covers unknown outcome, same idempotency key, reconcile, backoff, so the review can distinguish the intended result from a superficially successful implementation.',
+Keep the original operation identity and reservation. Use an authenticated callback, provider status lookup, or settlement statement to resolve the unknown state. Apply each valid terminal transition once. Escalate stale unknown withdrawals with the original reference and an audit trail.',
+    'plain_explanation' => 'A timeout means the response is unknown. Keep the original operation and funds reservation, reconcile against reliable provider evidence, and apply each terminal transition once.',
+    'practical_example' => 'The order stays pending until a confirmed result is available.',
     'interview_question' => 'A charge request times out after the provider may have processed it. Is retrying safe? Answer requirements: address unknown outcome; same idempotency key; reconcile; backoff. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Treat the result as unknown. Retry with the same provider idempotency key for the logical payment, within the provider guarantee, and persist that key. Reconcile via provider status and verified webhooks. Treat the result as unknown. Retry with the same provider idempotency key for the logical payment, within the provider guarantee, and persist that key. The main failure to prevent is: The Payment timeouts implementation answers \'A charge request times out after the provider may have processed it. Is retrying safe?\' without proving unknown outcome. The result can appear correct while backoff remains unverified, leaving the exact failure named by the question undetected. Verify unknown outcome with a focused assertion, state query, log, metric, or reproducible operational check for Payment timeouts.',
+    'model_answer' => 'Treat the result as unknown. Retry with the same provider idempotency key for the logical payment, within the provider guarantee, and persist that key. Reconcile via provider status and verified webhooks. A timeout means the response is unknown. Keep the original operation and funds reservation, reconcile against reliable provider evidence, and apply each terminal transition once. The order stays pending until a confirmed result is available.',
     'code' => NULL,
-    'reference_solution' => 'Treat the result as unknown. Retry with the same provider idempotency key for the logical payment, within the provider guarantee, and persist that key. Reconcile via provider status and verified webhooks. Treat the result as unknown. Retry with the same provider idempotency key for the logical payment, within the provider guarantee, and persist that key. The main failure to prevent is: The Payment timeouts implementation answers \'A charge request times out after the provider may have processed it. Is retrying safe?\' without proving unknown outcome. The result can appear correct while backoff remains unverified, leaving the exact failure named by the question undetected. Verify unknown outcome with a focused assertion, state query, log, metric, or reproducible operational check for Payment timeouts.',
-    'common_mistake' => 'The Payment timeouts implementation answers \'A charge request times out after the provider may have processed it. Is retrying safe?\' without proving unknown outcome. The result can appear correct while backoff remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Payment timeouts implementation answers \'A charge request times out after the provider may have processed it. Is retrying safe?\' without proving unknown outcome. The result can appear correct while backoff remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Treat the result as unknown. Retry with the same provider idempotency key for the logical payment, within the provider guarantee, and persist that key. Reconcile via provider status and verified webhooks. A timeout means the response is unknown. Keep the original operation and funds reservation, reconcile against reliable provider evidence, and apply each terminal transition once. The order stays pending until a confirmed result is available.',
+    'common_mistake' => 'Distinguish transport failure from an authoritative payment decision.',
+    'pitfall' => 'Distinguish transport failure from an authoritative payment decision.',
   ),
   'content' => 
   array (

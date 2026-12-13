@@ -7,37 +7,18 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Chains and batches, apply it to the decision \'Compare a job chain with a batch for an import workflow. What happens on failure?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Use a chain for sequential dependencies and a batch for grouped work with progress and cancellation behavior. Configure failure handling explicitly, ensure each job is idempotent and respect cancellation.
+    'objective' => 'Choose the work structure for preparing source data, processing parts, and publishing a final result.',
+    'explanation' => 'A chain expresses dependent steps in order. A batch groups independent work under progress, cancellation, and completion handling.
 
-The core idea
-Persist checkpoints and test partial failure; neither mechanism provides one atomic database transaction across all jobs.
-
-Treat Chains and batches as a contract at the boundary raised by this question: Compare a job chain with a batch for an import workflow. What happens on failure? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Chains and batches from the scenario input through the decision point to the result for \'Compare a job chain with a batch for an import workflow. What happens on failure?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Chains and batches and must resolve this concrete requirement: Compare a job chain with a batch for an import workflow. What happens on failure? Acceptance evidence covers chain ordering, batch progress, partial failure, idempotence, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Chains and batches decision answers \'Compare a job chain with a batch for an import workflow. What happens on failure?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Chains and batches implementation answers \'Compare a job chain with a batch for an import workflow. What happens on failure?\' without proving chain ordering. The result can appear correct while idempotence remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Chains and batches design for \'Compare a job chain with a batch for an import workflow. What happens on failure?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Chains and batches for \'Compare a job chain with a batch for an import workflow. What happens on failure?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Use a chain for sequential dependencies and a batch for grouped work with progress and cancellation behavior. Configure failure handling explicitly, ensure each job is idempotent and respect cancellation.',
-    'practical_example' => 'The team is implementing Chains and batches and must resolve this concrete requirement: Compare a job chain with a batch for an import workflow. What happens on failure? Acceptance evidence covers chain ordering, batch progress, partial failure, idempotence, so the review can distinguish the intended result from a superficially successful implementation.',
+The manifest is a prerequisite, so file processing depends on it. The six file jobs are independent after preparation and can be tracked as a batch. Publish only after the required batch success outcome. Define what failure and cancellation mean for already started tasks.',
+    'plain_explanation' => 'A chain expresses dependent steps in order. A batch groups independent work under progress, cancellation, and completion handling.',
+    'practical_example' => 'Preparation happens first, then grouped file work, then publication according to success policy.',
     'interview_question' => 'Compare a job chain with a batch for an import workflow. What happens on failure? Answer requirements: address chain ordering; batch progress; partial failure; idempotence. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Use a chain for sequential dependencies and a batch for grouped work with progress and cancellation behavior. Configure failure handling explicitly, ensure each job is idempotent and respect cancellation. Persist checkpoints and test partial failure; neither mechanism provides one atomic database transaction across all jobs. Use a chain for sequential dependencies and a batch for grouped work with progress and cancellation behavior. Configure failure handling explicitly, ensure each job is idempotent and respect cancellation. The main failure to prevent is: The Chains and batches implementation answers \'Compare a job chain with a batch for an import workflow. What happens on failure?\' without proving chain ordering. The result can appear correct while idempotence remains unverified, leaving the exact failure named by the question undetected. Verify chain ordering with a focused assertion, state query, log, metric, or reproducible operational check for Chains and batches.',
+    'model_answer' => 'Use a chain for sequential dependencies and a batch for grouped work with progress and cancellation behavior. Configure failure handling explicitly, ensure each job is idempotent and respect cancellation. Persist checkpoints and test partial failure; neither mechanism provides one atomic database transaction across all jobs. A chain expresses dependent steps in order. A batch groups independent work under progress, cancellation, and completion handling. Preparation happens first, then grouped file work, then publication according to success policy.',
     'code' => NULL,
-    'reference_solution' => 'Use a chain for sequential dependencies and a batch for grouped work with progress and cancellation behavior. Configure failure handling explicitly, ensure each job is idempotent and respect cancellation. Persist checkpoints and test partial failure; neither mechanism provides one atomic database transaction across all jobs. Use a chain for sequential dependencies and a batch for grouped work with progress and cancellation behavior. Configure failure handling explicitly, ensure each job is idempotent and respect cancellation. The main failure to prevent is: The Chains and batches implementation answers \'Compare a job chain with a batch for an import workflow. What happens on failure?\' without proving chain ordering. The result can appear correct while idempotence remains unverified, leaving the exact failure named by the question undetected. Verify chain ordering with a focused assertion, state query, log, metric, or reproducible operational check for Chains and batches.',
-    'common_mistake' => 'The Chains and batches implementation answers \'Compare a job chain with a batch for an import workflow. What happens on failure?\' without proving chain ordering. The result can appear correct while idempotence remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Chains and batches implementation answers \'Compare a job chain with a batch for an import workflow. What happens on failure?\' without proving chain ordering. The result can appear correct while idempotence remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Use a chain for sequential dependencies and a batch for grouped work with progress and cancellation behavior. Configure failure handling explicitly, ensure each job is idempotent and respect cancellation. Persist checkpoints and test partial failure; neither mechanism provides one atomic database transaction across all jobs. A chain expresses dependent steps in order. A batch groups independent work under progress, cancellation, and completion handling. Preparation happens first, then grouped file work, then publication according to success policy.',
+    'common_mistake' => 'Identify which edges represent dependencies and which only represent grouping.',
+    'pitfall' => 'Identify which edges represent dependencies and which only represent grouping.',
   ),
   'content' => 
   array (

@@ -11,7 +11,7 @@
 .planner-composer .button-row { margin: 0; }
 .planner-add-form, .planner-task-form { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; margin-top: 10px; }
 .planner-add-form label, .planner-task-form label { flex: 1 1 180px; min-width: 0; font-size: .85rem; }
-.planner-add-form input, .planner-add-form select, .planner-task-form input { display: block; width: 100%; min-width: 0; margin-top: 4px; border: 1px solid var(--color-border); border-radius: 8px; padding: 9px; background: white; color: var(--color-ink); }
+.planner-add-form input, .planner-add-form select, .planner-task-form input { display: block; width: 100%; min-width: 0; margin-top: 4px; border: 1px solid var(--color-border); border-radius: 8px; padding: 9px; background: var(--color-surface); color: var(--color-ink); }
 .planner-add-form p { margin: 0; color: var(--color-muted); }
 .planner-task { display: flex; align-items: start; gap: 10px; padding: 10px 8px; margin-top: 8px; border: 1px solid var(--color-border); border-radius: 13px; background: #fff; }
 .planner-task-main { min-width: 0; flex: 1; overflow-wrap: anywhere; }
@@ -33,11 +33,11 @@
 .planner-drop-end:empty { min-height: 10px; padding: 0; margin: 0; }
 .planner-task.is-dragged { opacity: .5; }
 .planner-calendar .drop-active, .planner-task.drop-active, .planner-drop-end.drop-active { outline: 2px dashed var(--color-brand-600); outline-offset: -2px; background: var(--color-brand-100); }
-.planner-drag-preview { position: fixed; z-index: 10; pointer-events: none; color: white; background: var(--color-brand-700); border-radius: 8px; padding: 8px 12px; max-width: 235px; box-shadow: var(--shadow-card); }
+.planner-drag-preview { position: fixed; z-index: 10; pointer-events: none; color: var(--color-surface); background: var(--color-brand-700); border-radius: 8px; padding: 8px 12px; max-width: 235px; box-shadow: var(--shadow-card); }
 .planner-calendar { position: sticky; top: 20px; }
 .planner-month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 16px; }
 .planner-weekday { text-align: center; font-size: .73rem; color: var(--color-muted); }
-.planner-month-grid > button { display: flex; flex-direction: column; align-items: center; justify-content: space-between; border: 1px solid var(--color-border); border-radius: 8px; background: white; min-height: 48px; padding: 4px 1px; color: var(--color-ink); font-weight: 650; }
+.planner-month-grid > button { display: flex; flex-direction: column; align-items: center; justify-content: space-between; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); min-height: 48px; padding: 4px 1px; color: var(--color-ink); font-weight: 650; }
 .planner-month-grid > button:hover { border-color: var(--color-brand-600); }
 .planner-month-grid > button[aria-current="date"] { box-shadow: inset 0 0 0 1px var(--color-brand-600); }
 .planner-month-grid > button[aria-pressed="true"] { background: var(--color-brand-100); color: var(--color-brand-700); border-color: var(--color-brand-600); }

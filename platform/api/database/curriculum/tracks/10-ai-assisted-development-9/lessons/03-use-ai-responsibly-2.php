@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Use AI responsibly, apply it to the decision \'An AI tool proposes an unfamiliar package and a broad refactor to fix one query. What is your decision process?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Reproduce and measure the query issue first. Prefer the smallest evidence-based change; verify package provenance, maintenance, license and necessity.
+    'objective' => 'Choose the next step after an assistant suggests a caching package for a slow endpoint.',
+    'explanation' => 'Generated recommendations can create unnecessary dependencies. Start by reproducing the actual problem and measuring the suspected source, then assess provenance and maintenance before adding a package.
 
-The core idea
-Review the diff, run targeted regression and performance tests, avoid sending private data, and keep a rollback plan with human ownership.
-
-Treat Use AI responsibly as a contract at the boundary raised by this question: An AI tool proposes an unfamiliar package and a broad refactor to fix one query. What is your decision process? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Use AI responsibly from the scenario input through the decision point to the result for \'An AI tool proposes an unfamiliar package and a broad refactor to fix one query. What is your decision process?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Use AI responsibly and must resolve this concrete requirement: An AI tool proposes an unfamiliar package and a broad refactor to fix one query. What is your decision process? Acceptance evidence covers measure first, small change, dependency review, verification/rollback, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Use AI responsibly decision answers \'An AI tool proposes an unfamiliar package and a broad refactor to fix one query. What is your decision process?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Use AI responsibly implementation answers \'An AI tool proposes an unfamiliar package and a broad refactor to fix one query. What is your decision process?\' without proving measure first. The result can appear correct while verification/rollback remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Use AI responsibly design for \'An AI tool proposes an unfamiliar package and a broad refactor to fix one query. What is your decision process?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Use AI responsibly for \'An AI tool proposes an unfamiliar package and a broad refactor to fix one query. What is your decision process?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Reproduce and measure the query issue first. Prefer the smallest evidence-based change; verify package provenance, maintenance, license and necessity.',
-    'practical_example' => 'The team is implementing Use AI responsibly and must resolve this concrete requirement: An AI tool proposes an unfamiliar package and a broad refactor to fix one query. What is your decision process? Acceptance evidence covers measure first, small change, dependency review, verification/rollback, so the review can distinguish the intended result from a superficially successful implementation.',
+First establish which repeated query creates the cost. Try a small measured batch-load change and preserve exact outputs. If a dependency is still justified afterward, review its provenance, maintenance, license, advisories, and support requirements.',
+    'plain_explanation' => 'Generated recommendations can create unnecessary dependencies. Start by reproducing the actual problem and measuring the suspected source, then assess provenance and maintenance before adding a package.',
+    'practical_example' => 'Begin with a benchmark and a targeted query change; add a dependency only if evidence supports it.',
     'interview_question' => 'An AI tool proposes an unfamiliar package and a broad refactor to fix one query. What is your decision process? Answer requirements: address measure first; small change; dependency review; verification/rollback. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Reproduce and measure the query issue first. Prefer the smallest evidence-based change; verify package provenance, maintenance, license and necessity. Review the diff, run targeted regression and performance tests, avoid sending private data, and keep a rollback plan with human ownership. Reproduce and measure the query issue first. Prefer the smallest evidence-based change; verify package provenance, maintenance, license and necessity. The main failure to prevent is: The Use AI responsibly implementation answers \'An AI tool proposes an unfamiliar package and a broad refactor to fix one query. What is your decision process?\' without proving measure first. The result can appear correct while verification/rollback remains unverified, leaving the exact failure named by the question undetected. Verify measure first with a focused assertion, state query, log, metric, or reproducible operational check for Use AI responsibly.',
+    'model_answer' => 'Reproduce and measure the query issue first. Prefer the smallest evidence-based change; verify package provenance, maintenance, license and necessity. Review the diff, run targeted regression and performance tests, avoid sending private data, and keep a rollback plan with human ownership. Generated recommendations can create unnecessary dependencies. Start by reproducing the actual problem and measuring the suspected source, then assess provenance and maintenance before adding a package. Begin with a benchmark and a targeted query change; add a dependency only if evidence supports it.',
     'code' => NULL,
-    'reference_solution' => 'Reproduce and measure the query issue first. Prefer the smallest evidence-based change; verify package provenance, maintenance, license and necessity. Review the diff, run targeted regression and performance tests, avoid sending private data, and keep a rollback plan with human ownership. Reproduce and measure the query issue first. Prefer the smallest evidence-based change; verify package provenance, maintenance, license and necessity. The main failure to prevent is: The Use AI responsibly implementation answers \'An AI tool proposes an unfamiliar package and a broad refactor to fix one query. What is your decision process?\' without proving measure first. The result can appear correct while verification/rollback remains unverified, leaving the exact failure named by the question undetected. Verify measure first with a focused assertion, state query, log, metric, or reproducible operational check for Use AI responsibly.',
-    'common_mistake' => 'The Use AI responsibly implementation answers \'An AI tool proposes an unfamiliar package and a broad refactor to fix one query. What is your decision process?\' without proving measure first. The result can appear correct while verification/rollback remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Use AI responsibly implementation answers \'An AI tool proposes an unfamiliar package and a broad refactor to fix one query. What is your decision process?\' without proving measure first. The result can appear correct while verification/rollback remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Reproduce and measure the query issue first. Prefer the smallest evidence-based change; verify package provenance, maintenance, license and necessity. Review the diff, run targeted regression and performance tests, avoid sending private data, and keep a rollback plan with human ownership. Generated recommendations can create unnecessary dependencies. Start by reproducing the actual problem and measuring the suspected source, then assess provenance and maintenance before adding a package. Begin with a benchmark and a targeted query change; add a dependency only if evidence supports it.',
+    'common_mistake' => 'What can be verified before taking on an ongoing dependency?',
+    'pitfall' => 'What can be verified before taking on an ongoing dependency?',
   ),
   'content' => 
   array (

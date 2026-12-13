@@ -7,37 +7,18 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Wallet & P2P · Case 5, apply it to the decision \'How do you reverse a transfer after the receiver has spent the funds?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Never edit or delete the original posted journal. Create a linked correction operation.
+    'objective' => 'Design correction when the recipient no longer holds the original transfer amount.',
+    'explanation' => 'A posted ledger is corrected with a new linked journal that preserves history. A reversal may need funds the receiver no longer has. Apply an explicit authorized recovery policy and do not mark the original transfer erased.
 
-The core idea
-Apply an explicit insufficient-funds recovery policy.
-
-Treat Wallet & P2P · Case 5 as a contract at the boundary raised by this question: How do you reverse a transfer after the receiver has spent the funds? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Wallet & P2P · Case 5 from the scenario input through the decision point to the result for \'How do you reverse a transfer after the receiver has spent the funds?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Wallet & P2P · Case 5 and must resolve this concrete requirement: How do you reverse a transfer after the receiver has spent the funds? Acceptance evidence covers Never edit or delete the original posted journal, Create a linked correction operation, Apply an explicit insufficient-funds recovery policy, Require authorization and preserve an audit trail, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Wallet & P2P · Case 5 decision answers \'How do you reverse a transfer after the receiver has spent the funds?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Wallet & P2P · Case 5 implementation answers \'How do you reverse a transfer after the receiver has spent the funds?\' without proving Never edit or delete the original posted journal. The result can appear correct while Require authorization and preserve an audit trail remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Wallet & P2P · Case 5 design for \'How do you reverse a transfer after the receiver has spent the funds?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Wallet & P2P · Case 5 for \'How do you reverse a transfer after the receiver has spent the funds?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Never edit or delete the original posted journal. Create a linked correction operation.',
-    'practical_example' => 'The team is implementing Wallet & P2P · Case 5 and must resolve this concrete requirement: How do you reverse a transfer after the receiver has spent the funds? Acceptance evidence covers Never edit or delete the original posted journal, Create a linked correction operation, Apply an explicit insufficient-funds recovery policy, Require authorization and preserve an audit trail, so the review can distinguish the intended result from a superficially successful implementation.',
+Identify which original evidence stays intact. Choose pending or reviewed recovery because the normal full reversal guard fails. Link future authorized correction to the original transaction and guard it against duplicate attempts.',
+    'plain_explanation' => 'A posted ledger is corrected with a new linked journal that preserves history. A reversal may need funds the receiver no longer has. Apply an explicit authorized recovery policy and do not mark the original transfer erased.',
+    'practical_example' => 'The posted original stays intact. No automatic full reversal posts against insufficient funds. A linked case records the approved recovery path.',
     'interview_question' => 'How do you reverse a transfer after the receiver has spent the funds? Answer requirements: address Never edit or delete the original posted journal; Create a linked correction operation; Apply an explicit insufficient-funds recovery policy; Require authorization and preserve an audit trail. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Never edit or delete the original posted journal. Create a linked correction operation. Apply an explicit insufficient-funds recovery policy. Never edit or delete the original posted journal. Create a linked correction operation. The main failure to prevent is: The Wallet & P2P · Case 5 implementation answers \'How do you reverse a transfer after the receiver has spent the funds?\' without proving Never edit or delete the original posted journal. The result can appear correct while Require authorization and preserve an audit trail remains unverified, leaving the exact failure named by the question undetected. Verify Never edit or delete the original posted journal with a focused assertion, state query, log, metric, or reproducible operational check for Wallet & P2P · Case 5.',
+    'model_answer' => 'Never edit or delete the original posted journal. Create a linked correction operation. Apply an explicit insufficient-funds recovery policy. A posted ledger is corrected with a new linked journal that preserves history. A reversal may need funds the receiver no longer has. Apply an explicit authorized recovery policy and do not mark the original transfer erased. The posted original stays intact. No automatic full reversal posts against insufficient funds. A linked case records the approved recovery path.',
     'code' => NULL,
-    'reference_solution' => 'Never edit or delete the original posted journal. Create a linked correction operation. Apply an explicit insufficient-funds recovery policy. Never edit or delete the original posted journal. Create a linked correction operation. The main failure to prevent is: The Wallet & P2P · Case 5 implementation answers \'How do you reverse a transfer after the receiver has spent the funds?\' without proving Never edit or delete the original posted journal. The result can appear correct while Require authorization and preserve an audit trail remains unverified, leaving the exact failure named by the question undetected. Verify Never edit or delete the original posted journal with a focused assertion, state query, log, metric, or reproducible operational check for Wallet & P2P · Case 5.',
-    'common_mistake' => 'The Wallet & P2P · Case 5 implementation answers \'How do you reverse a transfer after the receiver has spent the funds?\' without proving Never edit or delete the original posted journal. The result can appear correct while Require authorization and preserve an audit trail remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Wallet & P2P · Case 5 implementation answers \'How do you reverse a transfer after the receiver has spent the funds?\' without proving Never edit or delete the original posted journal. The result can appear correct while Require authorization and preserve an audit trail remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Never edit or delete the original posted journal. Create a linked correction operation. Apply an explicit insufficient-funds recovery policy. A posted ledger is corrected with a new linked journal that preserves history. A reversal may need funds the receiver no longer has. Apply an explicit authorized recovery policy and do not mark the original transfer erased. The posted original stays intact. No automatic full reversal posts against insufficient funds. A linked case records the approved recovery path.',
+    'common_mistake' => 'A mathematically equal opposite journal would still need to satisfy authorization and funds policy.',
+    'pitfall' => 'A mathematically equal opposite journal would still need to satisfy authorization and funds policy.',
   ),
   'content' => 
   array (

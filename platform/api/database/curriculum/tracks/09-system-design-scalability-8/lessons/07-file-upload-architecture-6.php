@@ -7,37 +7,18 @@ return array (
   'position' => 6,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind File upload architecture, apply it to the decision \'Large uploads tie up app workers. Design a scalable secure upload flow.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Authorize an upload intent, issue a short-lived scoped signed URL and upload directly to object storage. Validate final object size/type and ownership, scan or quarantine where required and store metadata separately.
+    'objective' => 'Design the states from upload intent through verified availability for user documents.',
+    'explanation' => 'Direct upload moves file bytes from the client to object storage. The application still owns the intent, authorization, and decision about when an uploaded object can be used.
 
-The core idea
-Limit quotas, protect private downloads and clean up abandoned uploads.
-
-Treat File upload architecture as a contract at the boundary raised by this question: Large uploads tie up app workers. Design a scalable secure upload flow. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace File upload architecture from the scenario input through the decision point to the result for \'Large uploads tie up app workers. Design a scalable secure upload flow.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing File upload architecture and must resolve this concrete requirement: Large uploads tie up app workers. Design a scalable secure upload flow. Acceptance evidence covers signed scope, validation finalize, private access, cleanup quotas, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible File upload architecture decision answers \'Large uploads tie up app workers. Design a scalable secure upload flow.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The File upload architecture implementation answers \'Large uploads tie up app workers. Design a scalable secure upload flow.\' without proving signed scope. The result can appear correct while cleanup quotas remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the File upload architecture design for \'Large uploads tie up app workers. Design a scalable secure upload flow.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of File upload architecture for \'Large uploads tie up app workers. Design a scalable secure upload flow.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Authorize an upload intent, issue a short-lived scoped signed URL and upload directly to object storage. Validate final object size/type and ownership, scan or quarantine where required and store metadata separately.',
-    'practical_example' => 'The team is implementing File upload architecture and must resolve this concrete requirement: Large uploads tie up app workers. Design a scalable secure upload flow. Acceptance evidence covers signed scope, validation finalize, private access, cleanup quotas, so the review can distinguish the intended result from a superficially successful implementation.',
+An issued URL represents temporary permission for one operation. It is not evidence that an object has been uploaded. Use a server-owned object reference and record a pending intent. Verify the uploaded object matches the intent and product constraints. Scan or quarantine as required before marking it available. Downloads have their own authorization decision.',
+    'plain_explanation' => 'Direct upload moves file bytes from the client to object storage. The application still owns the intent, authorization, and decision about when an uploaded object can be used.',
+    'practical_example' => 'An object becomes usable only after the owned intent, upload, and verification steps have succeeded.',
     'interview_question' => 'Large uploads tie up app workers. Design a scalable secure upload flow. Answer requirements: address signed scope; validation finalize; private access; cleanup quotas. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Authorize an upload intent, issue a short-lived scoped signed URL and upload directly to object storage. Validate final object size/type and ownership, scan or quarantine where required and store metadata separately. Limit quotas, protect private downloads and clean up abandoned uploads. Authorize an upload intent, issue a short-lived scoped signed URL and upload directly to object storage. Validate final object size/type and ownership, scan or quarantine where required and store metadata separately. The main failure to prevent is: The File upload architecture implementation answers \'Large uploads tie up app workers. Design a scalable secure upload flow.\' without proving signed scope. The result can appear correct while cleanup quotas remains unverified, leaving the exact failure named by the question undetected. Verify signed scope with a focused assertion, state query, log, metric, or reproducible operational check for File upload architecture.',
+    'model_answer' => 'Authorize an upload intent, issue a short-lived scoped signed URL and upload directly to object storage. Validate final object size/type and ownership, scan or quarantine where required and store metadata separately. Limit quotas, protect private downloads and clean up abandoned uploads. Direct upload moves file bytes from the client to object storage. The application still owns the intent, authorization, and decision about when an uploaded object can be used. An object becomes usable only after the owned intent, upload, and verification steps have succeeded.',
     'code' => NULL,
-    'reference_solution' => 'Authorize an upload intent, issue a short-lived scoped signed URL and upload directly to object storage. Validate final object size/type and ownership, scan or quarantine where required and store metadata separately. Limit quotas, protect private downloads and clean up abandoned uploads. Authorize an upload intent, issue a short-lived scoped signed URL and upload directly to object storage. Validate final object size/type and ownership, scan or quarantine where required and store metadata separately. The main failure to prevent is: The File upload architecture implementation answers \'Large uploads tie up app workers. Design a scalable secure upload flow.\' without proving signed scope. The result can appear correct while cleanup quotas remains unverified, leaving the exact failure named by the question undetected. Verify signed scope with a focused assertion, state query, log, metric, or reproducible operational check for File upload architecture.',
-    'common_mistake' => 'The File upload architecture implementation answers \'Large uploads tie up app workers. Design a scalable secure upload flow.\' without proving signed scope. The result can appear correct while cleanup quotas remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The File upload architecture implementation answers \'Large uploads tie up app workers. Design a scalable secure upload flow.\' without proving signed scope. The result can appear correct while cleanup quotas remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Authorize an upload intent, issue a short-lived scoped signed URL and upload directly to object storage. Validate final object size/type and ownership, scan or quarantine where required and store metadata separately. Limit quotas, protect private downloads and clean up abandoned uploads. Direct upload moves file bytes from the client to object storage. The application still owns the intent, authorization, and decision about when an uploaded object can be used. An object becomes usable only after the owned intent, upload, and verification steps have succeeded.',
+    'common_mistake' => 'Find the state transition that occurs before the upload is actually verified.',
+    'pitfall' => 'Find the state transition that occurs before the upload is actually verified.',
   ),
   'content' => 
   array (

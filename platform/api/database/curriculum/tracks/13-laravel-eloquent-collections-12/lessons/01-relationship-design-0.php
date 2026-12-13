@@ -7,37 +7,18 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Relationship design, apply it to the decision \'Model users, roles and role assignment metadata. When do you use belongsToMany and a pivot model?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Use belongsToMany with a pivot table and relevant foreign/unique constraints. Expose needed pivot attributes explicitly and use a custom pivot model for appropriate casting/behavior, or a first-class assignment entity when lifecycle complexity grows.
+    'objective' => 'Load a project member’s role through its membership without changing the member model.',
+    'explanation' => 'A many-to-many link belongs in a joining table. Fields that describe the link, such as one person’s role on one project, belong on that link rather than on either parent.
 
-The core idea
-Test attach/sync/detach semantics and permissions.
-
-Treat Relationship design as a contract at the boundary raised by this question: Model users, roles and role assignment metadata. When do you use belongsToMany and a pivot model? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Relationship design from the scenario input through the decision point to the result for \'Model users, roles and role assignment metadata. When do you use belongsToMany and a pivot model?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Relationship design and must resolve this concrete requirement: Model users, roles and role assignment metadata. When do you use belongsToMany and a pivot model? Acceptance evidence covers many-to-many, constraints, metadata model, sync tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Relationship design decision answers \'Model users, roles and role assignment metadata. When do you use belongsToMany and a pivot model?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Relationship design implementation answers \'Model users, roles and role assignment metadata. When do you use belongsToMany and a pivot model?\' without proving many-to-many. The result can appear correct while sync tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Relationship design design for \'Model users, roles and role assignment metadata. When do you use belongsToMany and a pivot model?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Relationship design for \'Model users, roles and role assignment metadata. When do you use belongsToMany and a pivot model?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Use belongsToMany with a pivot table and relevant foreign/unique constraints. Expose needed pivot attributes explicitly and use a custom pivot model for appropriate casting/behavior, or a first-class assignment entity when lifecycle complexity grows.',
-    'practical_example' => 'The team is implementing Relationship design and must resolve this concrete requirement: Model users, roles and role assignment metadata. When do you use belongsToMany and a pivot model? Acceptance evidence covers many-to-many, constraints, metadata model, sync tests, so the review can distinguish the intended result from a superficially successful implementation.',
+The fixture stores the project, the member, and their membership separately. The relationship already retrieves the correct member but omits role from the pivot data. Explicitly request role with withPivot. A real schema should also constrain each project/member pair to occur once.',
+    'plain_explanation' => 'A many-to-many link belongs in a joining table. Fields that describe the link, such as one person’s role on one project, belong on that link rather than on either parent.',
+    'practical_example' => 'Starter shows the member but no role. Fixed shows maintainer.',
     'interview_question' => 'Model users, roles and role assignment metadata. When do you use belongsToMany and a pivot model? Answer requirements: address many-to-many; constraints; metadata model; sync tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Use belongsToMany with a pivot table and relevant foreign/unique constraints. Expose needed pivot attributes explicitly and use a custom pivot model for appropriate casting/behavior, or a first-class assignment entity when lifecycle complexity grows. Test attach/sync/detach semantics and permissions. Use belongsToMany with a pivot table and relevant foreign/unique constraints. Expose needed pivot attributes explicitly and use a custom pivot model for appropriate casting/behavior, or a first-class assignment entity when lifecycle complexity grows. The main failure to prevent is: The Relationship design implementation answers \'Model users, roles and role assignment metadata. When do you use belongsToMany and a pivot model?\' without proving many-to-many. The result can appear correct while sync tests remains unverified, leaving the exact failure named by the question undetected. Verify many-to-many with a focused assertion, state query, log, metric, or reproducible operational check for Relationship design.',
+    'model_answer' => 'Use belongsToMany with a pivot table and relevant foreign/unique constraints. Expose needed pivot attributes explicitly and use a custom pivot model for appropriate casting/behavior, or a first-class assignment entity when lifecycle complexity grows. Test attach/sync/detach semantics and permissions. A many-to-many link belongs in a joining table. Fields that describe the link, such as one person’s role on one project, belong on that link rather than on either parent. Starter shows the member but no role. Fixed shows maintainer.',
     'code' => NULL,
-    'reference_solution' => 'Use belongsToMany with a pivot table and relevant foreign/unique constraints. Expose needed pivot attributes explicitly and use a custom pivot model for appropriate casting/behavior, or a first-class assignment entity when lifecycle complexity grows. Test attach/sync/detach semantics and permissions. Use belongsToMany with a pivot table and relevant foreign/unique constraints. Expose needed pivot attributes explicitly and use a custom pivot model for appropriate casting/behavior, or a first-class assignment entity when lifecycle complexity grows. The main failure to prevent is: The Relationship design implementation answers \'Model users, roles and role assignment metadata. When do you use belongsToMany and a pivot model?\' without proving many-to-many. The result can appear correct while sync tests remains unverified, leaving the exact failure named by the question undetected. Verify many-to-many with a focused assertion, state query, log, metric, or reproducible operational check for Relationship design.',
-    'common_mistake' => 'The Relationship design implementation answers \'Model users, roles and role assignment metadata. When do you use belongsToMany and a pivot model?\' without proving many-to-many. The result can appear correct while sync tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Relationship design implementation answers \'Model users, roles and role assignment metadata. When do you use belongsToMany and a pivot model?\' without proving many-to-many. The result can appear correct while sync tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Use belongsToMany with a pivot table and relevant foreign/unique constraints. Expose needed pivot attributes explicitly and use a custom pivot model for appropriate casting/behavior, or a first-class assignment entity when lifecycle complexity grows. Test attach/sync/detach semantics and permissions. A many-to-many link belongs in a joining table. Fields that describe the link, such as one person’s role on one project, belong on that link rather than on either parent. Starter shows the member but no role. Fixed shows maintainer.',
+    'common_mistake' => 'Tell Eloquent which extra pivot column this relationship should return.',
+    'pitfall' => 'Tell Eloquent which extra pivot column this relationship should return.',
   ),
   'content' => 
   array (

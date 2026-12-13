@@ -7,37 +7,18 @@ return array (
   'position' => 14,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Money and numeric precision, apply it to the decision \'Why can 0.1 + 0.2 fail an exact money comparison? Design a reliable amount representation.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Represent money with integer minor units where the currency scale permits, or exact decimal arithmetic. Carry currency with the amount, define rounding at explicit boundaries and reject mixed-currency operations.
+    'objective' => 'Convert decimal prices with exactly two fractional digits into exact integer cents.',
+    'explanation' => 'Money expressed as decimal text should be parsed into minor units exactly. A binary float stores an approximation and casting a number just below 29 to int truncates it to 28.
 
-The core idea
-Check overflow and test rounding, refunds and zero-decimal currencies; do not compare floating amounts for equality.
-
-Treat Money and numeric precision as a contract at the boundary raised by this question: Why can 0.1 + 0.2 fail an exact money comparison? Design a reliable amount representation. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Money and numeric precision from the scenario input through the decision point to the result for \'Why can 0.1 + 0.2 fail an exact money comparison? Design a reliable amount representation.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Money and numeric precision and must resolve this concrete requirement: Why can 0.1 + 0.2 fail an exact money comparison? Design a reliable amount representation. Acceptance evidence covers binary approximation, minor or decimal, currency rounding, boundary tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Money and numeric precision decision answers \'Why can 0.1 + 0.2 fail an exact money comparison? Design a reliable amount representation.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Money and numeric precision implementation answers \'Why can 0.1 + 0.2 fail an exact money comparison? Design a reliable amount representation.\' without proving binary approximation. The result can appear correct while boundary tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Money and numeric precision design for \'Why can 0.1 + 0.2 fail an exact money comparison? Design a reliable amount representation.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Money and numeric precision for \'Why can 0.1 + 0.2 fail an exact money comparison? Design a reliable amount representation.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Represent money with integer minor units where the currency scale permits, or exact decimal arithmetic. Carry currency with the amount, define rounding at explicit boundaries and reject mixed-currency operations.',
-    'practical_example' => 'The team is implementing Money and numeric precision and must resolve this concrete requirement: Why can 0.1 + 0.2 fail an exact money comparison? Design a reliable amount representation. Acceptance evidence covers binary approximation, minor or decimal, currency rounding, boundary tests, so the review can distinguish the intended result from a superficially successful implementation.',
+The starter parses "0.29" as a float and multiplies it by 100. The result is slightly below 29 in ordinary binary floating point. The int cast truncates it. Validate the complete input as a whole part, a decimal point, and two digits. Build cents from those integer pieces directly. This contract sets an upper limit that fits the integer range. For systems with multiple currencies, store the currency and agree on its minor-unit scale.',
+    'plain_explanation' => 'Money expressed as decimal text should be parsed into minor units exactly. A binary float stores an approximation and casting a number just below 29 to int truncates it to 28.',
+    'practical_example' => 'Starter prints 28. Fixed prints 29.',
     'interview_question' => 'Why can 0.1 + 0.2 fail an exact money comparison? Design a reliable amount representation. Answer requirements: address binary approximation; minor or decimal; currency rounding; boundary tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Represent money with integer minor units where the currency scale permits, or exact decimal arithmetic. Carry currency with the amount, define rounding at explicit boundaries and reject mixed-currency operations. Check overflow and test rounding, refunds and zero-decimal currencies; do not compare floating amounts for equality. Represent money with integer minor units where the currency scale permits, or exact decimal arithmetic. Carry currency with the amount, define rounding at explicit boundaries and reject mixed-currency operations. The main failure to prevent is: The Money and numeric precision implementation answers \'Why can 0.1 + 0.2 fail an exact money comparison? Design a reliable amount representation.\' without proving binary approximation. The result can appear correct while boundary tests remains unverified, leaving the exact failure named by the question undetected. Verify binary approximation with a focused assertion, state query, log, metric, or reproducible operational check for Money and numeric precision.',
+    'model_answer' => 'Represent money with integer minor units where the currency scale permits, or exact decimal arithmetic. Carry currency with the amount, define rounding at explicit boundaries and reject mixed-currency operations. Check overflow and test rounding, refunds and zero-decimal currencies; do not compare floating amounts for equality. Money expressed as decimal text should be parsed into minor units exactly. A binary float stores an approximation and casting a number just below 29 to int truncates it to 28. Starter prints 28. Fixed prints 29.',
     'code' => NULL,
-    'reference_solution' => 'Represent money with integer minor units where the currency scale permits, or exact decimal arithmetic. Carry currency with the amount, define rounding at explicit boundaries and reject mixed-currency operations. Check overflow and test rounding, refunds and zero-decimal currencies; do not compare floating amounts for equality. Represent money with integer minor units where the currency scale permits, or exact decimal arithmetic. Carry currency with the amount, define rounding at explicit boundaries and reject mixed-currency operations. The main failure to prevent is: The Money and numeric precision implementation answers \'Why can 0.1 + 0.2 fail an exact money comparison? Design a reliable amount representation.\' without proving binary approximation. The result can appear correct while boundary tests remains unverified, leaving the exact failure named by the question undetected. Verify binary approximation with a focused assertion, state query, log, metric, or reproducible operational check for Money and numeric precision.',
-    'common_mistake' => 'The Money and numeric precision implementation answers \'Why can 0.1 + 0.2 fail an exact money comparison? Design a reliable amount representation.\' without proving binary approximation. The result can appear correct while boundary tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Money and numeric precision implementation answers \'Why can 0.1 + 0.2 fail an exact money comparison? Design a reliable amount representation.\' without proving binary approximation. The result can appear correct while boundary tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Represent money with integer minor units where the currency scale permits, or exact decimal arithmetic. Carry currency with the amount, define rounding at explicit boundaries and reject mixed-currency operations. Check overflow and test rounding, refunds and zero-decimal currencies; do not compare floating amounts for equality. Money expressed as decimal text should be parsed into minor units exactly. A binary float stores an approximation and casting a number just below 29 to int truncates it to 28. Starter prints 28. Fixed prints 29.',
+    'common_mistake' => 'Split a validated decimal into major and minor units and use integer math for both.',
+    'pitfall' => 'Split a validated decimal into major and minor units and use integer math for both.',
   ),
   'content' => 
   array (

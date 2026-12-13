@@ -21,6 +21,7 @@ type ContentAudit = {
   issues: Record<string, number>;
   reviews: Record<string, number>;
   reviewPolicy: string;
+  questionReview: {id:string;title:string;version:number;count:number}[];
 };
 const fields: Array<[keyof LessonEditor, string, number]> = [
   ["title", "Lesson title", 2], ["objective", "Objective", 4], ["explanation", "Full explanation", 10],
@@ -63,7 +64,7 @@ export default function AdminPage() {
     return apiRequest(`/admin/content/lesson/${lessonId}/review`, { method: "PUT", body: JSON.stringify({ status, notes: status === "editorial_reviewed" ? "Technical claims and source locators reviewed in the CMS." : "Editorial correction is required." }) });
   } });
   if (!lessonId) return <div className="page admin-audit"><section className="card form-card"><h1>Content management</h1><p>Open a lesson by its ULID to edit it with revision history.</p><label className="form-field">Lesson ULID<input value={lookup} onChange={(event) => setLookup(event.target.value)} /></label><button className="button" disabled={!lookup} onClick={() => navigate(`/admin/lessons/${lookup}`)}>Open editor</button></section>
-    {audit.data && <section className="card"><h2>Curriculum audit</h2><p>{audit.data.reviewPolicy}</p><div className="audit-metrics">{Object.entries(audit.data.counts).map(([label, total]) => <article key={label}><strong>{total}</strong><span>{label}</span></article>)}</div><h3>Automated issues</h3><ul>{Object.entries(audit.data.issues).map(([label, total]) => <li key={label}><strong>{total}</strong> {label}</li>)}</ul><p><strong>{audit.data.schemaV3Concepts}</strong> schema-v3 concepts are available.</p></section>}
+    {audit.data && <section className="card"><h2>Curriculum audit</h2><p>{audit.data.reviewPolicy}</p><div className="audit-metrics">{Object.entries(audit.data.counts).map(([label, total]) => <article key={label}><strong>{total}</strong><span>{label}</span></article>)}</div><h3>Automated issues</h3><ul>{Object.entries(audit.data.issues).map(([label, total]) => <li key={label}><strong>{total}</strong> {label}</li>)}</ul><p><strong>{audit.data.schemaV3Concepts}</strong> schema-v3 concepts are available.</p><details><summary>Question sets needing distinct explanations</summary><p>Publish corrected answers in a new version. Historical attempts keep their original set.</p><ul>{audit.data.questionReview?.map(row=><li key={row.id}>{row.title} · v{row.version} · {row.count} flagged</li>)}</ul></details></section>}
     {audit.isError && <div className="page-state error">The audit is available only to administrators.</div>}
   </div>;
   if (lesson.isPending) return <div className="page-state">Loading editor…</div>;

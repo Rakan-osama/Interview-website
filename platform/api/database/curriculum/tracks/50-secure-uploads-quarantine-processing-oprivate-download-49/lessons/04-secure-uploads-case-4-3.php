@@ -7,37 +7,18 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Secure Uploads · Case 4, apply it to the decision \'Does a signed download URL replace authorization?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Authorize before issuing the URL. Scope and expire the capability.
+    'objective' => 'Compare link-based access and application streaming for reports with immediate revocation.',
+    'explanation' => 'A signed download link is a temporary capability. The application authorizes issuance, while the storage provider may honor the link until expiry independently of later role changes. Keep credentials out of logs and choose serving based on required revocation behavior.
 
-The core idea
-Avoid leaking it in logs or analytics.
-
-Treat Secure Uploads · Case 4 as a contract at the boundary raised by this question: Does a signed download URL replace authorization? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Secure Uploads · Case 4 from the scenario input through the decision point to the result for \'Does a signed download URL replace authorization?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Secure Uploads · Case 4 and must resolve this concrete requirement: Does a signed download URL replace authorization? Acceptance evidence covers Authorize before issuing the URL, Scope and expire the capability, Avoid leaking it in logs or analytics, Understand revocation limits of the provider, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Secure Uploads · Case 4 decision answers \'Does a signed download URL replace authorization?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Secure Uploads · Case 4 implementation answers \'Does a signed download URL replace authorization?\' without proving Authorize before issuing the URL. The result can appear correct while Understand revocation limits of the provider remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Secure Uploads · Case 4 design for \'Does a signed download URL replace authorization?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Secure Uploads · Case 4 for \'Does a signed download URL replace authorization?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Authorize before issuing the URL. Scope and expire the capability.',
-    'practical_example' => 'The team is implementing Secure Uploads · Case 4 and must resolve this concrete requirement: Does a signed download URL replace authorization? Acceptance evidence covers Authorize before issuing the URL, Scope and expire the capability, Avoid leaking it in logs or analytics, Understand revocation limits of the provider, so the review can distinguish the intended result from a superficially successful implementation.',
+Separate verifying issuance from enforcing current authorization on retrieval. Identify the mismatch between link lifetime and immediate revocation. Ensure any routing and analytics avoid capturing full URLs that are grants.',
+    'plain_explanation' => 'A signed download link is a temporary capability. The application authorizes issuance, while the storage provider may honor the link until expiry independently of later role changes. Keep credentials out of logs and choose serving based on required revocation behavior.',
+    'practical_example' => 'A private application route with current checks can match the stated immediate requirement for new retrievals. Temporary storage links need a policy that accepts their provider behavior.',
     'interview_question' => 'Does a signed download URL replace authorization? Answer requirements: address Authorize before issuing the URL; Scope and expire the capability; Avoid leaking it in logs or analytics; Understand revocation limits of the provider. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Authorize before issuing the URL. Scope and expire the capability. Avoid leaking it in logs or analytics. Authorize before issuing the URL. Scope and expire the capability. The main failure to prevent is: The Secure Uploads · Case 4 implementation answers \'Does a signed download URL replace authorization?\' without proving Authorize before issuing the URL. The result can appear correct while Understand revocation limits of the provider remains unverified, leaving the exact failure named by the question undetected. Verify Authorize before issuing the URL with a focused assertion, state query, log, metric, or reproducible operational check for Secure Uploads · Case 4.',
+    'model_answer' => 'Authorize before issuing the URL. Scope and expire the capability. Avoid leaking it in logs or analytics. A signed download link is a temporary capability. The application authorizes issuance, while the storage provider may honor the link until expiry independently of later role changes. Keep credentials out of logs and choose serving based on required revocation behavior. A private application route with current checks can match the stated immediate requirement for new retrievals. Temporary storage links need a policy that accepts their provider behavior.',
     'code' => NULL,
-    'reference_solution' => 'Authorize before issuing the URL. Scope and expire the capability. Avoid leaking it in logs or analytics. Authorize before issuing the URL. Scope and expire the capability. The main failure to prevent is: The Secure Uploads · Case 4 implementation answers \'Does a signed download URL replace authorization?\' without proving Authorize before issuing the URL. The result can appear correct while Understand revocation limits of the provider remains unverified, leaving the exact failure named by the question undetected. Verify Authorize before issuing the URL with a focused assertion, state query, log, metric, or reproducible operational check for Secure Uploads · Case 4.',
-    'common_mistake' => 'The Secure Uploads · Case 4 implementation answers \'Does a signed download URL replace authorization?\' without proving Authorize before issuing the URL. The result can appear correct while Understand revocation limits of the provider remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Secure Uploads · Case 4 implementation answers \'Does a signed download URL replace authorization?\' without proving Authorize before issuing the URL. The result can appear correct while Understand revocation limits of the provider remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Authorize before issuing the URL. Scope and expire the capability. Avoid leaking it in logs or analytics. A signed download link is a temporary capability. The application authorizes issuance, while the storage provider may honor the link until expiry independently of later role changes. Keep credentials out of logs and choose serving based on required revocation behavior. A private application route with current checks can match the stated immediate requirement for new retrievals. Temporary storage links need a policy that accepts their provider behavior.',
+    'common_mistake' => 'Expiration only sets the grant’s lifetime. It does not necessarily mirror application membership.',
+    'pitfall' => 'Expiration only sets the grant’s lifetime. It does not necessarily mirror application membership.',
   ),
   'content' => 
   array (

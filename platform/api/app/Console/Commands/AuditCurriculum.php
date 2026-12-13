@@ -81,6 +81,7 @@ final class AuditCurriculum extends Command
         'www.informit.com',
         'www.nasa.gov',
         'www.nist.gov',
+        'docs.databricks.com', 'www.kimballgroup.com', 'parquet.apache.org', 'debezium.io',
         'www.php.net',
         'www.postgresql.org',
         'www.rfc-editor.org',
@@ -507,16 +508,14 @@ final class AuditCurriculum extends Command
             $questions = DB::table('lesson_questions')->where('lesson_id', $lesson->id)
                 ->where('version', $version)->orderBy('position')->get();
             $questionCount += $questions->count();
-            if ($questions->count() < 6 || $questions->count() > 8) {
-                $failures[] = "{$lesson->legacy_key} has {$questions->count()} practice questions; expected 6-8.";
+            $expectedCount = $isExam ? count($definition['questions']) : 6;
+            if (! $expectedCount || $questions->count() !== $expectedCount) {
+                $failures[] = "{$lesson->legacy_key} has {$questions->count()} practice questions; expected {$expectedCount}.";
 
                 continue;
             }
             $types = $questions->pluck('type')->all();
-            $expectedTypes = ['single_choice', 'single_choice', 'single_choice', 'single_choice', 'artifact_analysis', 'short_answer'];
-            if ($lesson->legacy_key === 'track-exam:design-patterns-7') {
-                array_push($expectedTypes, 'short_answer', 'short_answer');
-            }
+            $expectedTypes = $isExam ? array_column($definition['questions'], 'type') : [];
             if ($isExam && $types !== $expectedTypes) {
                 $failures[] = "{$lesson->legacy_key} has an unexpected exam question mix.";
             }

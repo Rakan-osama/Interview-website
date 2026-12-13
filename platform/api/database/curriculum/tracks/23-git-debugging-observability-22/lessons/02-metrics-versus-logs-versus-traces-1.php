@@ -7,37 +7,18 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Metrics versus logs versus traces, apply it to the decision \'Which signals would you collect for a slow checkout and why are they complementary?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Measure latency percentiles, error rate, throughput and saturation. Use structured logs with correlation IDs for specific failures and distributed traces for dependency timing.
+    'objective' => 'Correlate a rate spike, a slow trace span, and a few detailed log events.',
+    'explanation' => 'Metrics summarize how much and how often. Logs record discrete events and useful context. Traces connect stages of one operation. Use each signal for the question it can answer and keep high-cardinality identifiers out of metric labels.
 
-The core idea
-Track queue lag and payment outcomes, keep metric label cardinality bounded and alert on user impact rather than every exception.
-
-Treat Metrics versus logs versus traces as a contract at the boundary raised by this question: Which signals would you collect for a slow checkout and why are they complementary? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Metrics versus logs versus traces from the scenario input through the decision point to the result for \'Which signals would you collect for a slow checkout and why are they complementary?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Metrics versus logs versus traces and must resolve this concrete requirement: Which signals would you collect for a slow checkout and why are they complementary? Acceptance evidence covers metrics, logs, traces, bounded labels, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Metrics versus logs versus traces decision answers \'Which signals would you collect for a slow checkout and why are they complementary?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Metrics versus logs versus traces implementation answers \'Which signals would you collect for a slow checkout and why are they complementary?\' without proving metrics. The result can appear correct while bounded labels remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Metrics versus logs versus traces design for \'Which signals would you collect for a slow checkout and why are they complementary?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Metrics versus logs versus traces for \'Which signals would you collect for a slow checkout and why are they complementary?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Measure latency percentiles, error rate, throughput and saturation. Use structured logs with correlation IDs for specific failures and distributed traces for dependency timing.',
-    'practical_example' => 'The team is implementing Metrics versus logs versus traces and must resolve this concrete requirement: Which signals would you collect for a slow checkout and why are they complementary? Acceptance evidence covers metrics, logs, traces, bounded labels, so the review can distinguish the intended result from a superficially successful implementation.',
+Use the metric to establish timing and scope of the change. Use the individual trace and log to propose a testable explanation. Choose evidence to measure whether the suspected pattern affects the wider population.',
+    'plain_explanation' => 'Metrics summarize how much and how often. Logs record discrete events and useful context. Traces connect stages of one operation. Use each signal for the question it can answer and keep high-cardinality identifiers out of metric labels.',
+    'practical_example' => 'The signals support a cache-miss hypothesis for sampled requests. A population-level comparison can show whether that mechanism explains the service-wide change.',
     'interview_question' => 'Which signals would you collect for a slow checkout and why are they complementary? Answer requirements: address metrics; logs; traces; bounded labels. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Measure latency percentiles, error rate, throughput and saturation. Use structured logs with correlation IDs for specific failures and distributed traces for dependency timing. Track queue lag and payment outcomes, keep metric label cardinality bounded and alert on user impact rather than every exception. Measure latency percentiles, error rate, throughput and saturation. Use structured logs with correlation IDs for specific failures and distributed traces for dependency timing. The main failure to prevent is: The Metrics versus logs versus traces implementation answers \'Which signals would you collect for a slow checkout and why are they complementary?\' without proving metrics. The result can appear correct while bounded labels remains unverified, leaving the exact failure named by the question undetected. Verify metrics with a focused assertion, state query, log, metric, or reproducible operational check for Metrics versus logs versus traces.',
+    'model_answer' => 'Measure latency percentiles, error rate, throughput and saturation. Use structured logs with correlation IDs for specific failures and distributed traces for dependency timing. Track queue lag and payment outcomes, keep metric label cardinality bounded and alert on user impact rather than every exception. Metrics summarize how much and how often. Logs record discrete events and useful context. Traces connect stages of one operation. Use each signal for the question it can answer and keep high-cardinality identifiers out of metric labels. The signals support a cache-miss hypothesis for sampled requests. A population-level comparison can show whether that mechanism explains the service-wide change.',
     'code' => NULL,
-    'reference_solution' => 'Measure latency percentiles, error rate, throughput and saturation. Use structured logs with correlation IDs for specific failures and distributed traces for dependency timing. Track queue lag and payment outcomes, keep metric label cardinality bounded and alert on user impact rather than every exception. Measure latency percentiles, error rate, throughput and saturation. Use structured logs with correlation IDs for specific failures and distributed traces for dependency timing. The main failure to prevent is: The Metrics versus logs versus traces implementation answers \'Which signals would you collect for a slow checkout and why are they complementary?\' without proving metrics. The result can appear correct while bounded labels remains unverified, leaving the exact failure named by the question undetected. Verify metrics with a focused assertion, state query, log, metric, or reproducible operational check for Metrics versus logs versus traces.',
-    'common_mistake' => 'The Metrics versus logs versus traces implementation answers \'Which signals would you collect for a slow checkout and why are they complementary?\' without proving metrics. The result can appear correct while bounded labels remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Metrics versus logs versus traces implementation answers \'Which signals would you collect for a slow checkout and why are they complementary?\' without proving metrics. The result can appear correct while bounded labels remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Measure latency percentiles, error rate, throughput and saturation. Use structured logs with correlation IDs for specific failures and distributed traces for dependency timing. Track queue lag and payment outcomes, keep metric label cardinality bounded and alert on user impact rather than every exception. Metrics summarize how much and how often. Logs record discrete events and useful context. Traces connect stages of one operation. Use each signal for the question it can answer and keep high-cardinality identifiers out of metric labels. The signals support a cache-miss hypothesis for sampled requests. A population-level comparison can show whether that mechanism explains the service-wide change.',
+    'common_mistake' => 'Be explicit about what a single request can and cannot say about the whole request rate.',
+    'pitfall' => 'Be explicit about what a single request can and cannot say about the whole request rate.',
   ),
   'content' => 
   array (

@@ -7,33 +7,14 @@ return array (
   'position' => 10,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Workflow Security: Permissions, Pinned Actions, Secrets, OIDC, and Fork Threats, apply it to the decision \'Threat-model this workflow and redesign it. Cover event choice, untrusted checkout, token permissions, action pinning, secret availability, artifact poisoning, environment approval, OIDC claims, and runner isolation.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'CI workflows execute attacker-influenced code near source, tokens, artifacts, and deployment authority. Secure workflows minimize token permissions, pin third-party actions, separate untrusted pull requests, protect secrets, and prefer short-lived OIDC credentials.
+    'objective' => 'Turn a broad CI permission design into test-only PR jobs and narrowly authorized release jobs.',
+    'explanation' => 'A pull request can propose code and can change what its tests execute. Treat that code as untrusted until it crosses the repository’s review boundary. Separate that execution from jobs holding deployment credentials.
 
-The core idea
-Workflow security treats event payloads, branch content, action code, caches, artifacts, and runners as trust boundaries.
-
-Treat Workflow Security: Permissions, Pinned Actions, Secrets, OIDC, and Fork Threats as a contract at the boundary raised by this question: Threat-model this workflow and redesign it. Cover event choice, untrusted checkout, token permissions, action pinning, secret availability, artifact poisoning, environment approval, OIDC claims, and runner isolation. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Workflow Security: Permissions, Pinned Actions, Secrets, OIDC, and Fork Threats from the scenario input through the decision point to the result for \'Threat-model this workflow and redesign it. Cover event choice, untrusted checkout, token permissions, action pinning, secret availability, artifact poisoning, environment approval, OIDC claims, and runner isolation.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-An open-source repository accepts fork pull requests and deploys to a cloud account. A proposed workflow change prints environment values, replaces a third-party action tag, and uses `pull_request_target` while checking out the contributor branch.
-
-A defensible Workflow Security: Permissions, Pinned Actions, Secrets, OIDC, and Fork Threats decision answers \'Threat-model this workflow and redesign it. Cover event choice, untrusted checkout, token permissions, action pinning, secret availability, artifact poisoning, environment approval, OIDC claims, and runner isolation.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-Untrusted code gains a write token, secret, persistent runner, or privileged downstream artifact channel. Unexpected releases, token use, modified tags, exfiltration, or cloud actions outside the approved job.
-
-Correct the Workflow Security: Permissions, Pinned Actions, Secrets, OIDC, and Fork Threats design for \'Threat-model this workflow and redesign it. Cover event choice, untrusted checkout, token permissions, action pinning, secret availability, artifact poisoning, environment approval, OIDC claims, and runner isolation.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Workflow Security: Permissions, Pinned Actions, Secrets, OIDC, and Fork Threats for \'Threat-model this workflow and redesign it. Cover event choice, untrusted checkout, token permissions, action pinning, secret availability, artifact poisoning, environment approval, OIDC claims, and runner isolation.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'CI workflows execute attacker-influenced code near source, tokens, artifacts, and deployment authority. Secure workflows minimize token permissions, pin third-party actions, separate untrusted pull requests, protect secrets, and prefer short-lived OIDC credentials.',
-    'practical_example' => 'An open-source repository accepts fork pull requests and deploys to a cloud account. A proposed workflow change prints environment values, replaces a third-party action tag, and uses `pull_request_target` while checking out the contributor branch.',
+Identify every capability the PR test job actually needs. Separate runner trust and credentials at the job boundary. Bind the cloud role to the approved deployment identity.',
+    'plain_explanation' => 'A pull request can propose code and can change what its tests execute. Treat that code as untrusted until it crosses the repository’s review boundary. Separate that execution from jobs holding deployment credentials.',
+    'practical_example' => 'The PR job can run tests with read-only content access on an isolated runner. Only the trusted, approved deployment job can obtain a narrowly scoped release identity.',
     'interview_question' => 'Threat-model this workflow and redesign it. Cover event choice, untrusted checkout, token permissions, action pinning, secret availability, artifact poisoning, environment approval, OIDC claims, and runner isolation.',
-    'model_answer' => 'CI workflows execute attacker-influenced code near source, tokens, artifacts, and deployment authority. Secure workflows minimize token permissions, pin third-party actions, separate untrusted pull requests, protect secrets, and prefer short-lived OIDC credentials. Workflow security treats event payloads, branch content, action code, caches, artifacts, and runners as trust boundaries. CI workflows execute attacker-influenced code near source, tokens, artifacts, and deployment authority. Secure workflows minimize token permissions, pin third-party actions, separate untrusted pull requests, protect secrets, and prefer short-lived OIDC credentials. The main failure to prevent is: Untrusted code gains a write token, secret, persistent runner, or privileged downstream artifact channel. Unexpected releases, token use, modified tags, exfiltration, or cloud actions outside the approved job. Verify Least privilege with a focused assertion, state query, log, metric, or reproducible operational check for Workflow Security: Permissions, Pinned Actions, Secrets, OIDC, and Fork Threats.',
+    'model_answer' => 'CI workflows execute attacker-influenced code near source, tokens, artifacts, and deployment authority. Secure workflows minimize token permissions, pin third-party actions, separate untrusted pull requests, protect secrets, and prefer short-lived OIDC credentials. Workflow security treats event payloads, branch content, action code, caches, artifacts, and runners as trust boundaries. A pull request can propose code and can change what its tests execute. Treat that code as untrusted until it crosses the repository’s review boundary. Separate that execution from jobs holding deployment credentials. The PR job can run tests with read-only content access on an isolated runner. Only the trusted, approved deployment job can obtain a narrowly scoped release identity.',
     'code' => 'permissions:
   contents: read
   id-token: write
@@ -43,9 +24,9 @@ steps:
     with: { persist-credentials: false }
   - name: Obtain short-lived cloud identity
     uses: cloud/login@<full-commit-sha>',
-    'reference_solution' => 'CI workflows execute attacker-influenced code near source, tokens, artifacts, and deployment authority. Secure workflows minimize token permissions, pin third-party actions, separate untrusted pull requests, protect secrets, and prefer short-lived OIDC credentials. Workflow security treats event payloads, branch content, action code, caches, artifacts, and runners as trust boundaries. CI workflows execute attacker-influenced code near source, tokens, artifacts, and deployment authority. Secure workflows minimize token permissions, pin third-party actions, separate untrusted pull requests, protect secrets, and prefer short-lived OIDC credentials. The main failure to prevent is: Untrusted code gains a write token, secret, persistent runner, or privileged downstream artifact channel. Unexpected releases, token use, modified tags, exfiltration, or cloud actions outside the approved job. Verify Least privilege with a focused assertion, state query, log, metric, or reproducible operational check for Workflow Security: Permissions, Pinned Actions, Secrets, OIDC, and Fork Threats.',
-    'common_mistake' => 'Untrusted code gains a write token, secret, persistent runner, or privileged downstream artifact channel. Unexpected releases, token use, modified tags, exfiltration, or cloud actions outside the approved job.',
-    'pitfall' => 'Untrusted code gains a write token, secret, persistent runner, or privileged downstream artifact channel. Unexpected releases, token use, modified tags, exfiltration, or cloud actions outside the approved job.',
+    'reference_solution' => 'CI workflows execute attacker-influenced code near source, tokens, artifacts, and deployment authority. Secure workflows minimize token permissions, pin third-party actions, separate untrusted pull requests, protect secrets, and prefer short-lived OIDC credentials. Workflow security treats event payloads, branch content, action code, caches, artifacts, and runners as trust boundaries. A pull request can propose code and can change what its tests execute. Treat that code as untrusted until it crosses the repository’s review boundary. Separate that execution from jobs holding deployment credentials. The PR job can run tests with read-only content access on an isolated runner. Only the trusted, approved deployment job can obtain a narrowly scoped release identity.',
+    'common_mistake' => 'Check both what the workflow can request and what the credential provider is willing to issue.',
+    'pitfall' => 'Check both what the workflow can request and what the credential provider is willing to issue.',
   ),
   'content' => 
   array (

@@ -3,6 +3,7 @@
 $addition = require dirname(__DIR__).'/guided/support/lesson-addition.php';
 
 return [
+    ...(require dirname(__DIR__).'/guided/support/workshop-entries.php')('sql-fundamentals'),
     ['before' => '20-2'] + $addition(
         'sql-foundation:select', 'sql-select-where-order-by', 'SELECT, WHERE and ORDER BY', 'sql',
         ['postgresql-sql-tutorial', 'postgresql-docs'],

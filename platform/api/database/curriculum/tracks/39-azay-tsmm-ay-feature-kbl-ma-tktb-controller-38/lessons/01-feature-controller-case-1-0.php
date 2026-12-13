@@ -7,37 +7,18 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Feature Controller · Case 1, apply it to the decision \'Design a new paid booking feature. What do you write before the database schema?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Define actors, scope and assumptions. State capacity and fulfillment invariants.
+    'objective' => 'Write a small feature design for reserving a prepaid workshop seat.',
+    'explanation' => 'Before writing a controller, describe the customer outcome, actors, authoritative state, and failure rules. For paid capacity, settle when a place becomes held, when payment confirms it, when the hold expires, and what happens if a payment result arrives late.
 
-The core idea
-Specify states, guards and ownership.
-
-Treat Feature Controller · Case 1 as a contract at the boundary raised by this question: Design a new paid booking feature. What do you write before the database schema? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Feature Controller · Case 1 from the scenario input through the decision point to the result for \'Design a new paid booking feature. What do you write before the database schema?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Feature Controller · Case 1 and must resolve this concrete requirement: Design a new paid booking feature. What do you write before the database schema? Acceptance evidence covers Define actors, scope and assumptions, State capacity and fulfillment invariants, Specify states, guards and ownership, Plan failures, recovery and tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Feature Controller · Case 1 decision answers \'Design a new paid booking feature. What do you write before the database schema?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Feature Controller · Case 1 implementation answers \'Design a new paid booking feature. What do you write before the database schema?\' without proving Define actors, scope and assumptions. The result can appear correct while Plan failures, recovery and tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Feature Controller · Case 1 design for \'Design a new paid booking feature. What do you write before the database schema?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Feature Controller · Case 1 for \'Design a new paid booking feature. What do you write before the database schema?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Define actors, scope and assumptions. State capacity and fulfillment invariants.',
-    'practical_example' => 'The team is implementing Feature Controller · Case 1 and must resolve this concrete requirement: Design a new paid booking feature. What do you write before the database schema? Acceptance evidence covers Define actors, scope and assumptions, State capacity and fulfillment invariants, Specify states, guards and ownership, Plan failures, recovery and tests, so the review can distinguish the intended result from a superficially successful implementation.',
+List customer, payment integration, and support responsibilities. Draft a state table with capacity and payment invariants and ownership. Write acceptance cases for expiry, duplicate notification, and captured payment after hold expiry.',
+    'plain_explanation' => 'Before writing a controller, describe the customer outcome, actors, authoritative state, and failure rules. For paid capacity, settle when a place becomes held, when payment confirms it, when the hold expires, and what happens if a payment result arrives late.',
+    'practical_example' => 'The design says precisely what is accepted, who owns each decision, and how normal, expired and uncertain results are reconciled.',
     'interview_question' => 'Design a new paid booking feature. What do you write before the database schema? Answer requirements: address Define actors, scope and assumptions; State capacity and fulfillment invariants; Specify states, guards and ownership; Plan failures, recovery and tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Define actors, scope and assumptions. State capacity and fulfillment invariants. Specify states, guards and ownership. Define actors, scope and assumptions. State capacity and fulfillment invariants. The main failure to prevent is: The Feature Controller · Case 1 implementation answers \'Design a new paid booking feature. What do you write before the database schema?\' without proving Define actors, scope and assumptions. The result can appear correct while Plan failures, recovery and tests remains unverified, leaving the exact failure named by the question undetected. Verify Define actors, scope and assumptions with a focused assertion, state query, log, metric, or reproducible operational check for Feature Controller · Case 1.',
+    'model_answer' => 'Define actors, scope and assumptions. State capacity and fulfillment invariants. Specify states, guards and ownership. Before writing a controller, describe the customer outcome, actors, authoritative state, and failure rules. For paid capacity, settle when a place becomes held, when payment confirms it, when the hold expires, and what happens if a payment result arrives late. The design says precisely what is accepted, who owns each decision, and how normal, expired and uncertain results are reconciled.',
     'code' => NULL,
-    'reference_solution' => 'Define actors, scope and assumptions. State capacity and fulfillment invariants. Specify states, guards and ownership. Define actors, scope and assumptions. State capacity and fulfillment invariants. The main failure to prevent is: The Feature Controller · Case 1 implementation answers \'Design a new paid booking feature. What do you write before the database schema?\' without proving Define actors, scope and assumptions. The result can appear correct while Plan failures, recovery and tests remains unverified, leaving the exact failure named by the question undetected. Verify Define actors, scope and assumptions with a focused assertion, state query, log, metric, or reproducible operational check for Feature Controller · Case 1.',
-    'common_mistake' => 'The Feature Controller · Case 1 implementation answers \'Design a new paid booking feature. What do you write before the database schema?\' without proving Define actors, scope and assumptions. The result can appear correct while Plan failures, recovery and tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Feature Controller · Case 1 implementation answers \'Design a new paid booking feature. What do you write before the database schema?\' without proving Define actors, scope and assumptions. The result can appear correct while Plan failures, recovery and tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Define actors, scope and assumptions. State capacity and fulfillment invariants. Specify states, guards and ownership. Before writing a controller, describe the customer outcome, actors, authoritative state, and failure rules. For paid capacity, settle when a place becomes held, when payment confirms it, when the hold expires, and what happens if a payment result arrives late. The design says precisely what is accepted, who owns each decision, and how normal, expired and uncertain results are reconciled.',
+    'common_mistake' => 'Write decisions the schema needs to represent before choosing columns or routes.',
+    'pitfall' => 'Write decisions the schema needs to represent before choosing columns or routes.',
   ),
   'content' => 
   array (

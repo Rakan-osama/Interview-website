@@ -7,37 +7,18 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Import & Export · Case 4, apply it to the decision \'How do you provide an all-or-nothing visible import at scale?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Define atomic visibility separately from processing. Load and validate into staging.
+    'objective' => 'Design a catalog refresh that never exposes halfway imported records.',
+    'explanation' => 'Atomic visibility means readers see one complete validated generation. The data can be processed in batches in private staging. After checks pass, publish through a short transaction or version switch that replaces the active generation.
 
-The core idea
-Design controlled publish or cutover.
-
-Treat Import & Export · Case 4 as a contract at the boundary raised by this question: How do you provide an all-or-nothing visible import at scale? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Import & Export · Case 4 from the scenario input through the decision point to the result for \'How do you provide an all-or-nothing visible import at scale?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Import & Export · Case 4 and must resolve this concrete requirement: How do you provide an all-or-nothing visible import at scale? Acceptance evidence covers Define atomic visibility separately from processing, Load and validate into staging, Design controlled publish or cutover, Avoid one unbounded production transaction, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Import & Export · Case 4 decision answers \'How do you provide an all-or-nothing visible import at scale?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Import & Export · Case 4 implementation answers \'How do you provide an all-or-nothing visible import at scale?\' without proving Define atomic visibility separately from processing. The result can appear correct while Avoid one unbounded production transaction remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Import & Export · Case 4 design for \'How do you provide an all-or-nothing visible import at scale?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Import & Export · Case 4 for \'How do you provide an all-or-nothing visible import at scale?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Define atomic visibility separately from processing. Load and validate into staging.',
-    'practical_example' => 'The team is implementing Import & Export · Case 4 and must resolve this concrete requirement: How do you provide an all-or-nothing visible import at scale? Acceptance evidence covers Define atomic visibility separately from processing, Load and validate into staging, Design controlled publish or cutover, Avoid one unbounded production transaction, so the review can distinguish the intended result from a superficially successful implementation.',
+Separate staging writes from what public readers can query. Choose a validation and version-switch boundary. Define recovery if the import fails before and after publication.',
+    'plain_explanation' => 'Atomic visibility means readers see one complete validated generation. The data can be processed in batches in private staging. After checks pass, publish through a short transaction or version switch that replaces the active generation.',
+    'practical_example' => 'Before publication all readers still see G12. A complete valid G13 becomes visible only through an approved atomic switch.',
     'interview_question' => 'How do you provide an all-or-nothing visible import at scale? Answer requirements: address Define atomic visibility separately from processing; Load and validate into staging; Design controlled publish or cutover; Avoid one unbounded production transaction. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Define atomic visibility separately from processing. Load and validate into staging. Design controlled publish or cutover. Define atomic visibility separately from processing. Load and validate into staging. The main failure to prevent is: The Import & Export · Case 4 implementation answers \'How do you provide an all-or-nothing visible import at scale?\' without proving Define atomic visibility separately from processing. The result can appear correct while Avoid one unbounded production transaction remains unverified, leaving the exact failure named by the question undetected. Verify Define atomic visibility separately from processing with a focused assertion, state query, log, metric, or reproducible operational check for Import & Export · Case 4.',
+    'model_answer' => 'Define atomic visibility separately from processing. Load and validate into staging. Design controlled publish or cutover. Atomic visibility means readers see one complete validated generation. The data can be processed in batches in private staging. After checks pass, publish through a short transaction or version switch that replaces the active generation. Before publication all readers still see G12. A complete valid G13 becomes visible only through an approved atomic switch.',
     'code' => NULL,
-    'reference_solution' => 'Define atomic visibility separately from processing. Load and validate into staging. Design controlled publish or cutover. Define atomic visibility separately from processing. Load and validate into staging. The main failure to prevent is: The Import & Export · Case 4 implementation answers \'How do you provide an all-or-nothing visible import at scale?\' without proving Define atomic visibility separately from processing. The result can appear correct while Avoid one unbounded production transaction remains unverified, leaving the exact failure named by the question undetected. Verify Define atomic visibility separately from processing with a focused assertion, state query, log, metric, or reproducible operational check for Import & Export · Case 4.',
-    'common_mistake' => 'The Import & Export · Case 4 implementation answers \'How do you provide an all-or-nothing visible import at scale?\' without proving Define atomic visibility separately from processing. The result can appear correct while Avoid one unbounded production transaction remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Import & Export · Case 4 implementation answers \'How do you provide an all-or-nothing visible import at scale?\' without proving Define atomic visibility separately from processing. The result can appear correct while Avoid one unbounded production transaction remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Define atomic visibility separately from processing. Load and validate into staging. Design controlled publish or cutover. Atomic visibility means readers see one complete validated generation. The data can be processed in batches in private staging. After checks pass, publish through a short transaction or version switch that replaces the active generation. Before publication all readers still see G12. A complete valid G13 becomes visible only through an approved atomic switch.',
+    'common_mistake' => 'Long-running parsing and validating do not have to hold production locks for the whole operation.',
+    'pitfall' => 'Long-running parsing and validating do not have to hold production locks for the whole operation.',
   ),
   'content' => 
   array (

@@ -7,6 +7,8 @@ use App\Domain\Curriculum\InterviewCoverage;
 use App\Models\Competency;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 final class CompetencyController extends Controller
 {
@@ -27,7 +29,25 @@ final class CompetencyController extends Controller
         $competency = Competency::query()->with('modules.lessons.track')->where('slug', $slug)->firstOrFail();
         $completed = $this->progress->completedLessonIds($request->user()->getKey());
 
-        return response()->json(['data' => $this->payload($competency, $completed, true)]);
+        if (! Schema::hasTable('interview_session_items') || ! Schema::hasTable('lab_runs')) {
+            return response()->json(['data' => $this->payload($competency, $completed, true) + [
+                'evidence' => ['labs' => 0, 'reviews' => 0, 'scores' => []],
+            ]]);
+        }
+        $lessons = $competency->modules->flatMap->lessons->unique('id');
+        $reviews = DB::table('interview_session_items as i')
+            ->join('interview_sessions as s', 's.id', 'i.session_id')
+            ->join('lesson_questions as q', 'q.id', 'i.lesson_question_id')
+            ->where('s.user_id', $request->user()->id)->whereIn('q.lesson_id', $lessons->pluck('id'))
+            ->where('i.status', 'assessed')->pluck('i.review')->map(fn ($json) => json_decode($json, true));
+        $labs = collect(config('engineering_labs'))->whereIn('lesson', $lessons->pluck('legacy_key'))->keys();
+        $runs = DB::table('lab_runs as r')->join('lab_definitions as d', 'd.id', 'r.lab_definition_id')
+            ->where('r.user_id', $request->user()->id)->whereIn('d.slug', $labs)->distinct()->count('d.slug');
+
+        return response()->json(['data' => $this->payload($competency, $completed, true) + [
+            'evidence' => ['labs' => $runs, 'reviews' => $reviews->count(),
+                'scores' => $reviews->isEmpty() ? [] : array_map(fn ($i) => round($reviews->avg(fn ($row) => $row[$i] ?? null), 1), range(0, $reviews->max(fn ($row) => count($row)) - 1))],
+        ]]);
     }
 
     private function payload(Competency $competency, array $completed, bool $withLessons): array

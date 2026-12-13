@@ -7,37 +7,18 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Review generated code, apply it to the decision \'AI generates a refund handler that trusts a client amount and retries all errors. How do you review and fix it?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Compute the refundable amount from authoritative server records and enforce authorization. Add idempotency and atomic refund state transitions, distinguish permanent from transient errors, and reconcile unknown outcomes.
+    'objective' => 'Evaluate a refund amount against the saved available amount rather than a stale estimate.',
+    'explanation' => 'Generated code deserves the same review as code written by a teammate. Follow each claimed input to its source and verify sensitive business decisions use authoritative data.
 
-The core idea
-Verify SDK APIs against official docs, review the diff and test duplicates, permissions and partial failure.
-
-Treat Review generated code as a contract at the boundary raised by this question: AI generates a refund handler that trusts a client amount and retries all errors. How do you review and fix it? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Review generated code from the scenario input through the decision point to the result for \'AI generates a refund handler that trusts a client amount and retries all errors. How do you review and fix it?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Review generated code and must resolve this concrete requirement: AI generates a refund handler that trusts a client amount and retries all errors. How do you review and fix it? Acceptance evidence covers server amount, authorization, idempotent/retries, verify and test, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Review generated code decision answers \'AI generates a refund handler that trusts a client amount and retries all errors. How do you review and fix it?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Review generated code implementation answers \'AI generates a refund handler that trusts a client amount and retries all errors. How do you review and fix it?\' without proving server amount. The result can appear correct while verify and test remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Review generated code design for \'AI generates a refund handler that trusts a client amount and retries all errors. How do you review and fix it?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Review generated code for \'AI generates a refund handler that trusts a client amount and retries all errors. How do you review and fix it?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Compute the refundable amount from authoritative server records and enforce authorization. Add idempotency and atomic refund state transitions, distinguish permanent from transient errors, and reconcile unknown outcomes.',
-    'practical_example' => 'The team is implementing Review generated code and must resolve this concrete requirement: AI generates a refund handler that trusts a client amount and retries all errors. How do you review and fix it? Acceptance evidence covers server amount, authorization, idempotent/retries, verify and test, so the review can distinguish the intended result from a superficially successful implementation.',
+A cached estimate says 800 remains. The business record says 400 remains. The starter trusts the estimate when evaluating the requested amount of 600, so its decision disagrees with the record. Compare with the authoritative value. An actual service also needs permission checks, transactional reservation, and provider reconciliation.',
+    'plain_explanation' => 'Generated code deserves the same review as code written by a teammate. Follow each claimed input to its source and verify sensitive business decisions use authoritative data.',
+    'practical_example' => 'Starter accepts 600. Fixed rejects it.',
     'interview_question' => 'AI generates a refund handler that trusts a client amount and retries all errors. How do you review and fix it? Answer requirements: address server amount; authorization; idempotent/retries; verify and test. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Compute the refundable amount from authoritative server records and enforce authorization. Add idempotency and atomic refund state transitions, distinguish permanent from transient errors, and reconcile unknown outcomes. Verify SDK APIs against official docs, review the diff and test duplicates, permissions and partial failure. Compute the refundable amount from authoritative server records and enforce authorization. Add idempotency and atomic refund state transitions, distinguish permanent from transient errors, and reconcile unknown outcomes. The main failure to prevent is: The Review generated code implementation answers \'AI generates a refund handler that trusts a client amount and retries all errors. How do you review and fix it?\' without proving server amount. The result can appear correct while verify and test remains unverified, leaving the exact failure named by the question undetected. Verify server amount with a focused assertion, state query, log, metric, or reproducible operational check for Review generated code.',
+    'model_answer' => 'Compute the refundable amount from authoritative server records and enforce authorization. Add idempotency and atomic refund state transitions, distinguish permanent from transient errors, and reconcile unknown outcomes. Verify SDK APIs against official docs, review the diff and test duplicates, permissions and partial failure. Generated code deserves the same review as code written by a teammate. Follow each claimed input to its source and verify sensitive business decisions use authoritative data. Starter accepts 600. Fixed rejects it.',
     'code' => NULL,
-    'reference_solution' => 'Compute the refundable amount from authoritative server records and enforce authorization. Add idempotency and atomic refund state transitions, distinguish permanent from transient errors, and reconcile unknown outcomes. Verify SDK APIs against official docs, review the diff and test duplicates, permissions and partial failure. Compute the refundable amount from authoritative server records and enforce authorization. Add idempotency and atomic refund state transitions, distinguish permanent from transient errors, and reconcile unknown outcomes. The main failure to prevent is: The Review generated code implementation answers \'AI generates a refund handler that trusts a client amount and retries all errors. How do you review and fix it?\' without proving server amount. The result can appear correct while verify and test remains unverified, leaving the exact failure named by the question undetected. Verify server amount with a focused assertion, state query, log, metric, or reproducible operational check for Review generated code.',
-    'common_mistake' => 'The Review generated code implementation answers \'AI generates a refund handler that trusts a client amount and retries all errors. How do you review and fix it?\' without proving server amount. The result can appear correct while verify and test remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Review generated code implementation answers \'AI generates a refund handler that trusts a client amount and retries all errors. How do you review and fix it?\' without proving server amount. The result can appear correct while verify and test remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Compute the refundable amount from authoritative server records and enforce authorization. Add idempotency and atomic refund state transitions, distinguish permanent from transient errors, and reconcile unknown outcomes. Verify SDK APIs against official docs, review the diff and test duplicates, permissions and partial failure. Generated code deserves the same review as code written by a teammate. Follow each claimed input to its source and verify sensitive business decisions use authoritative data. Starter accepts 600. Fixed rejects it.',
+    'common_mistake' => 'Which input represents persisted refundable capacity?',
+    'pitfall' => 'Which input represents persisted refundable capacity?',
   ),
   'content' => 
   array (

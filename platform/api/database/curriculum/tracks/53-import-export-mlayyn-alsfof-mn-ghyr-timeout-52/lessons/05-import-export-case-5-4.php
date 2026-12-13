@@ -7,37 +7,18 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Import & Export · Case 5, apply it to the decision \'What should a secure export operation include?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Authorized tenant-scoped query and download. Explicit snapshot or live-data semantics.
+    'objective' => 'Design an expiring tenant export with an agreed data snapshot.',
+    'explanation' => 'A secure export needs explicit data scope, time semantics, artifact lifetime, and serving policy. A spreadsheet may interpret a text cell as a formula, so choose an export format or target-specific text handling appropriate for user-controlled strings.
 
-The core idea
-Private expiring artifacts and retention.
-
-Treat Import & Export · Case 5 as a contract at the boundary raised by this question: What should a secure export operation include? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Import & Export · Case 5 from the scenario input through the decision point to the result for \'What should a secure export operation include?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Import & Export · Case 5 and must resolve this concrete requirement: What should a secure export operation include? Acceptance evidence covers Authorized tenant-scoped query and download, Explicit snapshot or live-data semantics, Private expiring artifacts and retention, Spreadsheet formula policy and safe error output, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Import & Export · Case 5 decision answers \'What should a secure export operation include?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Import & Export · Case 5 implementation answers \'What should a secure export operation include?\' without proving Authorized tenant-scoped query and download. The result can appear correct while Spreadsheet formula policy and safe error output remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Import & Export · Case 5 design for \'What should a secure export operation include?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Import & Export · Case 5 for \'What should a secure export operation include?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Authorized tenant-scoped query and download. Explicit snapshot or live-data semantics.',
-    'practical_example' => 'The team is implementing Import & Export · Case 5 and must resolve this concrete requirement: What should a secure export operation include? Acceptance evidence covers Authorized tenant-scoped query and download, Explicit snapshot or live-data semantics, Private expiring artifacts and retention, Spreadsheet formula policy and safe error output, so the review can distinguish the intended result from a superficially successful implementation.',
+Describe how the worker obtains the approved data version and fields. Authorize both creation and private retrieval independently. Choose a spreadsheet-safe text policy and verify cleanup and diagnostic boundaries.',
+    'plain_explanation' => 'A secure export needs explicit data scope, time semantics, artifact lifetime, and serving policy. A spreadsheet may interpret a text cell as a formula, so choose an export format or target-specific text handling appropriate for user-controlled strings.',
+    'practical_example' => 'Authorized users receive the intended approved snapshot from a private expiring artifact. Untrusted labels cannot silently acquire spreadsheet behavior under the supported policy.',
     'interview_question' => 'What should a secure export operation include? Answer requirements: address Authorized tenant-scoped query and download; Explicit snapshot or live-data semantics; Private expiring artifacts and retention; Spreadsheet formula policy and safe error output. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Authorized tenant-scoped query and download. Explicit snapshot or live-data semantics. Private expiring artifacts and retention. Authorized tenant-scoped query and download. Explicit snapshot or live-data semantics. The main failure to prevent is: The Import & Export · Case 5 implementation answers \'What should a secure export operation include?\' without proving Authorized tenant-scoped query and download. The result can appear correct while Spreadsheet formula policy and safe error output remains unverified, leaving the exact failure named by the question undetected. Verify Authorized tenant-scoped query and download with a focused assertion, state query, log, metric, or reproducible operational check for Import & Export · Case 5.',
+    'model_answer' => 'Authorized tenant-scoped query and download. Explicit snapshot or live-data semantics. Private expiring artifacts and retention. A secure export needs explicit data scope, time semantics, artifact lifetime, and serving policy. A spreadsheet may interpret a text cell as a formula, so choose an export format or target-specific text handling appropriate for user-controlled strings. Authorized users receive the intended approved snapshot from a private expiring artifact. Untrusted labels cannot silently acquire spreadsheet behavior under the supported policy.',
     'code' => NULL,
-    'reference_solution' => 'Authorized tenant-scoped query and download. Explicit snapshot or live-data semantics. Private expiring artifacts and retention. Authorized tenant-scoped query and download. Explicit snapshot or live-data semantics. The main failure to prevent is: The Import & Export · Case 5 implementation answers \'What should a secure export operation include?\' without proving Authorized tenant-scoped query and download. The result can appear correct while Spreadsheet formula policy and safe error output remains unverified, leaving the exact failure named by the question undetected. Verify Authorized tenant-scoped query and download with a focused assertion, state query, log, metric, or reproducible operational check for Import & Export · Case 5.',
-    'common_mistake' => 'The Import & Export · Case 5 implementation answers \'What should a secure export operation include?\' without proving Authorized tenant-scoped query and download. The result can appear correct while Spreadsheet formula policy and safe error output remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Import & Export · Case 5 implementation answers \'What should a secure export operation include?\' without proving Authorized tenant-scoped query and download. The result can appear correct while Spreadsheet formula policy and safe error output remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Authorized tenant-scoped query and download. Explicit snapshot or live-data semantics. Private expiring artifacts and retention. A secure export needs explicit data scope, time semantics, artifact lifetime, and serving policy. A spreadsheet may interpret a text cell as a formula, so choose an export format or target-specific text handling appropriate for user-controlled strings. Authorized users receive the intended approved snapshot from a private expiring artifact. Untrusted labels cannot silently acquire spreadsheet behavior under the supported policy.',
+    'common_mistake' => 'Decide what each cell is meant to represent and which data revision the report promises.',
+    'pitfall' => 'Decide what each cell is meant to represent and which data revision the report promises.',
   ),
   'content' => 
   array (

@@ -7,37 +7,18 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Array merge versus union, apply it to the decision \'Compare array_merge and the + union operator when merging configuration with numeric and duplicate string keys.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'array_merge appends and reindexes numeric keys; later string keys overwrite earlier ones. The union operator preserves keys from the left operand and adds only missing keys from the right.
+    'objective' => 'Apply price updates keyed by integer product ID without renumbering the IDs.',
+    'explanation' => 'Ask what the keys mean before combining two arrays. Product IDs are identifiers. A price update should replace a matching ID while preserving all the keys.
 
-The core idea
-Test both duplicate string and numeric keys; neither is a universal deep-merge strategy.
-
-Treat Array merge versus union as a contract at the boundary raised by this question: Compare array_merge and the + union operator when merging configuration with numeric and duplicate string keys. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Array merge versus union from the scenario input through the decision point to the result for \'Compare array_merge and the + union operator when merging configuration with numeric and duplicate string keys.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Array merge versus union and must resolve this concrete requirement: Compare array_merge and the + union operator when merging configuration with numeric and duplicate string keys. Acceptance evidence covers merge numeric, duplicate strings, left union, nested caveat, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Array merge versus union decision answers \'Compare array_merge and the + union operator when merging configuration with numeric and duplicate string keys.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Array merge versus union implementation answers \'Compare array_merge and the + union operator when merging configuration with numeric and duplicate string keys.\' without proving merge numeric. The result can appear correct while nested caveat remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Array merge versus union design for \'Compare array_merge and the + union operator when merging configuration with numeric and duplicate string keys.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Array merge versus union for \'Compare array_merge and the + union operator when merging configuration with numeric and duplicate string keys.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'array_merge appends and reindexes numeric keys; later string keys overwrite earlier ones. The union operator preserves keys from the left operand and adds only missing keys from the right.',
-    'practical_example' => 'The team is implementing Array merge versus union and must resolve this concrete requirement: Compare array_merge and the + union operator when merging configuration with numeric and duplicate string keys. Acceptance evidence covers merge numeric, duplicate strings, left union, nested caveat, so the review can distinguish the intended result from a superficially successful implementation.',
+The current prices contain IDs 42 and 57. The updates replace 42 and introduce 93. array_merge appends numeric-keyed values and gives them new indexes, so the result prints as a four-element JSON list. array_replace keeps the original keys, overwrites 42, keeps 57, and adds 93. The + operator also preserves keys, but it keeps the left value on collisions. That fits defaults prioritized on the left, while this update contract requires the right value.',
+    'plain_explanation' => 'Ask what the keys mean before combining two arrays. Product IDs are identifiers. A price update should replace a matching ID while preserving all the keys.',
+    'practical_example' => 'Starter: [1200,800,1500,900]. Fixed: {"42":1500,"57":800,"93":900}.',
     'interview_question' => 'Compare array_merge and the + union operator when merging configuration with numeric and duplicate string keys. Answer requirements: address merge numeric; duplicate strings; left union; nested caveat. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'array_merge appends and reindexes numeric keys; later string keys overwrite earlier ones. The union operator preserves keys from the left operand and adds only missing keys from the right. Test both duplicate string and numeric keys; neither is a universal deep-merge strategy. array_merge appends and reindexes numeric keys; later string keys overwrite earlier ones. The union operator preserves keys from the left operand and adds only missing keys from the right. The main failure to prevent is: The Array merge versus union implementation answers \'Compare array_merge and the + union operator when merging configuration with numeric and duplicate string keys.\' without proving merge numeric. The result can appear correct while nested caveat remains unverified, leaving the exact failure named by the question undetected. Verify merge numeric with a focused assertion, state query, log, metric, or reproducible operational check for Array merge versus union.',
+    'model_answer' => 'array_merge appends and reindexes numeric keys; later string keys overwrite earlier ones. The union operator preserves keys from the left operand and adds only missing keys from the right. Test both duplicate string and numeric keys; neither is a universal deep-merge strategy. Ask what the keys mean before combining two arrays. Product IDs are identifiers. A price update should replace a matching ID while preserving all the keys. Starter: [1200,800,1500,900]. Fixed: {"42":1500,"57":800,"93":900}.',
     'code' => NULL,
-    'reference_solution' => 'array_merge appends and reindexes numeric keys; later string keys overwrite earlier ones. The union operator preserves keys from the left operand and adds only missing keys from the right. Test both duplicate string and numeric keys; neither is a universal deep-merge strategy. array_merge appends and reindexes numeric keys; later string keys overwrite earlier ones. The union operator preserves keys from the left operand and adds only missing keys from the right. The main failure to prevent is: The Array merge versus union implementation answers \'Compare array_merge and the + union operator when merging configuration with numeric and duplicate string keys.\' without proving merge numeric. The result can appear correct while nested caveat remains unverified, leaving the exact failure named by the question undetected. Verify merge numeric with a focused assertion, state query, log, metric, or reproducible operational check for Array merge versus union.',
-    'common_mistake' => 'The Array merge versus union implementation answers \'Compare array_merge and the + union operator when merging configuration with numeric and duplicate string keys.\' without proving merge numeric. The result can appear correct while nested caveat remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Array merge versus union implementation answers \'Compare array_merge and the + union operator when merging configuration with numeric and duplicate string keys.\' without proving merge numeric. The result can appear correct while nested caveat remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'array_merge appends and reindexes numeric keys; later string keys overwrite earlier ones. The union operator preserves keys from the left operand and adds only missing keys from the right. Test both duplicate string and numeric keys; neither is a universal deep-merge strategy. Ask what the keys mean before combining two arrays. Product IDs are identifiers. A price update should replace a matching ID while preserving all the keys. Starter: [1200,800,1500,900]. Fixed: {"42":1500,"57":800,"93":900}.',
+    'common_mistake' => 'Use an operation that preserves numeric keys and takes the right-hand value on duplicate keys.',
+    'pitfall' => 'Use an operation that preserves numeric keys and takes the right-hand value on duplicate keys.',
   ),
   'content' => 
   array (

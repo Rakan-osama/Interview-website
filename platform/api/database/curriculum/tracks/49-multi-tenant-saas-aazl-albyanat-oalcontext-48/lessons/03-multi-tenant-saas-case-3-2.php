@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Multi-tenant SaaS · Case 3, apply it to the decision \'How can a queue worker leak tenant data between jobs?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Mutable long-lived state survives a job. Set trusted tenant context per job.
+    'objective' => 'Clear tenant context when a worker handler fails.',
+    'explanation' => 'Long-lived workers can retain mutable state across jobs. Set trusted context for each operation and clear it on both success and failure. Explicit context passed to the handler can reduce reliance on process-wide state.
 
-The core idea
-Clear context on every success and failure.
-
-Treat Multi-tenant SaaS · Case 3 as a contract at the boundary raised by this question: How can a queue worker leak tenant data between jobs? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Multi-tenant SaaS · Case 3 from the scenario input through the decision point to the result for \'How can a queue worker leak tenant data between jobs?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Multi-tenant SaaS · Case 3 and must resolve this concrete requirement: How can a queue worker leak tenant data between jobs? Acceptance evidence covers Mutable long-lived state survives a job, Set trusted tenant context per job, Clear context on every success and failure, Test sequential jobs for different tenants, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Multi-tenant SaaS · Case 3 decision answers \'How can a queue worker leak tenant data between jobs?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Multi-tenant SaaS · Case 3 implementation answers \'How can a queue worker leak tenant data between jobs?\' without proving Mutable long-lived state survives a job. The result can appear correct while Test sequential jobs for different tenants remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Multi-tenant SaaS · Case 3 design for \'How can a queue worker leak tenant data between jobs?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Multi-tenant SaaS · Case 3 for \'How can a queue worker leak tenant data between jobs?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Mutable long-lived state survives a job. Set trusted tenant context per job.',
-    'practical_example' => 'The team is implementing Multi-tenant SaaS · Case 3 and must resolve this concrete requirement: How can a queue worker leak tenant data between jobs? Acceptance evidence covers Mutable long-lived state survives a job, Set trusted tenant context per job, Clear context on every success and failure, Test sequential jobs for different tenants, so the review can distinguish the intended result from a superficially successful implementation.',
+Run a failing tenant 4 job and inspect the worker context immediately afterward. Put context cleanup in a `finally` block around the job. Verify tenant 8 is seen independently and no context remains after either path.',
+    'plain_explanation' => 'Long-lived workers can retain mutable state across jobs. Set trusted context for each operation and clear it on both success and failure. Explicit context passed to the handler can reduce reliance on process-wide state.',
+    'practical_example' => 'Starter leaves tenant 4 installed after failure. Fixed clears it and preserves the failure for the caller.',
     'interview_question' => 'How can a queue worker leak tenant data between jobs? Answer requirements: address Mutable long-lived state survives a job; Set trusted tenant context per job; Clear context on every success and failure; Test sequential jobs for different tenants. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Mutable long-lived state survives a job. Set trusted tenant context per job. Clear context on every success and failure. Mutable long-lived state survives a job. Set trusted tenant context per job. The main failure to prevent is: The Multi-tenant SaaS · Case 3 implementation answers \'How can a queue worker leak tenant data between jobs?\' without proving Mutable long-lived state survives a job. The result can appear correct while Test sequential jobs for different tenants remains unverified, leaving the exact failure named by the question undetected. Verify Mutable long-lived state survives a job with a focused assertion, state query, log, metric, or reproducible operational check for Multi-tenant SaaS · Case 3.',
+    'model_answer' => 'Mutable long-lived state survives a job. Set trusted tenant context per job. Clear context on every success and failure. Long-lived workers can retain mutable state across jobs. Set trusted context for each operation and clear it on both success and failure. Explicit context passed to the handler can reduce reliance on process-wide state. Starter leaves tenant 4 installed after failure. Fixed clears it and preserves the failure for the caller.',
     'code' => NULL,
-    'reference_solution' => 'Mutable long-lived state survives a job. Set trusted tenant context per job. Clear context on every success and failure. Mutable long-lived state survives a job. Set trusted tenant context per job. The main failure to prevent is: The Multi-tenant SaaS · Case 3 implementation answers \'How can a queue worker leak tenant data between jobs?\' without proving Mutable long-lived state survives a job. The result can appear correct while Test sequential jobs for different tenants remains unverified, leaving the exact failure named by the question undetected. Verify Mutable long-lived state survives a job with a focused assertion, state query, log, metric, or reproducible operational check for Multi-tenant SaaS · Case 3.',
-    'common_mistake' => 'The Multi-tenant SaaS · Case 3 implementation answers \'How can a queue worker leak tenant data between jobs?\' without proving Mutable long-lived state survives a job. The result can appear correct while Test sequential jobs for different tenants remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Multi-tenant SaaS · Case 3 implementation answers \'How can a queue worker leak tenant data between jobs?\' without proving Mutable long-lived state survives a job. The result can appear correct while Test sequential jobs for different tenants remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Mutable long-lived state survives a job. Set trusted tenant context per job. Clear context on every success and failure. Long-lived workers can retain mutable state across jobs. Set trusted context for each operation and clear it on both success and failure. Explicit context passed to the handler can reduce reliance on process-wide state. Starter leaves tenant 4 installed after failure. Fixed clears it and preserves the failure for the caller.',
+    'common_mistake' => 'A line after a throwing handler can be skipped. It needs a guaranteed cleanup boundary.',
+    'pitfall' => 'A line after a throwing handler can be skipped. It needs a guaranteed cleanup boundary.',
   ),
   'content' => 
   array (

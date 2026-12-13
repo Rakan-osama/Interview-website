@@ -7,37 +7,18 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Authentication & Access · Case 2, apply it to the decision \'What must happen after successful password authentication?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Rotate the session identifier. Apply MFA where required.
+    'objective' => 'Trace a login from anonymous session to MFA challenge to full account access.',
+    'explanation' => 'Password verification is one authentication step. If policy requires MFA, keep the flow in a restricted challenge state until it succeeds. Regenerate the session identifier when establishing authenticated privilege and configure safe transport and logging.
 
-The core idea
-Set appropriate cookie or token boundaries.
-
-Treat Authentication & Access · Case 2 as a contract at the boundary raised by this question: What must happen after successful password authentication? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Authentication & Access · Case 2 from the scenario input through the decision point to the result for \'What must happen after successful password authentication?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Authentication & Access · Case 2 and must resolve this concrete requirement: What must happen after successful password authentication? Acceptance evidence covers Rotate the session identifier, Apply MFA where required, Set appropriate cookie or token boundaries, Record safe audit context without secrets, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Authentication & Access · Case 2 decision answers \'What must happen after successful password authentication?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Authentication & Access · Case 2 implementation answers \'What must happen after successful password authentication?\' without proving Rotate the session identifier. The result can appear correct while Record safe audit context without secrets remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Authentication & Access · Case 2 design for \'What must happen after successful password authentication?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Authentication & Access · Case 2 for \'What must happen after successful password authentication?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Rotate the session identifier. Apply MFA where required.',
-    'practical_example' => 'The team is implementing Authentication & Access · Case 2 and must resolve this concrete requirement: What must happen after successful password authentication? Acceptance evidence covers Rotate the session identifier, Apply MFA where required, Set appropriate cookie or token boundaries, Record safe audit context without secrets, so the review can distinguish the intended result from a superficially successful implementation.',
+Identify what privileges exist before and after MFA. Specify session rotation and previous-session handling at authentication boundaries. Design safe audit data and verify the browser session configuration.',
+    'plain_explanation' => 'Password verification is one authentication step. If policy requires MFA, keep the flow in a restricted challenge state until it succeeds. Regenerate the session identifier when establishing authenticated privilege and configure safe transport and logging.',
+    'practical_example' => 'Reports are denied while MFA is incomplete. Full authentication uses a regenerated session ID and records a useful non-secret audit event.',
     'interview_question' => 'What must happen after successful password authentication? Answer requirements: address Rotate the session identifier; Apply MFA where required; Set appropriate cookie or token boundaries; Record safe audit context without secrets. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Rotate the session identifier. Apply MFA where required. Set appropriate cookie or token boundaries. Rotate the session identifier. Apply MFA where required. The main failure to prevent is: The Authentication & Access · Case 2 implementation answers \'What must happen after successful password authentication?\' without proving Rotate the session identifier. The result can appear correct while Record safe audit context without secrets remains unverified, leaving the exact failure named by the question undetected. Verify Rotate the session identifier with a focused assertion, state query, log, metric, or reproducible operational check for Authentication & Access · Case 2.',
+    'model_answer' => 'Rotate the session identifier. Apply MFA where required. Set appropriate cookie or token boundaries. Password verification is one authentication step. If policy requires MFA, keep the flow in a restricted challenge state until it succeeds. Regenerate the session identifier when establishing authenticated privilege and configure safe transport and logging. Reports are denied while MFA is incomplete. Full authentication uses a regenerated session ID and records a useful non-secret audit event.',
     'code' => NULL,
-    'reference_solution' => 'Rotate the session identifier. Apply MFA where required. Set appropriate cookie or token boundaries. Rotate the session identifier. Apply MFA where required. The main failure to prevent is: The Authentication & Access · Case 2 implementation answers \'What must happen after successful password authentication?\' without proving Rotate the session identifier. The result can appear correct while Record safe audit context without secrets remains unverified, leaving the exact failure named by the question undetected. Verify Rotate the session identifier with a focused assertion, state query, log, metric, or reproducible operational check for Authentication & Access · Case 2.',
-    'common_mistake' => 'The Authentication & Access · Case 2 implementation answers \'What must happen after successful password authentication?\' without proving Rotate the session identifier. The result can appear correct while Record safe audit context without secrets remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Authentication & Access · Case 2 implementation answers \'What must happen after successful password authentication?\' without proving Rotate the session identifier. The result can appear correct while Record safe audit context without secrets remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Rotate the session identifier. Apply MFA where required. Set appropriate cookie or token boundaries. Password verification is one authentication step. If policy requires MFA, keep the flow in a restricted challenge state until it succeeds. Regenerate the session identifier when establishing authenticated privilege and configure safe transport and logging. Reports are denied while MFA is incomplete. Full authentication uses a regenerated session ID and records a useful non-secret audit event.',
+    'common_mistake' => 'Password success can establish the next challenge without granting all logged-in privileges.',
+    'pitfall' => 'Password success can establish the next challenge without granting all logged-in privileges.',
   ),
   'content' => 
   array (

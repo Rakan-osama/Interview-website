@@ -7,7 +7,7 @@ $designs = require dirname(__DIR__).'/focused-design-exam-cases.php';
 $lessons = [];
 foreach ($designs as $slug => $design) {
     $questions = [];
-    $weights = $slug === 'design-patterns-7' ? [12, 13] : [15, 20];
+    $weights = $slug === 'design-patterns-7' ? [11, 7] : [15, 20];
     foreach ($design['choices'] as [$coverage, $title, $artifact, $prompt, $correct, $reason, $wrong1, $why1, $wrong2, $why2]) {
         $questions[] = GuidedLesson::choice($prompt, ['kind' => 'code review', 'language' => 'text', 'content' => $artifact], [
             [$correct, true, $reason], [$wrong1, false, $why1], [$wrong2, false, $why2],
@@ -37,7 +37,7 @@ foreach ($designs as $slug => $design) {
             'Describe a check that would prove the proposed behavior.'],
         'checks' => '', 'exercise' => ['kind' => 'artifact', 'label' => 'Exam preparation',
             'verification' => ['Give an expected observable result.', 'Name a test for an invalid or competing case.']],
-        'sources' => $sources, 'questions' => $questions, 'examVersion' => 8,
+        'sources' => $sources, 'questions' => $questions, 'examVersion' => $slug === 'design-patterns-7' ? 9 : 8,
         'trackExam' => [
             'sourceKeys' => $design['sources'], 'terms' => $terms, 'mechanism' => implode(' ', array_values($terms)),
             'why' => 'Apply and compare the concepts listed below in an unfamiliar case.',

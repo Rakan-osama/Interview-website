@@ -45,10 +45,10 @@ class ContentMigrationTest extends TestCase
         $this->seed();
         $this->assertSame(count(app(CurriculumCatalog::class)->tracks()), DB::table('lessons')->whereNull('retired_at')->distinct()->count('track_id'));
         $this->assertSame(count(app(CurriculumCatalog::class)->lessons()), DB::table('lessons')->whereNull('retired_at')->count());
-        $this->assertDatabaseCount('concepts', 184);
+        $this->assertDatabaseCount('concepts', 206);
         $this->assertDatabaseCount('feature_guides', 16);
 
-        $this->assertSame(11, DB::table('lessons')->whereNull('retired_at')->where('legacy_key', 'like', 'se:patterns-%')->count());
+        $this->assertSame(23, DB::table('lessons')->whereNull('retired_at')->where('legacy_key', 'like', 'se:patterns-%')->count());
         $this->assertSame(12, DB::table('lessons')->join('tracks', 'tracks.id', '=', 'lessons.track_id')
             ->where('tracks.legacy_key', 'se:application-security-2025')->count());
 

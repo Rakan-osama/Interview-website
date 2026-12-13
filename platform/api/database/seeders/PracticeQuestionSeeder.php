@@ -71,6 +71,29 @@ final class PracticeQuestionSeeder extends Seeder
                     }
                 }
             });
+            $rows = [];
+            $questions = DB::table('lesson_questions as q')->join('lessons as l','l.id','q.lesson_id')
+                ->leftJoin('question_profiles as p','q.id','p.lesson_question_id')
+                ->whereNull('p.lesson_question_id')->whereNull('l.retired_at')
+                ->whereRaw('q.version = (select max(v.version) from lesson_questions v where v.lesson_id=q.lesson_id)')
+                ->get(['q.id','l.legacy_key','q.position','q.slug','q.type']);
+            foreach ($questions as $q) {
+                $source = GuidedLesson::find($q->legacy_key)['questions'][$q->position] ?? [];
+                $profile = $source['profile'] ?? [];
+                $rows[] = [
+                    'lesson_question_id' => $q->id,
+                    'family' => $q->legacy_key.'/'.($profile['family'] ?? $q->slug),
+                    'variant' => $q->slug,
+                    'competency' => $profile['competency'] ?? $q->legacy_key,
+                    'approach' => $profile['approach'] ?? match ($q->type) {
+                        'artifact_analysis' => 'implementation', 'single_choice' => 'comparison', default => 'explanation',
+                    },
+                    'evidence' => json_encode($profile['evidence'] ?? [], JSON_THROW_ON_ERROR),
+                ];
+            }
+            foreach (array_chunk($rows, 100) as $batch) {
+                DB::table('question_profiles')->insert($batch);
+            }
         });
     }
 

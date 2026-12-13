@@ -7,37 +7,22 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Caching and invalidation, apply it to the decision \'Product prices are cached for five minutes. How do you keep checkout correct after a price change?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Use cache-aside for catalog reads with scoped keys and TTL. Invalidate or version keys after a committed price change.
+    'objective' => 'Remove the cached price after the committed update, while preserving it when an update is declined.',
+    'explanation' => 'Use the database as the authority. In cache-aside, reads fill missing keys and successful writes invalidate affected keys after commit. Decide how much staleness is acceptable and check whether a slow reader can refill an old value.
 
-The core idea
-Re-read authoritative pricing during checkout and store the accepted price on order lines.
+The cache initially holds 200, matching the store. The starter commits 250 but leaves 200 in the cache, so reads can still show the old price. Invalidate after the commit outcome is known. This fixture uses a success flag; real applications should attach the action to the transaction’s commit boundary.
 
-Treat Caching and invalidation as a contract at the boundary raised by this question: Product prices are cached for five minutes. How do you keep checkout correct after a price change? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
+A reader misses the cache and fetches the old price. A writer commits the new price and invalidates the key. The reader then fills the empty cache with the old value. Invalidation after commit keeps rollback behavior correct, but this interleaving can still resurrect stale data.
 
-How it works
-Trace Caching and invalidation from the scenario input through the decision point to the result for \'Product prices are cached for five minutes. How do you keep checkout correct after a price change?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Caching and invalidation and must resolve this concrete requirement: Product prices are cached for five minutes. How do you keep checkout correct after a price change? Acceptance evidence covers invalidation, after commit, authoritative checkout, stampede protection, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Caching and invalidation decision answers \'Product prices are cached for five minutes. How do you keep checkout correct after a price change?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Caching and invalidation implementation answers \'Product prices are cached for five minutes. How do you keep checkout correct after a price change?\' without proving invalidation. The result can appear correct while stampede protection remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Caching and invalidation design for \'Product prices are cached for five minutes. How do you keep checkout correct after a price change?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Caching and invalidation for \'Product prices are cached for five minutes. How do you keep checkout correct after a price change?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Use cache-aside for catalog reads with scoped keys and TTL. Invalidate or version keys after a committed price change.',
-    'practical_example' => 'The team is implementing Caching and invalidation and must resolve this concrete requirement: Product prices are cached for five minutes. How do you keep checkout correct after a price change? Acceptance evidence covers invalidation, after commit, authoritative checkout, stampede protection, so the review can distinguish the intended result from a superficially successful implementation.',
+A short TTL can bound the lifetime of one stale entry. If a feature requires stronger freshness, consider versioned cache keys using an authoritative version, or read the authoritative store for the decision. An outbox can make invalidation retryable after a crash, and consumers still need a freshness rule when messages arrive late.',
+    'plain_explanation' => 'Use the database as the authority. In cache-aside, reads fill missing keys and successful writes invalidate affected keys after commit. Decide how much staleness is acceptable and check whether a slow reader can refill an old value.',
+    'practical_example' => 'Starter reads 200 after success. Fixed reads 250 and repopulates the cache.',
     'interview_question' => 'Product prices are cached for five minutes. How do you keep checkout correct after a price change? Answer requirements: address invalidation; after commit; authoritative checkout; stampede protection. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Use cache-aside for catalog reads with scoped keys and TTL. Invalidate or version keys after a committed price change. Re-read authoritative pricing during checkout and store the accepted price on order lines. Use cache-aside for catalog reads with scoped keys and TTL. Invalidate or version keys after a committed price change. The main failure to prevent is: The Caching and invalidation implementation answers \'Product prices are cached for five minutes. How do you keep checkout correct after a price change?\' without proving invalidation. The result can appear correct while stampede protection remains unverified, leaving the exact failure named by the question undetected. Verify invalidation with a focused assertion, state query, log, metric, or reproducible operational check for Caching and invalidation.',
+    'model_answer' => 'Use cache-aside for catalog reads with scoped keys and TTL. Invalidate or version keys after a committed price change. Re-read authoritative pricing during checkout and store the accepted price on order lines. Use the database as the authority. In cache-aside, reads fill missing keys and successful writes invalidate affected keys after commit. Decide how much staleness is acceptable and check whether a slow reader can refill an old value. Starter reads 200 after success. Fixed reads 250 and repopulates the cache.',
     'code' => NULL,
-    'reference_solution' => 'Use cache-aside for catalog reads with scoped keys and TTL. Invalidate or version keys after a committed price change. Re-read authoritative pricing during checkout and store the accepted price on order lines. Use cache-aside for catalog reads with scoped keys and TTL. Invalidate or version keys after a committed price change. The main failure to prevent is: The Caching and invalidation implementation answers \'Product prices are cached for five minutes. How do you keep checkout correct after a price change?\' without proving invalidation. The result can appear correct while stampede protection remains unverified, leaving the exact failure named by the question undetected. Verify invalidation with a focused assertion, state query, log, metric, or reproducible operational check for Caching and invalidation.',
-    'common_mistake' => 'The Caching and invalidation implementation answers \'Product prices are cached for five minutes. How do you keep checkout correct after a price change?\' without proving invalidation. The result can appear correct while stampede protection remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Caching and invalidation implementation answers \'Product prices are cached for five minutes. How do you keep checkout correct after a price change?\' without proving invalidation. The result can appear correct while stampede protection remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Use cache-aside for catalog reads with scoped keys and TTL. Invalidate or version keys after a committed price change. Re-read authoritative pricing during checkout and store the accepted price on order lines. Use the database as the authority. In cache-aside, reads fill missing keys and successful writes invalidate affected keys after commit. Decide how much staleness is acceptable and check whether a slow reader can refill an old value. Starter reads 200 after success. Fixed reads 250 and repopulates the cache.',
+    'common_mistake' => 'Look immediately after the successful store assignment.',
+    'pitfall' => 'Look immediately after the successful store assignment.',
   ),
   'content' => 
   array (

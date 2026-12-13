@@ -34,6 +34,20 @@ final class CurriculumEnhancementSeeder extends Seeder
 
     private function concepts(): void
     {
+        foreach (AuthoredConcepts::workshops() as $slug => [$key, $workshop]) {
+            $existing = DB::table('concepts')->where('slug', $slug)->first();
+            if ($existing && $existing->legacy_key !== 'concept:'.$key) {
+                throw new LogicException("Concept slug already owned: {$slug}");
+            }
+            if (! $existing) {
+                DB::table('concepts')->insert([
+                    'id' => (string) Str::ulid(), 'slug' => $slug, 'legacy_key' => 'concept:'.$key,
+                    'title' => $workshop['title'], 'group_name' => str_starts_with($key, 'warehouse:') ? 'Data Warehousing' : 'Engineering workshops',
+                    'content' => json_encode(AuthoredConcepts::content($slug), JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+                    'created_at' => now(), 'updated_at' => now(),
+                ]);
+            }
+        }
         foreach (DB::table('concepts')->get() as $concept) {
             $content = AuthoredConcepts::content($concept->slug);
             if (! $content) {

@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Safe schema migrations, apply it to the decision \'Add a required column to a large busy table without breaking old code during a rolling release.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Add a compatible nullable/defaulted column first, deploy code that tolerates old and new states, backfill in controlled batches and verify data. Enforce the constraint only when safe, then remove compatibility code later.
+    'objective' => 'Plan a column replacement while older instances still read the original column.',
+    'explanation' => 'A rolling release can serve old and new code at the same time. Expand the schema in a compatible way, populate the new representation, switch readers after checking it, then remove the old shape once the rollback window closes.
 
-The core idea
-Evaluate engine-specific DDL locking and prepare a forward recovery plan.
-
-Treat Safe schema migrations as a contract at the boundary raised by this question: Add a required column to a large busy table without breaking old code during a rolling release. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Safe schema migrations from the scenario input through the decision point to the result for \'Add a required column to a large busy table without breaking old code during a rolling release.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Safe schema migrations and must resolve this concrete requirement: Add a required column to a large busy table without breaking old code during a rolling release. Acceptance evidence covers expand contract, backfill, locking, verify rollout, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Safe schema migrations decision answers \'Add a required column to a large busy table without breaking old code during a rolling release.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Safe schema migrations implementation answers \'Add a required column to a large busy table without breaking old code during a rolling release.\' without proving expand contract. The result can appear correct while verify rollout remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Safe schema migrations design for \'Add a required column to a large busy table without breaking old code during a rolling release.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Safe schema migrations for \'Add a required column to a large busy table without breaking old code during a rolling release.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Add a compatible nullable/defaulted column first, deploy code that tolerates old and new states, backfill in controlled batches and verify data. Enforce the constraint only when safe, then remove compatibility code later.',
-    'practical_example' => 'The team is implementing Safe schema migrations and must resolve this concrete requirement: Add a required column to a large busy table without breaking old code during a rolling release. Acceptance evidence covers expand contract, backfill, locking, verify rollout, so the review can distinguish the intended result from a superficially successful implementation.',
+Identify the earliest step that can safely change the schema. Plan writes and backfill while both versions operate, including concurrent edits. Name the checks that allow the last, destructive cleanup stage.',
+    'plain_explanation' => 'A rolling release can serve old and new code at the same time. Expand the schema in a compatible way, populate the new representation, switch readers after checking it, then remove the old shape once the rollback window closes.',
+    'practical_example' => 'Both versions can serve existing and updated rows, and cleanup waits until v1 is no longer in the rollback plan.',
     'interview_question' => 'Add a required column to a large busy table without breaking old code during a rolling release. Answer requirements: address expand contract; backfill; locking; verify rollout. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Add a compatible nullable/defaulted column first, deploy code that tolerates old and new states, backfill in controlled batches and verify data. Enforce the constraint only when safe, then remove compatibility code later. Evaluate engine-specific DDL locking and prepare a forward recovery plan. Add a compatible nullable/defaulted column first, deploy code that tolerates old and new states, backfill in controlled batches and verify data. Enforce the constraint only when safe, then remove compatibility code later. The main failure to prevent is: The Safe schema migrations implementation answers \'Add a required column to a large busy table without breaking old code during a rolling release.\' without proving expand contract. The result can appear correct while verify rollout remains unverified, leaving the exact failure named by the question undetected. Verify expand contract with a focused assertion, state query, log, metric, or reproducible operational check for Safe schema migrations.',
+    'model_answer' => 'Add a compatible nullable/defaulted column first, deploy code that tolerates old and new states, backfill in controlled batches and verify data. Enforce the constraint only when safe, then remove compatibility code later. Evaluate engine-specific DDL locking and prepare a forward recovery plan. A rolling release can serve old and new code at the same time. Expand the schema in a compatible way, populate the new representation, switch readers after checking it, then remove the old shape once the rollback window closes. Both versions can serve existing and updated rows, and cleanup waits until v1 is no longer in the rollback plan.',
     'code' => NULL,
-    'reference_solution' => 'Add a compatible nullable/defaulted column first, deploy code that tolerates old and new states, backfill in controlled batches and verify data. Enforce the constraint only when safe, then remove compatibility code later. Evaluate engine-specific DDL locking and prepare a forward recovery plan. Add a compatible nullable/defaulted column first, deploy code that tolerates old and new states, backfill in controlled batches and verify data. Enforce the constraint only when safe, then remove compatibility code later. The main failure to prevent is: The Safe schema migrations implementation answers \'Add a required column to a large busy table without breaking old code during a rolling release.\' without proving expand contract. The result can appear correct while verify rollout remains unverified, leaving the exact failure named by the question undetected. Verify expand contract with a focused assertion, state query, log, metric, or reproducible operational check for Safe schema migrations.',
-    'common_mistake' => 'The Safe schema migrations implementation answers \'Add a required column to a large busy table without breaking old code during a rolling release.\' without proving expand contract. The result can appear correct while verify rollout remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Safe schema migrations implementation answers \'Add a required column to a large busy table without breaking old code during a rolling release.\' without proving expand contract. The result can appear correct while verify rollout remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Add a compatible nullable/defaulted column first, deploy code that tolerates old and new states, backfill in controlled batches and verify data. Enforce the constraint only when safe, then remove compatibility code later. Evaluate engine-specific DDL locking and prepare a forward recovery plan. A rolling release can serve old and new code at the same time. Expand the schema in a compatible way, populate the new representation, switch readers after checking it, then remove the old shape once the rollback window closes. Both versions can serve existing and updated rows, and cleanup waits until v1 is no longer in the rollback plan.',
+    'common_mistake' => 'List what the older binary assumes about the schema before deciding when to remove columns.',
+    'pitfall' => 'List what the older binary assumes about the schema before deciding when to remove columns.',
   ),
   'content' => 
   array (

@@ -7,33 +7,14 @@ return array (
   'position' => 7,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind GitHub Actions Events, Jobs, Dependencies, Matrix, and Concurrency, apply it to the decision \'Design the workflow execution graph. Specify safe events, job dependencies, matrix axes, fail-fast behavior, concurrency keys, cancellation policy, outputs, and how deployment is restricted to the tested revision.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'GitHub Actions maps repository events to workflows, jobs, and steps. Job dependencies form a directed graph, matrices create controlled variants, and concurrency groups prevent obsolete or conflicting runs from consuming capacity or deploying simultaneously.
+    'objective' => 'Fix a build and test workflow that assumes job order and shared files.',
+    'explanation' => 'An Actions workflow starts on an event. A job runs steps on its own runner. Files from an earlier step can be used by later steps in the same job. A different job needs an explicit handoff.
 
-The core idea
-A workflow is a versioned YAML program triggered by events.
-
-Treat GitHub Actions Events, Jobs, Dependencies, Matrix, and Concurrency as a contract at the boundary raised by this question: Design the workflow execution graph. Specify safe events, job dependencies, matrix axes, fail-fast behavior, concurrency keys, cancellation policy, outputs, and how deployment is restricted to the tested revision. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace GitHub Actions Events, Jobs, Dependencies, Matrix, and Concurrency from the scenario input through the decision point to the result for \'Design the workflow execution graph. Specify safe events, job dependencies, matrix axes, fail-fast behavior, concurrency keys, cancellation policy, outputs, and how deployment is restricted to the tested revision.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-Pull requests launch duplicate PHP, database, and frontend jobs after every push. Old commits deploy after newer commits, two production releases overlap, and the team cannot tell which outputs belong to which matrix variant.
-
-A defensible GitHub Actions Events, Jobs, Dependencies, Matrix, and Concurrency decision answers \'Design the workflow execution graph. Specify safe events, job dependencies, matrix axes, fail-fast behavior, concurrency keys, cancellation policy, outputs, and how deployment is restricted to the tested revision.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-A concurrency group omits the environment or a deployment job checks out a moving branch. Two releases mutate production together or the deployed SHA differs from the tested SHA.
-
-Correct the GitHub Actions Events, Jobs, Dependencies, Matrix, and Concurrency design for \'Design the workflow execution graph. Specify safe events, job dependencies, matrix axes, fail-fast behavior, concurrency keys, cancellation policy, outputs, and how deployment is restricted to the tested revision.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of GitHub Actions Events, Jobs, Dependencies, Matrix, and Concurrency for \'Design the workflow execution graph. Specify safe events, job dependencies, matrix axes, fail-fast behavior, concurrency keys, cancellation policy, outputs, and how deployment is restricted to the tested revision.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'GitHub Actions maps repository events to workflows, jobs, and steps. Job dependencies form a directed graph, matrices create controlled variants, and concurrency groups prevent obsolete or conflicting runs from consuming capacity or deploying simultaneously.',
-    'practical_example' => 'Pull requests launch duplicate PHP, database, and frontend jobs after every push. Old commits deploy after newer commits, two production releases overlap, and the team cannot tell which outputs belong to which matrix variant.',
+Explain the missing file even if build finishes first. Gate verify on build with a job dependency. Add a file handoff with the same artifact name on both jobs.',
+    'plain_explanation' => 'An Actions workflow starts on an event. A job runs steps on its own runner. Files from an earlier step can be used by later steps in the same job. A different job needs an explicit handoff.',
+    'practical_example' => 'verify begins after successful build and reads the exact build artifact for that workflow run.',
     'interview_question' => 'Design the workflow execution graph. Specify safe events, job dependencies, matrix axes, fail-fast behavior, concurrency keys, cancellation policy, outputs, and how deployment is restricted to the tested revision.',
-    'model_answer' => 'GitHub Actions maps repository events to workflows, jobs, and steps. Job dependencies form a directed graph, matrices create controlled variants, and concurrency groups prevent obsolete or conflicting runs from consuming capacity or deploying simultaneously. A workflow is a versioned YAML program triggered by events. GitHub Actions maps repository events to workflows, jobs, and steps. Job dependencies form a directed graph, matrices create controlled variants, and concurrency groups prevent obsolete or conflicting runs from consuming capacity or deploying simultaneously. The main failure to prevent is: A concurrency group omits the environment or a deployment job checks out a moving branch. Two releases mutate production together or the deployed SHA differs from the tested SHA. Verify Event boundary with a focused assertion, state query, log, metric, or reproducible operational check for GitHub Actions Events, Jobs, Dependencies, Matrix, and Concurrency.',
+    'model_answer' => 'GitHub Actions maps repository events to workflows, jobs, and steps. Job dependencies form a directed graph, matrices create controlled variants, and concurrency groups prevent obsolete or conflicting runs from consuming capacity or deploying simultaneously. A workflow is a versioned YAML program triggered by events. An Actions workflow starts on an event. A job runs steps on its own runner. Files from an earlier step can be used by later steps in the same job. A different job needs an explicit handoff. verify begins after successful build and reads the exact build artifact for that workflow run.',
     'code' => 'on:
   pull_request:
   push: { branches: [main] }
@@ -46,9 +27,9 @@ jobs:
       matrix: { php: [\'8.3\', \'8.5\'], database: [mariadb, mysql] }
   build:
     needs: [backend, frontend]',
-    'reference_solution' => 'GitHub Actions maps repository events to workflows, jobs, and steps. Job dependencies form a directed graph, matrices create controlled variants, and concurrency groups prevent obsolete or conflicting runs from consuming capacity or deploying simultaneously. A workflow is a versioned YAML program triggered by events. GitHub Actions maps repository events to workflows, jobs, and steps. Job dependencies form a directed graph, matrices create controlled variants, and concurrency groups prevent obsolete or conflicting runs from consuming capacity or deploying simultaneously. The main failure to prevent is: A concurrency group omits the environment or a deployment job checks out a moving branch. Two releases mutate production together or the deployed SHA differs from the tested SHA. Verify Event boundary with a focused assertion, state query, log, metric, or reproducible operational check for GitHub Actions Events, Jobs, Dependencies, Matrix, and Concurrency.',
-    'common_mistake' => 'A concurrency group omits the environment or a deployment job checks out a moving branch. Two releases mutate production together or the deployed SHA differs from the tested SHA.',
-    'pitfall' => 'A concurrency group omits the environment or a deployment job checks out a moving branch. Two releases mutate production together or the deployed SHA differs from the tested SHA.',
+    'reference_solution' => 'GitHub Actions maps repository events to workflows, jobs, and steps. Job dependencies form a directed graph, matrices create controlled variants, and concurrency groups prevent obsolete or conflicting runs from consuming capacity or deploying simultaneously. A workflow is a versioned YAML program triggered by events. An Actions workflow starts on an event. A job runs steps on its own runner. Files from an earlier step can be used by later steps in the same job. A different job needs an explicit handoff. verify begins after successful build and reads the exact build artifact for that workflow run.',
+    'common_mistake' => 'A declared dependency controls order. The runner workspace still belongs to its job.',
+    'pitfall' => 'A declared dependency controls order. The runner workspace still belongs to its job.',
   ),
   'content' => 
   array (

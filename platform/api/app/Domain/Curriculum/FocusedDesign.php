@@ -8,8 +8,12 @@ final class FocusedDesign
         'oop-solid-1' => ['1-3', '2-0', 'php-oop:method-overrides', '1-8'],
         'solid-principles' => ['1-1', '1-4', '1-2', '1-5', '1-0'],
         'design-patterns-7' => [
+            'se:patterns-creational:abstract-factory', 'se:patterns-creational:prototype', 'se:patterns-creational:singleton',
             'se:patterns-creational:factory-method', 'se:patterns-creational:builder',
+            'se:patterns-structural:bridge', 'se:patterns-structural:composite', 'se:patterns-structural:flyweight',
             'se:patterns-structural:adapter', 'se:patterns-structural:decorator', 'se:patterns-structural:facade', 'se:patterns-structural:proxy',
+            'se:patterns-behavioral:interpreter', 'se:patterns-behavioral:iterator', 'se:patterns-behavioral:mediator',
+            'se:patterns-behavioral:memento', 'se:patterns-behavioral:template-method', 'se:patterns-behavioral:visitor',
             'se:patterns-behavioral:strategy', 'se:patterns-behavioral:observer', 'se:patterns-behavioral:command',
             'se:patterns-behavioral:state', 'se:patterns-behavioral:chain-of-responsibility', '7-3',
         ],
@@ -32,15 +36,11 @@ final class FocusedDesign
     private const ARCHIVED = [
         'oop-solid-1' => [
             'php-oop:instance-state', 'php-oop:method-parameters', '1-9', 'php-oop:resource-lifetime',
-            '0-15', '1-7', '10-2', '10-3', '0-21', 'php-oop:object-cloning',
+            '0-15', '1-7', '10-3', '0-21', 'php-oop:object-cloning',
             '2-2', '2-3', '2-4', '2-5', '2-6', '2-7', 'php-oop:anonymous-classes',
         ],
         'design-patterns-7' => [
             '7-7',
-            'se:patterns-creational:abstract-factory', 'se:patterns-creational:prototype', 'se:patterns-creational:singleton',
-            'se:patterns-structural:bridge', 'se:patterns-structural:composite', 'se:patterns-structural:flyweight',
-            'se:patterns-behavioral:interpreter', 'se:patterns-behavioral:iterator', 'se:patterns-behavioral:mediator',
-            'se:patterns-behavioral:memento', 'se:patterns-behavioral:template-method', 'se:patterns-behavioral:visitor',
         ],
     ];
 
@@ -66,7 +66,13 @@ final class FocusedDesign
         $topics ??= (require database_path('curriculum/focused-oop-solid.php'))
             + (require database_path('curriculum/focused-patterns.php'));
 
-        return $topics[$key] ?? null;
+        if (! isset($topics[$key])) {
+            return null;
+        }
+        static $reviews;
+        $reviews ??= require database_path('curriculum/focused-reviews.php');
+
+        return $topics[$key] + ['review' => $reviews[$key]];
     }
 
     public static function group(string $key): ?string
@@ -119,6 +125,12 @@ final class FocusedDesign
             $question['weight'] = $index < 4 ? 15 : ($index === 4 ? 0 : 40);
         }
         unset($question);
+
+        $lesson['goal'] = $topic['review'][0];
+        [, $question, $failure, $verification] = $topic['review'];
+        $lesson['teaching']['interview']['followUps'][] = [
+            'question' => $question, 'guidance' => $failure.' '.$verification,
+        ];
 
         return $lesson;
     }

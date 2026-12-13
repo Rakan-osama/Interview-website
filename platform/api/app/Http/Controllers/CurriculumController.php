@@ -41,7 +41,9 @@ class CurriculumController extends Controller
             ->orderBy('position')->get();
         $completed = $this->completedLessonIds($request);
 
-        return response()->json(['data' => $tracks->map(fn (Track $track) => $this->trackPayload($track, $completed))]);
+        $practice = $this->practiceSummary();
+
+        return response()->json(['data' => $tracks->map(fn (Track $track) => $this->trackPayload($track, $completed, $practice))]);
     }
 
     public function track(Request $request, string $trackSlug): JsonResponse
@@ -58,7 +60,7 @@ class CurriculumController extends Controller
         $projectCases = TrackProjectCases::all($this->catalog);
 
         return response()->json(['data' => [
-            ...$this->trackPayload($track, $this->completedLessonIds($request), withInterview: true),
+            ...$this->trackPayload($track, $this->completedLessonIds($request), $this->practiceSummary($track->id), withInterview: true),
             'projectCase' => $projectCases[$track->slug] ?? null,
         ]]);
     }
@@ -108,7 +110,26 @@ class CurriculumController extends Controller
         return response()->json(['data' => ['path' => $paths[$view] ?? '/dashboard']]);
     }
 
-    private function trackPayload(Track $track, array $completed = [], bool $withInterview = false): array
+    private function practiceSummary(?string $trackId = null): array
+    {
+        $latest = DB::table('lesson_questions')->selectRaw('lesson_id, MAX(version) AS v')->groupBy('lesson_id');
+        $rows = DB::table('lesson_questions as q')
+            ->joinSub($latest, 'latest', fn ($join) => $join->on('latest.lesson_id', 'q.lesson_id')->on('latest.v', 'q.version'))
+            ->join('lessons as l', 'l.id', 'q.lesson_id')
+            ->whereNull('l.retired_at')
+            ->when($trackId, fn ($query) => $query->where('l.track_id', $trackId))
+            ->selectRaw('q.lesson_id, q.difficulty, MAX(q.version) AS version, COUNT(*) AS total')
+            ->groupBy('q.lesson_id', 'q.difficulty')->get();
+        $summary = [];
+        foreach ($rows as $row) {
+            $summary[$row->lesson_id]['version'] = (int) $row->version;
+            $summary[$row->lesson_id]['counts'][$row->difficulty] = (int) $row->total;
+        }
+
+        return $summary;
+    }
+
+    private function trackPayload(Track $track, array $completed, array $practice, bool $withInterview = false): array
     {
         return [
             'id' => $track->id, 'slug' => $track->slug, 'title' => $track->title,
@@ -118,6 +139,8 @@ class CurriculumController extends Controller
             'lessons' => $track->lessons->map(fn (Lesson $lesson) => [
                 'id' => $lesson->id, 'slug' => $lesson->slug, 'legacyKey' => $lesson->legacy_key,
                 'title' => $lesson->title, 'objective' => $lesson->objective ?? '',
+                'questionVersion' => $practice[$lesson->id]['version'] ?? null,
+                'practiceByDifficulty' => (object) (str_starts_with((string) $lesson->legacy_key, 'track-exam:') ? [] : ($practice[$lesson->id]['counts'] ?? [])),
                 'sortOrder' => $lesson->position, 'completed' => in_array($lesson->id, $completed, true),
                 'isTrackExam' => $lesson->legacy_key === 'track-exam:'.$track->slug,
                 'group' => FocusedDesign::group((string) $lesson->legacy_key),

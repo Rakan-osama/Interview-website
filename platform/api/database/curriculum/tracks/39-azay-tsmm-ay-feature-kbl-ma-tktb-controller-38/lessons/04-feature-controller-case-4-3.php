@@ -7,37 +7,18 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Feature Controller · Case 4, apply it to the decision \'How would you prove that a feature cannot oversell?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'State the exact capacity invariant. Use a shared database guard.
+    'objective' => 'Review a two-session interleaving for a slot with one remaining unit.',
+    'explanation' => 'An oversell guarantee must hold where the competing writes meet. A shared conditional update can grant a hold only while capacity remains. Include holds and confirmations in the authoritative capacity calculation and expire holds consistently.
 
-The core idea
-Run overlapping transactions on the target database.
-
-Treat Feature Controller · Case 4 as a contract at the boundary raised by this question: How would you prove that a feature cannot oversell? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Feature Controller · Case 4 from the scenario input through the decision point to the result for \'How would you prove that a feature cannot oversell?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Feature Controller · Case 4 and must resolve this concrete requirement: How would you prove that a feature cannot oversell? Acceptance evidence covers State the exact capacity invariant, Use a shared database guard, Run overlapping transactions on the target database, Test expiry, retry and late confirmation, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Feature Controller · Case 4 decision answers \'How would you prove that a feature cannot oversell?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Feature Controller · Case 4 implementation answers \'How would you prove that a feature cannot oversell?\' without proving State the exact capacity invariant. The result can appear correct while Test expiry, retry and late confirmation remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Feature Controller · Case 4 design for \'How would you prove that a feature cannot oversell?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Feature Controller · Case 4 for \'How would you prove that a feature cannot oversell?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'State the exact capacity invariant. Use a shared database guard.',
-    'practical_example' => 'The team is implementing Feature Controller · Case 4 and must resolve this concrete requirement: How would you prove that a feature cannot oversell? Acceptance evidence covers State the exact capacity invariant, Use a shared database guard, Run overlapping transactions on the target database, Test expiry, retry and late confirmation, so the review can distinguish the intended result from a superficially successful implementation.',
+Explain why the final counter of zero does not establish a correct allocation. Write a conditional allocation update or choose a transaction lock around a truthful current count. Test simultaneous holds, expiry release, and late confirmation.',
+    'plain_explanation' => 'An oversell guarantee must hold where the competing writes meet. A shared conditional update can grant a hold only while capacity remains. Include holds and confirmations in the authoritative capacity calculation and expire holds consistently.',
+    'practical_example' => 'One hold succeeds and one receives unavailable. The durable count and hold records agree under the chosen guard.',
     'interview_question' => 'How would you prove that a feature cannot oversell? Answer requirements: address State the exact capacity invariant; Use a shared database guard; Run overlapping transactions on the target database; Test expiry, retry and late confirmation. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'State the exact capacity invariant. Use a shared database guard. Run overlapping transactions on the target database. State the exact capacity invariant. Use a shared database guard. The main failure to prevent is: The Feature Controller · Case 4 implementation answers \'How would you prove that a feature cannot oversell?\' without proving State the exact capacity invariant. The result can appear correct while Test expiry, retry and late confirmation remains unverified, leaving the exact failure named by the question undetected. Verify State the exact capacity invariant with a focused assertion, state query, log, metric, or reproducible operational check for Feature Controller · Case 4.',
+    'model_answer' => 'State the exact capacity invariant. Use a shared database guard. Run overlapping transactions on the target database. An oversell guarantee must hold where the competing writes meet. A shared conditional update can grant a hold only while capacity remains. Include holds and confirmations in the authoritative capacity calculation and expire holds consistently. One hold succeeds and one receives unavailable. The durable count and hold records agree under the chosen guard.',
     'code' => NULL,
-    'reference_solution' => 'State the exact capacity invariant. Use a shared database guard. Run overlapping transactions on the target database. State the exact capacity invariant. Use a shared database guard. The main failure to prevent is: The Feature Controller · Case 4 implementation answers \'How would you prove that a feature cannot oversell?\' without proving State the exact capacity invariant. The result can appear correct while Test expiry, retry and late confirmation remains unverified, leaving the exact failure named by the question undetected. Verify State the exact capacity invariant with a focused assertion, state query, log, metric, or reproducible operational check for Feature Controller · Case 4.',
-    'common_mistake' => 'The Feature Controller · Case 4 implementation answers \'How would you prove that a feature cannot oversell?\' without proving State the exact capacity invariant. The result can appear correct while Test expiry, retry and late confirmation remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Feature Controller · Case 4 implementation answers \'How would you prove that a feature cannot oversell?\' without proving State the exact capacity invariant. The result can appear correct while Test expiry, retry and late confirmation remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'State the exact capacity invariant. Use a shared database guard. Run overlapping transactions on the target database. An oversell guarantee must hold where the competing writes meet. A shared conditional update can grant a hold only while capacity remains. Include holds and confirmations in the authoritative capacity calculation and expire holds consistently. One hold succeeds and one receives unavailable. The durable count and hold records agree under the chosen guard.',
+    'common_mistake' => 'Check both the capacity counter and every record that occupies a unit.',
+    'pitfall' => 'Check both the capacity counter and every record that occupies a unit.',
   ),
   'content' => 
   array (

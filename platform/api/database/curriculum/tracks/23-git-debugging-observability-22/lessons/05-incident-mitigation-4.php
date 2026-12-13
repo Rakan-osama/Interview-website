@@ -7,37 +7,18 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Incident mitigation, apply it to the decision \'Error rates spike after deployment. How do you choose rollback versus a forward fix?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Assess user impact and correlate with the release, then use a safe rollback or feature disablement if compatibility permits. Preserve evidence, avoid destructive database reversal, communicate status and monitor recovery.
+    'objective' => 'Choose a mitigation for a checkout incident affecting one newly enabled region.',
+    'explanation' => 'Incident mitigation reduces harm while the cause may still be uncertain. Use evidence to choose a reversible action. Confirm user impact recedes, then investigate remaining causes and turn findings into owned follow-up work.
 
-The core idea
-Follow with root-cause analysis, a regression test and preventive action; prefer reversible mitigations under uncertainty.
-
-Treat Incident mitigation as a contract at the boundary raised by this question: Error rates spike after deployment. How do you choose rollback versus a forward fix? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Incident mitigation from the scenario input through the decision point to the result for \'Error rates spike after deployment. How do you choose rollback versus a forward fix?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Incident mitigation and must resolve this concrete requirement: Error rates spike after deployment. How do you choose rollback versus a forward fix? Acceptance evidence covers impact first, safe rollback, evidence monitor, followup test, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Incident mitigation decision answers \'Error rates spike after deployment. How do you choose rollback versus a forward fix?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Incident mitigation implementation answers \'Error rates spike after deployment. How do you choose rollback versus a forward fix?\' without proving impact first. The result can appear correct while followup test remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Incident mitigation design for \'Error rates spike after deployment. How do you choose rollback versus a forward fix?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Incident mitigation for \'Error rates spike after deployment. How do you choose rollback versus a forward fix?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Assess user impact and correlate with the release, then use a safe rollback or feature disablement if compatibility permits. Preserve evidence, avoid destructive database reversal, communicate status and monitor recovery.',
-    'practical_example' => 'The team is implementing Incident mitigation and must resolve this concrete requirement: Error rates spike after deployment. How do you choose rollback versus a forward fix? Acceptance evidence covers impact first, safe rollback, evidence monitor, followup test, so the review can distinguish the intended result from a superficially successful implementation.',
+Identify the affected users and compare the segmented and global readings. Pick the smallest reversible mitigation that acts on the affected population. Choose recovery signals and decide what to investigate afterward.',
+    'plain_explanation' => 'Incident mitigation reduces harm while the cause may still be uncertain. Use evidence to choose a reversible action. Confirm user impact recedes, then investigate remaining causes and turn findings into owned follow-up work.',
+    'practical_example' => 'Disable the new feature for the affected cohort, monitor EU success, and retain incident evidence for follow-up.',
     'interview_question' => 'Error rates spike after deployment. How do you choose rollback versus a forward fix? Answer requirements: address impact first; safe rollback; evidence monitor; followup test. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Assess user impact and correlate with the release, then use a safe rollback or feature disablement if compatibility permits. Preserve evidence, avoid destructive database reversal, communicate status and monitor recovery. Follow with root-cause analysis, a regression test and preventive action; prefer reversible mitigations under uncertainty. Assess user impact and correlate with the release, then use a safe rollback or feature disablement if compatibility permits. Preserve evidence, avoid destructive database reversal, communicate status and monitor recovery. The main failure to prevent is: The Incident mitigation implementation answers \'Error rates spike after deployment. How do you choose rollback versus a forward fix?\' without proving impact first. The result can appear correct while followup test remains unverified, leaving the exact failure named by the question undetected. Verify impact first with a focused assertion, state query, log, metric, or reproducible operational check for Incident mitigation.',
+    'model_answer' => 'Assess user impact and correlate with the release, then use a safe rollback or feature disablement if compatibility permits. Preserve evidence, avoid destructive database reversal, communicate status and monitor recovery. Follow with root-cause analysis, a regression test and preventive action; prefer reversible mitigations under uncertainty. Incident mitigation reduces harm while the cause may still be uncertain. Use evidence to choose a reversible action. Confirm user impact recedes, then investigate remaining causes and turn findings into owned follow-up work. Disable the new feature for the affected cohort, monitor EU success, and retain incident evidence for follow-up.',
     'code' => NULL,
-    'reference_solution' => 'Assess user impact and correlate with the release, then use a safe rollback or feature disablement if compatibility permits. Preserve evidence, avoid destructive database reversal, communicate status and monitor recovery. Follow with root-cause analysis, a regression test and preventive action; prefer reversible mitigations under uncertainty. Assess user impact and correlate with the release, then use a safe rollback or feature disablement if compatibility permits. Preserve evidence, avoid destructive database reversal, communicate status and monitor recovery. The main failure to prevent is: The Incident mitigation implementation answers \'Error rates spike after deployment. How do you choose rollback versus a forward fix?\' without proving impact first. The result can appear correct while followup test remains unverified, leaving the exact failure named by the question undetected. Verify impact first with a focused assertion, state query, log, metric, or reproducible operational check for Incident mitigation.',
-    'common_mistake' => 'The Incident mitigation implementation answers \'Error rates spike after deployment. How do you choose rollback versus a forward fix?\' without proving impact first. The result can appear correct while followup test remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Incident mitigation implementation answers \'Error rates spike after deployment. How do you choose rollback versus a forward fix?\' without proving impact first. The result can appear correct while followup test remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Assess user impact and correlate with the release, then use a safe rollback or feature disablement if compatibility permits. Preserve evidence, avoid destructive database reversal, communicate status and monitor recovery. Follow with root-cause analysis, a regression test and preventive action; prefer reversible mitigations under uncertainty. Incident mitigation reduces harm while the cause may still be uncertain. Use evidence to choose a reversible action. Confirm user impact recedes, then investigate remaining causes and turn findings into owned follow-up work. Disable the new feature for the affected cohort, monitor EU success, and retain incident evidence for follow-up.',
+    'common_mistake' => 'A global average can hide a large regression in a smaller group.',
+    'pitfall' => 'A global average can hide a large regression in a smaller group.',
   ),
   'content' => 
   array (

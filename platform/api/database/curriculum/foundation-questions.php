@@ -1,0 +1,136 @@
+<?php
+
+return [
+    'fx-quotes' => [
+        'Why store USD 12.34 as 1234 in a cents ledger?',
+        'A quote says 0.92 EUR per USD. Which property determines whether to multiply or divide?',
+        'Why must a 50-cent charge name the currency of the amount deducted?',
+        'Two conversions disagree by one cent at a half-unit boundary. Which rule must the services share?',
+    ],
+    'asymptotic-bounds' => [
+        'Which guarantee is still true if a linear scan is described as O(n²)?',
+        'Which bound captures both upper and lower growth for a loop visiting every element once?',
+        'How do you distinguish finding the target first from finding it last?',
+        'What quantity needs a stated probability distribution over possible inputs?',
+    ],
+    'amortized-analysis' => [
+        'How can occasional expensive copies coexist with constant cost per append over a sequence?',
+        'Which operation moves existing entries when an array runs out of space?',
+        'Why does doubling capacity avoid copying the whole array on every append?',
+        'Which guarantee is missing if one individual append can still stall a request?',
+    ],
+    'hashing-collisions' => [
+        'What happened when two unrelated customer IDs landed in bucket 17?',
+        'Which measure rises when entries double but the number of buckets stays fixed?',
+        'How can bucket 17 retain both customers without overwriting either entry?',
+        'Which operation must redistribute keys when the bucket count changes?',
+    ],
+    'balanced-search-trees' => [
+        'What limits the number of comparisons on a root-to-leaf search path?',
+        'Which rule allows a lookup to reject the entire right subtree for a smaller key?',
+        'How can an unbalanced tree change local structure while keeping sorted traversal intact?',
+        'Which operation returns all bookings between two ordered date keys?',
+    ],
+    'tries-prefixes' => [
+        'What lets a dictionary store both car and cart at once?',
+        'What path do carbon and cart share before they branch?',
+        'Why might byte-based and character-based lookup walk different numbers of edges for café?',
+        'Which input size drives the number of traversed edges during exact lookup?',
+    ],
+    'sorting-stability' => [
+        'Which property preserves arrival order for two equally urgent tickets?',
+        'What must give consistent results when comparing priorities in opposite directions?',
+        'Which step divides a quicksort input around a pivot?',
+        'Which extra field makes same-timestamp events deterministic across independent runs?',
+    ],
+    'backtracking' => [
+        'What does selecting one free seat represent before exploring the remaining guests?',
+        'Why must a failed seating branch release its reserved seats?',
+        'What ends recursion once every guest has an assignment?',
+        'Which technique discards a branch immediately when remaining capacity is insufficient?',
+    ],
+    'dijkstra' => [
+        'How can a path costing 7 replace an existing tentative distance of 10?',
+        'Which vertex has a final shortest distance after a valid minimum extraction?',
+        'Which condition prevents a later edge from reducing an already finalized shortest path?',
+        'Why should the heap record for distance 10 be ignored after a better distance of 7 was found?',
+    ],
+    'processes-threads' => [
+        'Why can separate PHP workers each have their own variable at the same numeric address?',
+        'What execution unit can share a process heap while keeping an independent stack?',
+        'What work happens when a CPU stops one task and resumes another?',
+        'What state describes a worker ready for CPU time but waiting in the scheduler queue?',
+    ],
+    'virtual-memory' => [
+        'What kind of address does application code use before hardware translation?',
+        'Which memory measure describes the pages currently present in RAM?',
+        'What event can occur when a process first touches a mapped page lacking a current translation?',
+        'Why could a long-lived worker still hold objects after a request ends?',
+    ],
+    'file-descriptors' => [
+        'What process-local identifier does a socket read refer to?',
+        'Why can one synchronous read prevent an event loop from serving other sockets?',
+        'What does a poll notification establish before a read attempt?',
+        'Why should a 40-byte read from a 100-byte frame be buffered?',
+    ],
+    'atomicity-races' => [
+        'Which property must a conditional decrement provide to protect one remaining unit?',
+        'Which part of an account update needs protection from overlapping writers?',
+        'What happened if two increments starting at 10 leave the counter at 11?',
+        'Why does a mutex in one process fail to coordinate a second application host?',
+    ],
+    'visibility-ordering' => [
+        'Which relation guarantees the consumer can observe writes ordered before a signal?',
+        'What step makes a fully initialized configuration available to other threads?',
+        'What problem arises when two threads access the same location without coordination and one writes?',
+        'How can a lock establish a safe handoff between a writer and a reader?',
+    ],
+    'cohesion-coupling' => [
+        'Why might tax calculation and tax rounding belong in the same module?',
+        'What increases when a billing policy directly imports details of five payment SDKs?',
+        'What principle keeps storage layout behind an account lookup operation?',
+        'What should describe whether a missing account yields null or an exception?',
+    ],
+    'modular-monoliths' => [
+        'What boundary groups inventory behavior and the state it owns inside one application?',
+        'What dependency shape appears when billing imports shipping and shipping imports billing?',
+        'Which responsibility sequences reservation and payment across two modules?',
+        'What stays shared when multiple modules are released as one application artifact?',
+    ],
+    'ports-adapters' => [
+        'What boundary lets checkout request a charge without knowing a specific provider?',
+        'What converts a gateway SDK response into the domain payment result?',
+        'Which rule keeps infrastructure references outside the domain package?',
+        'Which test can expose a real mismatch between a database adapter and its schema?',
+    ],
+    'requirements-verification' => [
+        'How do you check that the proposed refund workflow solves the merchant problem?',
+        'How do you check implementation behavior against the accepted refund specification?',
+        'Which concrete requirement can pin down the outcome of refunding 101 against a payment of 100?',
+        'How should a p95 response-time target be classified alongside functional behavior?',
+    ],
+    'iterative-risk' => [
+        'What delivery unit takes one checkout path through UI, API and persistence?',
+        'Why would an uncertain gateway guarantee deserve investigation before cosmetic polish?',
+        'Which process turns an observed pilot failure into the next design change?',
+        'Where should a team state that the first release excludes split shipments?',
+    ],
+    'technical-debt' => [
+        'What cost accumulates when a shortcut makes every future invoice change harder?',
+        'What protects current behavior before changing an undocumented calculation?',
+        'Which quality improves if a change needs fewer coordinated edits across modules?',
+        'Which explicit condition can make removal of a temporary adapter mandatory?',
+    ],
+    'cqrs-event-sourcing' => [
+        'What expresses an intent to reserve inventory that may still be rejected?',
+        'What structure serves a precomputed stock display without enforcing writes?',
+        'What ordered history can reconstruct an aggregate from accepted facts?',
+        'What processing step turns new reservation events into a dashboard balance?',
+    ],
+    'logical-clocks' => [
+        'Which scalar counter advances on local events and incorporates received timestamps?',
+        'What relation holds when sending a message must precede its receipt?',
+        'How should two independent offline writes be classified when neither observes the other?',
+        'Which clock can expose incomparable histories using one counter per participant?',
+    ],
+];

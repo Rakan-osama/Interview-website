@@ -22,7 +22,7 @@ final class EnglishCurriculumTest extends TestCase
         $catalog = app(CurriculumCatalog::class);
         $this->assertSame(count($catalog->tracks()), DB::table('lessons')->whereNull('retired_at')->distinct()->count('track_id'));
         $this->assertSame(count($catalog->lessons()), DB::table('lessons')->whereNull('retired_at')->count());
-        $this->assertDatabaseCount('concepts', 184);
+        $this->assertDatabaseCount('concepts', 206);
         $this->assertDatabaseCount('feature_guides', 16);
         $this->assertDatabaseCount('resources', 12);
         $this->assertDatabaseCount('projects', 7);

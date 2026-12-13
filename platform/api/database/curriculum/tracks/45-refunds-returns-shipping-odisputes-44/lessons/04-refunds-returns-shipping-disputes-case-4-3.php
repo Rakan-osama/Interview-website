@@ -7,37 +7,18 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Refunds Returns Shipping Disputes · Case 4, apply it to the decision \'How should a refund timeout after provider execution be handled?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Keep the operation unknown or pending. Retain the amount reservation.
+    'objective' => 'Handle a lost response from the provider after executing a requested refund.',
+    'explanation' => 'A refund timeout does not release its reservation. The provider may already have moved money. Record the outcome as unresolved and reconcile the same refund identity. Release or move the reserved amount only according to authoritative evidence.
 
-The core idea
-Reuse the same reference for query or retry.
-
-Treat Refunds Returns Shipping Disputes · Case 4 as a contract at the boundary raised by this question: How should a refund timeout after provider execution be handled? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Refunds Returns Shipping Disputes · Case 4 from the scenario input through the decision point to the result for \'How should a refund timeout after provider execution be handled?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Refunds Returns Shipping Disputes · Case 4 and must resolve this concrete requirement: How should a refund timeout after provider execution be handled? Acceptance evidence covers Keep the operation unknown or pending, Retain the amount reservation, Reuse the same reference for query or retry, Reconcile before releasing or submitting a new refund, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Refunds Returns Shipping Disputes · Case 4 decision answers \'How should a refund timeout after provider execution be handled?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Refunds Returns Shipping Disputes · Case 4 implementation answers \'How should a refund timeout after provider execution be handled?\' without proving Keep the operation unknown or pending. The result can appear correct while Reconcile before releasing or submitting a new refund remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Refunds Returns Shipping Disputes · Case 4 design for \'How should a refund timeout after provider execution be handled?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Refunds Returns Shipping Disputes · Case 4 for \'How should a refund timeout after provider execution be handled?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Keep the operation unknown or pending. Retain the amount reservation.',
-    'practical_example' => 'The team is implementing Refunds Returns Shipping Disputes · Case 4 and must resolve this concrete requirement: How should a refund timeout after provider execution be handled? Acceptance evidence covers Keep the operation unknown or pending, Retain the amount reservation, Reuse the same reference for query or retry, Reconcile before releasing or submitting a new refund, so the review can distinguish the intended result from a superficially successful implementation.',
+Compute what remains available while R17 is unresolved. Choose an identity to use for lookup or a documented safe retry. Describe distinct transitions for verified success and verified failure.',
+    'plain_explanation' => 'A refund timeout does not release its reservation. The provider may already have moved money. Record the outcome as unresolved and reconcile the same refund identity. Release or move the reserved amount only according to authoritative evidence.',
+    'practical_example' => 'Only 50 remains available while R17 is unresolved, so the 60 request cannot reserve. Reconciliation of K17 later confirms or releases the amount exactly once.',
     'interview_question' => 'How should a refund timeout after provider execution be handled? Answer requirements: address Keep the operation unknown or pending; Retain the amount reservation; Reuse the same reference for query or retry; Reconcile before releasing or submitting a new refund. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Keep the operation unknown or pending. Retain the amount reservation. Reuse the same reference for query or retry. Keep the operation unknown or pending. Retain the amount reservation. The main failure to prevent is: The Refunds Returns Shipping Disputes · Case 4 implementation answers \'How should a refund timeout after provider execution be handled?\' without proving Keep the operation unknown or pending. The result can appear correct while Reconcile before releasing or submitting a new refund remains unverified, leaving the exact failure named by the question undetected. Verify Keep the operation unknown or pending with a focused assertion, state query, log, metric, or reproducible operational check for Refunds Returns Shipping Disputes · Case 4.',
+    'model_answer' => 'Keep the operation unknown or pending. Retain the amount reservation. Reuse the same reference for query or retry. A refund timeout does not release its reservation. The provider may already have moved money. Record the outcome as unresolved and reconcile the same refund identity. Release or move the reserved amount only according to authoritative evidence. Only 50 remains available while R17 is unresolved, so the 60 request cannot reserve. Reconciliation of K17 later confirms or releases the amount exactly once.',
     'code' => NULL,
-    'reference_solution' => 'Keep the operation unknown or pending. Retain the amount reservation. Reuse the same reference for query or retry. Keep the operation unknown or pending. Retain the amount reservation. The main failure to prevent is: The Refunds Returns Shipping Disputes · Case 4 implementation answers \'How should a refund timeout after provider execution be handled?\' without proving Keep the operation unknown or pending. The result can appear correct while Reconcile before releasing or submitting a new refund remains unverified, leaving the exact failure named by the question undetected. Verify Keep the operation unknown or pending with a focused assertion, state query, log, metric, or reproducible operational check for Refunds Returns Shipping Disputes · Case 4.',
-    'common_mistake' => 'The Refunds Returns Shipping Disputes · Case 4 implementation answers \'How should a refund timeout after provider execution be handled?\' without proving Keep the operation unknown or pending. The result can appear correct while Reconcile before releasing or submitting a new refund remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Refunds Returns Shipping Disputes · Case 4 implementation answers \'How should a refund timeout after provider execution be handled?\' without proving Keep the operation unknown or pending. The result can appear correct while Reconcile before releasing or submitting a new refund remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Keep the operation unknown or pending. Retain the amount reservation. Reuse the same reference for query or retry. A refund timeout does not release its reservation. The provider may already have moved money. Record the outcome as unresolved and reconcile the same refund identity. Release or move the reserved amount only according to authoritative evidence. Only 50 remains available while R17 is unresolved, so the 60 request cannot reserve. Reconciliation of K17 later confirms or releases the amount exactly once.',
+    'common_mistake' => 'Time spent waiting does not by itself change money movement or refund capacity.',
+    'pitfall' => 'Time spent waiting does not by itself change money movement or refund capacity.',
   ),
   'content' => 
   array (

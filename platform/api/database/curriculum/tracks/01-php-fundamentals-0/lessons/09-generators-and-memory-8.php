@@ -7,37 +7,20 @@ return array (
   'position' => 8,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Generators and memory, apply it to the decision \'Process a 2 GB CSV in PHP without loading every row. Where does yield help, and what can still exhaust memory?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Read incrementally with fopen and fgetcsv, yielding one validated row at a time. Close the resource in finally.
+    'objective' => 'Stop reading immediately after finding the first ready row.',
+    'explanation' => 'A generator can produce one item at a time. That only helps if the consumer asks for items one at a time too. Look at the count of rows read before a search finds the first match.
 
-The core idea
-Keep downstream consumers incremental and avoid iterator_to_array or retaining every result.
+A generator resumes when the caller asks for another item. It can process input without building a whole result array when the consumer only needs one item at a time.
 
-Treat Generators and memory as a contract at the boundary raised by this question: Process a 2 GB CSV in PHP without loading every row. Where does yield help, and what can still exhaust memory? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Generators and memory from the scenario input through the decision point to the result for \'Process a 2 GB CSV in PHP without loading every row. Where does yield help, and what can still exhaust memory?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Generators and memory and must resolve this concrete requirement: Process a 2 GB CSV in PHP without loading every row. Where does yield help, and what can still exhaust memory? Acceptance evidence covers stream source, yield, resource cleanup, bounded memory, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Generators and memory decision answers \'Process a 2 GB CSV in PHP without loading every row. Where does yield help, and what can still exhaust memory?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Generators and memory implementation answers \'Process a 2 GB CSV in PHP without loading every row. Where does yield help, and what can still exhaust memory?\' without proving stream source. The result can appear correct while bounded memory remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Generators and memory design for \'Process a 2 GB CSV in PHP without loading every row. Where does yield help, and what can still exhaust memory?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Generators and memory for \'Process a 2 GB CSV in PHP without loading every row. Where does yield help, and what can still exhaust memory?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Read incrementally with fopen and fgetcsv, yielding one validated row at a time. Close the resource in finally.',
-    'practical_example' => 'The team is implementing Generators and memory and must resolve this concrete requirement: Process a 2 GB CSV in PHP without loading every row. Where does yield help, and what can still exhaust memory? Acceptance evidence covers stream source, yield, resource cleanup, bounded memory, so the review can distinguish the intended result from a superficially successful implementation.',
+Converting a generator to an array still collects all values. A generator may also read from an implementation that buffers input before yielding. Measure peak memory for the complete path, including the consumer and input driver.',
+    'plain_explanation' => 'A generator can produce one item at a time. That only helps if the consumer asks for items one at a time too. Look at the count of rows read before a search finds the first match.',
+    'practical_example' => 'Starter: Found 2; read 10 rows. Fixed: Found 2; read 2 rows.',
     'interview_question' => 'Process a 2 GB CSV in PHP without loading every row. Where does yield help, and what can still exhaust memory? Answer requirements: address stream source; yield; resource cleanup; bounded memory. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Read incrementally with fopen and fgetcsv, yielding one validated row at a time. Close the resource in finally. Keep downstream consumers incremental and avoid iterator_to_array or retaining every result. Read incrementally with fopen and fgetcsv, yielding one validated row at a time. Close the resource in finally. The main failure to prevent is: The Generators and memory implementation answers \'Process a 2 GB CSV in PHP without loading every row. Where does yield help, and what can still exhaust memory?\' without proving stream source. The result can appear correct while bounded memory remains unverified, leaving the exact failure named by the question undetected. Verify stream source with a focused assertion, state query, log, metric, or reproducible operational check for Generators and memory.',
+    'model_answer' => 'Read incrementally with fopen and fgetcsv, yielding one validated row at a time. Close the resource in finally. Keep downstream consumers incremental and avoid iterator_to_array or retaining every result. A generator can produce one item at a time. That only helps if the consumer asks for items one at a time too. Look at the count of rows read before a search finds the first match. Starter: Found 2; read 10 rows. Fixed: Found 2; read 2 rows.',
     'code' => NULL,
-    'reference_solution' => 'Read incrementally with fopen and fgetcsv, yielding one validated row at a time. Close the resource in finally. Keep downstream consumers incremental and avoid iterator_to_array or retaining every result. Read incrementally with fopen and fgetcsv, yielding one validated row at a time. Close the resource in finally. The main failure to prevent is: The Generators and memory implementation answers \'Process a 2 GB CSV in PHP without loading every row. Where does yield help, and what can still exhaust memory?\' without proving stream source. The result can appear correct while bounded memory remains unverified, leaving the exact failure named by the question undetected. Verify stream source with a focused assertion, state query, log, metric, or reproducible operational check for Generators and memory.',
-    'common_mistake' => 'The Generators and memory implementation answers \'Process a 2 GB CSV in PHP without loading every row. Where does yield help, and what can still exhaust memory?\' without proving stream source. The result can appear correct while bounded memory remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Generators and memory implementation answers \'Process a 2 GB CSV in PHP without loading every row. Where does yield help, and what can still exhaust memory?\' without proving stream source. The result can appear correct while bounded memory remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Read incrementally with fopen and fgetcsv, yielding one validated row at a time. Close the resource in finally. Keep downstream consumers incremental and avoid iterator_to_array or retaining every result. A generator can produce one item at a time. That only helps if the consumer asks for items one at a time too. Look at the count of rows read before a search finds the first match. Starter: Found 2; read 10 rows. Fixed: Found 2; read 2 rows.',
+    'common_mistake' => 'Remove the conversion to an array so the loop pulls from the iterable directly.',
+    'pitfall' => 'Remove the conversion to an array so the loop pulls from the iterable directly.',
   ),
   'content' => 
   array (

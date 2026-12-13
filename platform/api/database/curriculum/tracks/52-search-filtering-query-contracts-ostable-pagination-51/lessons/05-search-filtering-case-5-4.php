@@ -7,37 +7,18 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Search & Filtering · Case 5, apply it to the decision \'When do you introduce a dedicated search engine?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Define relevance and query requirements first. Measure SQL and index performance.
+    'objective' => 'Choose between database text search and a dedicated projection based on measured needs.',
+    'explanation' => 'Choose a search engine from relevance, query, and operating requirements. A database may meet simple text search now. A dedicated index can improve specific features but costs synchronization, access control, and operational work.
 
-The core idea
-Account for operational and consistency costs.
-
-Treat Search & Filtering · Case 5 as a contract at the boundary raised by this question: When do you introduce a dedicated search engine? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Search & Filtering · Case 5 from the scenario input through the decision point to the result for \'When do you introduce a dedicated search engine?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Search & Filtering · Case 5 and must resolve this concrete requirement: When do you introduce a dedicated search engine? Acceptance evidence covers Define relevance and query requirements first, Measure SQL and index performance, Account for operational and consistency costs, Plan sync, rebuild and authorization, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Search & Filtering · Case 5 decision answers \'When do you introduce a dedicated search engine?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Search & Filtering · Case 5 implementation answers \'When do you introduce a dedicated search engine?\' without proving Define relevance and query requirements first. The result can appear correct while Plan sync, rebuild and authorization remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Search & Filtering · Case 5 design for \'When do you introduce a dedicated search engine?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Search & Filtering · Case 5 for \'When do you introduce a dedicated search engine?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Define relevance and query requirements first. Measure SQL and index performance.',
-    'practical_example' => 'The team is implementing Search & Filtering · Case 5 and must resolve this concrete requirement: When do you introduce a dedicated search engine? Acceptance evidence covers Define relevance and query requirements first, Measure SQL and index performance, Account for operational and consistency costs, Plan sync, rebuild and authorization, so the review can distinguish the intended result from a superficially successful implementation.',
+Separate performance already met from unmet relevance needs. Define a judged query set and compare known options. Include lifecycle, authorization, cost and freshness before choosing.',
+    'plain_explanation' => 'Choose a search engine from relevance, query, and operating requirements. A database may meet simple text search now. A dedicated index can improve specific features but costs synchronization, access control, and operational work.',
+    'practical_example' => 'The selection depends on measured relevance and operational feasibility. Dedicated search is justified only if it delivers needed behavior enough to cover its consistency and ownership costs.',
     'interview_question' => 'When do you introduce a dedicated search engine? Answer requirements: address Define relevance and query requirements first; Measure SQL and index performance; Account for operational and consistency costs; Plan sync, rebuild and authorization. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Define relevance and query requirements first. Measure SQL and index performance. Account for operational and consistency costs. Define relevance and query requirements first. Measure SQL and index performance. The main failure to prevent is: The Search & Filtering · Case 5 implementation answers \'When do you introduce a dedicated search engine?\' without proving Define relevance and query requirements first. The result can appear correct while Plan sync, rebuild and authorization remains unverified, leaving the exact failure named by the question undetected. Verify Define relevance and query requirements first with a focused assertion, state query, log, metric, or reproducible operational check for Search & Filtering · Case 5.',
+    'model_answer' => 'Define relevance and query requirements first. Measure SQL and index performance. Account for operational and consistency costs. Choose a search engine from relevance, query, and operating requirements. A database may meet simple text search now. A dedicated index can improve specific features but costs synchronization, access control, and operational work. The selection depends on measured relevance and operational feasibility. Dedicated search is justified only if it delivers needed behavior enough to cover its consistency and ownership costs.',
     'code' => NULL,
-    'reference_solution' => 'Define relevance and query requirements first. Measure SQL and index performance. Account for operational and consistency costs. Define relevance and query requirements first. Measure SQL and index performance. The main failure to prevent is: The Search & Filtering · Case 5 implementation answers \'When do you introduce a dedicated search engine?\' without proving Define relevance and query requirements first. The result can appear correct while Plan sync, rebuild and authorization remains unverified, leaving the exact failure named by the question undetected. Verify Define relevance and query requirements first with a focused assertion, state query, log, metric, or reproducible operational check for Search & Filtering · Case 5.',
-    'common_mistake' => 'The Search & Filtering · Case 5 implementation answers \'When do you introduce a dedicated search engine?\' without proving Define relevance and query requirements first. The result can appear correct while Plan sync, rebuild and authorization remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Search & Filtering · Case 5 implementation answers \'When do you introduce a dedicated search engine?\' without proving Define relevance and query requirements first. The result can appear correct while Plan sync, rebuild and authorization remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Define relevance and query requirements first. Measure SQL and index performance. Account for operational and consistency costs. Choose a search engine from relevance, query, and operating requirements. A database may meet simple text search now. A dedicated index can improve specific features but costs synchronization, access control, and operational work. The selection depends on measured relevance and operational feasibility. Dedicated search is justified only if it delivers needed behavior enough to cover its consistency and ownership costs.',
+    'common_mistake' => 'Use quality evidence on real query shapes, beyond a latency score for one query.',
+    'pitfall' => 'Use quality evidence on real query shapes, beyond a latency score for one query.',
   ),
   'content' => 
   array (

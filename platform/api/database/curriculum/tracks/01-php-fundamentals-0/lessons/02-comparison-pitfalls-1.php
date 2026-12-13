@@ -7,37 +7,20 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Comparison pitfalls, apply it to the decision \'An API returns status as "0". Explain the risk of == and empty(), and how you would check a required field.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Use === when type matters. empty("0") is true, so it can reject valid zero values.
+    'objective' => 'Accept any non-empty string as a status while rejecting missing, null, and non-string values.',
+    'explanation' => 'A required field can be present and still look false to PHP. The string "0" is a common example. Start by writing the input contract in words so the check matches actual business values.
 
-The core idea
-Use array_key_exists for key presence, distinguish null with an explicit check, and validate the accepted domain rather than relying on truthiness.
+Strict comparison checks both type and value. Loose comparison can convert inputs when their types differ. Normalize deliberately first if your business rule treats integer 0 and string "0" as equivalent.
 
-Treat Comparison pitfalls as a contract at the boundary raised by this question: An API returns status as "0". Explain the risk of == and empty(), and how you would check a required field. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Comparison pitfalls from the scenario input through the decision point to the result for \'An API returns status as "0". Explain the risk of == and empty(), and how you would check a required field.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Comparison pitfalls and must resolve this concrete requirement: An API returns status as "0". Explain the risk of == and empty(), and how you would check a required field. Acceptance evidence covers strict, empty, Criterion 2, null, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Comparison pitfalls decision answers \'An API returns status as "0". Explain the risk of == and empty(), and how you would check a required field.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Comparison pitfalls implementation answers \'An API returns status as "0". Explain the risk of == and empty(), and how you would check a required field.\' without proving strict. The result can appear correct while null remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Comparison pitfalls design for \'An API returns status as "0". Explain the risk of == and empty(), and how you would check a required field.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Comparison pitfalls for \'An API returns status as "0". Explain the risk of == and empty(), and how you would check a required field.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Use === when type matters. empty("0") is true, so it can reject valid zero values.',
-    'practical_example' => 'The team is implementing Comparison pitfalls and must resolve this concrete requirement: An API returns status as "0". Explain the risk of == and empty(), and how you would check a required field. Acceptance evidence covers strict, empty, Criterion 2, null, so the review can distinguish the intended result from a superficially successful implementation.',
+A configuration can distinguish a missing key, a null value and a valid value of 0. array_key_exists tests membership, isset tests existence with a non-null value, and empty combines several false-like cases.',
+    'plain_explanation' => 'A required field can be present and still look false to PHP. The string "0" is a common example. Start by writing the input contract in words so the check matches actual business values.',
+    'practical_example' => 'The starter rejects "0" and the missing field. The fixed version prints "0", then "paid", then the validation message for the missing field.',
     'interview_question' => 'An API returns status as "0". Explain the risk of == and empty(), and how you would check a required field. Answer requirements: address strict; empty; Required Evidence; null. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Use === when type matters. empty("0") is true, so it can reject valid zero values. Use array_key_exists for key presence, distinguish null with an explicit check, and validate the accepted domain rather than relying on truthiness. Use === when type matters. empty("0") is true, so it can reject valid zero values. The main failure to prevent is: The Comparison pitfalls implementation answers \'An API returns status as "0". Explain the risk of == and empty(), and how you would check a required field.\' without proving strict. The result can appear correct while null remains unverified, leaving the exact failure named by the question undetected. Verify strict with a focused assertion, state query, log, metric, or reproducible operational check for Comparison pitfalls.',
+    'model_answer' => 'Use === when type matters. empty("0") is true, so it can reject valid zero values. Use array_key_exists for key presence, distinguish null with an explicit check, and validate the accepted domain rather than relying on truthiness. A required field can be present and still look false to PHP. The string "0" is a common example. Start by writing the input contract in words so the check matches actual business values. The starter rejects "0" and the missing field. The fixed version prints "0", then "paid", then the validation message for the missing field.',
     'code' => NULL,
-    'reference_solution' => 'Use === when type matters. empty("0") is true, so it can reject valid zero values. Use array_key_exists for key presence, distinguish null with an explicit check, and validate the accepted domain rather than relying on truthiness. Use === when type matters. empty("0") is true, so it can reject valid zero values. The main failure to prevent is: The Comparison pitfalls implementation answers \'An API returns status as "0". Explain the risk of == and empty(), and how you would check a required field.\' without proving strict. The result can appear correct while null remains unverified, leaving the exact failure named by the question undetected. Verify strict with a focused assertion, state query, log, metric, or reproducible operational check for Comparison pitfalls.',
-    'common_mistake' => 'The Comparison pitfalls implementation answers \'An API returns status as "0". Explain the risk of == and empty(), and how you would check a required field.\' without proving strict. The result can appear correct while null remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Comparison pitfalls implementation answers \'An API returns status as "0". Explain the risk of == and empty(), and how you would check a required field.\' without proving strict. The result can appear correct while null remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Use === when type matters. empty("0") is true, so it can reject valid zero values. Use array_key_exists for key presence, distinguish null with an explicit check, and validate the accepted domain rather than relying on truthiness. A required field can be present and still look false to PHP. The string "0" is a common example. Start by writing the input contract in words so the check matches actual business values. The starter rejects "0" and the missing field. The fixed version prints "0", then "paid", then the validation message for the missing field.',
+    'common_mistake' => 'Check whether the value is a string and compare it strictly with an empty string.',
+    'pitfall' => 'Check whether the value is a string and compare it strictly with an empty string.',
   ),
   'content' => 
   array (

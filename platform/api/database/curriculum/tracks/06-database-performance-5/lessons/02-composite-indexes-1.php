@@ -7,37 +7,20 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Composite indexes, apply it to the decision \'A query filters tenant_id and status, then sorts by created_at. How do you evaluate an index?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Inspect EXPLAIN or EXPLAIN ANALYZE with production-like data. Consider (tenant_id, status, created_at) for equality filters followed by ordering.
+    'objective' => 'Use a composite SQLite index to filter the tenant and status and return rows ordered by creation time.',
+    'explanation' => 'A composite index arranges keys in column order. When a query fixes the leading columns with equality, the database can often read the relevant entries in the order of the next column.
 
-The core idea
-Compare examined rows and latency, account for selectivity and alternative queries, and balance read gains against write and storage cost.
+A multicolumn B-tree stores comparable keys in order. Equality on leading keys and a range on the next key can let the engine skip a large part of the tree. Other predicates can still be evaluated, but their position affects how much data the database needs to inspect.
 
-Treat Composite indexes as a contract at the boundary raised by this question: A query filters tenant_id and status, then sorts by created_at. How do you evaluate an index? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Composite indexes from the scenario input through the decision point to the result for \'A query filters tenant_id and status, then sorts by created_at. How do you evaluate an index?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Composite indexes and must resolve this concrete requirement: A query filters tenant_id and status, then sorts by created_at. How do you evaluate an index? Acceptance evidence covers EXPLAIN, composite order, measure/selectivity, write cost, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Composite indexes decision answers \'A query filters tenant_id and status, then sorts by created_at. How do you evaluate an index?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Composite indexes implementation answers \'A query filters tenant_id and status, then sorts by created_at. How do you evaluate an index?\' without proving EXPLAIN. The result can appear correct while write cost remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Composite indexes design for \'A query filters tenant_id and status, then sorts by created_at. How do you evaluate an index?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Composite indexes for \'A query filters tenant_id and status, then sorts by created_at. How do you evaluate an index?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Inspect EXPLAIN or EXPLAIN ANALYZE with production-like data. Consider (tenant_id, status, created_at) for equality filters followed by ordering.',
-    'practical_example' => 'The team is implementing Composite indexes and must resolve this concrete requirement: A query filters tenant_id and status, then sorts by created_at. How do you evaluate an index? Acceptance evidence covers EXPLAIN, composite order, measure/selectivity, write cost, so the review can distinguish the intended result from a superficially successful implementation.',
+Choose columns for the filters and ordering your application uses together. PostgreSQL can choose a sequential scan for broad ranges and may use skip scans in some cases. Compare actual plans and buffers on representative data before adding an index that will also increase write work.',
+    'plain_explanation' => 'A composite index arranges keys in column order. When a query fixes the leading columns with equality, the database can often read the relevant entries in the order of the next column.',
+    'practical_example' => 'Starter scans and sorts. Fixed uses the composite index and preserves ordered IDs.',
     'interview_question' => 'A query filters tenant_id and status, then sorts by created_at. How do you evaluate an index? Answer requirements: address EXPLAIN; composite order; measure/selectivity; write cost. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Inspect EXPLAIN or EXPLAIN ANALYZE with production-like data. Consider (tenant_id, status, created_at) for equality filters followed by ordering. Compare examined rows and latency, account for selectivity and alternative queries, and balance read gains against write and storage cost. Inspect EXPLAIN or EXPLAIN ANALYZE with production-like data. Consider (tenant_id, status, created_at) for equality filters followed by ordering. The main failure to prevent is: The Composite indexes implementation answers \'A query filters tenant_id and status, then sorts by created_at. How do you evaluate an index?\' without proving EXPLAIN. The result can appear correct while write cost remains unverified, leaving the exact failure named by the question undetected. Verify EXPLAIN with a focused assertion, state query, log, metric, or reproducible operational check for Composite indexes.',
+    'model_answer' => 'Inspect EXPLAIN or EXPLAIN ANALYZE with production-like data. Consider (tenant_id, status, created_at) for equality filters followed by ordering. Compare examined rows and latency, account for selectivity and alternative queries, and balance read gains against write and storage cost. A composite index arranges keys in column order. When a query fixes the leading columns with equality, the database can often read the relevant entries in the order of the next column. Starter scans and sorts. Fixed uses the composite index and preserves ordered IDs.',
     'code' => NULL,
-    'reference_solution' => 'Inspect EXPLAIN or EXPLAIN ANALYZE with production-like data. Consider (tenant_id, status, created_at) for equality filters followed by ordering. Compare examined rows and latency, account for selectivity and alternative queries, and balance read gains against write and storage cost. Inspect EXPLAIN or EXPLAIN ANALYZE with production-like data. Consider (tenant_id, status, created_at) for equality filters followed by ordering. The main failure to prevent is: The Composite indexes implementation answers \'A query filters tenant_id and status, then sorts by created_at. How do you evaluate an index?\' without proving EXPLAIN. The result can appear correct while write cost remains unverified, leaving the exact failure named by the question undetected. Verify EXPLAIN with a focused assertion, state query, log, metric, or reproducible operational check for Composite indexes.',
-    'common_mistake' => 'The Composite indexes implementation answers \'A query filters tenant_id and status, then sorts by created_at. How do you evaluate an index?\' without proving EXPLAIN. The result can appear correct while write cost remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Composite indexes implementation answers \'A query filters tenant_id and status, then sorts by created_at. How do you evaluate an index?\' without proving EXPLAIN. The result can appear correct while write cost remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Inspect EXPLAIN or EXPLAIN ANALYZE with production-like data. Consider (tenant_id, status, created_at) for equality filters followed by ordering. Compare examined rows and latency, account for selectivity and alternative queries, and balance read gains against write and storage cost. A composite index arranges keys in column order. When a query fixes the leading columns with equality, the database can often read the relevant entries in the order of the next column. Starter scans and sorts. Fixed uses the composite index and preserves ordered IDs.',
+    'common_mistake' => 'Place the equality keys before the order key in the index.',
+    'pitfall' => 'Place the equality keys before the order key in the index.',
   ),
   'content' => 
   array (

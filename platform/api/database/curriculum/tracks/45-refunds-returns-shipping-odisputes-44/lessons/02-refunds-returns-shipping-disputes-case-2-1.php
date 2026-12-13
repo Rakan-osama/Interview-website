@@ -7,37 +7,18 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Refunds Returns Shipping Disputes · Case 2, apply it to the decision \'Does a successful refund imply that inventory should be restocked?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'No, funds and physical returns are separate. Require receipt and inspection evidence.
+    'objective' => 'Separate refund and inventory decisions for two returned items.',
+    'explanation' => 'A refund establishes a financial result. Physical stock returns need receipt and inspection evidence. An item that arrived may become sellable, quarantined, or written off, and the inventory movement needs an independent replay guard.
 
-The core idea
-Classify sellable versus quarantine or write-off.
-
-Treat Refunds Returns Shipping Disputes · Case 2 as a contract at the boundary raised by this question: Does a successful refund imply that inventory should be restocked? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Refunds Returns Shipping Disputes · Case 2 from the scenario input through the decision point to the result for \'Does a successful refund imply that inventory should be restocked?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Refunds Returns Shipping Disputes · Case 2 and must resolve this concrete requirement: Does a successful refund imply that inventory should be restocked? Acceptance evidence covers No, funds and physical returns are separate, Require receipt and inspection evidence, Classify sellable versus quarantine or write-off, Make each stock movement replay-safe, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Refunds Returns Shipping Disputes · Case 2 decision answers \'Does a successful refund imply that inventory should be restocked?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Refunds Returns Shipping Disputes · Case 2 implementation answers \'Does a successful refund imply that inventory should be restocked?\' without proving No, funds and physical returns are separate. The result can appear correct while Make each stock movement replay-safe remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Refunds Returns Shipping Disputes · Case 2 design for \'Does a successful refund imply that inventory should be restocked?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Refunds Returns Shipping Disputes · Case 2 for \'Does a successful refund imply that inventory should be restocked?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'No, funds and physical returns are separate. Require receipt and inspection evidence.',
-    'practical_example' => 'The team is implementing Refunds Returns Shipping Disputes · Case 2 and must resolve this concrete requirement: Does a successful refund imply that inventory should be restocked? Acceptance evidence covers No, funds and physical returns are separate, Require receipt and inspection evidence, Classify sellable versus quarantine or write-off, Make each stock movement replay-safe, so the review can distinguish the intended result from a superficially successful implementation.',
+Classify the financial and physical status for each line. Decide which warehouse movement may post for each item. Use receipt or inspection identity to handle repeated events.',
+    'plain_explanation' => 'A refund establishes a financial result. Physical stock returns need receipt and inspection evidence. An item that arrived may become sellable, quarantined, or written off, and the inventory movement needs an independent replay guard.',
+    'practical_example' => 'A creates no inventory movement. B gets one quarantine movement and does not automatically increase sellable stock.',
     'interview_question' => 'Does a successful refund imply that inventory should be restocked? Answer requirements: address No, funds and physical returns are separate; Require receipt and inspection evidence; Classify sellable versus quarantine or write-off; Make each stock movement replay-safe. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'No, funds and physical returns are separate. Require receipt and inspection evidence. Classify sellable versus quarantine or write-off. No, funds and physical returns are separate. Require receipt and inspection evidence. The main failure to prevent is: The Refunds Returns Shipping Disputes · Case 2 implementation answers \'Does a successful refund imply that inventory should be restocked?\' without proving No, funds and physical returns are separate. The result can appear correct while Make each stock movement replay-safe remains unverified, leaving the exact failure named by the question undetected. Verify No, funds and physical returns are separate with a focused assertion, state query, log, metric, or reproducible operational check for Refunds Returns Shipping Disputes · Case 2.',
+    'model_answer' => 'No, funds and physical returns are separate. Require receipt and inspection evidence. Classify sellable versus quarantine or write-off. A refund establishes a financial result. Physical stock returns need receipt and inspection evidence. An item that arrived may become sellable, quarantined, or written off, and the inventory movement needs an independent replay guard. A creates no inventory movement. B gets one quarantine movement and does not automatically increase sellable stock.',
     'code' => NULL,
-    'reference_solution' => 'No, funds and physical returns are separate. Require receipt and inspection evidence. Classify sellable versus quarantine or write-off. No, funds and physical returns are separate. Require receipt and inspection evidence. The main failure to prevent is: The Refunds Returns Shipping Disputes · Case 2 implementation answers \'Does a successful refund imply that inventory should be restocked?\' without proving No, funds and physical returns are separate. The result can appear correct while Make each stock movement replay-safe remains unverified, leaving the exact failure named by the question undetected. Verify No, funds and physical returns are separate with a focused assertion, state query, log, metric, or reproducible operational check for Refunds Returns Shipping Disputes · Case 2.',
-    'common_mistake' => 'The Refunds Returns Shipping Disputes · Case 2 implementation answers \'Does a successful refund imply that inventory should be restocked?\' without proving No, funds and physical returns are separate. The result can appear correct while Make each stock movement replay-safe remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Refunds Returns Shipping Disputes · Case 2 implementation answers \'Does a successful refund imply that inventory should be restocked?\' without proving No, funds and physical returns are separate. The result can appear correct while Make each stock movement replay-safe remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'No, funds and physical returns are separate. Require receipt and inspection evidence. Classify sellable versus quarantine or write-off. A refund establishes a financial result. Physical stock returns need receipt and inspection evidence. An item that arrived may become sellable, quarantined, or written off, and the inventory movement needs an independent replay guard. A creates no inventory movement. B gets one quarantine movement and does not automatically increase sellable stock.',
+    'common_mistake' => 'The state that changes customer money does not establish where an item is or its condition.',
+    'pitfall' => 'The state that changes customer money does not establish where an item is or its condition.',
   ),
   'content' => 
   array (

@@ -7,37 +7,18 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Multi-tenant SaaS · Case 4, apply it to the decision \'What should tenant-aware cache and export design include?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Namespace by tenant and relevant query policy. Authorize file download independently.
+    'objective' => 'Repair a tenant dashboard using shared cache and export identities.',
+    'explanation' => 'Derived data can cross tenant boundaries even when database queries are scoped. Cache keys must represent tenant and relevant policy. Exported files need unique private object identities and current authorization at download.
 
-The core idea
-Avoid shared fixed export object names.
-
-Treat Multi-tenant SaaS · Case 4 as a contract at the boundary raised by this question: What should tenant-aware cache and export design include? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Multi-tenant SaaS · Case 4 from the scenario input through the decision point to the result for \'What should tenant-aware cache and export design include?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Multi-tenant SaaS · Case 4 and must resolve this concrete requirement: What should tenant-aware cache and export design include? Acceptance evidence covers Namespace by tenant and relevant query policy, Authorize file download independently, Avoid shared fixed export object names, Test identical queries across tenants, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Multi-tenant SaaS · Case 4 decision answers \'What should tenant-aware cache and export design include?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Multi-tenant SaaS · Case 4 implementation answers \'What should tenant-aware cache and export design include?\' without proving Namespace by tenant and relevant query policy. The result can appear correct while Test identical queries across tenants remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Multi-tenant SaaS · Case 4 design for \'What should tenant-aware cache and export design include?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Multi-tenant SaaS · Case 4 for \'What should tenant-aware cache and export design include?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Namespace by tenant and relevant query policy. Authorize file download independently.',
-    'practical_example' => 'The team is implementing Multi-tenant SaaS · Case 4 and must resolve this concrete requirement: What should tenant-aware cache and export design include? Acceptance evidence covers Namespace by tenant and relevant query policy, Authorize file download independently, Avoid shared fixed export object names, Test identical queries across tenants, so the review can distinguish the intended result from a superficially successful implementation.',
+Name the tenant and policy dimensions needed for cache reuse. Give each export a distinct server-managed identity and record its scope. Authorize retrieval independently of cache and file naming.',
+    'plain_explanation' => 'Derived data can cross tenant boundaries even when database queries are scoped. Cache keys must represent tenant and relevant policy. Exported files need unique private object identities and current authorization at download.',
+    'practical_example' => 'Tenant results stay isolated across cache hits and exports. File possession alone does not grant cross-tenant access.',
     'interview_question' => 'What should tenant-aware cache and export design include? Answer requirements: address Namespace by tenant and relevant query policy; Authorize file download independently; Avoid shared fixed export object names; Test identical queries across tenants. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Namespace by tenant and relevant query policy. Authorize file download independently. Avoid shared fixed export object names. Namespace by tenant and relevant query policy. Authorize file download independently. The main failure to prevent is: The Multi-tenant SaaS · Case 4 implementation answers \'What should tenant-aware cache and export design include?\' without proving Namespace by tenant and relevant query policy. The result can appear correct while Test identical queries across tenants remains unverified, leaving the exact failure named by the question undetected. Verify Namespace by tenant and relevant query policy with a focused assertion, state query, log, metric, or reproducible operational check for Multi-tenant SaaS · Case 4.',
+    'model_answer' => 'Namespace by tenant and relevant query policy. Authorize file download independently. Avoid shared fixed export object names. Derived data can cross tenant boundaries even when database queries are scoped. Cache keys must represent tenant and relevant policy. Exported files need unique private object identities and current authorization at download. Tenant results stay isolated across cache hits and exports. File possession alone does not grant cross-tenant access.',
     'code' => NULL,
-    'reference_solution' => 'Namespace by tenant and relevant query policy. Authorize file download independently. Avoid shared fixed export object names. Namespace by tenant and relevant query policy. Authorize file download independently. The main failure to prevent is: The Multi-tenant SaaS · Case 4 implementation answers \'What should tenant-aware cache and export design include?\' without proving Namespace by tenant and relevant query policy. The result can appear correct while Test identical queries across tenants remains unverified, leaving the exact failure named by the question undetected. Verify Namespace by tenant and relevant query policy with a focused assertion, state query, log, metric, or reproducible operational check for Multi-tenant SaaS · Case 4.',
-    'common_mistake' => 'The Multi-tenant SaaS · Case 4 implementation answers \'What should tenant-aware cache and export design include?\' without proving Namespace by tenant and relevant query policy. The result can appear correct while Test identical queries across tenants remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Multi-tenant SaaS · Case 4 implementation answers \'What should tenant-aware cache and export design include?\' without proving Namespace by tenant and relevant query policy. The result can appear correct while Test identical queries across tenants remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Namespace by tenant and relevant query policy. Authorize file download independently. Avoid shared fixed export object names. Derived data can cross tenant boundaries even when database queries are scoped. Cache keys must represent tenant and relevant policy. Exported files need unique private object identities and current authorization at download. Tenant results stay isolated across cache hits and exports. File possession alone does not grant cross-tenant access.',
+    'common_mistake' => 'Follow the identity of results through every derived storage location.',
+    'pitfall' => 'Follow the identity of results through every derived storage location.',
   ),
   'content' => 
   array (

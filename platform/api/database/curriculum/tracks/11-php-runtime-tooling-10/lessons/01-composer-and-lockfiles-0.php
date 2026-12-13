@@ -7,37 +7,18 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Composer and lockfiles, apply it to the decision \'Why commit composer.lock for an application, and why is composer update risky during deployment?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Commit the application lockfile and deploy with composer install using the locked graph and appropriate production flags. Run updates deliberately in development/CI, review the diff and security audit, then test.
+    'objective' => 'Choose a build command that reproduces the dependency graph tested in CI.',
+    'explanation' => 'Composer constraints describe allowed versions. The lockfile records the versions that were actually resolved. Repeatable deployment needs the tested resolution.
 
-The core idea
-Validate PHP/extensions and avoid running dependency resolution as an unreviewed production release step.
-
-Treat Composer and lockfiles as a contract at the boundary raised by this question: Why commit composer.lock for an application, and why is composer update risky during deployment? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Composer and lockfiles from the scenario input through the decision point to the result for \'Why commit composer.lock for an application, and why is composer update risky during deployment?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Composer and lockfiles and must resolve this concrete requirement: Why commit composer.lock for an application, and why is composer update risky during deployment? Acceptance evidence covers locked graph, install vs update, CI review, platform check, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Composer and lockfiles decision answers \'Why commit composer.lock for an application, and why is composer update risky during deployment?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Composer and lockfiles implementation answers \'Why commit composer.lock for an application, and why is composer update risky during deployment?\' without proving locked graph. The result can appear correct while platform check remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Composer and lockfiles design for \'Why commit composer.lock for an application, and why is composer update risky during deployment?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Composer and lockfiles for \'Why commit composer.lock for an application, and why is composer update risky during deployment?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Commit the application lockfile and deploy with composer install using the locked graph and appropriate production flags. Run updates deliberately in development/CI, review the diff and security audit, then test.',
-    'practical_example' => 'The team is implementing Composer and lockfiles and must resolve this concrete requirement: Why commit composer.lock for an application, and why is composer update risky during deployment? Acceptance evidence covers locked graph, install vs update, CI review, platform check, so the review can distinguish the intended result from a superficially successful implementation.',
+A compatible release can still change runtime behavior. Update is the intentional dependency-resolution step. Review and test that changed lockfile before release. Deploy from the committed lockfile with install. Verify that build stages use the same lockfile and that runtime dependencies are included.',
+    'plain_explanation' => 'Composer constraints describe allowed versions. The lockfile records the versions that were actually resolved. Repeatable deployment needs the tested resolution.',
+    'practical_example' => 'The release installs 2.4.1 from the tested lockfile.',
     'interview_question' => 'Why commit composer.lock for an application, and why is composer update risky during deployment? Answer requirements: address locked graph; install vs update; CI review; platform check. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Commit the application lockfile and deploy with composer install using the locked graph and appropriate production flags. Run updates deliberately in development/CI, review the diff and security audit, then test. Validate PHP/extensions and avoid running dependency resolution as an unreviewed production release step. Commit the application lockfile and deploy with composer install using the locked graph and appropriate production flags. Run updates deliberately in development/CI, review the diff and security audit, then test. The main failure to prevent is: The Composer and lockfiles implementation answers \'Why commit composer.lock for an application, and why is composer update risky during deployment?\' without proving locked graph. The result can appear correct while platform check remains unverified, leaving the exact failure named by the question undetected. Verify locked graph with a focused assertion, state query, log, metric, or reproducible operational check for Composer and lockfiles.',
+    'model_answer' => 'Commit the application lockfile and deploy with composer install using the locked graph and appropriate production flags. Run updates deliberately in development/CI, review the diff and security audit, then test. Validate PHP/extensions and avoid running dependency resolution as an unreviewed production release step. Composer constraints describe allowed versions. The lockfile records the versions that were actually resolved. Repeatable deployment needs the tested resolution. The release installs 2.4.1 from the tested lockfile.',
     'code' => NULL,
-    'reference_solution' => 'Commit the application lockfile and deploy with composer install using the locked graph and appropriate production flags. Run updates deliberately in development/CI, review the diff and security audit, then test. Validate PHP/extensions and avoid running dependency resolution as an unreviewed production release step. Commit the application lockfile and deploy with composer install using the locked graph and appropriate production flags. Run updates deliberately in development/CI, review the diff and security audit, then test. The main failure to prevent is: The Composer and lockfiles implementation answers \'Why commit composer.lock for an application, and why is composer update risky during deployment?\' without proving locked graph. The result can appear correct while platform check remains unverified, leaving the exact failure named by the question undetected. Verify locked graph with a focused assertion, state query, log, metric, or reproducible operational check for Composer and lockfiles.',
-    'common_mistake' => 'The Composer and lockfiles implementation answers \'Why commit composer.lock for an application, and why is composer update risky during deployment?\' without proving locked graph. The result can appear correct while platform check remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Composer and lockfiles implementation answers \'Why commit composer.lock for an application, and why is composer update risky during deployment?\' without proving locked graph. The result can appear correct while platform check remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Commit the application lockfile and deploy with composer install using the locked graph and appropriate production flags. Run updates deliberately in development/CI, review the diff and security audit, then test. Validate PHP/extensions and avoid running dependency resolution as an unreviewed production release step. Composer constraints describe allowed versions. The lockfile records the versions that were actually resolved. Repeatable deployment needs the tested resolution. The release installs 2.4.1 from the tested lockfile.',
+    'common_mistake' => 'Separate dependency selection from installing an already selected graph.',
+    'pitfall' => 'Separate dependency selection from installing an already selected graph.',
   ),
   'content' => 
   array (

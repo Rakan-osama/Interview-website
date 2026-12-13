@@ -7,39 +7,20 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Balanced brackets, apply it to the decision \'Validate a string containing only ()[]{}; reject other characters. "([]){}" → true "([)]" → false "" → true Explain the stack invariant and complexity.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Push opening brackets. For each closing bracket, pop and require the matching opener; reject unknown characters or an empty stack.
+    'objective' => 'Reject an incomplete bracket sequence after scanning all its input.',
+    'explanation' => 'Balanced brackets need a stack because a closing token must match the most recent unmatched opener. Remove that opener after a valid close. At the end, every opening token must have been matched.
 
-The core idea
-Accept only if the stack is empty at the end.
-
-Treat Balanced brackets as a contract at the boundary raised by this question: Validate a string containing only ()[]{}; reject other characters. "([]){}" → true "([)]" → false "" → true Explain the stack invariant and complexity. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Balanced brackets from the scenario input through the decision point to the result for \'Validate a string containing only ()[]{}; reject other characters. "([]){}" → true "([)]" → false "" → true Explain the stack invariant and complexity.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Balanced brackets and must resolve this concrete requirement: Validate a string containing only ()[]{}; reject other characters. "([]){}" → true "([)]" → false "" → true Explain the stack invariant and complexity. Acceptance evidence covers stack LIFO, matching order, empty at end, complexity tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Balanced brackets decision answers \'Validate a string containing only ()[]{}; reject other characters. "([]){}" → true "([)]" → false "" → true Explain the stack invariant and complexity.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Balanced brackets implementation answers \'Validate a string containing only ()[]{}; reject other characters. "([]){}" → true "([)]" → false "" → true Explain the stack invariant and complexity.\' without proving stack LIFO. The result can appear correct while complexity tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Balanced brackets design for \'Validate a string containing only ()[]{}; reject other characters. "([]){}" → true "([)]" → false "" → true Explain the stack invariant and complexity.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Balanced brackets for \'Validate a string containing only ()[]{}; reject other characters. "([]){}" → true "([)]" → false "" → true Explain the stack invariant and complexity.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Push opening brackets. For each closing bracket, pop and require the matching opener; reject unknown characters or an empty stack.',
-    'practical_example' => 'The team is implementing Balanced brackets and must resolve this concrete requirement: Validate a string containing only ()[]{}; reject other characters. "([]){}" → true "([)]" → false "" → true Explain the stack invariant and complexity. Acceptance evidence covers stack LIFO, matching order, empty at end, complexity tests, so the review can distinguish the intended result from a superficially successful implementation.',
+Run the starter with `([` and `([])`. Require the stack to be empty at the end. Check a wrong closing type and a closer with no opener.',
+    'plain_explanation' => 'Balanced brackets need a stack because a closing token must match the most recent unmatched opener. Remove that opener after a valid close. At the end, every opening token must have been matched.',
+    'practical_example' => 'Starter accepts two open brackets. Fixed rejects the incomplete sequence and still accepts nested pairs.',
     'interview_question' => 'Validate a string containing only ()[]{}; reject other characters. "([]){}" → true "([)]" → false "" → true Explain the stack invariant and complexity. Answer requirements: address stack LIFO; matching order; empty at end; complexity tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Push opening brackets. For each closing bracket, pop and require the matching opener; reject unknown characters or an empty stack. Accept only if the stack is empty at the end. Push opening brackets. For each closing bracket, pop and require the matching opener; reject unknown characters or an empty stack. The main failure to prevent is: The Balanced brackets implementation answers \'Validate a string containing only ()[]{}; reject other characters. "([]){}" → true "([)]" → false "" → true Explain the stack invariant and complexity.\' without proving stack LIFO. The result can appear correct while complexity tests remains unverified, leaving the exact failure named by the question undetected. Verify stack LIFO with a focused assertion, state query, log, metric, or reproducible operational check for Balanced brackets.',
+    'model_answer' => 'Push opening brackets. For each closing bracket, pop and require the matching opener; reject unknown characters or an empty stack. Accept only if the stack is empty at the end. Balanced brackets need a stack because a closing token must match the most recent unmatched opener. Remove that opener after a valid close. At the end, every opening token must have been matched. Starter accepts two open brackets. Fixed rejects the incomplete sequence and still accepts nested pairs.',
     'code' => 'function balanced(string $s): bool {
     // Input alphabet is ()[]{}.
 }',
-    'reference_solution' => 'Push opening brackets. For each closing bracket, pop and require the matching opener; reject unknown characters or an empty stack. Accept only if the stack is empty at the end. Push opening brackets. For each closing bracket, pop and require the matching opener; reject unknown characters or an empty stack. The main failure to prevent is: The Balanced brackets implementation answers \'Validate a string containing only ()[]{}; reject other characters. "([]){}" → true "([)]" → false "" → true Explain the stack invariant and complexity.\' without proving stack LIFO. The result can appear correct while complexity tests remains unverified, leaving the exact failure named by the question undetected. Verify stack LIFO with a focused assertion, state query, log, metric, or reproducible operational check for Balanced brackets.',
-    'common_mistake' => 'The Balanced brackets implementation answers \'Validate a string containing only ()[]{}; reject other characters. "([]){}" → true "([)]" → false "" → true Explain the stack invariant and complexity.\' without proving stack LIFO. The result can appear correct while complexity tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Balanced brackets implementation answers \'Validate a string containing only ()[]{}; reject other characters. "([]){}" → true "([)]" → false "" → true Explain the stack invariant and complexity.\' without proving stack LIFO. The result can appear correct while complexity tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Push opening brackets. For each closing bracket, pop and require the matching opener; reject unknown characters or an empty stack. Accept only if the stack is empty at the end. Balanced brackets need a stack because a closing token must match the most recent unmatched opener. Remove that opener after a valid close. At the end, every opening token must have been matched. Starter accepts two open brackets. Fixed rejects the incomplete sequence and still accepts nested pairs.',
+    'common_mistake' => 'An early check can reject a mismatch. The final check handles unused opening tokens.',
+    'pitfall' => 'An early check can reject a mismatch. The final check handles unused opening tokens.',
   ),
   'content' => 
   array (

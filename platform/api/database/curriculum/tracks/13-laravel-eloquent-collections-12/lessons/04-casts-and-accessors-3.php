@@ -7,37 +7,18 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Casts and accessors, apply it to the decision \'An encrypted cast is added to a column used for search and indexing. What changes?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Assess query needs before encrypting. Use supported encrypted casts with suitable column capacity, protect keys and plan rotation/migration.
+    'objective' => 'Choose a data model that supports secure notes and a separate sortable public category.',
+    'explanation' => 'An encrypted cast can protect stored representation and decrypt on model access. That changes what the database can compare, search, or sort.
 
-The core idea
-Do not expect normal equality/range indexes on ciphertext to preserve plaintext query semantics; separate carefully designed searchable metadata only with an explicit threat model.
-
-Treat Casts and accessors as a contract at the boundary raised by this question: An encrypted cast is added to a column used for search and indexing. What changes? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Casts and accessors from the scenario input through the decision point to the result for \'An encrypted cast is added to a column used for search and indexing. What changes?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Casts and accessors and must resolve this concrete requirement: An encrypted cast is added to a column used for search and indexing. What changes? Acceptance evidence covers query limitation, key management, storage migration, threat model, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Casts and accessors decision answers \'An encrypted cast is added to a column used for search and indexing. What changes?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Casts and accessors implementation answers \'An encrypted cast is added to a column used for search and indexing. What changes?\' without proving query limitation. The result can appear correct while threat model remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Casts and accessors design for \'An encrypted cast is added to a column used for search and indexing. What changes?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Casts and accessors for \'An encrypted cast is added to a column used for search and indexing. What changes?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Assess query needs before encrypting. Use supported encrypted casts with suitable column capacity, protect keys and plan rotation/migration.',
-    'practical_example' => 'The team is implementing Casts and accessors and must resolve this concrete requirement: An encrypted cast is added to a column used for search and indexing. What changes? Acceptance evidence covers query limitation, key management, storage migration, threat model, so the review can distinguish the intended result from a superficially successful implementation.',
+An encrypted field can be decrypted by the model but its stored ciphertext is not the normal plaintext query value. Keep the non-sensitive category queryable and apply an encrypted cast to the note if the threat model requires it. Budget for ciphertext length, configured key handling, and an explicit rotation strategy. Keep note access behind resource permission.',
+    'plain_explanation' => 'An encrypted cast can protect stored representation and decrypt on model access. That changes what the database can compare, search, or sort.',
+    'practical_example' => 'The dashboard filters the public category without searching encrypted note bytes.',
     'interview_question' => 'An encrypted cast is added to a column used for search and indexing. What changes? Answer requirements: address query limitation; key management; storage migration; threat model. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Assess query needs before encrypting. Use supported encrypted casts with suitable column capacity, protect keys and plan rotation/migration. Do not expect normal equality/range indexes on ciphertext to preserve plaintext query semantics; separate carefully designed searchable metadata only with an explicit threat model. Assess query needs before encrypting. Use supported encrypted casts with suitable column capacity, protect keys and plan rotation/migration. The main failure to prevent is: The Casts and accessors implementation answers \'An encrypted cast is added to a column used for search and indexing. What changes?\' without proving query limitation. The result can appear correct while threat model remains unverified, leaving the exact failure named by the question undetected. Verify query limitation with a focused assertion, state query, log, metric, or reproducible operational check for Casts and accessors.',
+    'model_answer' => 'Assess query needs before encrypting. Use supported encrypted casts with suitable column capacity, protect keys and plan rotation/migration. Do not expect normal equality/range indexes on ciphertext to preserve plaintext query semantics; separate carefully designed searchable metadata only with an explicit threat model. An encrypted cast can protect stored representation and decrypt on model access. That changes what the database can compare, search, or sort. The dashboard filters the public category without searching encrypted note bytes.',
     'code' => NULL,
-    'reference_solution' => 'Assess query needs before encrypting. Use supported encrypted casts with suitable column capacity, protect keys and plan rotation/migration. Do not expect normal equality/range indexes on ciphertext to preserve plaintext query semantics; separate carefully designed searchable metadata only with an explicit threat model. Assess query needs before encrypting. Use supported encrypted casts with suitable column capacity, protect keys and plan rotation/migration. The main failure to prevent is: The Casts and accessors implementation answers \'An encrypted cast is added to a column used for search and indexing. What changes?\' without proving query limitation. The result can appear correct while threat model remains unverified, leaving the exact failure named by the question undetected. Verify query limitation with a focused assertion, state query, log, metric, or reproducible operational check for Casts and accessors.',
-    'common_mistake' => 'The Casts and accessors implementation answers \'An encrypted cast is added to a column used for search and indexing. What changes?\' without proving query limitation. The result can appear correct while threat model remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Casts and accessors implementation answers \'An encrypted cast is added to a column used for search and indexing. What changes?\' without proving query limitation. The result can appear correct while threat model remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Assess query needs before encrypting. Use supported encrypted casts with suitable column capacity, protect keys and plan rotation/migration. Do not expect normal equality/range indexes on ciphertext to preserve plaintext query semantics; separate carefully designed searchable metadata only with an explicit threat model. An encrypted cast can protect stored representation and decrypt on model access. That changes what the database can compare, search, or sort. The dashboard filters the public category without searching encrypted note bytes.',
+    'common_mistake' => 'Separate fields that must be queried normally from fields that only need controlled reading.',
+    'pitfall' => 'Separate fields that must be queried normally from fields that only need controlled reading.',
   ),
   'content' => 
   array (

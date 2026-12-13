@@ -40,7 +40,7 @@ final class CurriculumCatalog
             foreach ($tracks as $key => $specification) {
                 $slug = $specification['slug'] ?? $original[$specification['from'] ?? $key]['track']['slug'];
                 $file = database_path("curriculum/additions/{$slug}.php");
-                $additions[$slug] = is_file($file) ? require $file : [];
+                $additions[$slug] = is_file($file) ? (static fn ($path) => require $path)($file) : [];
                 foreach ($additions[$slug] as $addition) {
                     $lessons[$addition['legacyKey']] = $addition;
                 }
@@ -58,6 +58,7 @@ final class CurriculumCatalog
             }
         }
 
+        $outcomes = config('track_outcomes');
         $orderedTracks = [];
         $assigned = [];
         foreach ($path as [, $tracks]) {
@@ -67,6 +68,7 @@ final class CurriculumCatalog
                 $track = [
                     ...$source['track'],
                     ...array_intersect_key($specification, array_flip(['slug', 'title', 'description'])),
+                    'description' => $outcomes[$key] ?? $specification['description'] ?? $source['track']['description'],
                     'legacyKey' => (string) $key,
                     'position' => count($orderedTracks),
                 ];
@@ -140,7 +142,7 @@ final class CurriculumCatalog
         $lesson['title'] = $topic['title'];
         $answer = implode(' ', [$topic['interview'][2], $topic['definition'], $topic['sections'][0][1], $topic['examples'][0][3]]);
         $lesson['fields'] = array_replace($lesson['fields'], [
-            'objective' => "Explain and apply {$topic['title']} in a PHP code review and verify the resulting behavior.",
+            'objective' => $topic['review'][0],
             'explanation' => $topic['definition'], 'plain_explanation' => $topic['definition'],
             'interview_question' => $topic['interview'][1], 'model_answer' => $answer,
             'reference_solution' => $answer, 'pitfall' => $topic['sections'][2][1],
@@ -152,6 +154,14 @@ final class CurriculumCatalog
         $lesson['content']['overview']['learningOutcome'] = $lesson['fields']['objective'];
         $lesson['content']['definition'] = $topic['definition'];
         $lesson['content']['brief'] = $topic['definition'];
+        [, $question, $failure, $verification] = $topic['review'];
+        $lesson['content']['guidedQuestions'] = [
+            ['question' => $topic['interview'][1], 'answer' => $topic['interview'][2]],
+            ['question' => $question, 'answer' => $failure.' '.$verification],
+        ];
+        $lesson['content']['production']['failure'] = $failure;
+        $lesson['content']['production']['verification'] = [$verification];
+        $lesson['content']['verificationChecklist'] = [$verification];
         $lesson['content']['readingMinutes'] = 10;
         foreach ($lesson['content']['sections'] as $index => &$section) {
             $section['paragraphs'] = [match ($index) {

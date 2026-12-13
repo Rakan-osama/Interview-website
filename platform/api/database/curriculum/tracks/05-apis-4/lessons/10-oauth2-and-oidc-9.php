@@ -7,37 +7,18 @@ return array (
   'position' => 9,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind OAuth2 and OIDC, apply it to the decision \'Your app lets users sign in with an external identity provider. How do OAuth2, OIDC, state and PKCE fit?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Use a supported authorization-code flow with PKCE as appropriate. Validate state and redirect URIs, and validate OIDC ID-token signature, issuer, audience and nonce when used.
+    'objective' => 'Review a sign-in integration and map the identity and API access responsibilities to their intended token types.',
+    'explanation' => 'OAuth authorizes delegated access. OpenID Connect adds an authentication layer and provides an identity result. A client should choose the token that matches the operation it needs.
 
-The core idea
-Store provider tokens securely, request minimum scopes and bind accounts safely; access tokens and ID tokens serve different purposes.
-
-Treat OAuth2 and OIDC as a contract at the boundary raised by this question: Your app lets users sign in with an external identity provider. How do OAuth2, OIDC, state and PKCE fit? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace OAuth2 and OIDC from the scenario input through the decision point to the result for \'Your app lets users sign in with an external identity provider. How do OAuth2, OIDC, state and PKCE fit?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing OAuth2 and OIDC and must resolve this concrete requirement: Your app lets users sign in with an external identity provider. How do OAuth2, OIDC, state and PKCE fit? Acceptance evidence covers delegation identity, code PKCE, state redirect, token validation, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible OAuth2 and OIDC decision answers \'Your app lets users sign in with an external identity provider. How do OAuth2, OIDC, state and PKCE fit?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The OAuth2 and OIDC implementation answers \'Your app lets users sign in with an external identity provider. How do OAuth2, OIDC, state and PKCE fit?\' without proving delegation identity. The result can appear correct while token validation remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the OAuth2 and OIDC design for \'Your app lets users sign in with an external identity provider. How do OAuth2, OIDC, state and PKCE fit?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of OAuth2 and OIDC for \'Your app lets users sign in with an external identity provider. How do OAuth2, OIDC, state and PKCE fit?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Use a supported authorization-code flow with PKCE as appropriate. Validate state and redirect URIs, and validate OIDC ID-token signature, issuer, audience and nonce when used.',
-    'practical_example' => 'The team is implementing OAuth2 and OIDC and must resolve this concrete requirement: Your app lets users sign in with an external identity provider. How do OAuth2, OIDC, state and PKCE fit? Acceptance evidence covers delegation identity, code PKCE, state redirect, token validation, so the review can distinguish the intended result from a superficially successful implementation.',
+The authorization-code flow gets tokens without using the user’s password inside the scheduling app. OpenID Connect provides an ID token for the client to validate when establishing identity. The schedule API expects an access token intended for it and independently authorizes the requested operation.',
+    'plain_explanation' => 'OAuth authorizes delegated access. OpenID Connect adds an authentication layer and provides an identity result. A client should choose the token that matches the operation it needs.',
+    'practical_example' => 'The client validates the ID token for sign-in and the schedule API validates and authorizes its own access credential.',
     'interview_question' => 'Your app lets users sign in with an external identity provider. How do OAuth2, OIDC, state and PKCE fit? Answer requirements: address delegation identity; code PKCE; state redirect; token validation. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Use a supported authorization-code flow with PKCE as appropriate. Validate state and redirect URIs, and validate OIDC ID-token signature, issuer, audience and nonce when used. Store provider tokens securely, request minimum scopes and bind accounts safely; access tokens and ID tokens serve different purposes. Use a supported authorization-code flow with PKCE as appropriate. Validate state and redirect URIs, and validate OIDC ID-token signature, issuer, audience and nonce when used. The main failure to prevent is: The OAuth2 and OIDC implementation answers \'Your app lets users sign in with an external identity provider. How do OAuth2, OIDC, state and PKCE fit?\' without proving delegation identity. The result can appear correct while token validation remains unverified, leaving the exact failure named by the question undetected. Verify delegation identity with a focused assertion, state query, log, metric, or reproducible operational check for OAuth2 and OIDC.',
+    'model_answer' => 'Use a supported authorization-code flow with PKCE as appropriate. Validate state and redirect URIs, and validate OIDC ID-token signature, issuer, audience and nonce when used. Store provider tokens securely, request minimum scopes and bind accounts safely; access tokens and ID tokens serve different purposes. OAuth authorizes delegated access. OpenID Connect adds an authentication layer and provides an identity result. A client should choose the token that matches the operation it needs. The client validates the ID token for sign-in and the schedule API validates and authorizes its own access credential.',
     'code' => NULL,
-    'reference_solution' => 'Use a supported authorization-code flow with PKCE as appropriate. Validate state and redirect URIs, and validate OIDC ID-token signature, issuer, audience and nonce when used. Store provider tokens securely, request minimum scopes and bind accounts safely; access tokens and ID tokens serve different purposes. Use a supported authorization-code flow with PKCE as appropriate. Validate state and redirect URIs, and validate OIDC ID-token signature, issuer, audience and nonce when used. The main failure to prevent is: The OAuth2 and OIDC implementation answers \'Your app lets users sign in with an external identity provider. How do OAuth2, OIDC, state and PKCE fit?\' without proving delegation identity. The result can appear correct while token validation remains unverified, leaving the exact failure named by the question undetected. Verify delegation identity with a focused assertion, state query, log, metric, or reproducible operational check for OAuth2 and OIDC.',
-    'common_mistake' => 'The OAuth2 and OIDC implementation answers \'Your app lets users sign in with an external identity provider. How do OAuth2, OIDC, state and PKCE fit?\' without proving delegation identity. The result can appear correct while token validation remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The OAuth2 and OIDC implementation answers \'Your app lets users sign in with an external identity provider. How do OAuth2, OIDC, state and PKCE fit?\' without proving delegation identity. The result can appear correct while token validation remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Use a supported authorization-code flow with PKCE as appropriate. Validate state and redirect URIs, and validate OIDC ID-token signature, issuer, audience and nonce when used. Store provider tokens securely, request minimum scopes and bind accounts safely; access tokens and ID tokens serve different purposes. OAuth authorizes delegated access. OpenID Connect adds an authentication layer and provides an identity result. A client should choose the token that matches the operation it needs. The client validates the ID token for sign-in and the schedule API validates and authorizes its own access credential.',
+    'common_mistake' => 'Ask whether the operation needs to establish a client-side sign-in or authorize access to a resource server.',
+    'pitfall' => 'Ask whether the operation needs to establish a client-side sign-in or authorize access to a resource server.',
   ),
   'content' => 
   array (

@@ -7,37 +7,18 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Define a useful SLO, apply it to the decision \'Define a request-based SLI and SLO for checkout. Explain the difference from an SLA and CPU uptime.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Define eligible checkout attempts and a good event including correct outcome and latency policy. Set a justified target over a window, calculate error budget and monitor burn rate.
+    'objective' => 'Write an SLO for checkout confirmation using order results and elapsed time.',
+    'explanation' => 'A service-level indicator measures a user-relevant outcome. An objective specifies the target and measurement window. Define good and eligible events so fast errors, partial results, and synthetic traffic have deliberate treatment.
 
-The core idea
-Distinguish internal SLO from external SLA obligations and report exclusions transparently; CPU uptime alone cannot measure checkout success.
-
-Treat Define a useful SLO as a contract at the boundary raised by this question: Define a request-based SLI and SLO for checkout. Explain the difference from an SLA and CPU uptime. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Define a useful SLO from the scenario input through the decision point to the result for \'Define a request-based SLI and SLO for checkout. Explain the difference from an SLA and CPU uptime.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Define a useful SLO and must resolve this concrete requirement: Define a request-based SLI and SLO for checkout. Explain the difference from an SLA and CPU uptime. Acceptance evidence covers eligible good, target window, budget burn, SLA distinction, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Define a useful SLO decision answers \'Define a request-based SLI and SLO for checkout. Explain the difference from an SLA and CPU uptime.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Define a useful SLO implementation answers \'Define a request-based SLI and SLO for checkout. Explain the difference from an SLA and CPU uptime.\' without proving eligible good. The result can appear correct while SLA distinction remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Define a useful SLO design for \'Define a request-based SLI and SLO for checkout. Explain the difference from an SLA and CPU uptime.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Define a useful SLO for \'Define a request-based SLI and SLO for checkout. Explain the difference from an SLA and CPU uptime.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Define eligible checkout attempts and a good event including correct outcome and latency policy. Set a justified target over a window, calculate error budget and monitor burn rate.',
-    'practical_example' => 'The team is implementing Define a useful SLO and must resolve this concrete requirement: Define a request-based SLI and SLO for checkout. Explain the difference from an SLA and CPU uptime. Acceptance evidence covers eligible good, target window, budget burn, SLA distinction, so the review can distinguish the intended result from a superficially successful implementation.',
+State the SLI and calculate the measured ratio. Calculate the allowed number of bad events for the stated population. Decide whether the result consumes more than the whole error budget.',
+    'plain_explanation' => 'A service-level indicator measures a user-relevant outcome. An objective specifies the target and measurement window. Define good and eligible events so fast errors, partial results, and synthetic traffic have deliberate treatment.',
+    'practical_example' => '99.4% good means 1,200 bad. At 99.5%, the budget is 1,000 bad events, so this population exceeds it by 200.',
     'interview_question' => 'Define a request-based SLI and SLO for checkout. Explain the difference from an SLA and CPU uptime. Answer requirements: address eligible good; target window; budget burn; SLA distinction. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Define eligible checkout attempts and a good event including correct outcome and latency policy. Set a justified target over a window, calculate error budget and monitor burn rate. Distinguish internal SLO from external SLA obligations and report exclusions transparently; CPU uptime alone cannot measure checkout success. Define eligible checkout attempts and a good event including correct outcome and latency policy. Set a justified target over a window, calculate error budget and monitor burn rate. The main failure to prevent is: The Define a useful SLO implementation answers \'Define a request-based SLI and SLO for checkout. Explain the difference from an SLA and CPU uptime.\' without proving eligible good. The result can appear correct while SLA distinction remains unverified, leaving the exact failure named by the question undetected. Verify eligible good with a focused assertion, state query, log, metric, or reproducible operational check for Define a useful SLO.',
+    'model_answer' => 'Define eligible checkout attempts and a good event including correct outcome and latency policy. Set a justified target over a window, calculate error budget and monitor burn rate. Distinguish internal SLO from external SLA obligations and report exclusions transparently; CPU uptime alone cannot measure checkout success. A service-level indicator measures a user-relevant outcome. An objective specifies the target and measurement window. Define good and eligible events so fast errors, partial results, and synthetic traffic have deliberate treatment. 99.4% good means 1,200 bad. At 99.5%, the budget is 1,000 bad events, so this population exceeds it by 200.',
     'code' => NULL,
-    'reference_solution' => 'Define eligible checkout attempts and a good event including correct outcome and latency policy. Set a justified target over a window, calculate error budget and monitor burn rate. Distinguish internal SLO from external SLA obligations and report exclusions transparently; CPU uptime alone cannot measure checkout success. Define eligible checkout attempts and a good event including correct outcome and latency policy. Set a justified target over a window, calculate error budget and monitor burn rate. The main failure to prevent is: The Define a useful SLO implementation answers \'Define a request-based SLI and SLO for checkout. Explain the difference from an SLA and CPU uptime.\' without proving eligible good. The result can appear correct while SLA distinction remains unverified, leaving the exact failure named by the question undetected. Verify eligible good with a focused assertion, state query, log, metric, or reproducible operational check for Define a useful SLO.',
-    'common_mistake' => 'The Define a useful SLO implementation answers \'Define a request-based SLI and SLO for checkout. Explain the difference from an SLA and CPU uptime.\' without proving eligible good. The result can appear correct while SLA distinction remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Define a useful SLO implementation answers \'Define a request-based SLI and SLO for checkout. Explain the difference from an SLA and CPU uptime.\' without proving eligible good. The result can appear correct while SLA distinction remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Define eligible checkout attempts and a good event including correct outcome and latency policy. Set a justified target over a window, calculate error budget and monitor burn rate. Distinguish internal SLO from external SLA obligations and report exclusions transparently; CPU uptime alone cannot measure checkout success. A service-level indicator measures a user-relevant outcome. An objective specifies the target and measurement window. Define good and eligible events so fast errors, partial results, and synthetic traffic have deliberate treatment. 99.4% good means 1,200 bad. At 99.5%, the budget is 1,000 bad events, so this population exceeds it by 200.',
+    'common_mistake' => 'Use the same eligible denominator for the observed ratio and the budget.',
+    'pitfall' => 'Use the same eligible denominator for the observed ratio and the budget.',
   ),
   'content' => 
   array (

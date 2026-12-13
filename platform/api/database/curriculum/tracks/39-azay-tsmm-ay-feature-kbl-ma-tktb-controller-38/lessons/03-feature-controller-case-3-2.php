@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Feature Controller · Case 3, apply it to the decision \'What must a paid-booking transition contract contain?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Allowed current state and command. Authorization and business guards.
+    'objective' => 'Require a live hold before booking confirmation and make duplicate paid notifications harmless.',
+    'explanation' => 'A transition contract checks the current state, authority, and business guards before deciding the new state. A duplicate valid notification may be a stable no-op, but an expired booking cannot be confirmed by the ordinary path.
 
-The core idea
-Atomic next state and effects.
-
-Treat Feature Controller · Case 3 as a contract at the boundary raised by this question: What must a paid-booking transition contract contain? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Feature Controller · Case 3 from the scenario input through the decision point to the result for \'What must a paid-booking transition contract contain?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Feature Controller · Case 3 and must resolve this concrete requirement: What must a paid-booking transition contract contain? Acceptance evidence covers Allowed current state and command, Authorization and business guards, Atomic next state and effects, Duplicate and invalid transition behavior, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Feature Controller · Case 3 decision answers \'What must a paid-booking transition contract contain?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Feature Controller · Case 3 implementation answers \'What must a paid-booking transition contract contain?\' without proving Allowed current state and command. The result can appear correct while Duplicate and invalid transition behavior remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Feature Controller · Case 3 design for \'What must a paid-booking transition contract contain?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Feature Controller · Case 3 for \'What must a paid-booking transition contract contain?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Allowed current state and command. Authorization and business guards.',
-    'practical_example' => 'The team is implementing Feature Controller · Case 3 and must resolve this concrete requirement: What must a paid-booking transition contract contain? Acceptance evidence covers Allowed current state and command, Authorization and business guards, Atomic next state and effects, Duplicate and invalid transition behavior, so the review can distinguish the intended result from a superficially successful implementation.',
+Run paid confirmation from held, expired, and confirmed states. Confirm only held bookings and distinguish duplicates from late outcomes. Verify an unverified payment still cannot confirm a valid hold.',
+    'plain_explanation' => 'A transition contract checks the current state, authority, and business guards before deciding the new state. A duplicate valid notification may be a stable no-op, but an expired booking cannot be confirmed by the ordinary path.',
+    'practical_example' => 'Starter confirms an expired booking. Fixed sends that outcome to the late-payment path and reports repeated confirmation without a second effect.',
     'interview_question' => 'What must a paid-booking transition contract contain? Answer requirements: address Allowed current state and command; Authorization and business guards; Atomic next state and effects; Duplicate and invalid transition behavior. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Allowed current state and command. Authorization and business guards. Atomic next state and effects. Allowed current state and command. Authorization and business guards. The main failure to prevent is: The Feature Controller · Case 3 implementation answers \'What must a paid-booking transition contract contain?\' without proving Allowed current state and command. The result can appear correct while Duplicate and invalid transition behavior remains unverified, leaving the exact failure named by the question undetected. Verify Allowed current state and command with a focused assertion, state query, log, metric, or reproducible operational check for Feature Controller · Case 3.',
+    'model_answer' => 'Allowed current state and command. Authorization and business guards. Atomic next state and effects. A transition contract checks the current state, authority, and business guards before deciding the new state. A duplicate valid notification may be a stable no-op, but an expired booking cannot be confirmed by the ordinary path. Starter confirms an expired booking. Fixed sends that outcome to the late-payment path and reports repeated confirmation without a second effect.',
     'code' => NULL,
-    'reference_solution' => 'Allowed current state and command. Authorization and business guards. Atomic next state and effects. Allowed current state and command. Authorization and business guards. The main failure to prevent is: The Feature Controller · Case 3 implementation answers \'What must a paid-booking transition contract contain?\' without proving Allowed current state and command. The result can appear correct while Duplicate and invalid transition behavior remains unverified, leaving the exact failure named by the question undetected. Verify Allowed current state and command with a focused assertion, state query, log, metric, or reproducible operational check for Feature Controller · Case 3.',
-    'common_mistake' => 'The Feature Controller · Case 3 implementation answers \'What must a paid-booking transition contract contain?\' without proving Allowed current state and command. The result can appear correct while Duplicate and invalid transition behavior remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Feature Controller · Case 3 implementation answers \'What must a paid-booking transition contract contain?\' without proving Allowed current state and command. The result can appear correct while Duplicate and invalid transition behavior remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Allowed current state and command. Authorization and business guards. Atomic next state and effects. A transition contract checks the current state, authority, and business guards before deciding the new state. A duplicate valid notification may be a stable no-op, but an expired booking cannot be confirmed by the ordinary path. Starter confirms an expired booking. Fixed sends that outcome to the late-payment path and reports repeated confirmation without a second effect.',
+    'common_mistake' => 'Payment validity is necessary. Check whether the current booking state also allows confirmation.',
+    'pitfall' => 'Payment validity is necessary. Check whether the current booking state also allows confirmation.',
   ),
   'content' => 
   array (

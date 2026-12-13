@@ -68,6 +68,7 @@ return [
         '20' => ['title' => 'Relational Data Modeling'],
         '5' => ['title' => 'Database Performance'],
         '30' => ['title' => 'Database Internals', 'lessons' => ['30-0', '30-1', '30-2', '30-3', '20-6']],
+        'data-warehousing' => [],
     ]],
     'apis' => ['APIs', [
         '4' => ['title' => 'API Design'], '36' => [], '51' => [],

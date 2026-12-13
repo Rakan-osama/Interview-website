@@ -7,37 +7,18 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Chunking while updating, apply it to the decision \'A backfill updates the same rows it is paging over. Why may chunk() miss rows and when would chunkById help?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Use chunkById or lazyById on a stable unique key for this backfill. Capture boundaries or a checkpoint where needed, make each batch idempotent and use short transactions.
+    'objective' => 'Process every row in batches using its stable ID as the continuation boundary.',
+    'explanation' => 'Offset pagination counts positions in the result that exists at query time. In a backfill, marking a row processed changes that result and shifts later rows under the offset.
 
-The core idea
-Do not modify the cursor key; measure load and test inserts and restarts with the actual database.
-
-Treat Chunking while updating as a contract at the boundary raised by this question: A backfill updates the same rows it is paging over. Why may chunk() miss rows and when would chunkById help? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Chunking while updating from the scenario input through the decision point to the result for \'A backfill updates the same rows it is paging over. Why may chunk() miss rows and when would chunkById help?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Chunking while updating and must resolve this concrete requirement: A backfill updates the same rows it is paging over. Why may chunk() miss rows and when would chunkById help? Acceptance evidence covers keyset, stable key, idempotent checkpoint, load test, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Chunking while updating decision answers \'A backfill updates the same rows it is paging over. Why may chunk() miss rows and when would chunkById help?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Chunking while updating implementation answers \'A backfill updates the same rows it is paging over. Why may chunk() miss rows and when would chunkById help?\' without proving keyset. The result can appear correct while load test remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Chunking while updating design for \'A backfill updates the same rows it is paging over. Why may chunk() miss rows and when would chunkById help?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Chunking while updating for \'A backfill updates the same rows it is paging over. Why may chunk() miss rows and when would chunkById help?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Use chunkById or lazyById on a stable unique key for this backfill. Capture boundaries or a checkpoint where needed, make each batch idempotent and use short transactions.',
-    'practical_example' => 'The team is implementing Chunking while updating and must resolve this concrete requirement: A backfill updates the same rows it is paging over. Why may chunk() miss rows and when would chunkById help? Acceptance evidence covers keyset, stable key, idempotent checkpoint, load test, so the review can distinguish the intended result from a superficially successful implementation.',
+The first batch processes IDs 1 and 2. They no longer match processed = 0. An offset of two starts after the first two remaining rows, skipping IDs 3 and 4. Filter for IDs greater than the last processed ID instead. Update the checkpoint only after the batch succeeds.',
+    'plain_explanation' => 'Offset pagination counts positions in the result that exists at query time. In a backfill, marking a row processed changes that result and shifts later rows under the offset.',
+    'practical_example' => 'Starter leaves IDs 3 and 4 unprocessed. Fixed leaves none.',
     'interview_question' => 'A backfill updates the same rows it is paging over. Why may chunk() miss rows and when would chunkById help? Answer requirements: address keyset; stable key; idempotent checkpoint; load test. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Use chunkById or lazyById on a stable unique key for this backfill. Capture boundaries or a checkpoint where needed, make each batch idempotent and use short transactions. Do not modify the cursor key; measure load and test inserts and restarts with the actual database. Use chunkById or lazyById on a stable unique key for this backfill. Capture boundaries or a checkpoint where needed, make each batch idempotent and use short transactions. The main failure to prevent is: The Chunking while updating implementation answers \'A backfill updates the same rows it is paging over. Why may chunk() miss rows and when would chunkById help?\' without proving keyset. The result can appear correct while load test remains unverified, leaving the exact failure named by the question undetected. Verify keyset with a focused assertion, state query, log, metric, or reproducible operational check for Chunking while updating.',
+    'model_answer' => 'Use chunkById or lazyById on a stable unique key for this backfill. Capture boundaries or a checkpoint where needed, make each batch idempotent and use short transactions. Do not modify the cursor key; measure load and test inserts and restarts with the actual database. Offset pagination counts positions in the result that exists at query time. In a backfill, marking a row processed changes that result and shifts later rows under the offset. Starter leaves IDs 3 and 4 unprocessed. Fixed leaves none.',
     'code' => NULL,
-    'reference_solution' => 'Use chunkById or lazyById on a stable unique key for this backfill. Capture boundaries or a checkpoint where needed, make each batch idempotent and use short transactions. Do not modify the cursor key; measure load and test inserts and restarts with the actual database. Use chunkById or lazyById on a stable unique key for this backfill. Capture boundaries or a checkpoint where needed, make each batch idempotent and use short transactions. The main failure to prevent is: The Chunking while updating implementation answers \'A backfill updates the same rows it is paging over. Why may chunk() miss rows and when would chunkById help?\' without proving keyset. The result can appear correct while load test remains unverified, leaving the exact failure named by the question undetected. Verify keyset with a focused assertion, state query, log, metric, or reproducible operational check for Chunking while updating.',
-    'common_mistake' => 'The Chunking while updating implementation answers \'A backfill updates the same rows it is paging over. Why may chunk() miss rows and when would chunkById help?\' without proving keyset. The result can appear correct while load test remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Chunking while updating implementation answers \'A backfill updates the same rows it is paging over. Why may chunk() miss rows and when would chunkById help?\' without proving keyset. The result can appear correct while load test remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Use chunkById or lazyById on a stable unique key for this backfill. Capture boundaries or a checkpoint where needed, make each batch idempotent and use short transactions. Do not modify the cursor key; measure load and test inserts and restarts with the actual database. Offset pagination counts positions in the result that exists at query time. In a backfill, marking a row processed changes that result and shifts later rows under the offset. Starter leaves IDs 3 and 4 unprocessed. Fixed leaves none.',
+    'common_mistake' => 'Advance using the last ID read rather than a count of rows no longer present.',
+    'pitfall' => 'Advance using the last ID read rather than a count of rows no longer present.',
   ),
   'content' => 
   array (

@@ -7,37 +7,18 @@ return array (
   'position' => 9,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Null handling, apply it to the decision \'An update payload may omit nickname, contain null, or contain "". How do you preserve these three meanings?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Use array_key_exists to distinguish omission from a present null. Validate whether null and empty string are allowed, account for middleware converting empty strings to null, and update only supplied keys.
+    'objective' => 'Keep the reminder when the key is absent, disable it when its value is null, and treat 0 as an immediate reminder.',
+    'explanation' => 'In a partial update, omitting a field can mean “leave it alone” while sending null means “clear it.” PHP’s null-coalescing operator treats those two inputs alike.
 
-The core idea
-Document PATCH semantics and test all three states;??
-
-Treat Null handling as a contract at the boundary raised by this question: An update payload may omit nickname, contain null, or contain "". How do you preserve these three meanings? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Null handling from the scenario input through the decision point to the result for \'An update payload may omit nickname, contain null, or contain "". How do you preserve these three meanings?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Null handling and must resolve this concrete requirement: An update payload may omit nickname, contain null, or contain "". How do you preserve these three meanings? Acceptance evidence covers presence, null vs empty, middleware, patch tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Null handling decision answers \'An update payload may omit nickname, contain null, or contain "". How do you preserve these three meanings?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Null handling implementation answers \'An update payload may omit nickname, contain null, or contain "". How do you preserve these three meanings?\' without proving presence. The result can appear correct while patch tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Null handling design for \'An update payload may omit nickname, contain null, or contain "". How do you preserve these three meanings?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Null handling for \'An update payload may omit nickname, contain null, or contain "". How do you preserve these three meanings?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Use array_key_exists to distinguish omission from a present null. Validate whether null and empty string are allowed, account for middleware converting empty strings to null, and update only supplied keys.',
-    'practical_example' => 'The team is implementing Null handling and must resolve this concrete requirement: An update payload may omit nickname, contain null, or contain "". How do you preserve these three meanings? Acceptance evidence covers presence, null vs empty, middleware, patch tests, so the review can distinguish the intended result from a superficially successful implementation.',
+The existing reminder is 15 minutes. The input explicitly includes the key with a null value. The ?? operator falls back to 15 for null. That works for missing keys, but it also undoes a deliberate clear. array_key_exists first asks whether the client sent the field. If present, use its value even if that value is null or 0. The fixture assumes validated input. A real HTTP boundary should reject invalid values before applying the patch and preserve the distinction after deserialization.',
+    'plain_explanation' => 'In a partial update, omitting a field can mean “leave it alone” while sending null means “clear it.” PHP’s null-coalescing operator treats those two inputs alike.',
+    'practical_example' => 'Starter prints 15 for an explicit clear. Fixed prints null.',
     'interview_question' => 'An update payload may omit nickname, contain null, or contain "". How do you preserve these three meanings? Answer requirements: address presence; null vs empty; middleware; patch tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Use array_key_exists to distinguish omission from a present null. Validate whether null and empty string are allowed, account for middleware converting empty strings to null, and update only supplied keys. Document PATCH semantics and test all three states;?? Use array_key_exists to distinguish omission from a present null. Validate whether null and empty string are allowed, account for middleware converting empty strings to null, and update only supplied keys. The main failure to prevent is: The Null handling implementation answers \'An update payload may omit nickname, contain null, or contain "". How do you preserve these three meanings?\' without proving presence. The result can appear correct while patch tests remains unverified, leaving the exact failure named by the question undetected. Verify presence with a focused assertion, state query, log, metric, or reproducible operational check for Null handling.',
+    'model_answer' => 'Use array_key_exists to distinguish omission from a present null. Validate whether null and empty string are allowed, account for middleware converting empty strings to null, and update only supplied keys. Document PATCH semantics and test all three states;?? In a partial update, omitting a field can mean “leave it alone” while sending null means “clear it.” PHP’s null-coalescing operator treats those two inputs alike. Starter prints 15 for an explicit clear. Fixed prints null.',
     'code' => NULL,
-    'reference_solution' => 'Use array_key_exists to distinguish omission from a present null. Validate whether null and empty string are allowed, account for middleware converting empty strings to null, and update only supplied keys. Document PATCH semantics and test all three states;?? Use array_key_exists to distinguish omission from a present null. Validate whether null and empty string are allowed, account for middleware converting empty strings to null, and update only supplied keys. The main failure to prevent is: The Null handling implementation answers \'An update payload may omit nickname, contain null, or contain "". How do you preserve these three meanings?\' without proving presence. The result can appear correct while patch tests remains unverified, leaving the exact failure named by the question undetected. Verify presence with a focused assertion, state query, log, metric, or reproducible operational check for Null handling.',
-    'common_mistake' => 'The Null handling implementation answers \'An update payload may omit nickname, contain null, or contain "". How do you preserve these three meanings?\' without proving presence. The result can appear correct while patch tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Null handling implementation answers \'An update payload may omit nickname, contain null, or contain "". How do you preserve these three meanings?\' without proving presence. The result can appear correct while patch tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Use array_key_exists to distinguish omission from a present null. Validate whether null and empty string are allowed, account for middleware converting empty strings to null, and update only supplied keys. Document PATCH semantics and test all three states;?? In a partial update, omitting a field can mean “leave it alone” while sending null means “clear it.” PHP’s null-coalescing operator treats those two inputs alike. Starter prints 15 for an explicit clear. Fixed prints null.',
+    'common_mistake' => 'Test for the existence of the key separately from reading its value.',
+    'pitfall' => 'Test for the existence of the key separately from reading its value.',
   ),
   'content' => 
   array (

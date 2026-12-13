@@ -7,37 +7,18 @@ return array (
   'position' => 5,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Collections versus builders, apply it to the decision \'What is the difference between User::where(...)->get()->filter(...) and filtering in SQL?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Push supported filtering, sorting and aggregates into SQL before get and select only required columns. Collections operate in application memory; use them for small loaded sets or domain transformations.
+    'objective' => 'Return the two open reports in the same order while materializing only those two rows.',
+    'explanation' => 'An Eloquent builder describes a future SQL query. Calling get loads its rows into a collection. Filtering after that point happens in PHP and can load far more rows than the caller needs.
 
-The core idea
-Use lazy iteration where suitable, inspect query execution points and measure database versus application cost.
-
-Treat Collections versus builders as a contract at the boundary raised by this question: What is the difference between User::where(...)->get()->filter(...) and filtering in SQL? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Collections versus builders from the scenario input through the decision point to the result for \'What is the difference between User::where(...)->get()->filter(...) and filtering in SQL?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Collections versus builders and must resolve this concrete requirement: What is the difference between User::where(...)->get()->filter(...) and filtering in SQL? Acceptance evidence covers execution point, memory collection, push filtering, measurement, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Collections versus builders decision answers \'What is the difference between User::where(...)->get()->filter(...) and filtering in SQL?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Collections versus builders implementation answers \'What is the difference between User::where(...)->get()->filter(...) and filtering in SQL?\' without proving execution point. The result can appear correct while measurement remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Collections versus builders design for \'What is the difference between User::where(...)->get()->filter(...) and filtering in SQL?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Collections versus builders for \'What is the difference between User::where(...)->get()->filter(...) and filtering in SQL?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Push supported filtering, sorting and aggregates into SQL before get and select only required columns. Collections operate in application memory; use them for small loaded sets or domain transformations.',
-    'practical_example' => 'The team is implementing Collections versus builders and must resolve this concrete requirement: What is the difference between User::where(...)->get()->filter(...) and filtering in SQL? Acceptance evidence covers execution point, memory collection, push filtering, measurement, so the review can distinguish the intended result from a superficially successful implementation.',
+The fixture counts the rows materialized by get. The starter loads all five, then throws away three with a Collection filter. Push the status predicate into the builder before get. Keep transformations that really need PHP in the smaller result.',
+    'plain_explanation' => 'An Eloquent builder describes a future SQL query. Calling get loads its rows into a collection. Filtering after that point happens in PHP and can load far more rows than the caller needs.',
+    'practical_example' => 'Starter reports five loaded rows. Fixed reports two, with the same result IDs.',
     'interview_question' => 'What is the difference between User::where(...)->get()->filter(...) and filtering in SQL? Answer requirements: address execution point; memory collection; push filtering; measurement. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Push supported filtering, sorting and aggregates into SQL before get and select only required columns. Collections operate in application memory; use them for small loaded sets or domain transformations. Use lazy iteration where suitable, inspect query execution points and measure database versus application cost. Push supported filtering, sorting and aggregates into SQL before get and select only required columns. Collections operate in application memory; use them for small loaded sets or domain transformations. The main failure to prevent is: The Collections versus builders implementation answers \'What is the difference between User::where(...)->get()->filter(...) and filtering in SQL?\' without proving execution point. The result can appear correct while measurement remains unverified, leaving the exact failure named by the question undetected. Verify execution point with a focused assertion, state query, log, metric, or reproducible operational check for Collections versus builders.',
+    'model_answer' => 'Push supported filtering, sorting and aggregates into SQL before get and select only required columns. Collections operate in application memory; use them for small loaded sets or domain transformations. Use lazy iteration where suitable, inspect query execution points and measure database versus application cost. An Eloquent builder describes a future SQL query. Calling get loads its rows into a collection. Filtering after that point happens in PHP and can load far more rows than the caller needs. Starter reports five loaded rows. Fixed reports two, with the same result IDs.',
     'code' => NULL,
-    'reference_solution' => 'Push supported filtering, sorting and aggregates into SQL before get and select only required columns. Collections operate in application memory; use them for small loaded sets or domain transformations. Use lazy iteration where suitable, inspect query execution points and measure database versus application cost. Push supported filtering, sorting and aggregates into SQL before get and select only required columns. Collections operate in application memory; use them for small loaded sets or domain transformations. The main failure to prevent is: The Collections versus builders implementation answers \'What is the difference between User::where(...)->get()->filter(...) and filtering in SQL?\' without proving execution point. The result can appear correct while measurement remains unverified, leaving the exact failure named by the question undetected. Verify execution point with a focused assertion, state query, log, metric, or reproducible operational check for Collections versus builders.',
-    'common_mistake' => 'The Collections versus builders implementation answers \'What is the difference between User::where(...)->get()->filter(...) and filtering in SQL?\' without proving execution point. The result can appear correct while measurement remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Collections versus builders implementation answers \'What is the difference between User::where(...)->get()->filter(...) and filtering in SQL?\' without proving execution point. The result can appear correct while measurement remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Push supported filtering, sorting and aggregates into SQL before get and select only required columns. Collections operate in application memory; use them for small loaded sets or domain transformations. Use lazy iteration where suitable, inspect query execution points and measure database versus application cost. An Eloquent builder describes a future SQL query. Calling get loads its rows into a collection. Filtering after that point happens in PHP and can load far more rows than the caller needs. Starter reports five loaded rows. Fixed reports two, with the same result IDs.',
+    'common_mistake' => 'Place the status filter on the builder, before get executes.',
+    'pitfall' => 'Place the status filter on the builder, before get executes.',
   ),
   'content' => 
   array (

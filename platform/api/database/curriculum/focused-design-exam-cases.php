@@ -343,6 +343,50 @@ return [
                     'Test denied access with zero remote calls and verify that the timing decorator preserves results and errors.',
                 ],
             ],
+            [
+                ['se:patterns-creational:abstract-factory', 'se:patterns-creational:prototype', 'se:patterns-creational:singleton'],
+                'Isolate signing configuration',
+                'A long-lived worker switches from sandbox to live. A cloned preset still shares a mutable key selector with the prior job.',
+                'How would you keep signing and verification compatible while isolating each job? Explain the lifetime of each object.',
+                [
+                    'Select a single environment-specific Abstract Factory for both signer and verifier so the two cannot drift independently.',
+                    'A shallow Prototype copy aliases the key selector. Replace it with immutable configuration or clone the mutable member explicitly.',
+                    'A process-wide Singleton holding the current environment can leak across jobs. Alternate environments in one worker and assert both key IDs on every job.',
+                ],
+            ],
+            [
+                ['se:patterns-structural:bridge', 'se:patterns-structural:composite', 'se:patterns-structural:flyweight'],
+                'Render nested invoices',
+                'Invoices and quotes each need HTML and PDF output. Bundles nest line items, and thousands of lines reuse the same typography.',
+                'Where do you split the rendering dimensions, traverse the tree and share memory safely?',
+                [
+                    'Bridge document types to an injected renderer so adding a format does not multiply document subclasses.',
+                    'Composite gives bundles and leaves one render operation. Reject ancestry cycles and verify the order of nested items.',
+                    'Intern immutable font descriptors as Flyweights keyed by every style attribute. Keep customer text and coordinates per occurrence and compare allocation counts.',
+                ],
+            ],
+            [
+                ['se:patterns-behavioral:interpreter', 'se:patterns-behavioral:iterator', 'se:patterns-behavioral:visitor'],
+                'Review a reporting language',
+                'A report filter combines AND, OR and comparisons. A second feature needs a list of referenced fields without evaluating the filter.',
+                'How do you evaluate the expression, inspect it and iterate result pages without sharing cursor state?',
+                [
+                    'Interpreter models each grammar rule as an expression. Test a nested OR inside an AND against a truth table and bound nesting depth.',
+                    'A Visitor collects fields by node type without evaluating rows. A new node type requires every visitor to handle it.',
+                    'Return a fresh Iterator per traversal. Interleave two readers and verify neither skips the first page.',
+                ],
+            ],
+            [
+                ['se:patterns-behavioral:mediator', 'se:patterns-behavioral:memento', 'se:patterns-behavioral:template-method'],
+                'Recover a checkout draft',
+                'Two checkout variants validate, reserve, then submit. Address changes invalidate freight quotes. Undo is requested after an external charge.',
+                'Which decisions belong in the shared workflow, the coordinator and a snapshot? Where does undo stop?',
+                [
+                    'A Template Method fixes validation before reservation and submission. Let variants specialize only the steps that differ.',
+                    'A Mediator coordinates address changes and quote invalidation. Test that one change invalidates exactly one quote.',
+                    'A Memento restores private draft state before submission. After charging, reconcile the payment and issue an authorized compensation instead of restoring local state alone.',
+                ],
+            ],
         ],
     ],
 ];

@@ -11,7 +11,7 @@ const routing: Track = {
   description: "Match paths and bind models.", category: "Programming",
   section: { slug: "laravel", title: "Laravel", position: 3 },
   lessons: [
-    { id: "bindings", slug: "route-model-binding", legacyKey: "11-0", title: "Route model binding", objective: "Resolve a model from a path.", sortOrder: 0, completed: true },
+    { id: "bindings", slug: "route-model-binding", legacyKey: "11-0", title: "Route model binding", objective: "Resolve a model from a path.", sortOrder: 0, practiceByDifficulty: {senior: 2, applied: 4}, completed: true },
     { id: "exam", slug: "laravel-routing-exam", legacyKey: "track-exam:laravel-routing", title: "Laravel Routing Exam", objective: "Verify routing decisions.", sortOrder: 1, completed: false, isTrackExam: true },
   ],
 };
@@ -34,6 +34,9 @@ describe("curriculum navigation", () => {
     expect(html).toContain('id="heading-laravel"');
     expect(html.indexOf('id="heading-php"')).toBeLessThan(html.indexOf('id="heading-laravel"'));
     expect(html).toContain("1 lesson + exam");
+    expect(html).toContain('href="/questions?track=laravel-routing"');
+    expect(html).toContain('href="/interview-studio?track=laravel-routing"');
+    expect(html).toContain("Route model binding");
   });
 
   it("links to the topic exam in practice mode and counts only teaching lessons in progress", () => {
@@ -46,6 +49,8 @@ describe("curriculum navigation", () => {
     </QueryClientProvider>);
 
     expect(html).toContain("<strong>1/1</strong>");
+    expect(html).toContain("senior (2)");
+    expect(html).toContain('href="/interview-studio?track=laravel-routing&amp;mode=sealed"');
     expect(html).toContain("<h2>Track exam</h2>");
     expect(html).toContain('href="/tracks/laravel-routing/lessons/laravel-routing-exam?tab=practice"');
   });

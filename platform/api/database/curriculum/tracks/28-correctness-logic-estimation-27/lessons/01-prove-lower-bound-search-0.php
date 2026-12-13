@@ -7,37 +7,18 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Prove lower-bound search, apply it to the decision \'State preconditions, a loop invariant, a progress measure and a postcondition for lower-bound binary search.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Assume a sorted dense list. Maintain that values before low are below target and values at/after high qualify.
+    'objective' => 'Repair a binary search that throws away its earliest qualifying midpoint.',
+    'explanation' => 'A loop proof needs an invariant, a decreasing measure, and an exit argument. In lower-bound search, values strictly left of `low` are too small, while actual indices at or beyond `high` already qualify. Setting `high = mid` preserves a qualifying candidate.
 
-The core idea
-Shrink high-low each iteration with the appropriate mid branch.
-
-Treat Prove lower-bound search as a contract at the boundary raised by this question: State preconditions, a loop invariant, a progress measure and a postcondition for lower-bound binary search. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Prove lower-bound search from the scenario input through the decision point to the result for \'State preconditions, a loop invariant, a progress measure and a postcondition for lower-bound binary search.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Prove lower-bound search and must resolve this concrete requirement: State preconditions, a loop invariant, a progress measure and a postcondition for lower-bound binary search. Acceptance evidence covers precondition, invariant, termination, postcondition, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Prove lower-bound search decision answers \'State preconditions, a loop invariant, a progress measure and a postcondition for lower-bound binary search.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Prove lower-bound search implementation answers \'State preconditions, a loop invariant, a progress measure and a postcondition for lower-bound binary search.\' without proving precondition. The result can appear correct while postcondition remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Prove lower-bound search design for \'State preconditions, a loop invariant, a progress measure and a postcondition for lower-bound binary search.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Prove lower-bound search for \'State preconditions, a loop invariant, a progress measure and a postcondition for lower-bound binary search.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Assume a sorted dense list. Maintain that values before low are below target and values at/after high qualify.',
-    'practical_example' => 'The team is implementing Prove lower-bound search and must resolve this concrete requirement: State preconditions, a loop invariant, a progress measure and a postcondition for lower-bound binary search. Acceptance evidence covers precondition, invariant, termination, postcondition, so the review can distinguish the intended result from a superficially successful implementation.',
+Inspect the failing result when the midpoint is the first qualifying value. Retain the midpoint as the upper boundary. Compare the repair with a simple linear oracle across small sorted lists and targets.',
+    'plain_explanation' => 'A loop proof needs an invariant, a decreasing measure, and an exit argument. In lower-bound search, values strictly left of `low` are too small, while actual indices at or beyond `high` already qualify. Setting `high = mid` preserves a qualifying candidate.',
+    'practical_example' => 'The starter skips the first qualifying index. The repair agrees with the independent scan and returns the length for an absent upper result.',
     'interview_question' => 'State preconditions, a loop invariant, a progress measure and a postcondition for lower-bound binary search. Answer requirements: address precondition; invariant; termination; postcondition. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Assume a sorted dense list. Maintain that values before low are below target and values at/after high qualify. Shrink high-low each iteration with the appropriate mid branch. Assume a sorted dense list. Maintain that values before low are below target and values at/after high qualify. The main failure to prevent is: The Prove lower-bound search implementation answers \'State preconditions, a loop invariant, a progress measure and a postcondition for lower-bound binary search.\' without proving precondition. The result can appear correct while postcondition remains unverified, leaving the exact failure named by the question undetected. Verify precondition with a focused assertion, state query, log, metric, or reproducible operational check for Prove lower-bound search.',
+    'model_answer' => 'Assume a sorted dense list. Maintain that values before low are below target and values at/after high qualify. Shrink high-low each iteration with the appropriate mid branch. A loop proof needs an invariant, a decreasing measure, and an exit argument. In lower-bound search, values strictly left of `low` are too small, while actual indices at or beyond `high` already qualify. Setting `high = mid` preserves a qualifying candidate. The starter skips the first qualifying index. The repair agrees with the independent scan and returns the length for an absent upper result.',
     'code' => NULL,
-    'reference_solution' => 'Assume a sorted dense list. Maintain that values before low are below target and values at/after high qualify. Shrink high-low each iteration with the appropriate mid branch. Assume a sorted dense list. Maintain that values before low are below target and values at/after high qualify. The main failure to prevent is: The Prove lower-bound search implementation answers \'State preconditions, a loop invariant, a progress measure and a postcondition for lower-bound binary search.\' without proving precondition. The result can appear correct while postcondition remains unverified, leaving the exact failure named by the question undetected. Verify precondition with a focused assertion, state query, log, metric, or reproducible operational check for Prove lower-bound search.',
-    'common_mistake' => 'The Prove lower-bound search implementation answers \'State preconditions, a loop invariant, a progress measure and a postcondition for lower-bound binary search.\' without proving precondition. The result can appear correct while postcondition remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Prove lower-bound search implementation answers \'State preconditions, a loop invariant, a progress measure and a postcondition for lower-bound binary search.\' without proving precondition. The result can appear correct while postcondition remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Assume a sorted dense list. Maintain that values before low are below target and values at/after high qualify. Shrink high-low each iteration with the appropriate mid branch. A loop proof needs an invariant, a decreasing measure, and an exit argument. In lower-bound search, values strictly left of `low` are too small, while actual indices at or beyond `high` already qualify. Setting `high = mid` preserves a qualifying candidate. The starter skips the first qualifying index. The repair agrees with the independent scan and returns the length for an absent upper result.',
+    'common_mistake' => 'A qualifying midpoint may itself be the answer even after the search interval narrows.',
+    'pitfall' => 'A qualifying midpoint may itself be the answer even after the search interval narrows.',
   ),
   'content' => 
   array (

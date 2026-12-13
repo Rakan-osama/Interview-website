@@ -7,37 +7,18 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Properties for a merge algorithm, apply it to the decision \'Design tests for merging sorted lists that do not depend only on a few expected examples.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Assert sorted output, preserved combined multiset and length, empty-list identity and input-contract handling. Use generated bounded cases with reproducible seeds and a simple independent reference where useful.
+    'objective' => 'Find a missing property in a merge test that accepts duplicate loss.',
+    'explanation' => 'A property describes behavior over a family of inputs. Sorted output is one property of merge; preserving input multiplicity is another. A useful property suite checks both, including empty lists and duplicate values.
 
-The core idea
-Include duplicates and negative values; properties complement examples and reasoning but are not a formal proof.
-
-Treat Properties for a merge algorithm as a contract at the boundary raised by this question: Design tests for merging sorted lists that do not depend only on a few expected examples. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Properties for a merge algorithm from the scenario input through the decision point to the result for \'Design tests for merging sorted lists that do not depend only on a few expected examples.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Properties for a merge algorithm and must resolve this concrete requirement: Design tests for merging sorted lists that do not depend only on a few expected examples. Acceptance evidence covers sorted property, multiset, generated reproducible, limitations, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Properties for a merge algorithm decision answers \'Design tests for merging sorted lists that do not depend only on a few expected examples.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Properties for a merge algorithm implementation answers \'Design tests for merging sorted lists that do not depend only on a few expected examples.\' without proving sorted property. The result can appear correct while limitations remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Properties for a merge algorithm design for \'Design tests for merging sorted lists that do not depend only on a few expected examples.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Properties for a merge algorithm for \'Design tests for merging sorted lists that do not depend only on a few expected examples.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Assert sorted output, preserved combined multiset and length, empty-list identity and input-contract handling. Use generated bounded cases with reproducible seeds and a simple independent reference where useful.',
-    'practical_example' => 'The team is implementing Properties for a merge algorithm and must resolve this concrete requirement: Design tests for merging sorted lists that do not depend only on a few expected examples. Acceptance evidence covers sorted property, multiset, generated reproducible, limitations, so the review can distinguish the intended result from a superficially successful implementation.',
+Run the starter with sorted inputs that share a repeated value. Add an independent frequency comparison to the property suite. Verify the bad result is now rejected while a correct merge passes.',
+    'plain_explanation' => 'A property describes behavior over a family of inputs. Sorted output is one property of merge; preserving input multiplicity is another. A useful property suite checks both, including empty lists and duplicate values.',
+    'practical_example' => 'Starter says the deduplicated result is valid because it is sorted. The repaired property detects missing occurrences.',
     'interview_question' => 'Design tests for merging sorted lists that do not depend only on a few expected examples. Answer requirements: address sorted property; multiset; generated reproducible; limitations. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Assert sorted output, preserved combined multiset and length, empty-list identity and input-contract handling. Use generated bounded cases with reproducible seeds and a simple independent reference where useful. Include duplicates and negative values; properties complement examples and reasoning but are not a formal proof. Assert sorted output, preserved combined multiset and length, empty-list identity and input-contract handling. Use generated bounded cases with reproducible seeds and a simple independent reference where useful. The main failure to prevent is: The Properties for a merge algorithm implementation answers \'Design tests for merging sorted lists that do not depend only on a few expected examples.\' without proving sorted property. The result can appear correct while limitations remains unverified, leaving the exact failure named by the question undetected. Verify sorted property with a focused assertion, state query, log, metric, or reproducible operational check for Properties for a merge algorithm.',
+    'model_answer' => 'Assert sorted output, preserved combined multiset and length, empty-list identity and input-contract handling. Use generated bounded cases with reproducible seeds and a simple independent reference where useful. Include duplicates and negative values; properties complement examples and reasoning but are not a formal proof. A property describes behavior over a family of inputs. Sorted output is one property of merge; preserving input multiplicity is another. A useful property suite checks both, including empty lists and duplicate values. Starter says the deduplicated result is valid because it is sorted. The repaired property detects missing occurrences.',
     'code' => NULL,
-    'reference_solution' => 'Assert sorted output, preserved combined multiset and length, empty-list identity and input-contract handling. Use generated bounded cases with reproducible seeds and a simple independent reference where useful. Include duplicates and negative values; properties complement examples and reasoning but are not a formal proof. Assert sorted output, preserved combined multiset and length, empty-list identity and input-contract handling. Use generated bounded cases with reproducible seeds and a simple independent reference where useful. The main failure to prevent is: The Properties for a merge algorithm implementation answers \'Design tests for merging sorted lists that do not depend only on a few expected examples.\' without proving sorted property. The result can appear correct while limitations remains unverified, leaving the exact failure named by the question undetected. Verify sorted property with a focused assertion, state query, log, metric, or reproducible operational check for Properties for a merge algorithm.',
-    'common_mistake' => 'The Properties for a merge algorithm implementation answers \'Design tests for merging sorted lists that do not depend only on a few expected examples.\' without proving sorted property. The result can appear correct while limitations remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Properties for a merge algorithm implementation answers \'Design tests for merging sorted lists that do not depend only on a few expected examples.\' without proving sorted property. The result can appear correct while limitations remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Assert sorted output, preserved combined multiset and length, empty-list identity and input-contract handling. Use generated bounded cases with reproducible seeds and a simple independent reference where useful. Include duplicates and negative values; properties complement examples and reasoning but are not a formal proof. A property describes behavior over a family of inputs. Sorted output is one property of merge; preserving input multiplicity is another. A useful property suite checks both, including empty lists and duplicate values. Starter says the deduplicated result is valid because it is sorted. The repaired property detects missing occurrences.',
+    'common_mistake' => 'Count each input value rather than only comparing the set of value names.',
+    'pitfall' => 'Count each input value rather than only comparing the set of value names.',
   ),
   'content' => 
   array (

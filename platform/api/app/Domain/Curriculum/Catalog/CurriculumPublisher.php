@@ -76,7 +76,7 @@ final class CurriculumPublisher
                 continue;
             }
             $compiled = $this->compiler->compile($definition);
-            if ($existing->track_id !== $existingTrackIds[$definition->trackLegacyKey]
+            if ($existing->retired_at !== null || $existing->track_id !== $existingTrackIds[$definition->trackLegacyKey]
                 || $this->lessonDiffers($existing, $compiled['fields'])
                 || $this->criteriaDiffer($existing->id, $compiled['criteria'])
                 || $this->sourcesDiffer($existing->id, $compiled['sourceKeys'])) {
@@ -137,7 +137,7 @@ final class CurriculumPublisher
         $existing = DB::table('lessons')->where('legacy_key', $definition->legacyKey)->lockForUpdate()->first();
         $criteriaChanged = ! $existing || $this->criteriaDiffer($existing->id, $compiled['criteria']);
         $sourcesChanged = ! $existing || $this->sourcesDiffer($existing->id, $compiled['sourceKeys']);
-        $changed = ! $existing || $this->lessonDiffers($existing, $fields) || $existing->track_id !== $trackId || $criteriaChanged || $sourcesChanged;
+        $changed = ! $existing || $existing->retired_at !== null || $this->lessonDiffers($existing, $fields) || $existing->track_id !== $trackId || $criteriaChanged || $sourcesChanged;
         $id = $existing?->id ?? (string) Str::ulid();
         if ($existing && $changed) {
             DB::table('content_revisions')->insert([

@@ -7,37 +7,18 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Bulk updates and events, apply it to the decision \'A bulk Eloquent update changes 10,000 rows, but observers do not run for each model. Why?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Bulk updates do not retrieve individual models, so per-model update events are not dispatched as with saving each instance. Choose explicit batch side-effect handling or controlled per-model processing, make work idempotent and test expected events.
+    'objective' => 'Preserve per-model audit behavior when activating pending tasks in bounded batches.',
+    'explanation' => 'A set-based update sends SQL directly without loading each model. Per-model saved and updated events belong to the model lifecycle and do not run for every row in a mass update.
 
-The core idea
-Balance correctness with query volume and transaction size.
-
-Treat Bulk updates and events as a contract at the boundary raised by this question: A bulk Eloquent update changes 10,000 rows, but observers do not run for each model. Why? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Bulk updates and events from the scenario input through the decision point to the result for \'A bulk Eloquent update changes 10,000 rows, but observers do not run for each model. Why?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Bulk updates and events and must resolve this concrete requirement: A bulk Eloquent update changes 10,000 rows, but observers do not run for each model. Why? Acceptance evidence covers no hydration, events behavior, explicit processing, idempotent tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Bulk updates and events decision answers \'A bulk Eloquent update changes 10,000 rows, but observers do not run for each model. Why?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Bulk updates and events implementation answers \'A bulk Eloquent update changes 10,000 rows, but observers do not run for each model. Why?\' without proving no hydration. The result can appear correct while idempotent tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Bulk updates and events design for \'A bulk Eloquent update changes 10,000 rows, but observers do not run for each model. Why?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Bulk updates and events for \'A bulk Eloquent update changes 10,000 rows, but observers do not run for each model. Why?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Bulk updates do not retrieve individual models, so per-model update events are not dispatched as with saving each instance. Choose explicit batch side-effect handling or controlled per-model processing, make work idempotent and test expected events.',
-    'practical_example' => 'The team is implementing Bulk updates and events and must resolve this concrete requirement: A bulk Eloquent update changes 10,000 rows, but observers do not run for each model. Why? Acceptance evidence covers no hydration, events behavior, explicit processing, idempotent tests, so the review can distinguish the intended result from a superficially successful implementation.',
+Two pending rows change in the starter. The updated listener sees no model updates because the builder changed the rows directly. Process the pending models via chunkById and save each when lifecycle events are required. For large operations, design an explicit stable batch effect instead if per-row overhead is unnecessary.',
+    'plain_explanation' => 'A set-based update sends SQL directly without loading each model. Per-model saved and updated events belong to the model lifecycle and do not run for every row in a mass update.',
+    'practical_example' => 'Starter records zero model events. Fixed records the two changed IDs.',
     'interview_question' => 'A bulk Eloquent update changes 10,000 rows, but observers do not run for each model. Why? Answer requirements: address no hydration; events behavior; explicit processing; idempotent tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Bulk updates do not retrieve individual models, so per-model update events are not dispatched as with saving each instance. Choose explicit batch side-effect handling or controlled per-model processing, make work idempotent and test expected events. Balance correctness with query volume and transaction size. Bulk updates do not retrieve individual models, so per-model update events are not dispatched as with saving each instance. Choose explicit batch side-effect handling or controlled per-model processing, make work idempotent and test expected events. The main failure to prevent is: The Bulk updates and events implementation answers \'A bulk Eloquent update changes 10,000 rows, but observers do not run for each model. Why?\' without proving no hydration. The result can appear correct while idempotent tests remains unverified, leaving the exact failure named by the question undetected. Verify no hydration with a focused assertion, state query, log, metric, or reproducible operational check for Bulk updates and events.',
+    'model_answer' => 'Bulk updates do not retrieve individual models, so per-model update events are not dispatched as with saving each instance. Choose explicit batch side-effect handling or controlled per-model processing, make work idempotent and test expected events. Balance correctness with query volume and transaction size. A set-based update sends SQL directly without loading each model. Per-model saved and updated events belong to the model lifecycle and do not run for every row in a mass update. Starter records zero model events. Fixed records the two changed IDs.',
     'code' => NULL,
-    'reference_solution' => 'Bulk updates do not retrieve individual models, so per-model update events are not dispatched as with saving each instance. Choose explicit batch side-effect handling or controlled per-model processing, make work idempotent and test expected events. Balance correctness with query volume and transaction size. Bulk updates do not retrieve individual models, so per-model update events are not dispatched as with saving each instance. Choose explicit batch side-effect handling or controlled per-model processing, make work idempotent and test expected events. The main failure to prevent is: The Bulk updates and events implementation answers \'A bulk Eloquent update changes 10,000 rows, but observers do not run for each model. Why?\' without proving no hydration. The result can appear correct while idempotent tests remains unverified, leaving the exact failure named by the question undetected. Verify no hydration with a focused assertion, state query, log, metric, or reproducible operational check for Bulk updates and events.',
-    'common_mistake' => 'The Bulk updates and events implementation answers \'A bulk Eloquent update changes 10,000 rows, but observers do not run for each model. Why?\' without proving no hydration. The result can appear correct while idempotent tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Bulk updates and events implementation answers \'A bulk Eloquent update changes 10,000 rows, but observers do not run for each model. Why?\' without proving no hydration. The result can appear correct while idempotent tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Bulk updates do not retrieve individual models, so per-model update events are not dispatched as with saving each instance. Choose explicit batch side-effect handling or controlled per-model processing, make work idempotent and test expected events. Balance correctness with query volume and transaction size. A set-based update sends SQL directly without loading each model. Per-model saved and updated events belong to the model lifecycle and do not run for every row in a mass update. Starter records zero model events. Fixed records the two changed IDs.',
+    'common_mistake' => 'Choose a write path that actually runs the Eloquent model lifecycle.',
+    'pitfall' => 'Choose a write path that actually runs the Eloquent model lifecycle.',
   ),
   'content' => 
   array (

@@ -7,37 +7,18 @@ return array (
   'position' => 5,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Reservation expiry, apply it to the decision \'Inventory is reserved for 15 minutes, but a payment succeeds after the reservation expires. What happens?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Use explicit reservation and payment states with conditional atomic transitions. On late success, re-reserve stock if policy allows and availability is confirmed; otherwise refund or escalate.
+    'objective' => 'Decide how to handle a verified late payment when its old stock allocation has been released.',
+    'explanation' => 'A payment can succeed after a reservation expires. The payment and the inventory promise need separate state, then a policy that reconciles them.
 
-The core idea
-Make expiry and success handlers idempotent, record every decision and test their concurrent execution.
-
-Treat Reservation expiry as a contract at the boundary raised by this question: Inventory is reserved for 15 minutes, but a payment succeeds after the reservation expires. What happens? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Reservation expiry from the scenario input through the decision point to the result for \'Inventory is reserved for 15 minutes, but a payment succeeds after the reservation expires. What happens?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Reservation expiry and must resolve this concrete requirement: Inventory is reserved for 15 minutes, but a payment succeeds after the reservation expires. What happens? Acceptance evidence covers state machine, atomic transitions, compensation, concurrency tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Reservation expiry decision answers \'Inventory is reserved for 15 minutes, but a payment succeeds after the reservation expires. What happens?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Reservation expiry implementation answers \'Inventory is reserved for 15 minutes, but a payment succeeds after the reservation expires. What happens?\' without proving state machine. The result can appear correct while concurrency tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Reservation expiry design for \'Inventory is reserved for 15 minutes, but a payment succeeds after the reservation expires. What happens?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Reservation expiry for \'Inventory is reserved for 15 minutes, but a payment succeeds after the reservation expires. What happens?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Use explicit reservation and payment states with conditional atomic transitions. On late success, re-reserve stock if policy allows and availability is confirmed; otherwise refund or escalate.',
-    'practical_example' => 'The team is implementing Reservation expiry and must resolve this concrete requirement: Inventory is reserved for 15 minutes, but a payment succeeds after the reservation expires. What happens? Acceptance evidence covers state machine, atomic transitions, compensation, concurrency tests, so the review can distinguish the intended result from a superficially successful implementation.',
+The payment can be recorded as confirmed independently of inventory. The old reservation has expired. Treating the payment event as an unconditional reservation update would oversell. Attempt to reacquire only if the business permits it and stock is available atomically. Otherwise enter the documented refund or manual-review workflow.',
+    'plain_explanation' => 'A payment can succeed after a reservation expires. The payment and the inventory promise need separate state, then a policy that reconciles them.',
+    'practical_example' => 'No fulfillment is promised against the expired allocation. The confirmed payment is reconciled to a recorded resolution.',
     'interview_question' => 'Inventory is reserved for 15 minutes, but a payment succeeds after the reservation expires. What happens? Answer requirements: address state machine; atomic transitions; compensation; concurrency tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Use explicit reservation and payment states with conditional atomic transitions. On late success, re-reserve stock if policy allows and availability is confirmed; otherwise refund or escalate. Make expiry and success handlers idempotent, record every decision and test their concurrent execution. Use explicit reservation and payment states with conditional atomic transitions. On late success, re-reserve stock if policy allows and availability is confirmed; otherwise refund or escalate. The main failure to prevent is: The Reservation expiry implementation answers \'Inventory is reserved for 15 minutes, but a payment succeeds after the reservation expires. What happens?\' without proving state machine. The result can appear correct while concurrency tests remains unverified, leaving the exact failure named by the question undetected. Verify state machine with a focused assertion, state query, log, metric, or reproducible operational check for Reservation expiry.',
+    'model_answer' => 'Use explicit reservation and payment states with conditional atomic transitions. On late success, re-reserve stock if policy allows and availability is confirmed; otherwise refund or escalate. Make expiry and success handlers idempotent, record every decision and test their concurrent execution. A payment can succeed after a reservation expires. The payment and the inventory promise need separate state, then a policy that reconciles them. No fulfillment is promised against the expired allocation. The confirmed payment is reconciled to a recorded resolution.',
     'code' => NULL,
-    'reference_solution' => 'Use explicit reservation and payment states with conditional atomic transitions. On late success, re-reserve stock if policy allows and availability is confirmed; otherwise refund or escalate. Make expiry and success handlers idempotent, record every decision and test their concurrent execution. Use explicit reservation and payment states with conditional atomic transitions. On late success, re-reserve stock if policy allows and availability is confirmed; otherwise refund or escalate. The main failure to prevent is: The Reservation expiry implementation answers \'Inventory is reserved for 15 minutes, but a payment succeeds after the reservation expires. What happens?\' without proving state machine. The result can appear correct while concurrency tests remains unverified, leaving the exact failure named by the question undetected. Verify state machine with a focused assertion, state query, log, metric, or reproducible operational check for Reservation expiry.',
-    'common_mistake' => 'The Reservation expiry implementation answers \'Inventory is reserved for 15 minutes, but a payment succeeds after the reservation expires. What happens?\' without proving state machine. The result can appear correct while concurrency tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Reservation expiry implementation answers \'Inventory is reserved for 15 minutes, but a payment succeeds after the reservation expires. What happens?\' without proving state machine. The result can appear correct while concurrency tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Use explicit reservation and payment states with conditional atomic transitions. On late success, re-reserve stock if policy allows and availability is confirmed; otherwise refund or escalate. Make expiry and success handlers idempotent, record every decision and test their concurrent execution. A payment can succeed after a reservation expires. The payment and the inventory promise need separate state, then a policy that reconciles them. No fulfillment is promised against the expired allocation. The confirmed payment is reconciled to a recorded resolution.',
+    'common_mistake' => 'Check which facts are authoritative for stock and for payment.',
+    'pitfall' => 'Check which facts are authoritative for stock and for payment.',
   ),
   'content' => 
   array (

@@ -7,37 +7,18 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Notifications · Case 4, apply it to the decision \'Can you promise exactly-once external email delivery?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'A timeout can hide a completed send. Local uniqueness does not control provider behavior.
+    'objective' => 'Evaluate a delivery guarantee given an email provider without documented deduplication.',
+    'explanation' => 'Local uniqueness can ensure one logical send intent while a provider still sees multiple attempts. An accepted send can be followed by a lost response. An external exactly-once claim needs matching provider guarantees and a specified scope.
 
-The core idea
-Use provider dedupe or query guarantees when available.
-
-Treat Notifications · Case 4 as a contract at the boundary raised by this question: Can you promise exactly-once external email delivery? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Notifications · Case 4 from the scenario input through the decision point to the result for \'Can you promise exactly-once external email delivery?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Notifications · Case 4 and must resolve this concrete requirement: Can you promise exactly-once external email delivery? Acceptance evidence covers A timeout can hide a completed send, Local uniqueness does not control provider behavior, Use provider dedupe or query guarantees when available, Document and test remaining duplicate risk, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Notifications · Case 4 decision answers \'Can you promise exactly-once external email delivery?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Notifications · Case 4 implementation answers \'Can you promise exactly-once external email delivery?\' without proving A timeout can hide a completed send. The result can appear correct while Document and test remaining duplicate risk remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Notifications · Case 4 design for \'Can you promise exactly-once external email delivery?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Notifications · Case 4 for \'Can you promise exactly-once external email delivery?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'A timeout can hide a completed send. Local uniqueness does not control provider behavior.',
-    'practical_example' => 'The team is implementing Notifications · Case 4 and must resolve this concrete requirement: Can you promise exactly-once external email delivery? Acceptance evidence covers A timeout can hide a completed send, Local uniqueness does not control provider behavior, Use provider dedupe or query guarantees when available, Document and test remaining duplicate risk, so the review can distinguish the intended result from a superficially successful implementation.',
+State which effect the local unique constraint covers. Explain why the provider outcome remains uncertain. Choose how to communicate and handle residual duplicate versus missing-send risk.',
+    'plain_explanation' => 'Local uniqueness can ensure one logical send intent while a provider still sees multiple attempts. An accepted send can be followed by a lost response. An external exactly-once claim needs matching provider guarantees and a specified scope.',
+    'practical_example' => 'The service guarantees one local logical intent. External send remains uncertain after the lost response, and any retry policy must account for possible duplicate or missed delivery.',
     'interview_question' => 'Can you promise exactly-once external email delivery? Answer requirements: address A timeout can hide a completed send; Local uniqueness does not control provider behavior; Use provider dedupe or query guarantees when available; Document and test remaining duplicate risk. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'A timeout can hide a completed send. Local uniqueness does not control provider behavior. Use provider dedupe or query guarantees when available. A timeout can hide a completed send. Local uniqueness does not control provider behavior. The main failure to prevent is: The Notifications · Case 4 implementation answers \'Can you promise exactly-once external email delivery?\' without proving A timeout can hide a completed send. The result can appear correct while Document and test remaining duplicate risk remains unverified, leaving the exact failure named by the question undetected. Verify A timeout can hide a completed send with a focused assertion, state query, log, metric, or reproducible operational check for Notifications · Case 4.',
+    'model_answer' => 'A timeout can hide a completed send. Local uniqueness does not control provider behavior. Use provider dedupe or query guarantees when available. Local uniqueness can ensure one logical send intent while a provider still sees multiple attempts. An accepted send can be followed by a lost response. An external exactly-once claim needs matching provider guarantees and a specified scope. The service guarantees one local logical intent. External send remains uncertain after the lost response, and any retry policy must account for possible duplicate or missed delivery.',
     'code' => NULL,
-    'reference_solution' => 'A timeout can hide a completed send. Local uniqueness does not control provider behavior. Use provider dedupe or query guarantees when available. A timeout can hide a completed send. Local uniqueness does not control provider behavior. The main failure to prevent is: The Notifications · Case 4 implementation answers \'Can you promise exactly-once external email delivery?\' without proving A timeout can hide a completed send. The result can appear correct while Document and test remaining duplicate risk remains unverified, leaving the exact failure named by the question undetected. Verify A timeout can hide a completed send with a focused assertion, state query, log, metric, or reproducible operational check for Notifications · Case 4.',
-    'common_mistake' => 'The Notifications · Case 4 implementation answers \'Can you promise exactly-once external email delivery?\' without proving A timeout can hide a completed send. The result can appear correct while Document and test remaining duplicate risk remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Notifications · Case 4 implementation answers \'Can you promise exactly-once external email delivery?\' without proving A timeout can hide a completed send. The result can appear correct while Document and test remaining duplicate risk remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'A timeout can hide a completed send. Local uniqueness does not control provider behavior. Use provider dedupe or query guarantees when available. Local uniqueness can ensure one logical send intent while a provider still sees multiple attempts. An accepted send can be followed by a lost response. An external exactly-once claim needs matching provider guarantees and a specified scope. The service guarantees one local logical intent. External send remains uncertain after the lost response, and any retry policy must account for possible duplicate or missed delivery.',
+    'common_mistake' => 'Specify the boundary and evidence before promising exactly once.',
+    'pitfall' => 'Specify the boundary and evidence before promising exactly once.',
   ),
   'content' => 
   array (

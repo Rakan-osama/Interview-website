@@ -7,37 +7,18 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Authentication & Access · Case 4, apply it to the decision \'When should you choose session cookies instead of bearer tokens?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Identify client and trust boundary. Compare CSRF and token storage threats.
+    'objective' => 'Choose access flows for a first-party dashboard and a deployed automation agent.',
+    'explanation' => 'Cookies work well for first-party browsers using established session support and CSRF protections. Nonbrowser API clients may need scoped bearer credentials. Evaluate how credentials are transmitted and stored, plus requirements for expiry, revocation, and independent clients.
 
-The core idea
-Define expiry and revocation needs.
-
-Treat Authentication & Access · Case 4 as a contract at the boundary raised by this question: When should you choose session cookies instead of bearer tokens? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Authentication & Access · Case 4 from the scenario input through the decision point to the result for \'When should you choose session cookies instead of bearer tokens?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Authentication & Access · Case 4 and must resolve this concrete requirement: When should you choose session cookies instead of bearer tokens? Acceptance evidence covers Identify client and trust boundary, Compare CSRF and token storage threats, Define expiry and revocation needs, Prefer established framework flows, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Authentication & Access · Case 4 decision answers \'When should you choose session cookies instead of bearer tokens?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Authentication & Access · Case 4 implementation answers \'When should you choose session cookies instead of bearer tokens?\' without proving Identify client and trust boundary. The result can appear correct while Prefer established framework flows remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Authentication & Access · Case 4 design for \'When should you choose session cookies instead of bearer tokens?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Authentication & Access · Case 4 for \'When should you choose session cookies instead of bearer tokens?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Identify client and trust boundary. Compare CSRF and token storage threats.',
-    'practical_example' => 'The team is implementing Authentication & Access · Case 4 and must resolve this concrete requirement: When should you choose session cookies instead of bearer tokens? Acceptance evidence covers Identify client and trust boundary, Compare CSRF and token storage threats, Define expiry and revocation needs, Prefer established framework flows, so the review can distinguish the intended result from a superficially successful implementation.',
+Compare automatic cookies and explicit authorization for the two clients. Identify appropriate browser mutation and token-storage protections. Define expiry and independent revocation tests.',
+    'plain_explanation' => 'Cookies work well for first-party browsers using established session support and CSRF protections. Nonbrowser API clients may need scoped bearer credentials. Evaluate how credentials are transmitted and stored, plus requirements for expiry, revocation, and independent clients.',
+    'practical_example' => 'Use a supported scoped browser session and a separately managed machine credential for the stated automation. Each has its own lifecycle and required controls.',
     'interview_question' => 'When should you choose session cookies instead of bearer tokens? Answer requirements: address Identify client and trust boundary; Compare CSRF and token storage threats; Define expiry and revocation needs; Prefer established framework flows. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Identify client and trust boundary. Compare CSRF and token storage threats. Define expiry and revocation needs. Identify client and trust boundary. Compare CSRF and token storage threats. The main failure to prevent is: The Authentication & Access · Case 4 implementation answers \'When should you choose session cookies instead of bearer tokens?\' without proving Identify client and trust boundary. The result can appear correct while Prefer established framework flows remains unverified, leaving the exact failure named by the question undetected. Verify Identify client and trust boundary with a focused assertion, state query, log, metric, or reproducible operational check for Authentication & Access · Case 4.',
+    'model_answer' => 'Identify client and trust boundary. Compare CSRF and token storage threats. Define expiry and revocation needs. Cookies work well for first-party browsers using established session support and CSRF protections. Nonbrowser API clients may need scoped bearer credentials. Evaluate how credentials are transmitted and stored, plus requirements for expiry, revocation, and independent clients. Use a supported scoped browser session and a separately managed machine credential for the stated automation. Each has its own lifecycle and required controls.',
     'code' => NULL,
-    'reference_solution' => 'Identify client and trust boundary. Compare CSRF and token storage threats. Define expiry and revocation needs. Identify client and trust boundary. Compare CSRF and token storage threats. The main failure to prevent is: The Authentication & Access · Case 4 implementation answers \'When should you choose session cookies instead of bearer tokens?\' without proving Identify client and trust boundary. The result can appear correct while Prefer established framework flows remains unverified, leaving the exact failure named by the question undetected. Verify Identify client and trust boundary with a focused assertion, state query, log, metric, or reproducible operational check for Authentication & Access · Case 4.',
-    'common_mistake' => 'The Authentication & Access · Case 4 implementation answers \'When should you choose session cookies instead of bearer tokens?\' without proving Identify client and trust boundary. The result can appear correct while Prefer established framework flows remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Authentication & Access · Case 4 implementation answers \'When should you choose session cookies instead of bearer tokens?\' without proving Identify client and trust boundary. The result can appear correct while Prefer established framework flows remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Identify client and trust boundary. Compare CSRF and token storage threats. Define expiry and revocation needs. Cookies work well for first-party browsers using established session support and CSRF protections. Nonbrowser API clients may need scoped bearer credentials. Evaluate how credentials are transmitted and stored, plus requirements for expiry, revocation, and independent clients. Use a supported scoped browser session and a separately managed machine credential for the stated automation. Each has its own lifecycle and required controls.',
+    'common_mistake' => 'Start with the client, required authority, and applicable risk rather than assuming a token format settles the whole design.',
+    'pitfall' => 'Start with the client, required authority, and applicable risk rather than assuming a token format settles the whole design.',
   ),
   'content' => 
   array (

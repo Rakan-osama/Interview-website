@@ -7,37 +7,18 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Job payload design, apply it to the decision \'Why avoid serializing request objects or secrets into a job? What do queued Eloquent models imply?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Pass minimal identifiers and explicit tenant context, never raw requests or secrets. Understand model rehydration and re-check required state and authorization at execution time.
+    'objective' => 'Queue a minimal report identity and evaluate the current state at execution time.',
+    'explanation' => 'A queued job starts later and may run in another process. Carry stable identifiers, then load the current record and check its state when the job runs.
 
-The core idea
-Handle deleted models, avoid unintended loaded relationships and use explicit immutable snapshots only when the business operation requires historical values.
-
-Treat Job payload design as a contract at the boundary raised by this question: Why avoid serializing request objects or secrets into a job? What do queued Eloquent models imply? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Job payload design from the scenario input through the decision point to the result for \'Why avoid serializing request objects or secrets into a job? What do queued Eloquent models imply?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Job payload design and must resolve this concrete requirement: Why avoid serializing request objects or secrets into a job? What do queued Eloquent models imply? Acceptance evidence covers minimal payload, rehydration, tenant and state, sensitive data, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Job payload design decision answers \'Why avoid serializing request objects or secrets into a job? What do queued Eloquent models imply?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Job payload design implementation answers \'Why avoid serializing request objects or secrets into a job? What do queued Eloquent models imply?\' without proving minimal payload. The result can appear correct while sensitive data remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Job payload design design for \'Why avoid serializing request objects or secrets into a job? What do queued Eloquent models imply?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Job payload design for \'Why avoid serializing request objects or secrets into a job? What do queued Eloquent models imply?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Pass minimal identifiers and explicit tenant context, never raw requests or secrets. Understand model rehydration and re-check required state and authorization at execution time.',
-    'practical_example' => 'The team is implementing Job payload design and must resolve this concrete requirement: Why avoid serializing request objects or secrets into a job? What do queued Eloquent models imply? Acceptance evidence covers minimal payload, rehydration, tenant and state, sensitive data, so the review can distinguish the intended result from a superficially successful implementation.',
+The fixture captures a report that is eligible at dispatch time. The report is cancelled before the job starts. The starter still uses the saved snapshot state. Read the current record by its identifier at execution. Use the compact identity-only payload contract so request objects and snapshots do not become durable dependencies.',
+    'plain_explanation' => 'A queued job starts later and may run in another process. Carry stable identifiers, then load the current record and check its state when the job runs.',
+    'practical_example' => 'Starter generates a cancelled report. Fixed skips it.',
     'interview_question' => 'Why avoid serializing request objects or secrets into a job? What do queued Eloquent models imply? Answer requirements: address minimal payload; rehydration; tenant and state; sensitive data. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Pass minimal identifiers and explicit tenant context, never raw requests or secrets. Understand model rehydration and re-check required state and authorization at execution time. Handle deleted models, avoid unintended loaded relationships and use explicit immutable snapshots only when the business operation requires historical values. Pass minimal identifiers and explicit tenant context, never raw requests or secrets. Understand model rehydration and re-check required state and authorization at execution time. The main failure to prevent is: The Job payload design implementation answers \'Why avoid serializing request objects or secrets into a job? What do queued Eloquent models imply?\' without proving minimal payload. The result can appear correct while sensitive data remains unverified, leaving the exact failure named by the question undetected. Verify minimal payload with a focused assertion, state query, log, metric, or reproducible operational check for Job payload design.',
+    'model_answer' => 'Pass minimal identifiers and explicit tenant context, never raw requests or secrets. Understand model rehydration and re-check required state and authorization at execution time. Handle deleted models, avoid unintended loaded relationships and use explicit immutable snapshots only when the business operation requires historical values. A queued job starts later and may run in another process. Carry stable identifiers, then load the current record and check its state when the job runs. Starter generates a cancelled report. Fixed skips it.',
     'code' => NULL,
-    'reference_solution' => 'Pass minimal identifiers and explicit tenant context, never raw requests or secrets. Understand model rehydration and re-check required state and authorization at execution time. Handle deleted models, avoid unintended loaded relationships and use explicit immutable snapshots only when the business operation requires historical values. Pass minimal identifiers and explicit tenant context, never raw requests or secrets. Understand model rehydration and re-check required state and authorization at execution time. The main failure to prevent is: The Job payload design implementation answers \'Why avoid serializing request objects or secrets into a job? What do queued Eloquent models imply?\' without proving minimal payload. The result can appear correct while sensitive data remains unverified, leaving the exact failure named by the question undetected. Verify minimal payload with a focused assertion, state query, log, metric, or reproducible operational check for Job payload design.',
-    'common_mistake' => 'The Job payload design implementation answers \'Why avoid serializing request objects or secrets into a job? What do queued Eloquent models imply?\' without proving minimal payload. The result can appear correct while sensitive data remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Job payload design implementation answers \'Why avoid serializing request objects or secrets into a job? What do queued Eloquent models imply?\' without proving minimal payload. The result can appear correct while sensitive data remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Pass minimal identifiers and explicit tenant context, never raw requests or secrets. Understand model rehydration and re-check required state and authorization at execution time. Handle deleted models, avoid unintended loaded relationships and use explicit immutable snapshots only when the business operation requires historical values. A queued job starts later and may run in another process. Carry stable identifiers, then load the current record and check its state when the job runs. Starter generates a cancelled report. Fixed skips it.',
+    'common_mistake' => 'Capture identity at dispatch rather than relying on the old status.',
+    'pitfall' => 'Capture identity at dispatch rather than relying on the old status.',
   ),
   'content' => 
   array (

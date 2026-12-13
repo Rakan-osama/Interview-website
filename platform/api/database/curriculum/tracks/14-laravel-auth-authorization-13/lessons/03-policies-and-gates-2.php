@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Policies and gates, apply it to the decision \'When do you choose a Policy rather than a Gate, and how do you prevent IDOR?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Use policies for resource actions and gates for broader abilities. Resolve the resource in the correct tenant scope, check the authenticated actor against that resource and deny by default.
+    'objective' => 'Choose the correct policy or gate for editing a report and opening a support dashboard.',
+    'explanation' => 'A policy organizes decisions for a resource and action. A gate is useful for broader abilities without their own model. The endpoint still has to ask for the relevant decision.
 
-The core idea
-Test cross-user IDs, alternate verbs and bulk endpoints; authentication and opaque IDs do not prevent IDOR.
-
-Treat Policies and gates as a contract at the boundary raised by this question: When do you choose a Policy rather than a Gate, and how do you prevent IDOR? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Policies and gates from the scenario input through the decision point to the result for \'When do you choose a Policy rather than a Gate, and how do you prevent IDOR?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Policies and gates and must resolve this concrete requirement: When do you choose a Policy rather than a Gate, and how do you prevent IDOR? Acceptance evidence covers resource policy, general gate, resource ownership, IDOR tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Policies and gates decision answers \'When do you choose a Policy rather than a Gate, and how do you prevent IDOR?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Policies and gates implementation answers \'When do you choose a Policy rather than a Gate, and how do you prevent IDOR?\' without proving resource policy. The result can appear correct while IDOR tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Policies and gates design for \'When do you choose a Policy rather than a Gate, and how do you prevent IDOR?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Policies and gates for \'When do you choose a Policy rather than a Gate, and how do you prevent IDOR?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Use policies for resource actions and gates for broader abilities. Resolve the resource in the correct tenant scope, check the authenticated actor against that resource and deny by default.',
-    'practical_example' => 'The team is implementing Policies and gates and must resolve this concrete requirement: When do you choose a Policy rather than a Gate, and how do you prevent IDOR? Acceptance evidence covers resource policy, general gate, resource ownership, IDOR tests, so the review can distinguish the intended result from a superficially successful implementation.',
+Edit depends on a particular report, so a report policy can evaluate update. Dashboard access has no model in this design, so a named gate can express the broader ability. Resolve resource scope first and use a deny-by-default matrix for each action. Check that a rejection leaves state unchanged.',
+    'plain_explanation' => 'A policy organizes decisions for a resource and action. A gate is useful for broader abilities without their own model. The endpoint still has to ask for the relevant decision.',
+    'practical_example' => 'Report editing checks the in-scope report policy; dashboard access checks its named ability.',
     'interview_question' => 'When do you choose a Policy rather than a Gate, and how do you prevent IDOR? Answer requirements: address resource policy; general gate; resource ownership; IDOR tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Use policies for resource actions and gates for broader abilities. Resolve the resource in the correct tenant scope, check the authenticated actor against that resource and deny by default. Test cross-user IDs, alternate verbs and bulk endpoints; authentication and opaque IDs do not prevent IDOR. Use policies for resource actions and gates for broader abilities. Resolve the resource in the correct tenant scope, check the authenticated actor against that resource and deny by default. The main failure to prevent is: The Policies and gates implementation answers \'When do you choose a Policy rather than a Gate, and how do you prevent IDOR?\' without proving resource policy. The result can appear correct while IDOR tests remains unverified, leaving the exact failure named by the question undetected. Verify resource policy with a focused assertion, state query, log, metric, or reproducible operational check for Policies and gates.',
+    'model_answer' => 'Use policies for resource actions and gates for broader abilities. Resolve the resource in the correct tenant scope, check the authenticated actor against that resource and deny by default. Test cross-user IDs, alternate verbs and bulk endpoints; authentication and opaque IDs do not prevent IDOR. A policy organizes decisions for a resource and action. A gate is useful for broader abilities without their own model. The endpoint still has to ask for the relevant decision. Report editing checks the in-scope report policy; dashboard access checks its named ability.',
     'code' => NULL,
-    'reference_solution' => 'Use policies for resource actions and gates for broader abilities. Resolve the resource in the correct tenant scope, check the authenticated actor against that resource and deny by default. Test cross-user IDs, alternate verbs and bulk endpoints; authentication and opaque IDs do not prevent IDOR. Use policies for resource actions and gates for broader abilities. Resolve the resource in the correct tenant scope, check the authenticated actor against that resource and deny by default. The main failure to prevent is: The Policies and gates implementation answers \'When do you choose a Policy rather than a Gate, and how do you prevent IDOR?\' without proving resource policy. The result can appear correct while IDOR tests remains unverified, leaving the exact failure named by the question undetected. Verify resource policy with a focused assertion, state query, log, metric, or reproducible operational check for Policies and gates.',
-    'common_mistake' => 'The Policies and gates implementation answers \'When do you choose a Policy rather than a Gate, and how do you prevent IDOR?\' without proving resource policy. The result can appear correct while IDOR tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Policies and gates implementation answers \'When do you choose a Policy rather than a Gate, and how do you prevent IDOR?\' without proving resource policy. The result can appear correct while IDOR tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Use policies for resource actions and gates for broader abilities. Resolve the resource in the correct tenant scope, check the authenticated actor against that resource and deny by default. Test cross-user IDs, alternate verbs and bulk endpoints; authentication and opaque IDs do not prevent IDOR. A policy organizes decisions for a resource and action. A gate is useful for broader abilities without their own model. The endpoint still has to ask for the relevant decision. Report editing checks the in-scope report policy; dashboard access checks its named ability.',
+    'common_mistake' => 'Decide whether each operation has a resource-specific subject.',
+    'pitfall' => 'Decide whether each operation has a resource-specific subject.',
   ),
   'content' => 
   array (

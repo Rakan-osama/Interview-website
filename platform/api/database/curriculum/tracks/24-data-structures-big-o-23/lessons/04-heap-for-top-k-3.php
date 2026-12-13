@@ -7,37 +7,18 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Heap for top K, apply it to the decision \'Find the top 10 most frequent API endpoints from a large stream. What structures and trade-offs do you choose?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Count frequencies in a map, then maintain a min-heap of size K over U distinct keys for O(n + U log K) time and O(U + K) space. Define tie ordering.
+    'objective' => 'Keep the three largest scores without sorting or storing the entire stream.',
+    'explanation' => 'For the largest k items in a stream, keep a min-heap with at most k items. The root is the smallest retained item, so it is the only retained candidate that a larger incoming item needs to replace.
 
-The core idea
-For unbounded cardinality, use external aggregation or an explicitly approximate algorithm with documented error bounds.
-
-Treat Heap for top K as a contract at the boundary raised by this question: Find the top 10 most frequent API endpoints from a large stream. What structures and trade-offs do you choose? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Heap for top K from the scenario input through the decision point to the result for \'Find the top 10 most frequent API endpoints from a large stream. What structures and trade-offs do you choose?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Heap for top K and must resolve this concrete requirement: Find the top 10 most frequent API endpoints from a large stream. What structures and trade-offs do you choose? Acceptance evidence covers frequency map, min heap, complexity, unbounded caveat, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Heap for top K decision answers \'Find the top 10 most frequent API endpoints from a large stream. What structures and trade-offs do you choose?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Heap for top K implementation answers \'Find the top 10 most frequent API endpoints from a large stream. What structures and trade-offs do you choose?\' without proving frequency map. The result can appear correct while unbounded caveat remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Heap for top K design for \'Find the top 10 most frequent API endpoints from a large stream. What structures and trade-offs do you choose?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Heap for top K for \'Find the top 10 most frequent API endpoints from a large stream. What structures and trade-offs do you choose?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Count frequencies in a map, then maintain a min-heap of size K over U distinct keys for O(n + U log K) time and O(U + K) space. Define tie ordering.',
-    'practical_example' => 'The team is implementing Heap for top K and must resolve this concrete requirement: Find the top 10 most frequent API endpoints from a large stream. What structures and trade-offs do you choose? Acceptance evidence covers frequency map, min heap, complexity, unbounded caveat, so the review can distinguish the intended result from a superficially successful implementation.',
+Run the bounded heap against late low scores. When the heap is full, replace its minimum only with a larger score. Check duplicate scores and a stream smaller than k.',
+    'plain_explanation' => 'For the largest k items in a stream, keep a min-heap with at most k items. The root is the smallest retained item, so it is the only retained candidate that a larger incoming item needs to replace.',
+    'practical_example' => 'Starter loses a top score when a smaller score arrives. Fixed retains 99, 90, and 87.',
     'interview_question' => 'Find the top 10 most frequent API endpoints from a large stream. What structures and trade-offs do you choose? Answer requirements: address frequency map; min heap; complexity; unbounded caveat. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Count frequencies in a map, then maintain a min-heap of size K over U distinct keys for O(n + U log K) time and O(U + K) space. Define tie ordering. For unbounded cardinality, use external aggregation or an explicitly approximate algorithm with documented error bounds. Count frequencies in a map, then maintain a min-heap of size K over U distinct keys for O(n + U log K) time and O(U + K) space. Define tie ordering. The main failure to prevent is: The Heap for top K implementation answers \'Find the top 10 most frequent API endpoints from a large stream. What structures and trade-offs do you choose?\' without proving frequency map. The result can appear correct while unbounded caveat remains unverified, leaving the exact failure named by the question undetected. Verify frequency map with a focused assertion, state query, log, metric, or reproducible operational check for Heap for top K.',
+    'model_answer' => 'Count frequencies in a map, then maintain a min-heap of size K over U distinct keys for O(n + U log K) time and O(U + K) space. Define tie ordering. For unbounded cardinality, use external aggregation or an explicitly approximate algorithm with documented error bounds. For the largest k items in a stream, keep a min-heap with at most k items. The root is the smallest retained item, so it is the only retained candidate that a larger incoming item needs to replace. Starter loses a top score when a smaller score arrives. Fixed retains 99, 90, and 87.',
     'code' => NULL,
-    'reference_solution' => 'Count frequencies in a map, then maintain a min-heap of size K over U distinct keys for O(n + U log K) time and O(U + K) space. Define tie ordering. For unbounded cardinality, use external aggregation or an explicitly approximate algorithm with documented error bounds. Count frequencies in a map, then maintain a min-heap of size K over U distinct keys for O(n + U log K) time and O(U + K) space. Define tie ordering. The main failure to prevent is: The Heap for top K implementation answers \'Find the top 10 most frequent API endpoints from a large stream. What structures and trade-offs do you choose?\' without proving frequency map. The result can appear correct while unbounded caveat remains unverified, leaving the exact failure named by the question undetected. Verify frequency map with a focused assertion, state query, log, metric, or reproducible operational check for Heap for top K.',
-    'common_mistake' => 'The Heap for top K implementation answers \'Find the top 10 most frequent API endpoints from a large stream. What structures and trade-offs do you choose?\' without proving frequency map. The result can appear correct while unbounded caveat remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Heap for top K implementation answers \'Find the top 10 most frequent API endpoints from a large stream. What structures and trade-offs do you choose?\' without proving frequency map. The result can appear correct while unbounded caveat remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Count frequencies in a map, then maintain a min-heap of size K over U distinct keys for O(n + U log K) time and O(U + K) space. Define tie ordering. For unbounded cardinality, use external aggregation or an explicitly approximate algorithm with documented error bounds. For the largest k items in a stream, keep a min-heap with at most k items. The root is the smallest retained item, so it is the only retained candidate that a larger incoming item needs to replace. Starter loses a top score when a smaller score arrives. Fixed retains 99, 90, and 87.',
+    'common_mistake' => 'Compare the incoming value with the current smallest member of the winning set.',
+    'pitfall' => 'Compare the incoming value with the current smallest member of the winning set.',
   ),
   'content' => 
   array (

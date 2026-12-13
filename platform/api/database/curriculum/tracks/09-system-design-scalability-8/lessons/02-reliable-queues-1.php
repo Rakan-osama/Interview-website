@@ -7,37 +7,18 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Reliable queues, apply it to the decision \'A queued invoice job can run more than once or fail halfway. How do you make it reliable?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Make the job idempotent with a persisted unique business key and atomic state changes. Configure bounded retries, backoff and timeouts with retry_after longer than processing timeout.
+    'objective' => 'Generate at most one invoice per order even if a job is delivered twice.',
+    'explanation' => 'A retrying queue may deliver one job more than once. The business operation needs a durable identity so multiple deliveries do not create multiple results.
 
-The core idea
-Track failed jobs and queue lag, alert operators, and use after-commit dispatch or an outbox as needed.
-
-Treat Reliable queues as a contract at the boundary raised by this question: A queued invoice job can run more than once or fail halfway. How do you make it reliable? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Reliable queues from the scenario input through the decision point to the result for \'A queued invoice job can run more than once or fail halfway. How do you make it reliable?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Reliable queues and must resolve this concrete requirement: A queued invoice job can run more than once or fail halfway. How do you make it reliable? Acceptance evidence covers idempotent key, backoff/retries, timeouts, failed jobs monitoring, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Reliable queues decision answers \'A queued invoice job can run more than once or fail halfway. How do you make it reliable?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Reliable queues implementation answers \'A queued invoice job can run more than once or fail halfway. How do you make it reliable?\' without proving idempotent key. The result can appear correct while failed jobs monitoring remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Reliable queues design for \'A queued invoice job can run more than once or fail halfway. How do you make it reliable?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Reliable queues for \'A queued invoice job can run more than once or fail halfway. How do you make it reliable?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Make the job idempotent with a persisted unique business key and atomic state changes. Configure bounded retries, backoff and timeouts with retry_after longer than processing timeout.',
-    'practical_example' => 'The team is implementing Reliable queues and must resolve this concrete requirement: A queued invoice job can run more than once or fail halfway. How do you make it reliable? Acceptance evidence covers idempotent key, backoff/retries, timeouts, failed jobs monitoring, so the review can distinguish the intended result from a superficially successful implementation.',
+The queue supplies the same order in two deliveries. The starter appends an invoice every time a worker handles the order. Use the order’s logical invoice identity as the key. In production, enforce it with persistent uniqueness and update state atomically.',
+    'plain_explanation' => 'A retrying queue may deliver one job more than once. The business operation needs a durable identity so multiple deliveries do not create multiple results.',
+    'practical_example' => 'Starter prints 2. Fixed prints 1.',
     'interview_question' => 'A queued invoice job can run more than once or fail halfway. How do you make it reliable? Answer requirements: address idempotent key; backoff/retries; timeouts; failed jobs monitoring. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Make the job idempotent with a persisted unique business key and atomic state changes. Configure bounded retries, backoff and timeouts with retry_after longer than processing timeout. Track failed jobs and queue lag, alert operators, and use after-commit dispatch or an outbox as needed. Make the job idempotent with a persisted unique business key and atomic state changes. Configure bounded retries, backoff and timeouts with retry_after longer than processing timeout. The main failure to prevent is: The Reliable queues implementation answers \'A queued invoice job can run more than once or fail halfway. How do you make it reliable?\' without proving idempotent key. The result can appear correct while failed jobs monitoring remains unverified, leaving the exact failure named by the question undetected. Verify idempotent key with a focused assertion, state query, log, metric, or reproducible operational check for Reliable queues.',
+    'model_answer' => 'Make the job idempotent with a persisted unique business key and atomic state changes. Configure bounded retries, backoff and timeouts with retry_after longer than processing timeout. Track failed jobs and queue lag, alert operators, and use after-commit dispatch or an outbox as needed. A retrying queue may deliver one job more than once. The business operation needs a durable identity so multiple deliveries do not create multiple results. Starter prints 2. Fixed prints 1.',
     'code' => NULL,
-    'reference_solution' => 'Make the job idempotent with a persisted unique business key and atomic state changes. Configure bounded retries, backoff and timeouts with retry_after longer than processing timeout. Track failed jobs and queue lag, alert operators, and use after-commit dispatch or an outbox as needed. Make the job idempotent with a persisted unique business key and atomic state changes. Configure bounded retries, backoff and timeouts with retry_after longer than processing timeout. The main failure to prevent is: The Reliable queues implementation answers \'A queued invoice job can run more than once or fail halfway. How do you make it reliable?\' without proving idempotent key. The result can appear correct while failed jobs monitoring remains unverified, leaving the exact failure named by the question undetected. Verify idempotent key with a focused assertion, state query, log, metric, or reproducible operational check for Reliable queues.',
-    'common_mistake' => 'The Reliable queues implementation answers \'A queued invoice job can run more than once or fail halfway. How do you make it reliable?\' without proving idempotent key. The result can appear correct while failed jobs monitoring remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Reliable queues implementation answers \'A queued invoice job can run more than once or fail halfway. How do you make it reliable?\' without proving idempotent key. The result can appear correct while failed jobs monitoring remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Make the job idempotent with a persisted unique business key and atomic state changes. Configure bounded retries, backoff and timeouts with retry_after longer than processing timeout. Track failed jobs and queue lag, alert operators, and use after-commit dispatch or an outbox as needed. A retrying queue may deliver one job more than once. The business operation needs a durable identity so multiple deliveries do not create multiple results. Starter prints 2. Fixed prints 1.',
+    'common_mistake' => 'Count logical invoices rather than worker deliveries.',
+    'pitfall' => 'Count logical invoices rather than worker deliveries.',
   ),
   'content' => 
   array (

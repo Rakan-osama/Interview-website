@@ -7,37 +7,18 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind AI-generated tests, apply it to the decision \'AI generates a test that repeats the implementation and mocks the method being tested. How do you improve it?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Write independent expected outcomes from requirements, use realistic fixtures and mock external boundaries rather than the subject. Add negative, authorization and edge-case tests that fail on a known defect.
+    'objective' => 'Make the test detect a pricing change that applies a discount twice.',
+    'explanation' => 'A test oracle defines what should happen independently of what the implementation currently does. A test that computes both sides with the same code can agree with a defect.
 
-The core idea
-Review assertions for false positives and run the suite; generated test volume is not evidence of coverage quality.
-
-Treat AI-generated tests as a contract at the boundary raised by this question: AI generates a test that repeats the implementation and mocks the method being tested. How do you improve it? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace AI-generated tests from the scenario input through the decision point to the result for \'AI generates a test that repeats the implementation and mocks the method being tested. How do you improve it?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing AI-generated tests and must resolve this concrete requirement: AI generates a test that repeats the implementation and mocks the method being tested. How do you improve it? Acceptance evidence covers independent oracle, boundary mocks, negative cases, run meaningful test, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible AI-generated tests decision answers \'AI generates a test that repeats the implementation and mocks the method being tested. How do you improve it?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The AI-generated tests implementation answers \'AI generates a test that repeats the implementation and mocks the method being tested. How do you improve it?\' without proving independent oracle. The result can appear correct while run meaningful test remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the AI-generated tests design for \'AI generates a test that repeats the implementation and mocks the method being tested. How do you improve it?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of AI-generated tests for \'AI generates a test that repeats the implementation and mocks the method being tested. How do you improve it?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Write independent expected outcomes from requirements, use realistic fixtures and mock external boundaries rather than the subject. Add negative, authorization and edge-case tests that fail on a known defect.',
-    'practical_example' => 'The team is implementing AI-generated tests and must resolve this concrete requirement: AI generates a test that repeats the implementation and mocks the method being tested. How do you improve it? Acceptance evidence covers independent oracle, boundary mocks, negative cases, run meaningful test, so the review can distinguish the intended result from a superficially successful implementation.',
+The fixture exposes an implementation with one discount and a mutant with two discounts. The starter uses the implementation itself to calculate the expected answer. Compare the returned amount to the expected amount derived from the business rule and test input.',
+    'plain_explanation' => 'A test oracle defines what should happen independently of what the implementation currently does. A test that computes both sides with the same code can agree with a defect.',
+    'practical_example' => 'Starter accepts the mutant. Fixed rejects the mutant while accepting the correct function.',
     'interview_question' => 'AI generates a test that repeats the implementation and mocks the method being tested. How do you improve it? Answer requirements: address independent oracle; boundary mocks; negative cases; run meaningful test. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Write independent expected outcomes from requirements, use realistic fixtures and mock external boundaries rather than the subject. Add negative, authorization and edge-case tests that fail on a known defect. Review assertions for false positives and run the suite; generated test volume is not evidence of coverage quality. Write independent expected outcomes from requirements, use realistic fixtures and mock external boundaries rather than the subject. Add negative, authorization and edge-case tests that fail on a known defect. The main failure to prevent is: The AI-generated tests implementation answers \'AI generates a test that repeats the implementation and mocks the method being tested. How do you improve it?\' without proving independent oracle. The result can appear correct while run meaningful test remains unverified, leaving the exact failure named by the question undetected. Verify independent oracle with a focused assertion, state query, log, metric, or reproducible operational check for AI-generated tests.',
+    'model_answer' => 'Write independent expected outcomes from requirements, use realistic fixtures and mock external boundaries rather than the subject. Add negative, authorization and edge-case tests that fail on a known defect. Review assertions for false positives and run the suite; generated test volume is not evidence of coverage quality. A test oracle defines what should happen independently of what the implementation currently does. A test that computes both sides with the same code can agree with a defect. Starter accepts the mutant. Fixed rejects the mutant while accepting the correct function.',
     'code' => NULL,
-    'reference_solution' => 'Write independent expected outcomes from requirements, use realistic fixtures and mock external boundaries rather than the subject. Add negative, authorization and edge-case tests that fail on a known defect. Review assertions for false positives and run the suite; generated test volume is not evidence of coverage quality. Write independent expected outcomes from requirements, use realistic fixtures and mock external boundaries rather than the subject. Add negative, authorization and edge-case tests that fail on a known defect. The main failure to prevent is: The AI-generated tests implementation answers \'AI generates a test that repeats the implementation and mocks the method being tested. How do you improve it?\' without proving independent oracle. The result can appear correct while run meaningful test remains unverified, leaving the exact failure named by the question undetected. Verify independent oracle with a focused assertion, state query, log, metric, or reproducible operational check for AI-generated tests.',
-    'common_mistake' => 'The AI-generated tests implementation answers \'AI generates a test that repeats the implementation and mocks the method being tested. How do you improve it?\' without proving independent oracle. The result can appear correct while run meaningful test remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The AI-generated tests implementation answers \'AI generates a test that repeats the implementation and mocks the method being tested. How do you improve it?\' without proving independent oracle. The result can appear correct while run meaningful test remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Write independent expected outcomes from requirements, use realistic fixtures and mock external boundaries rather than the subject. Add negative, authorization and edge-case tests that fail on a known defect. Review assertions for false positives and run the suite; generated test volume is not evidence of coverage quality. A test oracle defines what should happen independently of what the implementation currently does. A test that computes both sides with the same code can agree with a defect. Starter accepts the mutant. Fixed rejects the mutant while accepting the correct function.',
+    'common_mistake' => 'Write the expected result directly from 1000 minus one 100 discount.',
+    'pitfall' => 'Write the expected result directly from 1000 minus one 100 discount.',
   ),
   'content' => 
   array (

@@ -7,37 +7,18 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Multi-tenant SaaS · Case 5, apply it to the decision \'How do you make tenant onboarding recoverable?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Persist provisioning operation and steps. Make each step replay-safe.
+    'objective' => 'Resume a tenant creation after external storage succeeded but its local response was lost.',
+    'explanation' => 'Tenant onboarding can span database records, storage, and asynchronous services. Persist an operation with replay-safe steps. Expose readiness only after the essential resources and access controls are verified.
 
-The core idea
-Expose ready only after required evidence.
-
-Treat Multi-tenant SaaS · Case 5 as a contract at the boundary raised by this question: How do you make tenant onboarding recoverable? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Multi-tenant SaaS · Case 5 from the scenario input through the decision point to the result for \'How do you make tenant onboarding recoverable?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Multi-tenant SaaS · Case 5 and must resolve this concrete requirement: How do you make tenant onboarding recoverable? Acceptance evidence covers Persist provisioning operation and steps, Make each step replay-safe, Expose ready only after required evidence, Plan rollback, cleanup and operational recovery, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Multi-tenant SaaS · Case 5 decision answers \'How do you make tenant onboarding recoverable?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Multi-tenant SaaS · Case 5 implementation answers \'How do you make tenant onboarding recoverable?\' without proving Persist provisioning operation and steps. The result can appear correct while Plan rollback, cleanup and operational recovery remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Multi-tenant SaaS · Case 5 design for \'How do you make tenant onboarding recoverable?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Multi-tenant SaaS · Case 5 for \'How do you make tenant onboarding recoverable?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Persist provisioning operation and steps. Make each step replay-safe.',
-    'practical_example' => 'The team is implementing Multi-tenant SaaS · Case 5 and must resolve this concrete requirement: How do you make tenant onboarding recoverable? Acceptance evidence covers Persist provisioning operation and steps, Make each step replay-safe, Expose ready only after required evidence, Plan rollback, cleanup and operational recovery, so the review can distinguish the intended result from a superficially successful implementation.',
+Persist stable identities before calling external services. Resolve existing side effects safely when a step is resumed. Define readiness checks and approved cleanup for a cancelled or irrecoverable creation.',
+    'plain_explanation' => 'Tenant onboarding can span database records, storage, and asynchronous services. Persist an operation with replay-safe steps. Expose readiness only after the essential resources and access controls are verified.',
+    'practical_example' => 'Worker reuses the original operation and adopts verified existing resources. The tenant becomes ready only after required steps and access checks pass.',
     'interview_question' => 'How do you make tenant onboarding recoverable? Answer requirements: address Persist provisioning operation and steps; Make each step replay-safe; Expose ready only after required evidence; Plan rollback, cleanup and operational recovery. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Persist provisioning operation and steps. Make each step replay-safe. Expose ready only after required evidence. Persist provisioning operation and steps. Make each step replay-safe. The main failure to prevent is: The Multi-tenant SaaS · Case 5 implementation answers \'How do you make tenant onboarding recoverable?\' without proving Persist provisioning operation and steps. The result can appear correct while Plan rollback, cleanup and operational recovery remains unverified, leaving the exact failure named by the question undetected. Verify Persist provisioning operation and steps with a focused assertion, state query, log, metric, or reproducible operational check for Multi-tenant SaaS · Case 5.',
+    'model_answer' => 'Persist provisioning operation and steps. Make each step replay-safe. Expose ready only after required evidence. Tenant onboarding can span database records, storage, and asynchronous services. Persist an operation with replay-safe steps. Expose readiness only after the essential resources and access controls are verified. Worker reuses the original operation and adopts verified existing resources. The tenant becomes ready only after required steps and access checks pass.',
     'code' => NULL,
-    'reference_solution' => 'Persist provisioning operation and steps. Make each step replay-safe. Expose ready only after required evidence. Persist provisioning operation and steps. Make each step replay-safe. The main failure to prevent is: The Multi-tenant SaaS · Case 5 implementation answers \'How do you make tenant onboarding recoverable?\' without proving Persist provisioning operation and steps. The result can appear correct while Plan rollback, cleanup and operational recovery remains unverified, leaving the exact failure named by the question undetected. Verify Persist provisioning operation and steps with a focused assertion, state query, log, metric, or reproducible operational check for Multi-tenant SaaS · Case 5.',
-    'common_mistake' => 'The Multi-tenant SaaS · Case 5 implementation answers \'How do you make tenant onboarding recoverable?\' without proving Persist provisioning operation and steps. The result can appear correct while Plan rollback, cleanup and operational recovery remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Multi-tenant SaaS · Case 5 implementation answers \'How do you make tenant onboarding recoverable?\' without proving Persist provisioning operation and steps. The result can appear correct while Plan rollback, cleanup and operational recovery remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Persist provisioning operation and steps. Make each step replay-safe. Expose ready only after required evidence. Tenant onboarding can span database records, storage, and asynchronous services. Persist an operation with replay-safe steps. Expose readiness only after the essential resources and access controls are verified. Worker reuses the original operation and adopts verified existing resources. The tenant becomes ready only after required steps and access checks pass.',
+    'common_mistake' => 'A durable workflow does not have to redo completed effects after a crash.',
+    'pitfall' => 'A durable workflow does not have to redo completed effects after a crash.',
   ),
   'content' => 
   array (

@@ -22,7 +22,7 @@ final class PracticeFeedbackTest extends TestCase
         $base = "/api/v1/lessons/{$lesson->id}";
         $oldQuestionId = (string) str()->ulid();
         $oldAttemptId = (string) str()->ulid();
-        $oldQuestion = DB::table('lesson_questions')->where('lesson_id', $lesson->id)->where('version', 6)->where('position', 5)->firstOrFail();
+        $oldQuestion = DB::table('lesson_questions')->where('lesson_id', $lesson->id)->where('version', 7)->where('position', 5)->firstOrFail();
         DB::table('lesson_questions')->insert(array_replace((array) $oldQuestion, [
             'id' => $oldQuestionId, 'version' => 5, 'title' => 'Prove the fix',
             'artifact' => json_encode(['kind' => 'code', 'language' => 'php', 'content' => '$fits = strlen($label) <= 6;'], JSON_THROW_ON_ERROR),
@@ -38,7 +38,7 @@ final class PracticeFeedbackTest extends TestCase
             'submitted_at' => now(), 'created_at' => now(), 'updated_at' => now(),
         ]);
         $attempt = $this->postJson($base.'/practice-attempts', ['latest' => true])->assertCreated()
-            ->assertJsonPath('data.questionSetVersion', 6)->json('data.id');
+            ->assertJsonPath('data.questionSetVersion', 7)->json('data.id');
         $url = '/api/v1/practice-attempts/'.$attempt;
         $question = $this->getJson($url)->assertOk()
             ->assertJsonPath('data.questions.5.title', 'Write the regression tests')
@@ -59,7 +59,7 @@ final class PracticeFeedbackTest extends TestCase
         $lesson = DB::table('lessons')->where('legacy_key', '0-16')->firstOrFail();
         $base = "/api/v1/lessons/{$lesson->id}";
         $attempt = $this->postJson($base.'/practice-attempts', ['latest' => true])->assertCreated()
-            ->assertJsonPath('data.feedbackMode', 'immediate')->assertJsonPath('data.questionSetVersion', 7)->json('data.id');
+            ->assertJsonPath('data.feedbackMode', 'immediate')->assertJsonPath('data.questionSetVersion', 8)->json('data.id');
         $url = '/api/v1/practice-attempts/'.$attempt;
         $questions = $this->getJson($url)->assertOk()->json('data.questions');
         $this->assertNull($questions[0]['response']);
@@ -107,7 +107,7 @@ final class PracticeFeedbackTest extends TestCase
             ], JSON_THROW_ON_ERROR)]]]]]);
         }]);
         $lesson = DB::table('lessons')->where('legacy_key', '0-16')->firstOrFail();
-        $question = DB::table('lesson_questions')->where('lesson_id', $lesson->id)->where('version', 7)->where('position', 5)->firstOrFail();
+        $question = DB::table('lesson_questions')->where('lesson_id', $lesson->id)->where('version', 8)->where('position', 5)->firstOrFail();
         foreach (['I would test the CSV named call and the positional form.' => 'graded', 'Provider unavailable' => 'ungraded'] as $text => $state) {
             $this->actingAs(User::factory()->create());
             $attempt = $this->postJson("/api/v1/lessons/{$lesson->id}/practice-attempts")->assertCreated()->json('data.id');

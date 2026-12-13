@@ -7,37 +7,18 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Debugging a 500, apply it to the decision \'A production endpoint returns 500 only for some tenants. Walk through a disciplined investigation.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Correlate failing requests with release, tenant, inputs and dependency traces without exposing secrets. Inspect structured exceptions and query/dependency timings, reproduce with sanitized fixtures and compare working/failing cases.
+    'objective' => 'Diagnose why checkout fails when the shipping rule is absent.',
+    'explanation' => 'A 500 is a symptom, not a cause. Use a request ID to connect a user-visible error to the relevant server event. Find the smallest deterministic example that distinguishes your hypothesis and write a regression before changing code.
 
-The core idea
-Apply a minimal mitigation, add a regression test and verify error rate after release.
-
-Treat Debugging a 500 as a contract at the boundary raised by this question: A production endpoint returns 500 only for some tenants. Walk through a disciplined investigation. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Debugging a 500 from the scenario input through the decision point to the result for \'A production endpoint returns 500 only for some tenants. Walk through a disciplined investigation.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Debugging a 500 and must resolve this concrete requirement: A production endpoint returns 500 only for some tenants. Walk through a disciplined investigation. Acceptance evidence covers correlation, safe reproduction, minimal mitigation, verification, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Debugging a 500 decision answers \'A production endpoint returns 500 only for some tenants. Walk through a disciplined investigation.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Debugging a 500 implementation answers \'A production endpoint returns 500 only for some tenants. Walk through a disciplined investigation.\' without proving correlation. The result can appear correct while verification remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Debugging a 500 design for \'A production endpoint returns 500 only for some tenants. Walk through a disciplined investigation.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Debugging a 500 for \'A production endpoint returns 500 only for some tenants. Walk through a disciplined investigation.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Correlate failing requests with release, tenant, inputs and dependency traces without exposing secrets. Inspect structured exceptions and query/dependency timings, reproduce with sanitized fixtures and compare working/failing cases.',
-    'practical_example' => 'The team is implementing Debugging a 500 and must resolve this concrete requirement: A production endpoint returns 500 only for some tenants. Walk through a disciplined investigation. Acceptance evidence covers correlation, safe reproduction, minimal mitigation, verification, so the review can distinguish the intended result from a superficially successful implementation.',
+Identify the request and the first evidence where its path diverges. Build one checkout fixture with no rule and one with a valid rule. Handle the missing-rule outcome before calling the calculator. Verify both response and cart state.',
+    'plain_explanation' => 'A 500 is a symptom, not a cause. Use a request ID to connect a user-visible error to the relevant server event. Find the smallest deterministic example that distinguishes your hypothesis and write a regression before changing code.',
+    'practical_example' => 'The absent rule gives the promised 422 with the cart open. A valid rule continues to create a checkout.',
     'interview_question' => 'A production endpoint returns 500 only for some tenants. Walk through a disciplined investigation. Answer requirements: address correlation; safe reproduction; minimal mitigation; verification. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Correlate failing requests with release, tenant, inputs and dependency traces without exposing secrets. Inspect structured exceptions and query/dependency timings, reproduce with sanitized fixtures and compare working/failing cases. Apply a minimal mitigation, add a regression test and verify error rate after release. Correlate failing requests with release, tenant, inputs and dependency traces without exposing secrets. Inspect structured exceptions and query/dependency timings, reproduce with sanitized fixtures and compare working/failing cases. The main failure to prevent is: The Debugging a 500 implementation answers \'A production endpoint returns 500 only for some tenants. Walk through a disciplined investigation.\' without proving correlation. The result can appear correct while verification remains unverified, leaving the exact failure named by the question undetected. Verify correlation with a focused assertion, state query, log, metric, or reproducible operational check for Debugging a 500.',
+    'model_answer' => 'Correlate failing requests with release, tenant, inputs and dependency traces without exposing secrets. Inspect structured exceptions and query/dependency timings, reproduce with sanitized fixtures and compare working/failing cases. Apply a minimal mitigation, add a regression test and verify error rate after release. A 500 is a symptom, not a cause. Use a request ID to connect a user-visible error to the relevant server event. Find the smallest deterministic example that distinguishes your hypothesis and write a regression before changing code. The absent rule gives the promised 422 with the cart open. A valid rule continues to create a checkout.',
     'code' => NULL,
-    'reference_solution' => 'Correlate failing requests with release, tenant, inputs and dependency traces without exposing secrets. Inspect structured exceptions and query/dependency timings, reproduce with sanitized fixtures and compare working/failing cases. Apply a minimal mitigation, add a regression test and verify error rate after release. Correlate failing requests with release, tenant, inputs and dependency traces without exposing secrets. Inspect structured exceptions and query/dependency timings, reproduce with sanitized fixtures and compare working/failing cases. The main failure to prevent is: The Debugging a 500 implementation answers \'A production endpoint returns 500 only for some tenants. Walk through a disciplined investigation.\' without proving correlation. The result can appear correct while verification remains unverified, leaving the exact failure named by the question undetected. Verify correlation with a focused assertion, state query, log, metric, or reproducible operational check for Debugging a 500.',
-    'common_mistake' => 'The Debugging a 500 implementation answers \'A production endpoint returns 500 only for some tenants. Walk through a disciplined investigation.\' without proving correlation. The result can appear correct while verification remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Debugging a 500 implementation answers \'A production endpoint returns 500 only for some tenants. Walk through a disciplined investigation.\' without proving correlation. The result can appear correct while verification remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Correlate failing requests with release, tenant, inputs and dependency traces without exposing secrets. Inspect structured exceptions and query/dependency timings, reproduce with sanitized fixtures and compare working/failing cases. Apply a minimal mitigation, add a regression test and verify error rate after release. A 500 is a symptom, not a cause. Use a request ID to connect a user-visible error to the relevant server event. Find the smallest deterministic example that distinguishes your hypothesis and write a regression before changing code. The absent rule gives the promised 422 with the cart open. A valid rule continues to create a checkout.',
+    'common_mistake' => 'Anchor the diagnosis on correlated request c-17 before interpreting other log lines.',
+    'pitfall' => 'Anchor the diagnosis on correlated request c-17 before interpreting other log lines.',
   ),
   'content' => 
   array (

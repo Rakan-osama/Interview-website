@@ -7,39 +7,20 @@ return array (
   'position' => 12,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Merge two sorted lists, apply it to the decision \'Merge two sorted dense integer lists into a new sorted list, preserving duplicates. [1,3,3], [2,3,8] → [1,2,3,3,3,8] [], [2] → [2] [], [] → [] Do not call sort; explain the two-pointer invariant.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Compare the two current elements and append the smaller, then append the remaining suffix. The output is always the sorted merge of consumed prefixes.
+    'objective' => 'Restore the tail of a sorted list after the other list is consumed.',
+    'explanation' => 'Merge two sorted collections by consuming the smaller front item at each step. When either collection runs out, the remainder of the other is already sorted and must be included.
 
-The core idea
-Time O(n+m), auxiliary state O(1) excluding O(n+m) output.
-
-Treat Merge two sorted lists as a contract at the boundary raised by this question: Merge two sorted dense integer lists into a new sorted list, preserving duplicates. [1,3,3], [2,3,8] → [1,2,3,3,3,8] [], [2] → [2] [], [] → [] Do not call sort; explain the two-pointer invariant. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Merge two sorted lists from the scenario input through the decision point to the result for \'Merge two sorted dense integer lists into a new sorted list, preserving duplicates. [1,3,3], [2,3,8] → [1,2,3,3,3,8] [], [2] → [2] [], [] → [] Do not call sort; explain the two-pointer invariant.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Merge two sorted lists and must resolve this concrete requirement: Merge two sorted dense integer lists into a new sorted list, preserving duplicates. [1,3,3], [2,3,8] → [1,2,3,3,3,8] [], [2] → [2] [], [] → [] Do not call sort; explain the two-pointer invariant. Acceptance evidence covers two pointers, sorted prefix invariant, remaining suffix, complexity, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Merge two sorted lists decision answers \'Merge two sorted dense integer lists into a new sorted list, preserving duplicates. [1,3,3], [2,3,8] → [1,2,3,3,3,8] [], [2] → [2] [], [] → [] Do not call sort; explain the two-pointer invariant.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Merge two sorted lists implementation answers \'Merge two sorted dense integer lists into a new sorted list, preserving duplicates. [1,3,3], [2,3,8] → [1,2,3,3,3,8] [], [2] → [2] [], [] → [] Do not call sort; explain the two-pointer invariant.\' without proving two pointers. The result can appear correct while complexity remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Merge two sorted lists design for \'Merge two sorted dense integer lists into a new sorted list, preserving duplicates. [1,3,3], [2,3,8] → [1,2,3,3,3,8] [], [2] → [2] [], [] → [] Do not call sort; explain the two-pointer invariant.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Merge two sorted lists for \'Merge two sorted dense integer lists into a new sorted list, preserving duplicates. [1,3,3], [2,3,8] → [1,2,3,3,3,8] [], [2] → [2] [], [] → [] Do not call sort; explain the two-pointer invariant.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Compare the two current elements and append the smaller, then append the remaining suffix. The output is always the sorted merge of consumed prefixes.',
-    'practical_example' => 'The team is implementing Merge two sorted lists and must resolve this concrete requirement: Merge two sorted dense integer lists into a new sorted list, preserving duplicates. [1,3,3], [2,3,8] → [1,2,3,3,3,8] [], [2] → [2] [], [] → [] Do not call sort; explain the two-pointer invariant. Acceptance evidence covers two pointers, sorted prefix invariant, remaining suffix, complexity, so the review can distinguish the intended result from a superficially successful implementation.',
+Run lists [1,4] and [2,3,8]. Append the unconsumed suffix of each input after the main loop. Verify first and second exhaustion, duplicates, and one empty input.',
+    'plain_explanation' => 'Merge two sorted collections by consuming the smaller front item at each step. When either collection runs out, the remainder of the other is already sorted and must be included.',
+    'practical_example' => 'Starter outputs [1,2,3,4]. Fixed includes the final 8.',
     'interview_question' => 'Merge two sorted dense integer lists into a new sorted list, preserving duplicates. [1,3,3], [2,3,8] → [1,2,3,3,3,8] [], [2] → [2] [], [] → [] Do not call sort; explain the two-pointer invariant. Answer requirements: address two pointers; sorted prefix invariant; remaining suffix; complexity. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Compare the two current elements and append the smaller, then append the remaining suffix. The output is always the sorted merge of consumed prefixes. Time O(n+m), auxiliary state O(1) excluding O(n+m) output. Compare the two current elements and append the smaller, then append the remaining suffix. The output is always the sorted merge of consumed prefixes. The main failure to prevent is: The Merge two sorted lists implementation answers \'Merge two sorted dense integer lists into a new sorted list, preserving duplicates. [1,3,3], [2,3,8] → [1,2,3,3,3,8] [], [2] → [2] [], [] → [] Do not call sort; explain the two-pointer invariant.\' without proving two pointers. The result can appear correct while complexity remains unverified, leaving the exact failure named by the question undetected. Verify two pointers with a focused assertion, state query, log, metric, or reproducible operational check for Merge two sorted lists.',
+    'model_answer' => 'Compare the two current elements and append the smaller, then append the remaining suffix. The output is always the sorted merge of consumed prefixes. Time O(n+m), auxiliary state O(1) excluding O(n+m) output. Merge two sorted collections by consuming the smaller front item at each step. When either collection runs out, the remainder of the other is already sorted and must be included. Starter outputs [1,2,3,4]. Fixed includes the final 8.',
     'code' => 'function mergeSorted(array $a, array $b): array {
     // Sorted dense integer lists.
 }',
-    'reference_solution' => 'Compare the two current elements and append the smaller, then append the remaining suffix. The output is always the sorted merge of consumed prefixes. Time O(n+m), auxiliary state O(1) excluding O(n+m) output. Compare the two current elements and append the smaller, then append the remaining suffix. The output is always the sorted merge of consumed prefixes. The main failure to prevent is: The Merge two sorted lists implementation answers \'Merge two sorted dense integer lists into a new sorted list, preserving duplicates. [1,3,3], [2,3,8] → [1,2,3,3,3,8] [], [2] → [2] [], [] → [] Do not call sort; explain the two-pointer invariant.\' without proving two pointers. The result can appear correct while complexity remains unverified, leaving the exact failure named by the question undetected. Verify two pointers with a focused assertion, state query, log, metric, or reproducible operational check for Merge two sorted lists.',
-    'common_mistake' => 'The Merge two sorted lists implementation answers \'Merge two sorted dense integer lists into a new sorted list, preserving duplicates. [1,3,3], [2,3,8] → [1,2,3,3,3,8] [], [2] → [2] [], [] → [] Do not call sort; explain the two-pointer invariant.\' without proving two pointers. The result can appear correct while complexity remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Merge two sorted lists implementation answers \'Merge two sorted dense integer lists into a new sorted list, preserving duplicates. [1,3,3], [2,3,8] → [1,2,3,3,3,8] [], [2] → [2] [], [] → [] Do not call sort; explain the two-pointer invariant.\' without proving two pointers. The result can appear correct while complexity remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Compare the two current elements and append the smaller, then append the remaining suffix. The output is always the sorted merge of consumed prefixes. Time O(n+m), auxiliary state O(1) excluding O(n+m) output. Merge two sorted collections by consuming the smaller front item at each step. When either collection runs out, the remainder of the other is already sorted and must be included. Starter outputs [1,2,3,4]. Fixed includes the final 8.',
+    'common_mistake' => 'The loop ends as soon as either side runs out, so the other side can still contain values.',
+    'pitfall' => 'The loop ends as soon as either side runs out, so the other side can still contain values.',
   ),
   'content' => 
   array (

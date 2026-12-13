@@ -7,37 +7,18 @@ return array (
   'position' => 5,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Static analysis, apply it to the decision \'What can PHPStan or Psalm catch that unit tests may miss, and what can they not prove?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Run static analysis in CI with accurate types and a managed baseline, progressively reducing suppressions. It can catch inconsistent returns, nullability and invalid calls across unexecuted paths.
+    'objective' => 'Make the missing-record branch agree with a nullable integer return contract.',
+    'explanation' => 'A test can miss a branch it never exercises. Static analysis reads code and types so it can report a return mismatch even when CI tests only the normal branch.
 
-The core idea
-Keep behavioral, integration and concurrency tests because analysis cannot prove business correctness or external system behavior.
-
-Treat Static analysis as a contract at the boundary raised by this question: What can PHPStan or Psalm catch that unit tests may miss, and what can they not prove? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Static analysis from the scenario input through the decision point to the result for \'What can PHPStan or Psalm catch that unit tests may miss, and what can they not prove?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Static analysis and must resolve this concrete requirement: What can PHPStan or Psalm catch that unit tests may miss, and what can they not prove? Acceptance evidence covers types nullability, CI baseline, behavior tests, limitations, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Static analysis decision answers \'What can PHPStan or Psalm catch that unit tests may miss, and what can they not prove?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Static analysis implementation answers \'What can PHPStan or Psalm catch that unit tests may miss, and what can they not prove?\' without proving types nullability. The result can appear correct while limitations remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Static analysis design for \'What can PHPStan or Psalm catch that unit tests may miss, and what can they not prove?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Static analysis for \'What can PHPStan or Psalm catch that unit tests may miss, and what can they not prove?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Run static analysis in CI with accurate types and a managed baseline, progressively reducing suppressions. It can catch inconsistent returns, nullability and invalid calls across unexecuted paths.',
-    'practical_example' => 'The team is implementing Static analysis and must resolve this concrete requirement: What can PHPStan or Psalm catch that unit tests may miss, and what can they not prove? Acceptance evidence covers types nullability, CI baseline, behavior tests, limitations, so the review can distinguish the intended result from a superficially successful implementation.',
+Existing records return an integer ID. The missing case returns a string through an ?int declaration and triggers TypeError in strict mode. Return null for absence. Keep a direct regression for the missing branch and let analysis check this pattern across unexecuted paths.',
+    'plain_explanation' => 'A test can miss a branch it never exercises. Static analysis reads code and types so it can report a return mismatch even when CI tests only the normal branch.',
+    'practical_example' => 'The starter prints TypeError for a missing record. The fixed lookup prints null.',
     'interview_question' => 'What can PHPStan or Psalm catch that unit tests may miss, and what can they not prove? Answer requirements: address types nullability; CI baseline; behavior tests; limitations. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Run static analysis in CI with accurate types and a managed baseline, progressively reducing suppressions. It can catch inconsistent returns, nullability and invalid calls across unexecuted paths. Keep behavioral, integration and concurrency tests because analysis cannot prove business correctness or external system behavior. Run static analysis in CI with accurate types and a managed baseline, progressively reducing suppressions. It can catch inconsistent returns, nullability and invalid calls across unexecuted paths. The main failure to prevent is: The Static analysis implementation answers \'What can PHPStan or Psalm catch that unit tests may miss, and what can they not prove?\' without proving types nullability. The result can appear correct while limitations remains unverified, leaving the exact failure named by the question undetected. Verify types nullability with a focused assertion, state query, log, metric, or reproducible operational check for Static analysis.',
+    'model_answer' => 'Run static analysis in CI with accurate types and a managed baseline, progressively reducing suppressions. It can catch inconsistent returns, nullability and invalid calls across unexecuted paths. Keep behavioral, integration and concurrency tests because analysis cannot prove business correctness or external system behavior. A test can miss a branch it never exercises. Static analysis reads code and types so it can report a return mismatch even when CI tests only the normal branch. The starter prints TypeError for a missing record. The fixed lookup prints null.',
     'code' => NULL,
-    'reference_solution' => 'Run static analysis in CI with accurate types and a managed baseline, progressively reducing suppressions. It can catch inconsistent returns, nullability and invalid calls across unexecuted paths. Keep behavioral, integration and concurrency tests because analysis cannot prove business correctness or external system behavior. Run static analysis in CI with accurate types and a managed baseline, progressively reducing suppressions. It can catch inconsistent returns, nullability and invalid calls across unexecuted paths. The main failure to prevent is: The Static analysis implementation answers \'What can PHPStan or Psalm catch that unit tests may miss, and what can they not prove?\' without proving types nullability. The result can appear correct while limitations remains unverified, leaving the exact failure named by the question undetected. Verify types nullability with a focused assertion, state query, log, metric, or reproducible operational check for Static analysis.',
-    'common_mistake' => 'The Static analysis implementation answers \'What can PHPStan or Psalm catch that unit tests may miss, and what can they not prove?\' without proving types nullability. The result can appear correct while limitations remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Static analysis implementation answers \'What can PHPStan or Psalm catch that unit tests may miss, and what can they not prove?\' without proving types nullability. The result can appear correct while limitations remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Run static analysis in CI with accurate types and a managed baseline, progressively reducing suppressions. It can catch inconsistent returns, nullability and invalid calls across unexecuted paths. Keep behavioral, integration and concurrency tests because analysis cannot prove business correctness or external system behavior. A test can miss a branch it never exercises. Static analysis reads code and types so it can report a return mismatch even when CI tests only the normal branch. The starter prints TypeError for a missing record. The fixed lookup prints null.',
+    'common_mistake' => 'Use the value the declared nullable contract already permits.',
+    'pitfall' => 'Use the value the declared nullable contract already permits.',
   ),
   'content' => 
   array (

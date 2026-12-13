@@ -7,37 +7,18 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Wallet & P2P · Case 2, apply it to the decision \'Explain the entries for funding A with 100 and transferring 30 to B.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Funding debits cash asset by 100. Funding credits A wallet liability by 100.
+    'objective' => 'Post a funding operation and a later peer-to-peer transfer.',
+    'explanation' => 'In a platform ledger, cash held by the platform is an asset and funds owed to users are liabilities. Debit and credit describe account sides. Increases use the normal side of that account type, so an asset increases with a debit and a liability increases with a credit.
 
-The core idea
-Transfer debits A liability and credits B liability by 30.
-
-Treat Wallet & P2P · Case 2 as a contract at the boundary raised by this question: Explain the entries for funding A with 100 and transferring 30 to B. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Wallet & P2P · Case 2 from the scenario input through the decision point to the result for \'Explain the entries for funding A with 100 and transferring 30 to B.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Wallet & P2P · Case 2 and must resolve this concrete requirement: Explain the entries for funding A with 100 and transferring 30 to B. Acceptance evidence covers Funding debits cash asset by 100, Funding credits A wallet liability by 100, Transfer debits A liability and credits B liability by 30, Debit direction depends on account normality, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Wallet & P2P · Case 2 decision answers \'Explain the entries for funding A with 100 and transferring 30 to B.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Wallet & P2P · Case 2 implementation answers \'Explain the entries for funding A with 100 and transferring 30 to B.\' without proving Funding debits cash asset by 100. The result can appear correct while Debit direction depends on account normality remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Wallet & P2P · Case 2 design for \'Explain the entries for funding A with 100 and transferring 30 to B.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Wallet & P2P · Case 2 for \'Explain the entries for funding A with 100 and transferring 30 to B.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Funding debits cash asset by 100. Funding credits A wallet liability by 100.',
-    'practical_example' => 'The team is implementing Wallet & P2P · Case 2 and must resolve this concrete requirement: Explain the entries for funding A with 100 and transferring 30 to B. Acceptance evidence covers Funding debits cash asset by 100, Funding credits A wallet liability by 100, Transfer debits A liability and credits B liability by 30, Debit direction depends on account normality, so the review can distinguish the intended result from a superficially successful implementation.',
+Label each involved account and its type. Write the debit and credit for funding. Write the two liability movements for transfer and compute balances.',
+    'plain_explanation' => 'In a platform ledger, cash held by the platform is an asset and funds owed to users are liabilities. Debit and credit describe account sides. Increases use the normal side of that account type, so an asset increases with a debit and a liability increases with a credit.',
+    'practical_example' => 'Funding debits cash 100 and credits A liability 100. Transfer debits A liability 30 and credits B liability 30. Cash remains 100; A is owed 70 and B 30.',
     'interview_question' => 'Explain the entries for funding A with 100 and transferring 30 to B. Answer requirements: address Funding debits cash asset by 100; Funding credits A wallet liability by 100; Transfer debits A liability and credits B liability by 30; Debit direction depends on account normality. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Funding debits cash asset by 100. Funding credits A wallet liability by 100. Transfer debits A liability and credits B liability by 30. Funding debits cash asset by 100. Funding credits A wallet liability by 100. The main failure to prevent is: The Wallet & P2P · Case 2 implementation answers \'Explain the entries for funding A with 100 and transferring 30 to B.\' without proving Funding debits cash asset by 100. The result can appear correct while Debit direction depends on account normality remains unverified, leaving the exact failure named by the question undetected. Verify Funding debits cash asset by 100 with a focused assertion, state query, log, metric, or reproducible operational check for Wallet & P2P · Case 2.',
+    'model_answer' => 'Funding debits cash asset by 100. Funding credits A wallet liability by 100. Transfer debits A liability and credits B liability by 30. In a platform ledger, cash held by the platform is an asset and funds owed to users are liabilities. Debit and credit describe account sides. Increases use the normal side of that account type, so an asset increases with a debit and a liability increases with a credit. Funding debits cash 100 and credits A liability 100. Transfer debits A liability 30 and credits B liability 30. Cash remains 100; A is owed 70 and B 30.',
     'code' => NULL,
-    'reference_solution' => 'Funding debits cash asset by 100. Funding credits A wallet liability by 100. Transfer debits A liability and credits B liability by 30. Funding debits cash asset by 100. Funding credits A wallet liability by 100. The main failure to prevent is: The Wallet & P2P · Case 2 implementation answers \'Explain the entries for funding A with 100 and transferring 30 to B.\' without proving Funding debits cash asset by 100. The result can appear correct while Debit direction depends on account normality remains unverified, leaving the exact failure named by the question undetected. Verify Funding debits cash asset by 100 with a focused assertion, state query, log, metric, or reproducible operational check for Wallet & P2P · Case 2.',
-    'common_mistake' => 'The Wallet & P2P · Case 2 implementation answers \'Explain the entries for funding A with 100 and transferring 30 to B.\' without proving Funding debits cash asset by 100. The result can appear correct while Debit direction depends on account normality remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Wallet & P2P · Case 2 implementation answers \'Explain the entries for funding A with 100 and transferring 30 to B.\' without proving Funding debits cash asset by 100. The result can appear correct while Debit direction depends on account normality remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Funding debits cash asset by 100. Funding credits A wallet liability by 100. Transfer debits A liability and credits B liability by 30. In a platform ledger, cash held by the platform is an asset and funds owed to users are liabilities. Debit and credit describe account sides. Increases use the normal side of that account type, so an asset increases with a debit and a liability increases with a credit. Funding debits cash 100 and credits A liability 100. Transfer debits A liability 30 and credits B liability 30. Cash remains 100; A is owed 70 and B 30.',
+    'common_mistake' => 'Ask if the liability owed to each user increases or decreases from the platform’s perspective.',
+    'pitfall' => 'Ask if the liability owed to each user increases or decreases from the platform’s perspective.',
   ),
   'content' => 
   array (

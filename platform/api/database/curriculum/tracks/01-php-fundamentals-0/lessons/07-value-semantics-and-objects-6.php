@@ -7,37 +7,18 @@ return array (
   'position' => 6,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Value semantics and objects, apply it to the decision \'Assign an array and an object to another variable, then mutate each. Explain the different outcomes.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Arrays behave as values; copy-on-write avoids an eager full copy until needed. Assigning an object copies its object identifier, so property changes are visible through both variables.
+    'objective' => 'Return a separate cart line with the preview quantity and leave the original untouched.',
+    'explanation' => 'PHP object assignment copies the object identifier. Both variables can mutate the same instance. Use a clone for independent top-level properties and decide explicitly how nested mutable objects should be copied.
 
-The core idea
-clone creates a shallow clone; nested objects remain shared unless explicitly cloned.
-
-Treat Value semantics and objects as a contract at the boundary raised by this question: Assign an array and an object to another variable, then mutate each. Explain the different outcomes. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Value semantics and objects from the scenario input through the decision point to the result for \'Assign an array and an object to another variable, then mutate each. Explain the different outcomes.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Value semantics and objects and must resolve this concrete requirement: Assign an array and an object to another variable, then mutate each. Explain the different outcomes. Acceptance evidence covers array copy-on-write, object identifier, shallow clone, reference distinction, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Value semantics and objects decision answers \'Assign an array and an object to another variable, then mutate each. Explain the different outcomes.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Value semantics and objects implementation answers \'Assign an array and an object to another variable, then mutate each. Explain the different outcomes.\' without proving array copy-on-write. The result can appear correct while reference distinction remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Value semantics and objects design for \'Assign an array and an object to another variable, then mutate each. Explain the different outcomes.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Value semantics and objects for \'Assign an array and an object to another variable, then mutate each. Explain the different outcomes.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Arrays behave as values; copy-on-write avoids an eager full copy until needed. Assigning an object copies its object identifier, so property changes are visible through both variables.',
-    'practical_example' => 'The team is implementing Value semantics and objects and must resolve this concrete requirement: Assign an array and an object to another variable, then mutate each. Explain the different outcomes. Acceptance evidence covers array copy-on-write, object identifier, shallow clone, reference distinction, so the review can distinguish the intended result from a superficially successful implementation.',
+The original CartLine contains quantity 2. Passing it to the function gives the parameter the same object identity. The assignment to $preview copies that identity. Updating its property also changes the CartLine visible through $cart. Cloning creates a separate instance. This example stores only an integer, so the copy is independent. If the object holds other mutable objects, an ordinary clone shares those nested objects. For that design, use immutable nested values or explicitly copy objects that the new instance owns.',
+    'plain_explanation' => 'PHP object assignment copies the object identifier. Both variables can mutate the same instance. Use a clone for independent top-level properties and decide explicitly how nested mutable objects should be copied.',
+    'practical_example' => 'Starter: Cart: 5, preview: 5. Fixed: Cart: 2, preview: 5.',
     'interview_question' => 'Assign an array and an object to another variable, then mutate each. Explain the different outcomes. Answer requirements: address array copy-on-write; object identifier; shallow clone; reference distinction. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Arrays behave as values; copy-on-write avoids an eager full copy until needed. Assigning an object copies its object identifier, so property changes are visible through both variables. clone creates a shallow clone; nested objects remain shared unless explicitly cloned. Arrays behave as values; copy-on-write avoids an eager full copy until needed. Assigning an object copies its object identifier, so property changes are visible through both variables. The main failure to prevent is: The Value semantics and objects implementation answers \'Assign an array and an object to another variable, then mutate each. Explain the different outcomes.\' without proving array copy-on-write. The result can appear correct while reference distinction remains unverified, leaving the exact failure named by the question undetected. Verify array copy-on-write with a focused assertion, state query, log, metric, or reproducible operational check for Value semantics and objects.',
+    'model_answer' => 'Arrays behave as values; copy-on-write avoids an eager full copy until needed. Assigning an object copies its object identifier, so property changes are visible through both variables. clone creates a shallow clone; nested objects remain shared unless explicitly cloned. PHP object assignment copies the object identifier. Both variables can mutate the same instance. Use a clone for independent top-level properties and decide explicitly how nested mutable objects should be copied. Starter: Cart: 5, preview: 5. Fixed: Cart: 2, preview: 5.',
     'code' => NULL,
-    'reference_solution' => 'Arrays behave as values; copy-on-write avoids an eager full copy until needed. Assigning an object copies its object identifier, so property changes are visible through both variables. clone creates a shallow clone; nested objects remain shared unless explicitly cloned. Arrays behave as values; copy-on-write avoids an eager full copy until needed. Assigning an object copies its object identifier, so property changes are visible through both variables. The main failure to prevent is: The Value semantics and objects implementation answers \'Assign an array and an object to another variable, then mutate each. Explain the different outcomes.\' without proving array copy-on-write. The result can appear correct while reference distinction remains unverified, leaving the exact failure named by the question undetected. Verify array copy-on-write with a focused assertion, state query, log, metric, or reproducible operational check for Value semantics and objects.',
-    'common_mistake' => 'The Value semantics and objects implementation answers \'Assign an array and an object to another variable, then mutate each. Explain the different outcomes.\' without proving array copy-on-write. The result can appear correct while reference distinction remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Value semantics and objects implementation answers \'Assign an array and an object to another variable, then mutate each. Explain the different outcomes.\' without proving array copy-on-write. The result can appear correct while reference distinction remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Arrays behave as values; copy-on-write avoids an eager full copy until needed. Assigning an object copies its object identifier, so property changes are visible through both variables. clone creates a shallow clone; nested objects remain shared unless explicitly cloned. PHP object assignment copies the object identifier. Both variables can mutate the same instance. Use a clone for independent top-level properties and decide explicitly how nested mutable objects should be copied. Starter: Cart: 5, preview: 5. Fixed: Cart: 2, preview: 5.',
+    'common_mistake' => 'Create a new object identity before setting the preview quantity.',
+    'pitfall' => 'Create a new object identity before setting the preview quantity.',
   ),
   'content' => 
   array (

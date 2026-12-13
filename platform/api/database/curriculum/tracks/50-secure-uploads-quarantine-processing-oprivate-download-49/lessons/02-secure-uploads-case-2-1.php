@@ -7,37 +7,18 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Secure Uploads · Case 2, apply it to the decision \'Why is checking the filename extension insufficient?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'The client controls name and MIME. Inspect content under an allowlist policy.
+    'objective' => 'Review image acceptance for a preview service.',
+    'explanation' => 'The upload name and declared type are metadata from the client. Content inspection and a supported decoder give stronger evidence for the allowed media type, but processing should still have explicit limits and an isolated serving policy.
 
-The core idea
-Limit parser and decompression resources.
-
-Treat Secure Uploads · Case 2 as a contract at the boundary raised by this question: Why is checking the filename extension insufficient? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Secure Uploads · Case 2 from the scenario input through the decision point to the result for \'Why is checking the filename extension insufficient?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Secure Uploads · Case 2 and must resolve this concrete requirement: Why is checking the filename extension insufficient? Acceptance evidence covers The client controls name and MIME, Inspect content under an allowlist policy, Limit parser and decompression resources, Serve content in a safe execution context, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Secure Uploads · Case 2 decision answers \'Why is checking the filename extension insufficient?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Secure Uploads · Case 2 implementation answers \'Why is checking the filename extension insufficient?\' without proving The client controls name and MIME. The result can appear correct while Serve content in a safe execution context remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Secure Uploads · Case 2 design for \'Why is checking the filename extension insufficient?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Secure Uploads · Case 2 for \'Why is checking the filename extension insufficient?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'The client controls name and MIME. Inspect content under an allowlist policy.',
-    'practical_example' => 'The team is implementing Secure Uploads · Case 2 and must resolve this concrete requirement: Why is checking the filename extension insufficient? Acceptance evidence covers The client controls name and MIME, Inspect content under an allowlist policy, Limit parser and decompression resources, Serve content in a safe execution context, so the review can distinguish the intended result from a superficially successful implementation.',
+Reject unsupported content even when the extension appears valid. Define size, decoded dimensions and resource checks before promotion. Verify the service publishes the intended safe derivative under the correct delivery policy.',
+    'plain_explanation' => 'The upload name and declared type are metadata from the client. Content inspection and a supported decoder give stronger evidence for the allowed media type, but processing should still have explicit limits and an isolated serving policy.',
+    'practical_example' => 'The mislabeled fixture is rejected. Valid supported images within bounds are processed in a controlled environment and only authorized derivatives are served.',
     'interview_question' => 'Why is checking the filename extension insufficient? Answer requirements: address The client controls name and MIME; Inspect content under an allowlist policy; Limit parser and decompression resources; Serve content in a safe execution context. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'The client controls name and MIME. Inspect content under an allowlist policy. Limit parser and decompression resources. The client controls name and MIME. Inspect content under an allowlist policy. The main failure to prevent is: The Secure Uploads · Case 2 implementation answers \'Why is checking the filename extension insufficient?\' without proving The client controls name and MIME. The result can appear correct while Serve content in a safe execution context remains unverified, leaving the exact failure named by the question undetected. Verify The client controls name and MIME with a focused assertion, state query, log, metric, or reproducible operational check for Secure Uploads · Case 2.',
+    'model_answer' => 'The client controls name and MIME. Inspect content under an allowlist policy. Limit parser and decompression resources. The upload name and declared type are metadata from the client. Content inspection and a supported decoder give stronger evidence for the allowed media type, but processing should still have explicit limits and an isolated serving policy. The mislabeled fixture is rejected. Valid supported images within bounds are processed in a controlled environment and only authorized derivatives are served.',
     'code' => NULL,
-    'reference_solution' => 'The client controls name and MIME. Inspect content under an allowlist policy. Limit parser and decompression resources. The client controls name and MIME. Inspect content under an allowlist policy. The main failure to prevent is: The Secure Uploads · Case 2 implementation answers \'Why is checking the filename extension insufficient?\' without proving The client controls name and MIME. The result can appear correct while Serve content in a safe execution context remains unverified, leaving the exact failure named by the question undetected. Verify The client controls name and MIME with a focused assertion, state query, log, metric, or reproducible operational check for Secure Uploads · Case 2.',
-    'common_mistake' => 'The Secure Uploads · Case 2 implementation answers \'Why is checking the filename extension insufficient?\' without proving The client controls name and MIME. The result can appear correct while Serve content in a safe execution context remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Secure Uploads · Case 2 implementation answers \'Why is checking the filename extension insufficient?\' without proving The client controls name and MIME. The result can appear correct while Serve content in a safe execution context remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'The client controls name and MIME. Inspect content under an allowlist policy. Limit parser and decompression resources. The upload name and declared type are metadata from the client. Content inspection and a supported decoder give stronger evidence for the allowed media type, but processing should still have explicit limits and an isolated serving policy. The mislabeled fixture is rejected. Valid supported images within bounds are processed in a controlled environment and only authorized derivatives are served.',
+    'common_mistake' => 'The decoder contract and the upload byte limit control different risks.',
+    'pitfall' => 'The decoder contract and the upload byte limit control different risks.',
   ),
   'content' => 
   array (

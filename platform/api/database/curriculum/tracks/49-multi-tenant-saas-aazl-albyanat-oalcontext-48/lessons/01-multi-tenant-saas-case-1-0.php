@@ -7,37 +7,18 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Multi-tenant SaaS · Case 1, apply it to the decision \'How do you prevent cross-tenant access in a shared-table CRM?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Verify membership in a trusted request context. Scope every read and write to tenant.
+    'objective' => 'Review CRM data isolation when customer IDs are local to each tenant.',
+    'explanation' => 'In a shared-table application, tenant identity is part of the resource boundary. Scope queries and relationships to the authorized tenant. Storage constraints and database row policies can provide additional enforcement when configured for the actual application role.
 
-The core idea
-Enforce relationship and uniqueness boundaries.
-
-Treat Multi-tenant SaaS · Case 1 as a contract at the boundary raised by this question: How do you prevent cross-tenant access in a shared-table CRM? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Multi-tenant SaaS · Case 1 from the scenario input through the decision point to the result for \'How do you prevent cross-tenant access in a shared-table CRM?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Multi-tenant SaaS · Case 1 and must resolve this concrete requirement: How do you prevent cross-tenant access in a shared-table CRM? Acceptance evidence covers Verify membership in a trusted request context, Scope every read and write to tenant, Enforce relationship and uniqueness boundaries, Test jobs, files, search and raw queries, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Multi-tenant SaaS · Case 1 decision answers \'How do you prevent cross-tenant access in a shared-table CRM?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Multi-tenant SaaS · Case 1 implementation answers \'How do you prevent cross-tenant access in a shared-table CRM?\' without proving Verify membership in a trusted request context. The result can appear correct while Test jobs, files, search and raw queries remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Multi-tenant SaaS · Case 1 design for \'How do you prevent cross-tenant access in a shared-table CRM?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Multi-tenant SaaS · Case 1 for \'How do you prevent cross-tenant access in a shared-table CRM?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Verify membership in a trusted request context. Scope every read and write to tenant.',
-    'practical_example' => 'The team is implementing Multi-tenant SaaS · Case 1 and must resolve this concrete requirement: How do you prevent cross-tenant access in a shared-table CRM? Acceptance evidence covers Verify membership in a trusted request context, Scope every read and write to tenant, Enforce relationship and uniqueness boundaries, Test jobs, files, search and raw queries, so the review can distinguish the intended result from a superficially successful implementation.',
+Model customer identity as tenant and local ID. Prevent a note from referencing a customer in another tenant. Identify tenant enforcement in both web and non-web access paths.',
+    'plain_explanation' => 'In a shared-table application, tenant identity is part of the resource boundary. Scope queries and relationships to the authorized tenant. Storage constraints and database row policies can provide additional enforcement when configured for the actual application role.',
+    'practical_example' => 'Both customer IDs coexist, tenant-local notes stay associated, and reads, exports, and derived data observe approved scope.',
     'interview_question' => 'How do you prevent cross-tenant access in a shared-table CRM? Answer requirements: address Verify membership in a trusted request context; Scope every read and write to tenant; Enforce relationship and uniqueness boundaries; Test jobs, files, search and raw queries. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Verify membership in a trusted request context. Scope every read and write to tenant. Enforce relationship and uniqueness boundaries. Verify membership in a trusted request context. Scope every read and write to tenant. The main failure to prevent is: The Multi-tenant SaaS · Case 1 implementation answers \'How do you prevent cross-tenant access in a shared-table CRM?\' without proving Verify membership in a trusted request context. The result can appear correct while Test jobs, files, search and raw queries remains unverified, leaving the exact failure named by the question undetected. Verify Verify membership in a trusted request context with a focused assertion, state query, log, metric, or reproducible operational check for Multi-tenant SaaS · Case 1.',
+    'model_answer' => 'Verify membership in a trusted request context. Scope every read and write to tenant. Enforce relationship and uniqueness boundaries. In a shared-table application, tenant identity is part of the resource boundary. Scope queries and relationships to the authorized tenant. Storage constraints and database row policies can provide additional enforcement when configured for the actual application role. Both customer IDs coexist, tenant-local notes stay associated, and reads, exports, and derived data observe approved scope.',
     'code' => NULL,
-    'reference_solution' => 'Verify membership in a trusted request context. Scope every read and write to tenant. Enforce relationship and uniqueness boundaries. Verify membership in a trusted request context. Scope every read and write to tenant. The main failure to prevent is: The Multi-tenant SaaS · Case 1 implementation answers \'How do you prevent cross-tenant access in a shared-table CRM?\' without proving Verify membership in a trusted request context. The result can appear correct while Test jobs, files, search and raw queries remains unverified, leaving the exact failure named by the question undetected. Verify Verify membership in a trusted request context with a focused assertion, state query, log, metric, or reproducible operational check for Multi-tenant SaaS · Case 1.',
-    'common_mistake' => 'The Multi-tenant SaaS · Case 1 implementation answers \'How do you prevent cross-tenant access in a shared-table CRM?\' without proving Verify membership in a trusted request context. The result can appear correct while Test jobs, files, search and raw queries remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Multi-tenant SaaS · Case 1 implementation answers \'How do you prevent cross-tenant access in a shared-table CRM?\' without proving Verify membership in a trusted request context. The result can appear correct while Test jobs, files, search and raw queries remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Verify membership in a trusted request context. Scope every read and write to tenant. Enforce relationship and uniqueness boundaries. In a shared-table application, tenant identity is part of the resource boundary. Scope queries and relationships to the authorized tenant. Storage constraints and database row policies can provide additional enforcement when configured for the actual application role. Both customer IDs coexist, tenant-local notes stay associated, and reads, exports, and derived data observe approved scope.',
+    'common_mistake' => 'Follow parent and child relationships as well as the initial tenant-filtered query.',
+    'pitfall' => 'Follow parent and child relationships as well as the initial tenant-filtered query.',
   ),
   'content' => 
   array (

@@ -1,6 +1,14 @@
 <?php
 
 return [
+    'data-warehousing' => [
+        'title' => 'Reconcile a daily revenue rebuild',
+        'source' => 'Backend Lab / Orders event fixture',
+        'constraint' => 'Order 42 has a USD 100 payment and a USD 20 refund. The original payment arrives three times.',
+        'failure' => 'Counting receipts as business events inflates revenue and a replay can inflate it again.',
+        'code' => 'SELECT currency, SUM(signed_cents) FROM silver_events GROUP BY currency',
+        'verification' => 'Run the four receipts twice. Expect two unique events, one USD group and 8000 cents on both runs.',
+    ],
     'php-fundamentals-0' => [
         'title' => 'Skip an optional PHP argument in the assessment HTTP client',
         'source' => 'Interview Website · platform/api/app/Infrastructure/AI/OpenAIAnswerEvaluator.php',

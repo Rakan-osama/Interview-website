@@ -7,37 +7,18 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Top-up Withdrawal Reconciliation · Case 5, apply it to the decision \'What controls should guard manual wallet adjustments?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Object and amount-scoped authorization. Maker-checker when required by policy.
+    'objective' => 'Review a manual correction after its amount changes following approval.',
+    'explanation' => 'A manual adjustment is a privileged financial operation. Bind approval to the exact immutable request version, limit access by account and amount, and post one auditable effect. Separate requester and approver when policy requires dual control.
 
-The core idea
-Approval bound to immutable payload version.
-
-Treat Top-up Withdrawal Reconciliation · Case 5 as a contract at the boundary raised by this question: What controls should guard manual wallet adjustments? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Top-up Withdrawal Reconciliation · Case 5 from the scenario input through the decision point to the result for \'What controls should guard manual wallet adjustments?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Top-up Withdrawal Reconciliation · Case 5 and must resolve this concrete requirement: What controls should guard manual wallet adjustments? Acceptance evidence covers Object and amount-scoped authorization, Maker-checker when required by policy, Approval bound to immutable payload version, One semantic posting and audit evidence, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Top-up Withdrawal Reconciliation · Case 5 decision answers \'What controls should guard manual wallet adjustments?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Top-up Withdrawal Reconciliation · Case 5 implementation answers \'What controls should guard manual wallet adjustments?\' without proving Object and amount-scoped authorization. The result can appear correct while One semantic posting and audit evidence remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Top-up Withdrawal Reconciliation · Case 5 design for \'What controls should guard manual wallet adjustments?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Top-up Withdrawal Reconciliation · Case 5 for \'What controls should guard manual wallet adjustments?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Object and amount-scoped authorization. Maker-checker when required by policy.',
-    'practical_example' => 'The team is implementing Top-up Withdrawal Reconciliation · Case 5 and must resolve this concrete requirement: What controls should guard manual wallet adjustments? Acceptance evidence covers Object and amount-scoped authorization, Maker-checker when required by policy, Approval bound to immutable payload version, One semantic posting and audit evidence, so the review can distinguish the intended result from a superficially successful implementation.',
+Explain why approval of v1 cannot authorize v2. Define who can request, approve, and post each immutable version. Use one stable posting identity and safe audit evidence.',
+    'plain_explanation' => 'A manual adjustment is a privileged financial operation. Bind approval to the exact immutable request version, limit access by account and amount, and post one auditable effect. Separate requester and approver when policy requires dual control.',
+    'practical_example' => 'The changed request requires independent approval for its new exact amount. No posting occurs until approval matches the version and designated controls.',
     'interview_question' => 'What controls should guard manual wallet adjustments? Answer requirements: address Object and amount-scoped authorization; Maker-checker when required by policy; Approval bound to immutable payload version; One semantic posting and audit evidence. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Object and amount-scoped authorization. Maker-checker when required by policy. Approval bound to immutable payload version. Object and amount-scoped authorization. Maker-checker when required by policy. The main failure to prevent is: The Top-up Withdrawal Reconciliation · Case 5 implementation answers \'What controls should guard manual wallet adjustments?\' without proving Object and amount-scoped authorization. The result can appear correct while One semantic posting and audit evidence remains unverified, leaving the exact failure named by the question undetected. Verify Object and amount-scoped authorization with a focused assertion, state query, log, metric, or reproducible operational check for Top-up Withdrawal Reconciliation · Case 5.',
+    'model_answer' => 'Object and amount-scoped authorization. Maker-checker when required by policy. Approval bound to immutable payload version. A manual adjustment is a privileged financial operation. Bind approval to the exact immutable request version, limit access by account and amount, and post one auditable effect. Separate requester and approver when policy requires dual control. The changed request requires independent approval for its new exact amount. No posting occurs until approval matches the version and designated controls.',
     'code' => NULL,
-    'reference_solution' => 'Object and amount-scoped authorization. Maker-checker when required by policy. Approval bound to immutable payload version. Object and amount-scoped authorization. Maker-checker when required by policy. The main failure to prevent is: The Top-up Withdrawal Reconciliation · Case 5 implementation answers \'What controls should guard manual wallet adjustments?\' without proving Object and amount-scoped authorization. The result can appear correct while One semantic posting and audit evidence remains unverified, leaving the exact failure named by the question undetected. Verify Object and amount-scoped authorization with a focused assertion, state query, log, metric, or reproducible operational check for Top-up Withdrawal Reconciliation · Case 5.',
-    'common_mistake' => 'The Top-up Withdrawal Reconciliation · Case 5 implementation answers \'What controls should guard manual wallet adjustments?\' without proving Object and amount-scoped authorization. The result can appear correct while One semantic posting and audit evidence remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Top-up Withdrawal Reconciliation · Case 5 implementation answers \'What controls should guard manual wallet adjustments?\' without proving Object and amount-scoped authorization. The result can appear correct while One semantic posting and audit evidence remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Object and amount-scoped authorization. Maker-checker when required by policy. Approval bound to immutable payload version. A manual adjustment is a privileged financial operation. Bind approval to the exact immutable request version, limit access by account and amount, and post one auditable effect. Separate requester and approver when policy requires dual control. The changed request requires independent approval for its new exact amount. No posting occurs until approval matches the version and designated controls.',
+    'common_mistake' => 'Check the amount and wallet bound to the approval at posting time.',
+    'pitfall' => 'Check the amount and wallet bound to the approval at posting time.',
   ),
   'content' => 
   array (

@@ -7,37 +7,18 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Rate limiting, apply it to the decision \'Design rate limiting for login and an expensive report endpoint behind a proxy.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Use endpoint-specific limits backed by a shared store. Key authenticated reports by user/tenant and protect login against both account and source abuse without enabling easy lockout attacks.
+    'objective' => 'Apply the report limit independently for each tenant and user.',
+    'explanation' => 'A rate limit gives a workload a fixed number of admissions within a time window. The key determines which requests share that allowance.
 
-The core idea
-Configure trusted proxies, return 429 with retry guidance and observe false positives and distributed abuse.
-
-Treat Rate limiting as a contract at the boundary raised by this question: Design rate limiting for login and an expensive report endpoint behind a proxy. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Rate limiting from the scenario input through the decision point to the result for \'Design rate limiting for login and an expensive report endpoint behind a proxy.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Rate limiting and must resolve this concrete requirement: Design rate limiting for login and an expensive report endpoint behind a proxy. Acceptance evidence covers shared limit, key design, 429, proxy and monitoring, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Rate limiting decision answers \'Design rate limiting for login and an expensive report endpoint behind a proxy.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Rate limiting implementation answers \'Design rate limiting for login and an expensive report endpoint behind a proxy.\' without proving shared limit. The result can appear correct while proxy and monitoring remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Rate limiting design for \'Design rate limiting for login and an expensive report endpoint behind a proxy.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Rate limiting for \'Design rate limiting for login and an expensive report endpoint behind a proxy.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Use endpoint-specific limits backed by a shared store. Key authenticated reports by user/tenant and protect login against both account and source abuse without enabling easy lockout attacks.',
-    'practical_example' => 'The team is implementing Rate limiting and must resolve this concrete requirement: Design rate limiting for login and an expensive report endpoint behind a proxy. Acceptance evidence covers shared limit, key design, 429, proxy and monitoring, so the review can distinguish the intended result from a superficially successful implementation.',
+The fixture gives each budget key two slots. The starter uses one shared key, so one account’s reporting consumes an unrelated account’s allowance. Include the endpoint, tenant, and user in the key. This exercise models one window; production should coordinate counters through a shared store.',
+    'plain_explanation' => 'A rate limit gives a workload a fixed number of admissions within a time window. The key determines which requests share that allowance.',
+    'practical_example' => 'Starter denies the second tenant after the first exhausts its budget. Fixed allows the second tenant.',
     'interview_question' => 'Design rate limiting for login and an expensive report endpoint behind a proxy. Answer requirements: address shared limit; key design; 429; proxy and monitoring. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Use endpoint-specific limits backed by a shared store. Key authenticated reports by user/tenant and protect login against both account and source abuse without enabling easy lockout attacks. Configure trusted proxies, return 429 with retry guidance and observe false positives and distributed abuse. Use endpoint-specific limits backed by a shared store. Key authenticated reports by user/tenant and protect login against both account and source abuse without enabling easy lockout attacks. The main failure to prevent is: The Rate limiting implementation answers \'Design rate limiting for login and an expensive report endpoint behind a proxy.\' without proving shared limit. The result can appear correct while proxy and monitoring remains unverified, leaving the exact failure named by the question undetected. Verify shared limit with a focused assertion, state query, log, metric, or reproducible operational check for Rate limiting.',
+    'model_answer' => 'Use endpoint-specific limits backed by a shared store. Key authenticated reports by user/tenant and protect login against both account and source abuse without enabling easy lockout attacks. Configure trusted proxies, return 429 with retry guidance and observe false positives and distributed abuse. A rate limit gives a workload a fixed number of admissions within a time window. The key determines which requests share that allowance. Starter denies the second tenant after the first exhausts its budget. Fixed allows the second tenant.',
     'code' => NULL,
-    'reference_solution' => 'Use endpoint-specific limits backed by a shared store. Key authenticated reports by user/tenant and protect login against both account and source abuse without enabling easy lockout attacks. Configure trusted proxies, return 429 with retry guidance and observe false positives and distributed abuse. Use endpoint-specific limits backed by a shared store. Key authenticated reports by user/tenant and protect login against both account and source abuse without enabling easy lockout attacks. The main failure to prevent is: The Rate limiting implementation answers \'Design rate limiting for login and an expensive report endpoint behind a proxy.\' without proving shared limit. The result can appear correct while proxy and monitoring remains unverified, leaving the exact failure named by the question undetected. Verify shared limit with a focused assertion, state query, log, metric, or reproducible operational check for Rate limiting.',
-    'common_mistake' => 'The Rate limiting implementation answers \'Design rate limiting for login and an expensive report endpoint behind a proxy.\' without proving shared limit. The result can appear correct while proxy and monitoring remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Rate limiting implementation answers \'Design rate limiting for login and an expensive report endpoint behind a proxy.\' without proving shared limit. The result can appear correct while proxy and monitoring remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Use endpoint-specific limits backed by a shared store. Key authenticated reports by user/tenant and protect login against both account and source abuse without enabling easy lockout attacks. Configure trusted proxies, return 429 with retry guidance and observe false positives and distributed abuse. A rate limit gives a workload a fixed number of admissions within a time window. The key determines which requests share that allowance. Starter denies the second tenant after the first exhausts its budget. Fixed allows the second tenant.',
+    'common_mistake' => 'Check which parts of the request identify the owner of the reporting budget.',
+    'pitfall' => 'Check which parts of the request identify the owner of the reporting budget.',
   ),
   'content' => 
   array (

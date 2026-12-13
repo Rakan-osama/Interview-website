@@ -7,37 +7,18 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Marketplace · Case 5, apply it to the decision \'How should a payout approval bind its beneficiary?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Snapshot the verified beneficiary version. Bind approval to amount and payload fingerprint.
+    'objective' => 'Review a payout whose beneficiary changes after approval.',
+    'explanation' => 'Payout approval must authorize the actual amount and destination executed. Bind it to a verified beneficiary version and immutable request fingerprint. If the beneficiary changes, pause the old approval and apply the required reapproval policy.
 
-The core idea
-Reject execution after unapproved changes.
-
-Treat Marketplace · Case 5 as a contract at the boundary raised by this question: How should a payout approval bind its beneficiary? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Marketplace · Case 5 from the scenario input through the decision point to the result for \'How should a payout approval bind its beneficiary?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Marketplace · Case 5 and must resolve this concrete requirement: How should a payout approval bind its beneficiary? Acceptance evidence covers Snapshot the verified beneficiary version, Bind approval to amount and payload fingerprint, Reject execution after unapproved changes, Audit maker and checker identities, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Marketplace · Case 5 decision answers \'How should a payout approval bind its beneficiary?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Marketplace · Case 5 implementation answers \'How should a payout approval bind its beneficiary?\' without proving Snapshot the verified beneficiary version. The result can appear correct while Audit maker and checker identities remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Marketplace · Case 5 design for \'How should a payout approval bind its beneficiary?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Marketplace · Case 5 for \'How should a payout approval bind its beneficiary?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Snapshot the verified beneficiary version. Bind approval to amount and payload fingerprint.',
-    'practical_example' => 'The team is implementing Marketplace · Case 5 and must resolve this concrete requirement: How should a payout approval bind its beneficiary? Acceptance evidence covers Snapshot the verified beneficiary version, Bind approval to amount and payload fingerprint, Reject execution after unapproved changes, Audit maker and checker identities, so the review can distinguish the intended result from a superficially successful implementation.',
+Identify which version the approval covers. Decide what happens if the execution would use the newer destination. Record safe approval and routing identity without exposing full account details.',
+    'plain_explanation' => 'Payout approval must authorize the actual amount and destination executed. Bind it to a verified beneficiary version and immutable request fingerprint. If the beneficiary changes, pause the old approval and apply the required reapproval policy.',
+    'practical_example' => 'The operation cannot silently pay version 5 with approval for version 4. It waits for the required policy decision or reapproval.',
     'interview_question' => 'How should a payout approval bind its beneficiary? Answer requirements: address Snapshot the verified beneficiary version; Bind approval to amount and payload fingerprint; Reject execution after unapproved changes; Audit maker and checker identities. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Snapshot the verified beneficiary version. Bind approval to amount and payload fingerprint. Reject execution after unapproved changes. Snapshot the verified beneficiary version. Bind approval to amount and payload fingerprint. The main failure to prevent is: The Marketplace · Case 5 implementation answers \'How should a payout approval bind its beneficiary?\' without proving Snapshot the verified beneficiary version. The result can appear correct while Audit maker and checker identities remains unverified, leaving the exact failure named by the question undetected. Verify Snapshot the verified beneficiary version with a focused assertion, state query, log, metric, or reproducible operational check for Marketplace · Case 5.',
+    'model_answer' => 'Snapshot the verified beneficiary version. Bind approval to amount and payload fingerprint. Reject execution after unapproved changes. Payout approval must authorize the actual amount and destination executed. Bind it to a verified beneficiary version and immutable request fingerprint. If the beneficiary changes, pause the old approval and apply the required reapproval policy. The operation cannot silently pay version 5 with approval for version 4. It waits for the required policy decision or reapproval.',
     'code' => NULL,
-    'reference_solution' => 'Snapshot the verified beneficiary version. Bind approval to amount and payload fingerprint. Reject execution after unapproved changes. Snapshot the verified beneficiary version. Bind approval to amount and payload fingerprint. The main failure to prevent is: The Marketplace · Case 5 implementation answers \'How should a payout approval bind its beneficiary?\' without proving Snapshot the verified beneficiary version. The result can appear correct while Audit maker and checker identities remains unverified, leaving the exact failure named by the question undetected. Verify Snapshot the verified beneficiary version with a focused assertion, state query, log, metric, or reproducible operational check for Marketplace · Case 5.',
-    'common_mistake' => 'The Marketplace · Case 5 implementation answers \'How should a payout approval bind its beneficiary?\' without proving Snapshot the verified beneficiary version. The result can appear correct while Audit maker and checker identities remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Marketplace · Case 5 implementation answers \'How should a payout approval bind its beneficiary?\' without proving Snapshot the verified beneficiary version. The result can appear correct while Audit maker and checker identities remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Snapshot the verified beneficiary version. Bind approval to amount and payload fingerprint. Reject execution after unapproved changes. Payout approval must authorize the actual amount and destination executed. Bind it to a verified beneficiary version and immutable request fingerprint. If the beneficiary changes, pause the old approval and apply the required reapproval policy. The operation cannot silently pay version 5 with approval for version 4. It waits for the required policy decision or reapproval.',
+    'common_mistake' => 'A mutable seller record and the verified execution beneficiary must not collapse into one implicit lookup.',
+    'pitfall' => 'A mutable seller record and the verified execution beneficiary must not collapse into one implicit lookup.',
   ),
   'content' => 
   array (

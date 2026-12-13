@@ -7,37 +7,18 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Roles versus permissions, apply it to the decision \'A role name is hard-coded in twenty controllers. How would you redesign access control?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Define explicit abilities and map roles to permissions centrally. Enforce permissions and resource ownership through policies, scope by tenant where needed and invalidate permission caches after changes.
+    'objective' => 'Recognize the rename ability from the central role map instead of a hard-coded role name.',
+    'explanation' => 'A role groups abilities. An action should ask whether its ability is granted, because roles can evolve or share a permission.
 
-The core idea
-Test least privilege, revoked access and admin exceptions; avoid duplicating role strings throughout controllers.
-
-Treat Roles versus permissions as a contract at the boundary raised by this question: A role name is hard-coded in twenty controllers. How would you redesign access control? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Roles versus permissions from the scenario input through the decision point to the result for \'A role name is hard-coded in twenty controllers. How would you redesign access control?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Roles versus permissions and must resolve this concrete requirement: A role name is hard-coded in twenty controllers. How would you redesign access control? Acceptance evidence covers abilities, central mapping, resource policy, revocation tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Roles versus permissions decision answers \'A role name is hard-coded in twenty controllers. How would you redesign access control?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Roles versus permissions implementation answers \'A role name is hard-coded in twenty controllers. How would you redesign access control?\' without proving abilities. The result can appear correct while revocation tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Roles versus permissions design for \'A role name is hard-coded in twenty controllers. How would you redesign access control?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Roles versus permissions for \'A role name is hard-coded in twenty controllers. How would you redesign access control?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Define explicit abilities and map roles to permissions centrally. Enforce permissions and resource ownership through policies, scope by tenant where needed and invalidate permission caches after changes.',
-    'practical_example' => 'The team is implementing Roles versus permissions and must resolve this concrete requirement: A role name is hard-coded in twenty controllers. How would you redesign access control? Acceptance evidence covers abilities, central mapping, resource policy, revocation tests, so the review can distinguish the intended result from a superficially successful implementation.',
+Both editor and lead are granted rename in this exercise. The starter recognizes only lead, so its decision disagrees with the central map. Read the ability from the role mapping. An actual resource policy should also check scope or ownership when those affect the decision.',
+    'plain_explanation' => 'A role groups abilities. An action should ask whether its ability is granted, because roles can evolve or share a permission.',
+    'practical_example' => 'Starter denies the editor action. Fixed recognizes the editor’s explicit grant.',
     'interview_question' => 'A role name is hard-coded in twenty controllers. How would you redesign access control? Answer requirements: address abilities; central mapping; resource policy; revocation tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Define explicit abilities and map roles to permissions centrally. Enforce permissions and resource ownership through policies, scope by tenant where needed and invalidate permission caches after changes. Test least privilege, revoked access and admin exceptions; avoid duplicating role strings throughout controllers. Define explicit abilities and map roles to permissions centrally. Enforce permissions and resource ownership through policies, scope by tenant where needed and invalidate permission caches after changes. The main failure to prevent is: The Roles versus permissions implementation answers \'A role name is hard-coded in twenty controllers. How would you redesign access control?\' without proving abilities. The result can appear correct while revocation tests remains unverified, leaving the exact failure named by the question undetected. Verify abilities with a focused assertion, state query, log, metric, or reproducible operational check for Roles versus permissions.',
+    'model_answer' => 'Define explicit abilities and map roles to permissions centrally. Enforce permissions and resource ownership through policies, scope by tenant where needed and invalidate permission caches after changes. Test least privilege, revoked access and admin exceptions; avoid duplicating role strings throughout controllers. A role groups abilities. An action should ask whether its ability is granted, because roles can evolve or share a permission. Starter denies the editor action. Fixed recognizes the editor’s explicit grant.',
     'code' => NULL,
-    'reference_solution' => 'Define explicit abilities and map roles to permissions centrally. Enforce permissions and resource ownership through policies, scope by tenant where needed and invalidate permission caches after changes. Test least privilege, revoked access and admin exceptions; avoid duplicating role strings throughout controllers. Define explicit abilities and map roles to permissions centrally. Enforce permissions and resource ownership through policies, scope by tenant where needed and invalidate permission caches after changes. The main failure to prevent is: The Roles versus permissions implementation answers \'A role name is hard-coded in twenty controllers. How would you redesign access control?\' without proving abilities. The result can appear correct while revocation tests remains unverified, leaving the exact failure named by the question undetected. Verify abilities with a focused assertion, state query, log, metric, or reproducible operational check for Roles versus permissions.',
-    'common_mistake' => 'The Roles versus permissions implementation answers \'A role name is hard-coded in twenty controllers. How would you redesign access control?\' without proving abilities. The result can appear correct while revocation tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Roles versus permissions implementation answers \'A role name is hard-coded in twenty controllers. How would you redesign access control?\' without proving abilities. The result can appear correct while revocation tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Define explicit abilities and map roles to permissions centrally. Enforce permissions and resource ownership through policies, scope by tenant where needed and invalidate permission caches after changes. Test least privilege, revoked access and admin exceptions; avoid duplicating role strings throughout controllers. A role groups abilities. An action should ask whether its ability is granted, because roles can evolve or share a permission. Starter denies the editor action. Fixed recognizes the editor’s explicit grant.',
+    'common_mistake' => 'Match the required ability rather than one role name.',
+    'pitfall' => 'Match the required ability rather than one role name.',
   ),
   'content' => 
   array (

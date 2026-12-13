@@ -7,37 +7,18 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind SQL injection boundaries, apply it to the decision \'Are prepared statements sufficient if the client controls a table name or raw ORDER BY clause?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Bind all values and map user-facing sort/filter choices to fixed known identifiers and operators. Never concatenate raw user SQL fragments.
+    'objective' => 'Build a safe, predictable lookup query contract for known product sort controls.',
+    'explanation' => 'A prepared statement binds data values separately from SQL text. Identifiers and sort directions are part of SQL syntax. Map a small set of allowed UI sort keys to fixed query clauses and bind the actual search values.
 
-The core idea
-Restrict database privileges, limit query cost and test malicious payloads; prepared statements do not parameterize arbitrary table names or SQL syntax.
-
-Treat SQL injection boundaries as a contract at the boundary raised by this question: Are prepared statements sufficient if the client controls a table name or raw ORDER BY clause? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace SQL injection boundaries from the scenario input through the decision point to the result for \'Are prepared statements sufficient if the client controls a table name or raw ORDER BY clause?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing SQL injection boundaries and must resolve this concrete requirement: Are prepared statements sufficient if the client controls a table name or raw ORDER BY clause? Acceptance evidence covers bound values, identifier allowlist, least privilege, malicious tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible SQL injection boundaries decision answers \'Are prepared statements sufficient if the client controls a table name or raw ORDER BY clause?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The SQL injection boundaries implementation answers \'Are prepared statements sufficient if the client controls a table name or raw ORDER BY clause?\' without proving bound values. The result can appear correct while malicious tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the SQL injection boundaries design for \'Are prepared statements sufficient if the client controls a table name or raw ORDER BY clause?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of SQL injection boundaries for \'Are prepared statements sufficient if the client controls a table name or raw ORDER BY clause?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Bind all values and map user-facing sort/filter choices to fixed known identifiers and operators. Never concatenate raw user SQL fragments.',
-    'practical_example' => 'The team is implementing SQL injection boundaries and must resolve this concrete requirement: Are prepared statements sufficient if the client controls a table name or raw ORDER BY clause? Acceptance evidence covers bound values, identifier allowlist, least privilege, malicious tests, so the review can distinguish the intended result from a superficially successful implementation.',
+Classify the name as data and the sort choices as fixed syntax. Specify one prepared query with a bound name value and a finite sort map. Decide whether the app rejects an unrecognized key or uses a documented default.',
+    'plain_explanation' => 'A prepared statement binds data values separately from SQL text. Identifiers and sort directions are part of SQL syntax. Map a small set of allowed UI sort keys to fixed query clauses and bind the actual search values.',
+    'practical_example' => 'The name matches exactly, each supported sort produces its intended order, and an unrecognized key follows explicit policy.',
     'interview_question' => 'Are prepared statements sufficient if the client controls a table name or raw ORDER BY clause? Answer requirements: address bound values; identifier allowlist; least privilege; malicious tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Bind all values and map user-facing sort/filter choices to fixed known identifiers and operators. Never concatenate raw user SQL fragments. Restrict database privileges, limit query cost and test malicious payloads; prepared statements do not parameterize arbitrary table names or SQL syntax. Bind all values and map user-facing sort/filter choices to fixed known identifiers and operators. Never concatenate raw user SQL fragments. The main failure to prevent is: The SQL injection boundaries implementation answers \'Are prepared statements sufficient if the client controls a table name or raw ORDER BY clause?\' without proving bound values. The result can appear correct while malicious tests remains unverified, leaving the exact failure named by the question undetected. Verify bound values with a focused assertion, state query, log, metric, or reproducible operational check for SQL injection boundaries.',
+    'model_answer' => 'Bind all values and map user-facing sort/filter choices to fixed known identifiers and operators. Never concatenate raw user SQL fragments. Restrict database privileges, limit query cost and test malicious payloads; prepared statements do not parameterize arbitrary table names or SQL syntax. A prepared statement binds data values separately from SQL text. Identifiers and sort directions are part of SQL syntax. Map a small set of allowed UI sort keys to fixed query clauses and bind the actual search values. The name matches exactly, each supported sort produces its intended order, and an unrecognized key follows explicit policy.',
     'code' => NULL,
-    'reference_solution' => 'Bind all values and map user-facing sort/filter choices to fixed known identifiers and operators. Never concatenate raw user SQL fragments. Restrict database privileges, limit query cost and test malicious payloads; prepared statements do not parameterize arbitrary table names or SQL syntax. Bind all values and map user-facing sort/filter choices to fixed known identifiers and operators. Never concatenate raw user SQL fragments. The main failure to prevent is: The SQL injection boundaries implementation answers \'Are prepared statements sufficient if the client controls a table name or raw ORDER BY clause?\' without proving bound values. The result can appear correct while malicious tests remains unverified, leaving the exact failure named by the question undetected. Verify bound values with a focused assertion, state query, log, metric, or reproducible operational check for SQL injection boundaries.',
-    'common_mistake' => 'The SQL injection boundaries implementation answers \'Are prepared statements sufficient if the client controls a table name or raw ORDER BY clause?\' without proving bound values. The result can appear correct while malicious tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The SQL injection boundaries implementation answers \'Are prepared statements sufficient if the client controls a table name or raw ORDER BY clause?\' without proving bound values. The result can appear correct while malicious tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Bind all values and map user-facing sort/filter choices to fixed known identifiers and operators. Never concatenate raw user SQL fragments. Restrict database privileges, limit query cost and test malicious payloads; prepared statements do not parameterize arbitrary table names or SQL syntax. A prepared statement binds data values separately from SQL text. Identifiers and sort directions are part of SQL syntax. Map a small set of allowed UI sort keys to fixed query clauses and bind the actual search values. The name matches exactly, each supported sort produces its intended order, and an unrecognized key follows explicit policy.',
+    'common_mistake' => 'Match a UI key to a known clause. The application never needs to interpret arbitrary SQL instructions from the caller.',
+    'pitfall' => 'Match a UI key to a known clause. The application never needs to interpret arbitrary SQL instructions from the caller.',
   ),
   'content' => 
   array (

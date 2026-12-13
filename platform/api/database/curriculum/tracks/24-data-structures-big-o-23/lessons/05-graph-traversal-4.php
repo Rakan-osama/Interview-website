@@ -7,37 +7,18 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Graph traversal, apply it to the decision \'A dependency graph may contain cycles. Compare BFS and DFS and how you prevent infinite traversal.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Represent vertices and edges with adjacency lists and track visited nodes for reachability, giving O(V+E) time. BFS finds shortest paths in unweighted graphs; DFS suits depth exploration.
+    'objective' => 'Find the fewest-hop route and explain how the traversal handles a cycle.',
+    'explanation' => 'Breadth-first search explores nodes by distance in edges and can find a shortest route in an unweighted graph. Depth-first search follows a branch before backtracking. Both need visited tracking when cycles are possible.
 
-The core idea
-Detect directed cycles with active/finished states or topological processing, and test disconnected components and self-loops.
-
-Treat Graph traversal as a contract at the boundary raised by this question: A dependency graph may contain cycles. Compare BFS and DFS and how you prevent infinite traversal. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Graph traversal from the scenario input through the decision point to the result for \'A dependency graph may contain cycles. Compare BFS and DFS and how you prevent infinite traversal.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Graph traversal and must resolve this concrete requirement: A dependency graph may contain cycles. Compare BFS and DFS and how you prevent infinite traversal. Acceptance evidence covers adjacency visited, BFS shortest, cycle state, complexity, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Graph traversal decision answers \'A dependency graph may contain cycles. Compare BFS and DFS and how you prevent infinite traversal.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Graph traversal implementation answers \'A dependency graph may contain cycles. Compare BFS and DFS and how you prevent infinite traversal.\' without proving adjacency visited. The result can appear correct while complexity remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Graph traversal design for \'A dependency graph may contain cycles. Compare BFS and DFS and how you prevent infinite traversal.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Graph traversal for \'A dependency graph may contain cycles. Compare BFS and DFS and how you prevent infinite traversal.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Represent vertices and edges with adjacency lists and track visited nodes for reachability, giving O(V+E) time. BFS finds shortest paths in unweighted graphs; DFS suits depth exploration.',
-    'practical_example' => 'The team is implementing Graph traversal and must resolve this concrete requirement: A dependency graph may contain cycles. Compare BFS and DFS and how you prevent infinite traversal. Acceptance evidence covers adjacency visited, BFS shortest, cycle state, complexity, so the review can distinguish the intended result from a superficially successful implementation.',
+Trace the frontier and mark each entered node visited. Record each node’s first predecessor so the path can be recovered. Compare the first BFS path with a DFS that explores B before C.',
+    'plain_explanation' => 'Breadth-first search explores nodes by distance in edges and can find a shortest route in an unweighted graph. Depth-first search follows a branch before backtracking. Both need visited tracking when cycles are possible.',
+    'practical_example' => 'BFS returns A → C → E in two edges. DFS can first reach E through B and D in three.',
     'interview_question' => 'A dependency graph may contain cycles. Compare BFS and DFS and how you prevent infinite traversal. Answer requirements: address adjacency visited; BFS shortest; cycle state; complexity. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Represent vertices and edges with adjacency lists and track visited nodes for reachability, giving O(V+E) time. BFS finds shortest paths in unweighted graphs; DFS suits depth exploration. Detect directed cycles with active/finished states or topological processing, and test disconnected components and self-loops. Represent vertices and edges with adjacency lists and track visited nodes for reachability, giving O(V+E) time. BFS finds shortest paths in unweighted graphs; DFS suits depth exploration. The main failure to prevent is: The Graph traversal implementation answers \'A dependency graph may contain cycles. Compare BFS and DFS and how you prevent infinite traversal.\' without proving adjacency visited. The result can appear correct while complexity remains unverified, leaving the exact failure named by the question undetected. Verify adjacency visited with a focused assertion, state query, log, metric, or reproducible operational check for Graph traversal.',
+    'model_answer' => 'Represent vertices and edges with adjacency lists and track visited nodes for reachability, giving O(V+E) time. BFS finds shortest paths in unweighted graphs; DFS suits depth exploration. Detect directed cycles with active/finished states or topological processing, and test disconnected components and self-loops. Breadth-first search explores nodes by distance in edges and can find a shortest route in an unweighted graph. Depth-first search follows a branch before backtracking. Both need visited tracking when cycles are possible. BFS returns A → C → E in two edges. DFS can first reach E through B and D in three.',
     'code' => NULL,
-    'reference_solution' => 'Represent vertices and edges with adjacency lists and track visited nodes for reachability, giving O(V+E) time. BFS finds shortest paths in unweighted graphs; DFS suits depth exploration. Detect directed cycles with active/finished states or topological processing, and test disconnected components and self-loops. Represent vertices and edges with adjacency lists and track visited nodes for reachability, giving O(V+E) time. BFS finds shortest paths in unweighted graphs; DFS suits depth exploration. The main failure to prevent is: The Graph traversal implementation answers \'A dependency graph may contain cycles. Compare BFS and DFS and how you prevent infinite traversal.\' without proving adjacency visited. The result can appear correct while complexity remains unverified, leaving the exact failure named by the question undetected. Verify adjacency visited with a focused assertion, state query, log, metric, or reproducible operational check for Graph traversal.',
-    'common_mistake' => 'The Graph traversal implementation answers \'A dependency graph may contain cycles. Compare BFS and DFS and how you prevent infinite traversal.\' without proving adjacency visited. The result can appear correct while complexity remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Graph traversal implementation answers \'A dependency graph may contain cycles. Compare BFS and DFS and how you prevent infinite traversal.\' without proving adjacency visited. The result can appear correct while complexity remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Represent vertices and edges with adjacency lists and track visited nodes for reachability, giving O(V+E) time. BFS finds shortest paths in unweighted graphs; DFS suits depth exploration. Detect directed cycles with active/finished states or topological processing, and test disconnected components and self-loops. Breadth-first search explores nodes by distance in edges and can find a shortest route in an unweighted graph. Depth-first search follows a branch before backtracking. Both need visited tracking when cycles are possible. BFS returns A → C → E in two edges. DFS can first reach E through B and D in three.',
+    'common_mistake' => 'The order in which nodes are first reached matters for reconstructing a shortest path.',
+    'pitfall' => 'The order in which nodes are first reached matters for reconstructing a shortest path.',
   ),
   'content' => 
   array (

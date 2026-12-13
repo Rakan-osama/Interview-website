@@ -7,42 +7,23 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Branch Protection and Pull Request Workflows, apply it to the decision \'Design a pull-request and branch-protection policy for this team. Explain required reviews, stale approval handling, status checks, merge strategy, emergency access, and the audit evidence you retain.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'A pull-request workflow turns integration into a controlled change-management process: required reviews, status checks, limited write authority, and an auditable merge decision protect the main branch without blocking small, frequent delivery. Branch protection is a server-enforced policy on reference updates.
+    'objective' => 'Close the gap between tests on a PR and tests on the code that reaches main.',
+    'explanation' => 'A pull request collects evidence for a particular change. Branch protection enforces the conditions server-side. When two approved changes interact, the integration candidate also needs testing.
 
-The core idea
-Pull requests provide the review context around a proposed commit range, while required checks prove that the exact head commit satisfied automated quality gates before merge.
-
-Treat Branch Protection and Pull Request Workflows as a contract at the boundary raised by this question: Design a pull-request and branch-protection policy for this team. Explain required reviews, stale approval handling, status checks, merge strategy, emergency access, and the audit evidence you retain. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Branch Protection and Pull Request Workflows from the scenario input through the decision point to the result for \'Design a pull-request and branch-protection policy for this team. Explain required reviews, stale approval handling, status checks, merge strategy, emergency access, and the audit evidence you retain.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-A 30-engineer product has daily releases, regulated payment code, and frequent parallel changes. Emergency fixes must remain possible, but no developer should be able to merge unreviewed code or bypass failing security checks silently.
-
-A defensible Branch Protection and Pull Request Workflows decision answers \'Design a pull-request and branch-protection policy for this team. Explain required reviews, stale approval handling, status checks, merge strategy, emergency access, and the audit evidence you retain.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-A privileged account bypasses checks or an approval remains valid after the reviewed code changes. The merged SHA has no matching successful check suite or current approval.
-
-Correct the Branch Protection and Pull Request Workflows design for \'Design a pull-request and branch-protection policy for this team. Explain required reviews, stale approval handling, status checks, merge strategy, emergency access, and the audit evidence you retain.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Branch Protection and Pull Request Workflows for \'Design a pull-request and branch-protection policy for this team. Explain required reviews, stale approval handling, status checks, merge strategy, emergency access, and the audit evidence you retain.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'A pull-request workflow turns integration into a controlled change-management process: required reviews, status checks, limited write authority, and an auditable merge decision protect the main branch without blocking small, frequent delivery. Branch protection is a server-enforced policy on reference updates.',
-    'practical_example' => 'A 30-engineer product has daily releases, regulated payment code, and frequent parallel changes. Emergency fixes must remain possible, but no developer should be able to merge unreviewed code or bypass failing security checks silently.',
+Identify which tested SHA differs from the proposed merge candidate. Choose a freshness mechanism and review policy. Define two attempted updates that the server should reject.',
+    'plain_explanation' => 'A pull request collects evidence for a particular change. Branch protection enforces the conditions server-side. When two approved changes interact, the integration candidate also needs testing.',
+    'practical_example' => 'Integration is blocked when B fails against the updated base, even though its original checks passed.',
     'interview_question' => 'Design a pull-request and branch-protection policy for this team. Explain required reviews, stale approval handling, status checks, merge strategy, emergency access, and the audit evidence you retain.',
-    'model_answer' => 'A pull-request workflow turns integration into a controlled change-management process: required reviews, status checks, limited write authority, and an auditable merge decision protect the main branch without blocking small, frequent delivery. Branch protection is a server-enforced policy on reference updates. Pull requests provide the review context around a proposed commit range, while required checks prove that the exact head commit satisfied automated quality gates before merge. A pull-request workflow turns integration into a controlled change-management process: required reviews, status checks, limited write authority, and an auditable merge decision protect the main branch without blocking small, frequent delivery. Branch protection is a server-enforced policy on reference updates. The main failure to prevent is: A privileged account bypasses checks or an approval remains valid after the reviewed code changes. The merged SHA has no matching successful check suite or current approval. Verify Current revision with a focused assertion, state query, log, metric, or reproducible operational check for Branch Protection and Pull Request Workflows.',
+    'model_answer' => 'A pull-request workflow turns integration into a controlled change-management process: required reviews, status checks, limited write authority, and an auditable merge decision protect the main branch without blocking small, frequent delivery. Branch protection is a server-enforced policy on reference updates. Pull requests provide the review context around a proposed commit range, while required checks prove that the exact head commit satisfied automated quality gates before merge. A pull request collects evidence for a particular change. Branch protection enforces the conditions server-side. When two approved changes interact, the integration candidate also needs testing. Integration is blocked when B fails against the updated base, even though its original checks passed.',
     'code' => '# Repository ruleset (conceptual)
 required_reviews: 2
 dismiss_stale_reviews: true
 require_code_owner_review: true
 required_checks: [backend, frontend, security]
 allow_force_pushes: false',
-    'reference_solution' => 'A pull-request workflow turns integration into a controlled change-management process: required reviews, status checks, limited write authority, and an auditable merge decision protect the main branch without blocking small, frequent delivery. Branch protection is a server-enforced policy on reference updates. Pull requests provide the review context around a proposed commit range, while required checks prove that the exact head commit satisfied automated quality gates before merge. A pull-request workflow turns integration into a controlled change-management process: required reviews, status checks, limited write authority, and an auditable merge decision protect the main branch without blocking small, frequent delivery. Branch protection is a server-enforced policy on reference updates. The main failure to prevent is: A privileged account bypasses checks or an approval remains valid after the reviewed code changes. The merged SHA has no matching successful check suite or current approval. Verify Current revision with a focused assertion, state query, log, metric, or reproducible operational check for Branch Protection and Pull Request Workflows.',
-    'common_mistake' => 'A privileged account bypasses checks or an approval remains valid after the reviewed code changes. The merged SHA has no matching successful check suite or current approval.',
-    'pitfall' => 'A privileged account bypasses checks or an approval remains valid after the reviewed code changes. The merged SHA has no matching successful check suite or current approval.',
+    'reference_solution' => 'A pull-request workflow turns integration into a controlled change-management process: required reviews, status checks, limited write authority, and an auditable merge decision protect the main branch without blocking small, frequent delivery. Branch protection is a server-enforced policy on reference updates. Pull requests provide the review context around a proposed commit range, while required checks prove that the exact head commit satisfied automated quality gates before merge. A pull request collects evidence for a particular change. Branch protection enforces the conditions server-side. When two approved changes interact, the integration candidate also needs testing. Integration is blocked when B fails against the updated base, even though its original checks passed.',
+    'common_mistake' => 'Think about the content being certified by each successful check.',
+    'pitfall' => 'Think about the content being certified by each successful check.',
   ),
   'content' => 
   array (

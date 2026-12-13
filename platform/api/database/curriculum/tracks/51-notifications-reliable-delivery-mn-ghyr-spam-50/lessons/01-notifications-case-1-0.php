@@ -7,37 +7,18 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Notifications · Case 1, apply it to the decision \'How do you avoid sending order confirmation for rolled-back orders?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Commit domain state and durable outbox together. Do not send under the transaction lock.
+    'objective' => 'Repair a confirmation flow in two distinct failure windows.',
+    'explanation' => 'Send an order confirmation only for a committed order. A transactional outbox stores order and intended notification in the same commit, so a rollback leaves neither and a crash after commit leaves work the worker can recover.
 
-The core idea
-Create one semantic notification intent.
-
-Treat Notifications · Case 1 as a contract at the boundary raised by this question: How do you avoid sending order confirmation for rolled-back orders? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Notifications · Case 1 from the scenario input through the decision point to the result for \'How do you avoid sending order confirmation for rolled-back orders?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Notifications · Case 1 and must resolve this concrete requirement: How do you avoid sending order confirmation for rolled-back orders? Acceptance evidence covers Commit domain state and durable outbox together, Do not send under the transaction lock, Create one semantic notification intent, Test rollback and post-commit crash windows, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Notifications · Case 1 decision answers \'How do you avoid sending order confirmation for rolled-back orders?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Notifications · Case 1 implementation answers \'How do you avoid sending order confirmation for rolled-back orders?\' without proving Commit domain state and durable outbox together. The result can appear correct while Test rollback and post-commit crash windows remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Notifications · Case 1 design for \'How do you avoid sending order confirmation for rolled-back orders?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Notifications · Case 1 for \'How do you avoid sending order confirmation for rolled-back orders?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Commit domain state and durable outbox together. Do not send under the transaction lock.',
-    'practical_example' => 'The team is implementing Notifications · Case 1 and must resolve this concrete requirement: How do you avoid sending order confirmation for rolled-back orders? Acceptance evidence covers Commit domain state and durable outbox together, Do not send under the transaction lock, Create one semantic notification intent, Test rollback and post-commit crash windows, so the review can distinguish the intended result from a superficially successful implementation.',
+Trace what goes wrong before and after the order commit. Place the durable notification intent in the same transaction as the order. Define the semantic identity and asynchronous delivery boundary.',
+    'plain_explanation' => 'Send an order confirmation only for a committed order. A transactional outbox stores order and intended notification in the same commit, so a rollback leaves neither and a crash after commit leaves work the worker can recover.',
+    'practical_example' => 'Rolled-back orders have no committed intent. Committed orders have a recoverable intent even if their request process exits.',
     'interview_question' => 'How do you avoid sending order confirmation for rolled-back orders? Answer requirements: address Commit domain state and durable outbox together; Do not send under the transaction lock; Create one semantic notification intent; Test rollback and post-commit crash windows. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Commit domain state and durable outbox together. Do not send under the transaction lock. Create one semantic notification intent. Commit domain state and durable outbox together. Do not send under the transaction lock. The main failure to prevent is: The Notifications · Case 1 implementation answers \'How do you avoid sending order confirmation for rolled-back orders?\' without proving Commit domain state and durable outbox together. The result can appear correct while Test rollback and post-commit crash windows remains unverified, leaving the exact failure named by the question undetected. Verify Commit domain state and durable outbox together with a focused assertion, state query, log, metric, or reproducible operational check for Notifications · Case 1.',
+    'model_answer' => 'Commit domain state and durable outbox together. Do not send under the transaction lock. Create one semantic notification intent. Send an order confirmation only for a committed order. A transactional outbox stores order and intended notification in the same commit, so a rollback leaves neither and a crash after commit leaves work the worker can recover. Rolled-back orders have no committed intent. Committed orders have a recoverable intent even if their request process exits.',
     'code' => NULL,
-    'reference_solution' => 'Commit domain state and durable outbox together. Do not send under the transaction lock. Create one semantic notification intent. Commit domain state and durable outbox together. Do not send under the transaction lock. The main failure to prevent is: The Notifications · Case 1 implementation answers \'How do you avoid sending order confirmation for rolled-back orders?\' without proving Commit domain state and durable outbox together. The result can appear correct while Test rollback and post-commit crash windows remains unverified, leaving the exact failure named by the question undetected. Verify Commit domain state and durable outbox together with a focused assertion, state query, log, metric, or reproducible operational check for Notifications · Case 1.',
-    'common_mistake' => 'The Notifications · Case 1 implementation answers \'How do you avoid sending order confirmation for rolled-back orders?\' without proving Commit domain state and durable outbox together. The result can appear correct while Test rollback and post-commit crash windows remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Notifications · Case 1 implementation answers \'How do you avoid sending order confirmation for rolled-back orders?\' without proving Commit domain state and durable outbox together. The result can appear correct while Test rollback and post-commit crash windows remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Commit domain state and durable outbox together. Do not send under the transaction lock. Create one semantic notification intent. Send an order confirmation only for a committed order. A transactional outbox stores order and intended notification in the same commit, so a rollback leaves neither and a crash after commit leaves work the worker can recover. Rolled-back orders have no committed intent. Committed orders have a recoverable intent even if their request process exits.',
+    'common_mistake' => 'Moving a transient call after commit solves ordering but does not make the remaining action durable.',
+    'pitfall' => 'Moving a transient call after commit solves ordering but does not make the remaining action durable.',
   ),
   'content' => 
   array (

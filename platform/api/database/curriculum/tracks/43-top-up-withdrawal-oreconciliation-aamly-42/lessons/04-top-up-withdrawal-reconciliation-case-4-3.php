@@ -7,37 +7,18 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Top-up Withdrawal Reconciliation · Case 4, apply it to the decision \'How do you handle a top-up chargeback after the balance was spent?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Preserve the original funding journal. Open a linked dispute or recovery case.
+    'objective' => 'Document a chargeback whose entire source wallet balance has already been spent.',
+    'explanation' => 'A top-up chargeback is a new external event. Preserve the original funding and any later spending as facts. Record dispute and later financial adjustment under an approved recovery, receivable, or loss policy.
 
-The core idea
-Apply documented loss or receivable policy.
-
-Treat Top-up Withdrawal Reconciliation · Case 4 as a contract at the boundary raised by this question: How do you handle a top-up chargeback after the balance was spent? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Top-up Withdrawal Reconciliation · Case 4 from the scenario input through the decision point to the result for \'How do you handle a top-up chargeback after the balance was spent?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Top-up Withdrawal Reconciliation · Case 4 and must resolve this concrete requirement: How do you handle a top-up chargeback after the balance was spent? Acceptance evidence covers Preserve the original funding journal, Open a linked dispute or recovery case, Apply documented loss or receivable policy, Require authorized auditable corrections, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Top-up Withdrawal Reconciliation · Case 4 decision answers \'How do you handle a top-up chargeback after the balance was spent?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Top-up Withdrawal Reconciliation · Case 4 implementation answers \'How do you handle a top-up chargeback after the balance was spent?\' without proving Preserve the original funding journal. The result can appear correct while Require authorized auditable corrections remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Top-up Withdrawal Reconciliation · Case 4 design for \'How do you handle a top-up chargeback after the balance was spent?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Top-up Withdrawal Reconciliation · Case 4 for \'How do you handle a top-up chargeback after the balance was spent?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Preserve the original funding journal. Open a linked dispute or recovery case.',
-    'practical_example' => 'The team is implementing Top-up Withdrawal Reconciliation · Case 4 and must resolve this concrete requirement: How do you handle a top-up chargeback after the balance was spent? Acceptance evidence covers Preserve the original funding journal, Open a linked dispute or recovery case, Apply documented loss or receivable policy, Require authorized auditable corrections, so the review can distinguish the intended result from a superficially successful implementation.',
+Identify the records that remain true despite the dispute. Open one linked case using the provider dispute identity. Distinguish provider debit recording from how the customer’s liability or recovery is resolved.',
+    'plain_explanation' => 'A top-up chargeback is a new external event. Preserve the original funding and any later spending as facts. Record dispute and later financial adjustment under an approved recovery, receivable, or loss policy.',
+    'practical_example' => 'Original funding and spending stay intact. One auditable dispute case records the external effect and uses the approved allocation or recovery policy.',
     'interview_question' => 'How do you handle a top-up chargeback after the balance was spent? Answer requirements: address Preserve the original funding journal; Open a linked dispute or recovery case; Apply documented loss or receivable policy; Require authorized auditable corrections. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Preserve the original funding journal. Open a linked dispute or recovery case. Apply documented loss or receivable policy. Preserve the original funding journal. Open a linked dispute or recovery case. The main failure to prevent is: The Top-up Withdrawal Reconciliation · Case 4 implementation answers \'How do you handle a top-up chargeback after the balance was spent?\' without proving Preserve the original funding journal. The result can appear correct while Require authorized auditable corrections remains unverified, leaving the exact failure named by the question undetected. Verify Preserve the original funding journal with a focused assertion, state query, log, metric, or reproducible operational check for Top-up Withdrawal Reconciliation · Case 4.',
+    'model_answer' => 'Preserve the original funding journal. Open a linked dispute or recovery case. Apply documented loss or receivable policy. A top-up chargeback is a new external event. Preserve the original funding and any later spending as facts. Record dispute and later financial adjustment under an approved recovery, receivable, or loss policy. Original funding and spending stay intact. One auditable dispute case records the external effect and uses the approved allocation or recovery policy.',
     'code' => NULL,
-    'reference_solution' => 'Preserve the original funding journal. Open a linked dispute or recovery case. Apply documented loss or receivable policy. Preserve the original funding journal. Open a linked dispute or recovery case. The main failure to prevent is: The Top-up Withdrawal Reconciliation · Case 4 implementation answers \'How do you handle a top-up chargeback after the balance was spent?\' without proving Preserve the original funding journal. The result can appear correct while Require authorized auditable corrections remains unverified, leaving the exact failure named by the question undetected. Verify Preserve the original funding journal with a focused assertion, state query, log, metric, or reproducible operational check for Top-up Withdrawal Reconciliation · Case 4.',
-    'common_mistake' => 'The Top-up Withdrawal Reconciliation · Case 4 implementation answers \'How do you handle a top-up chargeback after the balance was spent?\' without proving Preserve the original funding journal. The result can appear correct while Require authorized auditable corrections remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Top-up Withdrawal Reconciliation · Case 4 implementation answers \'How do you handle a top-up chargeback after the balance was spent?\' without proving Preserve the original funding journal. The result can appear correct while Require authorized auditable corrections remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Preserve the original funding journal. Open a linked dispute or recovery case. Apply documented loss or receivable policy. A top-up chargeback is a new external event. Preserve the original funding and any later spending as facts. Record dispute and later financial adjustment under an approved recovery, receivable, or loss policy. Original funding and spending stay intact. One auditable dispute case records the external effect and uses the approved allocation or recovery policy.',
+    'common_mistake' => 'Historical spending being legitimate at the time does not remove the need to account for the later external reversal.',
+    'pitfall' => 'Historical spending being legitimate at the time does not remove the need to account for the later external reversal.',
   ),
   'content' => 
   array (

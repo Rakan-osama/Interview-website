@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Traits and collisions, apply it to the decision \'Two traits provide log(). How does PHP resolve the collision, and when is a composed logger preferable?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Resolve conflicting methods with insteadof and optionally alias with as. Review required state and hooks.
+    'objective' => 'Give workflow control the stable label while exposing a separate debugLabel method.',
+    'explanation' => 'Two traits can supply the same method. Choose explicitly which implementation keeps the public name and alias the other only if callers need it.
 
-The core idea
-Prefer injecting a LoggerInterface when logging is a replaceable dependency; traits do not establish a consumer-facing type contract and should not hide complex dependencies.
-
-Treat Traits and collisions as a contract at the boundary raised by this question: Two traits provide log(). How does PHP resolve the collision, and when is a composed logger preferable? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Traits and collisions from the scenario input through the decision point to the result for \'Two traits provide log(). How does PHP resolve the collision, and when is a composed logger preferable?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Traits and collisions and must resolve this concrete requirement: Two traits provide log(). How does PHP resolve the collision, and when is a composed logger preferable? Acceptance evidence covers insteadof, alias, dependency injection, trait limits, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Traits and collisions decision answers \'Two traits provide log(). How does PHP resolve the collision, and when is a composed logger preferable?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Traits and collisions implementation answers \'Two traits provide log(). How does PHP resolve the collision, and when is a composed logger preferable?\' without proving insteadof. The result can appear correct while trait limits remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Traits and collisions design for \'Two traits provide log(). How does PHP resolve the collision, and when is a composed logger preferable?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Traits and collisions for \'Two traits provide log(). How does PHP resolve the collision, and when is a composed logger preferable?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Resolve conflicting methods with insteadof and optionally alias with as. Review required state and hooks.',
-    'practical_example' => 'The team is implementing Traits and collisions and must resolve this concrete requirement: Two traits provide log(). How does PHP resolve the collision, and when is a composed logger preferable? Acceptance evidence covers insteadof, alias, dependency injection, trait limits, so the review can distinguish the intended result from a superficially successful implementation.',
+Both traits supply label. The starter chooses the debug version for label and aliases the workflow version. Use insteadof to select the workflow implementation and as to expose the debug method under a second name.',
+    'plain_explanation' => 'Two traits can supply the same method. Choose explicitly which implementation keeps the public name and alias the other only if callers need it.',
+    'practical_example' => 'Starter prints debug, workflow. Fixed prints workflow, debug.',
     'interview_question' => 'Two traits provide log(). How does PHP resolve the collision, and when is a composed logger preferable? Answer requirements: address insteadof; alias; dependency injection; trait limits. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Resolve conflicting methods with insteadof and optionally alias with as. Review required state and hooks. Prefer injecting a LoggerInterface when logging is a replaceable dependency; traits do not establish a consumer-facing type contract and should not hide complex dependencies. Resolve conflicting methods with insteadof and optionally alias with as. Review required state and hooks. The main failure to prevent is: The Traits and collisions implementation answers \'Two traits provide log(). How does PHP resolve the collision, and when is a composed logger preferable?\' without proving insteadof. The result can appear correct while trait limits remains unverified, leaving the exact failure named by the question undetected. Verify insteadof with a focused assertion, state query, log, metric, or reproducible operational check for Traits and collisions.',
+    'model_answer' => 'Resolve conflicting methods with insteadof and optionally alias with as. Review required state and hooks. Prefer injecting a LoggerInterface when logging is a replaceable dependency; traits do not establish a consumer-facing type contract and should not hide complex dependencies. Two traits can supply the same method. Choose explicitly which implementation keeps the public name and alias the other only if callers need it. Starter prints debug, workflow. Fixed prints workflow, debug.',
     'code' => NULL,
-    'reference_solution' => 'Resolve conflicting methods with insteadof and optionally alias with as. Review required state and hooks. Prefer injecting a LoggerInterface when logging is a replaceable dependency; traits do not establish a consumer-facing type contract and should not hide complex dependencies. Resolve conflicting methods with insteadof and optionally alias with as. Review required state and hooks. The main failure to prevent is: The Traits and collisions implementation answers \'Two traits provide log(). How does PHP resolve the collision, and when is a composed logger preferable?\' without proving insteadof. The result can appear correct while trait limits remains unverified, leaving the exact failure named by the question undetected. Verify insteadof with a focused assertion, state query, log, metric, or reproducible operational check for Traits and collisions.',
-    'common_mistake' => 'The Traits and collisions implementation answers \'Two traits provide log(). How does PHP resolve the collision, and when is a composed logger preferable?\' without proving insteadof. The result can appear correct while trait limits remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Traits and collisions implementation answers \'Two traits provide log(). How does PHP resolve the collision, and when is a composed logger preferable?\' without proving insteadof. The result can appear correct while trait limits remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Resolve conflicting methods with insteadof and optionally alias with as. Review required state and hooks. Prefer injecting a LoggerInterface when logging is a replaceable dependency; traits do not establish a consumer-facing type contract and should not hide complex dependencies. Two traits can supply the same method. Choose explicitly which implementation keeps the public name and alias the other only if callers need it. Starter prints debug, workflow. Fixed prints workflow, debug.',
+    'common_mistake' => 'Read the trait named on the left of insteadof.',
+    'pitfall' => 'Read the trait named on the left of insteadof.',
   ),
   'content' => 
   array (

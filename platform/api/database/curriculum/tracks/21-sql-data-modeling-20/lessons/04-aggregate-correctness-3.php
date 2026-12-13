@@ -7,37 +7,18 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Aggregate correctness, apply it to the decision \'A join from orders to items and payments doubles the sales total. How do you diagnose and fix it?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Inspect cardinalities and define the result grain. Pre-aggregate items and payments by order in separate subqueries/CTEs before joining, or use separate targeted queries.
+    'objective' => 'Explain why a receipt report shows inflated charges and refunds.',
+    'explanation' => 'Aggregates operate on the rows produced by the joins. Joining two independent sets of children can multiply rows before `SUM` runs. Aggregate at the child’s natural grain first, then join the resulting parent-level totals.
 
-The core idea
-Validate totals against independent fixtures with multiple children; SUM(DISTINCT amount) can wrongly collapse equal legitimate amounts.
-
-Treat Aggregate correctness as a contract at the boundary raised by this question: A join from orders to items and payments doubles the sales total. How do you diagnose and fix it? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Aggregate correctness from the scenario input through the decision point to the result for \'A join from orders to items and payments doubles the sales total. How do you diagnose and fix it?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Aggregate correctness and must resolve this concrete requirement: A join from orders to items and payments doubles the sales total. How do you diagnose and fix it? Acceptance evidence covers fanout, grain, preaggregate, distinct warning, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Aggregate correctness decision answers \'A join from orders to items and payments doubles the sales total. How do you diagnose and fix it?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Aggregate correctness implementation answers \'A join from orders to items and payments doubles the sales total. How do you diagnose and fix it?\' without proving fanout. The result can appear correct while distinct warning remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Aggregate correctness design for \'A join from orders to items and payments doubles the sales total. How do you diagnose and fix it?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Aggregate correctness for \'A join from orders to items and payments doubles the sales total. How do you diagnose and fix it?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Inspect cardinalities and define the result grain. Pre-aggregate items and payments by order in separate subqueries/CTEs before joining, or use separate targeted queries.',
-    'practical_example' => 'The team is implementing Aggregate correctness and must resolve this concrete requirement: A join from orders to items and payments doubles the sales total. How do you diagnose and fix it? Acceptance evidence covers fanout, grain, preaggregate, distinct warning, so the review can distinguish the intended result from a superficially successful implementation.',
+Compute the correct charge and refund totals and compare with the joined sums. Write two grouped subqueries with at most one row per order. Use left joins to retain orders with no component rows and choose an explicit zero convention.',
+    'plain_explanation' => 'Aggregates operate on the rows produced by the joins. Joining two independent sets of children can multiply rows before `SUM` runs. Aggregate at the child’s natural grain first, then join the resulting parent-level totals.',
+    'practical_example' => 'Charge total is 1,600 cents and refund total is 400 cents. The joined-only query produces 3,200 and 800.',
     'interview_question' => 'A join from orders to items and payments doubles the sales total. How do you diagnose and fix it? Answer requirements: address fanout; grain; preaggregate; distinct warning. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Inspect cardinalities and define the result grain. Pre-aggregate items and payments by order in separate subqueries/CTEs before joining, or use separate targeted queries. Validate totals against independent fixtures with multiple children; SUM(DISTINCT amount) can wrongly collapse equal legitimate amounts. Inspect cardinalities and define the result grain. Pre-aggregate items and payments by order in separate subqueries/CTEs before joining, or use separate targeted queries. The main failure to prevent is: The Aggregate correctness implementation answers \'A join from orders to items and payments doubles the sales total. How do you diagnose and fix it?\' without proving fanout. The result can appear correct while distinct warning remains unverified, leaving the exact failure named by the question undetected. Verify fanout with a focused assertion, state query, log, metric, or reproducible operational check for Aggregate correctness.',
+    'model_answer' => 'Inspect cardinalities and define the result grain. Pre-aggregate items and payments by order in separate subqueries/CTEs before joining, or use separate targeted queries. Validate totals against independent fixtures with multiple children; SUM(DISTINCT amount) can wrongly collapse equal legitimate amounts. Aggregates operate on the rows produced by the joins. Joining two independent sets of children can multiply rows before `SUM` runs. Aggregate at the child’s natural grain first, then join the resulting parent-level totals. Charge total is 1,600 cents and refund total is 400 cents. The joined-only query produces 3,200 and 800.',
     'code' => NULL,
-    'reference_solution' => 'Inspect cardinalities and define the result grain. Pre-aggregate items and payments by order in separate subqueries/CTEs before joining, or use separate targeted queries. Validate totals against independent fixtures with multiple children; SUM(DISTINCT amount) can wrongly collapse equal legitimate amounts. Inspect cardinalities and define the result grain. Pre-aggregate items and payments by order in separate subqueries/CTEs before joining, or use separate targeted queries. The main failure to prevent is: The Aggregate correctness implementation answers \'A join from orders to items and payments doubles the sales total. How do you diagnose and fix it?\' without proving fanout. The result can appear correct while distinct warning remains unverified, leaving the exact failure named by the question undetected. Verify fanout with a focused assertion, state query, log, metric, or reproducible operational check for Aggregate correctness.',
-    'common_mistake' => 'The Aggregate correctness implementation answers \'A join from orders to items and payments doubles the sales total. How do you diagnose and fix it?\' without proving fanout. The result can appear correct while distinct warning remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Aggregate correctness implementation answers \'A join from orders to items and payments doubles the sales total. How do you diagnose and fix it?\' without proving fanout. The result can appear correct while distinct warning remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Inspect cardinalities and define the result grain. Pre-aggregate items and payments by order in separate subqueries/CTEs before joining, or use separate targeted queries. Validate totals against independent fixtures with multiple children; SUM(DISTINCT amount) can wrongly collapse equal legitimate amounts. Aggregates operate on the rows produced by the joins. Joining two independent sets of children can multiply rows before `SUM` runs. Aggregate at the child’s natural grain first, then join the resulting parent-level totals. Charge total is 1,600 cents and refund total is 400 cents. The joined-only query produces 3,200 and 800.',
+    'common_mistake' => 'The two equal-valued charges are both real. Deduplicating amounts is a different operation from uniquing charge records.',
+    'pitfall' => 'The two equal-valued charges are both real. Deduplicating amounts is a different operation from uniquing charge records.',
   ),
   'content' => 
   array (

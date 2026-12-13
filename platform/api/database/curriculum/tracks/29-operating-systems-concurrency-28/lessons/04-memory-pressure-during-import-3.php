@@ -7,37 +7,18 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Memory pressure during import, apply it to the decision \'An importer streams input but memory still grows until the process is killed. What can invalidate the streaming assumption?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Inspect retained arrays, error buffers, ORM identity/relationship state, caches and large batches. Measure peak RSS per batch, bound retained state and persist checkpoints.
+    'objective' => 'Write an import in bounded batches and flush the final partial batch.',
+    'explanation' => 'A generator can produce one record at a time. The consumer must keep memory bounded too. Accumulating every transformed row recreates the same growth as eagerly loading the input.
 
-The core idea
-Release unnecessary references and test long runs and restart recovery.
-
-Treat Memory pressure during import as a contract at the boundary raised by this question: An importer streams input but memory still grows until the process is killed. What can invalidate the streaming assumption? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Memory pressure during import from the scenario input through the decision point to the result for \'An importer streams input but memory still grows until the process is killed. What can invalidate the streaming assumption?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Memory pressure during import and must resolve this concrete requirement: An importer streams input but memory still grows until the process is killed. What can invalidate the streaming assumption? Acceptance evidence covers retained state, measure memory, bounded batch, restart, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Memory pressure during import decision answers \'An importer streams input but memory still grows until the process is killed. What can invalidate the streaming assumption?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Memory pressure during import implementation answers \'An importer streams input but memory still grows until the process is killed. What can invalidate the streaming assumption?\' without proving retained state. The result can appear correct while restart remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Memory pressure during import design for \'An importer streams input but memory still grows until the process is killed. What can invalidate the streaming assumption?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Memory pressure during import for \'An importer streams input but memory still grows until the process is killed. What can invalidate the streaming assumption?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Inspect retained arrays, error buffers, ORM identity/relationship state, caches and large batches. Measure peak RSS per batch, bound retained state and persist checkpoints.',
-    'practical_example' => 'The team is implementing Memory pressure during import and must resolve this concrete requirement: An importer streams input but memory still grows until the process is killed. What can invalidate the streaming assumption? Acceptance evidence covers retained state, measure memory, bounded batch, restart, so the review can distinguish the intended result from a superficially successful implementation.',
+Run ten input rows and observe the current storage call size. Flush and clear a three-item batch during iteration. Verify order and make sure the final one-row batch still writes.',
+    'plain_explanation' => 'A generator can produce one record at a time. The consumer must keep memory bounded too. Accumulating every transformed row recreates the same growth as eagerly loading the input.',
+    'practical_example' => 'Starter writes ten rows in one batch. Fixed writes batches of 3, 3, 3, and 1.',
     'interview_question' => 'An importer streams input but memory still grows until the process is killed. What can invalidate the streaming assumption? Answer requirements: address retained state; measure memory; bounded batch; restart. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Inspect retained arrays, error buffers, ORM identity/relationship state, caches and large batches. Measure peak RSS per batch, bound retained state and persist checkpoints. Release unnecessary references and test long runs and restart recovery. Inspect retained arrays, error buffers, ORM identity/relationship state, caches and large batches. Measure peak RSS per batch, bound retained state and persist checkpoints. The main failure to prevent is: The Memory pressure during import implementation answers \'An importer streams input but memory still grows until the process is killed. What can invalidate the streaming assumption?\' without proving retained state. The result can appear correct while restart remains unverified, leaving the exact failure named by the question undetected. Verify retained state with a focused assertion, state query, log, metric, or reproducible operational check for Memory pressure during import.',
+    'model_answer' => 'Inspect retained arrays, error buffers, ORM identity/relationship state, caches and large batches. Measure peak RSS per batch, bound retained state and persist checkpoints. Release unnecessary references and test long runs and restart recovery. A generator can produce one record at a time. The consumer must keep memory bounded too. Accumulating every transformed row recreates the same growth as eagerly loading the input. Starter writes ten rows in one batch. Fixed writes batches of 3, 3, 3, and 1.',
     'code' => NULL,
-    'reference_solution' => 'Inspect retained arrays, error buffers, ORM identity/relationship state, caches and large batches. Measure peak RSS per batch, bound retained state and persist checkpoints. Release unnecessary references and test long runs and restart recovery. Inspect retained arrays, error buffers, ORM identity/relationship state, caches and large batches. Measure peak RSS per batch, bound retained state and persist checkpoints. The main failure to prevent is: The Memory pressure during import implementation answers \'An importer streams input but memory still grows until the process is killed. What can invalidate the streaming assumption?\' without proving retained state. The result can appear correct while restart remains unverified, leaving the exact failure named by the question undetected. Verify retained state with a focused assertion, state query, log, metric, or reproducible operational check for Memory pressure during import.',
-    'common_mistake' => 'The Memory pressure during import implementation answers \'An importer streams input but memory still grows until the process is killed. What can invalidate the streaming assumption?\' without proving retained state. The result can appear correct while restart remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Memory pressure during import implementation answers \'An importer streams input but memory still grows until the process is killed. What can invalidate the streaming assumption?\' without proving retained state. The result can appear correct while restart remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Inspect retained arrays, error buffers, ORM identity/relationship state, caches and large batches. Measure peak RSS per batch, bound retained state and persist checkpoints. Release unnecessary references and test long runs and restart recovery. A generator can produce one record at a time. The consumer must keep memory bounded too. Accumulating every transformed row recreates the same growth as eagerly loading the input. Starter writes ten rows in one batch. Fixed writes batches of 3, 3, 3, and 1.',
+    'common_mistake' => 'Clear the buffer only after handing its content to the writer, and flush any remainder after iteration.',
+    'pitfall' => 'Clear the buffer only after handing its content to the writer, and flush any remainder after iteration.',
   ),
   'content' => 
   array (

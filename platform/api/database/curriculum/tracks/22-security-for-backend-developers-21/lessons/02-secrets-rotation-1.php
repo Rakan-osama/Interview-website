@@ -7,37 +7,18 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Secrets rotation, apply it to the decision \'A production API key is accidentally committed. Is deleting the file enough?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Revoke/rotate the exposed credential promptly, update approved secret storage and deployed consumers, and inspect provider/audit logs for misuse. Remove exposure from source/history as appropriate without treating that as revocation.
+    'objective' => 'Write a rotation sequence for a queue worker that caches a provider credential at startup.',
+    'explanation' => 'Secret rotation replaces a credential while keeping authorized services working. A staged rotation issues the new credential, distributes it through the secret manager, verifies real clients use it, and then revokes the old credential.
 
-The core idea
-Add secret scanning, least privilege and a tested rotation procedure.
-
-Treat Secrets rotation as a contract at the boundary raised by this question: A production API key is accidentally committed. Is deleting the file enough? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Secrets rotation from the scenario input through the decision point to the result for \'A production API key is accidentally committed. Is deleting the file enough?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Secrets rotation and must resolve this concrete requirement: A production API key is accidentally committed. Is deleting the file enough? Acceptance evidence covers revoke rotate, consumer update, audit review, prevention, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Secrets rotation decision answers \'A production API key is accidentally committed. Is deleting the file enough?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Secrets rotation implementation answers \'A production API key is accidentally committed. Is deleting the file enough?\' without proving revoke rotate. The result can appear correct while prevention remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Secrets rotation design for \'A production API key is accidentally committed. Is deleting the file enough?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Secrets rotation for \'A production API key is accidentally committed. Is deleting the file enough?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Revoke/rotate the exposed credential promptly, update approved secret storage and deployed consumers, and inspect provider/audit logs for misuse. Remove exposure from source/history as appropriate without treating that as revocation.',
-    'practical_example' => 'The team is implementing Secrets rotation and must resolve this concrete requirement: A production API key is accidentally committed. Is deleting the file enough? Acceptance evidence covers revoke rotate, consumer update, audit review, prevention, so the review can distinguish the intended result from a superficially successful implementation.',
+Choose the order so the old credential remains valid during rollout. Include graceful replacement of workers and verification across every client type. Define a cutoff and what to do if the old credential still appears in use.',
+    'plain_explanation' => 'Secret rotation replaces a credential while keeping authorized services working. A staged rotation issues the new credential, distributes it through the secret manager, verifies real clients use it, and then revokes the old credential.',
+    'practical_example' => 'Verified clients use the new credential before the old is revoked. Logs contain only version identifiers and outcomes.',
     'interview_question' => 'A production API key is accidentally committed. Is deleting the file enough? Answer requirements: address revoke rotate; consumer update; audit review; prevention. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Revoke/rotate the exposed credential promptly, update approved secret storage and deployed consumers, and inspect provider/audit logs for misuse. Remove exposure from source/history as appropriate without treating that as revocation. Add secret scanning, least privilege and a tested rotation procedure. Revoke/rotate the exposed credential promptly, update approved secret storage and deployed consumers, and inspect provider/audit logs for misuse. Remove exposure from source/history as appropriate without treating that as revocation. The main failure to prevent is: The Secrets rotation implementation answers \'A production API key is accidentally committed. Is deleting the file enough?\' without proving revoke rotate. The result can appear correct while prevention remains unverified, leaving the exact failure named by the question undetected. Verify revoke rotate with a focused assertion, state query, log, metric, or reproducible operational check for Secrets rotation.',
+    'model_answer' => 'Revoke/rotate the exposed credential promptly, update approved secret storage and deployed consumers, and inspect provider/audit logs for misuse. Remove exposure from source/history as appropriate without treating that as revocation. Add secret scanning, least privilege and a tested rotation procedure. Secret rotation replaces a credential while keeping authorized services working. A staged rotation issues the new credential, distributes it through the secret manager, verifies real clients use it, and then revokes the old credential. Verified clients use the new credential before the old is revoked. Logs contain only version identifiers and outcomes.',
     'code' => NULL,
-    'reference_solution' => 'Revoke/rotate the exposed credential promptly, update approved secret storage and deployed consumers, and inspect provider/audit logs for misuse. Remove exposure from source/history as appropriate without treating that as revocation. Add secret scanning, least privilege and a tested rotation procedure. Revoke/rotate the exposed credential promptly, update approved secret storage and deployed consumers, and inspect provider/audit logs for misuse. Remove exposure from source/history as appropriate without treating that as revocation. The main failure to prevent is: The Secrets rotation implementation answers \'A production API key is accidentally committed. Is deleting the file enough?\' without proving revoke rotate. The result can appear correct while prevention remains unverified, leaving the exact failure named by the question undetected. Verify revoke rotate with a focused assertion, state query, log, metric, or reproducible operational check for Secrets rotation.',
-    'common_mistake' => 'The Secrets rotation implementation answers \'A production API key is accidentally committed. Is deleting the file enough?\' without proving revoke rotate. The result can appear correct while prevention remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Secrets rotation implementation answers \'A production API key is accidentally committed. Is deleting the file enough?\' without proving revoke rotate. The result can appear correct while prevention remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Revoke/rotate the exposed credential promptly, update approved secret storage and deployed consumers, and inspect provider/audit logs for misuse. Remove exposure from source/history as appropriate without treating that as revocation. Add secret scanning, least privilege and a tested rotation procedure. Secret rotation replaces a credential while keeping authorized services working. A staged rotation issues the new credential, distributes it through the secret manager, verifies real clients use it, and then revokes the old credential. Verified clients use the new credential before the old is revoked. Logs contain only version identifiers and outcomes.',
+    'common_mistake' => 'Writing a secret to the store does not imply a running worker has reloaded it.',
+    'pitfall' => 'Writing a secret to the store does not imply a running worker has reloaded it.',
   ),
   'content' => 
   array (

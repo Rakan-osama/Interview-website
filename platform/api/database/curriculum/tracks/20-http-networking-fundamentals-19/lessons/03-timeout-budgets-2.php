@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Timeout budgets, apply it to the decision \'A request calls three services and each gets a 30-second timeout. What is wrong with that design?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Start from an end-to-end deadline, allocate connection/read budgets and cap retries inside it. Parallelize independent calls when safe, cancel or abandon work appropriately and use fallback/circuit-breaking where justified.
+    'objective' => 'Fix a deadline helper that gives a downstream service more time than the request can afford.',
+    'explanation' => 'An upstream timeout should fit inside the caller’s remaining deadline. Reserve time for local work and the response. Retrying requires the remaining budget and confidence that the operation is safe to repeat.
 
-The core idea
-Observe upstream and proxy timeouts and test latency spikes; increasing timeouts is not a capacity fix.
-
-Treat Timeout budgets as a contract at the boundary raised by this question: A request calls three services and each gets a 30-second timeout. What is wrong with that design? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Timeout budgets from the scenario input through the decision point to the result for \'A request calls three services and each gets a 30-second timeout. What is wrong with that design?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Timeout budgets and must resolve this concrete requirement: A request calls three services and each gets a 30-second timeout. What is wrong with that design? Acceptance evidence covers deadline budget, bounded retries, parallel fallback, observability, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Timeout budgets decision answers \'A request calls three services and each gets a 30-second timeout. What is wrong with that design?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Timeout budgets implementation answers \'A request calls three services and each gets a 30-second timeout. What is wrong with that design?\' without proving deadline budget. The result can appear correct while observability remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Timeout budgets design for \'A request calls three services and each gets a 30-second timeout. What is wrong with that design?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Timeout budgets for \'A request calls three services and each gets a 30-second timeout. What is wrong with that design?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Start from an end-to-end deadline, allocate connection/read budgets and cap retries inside it. Parallelize independent calls when safe, cancel or abandon work appropriately and use fallback/circuit-breaking where justified.',
-    'practical_example' => 'The team is implementing Timeout budgets and must resolve this concrete requirement: A request calls three services and each gets a 30-second timeout. What is wrong with that design? Acceptance evidence covers deadline budget, bounded retries, parallel fallback, observability, so the review can distinguish the intended result from a superficially successful implementation.',
+Run the normal, short-budget, and exhausted cases. Subtract elapsed time and reserved response time before applying the per-attempt cap. Clamp the result at zero and verify the caller can skip a downstream attempt when exhausted.',
+    'plain_explanation' => 'An upstream timeout should fit inside the caller’s remaining deadline. Reserve time for local work and the response. Retrying requires the remaining budget and confidence that the operation is safe to repeat.',
+    'practical_example' => 'Starter always gives 450 ms. The fix produces 450 ms for a long budget, 80 ms for a short budget, and zero when exhausted.',
     'interview_question' => 'A request calls three services and each gets a 30-second timeout. What is wrong with that design? Answer requirements: address deadline budget; bounded retries; parallel fallback; observability. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Start from an end-to-end deadline, allocate connection/read budgets and cap retries inside it. Parallelize independent calls when safe, cancel or abandon work appropriately and use fallback/circuit-breaking where justified. Observe upstream and proxy timeouts and test latency spikes; increasing timeouts is not a capacity fix. Start from an end-to-end deadline, allocate connection/read budgets and cap retries inside it. Parallelize independent calls when safe, cancel or abandon work appropriately and use fallback/circuit-breaking where justified. The main failure to prevent is: The Timeout budgets implementation answers \'A request calls three services and each gets a 30-second timeout. What is wrong with that design?\' without proving deadline budget. The result can appear correct while observability remains unverified, leaving the exact failure named by the question undetected. Verify deadline budget with a focused assertion, state query, log, metric, or reproducible operational check for Timeout budgets.',
+    'model_answer' => 'Start from an end-to-end deadline, allocate connection/read budgets and cap retries inside it. Parallelize independent calls when safe, cancel or abandon work appropriately and use fallback/circuit-breaking where justified. Observe upstream and proxy timeouts and test latency spikes; increasing timeouts is not a capacity fix. An upstream timeout should fit inside the caller’s remaining deadline. Reserve time for local work and the response. Retrying requires the remaining budget and confidence that the operation is safe to repeat. Starter always gives 450 ms. The fix produces 450 ms for a long budget, 80 ms for a short budget, and zero when exhausted.',
     'code' => NULL,
-    'reference_solution' => 'Start from an end-to-end deadline, allocate connection/read budgets and cap retries inside it. Parallelize independent calls when safe, cancel or abandon work appropriately and use fallback/circuit-breaking where justified. Observe upstream and proxy timeouts and test latency spikes; increasing timeouts is not a capacity fix. Start from an end-to-end deadline, allocate connection/read budgets and cap retries inside it. Parallelize independent calls when safe, cancel or abandon work appropriately and use fallback/circuit-breaking where justified. The main failure to prevent is: The Timeout budgets implementation answers \'A request calls three services and each gets a 30-second timeout. What is wrong with that design?\' without proving deadline budget. The result can appear correct while observability remains unverified, leaving the exact failure named by the question undetected. Verify deadline budget with a focused assertion, state query, log, metric, or reproducible operational check for Timeout budgets.',
-    'common_mistake' => 'The Timeout budgets implementation answers \'A request calls three services and each gets a 30-second timeout. What is wrong with that design?\' without proving deadline budget. The result can appear correct while observability remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Timeout budgets implementation answers \'A request calls three services and each gets a 30-second timeout. What is wrong with that design?\' without proving deadline budget. The result can appear correct while observability remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Start from an end-to-end deadline, allocate connection/read budgets and cap retries inside it. Parallelize independent calls when safe, cancel or abandon work appropriately and use fallback/circuit-breaking where justified. Observe upstream and proxy timeouts and test latency spikes; increasing timeouts is not a capacity fix. An upstream timeout should fit inside the caller’s remaining deadline. Reserve time for local work and the response. Retrying requires the remaining budget and confidence that the operation is safe to repeat. Starter always gives 450 ms. The fix produces 450 ms for a long budget, 80 ms for a short budget, and zero when exhausted.',
+    'common_mistake' => 'Think of the attempt cap as the upper bound of an already limited remaining budget.',
+    'pitfall' => 'Think of the attempt cap as the upper bound of an already limited remaining budget.',
   ),
   'content' => 
   array (

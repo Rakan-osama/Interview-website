@@ -7,37 +7,18 @@ return array (
   'position' => 6,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Cursor pagination, apply it to the decision \'Why can offset pagination duplicate or skip items during frequent inserts? When is cursor pagination appropriate?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Use deterministic ordering such as created_at plus id. Cursor pagination continues relative to the last ordered tuple and avoids deep offsets for suitable indexed queries.
+    'objective' => 'Continue after the full pair of timestamp and ID without skipping tied rows.',
+    'explanation' => 'A cursor marks a position in an ordered list. When several rows share a timestamp, the cursor needs a second field to distinguish rows at that timestamp.
 
-The core idea
-Concurrent updates to ordering fields can still move records; define freshness requirements and test ties, deletions and inserts.
-
-Treat Cursor pagination as a contract at the boundary raised by this question: Why can offset pagination duplicate or skip items during frequent inserts? When is cursor pagination appropriate? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Cursor pagination from the scenario input through the decision point to the result for \'Why can offset pagination duplicate or skip items during frequent inserts? When is cursor pagination appropriate?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Cursor pagination and must resolve this concrete requirement: Why can offset pagination duplicate or skip items during frequent inserts? When is cursor pagination appropriate? Acceptance evidence covers offset movement, unique ordering, cursor, limitations, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Cursor pagination decision answers \'Why can offset pagination duplicate or skip items during frequent inserts? When is cursor pagination appropriate?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Cursor pagination implementation answers \'Why can offset pagination duplicate or skip items during frequent inserts? When is cursor pagination appropriate?\' without proving offset movement. The result can appear correct while limitations remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Cursor pagination design for \'Why can offset pagination duplicate or skip items during frequent inserts? When is cursor pagination appropriate?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Cursor pagination for \'Why can offset pagination duplicate or skip items during frequent inserts? When is cursor pagination appropriate?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Use deterministic ordering such as created_at plus id. Cursor pagination continues relative to the last ordered tuple and avoids deep offsets for suitable indexed queries.',
-    'practical_example' => 'The team is implementing Cursor pagination and must resolve this concrete requirement: Why can offset pagination duplicate or skip items during frequent inserts? When is cursor pagination appropriate? Acceptance evidence covers offset movement, unique ordering, cursor, limitations, so the review can distinguish the intended result from a superficially successful implementation.',
+The fixture is ordered by timestamp and then ID. The starter uses only timestamp in its continuation filter, which excludes every other record from the same instant. Compare both values in order. In a database, apply the same tuple to the query’s ORDER BY and continuation predicate.',
+    'plain_explanation' => 'A cursor marks a position in an ordered list. When several rows share a timestamp, the cursor needs a second field to distinguish rows at that timestamp.',
+    'practical_example' => 'Starter returns IDs [8]. Fixed returns [6,8].',
     'interview_question' => 'Why can offset pagination duplicate or skip items during frequent inserts? When is cursor pagination appropriate? Answer requirements: address offset movement; unique ordering; cursor; limitations. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Use deterministic ordering such as created_at plus id. Cursor pagination continues relative to the last ordered tuple and avoids deep offsets for suitable indexed queries. Concurrent updates to ordering fields can still move records; define freshness requirements and test ties, deletions and inserts. Use deterministic ordering such as created_at plus id. Cursor pagination continues relative to the last ordered tuple and avoids deep offsets for suitable indexed queries. The main failure to prevent is: The Cursor pagination implementation answers \'Why can offset pagination duplicate or skip items during frequent inserts? When is cursor pagination appropriate?\' without proving offset movement. The result can appear correct while limitations remains unverified, leaving the exact failure named by the question undetected. Verify offset movement with a focused assertion, state query, log, metric, or reproducible operational check for Cursor pagination.',
+    'model_answer' => 'Use deterministic ordering such as created_at plus id. Cursor pagination continues relative to the last ordered tuple and avoids deep offsets for suitable indexed queries. Concurrent updates to ordering fields can still move records; define freshness requirements and test ties, deletions and inserts. A cursor marks a position in an ordered list. When several rows share a timestamp, the cursor needs a second field to distinguish rows at that timestamp. Starter returns IDs [8]. Fixed returns [6,8].',
     'code' => NULL,
-    'reference_solution' => 'Use deterministic ordering such as created_at plus id. Cursor pagination continues relative to the last ordered tuple and avoids deep offsets for suitable indexed queries. Concurrent updates to ordering fields can still move records; define freshness requirements and test ties, deletions and inserts. Use deterministic ordering such as created_at plus id. Cursor pagination continues relative to the last ordered tuple and avoids deep offsets for suitable indexed queries. The main failure to prevent is: The Cursor pagination implementation answers \'Why can offset pagination duplicate or skip items during frequent inserts? When is cursor pagination appropriate?\' without proving offset movement. The result can appear correct while limitations remains unverified, leaving the exact failure named by the question undetected. Verify offset movement with a focused assertion, state query, log, metric, or reproducible operational check for Cursor pagination.',
-    'common_mistake' => 'The Cursor pagination implementation answers \'Why can offset pagination duplicate or skip items during frequent inserts? When is cursor pagination appropriate?\' without proving offset movement. The result can appear correct while limitations remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Cursor pagination implementation answers \'Why can offset pagination duplicate or skip items during frequent inserts? When is cursor pagination appropriate?\' without proving offset movement. The result can appear correct while limitations remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Use deterministic ordering such as created_at plus id. Cursor pagination continues relative to the last ordered tuple and avoids deep offsets for suitable indexed queries. Concurrent updates to ordering fields can still move records; define freshness requirements and test ties, deletions and inserts. A cursor marks a position in an ordered list. When several rows share a timestamp, the cursor needs a second field to distinguish rows at that timestamp. Starter returns IDs [8]. Fixed returns [6,8].',
+    'common_mistake' => 'A record with equal time and greater ID is still after the cursor.',
+    'pitfall' => 'A record with equal time and greater ID is still after the cursor.',
   ),
   'content' => 
   array (

@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Wallet & P2P · Case 3, apply it to the decision \'Why does balanced double-entry not prevent overspending?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Balance validates debit-credit equality per currency. It does not validate source funds or business intent.
+    'objective' => 'Review two balanced transfers that jointly overspend a source wallet.',
+    'explanation' => 'Balanced journals ensure debits equal credits within a currency. A balanced journal can still be wrong if it spends more than authorized, moves the wrong amount, or repeats an existing transfer. Domain checks are independent of the accounting equality.
 
-The core idea
-Guard available balance atomically.
-
-Treat Wallet & P2P · Case 3 as a contract at the boundary raised by this question: Why does balanced double-entry not prevent overspending? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Wallet & P2P · Case 3 from the scenario input through the decision point to the result for \'Why does balanced double-entry not prevent overspending?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Wallet & P2P · Case 3 and must resolve this concrete requirement: Why does balanced double-entry not prevent overspending? Acceptance evidence covers Balance validates debit-credit equality per currency, It does not validate source funds or business intent, Guard available balance atomically, Validate authorization, amount and semantic uniqueness, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Wallet & P2P · Case 3 decision answers \'Why does balanced double-entry not prevent overspending?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Wallet & P2P · Case 3 implementation answers \'Why does balanced double-entry not prevent overspending?\' without proving Balance validates debit-credit equality per currency. The result can appear correct while Validate authorization, amount and semantic uniqueness remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Wallet & P2P · Case 3 design for \'Why does balanced double-entry not prevent overspending?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Wallet & P2P · Case 3 for \'Why does balanced double-entry not prevent overspending?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Balance validates debit-credit equality per currency. It does not validate source funds or business intent.',
-    'practical_example' => 'The team is implementing Wallet & P2P · Case 3 and must resolve this concrete requirement: Why does balanced double-entry not prevent overspending? Acceptance evidence covers Balance validates debit-credit equality per currency, It does not validate source funds or business intent, Guard available balance atomically, Validate authorization, amount and semantic uniqueness, so the review can distinguish the intended result from a superficially successful implementation.',
+Verify each journal’s equality and calculate the combined source effect. State the violated domain invariant. Add an atomic guarded availability decision and an operation identity rule.',
+    'plain_explanation' => 'Balanced journals ensure debits equal credits within a currency. A balanced journal can still be wrong if it spends more than authorized, moves the wrong amount, or repeats an existing transfer. Domain checks are independent of the accounting equality.',
+    'practical_example' => 'Both journals are individually balanced, but accepting both exceeds 100 available. One source update must be denied under the stated policy.',
     'interview_question' => 'Why does balanced double-entry not prevent overspending? Answer requirements: address Balance validates debit-credit equality per currency; It does not validate source funds or business intent; Guard available balance atomically; Validate authorization, amount and semantic uniqueness. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Balance validates debit-credit equality per currency. It does not validate source funds or business intent. Guard available balance atomically. Balance validates debit-credit equality per currency. It does not validate source funds or business intent. The main failure to prevent is: The Wallet & P2P · Case 3 implementation answers \'Why does balanced double-entry not prevent overspending?\' without proving Balance validates debit-credit equality per currency. The result can appear correct while Validate authorization, amount and semantic uniqueness remains unverified, leaving the exact failure named by the question undetected. Verify Balance validates debit-credit equality per currency with a focused assertion, state query, log, metric, or reproducible operational check for Wallet & P2P · Case 3.',
+    'model_answer' => 'Balance validates debit-credit equality per currency. It does not validate source funds or business intent. Guard available balance atomically. Balanced journals ensure debits equal credits within a currency. A balanced journal can still be wrong if it spends more than authorized, moves the wrong amount, or repeats an existing transfer. Domain checks are independent of the accounting equality. Both journals are individually balanced, but accepting both exceeds 100 available. One source update must be denied under the stated policy.',
     'code' => NULL,
-    'reference_solution' => 'Balance validates debit-credit equality per currency. It does not validate source funds or business intent. Guard available balance atomically. Balance validates debit-credit equality per currency. It does not validate source funds or business intent. The main failure to prevent is: The Wallet & P2P · Case 3 implementation answers \'Why does balanced double-entry not prevent overspending?\' without proving Balance validates debit-credit equality per currency. The result can appear correct while Validate authorization, amount and semantic uniqueness remains unverified, leaving the exact failure named by the question undetected. Verify Balance validates debit-credit equality per currency with a focused assertion, state query, log, metric, or reproducible operational check for Wallet & P2P · Case 3.',
-    'common_mistake' => 'The Wallet & P2P · Case 3 implementation answers \'Why does balanced double-entry not prevent overspending?\' without proving Balance validates debit-credit equality per currency. The result can appear correct while Validate authorization, amount and semantic uniqueness remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Wallet & P2P · Case 3 implementation answers \'Why does balanced double-entry not prevent overspending?\' without proving Balance validates debit-credit equality per currency. The result can appear correct while Validate authorization, amount and semantic uniqueness remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Balance validates debit-credit equality per currency. It does not validate source funds or business intent. Guard available balance atomically. Balanced journals ensure debits equal credits within a currency. A balanced journal can still be wrong if it spends more than authorized, moves the wrong amount, or repeats an existing transfer. Domain checks are independent of the accounting equality. Both journals are individually balanced, but accepting both exceeds 100 available. One source update must be denied under the stated policy.',
+    'common_mistake' => 'Check the combined result against business authority and funds, beyond the accounting condition for each journal.',
+    'pitfall' => 'Check the combined result against business authority and funds, beyond the accounting condition for each journal.',
   ),
   'content' => 
   array (

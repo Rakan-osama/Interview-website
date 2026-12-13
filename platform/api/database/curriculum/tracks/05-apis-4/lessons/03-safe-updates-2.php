@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Safe updates, apply it to the decision \'Two clients edit the same profile. How can an API detect a lost update rather than silently overwrite it?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Return a version or ETag. Require the client to submit the expected version or If-Match, then atomically update only if it matches and increment the version.
+    'objective' => 'Reject an edit from version 1 when version 2 is already stored, while still allowing an edit based on version 2.',
+    'explanation' => 'Optimistic concurrency detects a stale edit using an expected version. The version comparison and write must occur in the same database statement or protected transaction.
 
-The core idea
-Reject a stale version with 409, or 412 for a failed If-Match precondition, and let the client reconcile.
-
-Treat Safe updates as a contract at the boundary raised by this question: Two clients edit the same profile. How can an API detect a lost update rather than silently overwrite it? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Safe updates from the scenario input through the decision point to the result for \'Two clients edit the same profile. How can an API detect a lost update rather than silently overwrite it?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Safe updates and must resolve this concrete requirement: Two clients edit the same profile. How can an API detect a lost update rather than silently overwrite it? Acceptance evidence covers version / ETag, atomic compare, conflict response, reconciliation, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Safe updates decision answers \'Two clients edit the same profile. How can an API detect a lost update rather than silently overwrite it?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Safe updates implementation answers \'Two clients edit the same profile. How can an API detect a lost update rather than silently overwrite it?\' without proving version / ETag. The result can appear correct while reconciliation remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Safe updates design for \'Two clients edit the same profile. How can an API detect a lost update rather than silently overwrite it?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Safe updates for \'Two clients edit the same profile. How can an API detect a lost update rather than silently overwrite it?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Return a version or ETag. Require the client to submit the expected version or If-Match, then atomically update only if it matches and increment the version.',
-    'practical_example' => 'The team is implementing Safe updates and must resolve this concrete requirement: Two clients edit the same profile. How can an API detect a lost update rather than silently overwrite it? Acceptance evidence covers version / ETag, atomic compare, conflict response, reconciliation, so the review can distinguish the intended result from a superficially successful implementation.',
+Two editors can start from the same old version. The starter statement updates the requested row regardless of its saved version. Add the expected version to the UPDATE predicate and increment it in the same statement. With this fixture, zero affected rows means the existing record did not match.',
+    'plain_explanation' => 'Optimistic concurrency detects a stale edit using an expected version. The version comparison and write must occur in the same database statement or protected transaction.',
+    'practical_example' => 'Starter overwrites Blue with Green. Fixed keeps Blue after the stale update.',
     'interview_question' => 'Two clients edit the same profile. How can an API detect a lost update rather than silently overwrite it? Answer requirements: address version / ETag; atomic compare; conflict response; reconciliation. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Return a version or ETag. Require the client to submit the expected version or If-Match, then atomically update only if it matches and increment the version. Reject a stale version with 409, or 412 for a failed If-Match precondition, and let the client reconcile. Return a version or ETag. Require the client to submit the expected version or If-Match, then atomically update only if it matches and increment the version. The main failure to prevent is: The Safe updates implementation answers \'Two clients edit the same profile. How can an API detect a lost update rather than silently overwrite it?\' without proving version / ETag. The result can appear correct while reconciliation remains unverified, leaving the exact failure named by the question undetected. Verify version / ETag with a focused assertion, state query, log, metric, or reproducible operational check for Safe updates.',
+    'model_answer' => 'Return a version or ETag. Require the client to submit the expected version or If-Match, then atomically update only if it matches and increment the version. Reject a stale version with 409, or 412 for a failed If-Match precondition, and let the client reconcile. Optimistic concurrency detects a stale edit using an expected version. The version comparison and write must occur in the same database statement or protected transaction. Starter overwrites Blue with Green. Fixed keeps Blue after the stale update.',
     'code' => NULL,
-    'reference_solution' => 'Return a version or ETag. Require the client to submit the expected version or If-Match, then atomically update only if it matches and increment the version. Reject a stale version with 409, or 412 for a failed If-Match precondition, and let the client reconcile. Return a version or ETag. Require the client to submit the expected version or If-Match, then atomically update only if it matches and increment the version. The main failure to prevent is: The Safe updates implementation answers \'Two clients edit the same profile. How can an API detect a lost update rather than silently overwrite it?\' without proving version / ETag. The result can appear correct while reconciliation remains unverified, leaving the exact failure named by the question undetected. Verify version / ETag with a focused assertion, state query, log, metric, or reproducible operational check for Safe updates.',
-    'common_mistake' => 'The Safe updates implementation answers \'Two clients edit the same profile. How can an API detect a lost update rather than silently overwrite it?\' without proving version / ETag. The result can appear correct while reconciliation remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Safe updates implementation answers \'Two clients edit the same profile. How can an API detect a lost update rather than silently overwrite it?\' without proving version / ETag. The result can appear correct while reconciliation remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Return a version or ETag. Require the client to submit the expected version or If-Match, then atomically update only if it matches and increment the version. Reject a stale version with 409, or 412 for a failed If-Match precondition, and let the client reconcile. Optimistic concurrency detects a stale edit using an expected version. The version comparison and write must occur in the same database statement or protected transaction. Starter overwrites Blue with Green. Fixed keeps Blue after the stale update.',
+    'common_mistake' => 'Add version to the WHERE clause and bind the expected value.',
+    'pitfall' => 'Add version to the WHERE clause and bind the expected value.',
   ),
   'content' => 
   array (

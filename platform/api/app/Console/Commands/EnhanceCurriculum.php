@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Domain\Curriculum\Catalog\CurriculumPublisher;
+use App\Domain\Curriculum\Catalog\QuestionSetAudit;
 use App\Domain\Curriculum\ProjectWalkthrough;
 use Database\Seeders\CurriculumEnhancementSeeder;
 use Database\Seeders\PracticeQuestionSeeder;
@@ -15,7 +16,7 @@ final class EnhanceCurriculum extends Command
 
     protected $description = 'Publish teaching improvements and role paths while retaining learner records and historical question sets';
 
-    public function handle(CurriculumPublisher $publisher): int
+    public function handle(CurriculumPublisher $publisher, QuestionSetAudit $audit): int
     {
         if ($errors = ProjectWalkthrough::validate()) {
             foreach ($errors as $error) {
@@ -25,11 +26,24 @@ final class EnhanceCurriculum extends Command
             return self::FAILURE;
         }
         if ($this->option('dry-run')) {
-            $this->line(json_encode($publisher->publish(true), JSON_THROW_ON_ERROR));
+            $preview = $audit->compare();
+            $this->line(json_encode($publisher->publish(true) + [
+                'newConcepts' => array_values(array_diff(array_keys(\App\Domain\Curriculum\AuthoredConcepts::workshops()), DB::table('concepts')->pluck('slug')->all())),
+                'questionSets' => array_filter($preview['lessons'], fn ($row) => $row['newQuestions'] || $row['restore']),
+                'editorialFindings' => $preview['counts'],
+                'versionConflicts' => $preview['findings']['versionConflict'] ?? [],
+            ], JSON_THROW_ON_ERROR));
+            if (isset($preview['findings']['versionConflict'])) {
+                return self::FAILURE;
+            }
 
             return self::SUCCESS;
         }
-        DB::transaction(function () use ($publisher): void {
+        DB::transaction(function () use ($publisher, $audit): void {
+            $conflicts = $audit->compare()['findings']['versionConflict'] ?? [];
+            if ($conflicts) {
+                throw new \RuntimeException('Advance immutable question versions before publishing '.implode(', ', $conflicts));
+            }
             $publisher->publish();
             app(PracticeQuestionSeeder::class)->run();
             app(CurriculumEnhancementSeeder::class)->run();

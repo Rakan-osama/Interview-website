@@ -7,37 +7,20 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Strict typing, apply it to the decision \'A controller passes "42" to a function accepting int. How does strict_types affect this call, and where must it be declared?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Declare strict_types=1 in the calling file. Passing a numeric string to an int parameter then throws TypeError; a coercive caller may convert it.
+    'objective' => 'Accept quantity 1–999 as an integer or a string of decimal digits without leading zeroes.',
+    'explanation' => 'PHP function types protect the boundary of the function. A checkout may receive the text "3" from a form, while pricing code needs the integer 3. The strict call fails until the form value is validated and converted.
 
-The core idea
-PHP remains dynamically typed.
+PHP can coerce some scalar arguments unless the call is made in a file with strict_types=1. The call site decides strictness for ordinary PHP function calls. Existing PHP integers still satisfy an int declaration.
 
-Treat Strict typing as a contract at the boundary raised by this question: A controller passes "42" to a function accepting int. How does strict_types affect this call, and where must it be declared? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Strict typing from the scenario input through the decision point to the result for \'A controller passes "42" to a function accepting int. How does strict_types affect this call, and where must it be declared?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Strict typing and must resolve this concrete requirement: A controller passes "42" to a function accepting int. How does strict_types affect this call, and where must it be declared? Acceptance evidence covers calling file, TypeError, input validation, int float, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Strict typing decision answers \'A controller passes "42" to a function accepting int. How does strict_types affect this call, and where must it be declared?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Strict typing implementation answers \'A controller passes "42" to a function accepting int. How does strict_types affect this call, and where must it be declared?\' without proving calling file. The result can appear correct while int float remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Strict typing design for \'A controller passes "42" to a function accepting int. How does strict_types affect this call, and where must it be declared?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Strict typing for \'A controller passes "42" to a function accepting int. How does strict_types affect this call, and where must it be declared?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Declare strict_types=1 in the calling file. Passing a numeric string to an int parameter then throws TypeError; a coercive caller may convert it.',
-    'practical_example' => 'The team is implementing Strict typing and must resolve this concrete requirement: A controller passes "42" to a function accepting int. How does strict_types affect this call, and where must it be declared? Acceptance evidence covers calling file, TypeError, input validation, int float, so the review can distinguish the intended result from a superficially successful implementation.',
+An HTML form often supplies a string for a quantity. Decide which external representations are valid, convert them explicitly, and call a typed operation with the validated result. A PHP type declaration does not establish that a value is within your business range.',
+    'plain_explanation' => 'PHP function types protect the boundary of the function. A checkout may receive the text "3" from a form, while pricing code needs the integer 3. The strict call fails until the form value is validated and converted.',
+    'practical_example' => 'Starter: TypeError on "3". Fixed: 750 cents. Input "3.5" should produce a validation message.',
     'interview_question' => 'A controller passes "42" to a function accepting int. How does strict_types affect this call, and where must it be declared? Answer requirements: address calling file; TypeError; input validation; int float. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Declare strict_types=1 in the calling file. Passing a numeric string to an int parameter then throws TypeError; a coercive caller may convert it. PHP remains dynamically typed. Declare strict_types=1 in the calling file. Passing a numeric string to an int parameter then throws TypeError; a coercive caller may convert it. The main failure to prevent is: The Strict typing implementation answers \'A controller passes "42" to a function accepting int. How does strict_types affect this call, and where must it be declared?\' without proving calling file. The result can appear correct while int float remains unverified, leaving the exact failure named by the question undetected. Verify calling file with a focused assertion, state query, log, metric, or reproducible operational check for Strict typing.',
+    'model_answer' => 'Declare strict_types=1 in the calling file. Passing a numeric string to an int parameter then throws TypeError; a coercive caller may convert it. PHP remains dynamically typed. PHP function types protect the boundary of the function. A checkout may receive the text "3" from a form, while pricing code needs the integer 3. The strict call fails until the form value is validated and converted. Starter: TypeError on "3". Fixed: 750 cents. Input "3.5" should produce a validation message.',
     'code' => NULL,
-    'reference_solution' => 'Declare strict_types=1 in the calling file. Passing a numeric string to an int parameter then throws TypeError; a coercive caller may convert it. PHP remains dynamically typed. Declare strict_types=1 in the calling file. Passing a numeric string to an int parameter then throws TypeError; a coercive caller may convert it. The main failure to prevent is: The Strict typing implementation answers \'A controller passes "42" to a function accepting int. How does strict_types affect this call, and where must it be declared?\' without proving calling file. The result can appear correct while int float remains unverified, leaving the exact failure named by the question undetected. Verify calling file with a focused assertion, state query, log, metric, or reproducible operational check for Strict typing.',
-    'common_mistake' => 'The Strict typing implementation answers \'A controller passes "42" to a function accepting int. How does strict_types affect this call, and where must it be declared?\' without proving calling file. The result can appear correct while int float remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Strict typing implementation answers \'A controller passes "42" to a function accepting int. How does strict_types affect this call, and where must it be declared?\' without proving calling file. The result can appear correct while int float remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Declare strict_types=1 in the calling file. Passing a numeric string to an int parameter then throws TypeError; a coercive caller may convert it. PHP remains dynamically typed. PHP function types protect the boundary of the function. A checkout may receive the text "3" from a form, while pricing code needs the integer 3. The strict call fails until the form value is validated and converted. Starter: TypeError on "3". Fixed: 750 cents. Input "3.5" should produce a validation message.',
+    'common_mistake' => 'Validate the string before casting. Casting "3.5" straight to int would silently change the input.',
+    'pitfall' => 'Validate the string before casting. Casting "3.5" straight to int would silently change the input.',
   ),
   'content' => 
   array (

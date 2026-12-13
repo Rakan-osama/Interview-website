@@ -7,37 +7,18 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Search & Filtering · Case 4, apply it to the decision \'How can an old search update resurrect a deleted record?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Events can arrive out of order. Keep source versions and delete semantics.
+    'objective' => 'Prevent a deleted item from coming back after a delayed event.',
+    'explanation' => 'An old index update can arrive after a delete. Keep the newer deletion version as a tombstone so the projector can reject incoming stale versions. A live rebuild needs a compatible way to replay updates received during the scan.
 
-The core idea
-Reject stale updates against newer tombstones.
-
-Treat Search & Filtering · Case 4 as a contract at the boundary raised by this question: How can an old search update resurrect a deleted record? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Search & Filtering · Case 4 from the scenario input through the decision point to the result for \'How can an old search update resurrect a deleted record?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Search & Filtering · Case 4 and must resolve this concrete requirement: How can an old search update resurrect a deleted record? Acceptance evidence covers Events can arrive out of order, Keep source versions and delete semantics, Reject stale updates against newer tombstones, Test rebuild catch-up with concurrent writes, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Search & Filtering · Case 4 decision answers \'How can an old search update resurrect a deleted record?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Search & Filtering · Case 4 implementation answers \'How can an old search update resurrect a deleted record?\' without proving Events can arrive out of order. The result can appear correct while Test rebuild catch-up with concurrent writes remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Search & Filtering · Case 4 design for \'How can an old search update resurrect a deleted record?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Search & Filtering · Case 4 for \'How can an old search update resurrect a deleted record?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Events can arrive out of order. Keep source versions and delete semantics.',
-    'practical_example' => 'The team is implementing Search & Filtering · Case 4 and must resolve this concrete requirement: How can an old search update resurrect a deleted record? Acceptance evidence covers Events can arrive out of order, Keep source versions and delete semantics, Reject stale updates against newer tombstones, Test rebuild catch-up with concurrent writes, so the review can distinguish the intended result from a superficially successful implementation.',
+Run update v4, delete v6, and delayed update v5. Ignore versions no newer than the stored record, including a tombstone. Verify a legitimate later update is accepted only because this fixture explicitly allows re-creation.',
+    'plain_explanation' => 'An old index update can arrive after a delete. Keep the newer deletion version as a tombstone so the projector can reject incoming stale versions. A live rebuild needs a compatible way to replay updates received during the scan.',
+    'practical_example' => 'Starter resurrects the item at v5. Fixed retains the v6 tombstone and accepts the allowed v7 example only.',
     'interview_question' => 'How can an old search update resurrect a deleted record? Answer requirements: address Events can arrive out of order; Keep source versions and delete semantics; Reject stale updates against newer tombstones; Test rebuild catch-up with concurrent writes. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Events can arrive out of order. Keep source versions and delete semantics. Reject stale updates against newer tombstones. Events can arrive out of order. Keep source versions and delete semantics. The main failure to prevent is: The Search & Filtering · Case 4 implementation answers \'How can an old search update resurrect a deleted record?\' without proving Events can arrive out of order. The result can appear correct while Test rebuild catch-up with concurrent writes remains unverified, leaving the exact failure named by the question undetected. Verify Events can arrive out of order with a focused assertion, state query, log, metric, or reproducible operational check for Search & Filtering · Case 4.',
+    'model_answer' => 'Events can arrive out of order. Keep source versions and delete semantics. Reject stale updates against newer tombstones. An old index update can arrive after a delete. Keep the newer deletion version as a tombstone so the projector can reject incoming stale versions. A live rebuild needs a compatible way to replay updates received during the scan. Starter resurrects the item at v5. Fixed retains the v6 tombstone and accepts the allowed v7 example only.',
     'code' => NULL,
-    'reference_solution' => 'Events can arrive out of order. Keep source versions and delete semantics. Reject stale updates against newer tombstones. Events can arrive out of order. Keep source versions and delete semantics. The main failure to prevent is: The Search & Filtering · Case 4 implementation answers \'How can an old search update resurrect a deleted record?\' without proving Events can arrive out of order. The result can appear correct while Test rebuild catch-up with concurrent writes remains unverified, leaving the exact failure named by the question undetected. Verify Events can arrive out of order with a focused assertion, state query, log, metric, or reproducible operational check for Search & Filtering · Case 4.',
-    'common_mistake' => 'The Search & Filtering · Case 4 implementation answers \'How can an old search update resurrect a deleted record?\' without proving Events can arrive out of order. The result can appear correct while Test rebuild catch-up with concurrent writes remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Search & Filtering · Case 4 implementation answers \'How can an old search update resurrect a deleted record?\' without proving Events can arrive out of order. The result can appear correct while Test rebuild catch-up with concurrent writes remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Events can arrive out of order. Keep source versions and delete semantics. Reject stale updates against newer tombstones. An old index update can arrive after a delete. Keep the newer deletion version as a tombstone so the projector can reject incoming stale versions. A live rebuild needs a compatible way to replay updates received during the scan. Starter resurrects the item at v5. Fixed retains the v6 tombstone and accepts the allowed v7 example only.',
+    'common_mistake' => 'A deleted projection can still retain enough version evidence to reject old events.',
+    'pitfall' => 'A deleted projection can still retain enough version evidence to reject old events.',
   ),
   'content' => 
   array (

@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Booking · Case 3, apply it to the decision \'How do you prevent overlapping doctor appointments?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Use half-open intervals and explicit timezone policy. Enforce overlap at a shared resource boundary.
+    'objective' => 'Allow adjacent appointments while rejecting real overlaps.',
+    'explanation' => 'Half-open intervals include their start and exclude their end. Two positive-duration appointments overlap only when each starts before the other ends. This lets a second appointment start exactly when the first ends.
 
-The core idea
-Choose exclusion constraint or stable lock model.
-
-Treat Booking · Case 3 as a contract at the boundary raised by this question: How do you prevent overlapping doctor appointments? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Booking · Case 3 from the scenario input through the decision point to the result for \'How do you prevent overlapping doctor appointments?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Booking · Case 3 and must resolve this concrete requirement: How do you prevent overlapping doctor appointments? Acceptance evidence covers Use half-open intervals and explicit timezone policy, Enforce overlap at a shared resource boundary, Choose exclusion constraint or stable lock model, Test empty-result races and daylight-saving cases, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Booking · Case 3 decision answers \'How do you prevent overlapping doctor appointments?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Booking · Case 3 implementation answers \'How do you prevent overlapping doctor appointments?\' without proving Use half-open intervals and explicit timezone policy. The result can appear correct while Test empty-result races and daylight-saving cases remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Booking · Case 3 design for \'How do you prevent overlapping doctor appointments?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Booking · Case 3 for \'How do you prevent overlapping doctor appointments?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Use half-open intervals and explicit timezone policy. Enforce overlap at a shared resource boundary.',
-    'practical_example' => 'The team is implementing Booking · Case 3 and must resolve this concrete requirement: How do you prevent overlapping doctor appointments? Acceptance evidence covers Use half-open intervals and explicit timezone policy, Enforce overlap at a shared resource boundary, Choose exclusion constraint or stable lock model, Test empty-result races and daylight-saving cases, so the review can distinguish the intended result from a superficially successful implementation.',
+Run an appointment ending at 10:30 and one starting at 10:30. Make equality at an end compatible with the half-open model. Check overlap on both sides, containment, and symmetry.',
+    'plain_explanation' => 'Half-open intervals include their start and exclude their end. Two positive-duration appointments overlap only when each starts before the other ends. This lets a second appointment start exactly when the first ends.',
+    'practical_example' => 'Starter flags adjacent appointments as a conflict. Fixed accepts the boundary and still detects overlap.',
     'interview_question' => 'How do you prevent overlapping doctor appointments? Answer requirements: address Use half-open intervals and explicit timezone policy; Enforce overlap at a shared resource boundary; Choose exclusion constraint or stable lock model; Test empty-result races and daylight-saving cases. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Use half-open intervals and explicit timezone policy. Enforce overlap at a shared resource boundary. Choose exclusion constraint or stable lock model. Use half-open intervals and explicit timezone policy. Enforce overlap at a shared resource boundary. The main failure to prevent is: The Booking · Case 3 implementation answers \'How do you prevent overlapping doctor appointments?\' without proving Use half-open intervals and explicit timezone policy. The result can appear correct while Test empty-result races and daylight-saving cases remains unverified, leaving the exact failure named by the question undetected. Verify Use half-open intervals and explicit timezone policy with a focused assertion, state query, log, metric, or reproducible operational check for Booking · Case 3.',
+    'model_answer' => 'Use half-open intervals and explicit timezone policy. Enforce overlap at a shared resource boundary. Choose exclusion constraint or stable lock model. Half-open intervals include their start and exclude their end. Two positive-duration appointments overlap only when each starts before the other ends. This lets a second appointment start exactly when the first ends. Starter flags adjacent appointments as a conflict. Fixed accepts the boundary and still detects overlap.',
     'code' => NULL,
-    'reference_solution' => 'Use half-open intervals and explicit timezone policy. Enforce overlap at a shared resource boundary. Choose exclusion constraint or stable lock model. Use half-open intervals and explicit timezone policy. Enforce overlap at a shared resource boundary. The main failure to prevent is: The Booking · Case 3 implementation answers \'How do you prevent overlapping doctor appointments?\' without proving Use half-open intervals and explicit timezone policy. The result can appear correct while Test empty-result races and daylight-saving cases remains unverified, leaving the exact failure named by the question undetected. Verify Use half-open intervals and explicit timezone policy with a focused assertion, state query, log, metric, or reproducible operational check for Booking · Case 3.',
-    'common_mistake' => 'The Booking · Case 3 implementation answers \'How do you prevent overlapping doctor appointments?\' without proving Use half-open intervals and explicit timezone policy. The result can appear correct while Test empty-result races and daylight-saving cases remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Booking · Case 3 implementation answers \'How do you prevent overlapping doctor appointments?\' without proving Use half-open intervals and explicit timezone policy. The result can appear correct while Test empty-result races and daylight-saving cases remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Use half-open intervals and explicit timezone policy. Enforce overlap at a shared resource boundary. Choose exclusion constraint or stable lock model. Half-open intervals include their start and exclude their end. Two positive-duration appointments overlap only when each starts before the other ends. This lets a second appointment start exactly when the first ends. Starter flags adjacent appointments as a conflict. Fixed accepts the boundary and still detects overlap.',
+    'common_mistake' => 'For [start,end), equality of one start with the other end is the no-overlap boundary.',
+    'pitfall' => 'For [start,end), equality of one start with the other end is the no-overlap boundary.',
   ),
   'content' => 
   array (

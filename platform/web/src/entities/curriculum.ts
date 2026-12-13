@@ -13,6 +13,8 @@ export type RubricCriterion = {
 };
 
 export type LessonSummary = {
+  questionVersion?: number | null;
+  practiceByDifficulty?: Record<string, number>;
   id: string;
   slug: string;
   legacyKey: string | null;
@@ -79,7 +81,7 @@ export type PracticeFeedback = {
   criteria?: Array<{ label: string; description: string; score?: number; evidence?: string; feedback?: string }>;
   strengths: string[];
   gaps: string[];
-  answer: { direct: string; reasoning: string; detailed: string; commonMistake: string; code?: string };
+  answer: { direct: string; reasoning: string; detailed: string; commonMistake: string; code?: string; followUp?: string; guidance?: string };
   options: Array<{ key: string; correct: boolean; rationale: string }>;
 };
 export type PracticeQuestion = {

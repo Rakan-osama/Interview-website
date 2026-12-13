@@ -7,37 +7,18 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Complexity analysis, apply it to the decision \'A PHP loop calls in_array on a growing list for every input item. What is the complexity and a better structure?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Repeated linear membership checks over a growing list give O(n²) time. Use a hash set with normalized keys for average O(n) total time and O(n) extra space.
+    'objective' => 'Estimate the work of matching allowed IDs for 100 and 1,000 records.',
+    'explanation' => 'Big O describes how work grows with input size. Count repeated operations before timing code. A nested loop can be quadratic when both ranges grow with the same input; separate loops often add their work.
 
-The core idea
-Define strict value identity and account for PHP key coercion, memory overhead and adversarial worst-case assumptions.
-
-Treat Complexity analysis as a contract at the boundary raised by this question: A PHP loop calls in_array on a growing list for every input item. What is the complexity and a better structure? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Complexity analysis from the scenario input through the decision point to the result for \'A PHP loop calls in_array on a growing list for every input item. What is the complexity and a better structure?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Complexity analysis and must resolve this concrete requirement: A PHP loop calls in_array on a growing list for every input item. What is the complexity and a better structure? Acceptance evidence covers quadratic, hash set, space tradeoff, PHP identity, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Complexity analysis decision answers \'A PHP loop calls in_array on a growing list for every input item. What is the complexity and a better structure?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Complexity analysis implementation answers \'A PHP loop calls in_array on a growing list for every input item. What is the complexity and a better structure?\' without proving quadratic. The result can appear correct while PHP identity remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Complexity analysis design for \'A PHP loop calls in_array on a growing list for every input item. What is the complexity and a better structure?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Complexity analysis for \'A PHP loop calls in_array on a growing list for every input item. What is the complexity and a better structure?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Repeated linear membership checks over a growing list give O(n²) time. Use a hash set with normalized keys for average O(n) total time and O(n) extra space.',
-    'practical_example' => 'The team is implementing Complexity analysis and must resolve this concrete requirement: A PHP loop calls in_array on a growing list for every input item. What is the complexity and a better structure? Acceptance evidence covers quadratic, hash set, space tradeoff, PHP identity, so the review can distinguish the intended result from a superficially successful implementation.',
+Count comparisons for n=100 and n=1000. Count the index-building work separately from lookups. State the memory trade-off and measure input sizes large enough to show the growth difference.',
+    'plain_explanation' => 'Big O describes how work grows with input size. Count repeated operations before timing code. A nested loop can be quadratic when both ranges grow with the same input; separate loops often add their work.',
+    'practical_example' => 'The nested scan uses 10,000 and 1,000,000 comparisons. Hash indexing can yield expected linear work with additional linear memory.',
     'interview_question' => 'A PHP loop calls in_array on a growing list for every input item. What is the complexity and a better structure? Answer requirements: address quadratic; hash set; space tradeoff; PHP identity. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Repeated linear membership checks over a growing list give O(n²) time. Use a hash set with normalized keys for average O(n) total time and O(n) extra space. Define strict value identity and account for PHP key coercion, memory overhead and adversarial worst-case assumptions. Repeated linear membership checks over a growing list give O(n²) time. Use a hash set with normalized keys for average O(n) total time and O(n) extra space. The main failure to prevent is: The Complexity analysis implementation answers \'A PHP loop calls in_array on a growing list for every input item. What is the complexity and a better structure?\' without proving quadratic. The result can appear correct while PHP identity remains unverified, leaving the exact failure named by the question undetected. Verify quadratic with a focused assertion, state query, log, metric, or reproducible operational check for Complexity analysis.',
+    'model_answer' => 'Repeated linear membership checks over a growing list give O(n²) time. Use a hash set with normalized keys for average O(n) total time and O(n) extra space. Define strict value identity and account for PHP key coercion, memory overhead and adversarial worst-case assumptions. Big O describes how work grows with input size. Count repeated operations before timing code. A nested loop can be quadratic when both ranges grow with the same input; separate loops often add their work. The nested scan uses 10,000 and 1,000,000 comparisons. Hash indexing can yield expected linear work with additional linear memory.',
     'code' => NULL,
-    'reference_solution' => 'Repeated linear membership checks over a growing list give O(n²) time. Use a hash set with normalized keys for average O(n) total time and O(n) extra space. Define strict value identity and account for PHP key coercion, memory overhead and adversarial worst-case assumptions. Repeated linear membership checks over a growing list give O(n²) time. Use a hash set with normalized keys for average O(n) total time and O(n) extra space. The main failure to prevent is: The Complexity analysis implementation answers \'A PHP loop calls in_array on a growing list for every input item. What is the complexity and a better structure?\' without proving quadratic. The result can appear correct while PHP identity remains unverified, leaving the exact failure named by the question undetected. Verify quadratic with a focused assertion, state query, log, metric, or reproducible operational check for Complexity analysis.',
-    'common_mistake' => 'The Complexity analysis implementation answers \'A PHP loop calls in_array on a growing list for every input item. What is the complexity and a better structure?\' without proving quadratic. The result can appear correct while PHP identity remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Complexity analysis implementation answers \'A PHP loop calls in_array on a growing list for every input item. What is the complexity and a better structure?\' without proving quadratic. The result can appear correct while PHP identity remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Repeated linear membership checks over a growing list give O(n²) time. Use a hash set with normalized keys for average O(n) total time and O(n) extra space. Define strict value identity and account for PHP key coercion, memory overhead and adversarial worst-case assumptions. Big O describes how work grows with input size. Count repeated operations before timing code. A nested loop can be quadratic when both ranges grow with the same input; separate loops often add their work. The nested scan uses 10,000 and 1,000,000 comparisons. Hash indexing can yield expected linear work with additional linear memory.',
+    'common_mistake' => 'Use counted comparisons and an explicit typical lookup-cost assumption before interpreting wall-clock time.',
+    'pitfall' => 'Use counted comparisons and an explicit typical lookup-cost assumption before interpreting wall-clock time.',
   ),
   'content' => 
   array (

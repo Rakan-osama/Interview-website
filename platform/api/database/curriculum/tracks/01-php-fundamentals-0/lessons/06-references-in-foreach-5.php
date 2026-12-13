@@ -7,37 +7,18 @@ return array (
   'position' => 5,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind References in foreach, apply it to the decision \'Why can a foreach by reference corrupt a later loop, and how do you prevent it?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'After a reference foreach, the loop variable still references the last element. A later assignment or by-value foreach using that variable may overwrite it.
+    'objective' => 'Apply the discount once to each price and keep the resulting list stable during receipt generation.',
+    'explanation' => 'With foreach by reference, the loop variable becomes another name for an array element. After the loop, it still points at the final element. Reusing that variable can change data during a loop that looks read-only.
 
-The core idea
-Call unset($item) immediately after the reference loop or transform values without references.
-
-Treat References in foreach as a contract at the boundary raised by this question: Why can a foreach by reference corrupt a later loop, and how do you prevent it? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace References in foreach from the scenario input through the decision point to the result for \'Why can a foreach by reference corrupt a later loop, and how do you prevent it?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing References in foreach and must resolve this concrete requirement: Why can a foreach by reference corrupt a later loop, and how do you prevent it? Acceptance evidence covers lingering reference, last element, unset, alternative and test, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible References in foreach decision answers \'Why can a foreach by reference corrupt a later loop, and how do you prevent it?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The References in foreach implementation answers \'Why can a foreach by reference corrupt a later loop, and how do you prevent it?\' without proving lingering reference. The result can appear correct while alternative and test remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the References in foreach design for \'Why can a foreach by reference corrupt a later loop, and how do you prevent it?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of References in foreach for \'Why can a foreach by reference corrupt a later loop, and how do you prevent it?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'After a reference foreach, the loop variable still references the last element. A later assignment or by-value foreach using that variable may overwrite it.',
-    'practical_example' => 'The team is implementing References in foreach and must resolve this concrete requirement: Why can a foreach by reference corrupt a later loop, and how do you prevent it? Acceptance evidence covers lingering reference, last element, unset, alternative and test, so the review can distinguish the intended result from a superficially successful implementation.',
+The first loop uses &$price, so subtracting 10 writes into each array element. At the end of that loop, $price still refers to the last entry, now 290. The second loop assigns each value to $price, writing through that surviving reference. It ends with 190 in the last entry instead of 290. unset($price) releases the variable binding without removing any element. Alternatively, write to $prices[$key] in an ordinary loop and avoid creating a reference.',
+    'plain_explanation' => 'With foreach by reference, the loop variable becomes another name for an array element. After the loop, it still points at the final element. Reusing that variable can change data during a loop that looks read-only.',
+    'practical_example' => 'Starter: [90,190,190]. Fixed: [90,190,290].',
     'interview_question' => 'Why can a foreach by reference corrupt a later loop, and how do you prevent it? Answer requirements: address lingering reference; last element; unset; alternative and test. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'After a reference foreach, the loop variable still references the last element. A later assignment or by-value foreach using that variable may overwrite it. Call unset($item) immediately after the reference loop or transform values without references. After a reference foreach, the loop variable still references the last element. A later assignment or by-value foreach using that variable may overwrite it. The main failure to prevent is: The References in foreach implementation answers \'Why can a foreach by reference corrupt a later loop, and how do you prevent it?\' without proving lingering reference. The result can appear correct while alternative and test remains unverified, leaving the exact failure named by the question undetected. Verify lingering reference with a focused assertion, state query, log, metric, or reproducible operational check for References in foreach.',
+    'model_answer' => 'After a reference foreach, the loop variable still references the last element. A later assignment or by-value foreach using that variable may overwrite it. Call unset($item) immediately after the reference loop or transform values without references. With foreach by reference, the loop variable becomes another name for an array element. After the loop, it still points at the final element. Reusing that variable can change data during a loop that looks read-only. Starter: [90,190,190]. Fixed: [90,190,290].',
     'code' => NULL,
-    'reference_solution' => 'After a reference foreach, the loop variable still references the last element. A later assignment or by-value foreach using that variable may overwrite it. Call unset($item) immediately after the reference loop or transform values without references. After a reference foreach, the loop variable still references the last element. A later assignment or by-value foreach using that variable may overwrite it. The main failure to prevent is: The References in foreach implementation answers \'Why can a foreach by reference corrupt a later loop, and how do you prevent it?\' without proving lingering reference. The result can appear correct while alternative and test remains unverified, leaving the exact failure named by the question undetected. Verify lingering reference with a focused assertion, state query, log, metric, or reproducible operational check for References in foreach.',
-    'common_mistake' => 'The References in foreach implementation answers \'Why can a foreach by reference corrupt a later loop, and how do you prevent it?\' without proving lingering reference. The result can appear correct while alternative and test remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The References in foreach implementation answers \'Why can a foreach by reference corrupt a later loop, and how do you prevent it?\' without proving lingering reference. The result can appear correct while alternative and test remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'After a reference foreach, the loop variable still references the last element. A later assignment or by-value foreach using that variable may overwrite it. Call unset($item) immediately after the reference loop or transform values without references. With foreach by reference, the loop variable becomes another name for an array element. After the loop, it still points at the final element. Reusing that variable can change data during a loop that looks read-only. Starter: [90,190,190]. Fixed: [90,190,290].',
+    'common_mistake' => 'Immediately after the by-reference loop, unset the loop variable itself.',
+    'pitfall' => 'Immediately after the by-reference loop, unset the loop variable itself.',
   ),
   'content' => 
   array (

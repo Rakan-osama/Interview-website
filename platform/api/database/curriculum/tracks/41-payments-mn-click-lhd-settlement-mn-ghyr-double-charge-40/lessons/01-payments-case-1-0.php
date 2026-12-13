@@ -7,37 +7,18 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Payments · Case 1, apply it to the decision \'The provider charged the card but your HTTP request timed out. What do you do?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Keep outcome unknown instead of failed. Reuse the persisted operation and provider key.
+    'objective' => 'Recover an uncertain payment without initiating another charge.',
+    'explanation' => 'A timeout is an observation about the response. The provider can accept a payment before the response is lost. Preserve the existing operation and resolve payment state through the provider’s documented lookup or safe replay mechanism.
 
-The core idea
-Query or reconcile using stable references.
-
-Treat Payments · Case 1 as a contract at the boundary raised by this question: The provider charged the card but your HTTP request timed out. What do you do? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Payments · Case 1 from the scenario input through the decision point to the result for \'The provider charged the card but your HTTP request timed out. What do you do?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Payments · Case 1 and must resolve this concrete requirement: The provider charged the card but your HTTP request timed out. What do you do? Acceptance evidence covers Keep outcome unknown instead of failed, Reuse the persisted operation and provider key, Query or reconcile using stable references, Do not create another charge blindly, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Payments · Case 1 decision answers \'The provider charged the card but your HTTP request timed out. What do you do?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Payments · Case 1 implementation answers \'The provider charged the card but your HTTP request timed out. What do you do?\' without proving Keep outcome unknown instead of failed. The result can appear correct while Do not create another charge blindly remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Payments · Case 1 design for \'The provider charged the card but your HTTP request timed out. What do you do?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Payments · Case 1 for \'The provider charged the card but your HTTP request timed out. What do you do?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Keep outcome unknown instead of failed. Reuse the persisted operation and provider key.',
-    'practical_example' => 'The team is implementing Payments · Case 1 and must resolve this concrete requirement: The provider charged the card but your HTTP request timed out. What do you do? Acceptance evidence covers Keep outcome unknown instead of failed, Reuse the persisted operation and provider key, Query or reconcile using stable references, Do not create another charge blindly, so the review can distinguish the intended result from a superficially successful implementation.',
+Identify what is unknown locally and which evidence can settle it. Use the stored operation when the user retries. Describe outcomes for provider success, definitive failure, and continued uncertainty.',
+    'plain_explanation' => 'A timeout is an observation about the response. The provider can accept a payment before the response is lost. Preserve the existing operation and resolve payment state through the provider’s documented lookup or safe replay mechanism.',
+    'practical_example' => 'The existing payment stays pending until verified. A repeat click resolves the same operation and cannot authorize a second logical charge.',
     'interview_question' => 'The provider charged the card but your HTTP request timed out. What do you do? Answer requirements: address Keep outcome unknown instead of failed; Reuse the persisted operation and provider key; Query or reconcile using stable references; Do not create another charge blindly. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Keep outcome unknown instead of failed. Reuse the persisted operation and provider key. Query or reconcile using stable references. Keep outcome unknown instead of failed. Reuse the persisted operation and provider key. The main failure to prevent is: The Payments · Case 1 implementation answers \'The provider charged the card but your HTTP request timed out. What do you do?\' without proving Keep outcome unknown instead of failed. The result can appear correct while Do not create another charge blindly remains unverified, leaving the exact failure named by the question undetected. Verify Keep outcome unknown instead of failed with a focused assertion, state query, log, metric, or reproducible operational check for Payments · Case 1.',
+    'model_answer' => 'Keep outcome unknown instead of failed. Reuse the persisted operation and provider key. Query or reconcile using stable references. A timeout is an observation about the response. The provider can accept a payment before the response is lost. Preserve the existing operation and resolve payment state through the provider’s documented lookup or safe replay mechanism. The existing payment stays pending until verified. A repeat click resolves the same operation and cannot authorize a second logical charge.',
     'code' => NULL,
-    'reference_solution' => 'Keep outcome unknown instead of failed. Reuse the persisted operation and provider key. Query or reconcile using stable references. Keep outcome unknown instead of failed. Reuse the persisted operation and provider key. The main failure to prevent is: The Payments · Case 1 implementation answers \'The provider charged the card but your HTTP request timed out. What do you do?\' without proving Keep outcome unknown instead of failed. The result can appear correct while Do not create another charge blindly remains unverified, leaving the exact failure named by the question undetected. Verify Keep outcome unknown instead of failed with a focused assertion, state query, log, metric, or reproducible operational check for Payments · Case 1.',
-    'common_mistake' => 'The Payments · Case 1 implementation answers \'The provider charged the card but your HTTP request timed out. What do you do?\' without proving Keep outcome unknown instead of failed. The result can appear correct while Do not create another charge blindly remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Payments · Case 1 implementation answers \'The provider charged the card but your HTTP request timed out. What do you do?\' without proving Keep outcome unknown instead of failed. The result can appear correct while Do not create another charge blindly remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Keep outcome unknown instead of failed. Reuse the persisted operation and provider key. Query or reconcile using stable references. A timeout is an observation about the response. The provider can accept a payment before the response is lost. Preserve the existing operation and resolve payment state through the provider’s documented lookup or safe replay mechanism. The existing payment stays pending until verified. A repeat click resolves the same operation and cannot authorize a second logical charge.',
+    'common_mistake' => 'A missing HTTP response does not imply the provider rejected the charge.',
+    'pitfall' => 'A missing HTTP response does not imply the provider rejected the charge.',
   ),
   'content' => 
   array (

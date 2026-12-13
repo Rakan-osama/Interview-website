@@ -7,37 +7,18 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Approval Workflows · Case 2, apply it to the decision \'How do you stop two approvals from executing the same action twice?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Separate decisions from execution intent. Guard quorum and allowed transitions.
+    'objective' => 'Prevent overlapping approval requests from creating duplicate execution work.',
+    'explanation' => 'A vote records a reviewer decision. The execution intent represents one operation that may become eligible when quorum is met. Guard exactly one transition and durable effect even if two eligible decisions arrive together.
 
-The core idea
-Enforce unique semantic execution identity.
-
-Treat Approval Workflows · Case 2 as a contract at the boundary raised by this question: How do you stop two approvals from executing the same action twice? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Approval Workflows · Case 2 from the scenario input through the decision point to the result for \'How do you stop two approvals from executing the same action twice?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Approval Workflows · Case 2 and must resolve this concrete requirement: How do you stop two approvals from executing the same action twice? Acceptance evidence covers Separate decisions from execution intent, Guard quorum and allowed transitions, Enforce unique semantic execution identity, Commit local effect and outbox atomically, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Approval Workflows · Case 2 decision answers \'How do you stop two approvals from executing the same action twice?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Approval Workflows · Case 2 implementation answers \'How do you stop two approvals from executing the same action twice?\' without proving Separate decisions from execution intent. The result can appear correct while Commit local effect and outbox atomically remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Approval Workflows · Case 2 design for \'How do you stop two approvals from executing the same action twice?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Approval Workflows · Case 2 for \'How do you stop two approvals from executing the same action twice?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Separate decisions from execution intent. Guard quorum and allowed transitions.',
-    'practical_example' => 'The team is implementing Approval Workflows · Case 2 and must resolve this concrete requirement: How do you stop two approvals from executing the same action twice? Acceptance evidence covers Separate decisions from execution intent, Guard quorum and allowed transitions, Enforce unique semantic execution identity, Commit local effect and outbox atomically, so the review can distinguish the intended result from a superficially successful implementation.',
+Separate durable decisions from the execution identity. Define where quorum and the actionable-state check are evaluated. Commit the one local transition and intent under a unique effect rule.',
+    'plain_explanation' => 'A vote records a reviewer decision. The execution intent represents one operation that may become eligible when quorum is met. Guard exactly one transition and durable effect even if two eligible decisions arrive together.',
+    'practical_example' => 'Both eligible votes follow vote policy, but a single execution intent and one subsequent business effect are recorded.',
     'interview_question' => 'How do you stop two approvals from executing the same action twice? Answer requirements: address Separate decisions from execution intent; Guard quorum and allowed transitions; Enforce unique semantic execution identity; Commit local effect and outbox atomically. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Separate decisions from execution intent. Guard quorum and allowed transitions. Enforce unique semantic execution identity. Separate decisions from execution intent. Guard quorum and allowed transitions. The main failure to prevent is: The Approval Workflows · Case 2 implementation answers \'How do you stop two approvals from executing the same action twice?\' without proving Separate decisions from execution intent. The result can appear correct while Commit local effect and outbox atomically remains unverified, leaving the exact failure named by the question undetected. Verify Separate decisions from execution intent with a focused assertion, state query, log, metric, or reproducible operational check for Approval Workflows · Case 2.',
+    'model_answer' => 'Separate decisions from execution intent. Guard quorum and allowed transitions. Enforce unique semantic execution identity. A vote records a reviewer decision. The execution intent represents one operation that may become eligible when quorum is met. Guard exactly one transition and durable effect even if two eligible decisions arrive together. Both eligible votes follow vote policy, but a single execution intent and one subsequent business effect are recorded.',
     'code' => NULL,
-    'reference_solution' => 'Separate decisions from execution intent. Guard quorum and allowed transitions. Enforce unique semantic execution identity. Separate decisions from execution intent. Guard quorum and allowed transitions. The main failure to prevent is: The Approval Workflows · Case 2 implementation answers \'How do you stop two approvals from executing the same action twice?\' without proving Separate decisions from execution intent. The result can appear correct while Commit local effect and outbox atomically remains unverified, leaving the exact failure named by the question undetected. Verify Separate decisions from execution intent with a focused assertion, state query, log, metric, or reproducible operational check for Approval Workflows · Case 2.',
-    'common_mistake' => 'The Approval Workflows · Case 2 implementation answers \'How do you stop two approvals from executing the same action twice?\' without proving Separate decisions from execution intent. The result can appear correct while Commit local effect and outbox atomically remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Approval Workflows · Case 2 implementation answers \'How do you stop two approvals from executing the same action twice?\' without proving Separate decisions from execution intent. The result can appear correct while Commit local effect and outbox atomically remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Separate decisions from execution intent. Guard quorum and allowed transitions. Enforce unique semantic execution identity. A vote records a reviewer decision. The execution intent represents one operation that may become eligible when quorum is met. Guard exactly one transition and durable effect even if two eligible decisions arrive together. Both eligible votes follow vote policy, but a single execution intent and one subsequent business effect are recorded.',
+    'common_mistake' => 'The identity of a decision and the identity of the executable action have different scopes.',
+    'pitfall' => 'The identity of a decision and the identity of the executable action have different scopes.',
   ),
   'content' => 
   array (

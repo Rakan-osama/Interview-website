@@ -7,37 +7,18 @@ return array (
   'position' => 6,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Time-dependent tests, apply it to the decision \'A reservation expires in fifteen minutes. How do you test expiry without sleeping?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Inject a clock or use framework time travel/freeze helpers. Test just before, exactly at and after expiry according to the chosen comparison.
+    'objective' => 'Correct the boundary for a code that is valid strictly before its expiration time.',
+    'explanation' => 'Time is an input to expiration logic. Pass it through a clock or function argument so the same test can examine one second before expiry, the exact boundary, and one second after.
 
-The core idea
-Restore time state after the test and cover the competing payment-success transition; avoid real sleeps and timezone assumptions.
-
-Treat Time-dependent tests as a contract at the boundary raised by this question: A reservation expires in fifteen minutes. How do you test expiry without sleeping? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Time-dependent tests from the scenario input through the decision point to the result for \'A reservation expires in fifteen minutes. How do you test expiry without sleeping?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Time-dependent tests and must resolve this concrete requirement: A reservation expires in fifteen minutes. How do you test expiry without sleeping? Acceptance evidence covers controlled clock, boundary tests, restore state, race coverage, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Time-dependent tests decision answers \'A reservation expires in fifteen minutes. How do you test expiry without sleeping?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Time-dependent tests implementation answers \'A reservation expires in fifteen minutes. How do you test expiry without sleeping?\' without proving controlled clock. The result can appear correct while race coverage remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Time-dependent tests design for \'A reservation expires in fifteen minutes. How do you test expiry without sleeping?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Time-dependent tests for \'A reservation expires in fifteen minutes. How do you test expiry without sleeping?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Inject a clock or use framework time travel/freeze helpers. Test just before, exactly at and after expiry according to the chosen comparison.',
-    'practical_example' => 'The team is implementing Time-dependent tests and must resolve this concrete requirement: A reservation expires in fifteen minutes. How do you test expiry without sleeping? Acceptance evidence covers controlled clock, boundary tests, restore state, race coverage, so the review can distinguish the intended result from a superficially successful implementation.',
+Run three controlled UTC timestamps around the expiry. Change the comparison to match the strict boundary in the requirement. Keep the pre-expiry behavior intact and verify the same instant represented in another timezone.',
+    'plain_explanation' => 'Time is an input to expiration logic. Pass it through a clock or function argument so the same test can examine one second before expiry, the exact boundary, and one second after.',
+    'practical_example' => 'Starter incorrectly returns true at expiry. Fixed returns true before it and false from the expiry instant onward.',
     'interview_question' => 'A reservation expires in fifteen minutes. How do you test expiry without sleeping? Answer requirements: address controlled clock; boundary tests; restore state; race coverage. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Inject a clock or use framework time travel/freeze helpers. Test just before, exactly at and after expiry according to the chosen comparison. Restore time state after the test and cover the competing payment-success transition; avoid real sleeps and timezone assumptions. Inject a clock or use framework time travel/freeze helpers. Test just before, exactly at and after expiry according to the chosen comparison. The main failure to prevent is: The Time-dependent tests implementation answers \'A reservation expires in fifteen minutes. How do you test expiry without sleeping?\' without proving controlled clock. The result can appear correct while race coverage remains unverified, leaving the exact failure named by the question undetected. Verify controlled clock with a focused assertion, state query, log, metric, or reproducible operational check for Time-dependent tests.',
+    'model_answer' => 'Inject a clock or use framework time travel/freeze helpers. Test just before, exactly at and after expiry according to the chosen comparison. Restore time state after the test and cover the competing payment-success transition; avoid real sleeps and timezone assumptions. Time is an input to expiration logic. Pass it through a clock or function argument so the same test can examine one second before expiry, the exact boundary, and one second after. Starter incorrectly returns true at expiry. Fixed returns true before it and false from the expiry instant onward.',
     'code' => NULL,
-    'reference_solution' => 'Inject a clock or use framework time travel/freeze helpers. Test just before, exactly at and after expiry according to the chosen comparison. Restore time state after the test and cover the competing payment-success transition; avoid real sleeps and timezone assumptions. Inject a clock or use framework time travel/freeze helpers. Test just before, exactly at and after expiry according to the chosen comparison. The main failure to prevent is: The Time-dependent tests implementation answers \'A reservation expires in fifteen minutes. How do you test expiry without sleeping?\' without proving controlled clock. The result can appear correct while race coverage remains unverified, leaving the exact failure named by the question undetected. Verify controlled clock with a focused assertion, state query, log, metric, or reproducible operational check for Time-dependent tests.',
-    'common_mistake' => 'The Time-dependent tests implementation answers \'A reservation expires in fifteen minutes. How do you test expiry without sleeping?\' without proving controlled clock. The result can appear correct while race coverage remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Time-dependent tests implementation answers \'A reservation expires in fifteen minutes. How do you test expiry without sleeping?\' without proving controlled clock. The result can appear correct while race coverage remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Inject a clock or use framework time travel/freeze helpers. Test just before, exactly at and after expiry according to the chosen comparison. Restore time state after the test and cover the competing payment-success transition; avoid real sleeps and timezone assumptions. Time is an input to expiration logic. Pass it through a clock or function argument so the same test can examine one second before expiry, the exact boundary, and one second after. Starter incorrectly returns true at expiry. Fixed returns true before it and false from the expiry instant onward.',
+    'common_mistake' => '“Strictly before” tells you whether equality must be accepted.',
+    'pitfall' => '“Strictly before” tells you whether equality must be accepted.',
   ),
   'content' => 
   array (

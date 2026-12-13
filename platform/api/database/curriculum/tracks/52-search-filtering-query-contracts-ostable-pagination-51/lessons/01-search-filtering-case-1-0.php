@@ -7,37 +7,18 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Search & Filtering · Case 1, apply it to the decision \'How do you make cursor pagination deterministic for created_at sorting?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Add a unique id tie-breaker. Seek using the complete sort tuple.
+    'objective' => 'Keep same-timestamp records in the next page.',
+    'explanation' => 'A cursor must represent the sort position completely. For descending `created_at, id`, a next-page item has an earlier time or the same time with a lower ID. Using only time skips other items at the same timestamp.
 
-The core idea
-Bind cursor to query and sort context.
-
-Treat Search & Filtering · Case 1 as a contract at the boundary raised by this question: How do you make cursor pagination deterministic for created_at sorting? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Search & Filtering · Case 1 from the scenario input through the decision point to the result for \'How do you make cursor pagination deterministic for created_at sorting?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Search & Filtering · Case 1 and must resolve this concrete requirement: How do you make cursor pagination deterministic for created_at sorting? Acceptance evidence covers Add a unique id tie-breaker, Seek using the complete sort tuple, Bind cursor to query and sort context, Explain that ordinary cursors do not guarantee a snapshot, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Search & Filtering · Case 1 decision answers \'How do you make cursor pagination deterministic for created_at sorting?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Search & Filtering · Case 1 implementation answers \'How do you make cursor pagination deterministic for created_at sorting?\' without proving Add a unique id tie-breaker. The result can appear correct while Explain that ordinary cursors do not guarantee a snapshot remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Search & Filtering · Case 1 design for \'How do you make cursor pagination deterministic for created_at sorting?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Search & Filtering · Case 1 for \'How do you make cursor pagination deterministic for created_at sorting?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Add a unique id tie-breaker. Seek using the complete sort tuple.',
-    'practical_example' => 'The team is implementing Search & Filtering · Case 1 and must resolve this concrete requirement: How do you make cursor pagination deterministic for created_at sorting? Acceptance evidence covers Add a unique id tie-breaker, Seek using the complete sort tuple, Bind cursor to query and sort context, Explain that ordinary cursors do not guarantee a snapshot, so the review can distinguish the intended result from a superficially successful implementation.',
+Run the cursor after record 9 at time 100. Include the ID tie-breaker in the next-page predicate. Verify page size, ordinary older records, and an exhausted cursor.',
+    'plain_explanation' => 'A cursor must represent the sort position completely. For descending `created_at, id`, a next-page item has an earlier time or the same time with a lower ID. Using only time skips other items at the same timestamp.',
+    'practical_example' => 'Starter skips record 8 at time 100. Fixed returns it before older records.',
     'interview_question' => 'How do you make cursor pagination deterministic for created_at sorting? Answer requirements: address Add a unique id tie-breaker; Seek using the complete sort tuple; Bind cursor to query and sort context; Explain that ordinary cursors do not guarantee a snapshot. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Add a unique id tie-breaker. Seek using the complete sort tuple. Bind cursor to query and sort context. Add a unique id tie-breaker. Seek using the complete sort tuple. The main failure to prevent is: The Search & Filtering · Case 1 implementation answers \'How do you make cursor pagination deterministic for created_at sorting?\' without proving Add a unique id tie-breaker. The result can appear correct while Explain that ordinary cursors do not guarantee a snapshot remains unverified, leaving the exact failure named by the question undetected. Verify Add a unique id tie-breaker with a focused assertion, state query, log, metric, or reproducible operational check for Search & Filtering · Case 1.',
+    'model_answer' => 'Add a unique id tie-breaker. Seek using the complete sort tuple. Bind cursor to query and sort context. A cursor must represent the sort position completely. For descending `created_at, id`, a next-page item has an earlier time or the same time with a lower ID. Using only time skips other items at the same timestamp. Starter skips record 8 at time 100. Fixed returns it before older records.',
     'code' => NULL,
-    'reference_solution' => 'Add a unique id tie-breaker. Seek using the complete sort tuple. Bind cursor to query and sort context. Add a unique id tie-breaker. Seek using the complete sort tuple. The main failure to prevent is: The Search & Filtering · Case 1 implementation answers \'How do you make cursor pagination deterministic for created_at sorting?\' without proving Add a unique id tie-breaker. The result can appear correct while Explain that ordinary cursors do not guarantee a snapshot remains unverified, leaving the exact failure named by the question undetected. Verify Add a unique id tie-breaker with a focused assertion, state query, log, metric, or reproducible operational check for Search & Filtering · Case 1.',
-    'common_mistake' => 'The Search & Filtering · Case 1 implementation answers \'How do you make cursor pagination deterministic for created_at sorting?\' without proving Add a unique id tie-breaker. The result can appear correct while Explain that ordinary cursors do not guarantee a snapshot remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Search & Filtering · Case 1 implementation answers \'How do you make cursor pagination deterministic for created_at sorting?\' without proving Add a unique id tie-breaker. The result can appear correct while Explain that ordinary cursors do not guarantee a snapshot remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Add a unique id tie-breaker. Seek using the complete sort tuple. Bind cursor to query and sort context. A cursor must represent the sort position completely. For descending `created_at, id`, a next-page item has an earlier time or the same time with a lower ID. Using only time skips other items at the same timestamp. Starter skips record 8 at time 100. Fixed returns it before older records.',
+    'common_mistake' => 'Mirror every ordered column and its direction in the seek predicate.',
+    'pitfall' => 'Mirror every ordered column and its direction in the seek predicate.',
   ),
   'content' => 
   array (

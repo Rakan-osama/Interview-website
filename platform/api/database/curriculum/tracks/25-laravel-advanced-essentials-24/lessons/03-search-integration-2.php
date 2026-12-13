@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Search integration, apply it to the decision \'SQL LIKE is slow and relevance is poor. How would you evaluate adding a search engine or Scout integration?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Measure current query behavior and relevance requirements. Evaluate a supported search adapter, define indexed fields and tenant filters, and build reliable reindex/update/delete workflows.
+    'objective' => 'Diagnose product search returning an outdated title after the DB update succeeds.',
+    'explanation' => 'A search index is usually a derived view. The database remains authoritative. Queued updates can lag behind current writes, so design catch-up, delete propagation, and safe index rebuilding.
 
-The core idea
-Keep the database authoritative, handle index lag and test permission changes, ranking and recovery.
-
-Treat Search integration as a contract at the boundary raised by this question: SQL LIKE is slow and relevance is poor. How would you evaluate adding a search engine or Scout integration? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Search integration from the scenario input through the decision point to the result for \'SQL LIKE is slow and relevance is poor. How would you evaluate adding a search engine or Scout integration?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Search integration and must resolve this concrete requirement: SQL LIKE is slow and relevance is poor. How would you evaluate adding a search engine or Scout integration? Acceptance evidence covers requirements measure, tenant filters, index lifecycle, lag authority, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Search integration decision answers \'SQL LIKE is slow and relevance is poor. How would you evaluate adding a search engine or Scout integration?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Search integration implementation answers \'SQL LIKE is slow and relevance is poor. How would you evaluate adding a search engine or Scout integration?\' without proving requirements measure. The result can appear correct while lag authority remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Search integration design for \'SQL LIKE is slow and relevance is poor. How would you evaluate adding a search engine or Scout integration?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Search integration for \'SQL LIKE is slow and relevance is poor. How would you evaluate adding a search engine or Scout integration?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Measure current query behavior and relevance requirements. Evaluate a supported search adapter, define indexed fields and tenant filters, and build reliable reindex/update/delete workflows.',
-    'practical_example' => 'The team is implementing Search integration and must resolve this concrete requirement: SQL LIKE is slow and relevance is poor. How would you evaluate adding a search engine or Scout integration? Acceptance evidence covers requirements measure, tenant filters, index lifecycle, lag authority, so the review can distinguish the intended result from a superficially successful implementation.',
+Compare authoritative state and index state using the same product identity. Define how indexing retries and deletes are handled. Decide which visibility guarantees require checking current state before showing a result.',
+    'plain_explanation' => 'A search index is usually a derived view. The database remains authoritative. Queued updates can lag behind current writes, so design catch-up, delete propagation, and safe index rebuilding.',
+    'practical_example' => 'Index lag explains the stale search result. Reconciliation and read-side policy handle catch-up and visibility requirements.',
     'interview_question' => 'SQL LIKE is slow and relevance is poor. How would you evaluate adding a search engine or Scout integration? Answer requirements: address requirements measure; tenant filters; index lifecycle; lag authority. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Measure current query behavior and relevance requirements. Evaluate a supported search adapter, define indexed fields and tenant filters, and build reliable reindex/update/delete workflows. Keep the database authoritative, handle index lag and test permission changes, ranking and recovery. Measure current query behavior and relevance requirements. Evaluate a supported search adapter, define indexed fields and tenant filters, and build reliable reindex/update/delete workflows. The main failure to prevent is: The Search integration implementation answers \'SQL LIKE is slow and relevance is poor. How would you evaluate adding a search engine or Scout integration?\' without proving requirements measure. The result can appear correct while lag authority remains unverified, leaving the exact failure named by the question undetected. Verify requirements measure with a focused assertion, state query, log, metric, or reproducible operational check for Search integration.',
+    'model_answer' => 'Measure current query behavior and relevance requirements. Evaluate a supported search adapter, define indexed fields and tenant filters, and build reliable reindex/update/delete workflows. Keep the database authoritative, handle index lag and test permission changes, ranking and recovery. A search index is usually a derived view. The database remains authoritative. Queued updates can lag behind current writes, so design catch-up, delete propagation, and safe index rebuilding. Index lag explains the stale search result. Reconciliation and read-side policy handle catch-up and visibility requirements.',
     'code' => NULL,
-    'reference_solution' => 'Measure current query behavior and relevance requirements. Evaluate a supported search adapter, define indexed fields and tenant filters, and build reliable reindex/update/delete workflows. Keep the database authoritative, handle index lag and test permission changes, ranking and recovery. Measure current query behavior and relevance requirements. Evaluate a supported search adapter, define indexed fields and tenant filters, and build reliable reindex/update/delete workflows. The main failure to prevent is: The Search integration implementation answers \'SQL LIKE is slow and relevance is poor. How would you evaluate adding a search engine or Scout integration?\' without proving requirements measure. The result can appear correct while lag authority remains unverified, leaving the exact failure named by the question undetected. Verify requirements measure with a focused assertion, state query, log, metric, or reproducible operational check for Search integration.',
-    'common_mistake' => 'The Search integration implementation answers \'SQL LIKE is slow and relevance is poor. How would you evaluate adding a search engine or Scout integration?\' without proving requirements measure. The result can appear correct while lag authority remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Search integration implementation answers \'SQL LIKE is slow and relevance is poor. How would you evaluate adding a search engine or Scout integration?\' without proving requirements measure. The result can appear correct while lag authority remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Measure current query behavior and relevance requirements. Evaluate a supported search adapter, define indexed fields and tenant filters, and build reliable reindex/update/delete workflows. Keep the database authoritative, handle index lag and test permission changes, ranking and recovery. A search index is usually a derived view. The database remains authoritative. Queued updates can lag behind current writes, so design catch-up, delete propagation, and safe index rebuilding. Index lag explains the stale search result. Reconciliation and read-side policy handle catch-up and visibility requirements.',
+    'common_mistake' => 'An index entry can be useful for ranking even when its state is not the current authority.',
+    'pitfall' => 'An index entry can be useful for ranking even when its state is not the current authority.',
   ),
   'content' => 
   array (

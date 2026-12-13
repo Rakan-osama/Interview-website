@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Binary search requirements, apply it to the decision \'When is binary search valid and what common boundary bug can cause an infinite loop?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Binary search requires a sorted sequence or monotonic predicate. Maintain a clear interval invariant, compute mid safely and shrink the interval every iteration.
+    'objective' => 'Fix binary search to return the first matching offset in a sorted list.',
+    'explanation' => 'Binary search discards half the remaining range using a consistent sorted order. Document whether duplicate matches may return any index or must return a boundary. To find the first match, retain equality as a candidate and continue searching left.
 
-The core idea
-Define the not-found result and duplicate policy, test empty/singleton/boundary cases, and distinguish O(log n) search from any prior sorting cost.
-
-Treat Binary search requirements as a contract at the boundary raised by this question: When is binary search valid and what common boundary bug can cause an infinite loop? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Binary search requirements from the scenario input through the decision point to the result for \'When is binary search valid and what common boundary bug can cause an infinite loop?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Binary search requirements and must resolve this concrete requirement: When is binary search valid and what common boundary bug can cause an infinite loop? Acceptance evidence covers sorted monotonic, interval invariant, shrinking, boundary tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Binary search requirements decision answers \'When is binary search valid and what common boundary bug can cause an infinite loop?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Binary search requirements implementation answers \'When is binary search valid and what common boundary bug can cause an infinite loop?\' without proving sorted monotonic. The result can appear correct while boundary tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Binary search requirements design for \'When is binary search valid and what common boundary bug can cause an infinite loop?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Binary search requirements for \'When is binary search valid and what common boundary bug can cause an infinite loop?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Binary search requires a sorted sequence or monotonic predicate. Maintain a clear interval invariant, compute mid safely and shrink the interval every iteration.',
-    'practical_example' => 'The team is implementing Binary search requirements and must resolve this concrete requirement: When is binary search valid and what common boundary bug can cause an infinite loop? Acceptance evidence covers sorted monotonic, interval invariant, shrinking, boundary tests, so the review can distinguish the intended result from a superficially successful implementation.',
+Run the starter [1, 4, 4, 4, 9] for target 4. On equality, save the found index and move the right bound left. Verify absent, empty, and unique lookups.',
+    'plain_explanation' => 'Binary search discards half the remaining range using a consistent sorted order. Document whether duplicate matches may return any index or must return a boundary. To find the first match, retain equality as a candidate and continue searching left.',
+    'practical_example' => 'Starter prints offset 2. Fixed prints offset 1 and returns -1 when no target exists.',
     'interview_question' => 'When is binary search valid and what common boundary bug can cause an infinite loop? Answer requirements: address sorted monotonic; interval invariant; shrinking; boundary tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Binary search requires a sorted sequence or monotonic predicate. Maintain a clear interval invariant, compute mid safely and shrink the interval every iteration. Define the not-found result and duplicate policy, test empty/singleton/boundary cases, and distinguish O(log n) search from any prior sorting cost. Binary search requires a sorted sequence or monotonic predicate. Maintain a clear interval invariant, compute mid safely and shrink the interval every iteration. The main failure to prevent is: The Binary search requirements implementation answers \'When is binary search valid and what common boundary bug can cause an infinite loop?\' without proving sorted monotonic. The result can appear correct while boundary tests remains unverified, leaving the exact failure named by the question undetected. Verify sorted monotonic with a focused assertion, state query, log, metric, or reproducible operational check for Binary search requirements.',
+    'model_answer' => 'Binary search requires a sorted sequence or monotonic predicate. Maintain a clear interval invariant, compute mid safely and shrink the interval every iteration. Define the not-found result and duplicate policy, test empty/singleton/boundary cases, and distinguish O(log n) search from any prior sorting cost. Binary search discards half the remaining range using a consistent sorted order. Document whether duplicate matches may return any index or must return a boundary. To find the first match, retain equality as a candidate and continue searching left. Starter prints offset 2. Fixed prints offset 1 and returns -1 when no target exists.',
     'code' => NULL,
-    'reference_solution' => 'Binary search requires a sorted sequence or monotonic predicate. Maintain a clear interval invariant, compute mid safely and shrink the interval every iteration. Define the not-found result and duplicate policy, test empty/singleton/boundary cases, and distinguish O(log n) search from any prior sorting cost. Binary search requires a sorted sequence or monotonic predicate. Maintain a clear interval invariant, compute mid safely and shrink the interval every iteration. The main failure to prevent is: The Binary search requirements implementation answers \'When is binary search valid and what common boundary bug can cause an infinite loop?\' without proving sorted monotonic. The result can appear correct while boundary tests remains unverified, leaving the exact failure named by the question undetected. Verify sorted monotonic with a focused assertion, state query, log, metric, or reproducible operational check for Binary search requirements.',
-    'common_mistake' => 'The Binary search requirements implementation answers \'When is binary search valid and what common boundary bug can cause an infinite loop?\' without proving sorted monotonic. The result can appear correct while boundary tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Binary search requirements implementation answers \'When is binary search valid and what common boundary bug can cause an infinite loop?\' without proving sorted monotonic. The result can appear correct while boundary tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Binary search requires a sorted sequence or monotonic predicate. Maintain a clear interval invariant, compute mid safely and shrink the interval every iteration. Define the not-found result and duplicate policy, test empty/singleton/boundary cases, and distinguish O(log n) search from any prior sorting cost. Binary search discards half the remaining range using a consistent sorted order. Document whether duplicate matches may return any index or must return a boundary. To find the first match, retain equality as a candidate and continue searching left. Starter prints offset 2. Fixed prints offset 1 and returns -1 when no target exists.',
+    'common_mistake' => 'The first match can be earlier than the midpoint. Keep the candidate while excluding the current midpoint from the next interval.',
+    'pitfall' => 'The first match can be earlier than the midpoint. Keep the candidate while excluding the current midpoint from the next interval.',
   ),
   'content' => 
   array (

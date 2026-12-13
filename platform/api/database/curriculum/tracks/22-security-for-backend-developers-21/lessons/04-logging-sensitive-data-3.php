@@ -7,37 +7,18 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Logging sensitive data, apply it to the decision \'What belongs in an error log for a failed payment request, and what must be excluded?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Log a correlation ID, operation and sanitized error category/status with appropriate provider references. Redact credentials, payment data and unnecessary personal information, restrict log access and retention, and preserve enough context for reconciliation.
+    'objective' => 'Preserve useful request context while removing full request bodies from log output.',
+    'explanation' => 'A log should contain the fields an operator needs for diagnosis. Selecting explicit safe fields avoids copying credentials or personal details that may be present in a request now or added later.
 
-The core idea
-Test redaction and avoid dumping raw request/exception objects indiscriminately.
-
-Treat Logging sensitive data as a contract at the boundary raised by this question: What belongs in an error log for a failed payment request, and what must be excluded? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Logging sensitive data from the scenario input through the decision point to the result for \'What belongs in an error log for a failed payment request, and what must be excluded?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Logging sensitive data and must resolve this concrete requirement: What belongs in an error log for a failed payment request, and what must be excluded? Acceptance evidence covers correlation, redaction, access retention, redaction tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Logging sensitive data decision answers \'What belongs in an error log for a failed payment request, and what must be excluded?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Logging sensitive data implementation answers \'What belongs in an error log for a failed payment request, and what must be excluded?\' without proving correlation. The result can appear correct while redaction tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Logging sensitive data design for \'What belongs in an error log for a failed payment request, and what must be excluded?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Logging sensitive data for \'What belongs in an error log for a failed payment request, and what must be excluded?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Log a correlation ID, operation and sanitized error category/status with appropriate provider references. Redact credentials, payment data and unnecessary personal information, restrict log access and retention, and preserve enough context for reconciliation.',
-    'practical_example' => 'The team is implementing Logging sensitive data and must resolve this concrete requirement: What belongs in an error log for a failed payment request, and what must be excluded? Acceptance evidence covers correlation, redaction, access retention, redaction tests, so the review can distinguish the intended result from a superficially successful implementation.',
+Run the sample request with synthetic secret and contact markers. Construct the log from named safe fields rather than starting from the entire request. Verify the allowed fields still show the operation outcome and correlation ID.',
+    'plain_explanation' => 'A log should contain the fields an operator needs for diagnosis. Selecting explicit safe fields avoids copying credentials or personal details that may be present in a request now or added later.',
+    'practical_example' => 'Starter emits fake credential and contact markers. Fixed emits only the request ID, operation, and outcome.',
     'interview_question' => 'What belongs in an error log for a failed payment request, and what must be excluded? Answer requirements: address correlation; redaction; access retention; redaction tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Log a correlation ID, operation and sanitized error category/status with appropriate provider references. Redact credentials, payment data and unnecessary personal information, restrict log access and retention, and preserve enough context for reconciliation. Test redaction and avoid dumping raw request/exception objects indiscriminately. Log a correlation ID, operation and sanitized error category/status with appropriate provider references. Redact credentials, payment data and unnecessary personal information, restrict log access and retention, and preserve enough context for reconciliation. The main failure to prevent is: The Logging sensitive data implementation answers \'What belongs in an error log for a failed payment request, and what must be excluded?\' without proving correlation. The result can appear correct while redaction tests remains unverified, leaving the exact failure named by the question undetected. Verify correlation with a focused assertion, state query, log, metric, or reproducible operational check for Logging sensitive data.',
+    'model_answer' => 'Log a correlation ID, operation and sanitized error category/status with appropriate provider references. Redact credentials, payment data and unnecessary personal information, restrict log access and retention, and preserve enough context for reconciliation. Test redaction and avoid dumping raw request/exception objects indiscriminately. A log should contain the fields an operator needs for diagnosis. Selecting explicit safe fields avoids copying credentials or personal details that may be present in a request now or added later. Starter emits fake credential and contact markers. Fixed emits only the request ID, operation, and outcome.',
     'code' => NULL,
-    'reference_solution' => 'Log a correlation ID, operation and sanitized error category/status with appropriate provider references. Redact credentials, payment data and unnecessary personal information, restrict log access and retention, and preserve enough context for reconciliation. Test redaction and avoid dumping raw request/exception objects indiscriminately. Log a correlation ID, operation and sanitized error category/status with appropriate provider references. Redact credentials, payment data and unnecessary personal information, restrict log access and retention, and preserve enough context for reconciliation. The main failure to prevent is: The Logging sensitive data implementation answers \'What belongs in an error log for a failed payment request, and what must be excluded?\' without proving correlation. The result can appear correct while redaction tests remains unverified, leaving the exact failure named by the question undetected. Verify correlation with a focused assertion, state query, log, metric, or reproducible operational check for Logging sensitive data.',
-    'common_mistake' => 'The Logging sensitive data implementation answers \'What belongs in an error log for a failed payment request, and what must be excluded?\' without proving correlation. The result can appear correct while redaction tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Logging sensitive data implementation answers \'What belongs in an error log for a failed payment request, and what must be excluded?\' without proving correlation. The result can appear correct while redaction tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Log a correlation ID, operation and sanitized error category/status with appropriate provider references. Redact credentials, payment data and unnecessary personal information, restrict log access and retention, and preserve enough context for reconciliation. Test redaction and avoid dumping raw request/exception objects indiscriminately. A log should contain the fields an operator needs for diagnosis. Selecting explicit safe fields avoids copying credentials or personal details that may be present in a request now or added later. Starter emits fake credential and contact markers. Fixed emits only the request ID, operation, and outcome.',
+    'common_mistake' => 'Start with an empty output schema. Add fields only if there is a concrete need and the fixture marks them safe.',
+    'pitfall' => 'Start with an empty output schema. Add fields only if there is a concrete need and the fixture marks them safe.',
   ),
   'content' => 
   array (

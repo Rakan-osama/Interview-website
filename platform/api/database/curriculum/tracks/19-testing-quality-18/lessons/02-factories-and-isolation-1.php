@@ -7,37 +7,18 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Factories and isolation, apply it to the decision \'Your tests pass individually but fail as a suite. How do you investigate shared state?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Look for order dependence in database fixtures, cache, static variables, environment, time and files. Use factories with explicit relevant state, isolate or reset external stores and freeze time where needed.
+    'objective' => 'Remove order dependence from a test that assumes it owns all active projects.',
+    'explanation' => 'A fixture factory helps declare the minimum valid record. Explicit attributes show what the test actually depends on. Test isolation resets state so individual tests do not depend on execution order.
 
-The core idea
-Run in varied order and parallel safely, keeping assertions independent of incidental IDs or timestamps.
-
-Treat Factories and isolation as a contract at the boundary raised by this question: Your tests pass individually but fail as a suite. How do you investigate shared state? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Factories and isolation from the scenario input through the decision point to the result for \'Your tests pass individually but fail as a suite. How do you investigate shared state?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Factories and isolation and must resolve this concrete requirement: Your tests pass individually but fail as a suite. How do you investigate shared state? Acceptance evidence covers shared state, factories, time isolation, order independence, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Factories and isolation decision answers \'Your tests pass individually but fail as a suite. How do you investigate shared state?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Factories and isolation implementation answers \'Your tests pass individually but fail as a suite. How do you investigate shared state?\' without proving shared state. The result can appear correct while order independence remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Factories and isolation design for \'Your tests pass individually but fail as a suite. How do you investigate shared state?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Factories and isolation for \'Your tests pass individually but fail as a suite. How do you investigate shared state?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Look for order dependence in database fixtures, cache, static variables, environment, time and files. Use factories with explicit relevant state, isolate or reset external stores and freeze time where needed.',
-    'practical_example' => 'The team is implementing Factories and isolation and must resolve this concrete requirement: Your tests pass individually but fail as a suite. How do you investigate shared state? Acceptance evidence covers shared state, factories, time isolation, order independence, so the review can distinguish the intended result from a superficially successful implementation.',
+Identify both hidden dependencies in B. Give it an isolated database state and explicit fixtures that describe the behavior. Decide if filtering by the test’s own organization gives a better assertion than global counting.',
+    'plain_explanation' => 'A fixture factory helps declare the minimum valid record. Explicit attributes show what the test actually depends on. Test isolation resets state so individual tests do not depend on execution order.',
+    'practical_example' => 'B passes alone and in reordered or parallel runs, and the test states explicitly which records should match.',
     'interview_question' => 'Your tests pass individually but fail as a suite. How do you investigate shared state? Answer requirements: address shared state; factories; time isolation; order independence. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Look for order dependence in database fixtures, cache, static variables, environment, time and files. Use factories with explicit relevant state, isolate or reset external stores and freeze time where needed. Run in varied order and parallel safely, keeping assertions independent of incidental IDs or timestamps. Look for order dependence in database fixtures, cache, static variables, environment, time and files. Use factories with explicit relevant state, isolate or reset external stores and freeze time where needed. The main failure to prevent is: The Factories and isolation implementation answers \'Your tests pass individually but fail as a suite. How do you investigate shared state?\' without proving shared state. The result can appear correct while order independence remains unverified, leaving the exact failure named by the question undetected. Verify shared state with a focused assertion, state query, log, metric, or reproducible operational check for Factories and isolation.',
+    'model_answer' => 'Look for order dependence in database fixtures, cache, static variables, environment, time and files. Use factories with explicit relevant state, isolate or reset external stores and freeze time where needed. Run in varied order and parallel safely, keeping assertions independent of incidental IDs or timestamps. A fixture factory helps declare the minimum valid record. Explicit attributes show what the test actually depends on. Test isolation resets state so individual tests do not depend on execution order. B passes alone and in reordered or parallel runs, and the test states explicitly which records should match.',
     'code' => NULL,
-    'reference_solution' => 'Look for order dependence in database fixtures, cache, static variables, environment, time and files. Use factories with explicit relevant state, isolate or reset external stores and freeze time where needed. Run in varied order and parallel safely, keeping assertions independent of incidental IDs or timestamps. Look for order dependence in database fixtures, cache, static variables, environment, time and files. Use factories with explicit relevant state, isolate or reset external stores and freeze time where needed. The main failure to prevent is: The Factories and isolation implementation answers \'Your tests pass individually but fail as a suite. How do you investigate shared state?\' without proving shared state. The result can appear correct while order independence remains unverified, leaving the exact failure named by the question undetected. Verify shared state with a focused assertion, state query, log, metric, or reproducible operational check for Factories and isolation.',
-    'common_mistake' => 'The Factories and isolation implementation answers \'Your tests pass individually but fail as a suite. How do you investigate shared state?\' without proving shared state. The result can appear correct while order independence remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Factories and isolation implementation answers \'Your tests pass individually but fail as a suite. How do you investigate shared state?\' without proving shared state. The result can appear correct while order independence remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Look for order dependence in database fixtures, cache, static variables, environment, time and files. Use factories with explicit relevant state, isolate or reset external stores and freeze time where needed. Run in varied order and parallel safely, keeping assertions independent of incidental IDs or timestamps. A fixture factory helps declare the minimum valid record. Explicit attributes show what the test actually depends on. Test isolation resets state so individual tests do not depend on execution order. B passes alone and in reordered or parallel runs, and the test states explicitly which records should match.',
+    'common_mistake' => 'Separate the factory’s hidden default from the earlier test’s persisted data.',
+    'pitfall' => 'Separate the factory’s hidden default from the earlier test’s persisted data.',
   ),
   'content' => 
   array (

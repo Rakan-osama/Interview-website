@@ -7,37 +7,18 @@ return array (
   'position' => 5,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind AI integration resilience, apply it to the decision \'Your Laravel API calls an LLM for ticket summaries. How do you handle timeouts, malformed output and cost limits?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Set request deadlines, input/output limits and per-user quotas. Validate structured output against a schema, treat generated text as untrusted, redact sensitive input and queue slow work.
+    'objective' => 'Treat malformed replies or replies with the wrong result shape as unavailable.',
+    'explanation' => 'An AI integration crosses a third-party boundary. An HTTP success and valid JSON do not establish that the returned data matches the application contract.
 
-The core idea
-Retry only appropriate transient failures with bounded backoff, track cost/latency and offer a safe fallback without granting the model authority over actions.
-
-Treat AI integration resilience as a contract at the boundary raised by this question: Your Laravel API calls an LLM for ticket summaries. How do you handle timeouts, malformed output and cost limits? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace AI integration resilience from the scenario input through the decision point to the result for \'Your Laravel API calls an LLM for ticket summaries. How do you handle timeouts, malformed output and cost limits?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing AI integration resilience and must resolve this concrete requirement: Your Laravel API calls an LLM for ticket summaries. How do you handle timeouts, malformed output and cost limits? Acceptance evidence covers schema validation, quotas, timeout fallback, privacy and trust, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible AI integration resilience decision answers \'Your Laravel API calls an LLM for ticket summaries. How do you handle timeouts, malformed output and cost limits?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The AI integration resilience implementation answers \'Your Laravel API calls an LLM for ticket summaries. How do you handle timeouts, malformed output and cost limits?\' without proving schema validation. The result can appear correct while privacy and trust remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the AI integration resilience design for \'Your Laravel API calls an LLM for ticket summaries. How do you handle timeouts, malformed output and cost limits?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of AI integration resilience for \'Your Laravel API calls an LLM for ticket summaries. How do you handle timeouts, malformed output and cost limits?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Set request deadlines, input/output limits and per-user quotas. Validate structured output against a schema, treat generated text as untrusted, redact sensitive input and queue slow work.',
-    'practical_example' => 'The team is implementing AI integration resilience and must resolve this concrete requirement: Your Laravel API calls an LLM for ticket summaries. How do you handle timeouts, malformed output and cost limits? Acceptance evidence covers schema validation, quotas, timeout fallback, privacy and trust, so the review can distinguish the intended result from a superficially successful implementation.',
+The exercise expects a nonempty string summary. The starter accepts any decoded array, even one whose summary is a number. Check the expected shape before returning data to callers. Production needs a request deadline, input and output limits, and an explicit fallback.',
+    'plain_explanation' => 'An AI integration crosses a third-party boundary. An HTTP success and valid JSON do not establish that the returned data matches the application contract.',
+    'practical_example' => 'Starter accepts an invalid summary. Fixed reports the result unavailable.',
     'interview_question' => 'Your Laravel API calls an LLM for ticket summaries. How do you handle timeouts, malformed output and cost limits? Answer requirements: address schema validation; quotas; timeout fallback; privacy and trust. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Set request deadlines, input/output limits and per-user quotas. Validate structured output against a schema, treat generated text as untrusted, redact sensitive input and queue slow work. Retry only appropriate transient failures with bounded backoff, track cost/latency and offer a safe fallback without granting the model authority over actions. Set request deadlines, input/output limits and per-user quotas. Validate structured output against a schema, treat generated text as untrusted, redact sensitive input and queue slow work. The main failure to prevent is: The AI integration resilience implementation answers \'Your Laravel API calls an LLM for ticket summaries. How do you handle timeouts, malformed output and cost limits?\' without proving schema validation. The result can appear correct while privacy and trust remains unverified, leaving the exact failure named by the question undetected. Verify schema validation with a focused assertion, state query, log, metric, or reproducible operational check for AI integration resilience.',
+    'model_answer' => 'Set request deadlines, input/output limits and per-user quotas. Validate structured output against a schema, treat generated text as untrusted, redact sensitive input and queue slow work. Retry only appropriate transient failures with bounded backoff, track cost/latency and offer a safe fallback without granting the model authority over actions. An AI integration crosses a third-party boundary. An HTTP success and valid JSON do not establish that the returned data matches the application contract. Starter accepts an invalid summary. Fixed reports the result unavailable.',
     'code' => NULL,
-    'reference_solution' => 'Set request deadlines, input/output limits and per-user quotas. Validate structured output against a schema, treat generated text as untrusted, redact sensitive input and queue slow work. Retry only appropriate transient failures with bounded backoff, track cost/latency and offer a safe fallback without granting the model authority over actions. Set request deadlines, input/output limits and per-user quotas. Validate structured output against a schema, treat generated text as untrusted, redact sensitive input and queue slow work. The main failure to prevent is: The AI integration resilience implementation answers \'Your Laravel API calls an LLM for ticket summaries. How do you handle timeouts, malformed output and cost limits?\' without proving schema validation. The result can appear correct while privacy and trust remains unverified, leaving the exact failure named by the question undetected. Verify schema validation with a focused assertion, state query, log, metric, or reproducible operational check for AI integration resilience.',
-    'common_mistake' => 'The AI integration resilience implementation answers \'Your Laravel API calls an LLM for ticket summaries. How do you handle timeouts, malformed output and cost limits?\' without proving schema validation. The result can appear correct while privacy and trust remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The AI integration resilience implementation answers \'Your Laravel API calls an LLM for ticket summaries. How do you handle timeouts, malformed output and cost limits?\' without proving schema validation. The result can appear correct while privacy and trust remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Set request deadlines, input/output limits and per-user quotas. Validate structured output against a schema, treat generated text as untrusted, redact sensitive input and queue slow work. Retry only appropriate transient failures with bounded backoff, track cost/latency and offer a safe fallback without granting the model authority over actions. An AI integration crosses a third-party boundary. An HTTP success and valid JSON do not establish that the returned data matches the application contract. Starter accepts an invalid summary. Fixed reports the result unavailable.',
+    'common_mistake' => 'Check the type and content of the required summary field.',
+    'pitfall' => 'Check the type and content of the required summary field.',
   ),
   'content' => 
   array (

@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Search & Filtering · Case 3, apply it to the decision \'What if search shows stock that checkout cannot sell?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Treat search as a lagging projection. Validate stock in the authoritative checkout guard.
+    'objective' => 'Design the customer result when a search card still shows a recently sold item.',
+    'explanation' => 'Search can reflect inventory before a recent update has been indexed. Treat displayed stock as a discovery hint. The guarded checkout write is authoritative for whether units can actually be reserved.
 
-The core idea
-Return an explicit conflict or new quote.
-
-Treat Search & Filtering · Case 3 as a contract at the boundary raised by this question: What if search shows stock that checkout cannot sell? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Search & Filtering · Case 3 from the scenario input through the decision point to the result for \'What if search shows stock that checkout cannot sell?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Search & Filtering · Case 3 and must resolve this concrete requirement: What if search shows stock that checkout cannot sell? Acceptance evidence covers Treat search as a lagging projection, Validate stock in the authoritative checkout guard, Return an explicit conflict or new quote, Monitor indexing lag and recovery, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Search & Filtering · Case 3 decision answers \'What if search shows stock that checkout cannot sell?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Search & Filtering · Case 3 implementation answers \'What if search shows stock that checkout cannot sell?\' without proving Treat search as a lagging projection. The result can appear correct while Monitor indexing lag and recovery remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Search & Filtering · Case 3 design for \'What if search shows stock that checkout cannot sell?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Search & Filtering · Case 3 for \'What if search shows stock that checkout cannot sell?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Treat search as a lagging projection. Validate stock in the authoritative checkout guard.',
-    'practical_example' => 'The team is implementing Search & Filtering · Case 3 and must resolve this concrete requirement: What if search shows stock that checkout cannot sell? Acceptance evidence covers Treat search as a lagging projection, Validate stock in the authoritative checkout guard, Return an explicit conflict or new quote, Monitor indexing lag and recovery, so the review can distinguish the intended result from a superficially successful implementation.',
+Identify why the two readings can differ without either process failing. Choose the boundary that protects the actual reservation. Define conflict feedback and how to observe lag and recovery.',
+    'plain_explanation' => 'Search can reflect inventory before a recent update has been indexed. Treat displayed stock as a discovery hint. The guarded checkout write is authoritative for whether units can actually be reserved.',
+    'practical_example' => 'Checkout rejects the item under its current stock guard. The user receives a clear conflict, and delayed indexing can catch up independently.',
     'interview_question' => 'What if search shows stock that checkout cannot sell? Answer requirements: address Treat search as a lagging projection; Validate stock in the authoritative checkout guard; Return an explicit conflict or new quote; Monitor indexing lag and recovery. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Treat search as a lagging projection. Validate stock in the authoritative checkout guard. Return an explicit conflict or new quote. Treat search as a lagging projection. Validate stock in the authoritative checkout guard. The main failure to prevent is: The Search & Filtering · Case 3 implementation answers \'What if search shows stock that checkout cannot sell?\' without proving Treat search as a lagging projection. The result can appear correct while Monitor indexing lag and recovery remains unverified, leaving the exact failure named by the question undetected. Verify Treat search as a lagging projection with a focused assertion, state query, log, metric, or reproducible operational check for Search & Filtering · Case 3.',
+    'model_answer' => 'Treat search as a lagging projection. Validate stock in the authoritative checkout guard. Return an explicit conflict or new quote. Search can reflect inventory before a recent update has been indexed. Treat displayed stock as a discovery hint. The guarded checkout write is authoritative for whether units can actually be reserved. Checkout rejects the item under its current stock guard. The user receives a clear conflict, and delayed indexing can catch up independently.',
     'code' => NULL,
-    'reference_solution' => 'Treat search as a lagging projection. Validate stock in the authoritative checkout guard. Return an explicit conflict or new quote. Treat search as a lagging projection. Validate stock in the authoritative checkout guard. The main failure to prevent is: The Search & Filtering · Case 3 implementation answers \'What if search shows stock that checkout cannot sell?\' without proving Treat search as a lagging projection. The result can appear correct while Monitor indexing lag and recovery remains unverified, leaving the exact failure named by the question undetected. Verify Treat search as a lagging projection with a focused assertion, state query, log, metric, or reproducible operational check for Search & Filtering · Case 3.',
-    'common_mistake' => 'The Search & Filtering · Case 3 implementation answers \'What if search shows stock that checkout cannot sell?\' without proving Treat search as a lagging projection. The result can appear correct while Monitor indexing lag and recovery remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Search & Filtering · Case 3 implementation answers \'What if search shows stock that checkout cannot sell?\' without proving Treat search as a lagging projection. The result can appear correct while Monitor indexing lag and recovery remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Treat search as a lagging projection. Validate stock in the authoritative checkout guard. Return an explicit conflict or new quote. Search can reflect inventory before a recent update has been indexed. Treat displayed stock as a discovery hint. The guarded checkout write is authoritative for whether units can actually be reserved. Checkout rejects the item under its current stock guard. The user receives a clear conflict, and delayed indexing can catch up independently.',
+    'common_mistake' => 'The product can display search data before it has made any commitment to reserve.',
+    'pitfall' => 'The product can display search data before it has made any commitment to reserve.',
   ),
   'content' => 
   array (

@@ -7,37 +7,18 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Stack versus queue, apply it to the decision \'Choose structures for undo history, BFS and background job ordering. Explain operation costs in PHP.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Use a stack for undo and a queue for BFS. Use SplQueue or a head index for repeated dequeue operations instead of repeatedly shifting large arrays.
+    'objective' => 'Fix print job ordering using PHP’s SPL queue.',
+    'explanation' => 'A queue removes the oldest item first. A stack removes the newest first. Choose the order from the requirement. Pending print jobs usually need FIFO; undo history usually needs LIFO.
 
-The core idea
-A distributed job queue has persistence/retry/concurrency semantics beyond an in-memory FIFO; define ordering expectations explicitly.
-
-Treat Stack versus queue as a contract at the boundary raised by this question: Choose structures for undo history, BFS and background job ordering. Explain operation costs in PHP. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Stack versus queue from the scenario input through the decision point to the result for \'Choose structures for undo history, BFS and background job ordering. Explain operation costs in PHP.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Stack versus queue and must resolve this concrete requirement: Choose structures for undo history, BFS and background job ordering. Explain operation costs in PHP. Acceptance evidence covers LIFO, FIFO, efficient dequeue, distributed distinction, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Stack versus queue decision answers \'Choose structures for undo history, BFS and background job ordering. Explain operation costs in PHP.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Stack versus queue implementation answers \'Choose structures for undo history, BFS and background job ordering. Explain operation costs in PHP.\' without proving LIFO. The result can appear correct while distributed distinction remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Stack versus queue design for \'Choose structures for undo history, BFS and background job ordering. Explain operation costs in PHP.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Stack versus queue for \'Choose structures for undo history, BFS and background job ordering. Explain operation costs in PHP.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Use a stack for undo and a queue for BFS. Use SplQueue or a head index for repeated dequeue operations instead of repeatedly shifting large arrays.',
-    'practical_example' => 'The team is implementing Stack versus queue and must resolve this concrete requirement: Choose structures for undo history, BFS and background job ordering. Explain operation costs in PHP. Acceptance evidence covers LIFO, FIFO, efficient dequeue, distributed distinction, so the review can distinguish the intended result from a superficially successful implementation.',
+Run three queued names through the existing drain. Use normal queue removal at the front. Verify empty and single-item queues stay valid.',
+    'plain_explanation' => 'A queue removes the oldest item first. A stack removes the newest first. Choose the order from the requirement. Pending print jobs usually need FIFO; undo history usually needs LIFO.',
+    'practical_example' => 'Starter prints C, B, A. Fixed prints A, B, C.',
     'interview_question' => 'Choose structures for undo history, BFS and background job ordering. Explain operation costs in PHP. Answer requirements: address LIFO; FIFO; efficient dequeue; distributed distinction. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Use a stack for undo and a queue for BFS. Use SplQueue or a head index for repeated dequeue operations instead of repeatedly shifting large arrays. A distributed job queue has persistence/retry/concurrency semantics beyond an in-memory FIFO; define ordering expectations explicitly. Use a stack for undo and a queue for BFS. Use SplQueue or a head index for repeated dequeue operations instead of repeatedly shifting large arrays. The main failure to prevent is: The Stack versus queue implementation answers \'Choose structures for undo history, BFS and background job ordering. Explain operation costs in PHP.\' without proving LIFO. The result can appear correct while distributed distinction remains unverified, leaving the exact failure named by the question undetected. Verify LIFO with a focused assertion, state query, log, metric, or reproducible operational check for Stack versus queue.',
+    'model_answer' => 'Use a stack for undo and a queue for BFS. Use SplQueue or a head index for repeated dequeue operations instead of repeatedly shifting large arrays. A distributed job queue has persistence/retry/concurrency semantics beyond an in-memory FIFO; define ordering expectations explicitly. A queue removes the oldest item first. A stack removes the newest first. Choose the order from the requirement. Pending print jobs usually need FIFO; undo history usually needs LIFO. Starter prints C, B, A. Fixed prints A, B, C.',
     'code' => NULL,
-    'reference_solution' => 'Use a stack for undo and a queue for BFS. Use SplQueue or a head index for repeated dequeue operations instead of repeatedly shifting large arrays. A distributed job queue has persistence/retry/concurrency semantics beyond an in-memory FIFO; define ordering expectations explicitly. Use a stack for undo and a queue for BFS. Use SplQueue or a head index for repeated dequeue operations instead of repeatedly shifting large arrays. The main failure to prevent is: The Stack versus queue implementation answers \'Choose structures for undo history, BFS and background job ordering. Explain operation costs in PHP.\' without proving LIFO. The result can appear correct while distributed distinction remains unverified, leaving the exact failure named by the question undetected. Verify LIFO with a focused assertion, state query, log, metric, or reproducible operational check for Stack versus queue.',
-    'common_mistake' => 'The Stack versus queue implementation answers \'Choose structures for undo history, BFS and background job ordering. Explain operation costs in PHP.\' without proving LIFO. The result can appear correct while distributed distinction remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Stack versus queue implementation answers \'Choose structures for undo history, BFS and background job ordering. Explain operation costs in PHP.\' without proving LIFO. The result can appear correct while distributed distinction remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Use a stack for undo and a queue for BFS. Use SplQueue or a head index for repeated dequeue operations instead of repeatedly shifting large arrays. A distributed job queue has persistence/retry/concurrency semantics beyond an in-memory FIFO; define ordering expectations explicitly. A queue removes the oldest item first. A stack removes the newest first. Choose the order from the requirement. Pending print jobs usually need FIFO; undo history usually needs LIFO. Starter prints C, B, A. Fixed prints A, B, C.',
+    'common_mistake' => 'Both ends are accessible through SplQueue’s inherited operations. Use its queue-specific removal method.',
+    'pitfall' => 'Both ends are accessible through SplQueue’s inherited operations. Use its queue-specific removal method.',
   ),
   'content' => 
   array (

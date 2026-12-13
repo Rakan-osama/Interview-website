@@ -7,37 +7,18 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Wallet & P2P · Case 4, apply it to the decision \'How does capture work with a separate wallet hold?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'The hold reduces available without changing posted. Capture posts a new balanced journal.
+    'objective' => 'Compute posted and available amounts before and after capture of a full hold.',
+    'explanation' => 'A hold reserves part of posted balance, so it lowers availability without moving posted funds. Capture posts the money movement and consumes the hold. Do those two local changes together so the amount is never double-counted.
 
-The core idea
-Remove the hold in the same transaction.
-
-Treat Wallet & P2P · Case 4 as a contract at the boundary raised by this question: How does capture work with a separate wallet hold? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Wallet & P2P · Case 4 from the scenario input through the decision point to the result for \'How does capture work with a separate wallet hold?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Wallet & P2P · Case 4 and must resolve this concrete requirement: How does capture work with a separate wallet hold? Acceptance evidence covers The hold reduces available without changing posted, Capture posts a new balanced journal, Remove the hold in the same transaction, Replay cannot capture or release twice, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Wallet & P2P · Case 4 decision answers \'How does capture work with a separate wallet hold?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Wallet & P2P · Case 4 implementation answers \'How does capture work with a separate wallet hold?\' without proving The hold reduces available without changing posted. The result can appear correct while Replay cannot capture or release twice remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Wallet & P2P · Case 4 design for \'How does capture work with a separate wallet hold?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Wallet & P2P · Case 4 for \'How does capture work with a separate wallet hold?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'The hold reduces available without changing posted. Capture posts a new balanced journal.',
-    'practical_example' => 'The team is implementing Wallet & P2P · Case 4 and must resolve this concrete requirement: How does capture work with a separate wallet hold? Acceptance evidence covers The hold reduces available without changing posted, Capture posts a new balanced journal, Remove the hold in the same transaction, Replay cannot capture or release twice, so the review can distinguish the intended result from a superficially successful implementation.',
+Calculate posted and available after capture and hold consumption. Describe how one transaction records the journal and updates hold state. Define what repeat capture and late release operations observe.',
+    'plain_explanation' => 'A hold reserves part of posted balance, so it lowers availability without moving posted funds. Capture posts the money movement and consumes the hold. Do those two local changes together so the amount is never double-counted.',
+    'practical_example' => 'Posted becomes 60, active hold becomes zero, and available remains 60. Repeat processing creates no new posted or hold effects.',
     'interview_question' => 'How does capture work with a separate wallet hold? Answer requirements: address The hold reduces available without changing posted; Capture posts a new balanced journal; Remove the hold in the same transaction; Replay cannot capture or release twice. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'The hold reduces available without changing posted. Capture posts a new balanced journal. Remove the hold in the same transaction. The hold reduces available without changing posted. Capture posts a new balanced journal. The main failure to prevent is: The Wallet & P2P · Case 4 implementation answers \'How does capture work with a separate wallet hold?\' without proving The hold reduces available without changing posted. The result can appear correct while Replay cannot capture or release twice remains unverified, leaving the exact failure named by the question undetected. Verify The hold reduces available without changing posted with a focused assertion, state query, log, metric, or reproducible operational check for Wallet & P2P · Case 4.',
+    'model_answer' => 'The hold reduces available without changing posted. Capture posts a new balanced journal. Remove the hold in the same transaction. A hold reserves part of posted balance, so it lowers availability without moving posted funds. Capture posts the money movement and consumes the hold. Do those two local changes together so the amount is never double-counted. Posted becomes 60, active hold becomes zero, and available remains 60. Repeat processing creates no new posted or hold effects.',
     'code' => NULL,
-    'reference_solution' => 'The hold reduces available without changing posted. Capture posts a new balanced journal. Remove the hold in the same transaction. The hold reduces available without changing posted. Capture posts a new balanced journal. The main failure to prevent is: The Wallet & P2P · Case 4 implementation answers \'How does capture work with a separate wallet hold?\' without proving The hold reduces available without changing posted. The result can appear correct while Replay cannot capture or release twice remains unverified, leaving the exact failure named by the question undetected. Verify The hold reduces available without changing posted with a focused assertion, state query, log, metric, or reproducible operational check for Wallet & P2P · Case 4.',
-    'common_mistake' => 'The Wallet & P2P · Case 4 implementation answers \'How does capture work with a separate wallet hold?\' without proving The hold reduces available without changing posted. The result can appear correct while Replay cannot capture or release twice remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Wallet & P2P · Case 4 implementation answers \'How does capture work with a separate wallet hold?\' without proving The hold reduces available without changing posted. The result can appear correct while Replay cannot capture or release twice remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'The hold reduces available without changing posted. Capture posts a new balanced journal. Remove the hold in the same transaction. A hold reserves part of posted balance, so it lowers availability without moving posted funds. Capture posts the money movement and consumes the hold. Do those two local changes together so the amount is never double-counted. Posted becomes 60, active hold becomes zero, and available remains 60. Repeat processing creates no new posted or hold effects.',
+    'common_mistake' => 'Capture moves the reserved amount from a pending effect into a posted effect.',
+    'pitfall' => 'Capture moves the reserved amount from a pending effect into a posted effect.',
   ),
   'content' => 
   array (

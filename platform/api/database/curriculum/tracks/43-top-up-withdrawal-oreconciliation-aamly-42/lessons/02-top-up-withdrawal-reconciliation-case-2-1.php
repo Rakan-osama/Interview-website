@@ -7,37 +7,18 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Top-up Withdrawal Reconciliation · Case 2, apply it to the decision \'Why must a withdrawal timeout not restore wallet funds immediately?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'The bank may already have executed the transfer. Restoration can enable double spending.
+    'objective' => 'Resolve an uncertain bank transfer without prematurely restoring spendable funds.',
+    'explanation' => 'An unanswered bank request may already have moved funds. Restoring availability while the payout is unknown can let the customer spend funds already sent. Keep the original amount unavailable until an authoritative outcome permits the appropriate transition.
 
-The core idea
-Keep unknown funds unavailable.
-
-Treat Top-up Withdrawal Reconciliation · Case 2 as a contract at the boundary raised by this question: Why must a withdrawal timeout not restore wallet funds immediately? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Top-up Withdrawal Reconciliation · Case 2 from the scenario input through the decision point to the result for \'Why must a withdrawal timeout not restore wallet funds immediately?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Top-up Withdrawal Reconciliation · Case 2 and must resolve this concrete requirement: Why must a withdrawal timeout not restore wallet funds immediately? Acceptance evidence covers The bank may already have executed the transfer, Restoration can enable double spending, Keep unknown funds unavailable, Query and reconcile the same reference, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Top-up Withdrawal Reconciliation · Case 2 decision answers \'Why must a withdrawal timeout not restore wallet funds immediately?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Top-up Withdrawal Reconciliation · Case 2 implementation answers \'Why must a withdrawal timeout not restore wallet funds immediately?\' without proving The bank may already have executed the transfer. The result can appear correct while Query and reconcile the same reference remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Top-up Withdrawal Reconciliation · Case 2 design for \'Why must a withdrawal timeout not restore wallet funds immediately?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Top-up Withdrawal Reconciliation · Case 2 for \'Why must a withdrawal timeout not restore wallet funds immediately?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'The bank may already have executed the transfer. Restoration can enable double spending.',
-    'practical_example' => 'The team is implementing Top-up Withdrawal Reconciliation · Case 2 and must resolve this concrete requirement: Why must a withdrawal timeout not restore wallet funds immediately? Acceptance evidence covers The bank may already have executed the transfer, Restoration can enable double spending, Keep unknown funds unavailable, Query and reconcile the same reference, so the review can distinguish the intended result from a superficially successful implementation.',
+Compute the maximum safely spendable amount while the payout remains uncertain. Choose the lookup and settlement behavior for the original reference. Distinguish definitive failure from unknown and from a later bank return.',
+    'plain_explanation' => 'An unanswered bank request may already have moved funds. Restoring availability while the payout is unknown can let the customer spend funds already sent. Keep the original amount unavailable until an authoritative outcome permits the appropriate transition.',
+    'practical_example' => 'Only 50 remains safely available under the stated policy. A timeout retains the reservation or liability state until reconciliation establishes a definite result.',
     'interview_question' => 'Why must a withdrawal timeout not restore wallet funds immediately? Answer requirements: address The bank may already have executed the transfer; Restoration can enable double spending; Keep unknown funds unavailable; Query and reconcile the same reference. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'The bank may already have executed the transfer. Restoration can enable double spending. Keep unknown funds unavailable. The bank may already have executed the transfer. Restoration can enable double spending. The main failure to prevent is: The Top-up Withdrawal Reconciliation · Case 2 implementation answers \'Why must a withdrawal timeout not restore wallet funds immediately?\' without proving The bank may already have executed the transfer. The result can appear correct while Query and reconcile the same reference remains unverified, leaving the exact failure named by the question undetected. Verify The bank may already have executed the transfer with a focused assertion, state query, log, metric, or reproducible operational check for Top-up Withdrawal Reconciliation · Case 2.',
+    'model_answer' => 'The bank may already have executed the transfer. Restoration can enable double spending. Keep unknown funds unavailable. An unanswered bank request may already have moved funds. Restoring availability while the payout is unknown can let the customer spend funds already sent. Keep the original amount unavailable until an authoritative outcome permits the appropriate transition. Only 50 remains safely available under the stated policy. A timeout retains the reservation or liability state until reconciliation establishes a definite result.',
     'code' => NULL,
-    'reference_solution' => 'The bank may already have executed the transfer. Restoration can enable double spending. Keep unknown funds unavailable. The bank may already have executed the transfer. Restoration can enable double spending. The main failure to prevent is: The Top-up Withdrawal Reconciliation · Case 2 implementation answers \'Why must a withdrawal timeout not restore wallet funds immediately?\' without proving The bank may already have executed the transfer. The result can appear correct while Query and reconcile the same reference remains unverified, leaving the exact failure named by the question undetected. Verify The bank may already have executed the transfer with a focused assertion, state query, log, metric, or reproducible operational check for Top-up Withdrawal Reconciliation · Case 2.',
-    'common_mistake' => 'The Top-up Withdrawal Reconciliation · Case 2 implementation answers \'Why must a withdrawal timeout not restore wallet funds immediately?\' without proving The bank may already have executed the transfer. The result can appear correct while Query and reconcile the same reference remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Top-up Withdrawal Reconciliation · Case 2 implementation answers \'Why must a withdrawal timeout not restore wallet funds immediately?\' without proving The bank may already have executed the transfer. The result can appear correct while Query and reconcile the same reference remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'The bank may already have executed the transfer. Restoration can enable double spending. Keep unknown funds unavailable. An unanswered bank request may already have moved funds. Restoring availability while the payout is unknown can let the customer spend funds already sent. Keep the original amount unavailable until an authoritative outcome permits the appropriate transition. Only 50 remains safely available under the stated policy. A timeout retains the reservation or liability state until reconciliation establishes a definite result.',
+    'common_mistake' => 'A local error while waiting describes the response, not the bank’s final action.',
+    'pitfall' => 'A local error while waiting describes the response, not the bank’s final action.',
   ),
   'content' => 
   array (

@@ -7,37 +7,18 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Multi-tenant SaaS · Case 2, apply it to the decision \'Why is accepting X-Tenant-ID without a membership check unsafe?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'The client controls the header. Authentication alone does not grant tenant access.
+    'objective' => 'Accept workspace selection without trusting its raw header as authorization.',
+    'explanation' => 'A tenant header can tell the server which workspace a user chose. It cannot prove membership. Resolve the requested workspace, verify the actor’s current membership and action authority, and only then propagate tenant context.
 
-The core idea
-Resolve and authorize membership server-side.
-
-Treat Multi-tenant SaaS · Case 2 as a contract at the boundary raised by this question: Why is accepting X-Tenant-ID without a membership check unsafe? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Multi-tenant SaaS · Case 2 from the scenario input through the decision point to the result for \'Why is accepting X-Tenant-ID without a membership check unsafe?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Multi-tenant SaaS · Case 2 and must resolve this concrete requirement: Why is accepting X-Tenant-ID without a membership check unsafe? Acceptance evidence covers The client controls the header, Authentication alone does not grant tenant access, Resolve and authorize membership server-side, Carry only validated context to downstream work, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Multi-tenant SaaS · Case 2 decision answers \'Why is accepting X-Tenant-ID without a membership check unsafe?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Multi-tenant SaaS · Case 2 implementation answers \'Why is accepting X-Tenant-ID without a membership check unsafe?\' without proving The client controls the header. The result can appear correct while Carry only validated context to downstream work remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Multi-tenant SaaS · Case 2 design for \'Why is accepting X-Tenant-ID without a membership check unsafe?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Multi-tenant SaaS · Case 2 for \'Why is accepting X-Tenant-ID without a membership check unsafe?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'The client controls the header. Authentication alone does not grant tenant access.',
-    'practical_example' => 'The team is implementing Multi-tenant SaaS · Case 2 and must resolve this concrete requirement: Why is accepting X-Tenant-ID without a membership check unsafe? Acceptance evidence covers The client controls the header, Authentication alone does not grant tenant access, Resolve and authorize membership server-side, Carry only validated context to downstream work, so the review can distinguish the intended result from a superficially successful implementation.',
+Determine the role for the actual workspace in this request. Keep chosen tenant and authenticated actor distinct when authorizing the operation. Specify which validated fields can move into the job payload.',
+    'plain_explanation' => 'A tenant header can tell the server which workspace a user chose. It cannot prove membership. Resolve the requested workspace, verify the actor’s current membership and action authority, and only then propagate tenant context.',
+    'practical_example' => 'The application resolves W4 but denies edit for its viewer. Editor rights in W8 do not transfer into W4.',
     'interview_question' => 'Why is accepting X-Tenant-ID without a membership check unsafe? Answer requirements: address The client controls the header; Authentication alone does not grant tenant access; Resolve and authorize membership server-side; Carry only validated context to downstream work. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'The client controls the header. Authentication alone does not grant tenant access. Resolve and authorize membership server-side. The client controls the header. Authentication alone does not grant tenant access. The main failure to prevent is: The Multi-tenant SaaS · Case 2 implementation answers \'Why is accepting X-Tenant-ID without a membership check unsafe?\' without proving The client controls the header. The result can appear correct while Carry only validated context to downstream work remains unverified, leaving the exact failure named by the question undetected. Verify The client controls the header with a focused assertion, state query, log, metric, or reproducible operational check for Multi-tenant SaaS · Case 2.',
+    'model_answer' => 'The client controls the header. Authentication alone does not grant tenant access. Resolve and authorize membership server-side. A tenant header can tell the server which workspace a user chose. It cannot prove membership. Resolve the requested workspace, verify the actor’s current membership and action authority, and only then propagate tenant context. The application resolves W4 but denies edit for its viewer. Editor rights in W8 do not transfer into W4.',
     'code' => NULL,
-    'reference_solution' => 'The client controls the header. Authentication alone does not grant tenant access. Resolve and authorize membership server-side. The client controls the header. Authentication alone does not grant tenant access. The main failure to prevent is: The Multi-tenant SaaS · Case 2 implementation answers \'Why is accepting X-Tenant-ID without a membership check unsafe?\' without proving The client controls the header. The result can appear correct while Carry only validated context to downstream work remains unverified, leaving the exact failure named by the question undetected. Verify The client controls the header with a focused assertion, state query, log, metric, or reproducible operational check for Multi-tenant SaaS · Case 2.',
-    'common_mistake' => 'The Multi-tenant SaaS · Case 2 implementation answers \'Why is accepting X-Tenant-ID without a membership check unsafe?\' without proving The client controls the header. The result can appear correct while Carry only validated context to downstream work remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Multi-tenant SaaS · Case 2 implementation answers \'Why is accepting X-Tenant-ID without a membership check unsafe?\' without proving The client controls the header. The result can appear correct while Carry only validated context to downstream work remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'The client controls the header. Authentication alone does not grant tenant access. Resolve and authorize membership server-side. A tenant header can tell the server which workspace a user chose. It cannot prove membership. Resolve the requested workspace, verify the actor’s current membership and action authority, and only then propagate tenant context. The application resolves W4 but denies edit for its viewer. Editor rights in W8 do not transfer into W4.',
+    'common_mistake' => 'A person’s strongest role is not a substitute for the role in the selected workspace.',
+    'pitfall' => 'A person’s strongest role is not a substitute for the role in the selected workspace.',
   ),
   'content' => 
   array (

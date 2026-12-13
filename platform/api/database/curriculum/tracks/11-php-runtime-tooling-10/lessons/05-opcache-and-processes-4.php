@@ -7,37 +7,18 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind OPcache and processes, apply it to the decision \'How do PHP-FPM, OPcache and a long-running queue worker affect code deployment and state?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'OPcache avoids recompilation but does not cache query results. Configure release-aware cache invalidation/reload for PHP-FPM, restart queue workers gracefully and use the documented reload procedure for long-lived HTTP workers.
+    'objective' => 'Determine which process is still using the previous release.',
+    'explanation' => 'OPcache stores compiled PHP instructions. A queue worker can separately hold an already-booted application in memory. Diagnose each runtime when two processes report different build versions.
 
-The core idea
-Keep shared business state outside process memory and verify a release identifier after deployment.
-
-Treat OPcache and processes as a contract at the boundary raised by this question: How do PHP-FPM, OPcache and a long-running queue worker affect code deployment and state? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace OPcache and processes from the scenario input through the decision point to the result for \'How do PHP-FPM, OPcache and a long-running queue worker affect code deployment and state?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing OPcache and processes and must resolve this concrete requirement: How do PHP-FPM, OPcache and a long-running queue worker affect code deployment and state? Acceptance evidence covers bytecode, worker restart, shared state, release verification, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible OPcache and processes decision answers \'How do PHP-FPM, OPcache and a long-running queue worker affect code deployment and state?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The OPcache and processes implementation answers \'How do PHP-FPM, OPcache and a long-running queue worker affect code deployment and state?\' without proving bytecode. The result can appear correct while release verification remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the OPcache and processes design for \'How do PHP-FPM, OPcache and a long-running queue worker affect code deployment and state?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of OPcache and processes for \'How do PHP-FPM, OPcache and a long-running queue worker affect code deployment and state?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'OPcache avoids recompilation but does not cache query results. Configure release-aware cache invalidation/reload for PHP-FPM, restart queue workers gracefully and use the documented reload procedure for long-lived HTTP workers.',
-    'practical_example' => 'The team is implementing OPcache and processes and must resolve this concrete requirement: How do PHP-FPM, OPcache and a long-running queue worker affect code deployment and state? Acceptance evidence covers bytecode, worker restart, shared state, release verification, so the review can distinguish the intended result from a superficially successful implementation.',
+The request path already loaded the new code. The worker predates the deployment and can keep old classes in memory across jobs. Use the documented graceful worker restart, then confirm each runtime reports the new release. If requests stay stale too, inspect the PHP runtime’s cache and deployment configuration separately.',
+    'plain_explanation' => 'OPcache stores compiled PHP instructions. A queue worker can separately hold an already-booted application in memory. Diagnose each runtime when two processes report different build versions.',
+    'practical_example' => 'A new job reports r42 after old workers finish and restart.',
     'interview_question' => 'How do PHP-FPM, OPcache and a long-running queue worker affect code deployment and state? Answer requirements: address bytecode; worker restart; shared state; release verification. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'OPcache avoids recompilation but does not cache query results. Configure release-aware cache invalidation/reload for PHP-FPM, restart queue workers gracefully and use the documented reload procedure for long-lived HTTP workers. Keep shared business state outside process memory and verify a release identifier after deployment. OPcache avoids recompilation but does not cache query results. Configure release-aware cache invalidation/reload for PHP-FPM, restart queue workers gracefully and use the documented reload procedure for long-lived HTTP workers. The main failure to prevent is: The OPcache and processes implementation answers \'How do PHP-FPM, OPcache and a long-running queue worker affect code deployment and state?\' without proving bytecode. The result can appear correct while release verification remains unverified, leaving the exact failure named by the question undetected. Verify bytecode with a focused assertion, state query, log, metric, or reproducible operational check for OPcache and processes.',
+    'model_answer' => 'OPcache avoids recompilation but does not cache query results. Configure release-aware cache invalidation/reload for PHP-FPM, restart queue workers gracefully and use the documented reload procedure for long-lived HTTP workers. Keep shared business state outside process memory and verify a release identifier after deployment. OPcache stores compiled PHP instructions. A queue worker can separately hold an already-booted application in memory. Diagnose each runtime when two processes report different build versions. A new job reports r42 after old workers finish and restart.',
     'code' => NULL,
-    'reference_solution' => 'OPcache avoids recompilation but does not cache query results. Configure release-aware cache invalidation/reload for PHP-FPM, restart queue workers gracefully and use the documented reload procedure for long-lived HTTP workers. Keep shared business state outside process memory and verify a release identifier after deployment. OPcache avoids recompilation but does not cache query results. Configure release-aware cache invalidation/reload for PHP-FPM, restart queue workers gracefully and use the documented reload procedure for long-lived HTTP workers. The main failure to prevent is: The OPcache and processes implementation answers \'How do PHP-FPM, OPcache and a long-running queue worker affect code deployment and state?\' without proving bytecode. The result can appear correct while release verification remains unverified, leaving the exact failure named by the question undetected. Verify bytecode with a focused assertion, state query, log, metric, or reproducible operational check for OPcache and processes.',
-    'common_mistake' => 'The OPcache and processes implementation answers \'How do PHP-FPM, OPcache and a long-running queue worker affect code deployment and state?\' without proving bytecode. The result can appear correct while release verification remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The OPcache and processes implementation answers \'How do PHP-FPM, OPcache and a long-running queue worker affect code deployment and state?\' without proving bytecode. The result can appear correct while release verification remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'OPcache avoids recompilation but does not cache query results. Configure release-aware cache invalidation/reload for PHP-FPM, restart queue workers gracefully and use the documented reload procedure for long-lived HTTP workers. Keep shared business state outside process memory and verify a release identifier after deployment. OPcache stores compiled PHP instructions. A queue worker can separately hold an already-booted application in memory. Diagnose each runtime when two processes report different build versions. A new job reports r42 after old workers finish and restart.',
+    'common_mistake' => 'Compare process age and build fingerprints before changing caches.',
+    'pitfall' => 'Compare process age and build fingerprints before changing caches.',
   ),
   'content' => 
   array (

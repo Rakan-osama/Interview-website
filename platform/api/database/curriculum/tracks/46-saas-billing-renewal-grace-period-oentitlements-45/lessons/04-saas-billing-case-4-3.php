@@ -7,37 +7,18 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind SaaS Billing · Case 4, apply it to the decision \'How do you implement a mid-cycle upgrade with proration and late payment?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Quote effective date and proration clearly. Store the accepted price and plan version.
+    'objective' => 'Review an upgrade quote that was accepted before expiry but paid after a newer plan change.',
+    'explanation' => 'A mid-cycle upgrade changes price and feature limits over time. Quote a concrete effective date and proration under versioned rules. Decide whether a privileged entitlement begins before payment, after payment, or under a documented temporary policy.
 
-The core idea
-Coordinate collection and entitlement policy.
-
-Treat SaaS Billing · Case 4 as a contract at the boundary raised by this question: How do you implement a mid-cycle upgrade with proration and late payment? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace SaaS Billing · Case 4 from the scenario input through the decision point to the result for \'How do you implement a mid-cycle upgrade with proration and late payment?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing SaaS Billing · Case 4 and must resolve this concrete requirement: How do you implement a mid-cycle upgrade with proration and late payment? Acceptance evidence covers Quote effective date and proration clearly, Store the accepted price and plan version, Coordinate collection and entitlement policy, Make retries and late results safe, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible SaaS Billing · Case 4 decision answers \'How do you implement a mid-cycle upgrade with proration and late payment?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The SaaS Billing · Case 4 implementation answers \'How do you implement a mid-cycle upgrade with proration and late payment?\' without proving Quote effective date and proration clearly. The result can appear correct while Make retries and late results safe remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the SaaS Billing · Case 4 design for \'How do you implement a mid-cycle upgrade with proration and late payment?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of SaaS Billing · Case 4 for \'How do you implement a mid-cycle upgrade with proration and late payment?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Quote effective date and proration clearly. Store the accepted price and plan version.',
-    'practical_example' => 'The team is implementing SaaS Billing · Case 4 and must resolve this concrete requirement: How do you implement a mid-cycle upgrade with proration and late payment? Acceptance evidence covers Quote effective date and proration clearly, Store the accepted price and plan version, Coordinate collection and entitlement policy, Make retries and late results safe, so the review can distinguish the intended result from a superficially successful implementation.',
+Preserve accepted quote details and collection identity. Decide how the payment result is checked against current plan decisions. Design outcomes for confirmed applicable payment, stale payment, and retries.',
+    'plain_explanation' => 'A mid-cycle upgrade changes price and feature limits over time. Quote a concrete effective date and proration under versioned rules. Decide whether a privileged entitlement begins before payment, after payment, or under a documented temporary policy.',
+    'practical_example' => 'The accepted price remains traceable. A valid confirmed payment activates the approved version only if still applicable; a stale payment follows reconciliation rather than overwriting newer intent.',
     'interview_question' => 'How do you implement a mid-cycle upgrade with proration and late payment? Answer requirements: address Quote effective date and proration clearly; Store the accepted price and plan version; Coordinate collection and entitlement policy; Make retries and late results safe. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Quote effective date and proration clearly. Store the accepted price and plan version. Coordinate collection and entitlement policy. Quote effective date and proration clearly. Store the accepted price and plan version. The main failure to prevent is: The SaaS Billing · Case 4 implementation answers \'How do you implement a mid-cycle upgrade with proration and late payment?\' without proving Quote effective date and proration clearly. The result can appear correct while Make retries and late results safe remains unverified, leaving the exact failure named by the question undetected. Verify Quote effective date and proration clearly with a focused assertion, state query, log, metric, or reproducible operational check for SaaS Billing · Case 4.',
+    'model_answer' => 'Quote effective date and proration clearly. Store the accepted price and plan version. Coordinate collection and entitlement policy. A mid-cycle upgrade changes price and feature limits over time. Quote a concrete effective date and proration under versioned rules. Decide whether a privileged entitlement begins before payment, after payment, or under a documented temporary policy. The accepted price remains traceable. A valid confirmed payment activates the approved version only if still applicable; a stale payment follows reconciliation rather than overwriting newer intent.',
     'code' => NULL,
-    'reference_solution' => 'Quote effective date and proration clearly. Store the accepted price and plan version. Coordinate collection and entitlement policy. Quote effective date and proration clearly. Store the accepted price and plan version. The main failure to prevent is: The SaaS Billing · Case 4 implementation answers \'How do you implement a mid-cycle upgrade with proration and late payment?\' without proving Quote effective date and proration clearly. The result can appear correct while Make retries and late results safe remains unverified, leaving the exact failure named by the question undetected. Verify Quote effective date and proration clearly with a focused assertion, state query, log, metric, or reproducible operational check for SaaS Billing · Case 4.',
-    'common_mistake' => 'The SaaS Billing · Case 4 implementation answers \'How do you implement a mid-cycle upgrade with proration and late payment?\' without proving Quote effective date and proration clearly. The result can appear correct while Make retries and late results safe remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The SaaS Billing · Case 4 implementation answers \'How do you implement a mid-cycle upgrade with proration and late payment?\' without proving Quote effective date and proration clearly. The result can appear correct while Make retries and late results safe remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Quote effective date and proration clearly. Store the accepted price and plan version. Coordinate collection and entitlement policy. A mid-cycle upgrade changes price and feature limits over time. Quote a concrete effective date and proration under versioned rules. Decide whether a privileged entitlement begins before payment, after payment, or under a documented temporary policy. The accepted price remains traceable. A valid confirmed payment activates the approved version only if still applicable; a stale payment follows reconciliation rather than overwriting newer intent.',
+    'common_mistake' => 'The payment can remain valid as a financial fact even when it cannot apply an old plan transition.',
+    'pitfall' => 'The payment can remain valid as a financial fact even when it cannot apply an old plan transition.',
   ),
   'content' => 
   array (

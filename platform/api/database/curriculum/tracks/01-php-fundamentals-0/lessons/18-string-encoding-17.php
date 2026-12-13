@@ -7,37 +7,18 @@ return array (
   'position' => 17,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind String encoding, apply it to the decision \'A user’s Arabic name is truncated incorrectly by substr. How do you handle Unicode and user-perceived characters?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Specify UTF-8 throughout input, storage and output. Use mb_substr for multibyte code points and grapheme_substr when the requirement is user-perceived characters and intl is available.
+    'objective' => 'Limit valid UTF-8 labels by Unicode code points.',
+    'explanation' => 'UTF-8 can represent one code point with several bytes. Use the unit required by the limit. Byte counts, code-point counts, and user-perceived character counts can all differ.
 
-The core idea
-Validate encoding, avoid byte-length assumptions and test Arabic text, combining marks and emoji sequences.
-
-Treat String encoding as a contract at the boundary raised by this question: A user’s Arabic name is truncated incorrectly by substr. How do you handle Unicode and user-perceived characters? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace String encoding from the scenario input through the decision point to the result for \'A user’s Arabic name is truncated incorrectly by substr. How do you handle Unicode and user-perceived characters?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing String encoding and must resolve this concrete requirement: A user’s Arabic name is truncated incorrectly by substr. How do you handle Unicode and user-perceived characters? Acceptance evidence covers UTF-8, multibyte, graphemes, tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible String encoding decision answers \'A user’s Arabic name is truncated incorrectly by substr. How do you handle Unicode and user-perceived characters?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The String encoding implementation answers \'A user’s Arabic name is truncated incorrectly by substr. How do you handle Unicode and user-perceived characters?\' without proving UTF-8. The result can appear correct while tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the String encoding design for \'A user’s Arabic name is truncated incorrectly by substr. How do you handle Unicode and user-perceived characters?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of String encoding for \'A user’s Arabic name is truncated incorrectly by substr. How do you handle Unicode and user-perceived characters?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Specify UTF-8 throughout input, storage and output. Use mb_substr for multibyte code points and grapheme_substr when the requirement is user-perceived characters and intl is available.',
-    'practical_example' => 'The team is implementing String encoding and must resolve this concrete requirement: A user’s Arabic name is truncated incorrectly by substr. How do you handle Unicode and user-perceived characters? Acceptance evidence covers UTF-8, multibyte, graphemes, tests, so the review can distinguish the intended result from a superficially successful implementation.',
+The visible sample café uses four code points. Its precomposed é is two bytes in UTF-8, making the entire label five bytes. strlen counts bytes, so the starter rejects a label that fits the four-code-point rule. Validate UTF-8 with mb_check_encoding and use mb_strlen with the explicit encoding. That makes the unit independent of the server’s default encoding. A decomposed e plus combining accent counts as two code points. If the requirement counts what users see as one character, choose grapheme segmentation instead.',
+    'plain_explanation' => 'UTF-8 can represent one code point with several bytes. Use the unit required by the limit. Byte counts, code-point counts, and user-perceived character counts can all differ.',
+    'practical_example' => 'Starter prints Rejected. Fixed prints Accepted. This lab requires PHP mbstring.',
     'interview_question' => 'A user’s Arabic name is truncated incorrectly by substr. How do you handle Unicode and user-perceived characters? Answer requirements: address UTF-8; multibyte; graphemes; tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Specify UTF-8 throughout input, storage and output. Use mb_substr for multibyte code points and grapheme_substr when the requirement is user-perceived characters and intl is available. Validate encoding, avoid byte-length assumptions and test Arabic text, combining marks and emoji sequences. Specify UTF-8 throughout input, storage and output. Use mb_substr for multibyte code points and grapheme_substr when the requirement is user-perceived characters and intl is available. The main failure to prevent is: The String encoding implementation answers \'A user’s Arabic name is truncated incorrectly by substr. How do you handle Unicode and user-perceived characters?\' without proving UTF-8. The result can appear correct while tests remains unverified, leaving the exact failure named by the question undetected. Verify UTF-8 with a focused assertion, state query, log, metric, or reproducible operational check for String encoding.',
+    'model_answer' => 'Specify UTF-8 throughout input, storage and output. Use mb_substr for multibyte code points and grapheme_substr when the requirement is user-perceived characters and intl is available. Validate encoding, avoid byte-length assumptions and test Arabic text, combining marks and emoji sequences. UTF-8 can represent one code point with several bytes. Use the unit required by the limit. Byte counts, code-point counts, and user-perceived character counts can all differ. Starter prints Rejected. Fixed prints Accepted. This lab requires PHP mbstring.',
     'code' => NULL,
-    'reference_solution' => 'Specify UTF-8 throughout input, storage and output. Use mb_substr for multibyte code points and grapheme_substr when the requirement is user-perceived characters and intl is available. Validate encoding, avoid byte-length assumptions and test Arabic text, combining marks and emoji sequences. Specify UTF-8 throughout input, storage and output. Use mb_substr for multibyte code points and grapheme_substr when the requirement is user-perceived characters and intl is available. The main failure to prevent is: The String encoding implementation answers \'A user’s Arabic name is truncated incorrectly by substr. How do you handle Unicode and user-perceived characters?\' without proving UTF-8. The result can appear correct while tests remains unverified, leaving the exact failure named by the question undetected. Verify UTF-8 with a focused assertion, state query, log, metric, or reproducible operational check for String encoding.',
-    'common_mistake' => 'The String encoding implementation answers \'A user’s Arabic name is truncated incorrectly by substr. How do you handle Unicode and user-perceived characters?\' without proving UTF-8. The result can appear correct while tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The String encoding implementation answers \'A user’s Arabic name is truncated incorrectly by substr. How do you handle Unicode and user-perceived characters?\' without proving UTF-8. The result can appear correct while tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Specify UTF-8 throughout input, storage and output. Use mb_substr for multibyte code points and grapheme_substr when the requirement is user-perceived characters and intl is available. Validate encoding, avoid byte-length assumptions and test Arabic text, combining marks and emoji sequences. UTF-8 can represent one code point with several bytes. Use the unit required by the limit. Byte counts, code-point counts, and user-perceived character counts can all differ. Starter prints Rejected. Fixed prints Accepted. This lab requires PHP mbstring.',
+    'common_mistake' => 'Check the UTF-8 encoding first, then use a function that counts code points.',
+    'pitfall' => 'Check the UTF-8 encoding first, then use a function that counts code points.',
   ),
   'content' => 
   array (

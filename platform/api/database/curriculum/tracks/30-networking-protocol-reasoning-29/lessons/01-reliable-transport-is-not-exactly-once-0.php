@@ -7,37 +7,18 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Reliable transport is not exactly-once, apply it to the decision \'TCP delivered a request, then the response connection broke after the server committed. What should a client do?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Treat the business outcome as unknown. Retry only with a supported idempotency strategy or query operation status, retain request identity and reconcile.
+    'objective' => 'Trace an invoice request that times out after the server commits it.',
+    'explanation' => 'TCP delivers an ordered byte stream while the connection works. That does not tell a caller whether a business write committed if the response disappears. A retry needs a stable operation identity and an application-level record of the effect.
 
-The core idea
-TCP ordering/reliability does not create exactly-once application effects.
-
-Treat Reliable transport is not exactly-once as a contract at the boundary raised by this question: TCP delivered a request, then the response connection broke after the server committed. What should a client do? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Reliable transport is not exactly-once from the scenario input through the decision point to the result for \'TCP delivered a request, then the response connection broke after the server committed. What should a client do?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Reliable transport is not exactly-once and must resolve this concrete requirement: TCP delivered a request, then the response connection broke after the server committed. What should a client do? Acceptance evidence covers unknown outcome, request identity, reconciliation, transport scope, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Reliable transport is not exactly-once decision answers \'TCP delivered a request, then the response connection broke after the server committed. What should a client do?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Reliable transport is not exactly-once implementation answers \'TCP delivered a request, then the response connection broke after the server committed. What should a client do?\' without proving unknown outcome. The result can appear correct while transport scope remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Reliable transport is not exactly-once design for \'TCP delivered a request, then the response connection broke after the server committed. What should a client do?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Reliable transport is not exactly-once for \'TCP delivered a request, then the response connection broke after the server committed. What should a client do?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Treat the business outcome as unknown. Retry only with a supported idempotency strategy or query operation status, retain request identity and reconcile.',
-    'practical_example' => 'The team is implementing Reliable transport is not exactly-once and must resolve this concrete requirement: TCP delivered a request, then the response connection broke after the server committed. What should a client do? Acceptance evidence covers unknown outcome, request identity, reconciliation, transport scope, so the review can distinguish the intended result from a superficially successful implementation.',
+Identify the latest state the client can actually confirm. Decide where the operation identity and outcome should persist. Specify what to do if the same ID arrives with a different request payload.',
+    'plain_explanation' => 'TCP delivers an ordered byte stream while the connection works. That does not tell a caller whether a business write committed if the response disappears. A retry needs a stable operation identity and an application-level record of the effect.',
+    'practical_example' => 'A timed-out caller has an uncertain outcome. The server uses durable operation state to return invoice 31 for the legitimate retry.',
     'interview_question' => 'TCP delivered a request, then the response connection broke after the server committed. What should a client do? Answer requirements: address unknown outcome; request identity; reconciliation; transport scope. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Treat the business outcome as unknown. Retry only with a supported idempotency strategy or query operation status, retain request identity and reconcile. TCP ordering/reliability does not create exactly-once application effects. Treat the business outcome as unknown. Retry only with a supported idempotency strategy or query operation status, retain request identity and reconcile. The main failure to prevent is: The Reliable transport is not exactly-once implementation answers \'TCP delivered a request, then the response connection broke after the server committed. What should a client do?\' without proving unknown outcome. The result can appear correct while transport scope remains unverified, leaving the exact failure named by the question undetected. Verify unknown outcome with a focused assertion, state query, log, metric, or reproducible operational check for Reliable transport is not exactly-once.',
+    'model_answer' => 'Treat the business outcome as unknown. Retry only with a supported idempotency strategy or query operation status, retain request identity and reconcile. TCP ordering/reliability does not create exactly-once application effects. TCP delivers an ordered byte stream while the connection works. That does not tell a caller whether a business write committed if the response disappears. A retry needs a stable operation identity and an application-level record of the effect. A timed-out caller has an uncertain outcome. The server uses durable operation state to return invoice 31 for the legitimate retry.',
     'code' => NULL,
-    'reference_solution' => 'Treat the business outcome as unknown. Retry only with a supported idempotency strategy or query operation status, retain request identity and reconcile. TCP ordering/reliability does not create exactly-once application effects. Treat the business outcome as unknown. Retry only with a supported idempotency strategy or query operation status, retain request identity and reconcile. The main failure to prevent is: The Reliable transport is not exactly-once implementation answers \'TCP delivered a request, then the response connection broke after the server committed. What should a client do?\' without proving unknown outcome. The result can appear correct while transport scope remains unverified, leaving the exact failure named by the question undetected. Verify unknown outcome with a focused assertion, state query, log, metric, or reproducible operational check for Reliable transport is not exactly-once.',
-    'common_mistake' => 'The Reliable transport is not exactly-once implementation answers \'TCP delivered a request, then the response connection broke after the server committed. What should a client do?\' without proving unknown outcome. The result can appear correct while transport scope remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Reliable transport is not exactly-once implementation answers \'TCP delivered a request, then the response connection broke after the server committed. What should a client do?\' without proving unknown outcome. The result can appear correct while transport scope remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Treat the business outcome as unknown. Retry only with a supported idempotency strategy or query operation status, retain request identity and reconcile. TCP ordering/reliability does not create exactly-once application effects. TCP delivers an ordered byte stream while the connection works. That does not tell a caller whether a business write committed if the response disappears. A retry needs a stable operation identity and an application-level record of the effect. A timed-out caller has an uncertain outcome. The server uses durable operation state to return invoice 31 for the legitimate retry.',
+    'common_mistake' => 'Transport acknowledgment and application commitment are separate observations.',
+    'pitfall' => 'Transport acknowledgment and application commitment are separate observations.',
   ),
   'content' => 
   array (

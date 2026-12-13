@@ -17,8 +17,8 @@ return [
         'summary' => 'Design maintainable boundaries, protect concurrent data changes and ship a tested feature with observable failure handling.',
         'outcomes' => ['Apply SOLID with justified boundaries', 'Protect transactional invariants', 'Choose algorithms and indexes from workload', 'Operate queues and release compatible changes'],
         'modules' => [
-            ['Design and change', ['1-1', '1-4', '1-2', '1-5', '1-0', 'foundation:cohesion-coupling', 'foundation:modular-monoliths', 'foundation:ports-adapters', '31-1', '31-2', '31-3']],
-            ['Cost and concurrency', ['foundation:amortized-analysis', 'foundation:hashing-collisions', 'foundation:sorting-stability', 'foundation:processes-threads', 'foundation:virtual-memory', 'foundation:file-descriptors', 'foundation:atomicity-races', '5-1', '5-5', '5-8', '20-5']],
+            ['Design and change', ['1-1', '1-4', '1-2', '1-5', '1-0', 'foundation:cohesion-coupling', 'foundation:modular-monoliths', 'foundation:ports-adapters', '31-1', '31-2', '31-3', 'php-oop:object-relationships', 'enterprise-patterns:specification']],
+            ['Cost and concurrency', ['foundation:amortized-analysis', 'foundation:hashing-collisions', 'foundation:sorting-stability', 'foundation:processes-threads', 'foundation:virtual-memory', 'foundation:file-descriptors', 'foundation:atomicity-races', '5-1', '5-5', '5-8', '20-5', 'mysql:execution-plans', 'sql-analytics:window-frames', 'php-runtime:fibers']],
             ['Reliable application work', ['14-0', '14-4', '15-0', '15-2', '6-0', '6-6', '18-4', '18-5', '18-8', '22-7']],
             ['Deliver and maintain', ['foundation:requirements-verification', 'foundation:iterative-risk', 'foundation:technical-debt', '22-3', '34-2', '34-3', '17-3', '22-4']],
         ],
@@ -30,7 +30,7 @@ return [
         'modules' => [
             ['Advanced reasoning', ['foundation:balanced-search-trees', 'foundation:tries-prefixes', 'foundation:backtracking', 'foundation:dijkstra', 'foundation:visibility-ordering', 'foundation:logical-clocks', '27-0', '27-2', '27-3']],
             ['Distributed boundaries', ['8-5', '32-0', '32-1', '32-2', '32-3', '32-4', 'distributed-systems:outbox-replay', 'foundation:cqrs-event-sourcing', '31-4']],
-            ['Capacity and recovery', ['33-0', '33-1', '33-2', '33-3', '33-4', '20-6', '30-2', '30-3', '35-2', '21-5']],
+            ['Capacity and recovery', ['33-0', '33-1', '33-2', '33-3', '33-4', '20-6', '30-2', '30-3', '35-2', '21-5', 'mysql:buffer-pool', 'mysql:optimizer-statistics', 'warehouse:gold', 'warehouse:cdc-incremental', 'warehouse:late-data']],
             ['Technical leadership', ['37-0', '37-1', '37-2', '37-3', '37-4', 'se:engineering-practice:cost-engineering', 'se:engineering-practice:incident-response', 'se:delivery:12']],
         ],
     ],

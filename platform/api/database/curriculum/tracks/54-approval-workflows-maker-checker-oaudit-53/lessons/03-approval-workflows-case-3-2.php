@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Approval Workflows · Case 3, apply it to the decision \'Should approved mean that a bank payout has completed?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Approval only grants permission to execute. Track execution and provider evidence separately.
+    'objective' => 'Report payout status accurately after the bank request times out.',
+    'explanation' => 'Approval permits an operation to attempt execution. Submission, uncertain response, and confirmed settlement are separate states. Keep the original provider operation identity until an authoritative result establishes completion.
 
-The core idea
-Represent unknown external outcomes.
-
-Treat Approval Workflows · Case 3 as a contract at the boundary raised by this question: Should approved mean that a bank payout has completed? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Approval Workflows · Case 3 from the scenario input through the decision point to the result for \'Should approved mean that a bank payout has completed?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Approval Workflows · Case 3 and must resolve this concrete requirement: Should approved mean that a bank payout has completed? Acceptance evidence covers Approval only grants permission to execute, Track execution and provider evidence separately, Represent unknown external outcomes, Reconcile using the same operation reference, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Approval Workflows · Case 3 decision answers \'Should approved mean that a bank payout has completed?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Approval Workflows · Case 3 implementation answers \'Should approved mean that a bank payout has completed?\' without proving Approval only grants permission to execute. The result can appear correct while Reconcile using the same operation reference remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Approval Workflows · Case 3 design for \'Should approved mean that a bank payout has completed?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Approval Workflows · Case 3 for \'Should approved mean that a bank payout has completed?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Approval only grants permission to execute. Track execution and provider evidence separately.',
-    'practical_example' => 'The team is implementing Approval Workflows · Case 3 and must resolve this concrete requirement: Should approved mean that a bank payout has completed? Acceptance evidence covers Approval only grants permission to execute, Track execution and provider evidence separately, Represent unknown external outcomes, Reconcile using the same operation reference, so the review can distinguish the intended result from a superficially successful implementation.',
+Mark which evidence establishes permission, attempted execution, and outcome. Display a specific unknown or processing state until reconciliation. Use the saved original reference to verify provider completion.',
+    'plain_explanation' => 'Approval permits an operation to attempt execution. Submission, uncertain response, and confirmed settlement are separate states. Keep the original provider operation identity until an authoritative result establishes completion.',
+    'practical_example' => 'The dashboard distinguishes approved from submitted and unknown. It shows completed only after authoritative payout evidence.',
     'interview_question' => 'Should approved mean that a bank payout has completed? Answer requirements: address Approval only grants permission to execute; Track execution and provider evidence separately; Represent unknown external outcomes; Reconcile using the same operation reference. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Approval only grants permission to execute. Track execution and provider evidence separately. Represent unknown external outcomes. Approval only grants permission to execute. Track execution and provider evidence separately. The main failure to prevent is: The Approval Workflows · Case 3 implementation answers \'Should approved mean that a bank payout has completed?\' without proving Approval only grants permission to execute. The result can appear correct while Reconcile using the same operation reference remains unverified, leaving the exact failure named by the question undetected. Verify Approval only grants permission to execute with a focused assertion, state query, log, metric, or reproducible operational check for Approval Workflows · Case 3.',
+    'model_answer' => 'Approval only grants permission to execute. Track execution and provider evidence separately. Represent unknown external outcomes. Approval permits an operation to attempt execution. Submission, uncertain response, and confirmed settlement are separate states. Keep the original provider operation identity until an authoritative result establishes completion. The dashboard distinguishes approved from submitted and unknown. It shows completed only after authoritative payout evidence.',
     'code' => NULL,
-    'reference_solution' => 'Approval only grants permission to execute. Track execution and provider evidence separately. Represent unknown external outcomes. Approval only grants permission to execute. Track execution and provider evidence separately. The main failure to prevent is: The Approval Workflows · Case 3 implementation answers \'Should approved mean that a bank payout has completed?\' without proving Approval only grants permission to execute. The result can appear correct while Reconcile using the same operation reference remains unverified, leaving the exact failure named by the question undetected. Verify Approval only grants permission to execute with a focused assertion, state query, log, metric, or reproducible operational check for Approval Workflows · Case 3.',
-    'common_mistake' => 'The Approval Workflows · Case 3 implementation answers \'Should approved mean that a bank payout has completed?\' without proving Approval only grants permission to execute. The result can appear correct while Reconcile using the same operation reference remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Approval Workflows · Case 3 implementation answers \'Should approved mean that a bank payout has completed?\' without proving Approval only grants permission to execute. The result can appear correct while Reconcile using the same operation reference remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Approval only grants permission to execute. Track execution and provider evidence separately. Represent unknown external outcomes. Approval permits an operation to attempt execution. Submission, uncertain response, and confirmed settlement are separate states. Keep the original provider operation identity until an authoritative result establishes completion. The dashboard distinguishes approved from submitted and unknown. It shows completed only after authoritative payout evidence.',
+    'common_mistake' => 'An approved action is eligible work. It is not confirmation of a separate provider action.',
+    'pitfall' => 'An approved action is eligible work. It is not confirmation of a separate provider action.',
   ),
   'content' => 
   array (

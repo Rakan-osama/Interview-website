@@ -7,37 +7,18 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Booking · Case 2, apply it to the decision \'A hold expires, B reserves it, then A payment succeeds. What happens?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Keep B allocation intact. Treat A as paid but unallocated.
+    'objective' => 'Resolve a captured payment after the original allocation was reassigned.',
+    'explanation' => 'A hold and a payment are distinct facts. When a hold expires, another customer may legally receive the allocation. A verified late payment for the expired hold must enter a refund or review path without stealing another booking.
 
-The core idea
-Start one linked refund or review workflow.
-
-Treat Booking · Case 2 as a contract at the boundary raised by this question: A hold expires, B reserves it, then A payment succeeds. What happens? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Booking · Case 2 from the scenario input through the decision point to the result for \'A hold expires, B reserves it, then A payment succeeds. What happens?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Booking · Case 2 and must resolve this concrete requirement: A hold expires, B reserves it, then A payment succeeds. What happens? Acceptance evidence covers Keep B allocation intact, Treat A as paid but unallocated, Start one linked refund or review workflow, Reconcile unknown refund outcomes, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Booking · Case 2 decision answers \'A hold expires, B reserves it, then A payment succeeds. What happens?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Booking · Case 2 implementation answers \'A hold expires, B reserves it, then A payment succeeds. What happens?\' without proving Keep B allocation intact. The result can appear correct while Reconcile unknown refund outcomes remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Booking · Case 2 design for \'A hold expires, B reserves it, then A payment succeeds. What happens?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Booking · Case 2 for \'A hold expires, B reserves it, then A payment succeeds. What happens?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Keep B allocation intact. Treat A as paid but unallocated.',
-    'practical_example' => 'The team is implementing Booking · Case 2 and must resolve this concrete requirement: A hold expires, B reserves it, then A payment succeeds. What happens? Acceptance evidence covers Keep B allocation intact, Treat A as paid but unallocated, Start one linked refund or review workflow, Reconcile unknown refund outcomes, so the review can distinguish the intended result from a superficially successful implementation.',
+Record current allocation and payment truth independently. Create one linked resolution record for A’s verified charge. Explain how retries determine a refund already happened.',
+    'plain_explanation' => 'A hold and a payment are distinct facts. When a hold expires, another customer may legally receive the allocation. A verified late payment for the expired hold must enter a refund or review path without stealing another booking.',
+    'practical_example' => 'B keeps the seat. A is recorded as paid but unallocated and has one linked refund or review resolution.',
     'interview_question' => 'A hold expires, B reserves it, then A payment succeeds. What happens? Answer requirements: address Keep B allocation intact; Treat A as paid but unallocated; Start one linked refund or review workflow; Reconcile unknown refund outcomes. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Keep B allocation intact. Treat A as paid but unallocated. Start one linked refund or review workflow. Keep B allocation intact. Treat A as paid but unallocated. The main failure to prevent is: The Booking · Case 2 implementation answers \'A hold expires, B reserves it, then A payment succeeds. What happens?\' without proving Keep B allocation intact. The result can appear correct while Reconcile unknown refund outcomes remains unverified, leaving the exact failure named by the question undetected. Verify Keep B allocation intact with a focused assertion, state query, log, metric, or reproducible operational check for Booking · Case 2.',
+    'model_answer' => 'Keep B allocation intact. Treat A as paid but unallocated. Start one linked refund or review workflow. A hold and a payment are distinct facts. When a hold expires, another customer may legally receive the allocation. A verified late payment for the expired hold must enter a refund or review path without stealing another booking. B keeps the seat. A is recorded as paid but unallocated and has one linked refund or review resolution.',
     'code' => NULL,
-    'reference_solution' => 'Keep B allocation intact. Treat A as paid but unallocated. Start one linked refund or review workflow. Keep B allocation intact. Treat A as paid but unallocated. The main failure to prevent is: The Booking · Case 2 implementation answers \'A hold expires, B reserves it, then A payment succeeds. What happens?\' without proving Keep B allocation intact. The result can appear correct while Reconcile unknown refund outcomes remains unverified, leaving the exact failure named by the question undetected. Verify Keep B allocation intact with a focused assertion, state query, log, metric, or reproducible operational check for Booking · Case 2.',
-    'common_mistake' => 'The Booking · Case 2 implementation answers \'A hold expires, B reserves it, then A payment succeeds. What happens?\' without proving Keep B allocation intact. The result can appear correct while Reconcile unknown refund outcomes remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Booking · Case 2 implementation answers \'A hold expires, B reserves it, then A payment succeeds. What happens?\' without proving Keep B allocation intact. The result can appear correct while Reconcile unknown refund outcomes remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Keep B allocation intact. Treat A as paid but unallocated. Start one linked refund or review workflow. A hold and a payment are distinct facts. When a hold expires, another customer may legally receive the allocation. A verified late payment for the expired hold must enter a refund or review path without stealing another booking. B keeps the seat. A is recorded as paid but unallocated and has one linked refund or review resolution.',
+    'common_mistake' => 'The callback changes what you know about the payment. It cannot restore a previously lost allocation by itself.',
+    'pitfall' => 'The callback changes what you know about the payment. It cannot restore a previously lost allocation by itself.',
   ),
   'content' => 
   array (

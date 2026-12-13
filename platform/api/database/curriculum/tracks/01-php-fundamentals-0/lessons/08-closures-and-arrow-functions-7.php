@@ -7,37 +7,20 @@ return array (
   'position' => 7,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Closures and arrow functions, apply it to the decision \'A closure captures $rate, then $rate changes. Compare use ($rate), use (&$rate), and an arrow function.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'use ($rate) captures the value when the closure is created; use (&$rate) observes changes through a reference. An arrow function implicitly captures by value.
+    'objective' => 'Use the current fee supplied by each iteration to compute its quote.',
+    'explanation' => 'A closure can use values from its surrounding code. An arrow function captures those variables by value when it is created. If a quoting rule needs to use a new fee each call, pass that fee explicitly.
 
-The core idea
-For objects, by-value capture still carries an identifier to the same object; prefer explicit, side-effect-free calculations for pricing.
+A closure is a function value. Callers provide its arguments each time they invoke it. Capture is separate. It gives the function access to values from where it was created. An arrow function captures outside variables by value automatically.
 
-Treat Closures and arrow functions as a contract at the boundary raised by this question: A closure captures $rate, then $rate changes. Compare use ($rate), use (&$rate), and an arrow function. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Closures and arrow functions from the scenario input through the decision point to the result for \'A closure captures $rate, then $rate changes. Compare use ($rate), use (&$rate), and an arrow function.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Closures and arrow functions and must resolve this concrete requirement: A closure captures $rate, then $rate changes. Compare use ($rate), use (&$rate), and an arrow function. Acceptance evidence covers value capture, reference capture, arrow capture, object nuance, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Closures and arrow functions decision answers \'A closure captures $rate, then $rate changes. Compare use ($rate), use (&$rate), and an arrow function.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Closures and arrow functions implementation answers \'A closure captures $rate, then $rate changes. Compare use ($rate), use (&$rate), and an arrow function.\' without proving value capture. The result can appear correct while object nuance remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Closures and arrow functions design for \'A closure captures $rate, then $rate changes. Compare use ($rate), use (&$rate), and an arrow function.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Closures and arrow functions for \'A closure captures $rate, then $rate changes. Compare use ($rate), use (&$rate), and an arrow function.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'use ($rate) captures the value when the closure is created; use (&$rate) observes changes through a reference. An arrow function implicitly captures by value.',
-    'practical_example' => 'The team is implementing Closures and arrow functions and must resolve this concrete requirement: A closure captures $rate, then $rate changes. Compare use ($rate), use (&$rate), and an arrow function. Acceptance evidence covers value capture, reference capture, arrow capture, object nuance, so the review can distinguish the intended result from a superficially successful implementation.',
+Capture the price or fee when making a quote that must stay stable. Use reference capture only when the function deliberately needs the current variable. Capturing a mutable object by value still shares the object itself.',
+    'plain_explanation' => 'A closure can use values from its surrounding code. An arrow function captures those variables by value when it is created. If a quoting rule needs to use a new fee each call, pass that fee explicitly.',
+    'practical_example' => 'Starter: [1100,1100]. Fixed: [1200,1350].',
     'interview_question' => 'A closure captures $rate, then $rate changes. Compare use ($rate), use (&$rate), and an arrow function. Answer requirements: address value capture; reference capture; arrow capture; object nuance. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'use ($rate) captures the value when the closure is created; use (&$rate) observes changes through a reference. An arrow function implicitly captures by value. For objects, by-value capture still carries an identifier to the same object; prefer explicit, side-effect-free calculations for pricing. use ($rate) captures the value when the closure is created; use (&$rate) observes changes through a reference. An arrow function implicitly captures by value. The main failure to prevent is: The Closures and arrow functions implementation answers \'A closure captures $rate, then $rate changes. Compare use ($rate), use (&$rate), and an arrow function.\' without proving value capture. The result can appear correct while object nuance remains unverified, leaving the exact failure named by the question undetected. Verify value capture with a focused assertion, state query, log, metric, or reproducible operational check for Closures and arrow functions.',
+    'model_answer' => 'use ($rate) captures the value when the closure is created; use (&$rate) observes changes through a reference. An arrow function implicitly captures by value. For objects, by-value capture still carries an identifier to the same object; prefer explicit, side-effect-free calculations for pricing. A closure can use values from its surrounding code. An arrow function captures those variables by value when it is created. If a quoting rule needs to use a new fee each call, pass that fee explicitly. Starter: [1100,1100]. Fixed: [1200,1350].',
     'code' => NULL,
-    'reference_solution' => 'use ($rate) captures the value when the closure is created; use (&$rate) observes changes through a reference. An arrow function implicitly captures by value. For objects, by-value capture still carries an identifier to the same object; prefer explicit, side-effect-free calculations for pricing. use ($rate) captures the value when the closure is created; use (&$rate) observes changes through a reference. An arrow function implicitly captures by value. The main failure to prevent is: The Closures and arrow functions implementation answers \'A closure captures $rate, then $rate changes. Compare use ($rate), use (&$rate), and an arrow function.\' without proving value capture. The result can appear correct while object nuance remains unverified, leaving the exact failure named by the question undetected. Verify value capture with a focused assertion, state query, log, metric, or reproducible operational check for Closures and arrow functions.',
-    'common_mistake' => 'The Closures and arrow functions implementation answers \'A closure captures $rate, then $rate changes. Compare use ($rate), use (&$rate), and an arrow function.\' without proving value capture. The result can appear correct while object nuance remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Closures and arrow functions implementation answers \'A closure captures $rate, then $rate changes. Compare use ($rate), use (&$rate), and an arrow function.\' without proving value capture. The result can appear correct while object nuance remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'use ($rate) captures the value when the closure is created; use (&$rate) observes changes through a reference. An arrow function implicitly captures by value. For objects, by-value capture still carries an identifier to the same object; prefer explicit, side-effect-free calculations for pricing. A closure can use values from its surrounding code. An arrow function captures those variables by value when it is created. If a quoting rule needs to use a new fee each call, pass that fee explicitly. Starter: [1100,1100]. Fixed: [1200,1350].',
+    'common_mistake' => 'Give the arrow function a fee parameter and supply it at the point where the quote is calculated.',
+    'pitfall' => 'Give the arrow function a fee parameter and supply it at the point where the quote is calculated.',
   ),
   'content' => 
   array (

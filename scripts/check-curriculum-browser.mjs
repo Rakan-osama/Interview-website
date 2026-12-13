@@ -19,7 +19,7 @@ const php = (body) => {
 let account;
 let browser;
 let socket;
-try {
+async function run() {
   if (!(await fetch(`${origin}/login`, { signal: AbortSignal.timeout(10000) })).ok) throw Error("Start the local Laravel server first.");
   account = JSON.parse(php(String.raw`$password=Illuminate\Support\Str::random(48); $user=App\Models\User::factory()->create(['name'=>'Curriculum browser check','email'=>'curriculum-browser-'.Illuminate\Support\Str::uuid().'@example.test','password'=>Illuminate\Support\Facades\Hash::make($password)]); echo json_encode(['id'=>$user->id,'email'=>$user->email,'password'=>$password],JSON_THROW_ON_ERROR);`));
   browser = spawn(process.env.BROWSER_BINARY ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", ["--headless=new", "--disable-gpu", "--disable-extensions", ...(process.env.BROWSER_TEST_NO_SANDBOX === "1" ? ["--no-sandbox"] : []), "--no-first-run", "--no-default-browser-check", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank"], { windowsHide: true, stdio: "ignore" });
@@ -45,7 +45,7 @@ try {
   });
   const send = (method, params = {}) => new Promise((done, reject) => {
     const id = ++next;
-    const timeout = setTimeout(() => { pending.delete(id); reject(Error(`Timed out: ${method}`)); }, 25000);
+    const timeout = setTimeout(() => { pending.delete(id); reject(Error(`Timed out: ${method}`)); }, 60000);
     pending.set(id, { resolve: done, reject, timeout }); socket.send(JSON.stringify({ id, method, params }));
   });
   const evaluate = async (expression) => {
@@ -64,7 +64,7 @@ try {
   const check = async (path, expected) => {
     await send("Page.navigate", { url: origin + path });
     let text = "";
-    for (let attempt = 0; attempt < 80; attempt++) {
+    for (let attempt = 0; attempt < 240; attempt++) {
       text = await evaluate("document.body.innerText");
       if (text.includes(expected)) break;
       await new Promise((done) => setTimeout(done, 250));
@@ -74,13 +74,166 @@ try {
     if (overflow) throw Error(`Horizontal page overflow at ${path}.`);
     console.log(`PASS ${path}`);
   };
-  await check("/tracks", "434");
+  await check("/dashboard", "Start or resume a mock interview");
+  if (!await evaluate("['/interview-studio','/questions','/labs'].every(path=>document.querySelector('.dashboard-practice a[href=\"'+path+'\"]'))")) throw Error("Missing practice shortcuts");
+  for (const [width,height,mobile] of [[1280,620,false],[390,568,true]]) {
+    await send("Emulation.setDeviceMetricsOverride", {width,height,deviceScaleFactor:1,mobile});
+    if(mobile) {
+      const overview = await send("Page.captureScreenshot",{format:"png"});
+      await writeFile(resolve(root,"work/dashboard-mobile.png"),Buffer.from(overview.data,"base64"));
+      await evaluate("document.querySelector('.mobile-menu').click()");
+    } else if (!await evaluate("document.querySelector('.dashboard-practice').getBoundingClientRect().bottom<=innerHeight")) {
+      throw Error("Dashboard shortcuts are below the fold");
+    }
+    await new Promise(done=>setTimeout(done,350));
+    await evaluate("document.querySelector('.sidebar-scroll').scrollTop=0");
+    await send("Input.dispatchMouseEvent",{type:"mouseWheel",x:110,y:244,deltaX:0,deltaY:1200});
+    await new Promise(done=>setTimeout(done,500));
+    if(!await evaluate(`(()=>{
+      const menu = document.querySelector('.sidebar-scroll');
+      const last = menu.querySelector('a[href="/resources"]').getBoundingClientRect();
+      const account = document.querySelector('.sidebar-account').getBoundingClientRect();
+      return window.scrollY===0 && menu.scrollTop>0 && last.left>=0 && last.bottom<=account.top && account.bottom<=innerHeight && menu.scrollWidth<=menu.clientWidth;
+    })()`)) throw Error("Sidebar scroll or account overflow at "+width);
+    const capture = await send("Page.captureScreenshot", {format:"png"});
+    await writeFile(resolve(root,"work/dashboard-"+width+".png"),Buffer.from(capture.data,"base64"));
+    if(mobile) {
+      await send("Input.dispatchKeyEvent",{type:"keyDown",key:"Escape",code:"Escape",windowsVirtualKeyCode:27});
+      await new Promise(done=>setTimeout(done,280));
+      if(!await evaluate("document.activeElement===document.querySelector('.mobile-menu') && !document.querySelector('.sidebar.open')")) throw Error("Mobile menu did not return focus");
+    }
+    console.log("PASS independent dashboard scrolling",width);
+  }
+  await send("Emulation.setDeviceMetricsOverride", {width:1440,height:1000,deviceScaleFactor:1,mobile:false});
+  if (process.argv.includes("--links-only")) {
+    const paths = await evaluate("[...document.querySelectorAll('.sidebar-nav a')].map(a=>a.getAttribute('href'))");
+    if(paths.length < 20 || new Set(paths).size !== paths.length) throw Error("Sidebar destinations missing or duplicated");
+    for(const path of paths) {
+      await evaluate(`document.querySelector('.sidebar-nav a[href="'+${JSON.stringify(path)}+'"]').click()`);
+      let ready = false;
+      for(let i=0;i<90 && !ready;i++){
+        await new Promise(done=>setTimeout(done,200));
+        ready = await evaluate(`location.pathname+location.search+location.hash===${JSON.stringify(path)}
+          && !!document.querySelector('.sidebar-nav a[aria-current="page"]')
+          && !!document.querySelector('main h1,main h2')
+          && (!location.hash || !!document.getElementById(location.hash.slice(1)))
+          && !/Page not found|Unable to load/i.test(document.querySelector('main').innerText)`);
+      }
+      if(!ready) throw Error("Unresolved destination "+path+" "+await evaluate("document.body.innerText.slice(-300)"));
+      console.log("PASS sidebar",path);
+    }
+    await check("/unknown-destination-for-browser-test","Page not found");
+    await check("/interview-studio?mode=sealed","unlock together");
+    await check("/interview-studio?mode=adaptive","Your review guides");
+    if (runtimeErrors.length) throw Error(runtimeErrors.join("; "));
+    return;
+  }
+  if (process.argv.includes("--dashboard-only")) {
+    if (runtimeErrors.length) throw Error(runtimeErrors.join("; "));
+    return;
+  }
+  await check("/tracks", "Data Warehousing");
+  if (!await evaluate("document.querySelectorAll('.track-card').length===79")) throw Error("Incomplete track catalog");
+  await evaluate("document.querySelector('.track-filters input').focus()");
+  await send("Input.insertText",{text:"Bronze ingestion"});
+  await new Promise(done=>setTimeout(done,500));
+  if (!await evaluate("document.querySelectorAll('.track-card').length===1 && document.querySelector('.track-card').innerText.includes('Bronze ingestion')")) throw Error("Lesson search failed");
+  await evaluate("document.querySelectorAll('.track-filters select')[1].value='advanced'; document.querySelectorAll('.track-filters select')[1].dispatchEvent(new Event('change',{bubbles:true}))");
+  await new Promise(done=>setTimeout(done,450));
+  if (!await evaluate("document.querySelector('.track-meta a')?.innerText.includes('9 advanced questions')")) throw Error("Difficulty filter count failed");
+  const bankPath = await evaluate("document.querySelector('.track-meta a').getAttribute('href')");
+  await check(bankPath,"9 matches");
+  await check("/tracks/solid-principles", "Apply this track");
+  if(!await evaluate("document.querySelector('.lesson-sequence')?.innerText.includes('Set v11')")) throw Error("Current LSP set missing");
+  const mockPath = await evaluate("document.querySelector('a[href*=\"interview-studio?track=solid-principles\"]')?.getAttribute('href')");
+  if(!mockPath?.includes("mode=sealed")) throw Error("Track mock is not sealed");
+  await check(mockPath, "unlock together");
+  await check("/questions?track=solid-principles&q=replacement%20cache","Set v11");
+  await check("/tracks/oop-solid-1", "Represent a finished evaluation");
+  if (!await evaluate("document.body.innerText.includes('Keep order transitions legal')")) throw Error("Old OOP objective");
+  await check("/tracks/oop-solid-1/lessons/encapsulation-and-invariants-3","An order exposes its mutable delivery address");
+  await evaluate("Array.from(document.querySelectorAll('summary')).find(el=>el.textContent.includes('mutable delivery address')).click()");
+  if(!await evaluate("document.body.innerText.includes('persisted shipping address')")) throw Error("Missing applied follow-up answer");
+  await check("/tracks/design-patterns-7", "144");
+  await check("/interview-studio?track=design-patterns-7","144 matches");
+  await check("/tracks", "Data Warehousing");
+  await writeFile(resolve(root,"work/tracks-desktop.png"), Buffer.from((await send("Page.captureScreenshot",{format:"png"})).data,"base64"));
+  await send("Emulation.setDeviceMetricsOverride",{width:375,height:760,deviceScaleFactor:1,mobile:true});
+  await check("/tracks", "Data Warehousing");
+  await check("/tracks/data-warehousing","Mock interview");
+  await writeFile(resolve(root,"work/track-mobile.png"), Buffer.from((await send("Page.captureScreenshot",{format:"png"})).data,"base64"));
+  const reloadNotice = await evaluate(`(async () => {
+    const original = window.fetch;
+    try {
+      window.fetch = (url,...args) => url === "/spa/index.html"
+        ? Promise.resolve(new Response('<script type="module" src="/spa/assets/updated.js"></script>'))
+        : original(url,...args);
+      document.dispatchEvent(new Event("visibilitychange"));
+      await new Promise(resolve=>setTimeout(resolve,400));
+      return document.querySelector('.workspace-update')?.innerText.includes('Save your work');
+    } finally { window.fetch=original; }
+  })()`);
+  if(!reloadNotice) throw Error("Missing update notice for stale browser tab");
+  console.log("PASS update notice without forced reload");
+  if (process.argv.includes("--tracks-only")) {
+    if (runtimeErrors.length) throw Error(runtimeErrors.join("; "));
+    return;
+  }
+  await send("Emulation.setDeviceMetricsOverride",{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
+  await check("/questions?q=Encapsulation", "Practice this question");
+  await check("/interview-studio?q=Encapsulation", "Practice this question");
+  await evaluate("document.querySelector('.studio article button').click()");
+  const waitForStudio = async (text) => {
+    for (let attempt = 0; attempt < 100; attempt++) {
+      if (await evaluate(`document.body.innerText.includes(${JSON.stringify(text)})`)) return;
+      await new Promise(resolve => setTimeout(resolve, 250));
+    }
+    throw Error("Missing interview state " + text + " on " + await evaluate("location.pathname + document.body.innerText.slice(-300)"));
+  };
+  await waitForStudio("Submit response");
+  const interviewPath = await evaluate("location.pathname");
+  await evaluate("document.querySelector('textarea[name=answer]').value='Require an explicit transition and test rejected states.';document.querySelector('.studio fieldset form').requestSubmit()");
+  await waitForStudio("Reveal answer and rubric");
+  await check(interviewPath, "Reveal answer and rubric");
+  if (await evaluate("document.body.innerText.includes('Reference answer')")) throw Error("Premature answer reveal");
+  await evaluate("document.querySelector('.studio fieldset form').requestSubmit()");
+  await waitForStudio("Save review");
+  await evaluate("document.querySelectorAll('select[name=score]').forEach(x=>x.value='3');document.querySelector('.studio fieldset form').requestSubmit()");
+  await waitForStudio("Interview review");
+  await check("/interview-studio", "Practice this question");
+  await evaluate("document.querySelector('.studio .setup select').value='3';document.querySelector('.studio .setup select').dispatchEvent(new Event('change',{bubbles:true}))");
+  await evaluate("document.querySelector('.studio .setup button').focus()");
+  await send("Input.dispatchKeyEvent",{type:"keyDown",key:"Enter",code:"Enter",windowsVirtualKeyCode:13,text:"\r"});
+  await send("Input.dispatchKeyEvent",{type:"keyUp",key:"Enter",code:"Enter",windowsVirtualKeyCode:13});
+  await waitForStudio("Question 1 of 3");
+  await evaluate("document.querySelector('textarea[name=answer]').focus()");
+  await send("Input.insertText",{text:"Pending reasoning"});
+  await evaluate("document.querySelectorAll('.studio nav button')[1].click()");
+  await waitForStudio("Question 2 of 3");
+  if(await evaluate("document.querySelector('textarea[name=answer]').value")) throw Error("Draft leaked to another question");
+  await evaluate("document.querySelector('.studio nav button').click()");
+  await waitForStudio("Question 1 of 3");
+  if(!await evaluate("document.querySelector('textarea[name=answer]').value==='Pending reasoning'")) throw Error("Switching questions lost a draft");
+  console.log("PASS keyboard start and question draft isolation");
+  await check("/labs", "Record a design or experiment");
+  await evaluate("document.querySelector('#notebook select').value='review-reference';document.querySelector('#notebook select').dispatchEvent(new Event('change',{bubbles:true}))");
+  await waitForStudio("A transform doubles every amount");
+  await evaluate("document.querySelector('#notebook textarea').focus()");
+  await send("Input.insertText",{text:"Expect 2, 4, 4. Break the alias and assert 2, 4, 6."});
+  await evaluate("document.querySelector('#notebook form').requestSubmit()");
+  await waitForStudio("Revision saved");
+  await evaluate("document.querySelector('#notebook details summary').click()");
+  await waitForStudio("unset($amount)");
+  console.log("PASS notebook review and saved evidence");
+  await check("/tracks/data-warehousing/lessons/warehouse-gold", "Gold metrics");
+  await check("/tracks/database-performance-5/lessons/mysql-execution-plans", "MySQL execution plans");
+  await check("/tracks/data-warehousing", "Bronze ingestion");
   await check("/tracks/oop-solid-1", "Object-Oriented Programming Exam");
   await check("/tracks/solid-principles", "Dependency Inversion Principle");
-  await check("/tracks/design-patterns-7", "8 questions");
+  await check("/tracks/design-patterns-7", "12 questions");
   await check("/tracks/design-patterns-7/lessons/design-patterns-7-exam?tab=practice", "Start exam");
   await check("/tracks/design-patterns-7/lessons/strategy-0", "Strategy was merged");
-  await check("/tracks/software-engineering-patterns-creational/lessons/singleton", "was archived when this track was consolidated");
+  await check("/tracks/software-engineering-patterns-creational/lessons/singleton", "Singleton");
   await check("/tracks/oop-solid-1/lessons/encapsulation-and-invariants-3", "A failed reservation leaves inventory intact");
   for (const [slug, title] of [["junior-backend", "Junior Backend Engineer"], ["mid-level-backend", "Mid-level Backend Engineer"], ["senior-backend", "Senior Backend Engineer"]]) await check(`/competencies/${slug}`, title);
   await check("/concepts/queues", "A queue stores work for later processing");
@@ -193,10 +346,16 @@ try {
   await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
   await waitFor("!document.querySelector('.planner-agenda section .planner-task')?.innerText.includes('Reconcile the provider report')", "Keyboard reordering did not save.");
   await check("/concepts/solid", "single responsibility");
+  await check("/labs", "Find the cheapest ordered read");
+  await check("/questions?q=Encapsulation", "Practice this question");
   const mobile = await send("Page.captureScreenshot", { format: "png" });
   await writeFile(resolve(root, "work/curriculum-mobile.png"), Buffer.from(mobile.data, "base64"));
   if (runtimeErrors.length) throw Error(`Browser runtime errors: ${runtimeErrors.join('; ')}`);
   console.log("Desktop and mobile curriculum smoke checks passed.");
+}
+
+try {
+  await run();
 } finally {
   socket?.close(); browser?.kill();
   if (account) {

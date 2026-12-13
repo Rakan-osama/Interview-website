@@ -7,37 +7,18 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Feature Controller · Case 5, apply it to the decision \'What makes a pending workflow operable in production?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Owner and expected completion deadline. Age metrics and actionable alerts.
+    'objective' => 'Draft the operations criteria for payment-intent records stuck in pending.',
+    'explanation' => 'A pending state is operable when someone owns its deadline, alerts describe actionable age or failure, retries preserve identity, and stakeholders can reconcile uncertain outcomes without editing data blindly.
 
-The core idea
-Safe reconciliation and retry policy.
-
-Treat Feature Controller · Case 5 as a contract at the boundary raised by this question: What makes a pending workflow operable in production? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Feature Controller · Case 5 from the scenario input through the decision point to the result for \'What makes a pending workflow operable in production?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Feature Controller · Case 5 and must resolve this concrete requirement: What makes a pending workflow operable in production? Acceptance evidence covers Owner and expected completion deadline, Age metrics and actionable alerts, Safe reconciliation and retry policy, Audit trail and exception runbook, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Feature Controller · Case 5 decision answers \'What makes a pending workflow operable in production?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Feature Controller · Case 5 implementation answers \'What makes a pending workflow operable in production?\' without proving Owner and expected completion deadline. The result can appear correct while Audit trail and exception runbook remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Feature Controller · Case 5 design for \'What makes a pending workflow operable in production?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Feature Controller · Case 5 for \'What makes a pending workflow operable in production?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Owner and expected completion deadline. Age metrics and actionable alerts.',
-    'practical_example' => 'The team is implementing Feature Controller · Case 5 and must resolve this concrete requirement: What makes a pending workflow operable in production? Acceptance evidence covers Owner and expected completion deadline, Age metrics and actionable alerts, Safe reconciliation and retry policy, Audit trail and exception runbook, so the review can distinguish the intended result from a superficially successful implementation.',
+Define metrics that show volume and age separately. Set an alert and give its owner a safe lookup and reconciliation workflow. Specify which state changes should be audited and which evidence closes an exception.',
+    'plain_explanation' => 'A pending state is operable when someone owns its deadline, alerts describe actionable age or failure, retries preserve identity, and stakeholders can reconcile uncertain outcomes without editing data blindly.',
+    'practical_example' => 'An on-call owner can identify old entries, check provider state, and reconcile or escalate safely. The audit trail shows how each case ended.',
     'interview_question' => 'What makes a pending workflow operable in production? Answer requirements: address Owner and expected completion deadline; Age metrics and actionable alerts; Safe reconciliation and retry policy; Audit trail and exception runbook. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Owner and expected completion deadline. Age metrics and actionable alerts. Safe reconciliation and retry policy. Owner and expected completion deadline. Age metrics and actionable alerts. The main failure to prevent is: The Feature Controller · Case 5 implementation answers \'What makes a pending workflow operable in production?\' without proving Owner and expected completion deadline. The result can appear correct while Audit trail and exception runbook remains unverified, leaving the exact failure named by the question undetected. Verify Owner and expected completion deadline with a focused assertion, state query, log, metric, or reproducible operational check for Feature Controller · Case 5.',
+    'model_answer' => 'Owner and expected completion deadline. Age metrics and actionable alerts. Safe reconciliation and retry policy. A pending state is operable when someone owns its deadline, alerts describe actionable age or failure, retries preserve identity, and stakeholders can reconcile uncertain outcomes without editing data blindly. An on-call owner can identify old entries, check provider state, and reconcile or escalate safely. The audit trail shows how each case ended.',
     'code' => NULL,
-    'reference_solution' => 'Owner and expected completion deadline. Age metrics and actionable alerts. Safe reconciliation and retry policy. Owner and expected completion deadline. Age metrics and actionable alerts. The main failure to prevent is: The Feature Controller · Case 5 implementation answers \'What makes a pending workflow operable in production?\' without proving Owner and expected completion deadline. The result can appear correct while Audit trail and exception runbook remains unverified, leaving the exact failure named by the question undetected. Verify Owner and expected completion deadline with a focused assertion, state query, log, metric, or reproducible operational check for Feature Controller · Case 5.',
-    'common_mistake' => 'The Feature Controller · Case 5 implementation answers \'What makes a pending workflow operable in production?\' without proving Owner and expected completion deadline. The result can appear correct while Audit trail and exception runbook remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Feature Controller · Case 5 implementation answers \'What makes a pending workflow operable in production?\' without proving Owner and expected completion deadline. The result can appear correct while Audit trail and exception runbook remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Owner and expected completion deadline. Age metrics and actionable alerts. Safe reconciliation and retry policy. A pending state is operable when someone owns its deadline, alerts describe actionable age or failure, retries preserve identity, and stakeholders can reconcile uncertain outcomes without editing data blindly. An on-call owner can identify old entries, check provider state, and reconcile or escalate safely. The audit trail shows how each case ended.',
+    'common_mistake' => 'Pending is a real state with a deadline, not a label that hides the lack of an outcome.',
+    'pitfall' => 'Pending is a real state with a deadline, not a label that hides the lack of an outcome.',
   ),
   'content' => 
   array (

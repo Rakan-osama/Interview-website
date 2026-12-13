@@ -7,37 +7,18 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Search & Filtering · Case 2, apply it to the decision \'How do you safely expose arbitrary catalog filters?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Allowlist fields and operators. Bind values instead of interpolating SQL.
+    'objective' => 'Design a catalog filter API with bounded constraints and one mandatory scope.',
+    'explanation' => 'Allow authorized filter combinations using a structured contract. Map approved fields and operators to fixed query behavior, bind data values, and bound complexity. Apply tenant visibility before choosing which rows count toward a page.
 
-The core idea
-Bound complexity and page sizes.
-
-Treat Search & Filtering · Case 2 as a contract at the boundary raised by this question: How do you safely expose arbitrary catalog filters? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Search & Filtering · Case 2 from the scenario input through the decision point to the result for \'How do you safely expose arbitrary catalog filters?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Search & Filtering · Case 2 and must resolve this concrete requirement: How do you safely expose arbitrary catalog filters? Acceptance evidence covers Allowlist fields and operators, Bind values instead of interpolating SQL, Bound complexity and page sizes, Enforce tenant visibility before pagination, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Search & Filtering · Case 2 decision answers \'How do you safely expose arbitrary catalog filters?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Search & Filtering · Case 2 implementation answers \'How do you safely expose arbitrary catalog filters?\' without proving Allowlist fields and operators. The result can appear correct while Enforce tenant visibility before pagination remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Search & Filtering · Case 2 design for \'How do you safely expose arbitrary catalog filters?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Search & Filtering · Case 2 for \'How do you safely expose arbitrary catalog filters?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Allowlist fields and operators. Bind values instead of interpolating SQL.',
-    'practical_example' => 'The team is implementing Search & Filtering · Case 2 and must resolve this concrete requirement: How do you safely expose arbitrary catalog filters? Acceptance evidence covers Allowlist fields and operators, Bind values instead of interpolating SQL, Bound complexity and page sizes, Enforce tenant visibility before pagination, so the review can distinguish the intended result from a superficially successful implementation.',
+Map known input names to explicit field and operator rules. Validate and bind approved filter values. Apply tenant and visibility conditions before ordering and paging.',
+    'plain_explanation' => 'Allow authorized filter combinations using a structured contract. Map approved fields and operators to fixed query behavior, bind data values, and bound complexity. Apply tenant visibility before choosing which rows count toward a page.',
+    'practical_example' => 'Known filters yield scoped results under the limit. Unsupported or malformed inputs fail with clear feedback and no unauthorized records.',
     'interview_question' => 'How do you safely expose arbitrary catalog filters? Answer requirements: address Allowlist fields and operators; Bind values instead of interpolating SQL; Bound complexity and page sizes; Enforce tenant visibility before pagination. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Allowlist fields and operators. Bind values instead of interpolating SQL. Bound complexity and page sizes. Allowlist fields and operators. Bind values instead of interpolating SQL. The main failure to prevent is: The Search & Filtering · Case 2 implementation answers \'How do you safely expose arbitrary catalog filters?\' without proving Allowlist fields and operators. The result can appear correct while Enforce tenant visibility before pagination remains unverified, leaving the exact failure named by the question undetected. Verify Allowlist fields and operators with a focused assertion, state query, log, metric, or reproducible operational check for Search & Filtering · Case 2.',
+    'model_answer' => 'Allowlist fields and operators. Bind values instead of interpolating SQL. Bound complexity and page sizes. Allow authorized filter combinations using a structured contract. Map approved fields and operators to fixed query behavior, bind data values, and bound complexity. Apply tenant visibility before choosing which rows count toward a page. Known filters yield scoped results under the limit. Unsupported or malformed inputs fail with clear feedback and no unauthorized records.',
     'code' => NULL,
-    'reference_solution' => 'Allowlist fields and operators. Bind values instead of interpolating SQL. Bound complexity and page sizes. Allowlist fields and operators. Bind values instead of interpolating SQL. The main failure to prevent is: The Search & Filtering · Case 2 implementation answers \'How do you safely expose arbitrary catalog filters?\' without proving Allowlist fields and operators. The result can appear correct while Enforce tenant visibility before pagination remains unverified, leaving the exact failure named by the question undetected. Verify Allowlist fields and operators with a focused assertion, state query, log, metric, or reproducible operational check for Search & Filtering · Case 2.',
-    'common_mistake' => 'The Search & Filtering · Case 2 implementation answers \'How do you safely expose arbitrary catalog filters?\' without proving Allowlist fields and operators. The result can appear correct while Enforce tenant visibility before pagination remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Search & Filtering · Case 2 implementation answers \'How do you safely expose arbitrary catalog filters?\' without proving Allowlist fields and operators. The result can appear correct while Enforce tenant visibility before pagination remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Allowlist fields and operators. Bind values instead of interpolating SQL. Bound complexity and page sizes. Allow authorized filter combinations using a structured contract. Map approved fields and operators to fixed query behavior, bind data values, and bound complexity. Apply tenant visibility before choosing which rows count toward a page. Known filters yield scoped results under the limit. Unsupported or malformed inputs fail with clear feedback and no unauthorized records.',
+    'common_mistake' => 'The contract independently defines SQL structure, value data, query scope, and resource limits.',
+    'pitfall' => 'The contract independently defines SQL structure, value data, query scope, and resource limits.',
   ),
   'content' => 
   array (

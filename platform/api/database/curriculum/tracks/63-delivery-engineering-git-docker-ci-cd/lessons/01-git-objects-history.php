@@ -7,41 +7,22 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Git Objects, Staging, and Recoverable History, apply it to the decision \'Explain how Git stores a change from working tree to commit, then choose a safe recovery method for an accidentally moved shared branch and justify why it preserves collaboration.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Git records immutable snapshots as content-addressed objects. The staging index selects the next snapshot, branch names point to commits, and reflogs preserve recent reference movement so most local mistakes remain recoverable.
+    'objective' => 'Read the working tree and index, then undo a published change while preserving shared history.',
+    'explanation' => 'A commit points to a tree that describes a snapshot. Trees map file names to blobs and subtrees. The index holds the version you plan to commit, so editing a file after staging can leave two versions of it in play.
 
-The core idea
-A commit stores metadata plus a pointer to a tree; trees reference blobs and other trees.
-
-Treat Git Objects, Staging, and Recoverable History as a contract at the boundary raised by this question: Explain how Git stores a change from working tree to commit, then choose a safe recovery method for an accidentally moved shared branch and justify why it preserves collaboration. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Git Objects, Staging, and Recoverable History from the scenario input through the decision point to the result for \'Explain how Git stores a change from working tree to commit, then choose a safe recovery method for an accidentally moved shared branch and justify why it preserves collaboration.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-A 14-developer team accidentally resets a release branch after two approved fixes. The repository is protected, the commits existed locally, and recovery must not rewrite history already fetched by other developers.
-
-A defensible Git Objects, Staging, and Recoverable History decision answers \'Explain how Git stores a change from working tree to commit, then choose a safe recovery method for an accidentally moved shared branch and justify why it preserves collaboration.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-A destructive reset followed by garbage collection removes the last reachable reference. The branch no longer contains approved commits and normal log output cannot find them.
-
-Correct the Git Objects, Staging, and Recoverable History design for \'Explain how Git stores a change from working tree to commit, then choose a safe recovery method for an accidentally moved shared branch and justify why it preserves collaboration.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Git Objects, Staging, and Recoverable History for \'Explain how Git stores a change from working tree to commit, then choose a safe recovery method for an accidentally moved shared branch and justify why it preserves collaboration.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Git records immutable snapshots as content-addressed objects. The staging index selects the next snapshot, branch names point to commits, and reflogs preserve recent reference movement so most local mistakes remain recoverable.',
-    'practical_example' => 'A 14-developer team accidentally resets a release branch after two approved fixes. The repository is protected, the commits existed locally, and recovery must not rewrite history already fetched by other developers.',
+Predict the timeout if you run git commit now. Choose which commit to revert to undo the timeout change. Use git show HEAD:config.ini and git log --oneline to verify content and ancestry.',
+    'plain_explanation' => 'A commit points to a tree that describes a snapshot. Trees map file names to blobs and subtrees. The index holds the version you plan to commit, so editing a file after staging can leave two versions of it in play.',
+    'practical_example' => 'The staged snapshot contains timeout=5. Reverting B creates a new commit after C and retains C’s logging change if the changes are independent.',
     'interview_question' => 'Explain how Git stores a change from working tree to commit, then choose a safe recovery method for an accidentally moved shared branch and justify why it preserves collaboration.',
-    'model_answer' => 'Git records immutable snapshots as content-addressed objects. The staging index selects the next snapshot, branch names point to commits, and reflogs preserve recent reference movement so most local mistakes remain recoverable. A commit stores metadata plus a pointer to a tree; trees reference blobs and other trees. Git records immutable snapshots as content-addressed objects. The staging index selects the next snapshot, branch names point to commits, and reflogs preserve recent reference movement so most local mistakes remain recoverable. The main failure to prevent is: A destructive reset followed by garbage collection removes the last reachable reference. The branch no longer contains approved commits and normal log output cannot find them. Verify Git object model with a focused assertion, state query, log, metric, or reproducible operational check for Git Objects, Staging, and Recoverable History.',
+    'model_answer' => 'Git records immutable snapshots as content-addressed objects. The staging index selects the next snapshot, branch names point to commits, and reflogs preserve recent reference movement so most local mistakes remain recoverable. A commit stores metadata plus a pointer to a tree; trees reference blobs and other trees. A commit points to a tree that describes a snapshot. Trees map file names to blobs and subtrees. The index holds the version you plan to commit, so editing a file after staging can leave two versions of it in play. The staged snapshot contains timeout=5. Reverting B creates a new commit after C and retains C’s logging change if the changes are independent.',
     'code' => 'git status
 git diff --staged
 git reflog --date=iso
 git branch recovery/release <commit-sha>
 git revert <bad-commit-sha>',
-    'reference_solution' => 'Git records immutable snapshots as content-addressed objects. The staging index selects the next snapshot, branch names point to commits, and reflogs preserve recent reference movement so most local mistakes remain recoverable. A commit stores metadata plus a pointer to a tree; trees reference blobs and other trees. Git records immutable snapshots as content-addressed objects. The staging index selects the next snapshot, branch names point to commits, and reflogs preserve recent reference movement so most local mistakes remain recoverable. The main failure to prevent is: A destructive reset followed by garbage collection removes the last reachable reference. The branch no longer contains approved commits and normal log output cannot find them. Verify Git object model with a focused assertion, state query, log, metric, or reproducible operational check for Git Objects, Staging, and Recoverable History.',
-    'common_mistake' => 'A destructive reset followed by garbage collection removes the last reachable reference. The branch no longer contains approved commits and normal log output cannot find them.',
-    'pitfall' => 'A destructive reset followed by garbage collection removes the last reachable reference. The branch no longer contains approved commits and normal log output cannot find them.',
+    'reference_solution' => 'Git records immutable snapshots as content-addressed objects. The staging index selects the next snapshot, branch names point to commits, and reflogs preserve recent reference movement so most local mistakes remain recoverable. A commit stores metadata plus a pointer to a tree; trees reference blobs and other trees. A commit points to a tree that describes a snapshot. Trees map file names to blobs and subtrees. The index holds the version you plan to commit, so editing a file after staging can leave two versions of it in play. The staged snapshot contains timeout=5. Reverting B creates a new commit after C and retains C’s logging change if the changes are independent.',
+    'common_mistake' => 'Read the first status column as the index and the second as the working tree.',
+    'pitfall' => 'Read the first status column as the index and the second as the working tree.',
   ),
   'content' => 
   array (

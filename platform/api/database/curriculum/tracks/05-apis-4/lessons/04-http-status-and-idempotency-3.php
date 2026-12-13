@@ -7,37 +7,20 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind HTTP status and idempotency, apply it to the decision \'Compare PUT, PATCH and POST for a retrying client. Does an idempotent method guarantee that all side effects happen once?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'PUT replaces a resource representation, PATCH applies partial changes, and POST commonly creates or triggers work. PUT is defined as idempotent; PATCH depends on the patch operation.
+    'objective' => 'Implement a PUT-style set-quantity operation that keeps the same final quantity on retry.',
+    'explanation' => 'Idempotency describes the intended effect of repeating an identical request. Setting a quantity to 4 leaves it at 4 on a retry. Adding 4 twice has two effects.
 
-The core idea
-Use idempotency keys for retry-sensitive actions and document response semantics.
+A timeout tells the caller it did not get a response in time. It does not say what the server did. HTTP method semantics and any documented idempotency-key support determine whether a repeat is appropriate.
 
-Treat HTTP status and idempotency as a contract at the boundary raised by this question: Compare PUT, PATCH and POST for a retrying client. Does an idempotent method guarantee that all side effects happen once? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace HTTP status and idempotency from the scenario input through the decision point to the result for \'Compare PUT, PATCH and POST for a retrying client. Does an idempotent method guarantee that all side effects happen once?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing HTTP status and idempotency and must resolve this concrete requirement: Compare PUT, PATCH and POST for a retrying client. Does an idempotent method guarantee that all side effects happen once? Acceptance evidence covers PUT semantics, PATCH nuance, idempotency key, side effects, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible HTTP status and idempotency decision answers \'Compare PUT, PATCH and POST for a retrying client. Does an idempotent method guarantee that all side effects happen once?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The HTTP status and idempotency implementation answers \'Compare PUT, PATCH and POST for a retrying client. Does an idempotent method guarantee that all side effects happen once?\' without proving PUT semantics. The result can appear correct while side effects remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the HTTP status and idempotency design for \'Compare PUT, PATCH and POST for a retrying client. Does an idempotent method guarantee that all side effects happen once?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of HTTP status and idempotency for \'Compare PUT, PATCH and POST for a retrying client. Does an idempotent method guarantee that all side effects happen once?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'PUT replaces a resource representation, PATCH applies partial changes, and POST commonly creates or triggers work. PUT is defined as idempotent; PATCH depends on the patch operation.',
-    'practical_example' => 'The team is implementing HTTP status and idempotency and must resolve this concrete requirement: Compare PUT, PATCH and POST for a retrying client. Does an idempotent method guarantee that all side effects happen once? Acceptance evidence covers PUT semantics, PATCH nuance, idempotency key, side effects, so the review can distinguish the intended result from a superficially successful implementation.',
+Scope the operation key to the intended caller and operation. Associate it with the accepted request and resulting outcome. Return the recorded result for an equivalent retry and stop a request that reuses the key with incompatible inputs according to the API contract.',
+    'plain_explanation' => 'Idempotency describes the intended effect of repeating an identical request. Setting a quantity to 4 leaves it at 4 on a retry. Adding 4 twice has two effects.',
+    'practical_example' => 'Starter finishes at 10. Fixed finishes at 4.',
     'interview_question' => 'Compare PUT, PATCH and POST for a retrying client. Does an idempotent method guarantee that all side effects happen once? Answer requirements: address PUT semantics; PATCH nuance; idempotency key; side effects. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'PUT replaces a resource representation, PATCH applies partial changes, and POST commonly creates or triggers work. PUT is defined as idempotent; PATCH depends on the patch operation. Use idempotency keys for retry-sensitive actions and document response semantics. PUT replaces a resource representation, PATCH applies partial changes, and POST commonly creates or triggers work. PUT is defined as idempotent; PATCH depends on the patch operation. The main failure to prevent is: The HTTP status and idempotency implementation answers \'Compare PUT, PATCH and POST for a retrying client. Does an idempotent method guarantee that all side effects happen once?\' without proving PUT semantics. The result can appear correct while side effects remains unverified, leaving the exact failure named by the question undetected. Verify PUT semantics with a focused assertion, state query, log, metric, or reproducible operational check for HTTP status and idempotency.',
+    'model_answer' => 'PUT replaces a resource representation, PATCH applies partial changes, and POST commonly creates or triggers work. PUT is defined as idempotent; PATCH depends on the patch operation. Use idempotency keys for retry-sensitive actions and document response semantics. Idempotency describes the intended effect of repeating an identical request. Setting a quantity to 4 leaves it at 4 on a retry. Adding 4 twice has two effects. Starter finishes at 10. Fixed finishes at 4.',
     'code' => NULL,
-    'reference_solution' => 'PUT replaces a resource representation, PATCH applies partial changes, and POST commonly creates or triggers work. PUT is defined as idempotent; PATCH depends on the patch operation. Use idempotency keys for retry-sensitive actions and document response semantics. PUT replaces a resource representation, PATCH applies partial changes, and POST commonly creates or triggers work. PUT is defined as idempotent; PATCH depends on the patch operation. The main failure to prevent is: The HTTP status and idempotency implementation answers \'Compare PUT, PATCH and POST for a retrying client. Does an idempotent method guarantee that all side effects happen once?\' without proving PUT semantics. The result can appear correct while side effects remains unverified, leaving the exact failure named by the question undetected. Verify PUT semantics with a focused assertion, state query, log, metric, or reproducible operational check for HTTP status and idempotency.',
-    'common_mistake' => 'The HTTP status and idempotency implementation answers \'Compare PUT, PATCH and POST for a retrying client. Does an idempotent method guarantee that all side effects happen once?\' without proving PUT semantics. The result can appear correct while side effects remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The HTTP status and idempotency implementation answers \'Compare PUT, PATCH and POST for a retrying client. Does an idempotent method guarantee that all side effects happen once?\' without proving PUT semantics. The result can appear correct while side effects remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'PUT replaces a resource representation, PATCH applies partial changes, and POST commonly creates or triggers work. PUT is defined as idempotent; PATCH depends on the patch operation. Use idempotency keys for retry-sensitive actions and document response semantics. Idempotency describes the intended effect of repeating an identical request. Setting a quantity to 4 leaves it at 4 on a retry. Adding 4 twice has two effects. Starter finishes at 10. Fixed finishes at 4.',
+    'common_mistake' => 'Read the request field as an absolute value rather than a delta.',
+    'pitfall' => 'Read the request field as an absolute value rather than a delta.',
   ),
   'content' => 
   array (

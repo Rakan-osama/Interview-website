@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Notifications · Case 3, apply it to the decision \'How do you design notification retry policy for transient and permanent failures?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Classify transient and permanent errors. Use bounded backoff and jitter.
+    'objective' => 'Retry only explicitly transient provider outcomes in a deterministic model.',
+    'explanation' => 'A retry policy classifies outcomes. Temporary throttling may merit bounded backoff, while a definitive invalid recipient does not. Apply the deadline, provider rules, per-recipient suppression and a shared rate budget.
 
-The core idea
-Apply suppression and rate budgets.
-
-Treat Notifications · Case 3 as a contract at the boundary raised by this question: How do you design notification retry policy for transient and permanent failures? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Notifications · Case 3 from the scenario input through the decision point to the result for \'How do you design notification retry policy for transient and permanent failures?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Notifications · Case 3 and must resolve this concrete requirement: How do you design notification retry policy for transient and permanent failures? Acceptance evidence covers Classify transient and permanent errors, Use bounded backoff and jitter, Apply suppression and rate budgets, Escalate exhausted or unknown outcomes, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Notifications · Case 3 decision answers \'How do you design notification retry policy for transient and permanent failures?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Notifications · Case 3 implementation answers \'How do you design notification retry policy for transient and permanent failures?\' without proving Classify transient and permanent errors. The result can appear correct while Escalate exhausted or unknown outcomes remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Notifications · Case 3 design for \'How do you design notification retry policy for transient and permanent failures?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Notifications · Case 3 for \'How do you design notification retry policy for transient and permanent failures?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Classify transient and permanent errors. Use bounded backoff and jitter.',
-    'practical_example' => 'The team is implementing Notifications · Case 3 and must resolve this concrete requirement: How do you design notification retry policy for transient and permanent failures? Acceptance evidence covers Classify transient and permanent errors, Use bounded backoff and jitter, Apply suppression and rate budgets, Escalate exhausted or unknown outcomes, so the review can distinguish the intended result from a superficially successful implementation.',
+Run throttled, unavailable, invalid-recipient and uncertain timeout outcomes. Replace the wide retry condition with an explicit list of eligible failures. Verify the model stops after the configured attempt cap.',
+    'plain_explanation' => 'A retry policy classifies outcomes. Temporary throttling may merit bounded backoff, while a definitive invalid recipient does not. Apply the deadline, provider rules, per-recipient suppression and a shared rate budget.',
+    'practical_example' => 'Starter retries invalid recipients and unknown outcomes. Fixed retries throttled and unavailable results only while attempts remain.',
     'interview_question' => 'How do you design notification retry policy for transient and permanent failures? Answer requirements: address Classify transient and permanent errors; Use bounded backoff and jitter; Apply suppression and rate budgets; Escalate exhausted or unknown outcomes. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Classify transient and permanent errors. Use bounded backoff and jitter. Apply suppression and rate budgets. Classify transient and permanent errors. Use bounded backoff and jitter. The main failure to prevent is: The Notifications · Case 3 implementation answers \'How do you design notification retry policy for transient and permanent failures?\' without proving Classify transient and permanent errors. The result can appear correct while Escalate exhausted or unknown outcomes remains unverified, leaving the exact failure named by the question undetected. Verify Classify transient and permanent errors with a focused assertion, state query, log, metric, or reproducible operational check for Notifications · Case 3.',
+    'model_answer' => 'Classify transient and permanent errors. Use bounded backoff and jitter. Apply suppression and rate budgets. A retry policy classifies outcomes. Temporary throttling may merit bounded backoff, while a definitive invalid recipient does not. Apply the deadline, provider rules, per-recipient suppression and a shared rate budget. Starter retries invalid recipients and unknown outcomes. Fixed retries throttled and unavailable results only while attempts remain.',
     'code' => NULL,
-    'reference_solution' => 'Classify transient and permanent errors. Use bounded backoff and jitter. Apply suppression and rate budgets. Classify transient and permanent errors. Use bounded backoff and jitter. The main failure to prevent is: The Notifications · Case 3 implementation answers \'How do you design notification retry policy for transient and permanent failures?\' without proving Classify transient and permanent errors. The result can appear correct while Escalate exhausted or unknown outcomes remains unverified, leaving the exact failure named by the question undetected. Verify Classify transient and permanent errors with a focused assertion, state query, log, metric, or reproducible operational check for Notifications · Case 3.',
-    'common_mistake' => 'The Notifications · Case 3 implementation answers \'How do you design notification retry policy for transient and permanent failures?\' without proving Classify transient and permanent errors. The result can appear correct while Escalate exhausted or unknown outcomes remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Notifications · Case 3 implementation answers \'How do you design notification retry policy for transient and permanent failures?\' without proving Classify transient and permanent errors. The result can appear correct while Escalate exhausted or unknown outcomes remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Classify transient and permanent errors. Use bounded backoff and jitter. Apply suppression and rate budgets. A retry policy classifies outcomes. Temporary throttling may merit bounded backoff, while a definitive invalid recipient does not. Apply the deadline, provider rules, per-recipient suppression and a shared rate budget. Starter retries invalid recipients and unknown outcomes. Fixed retries throttled and unavailable results only while attempts remain.',
+    'common_mistake' => 'An unknown result needs reconciliation, which is a different path from an ordinary retry in this fixture.',
+    'pitfall' => 'An unknown result needs reconciliation, which is a different path from an ordinary retry in this fixture.',
   ),
   'content' => 
   array (

@@ -7,37 +7,18 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Ecommerce Checkout · Case 1, apply it to the decision \'Design a checkout for three SKUs when one becomes unavailable.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Use server quote and immutable accepted snapshot. Guard all SKU reservations in stable order.
+    'objective' => 'Review checkout for three items where the middle item sells out.',
+    'explanation' => 'An all-or-nothing checkout accepts an authoritative quote and reserves the required items as one local transaction. If a line fails, every provisional allocation in that transaction rolls back. Partial fulfillment needs its own explicit consent and pricing policy.
 
-The core idea
-Rollback local reservations if one SKU fails.
-
-Treat Ecommerce Checkout · Case 1 as a contract at the boundary raised by this question: Design a checkout for three SKUs when one becomes unavailable. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Ecommerce Checkout · Case 1 from the scenario input through the decision point to the result for \'Design a checkout for three SKUs when one becomes unavailable.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Ecommerce Checkout · Case 1 and must resolve this concrete requirement: Design a checkout for three SKUs when one becomes unavailable. Acceptance evidence covers Use server quote and immutable accepted snapshot, Guard all SKU reservations in stable order, Rollback local reservations if one SKU fails, Define partial fulfillment policy before payment, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Ecommerce Checkout · Case 1 decision answers \'Design a checkout for three SKUs when one becomes unavailable.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Ecommerce Checkout · Case 1 implementation answers \'Design a checkout for three SKUs when one becomes unavailable.\' without proving Use server quote and immutable accepted snapshot. The result can appear correct while Define partial fulfillment policy before payment remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Ecommerce Checkout · Case 1 design for \'Design a checkout for three SKUs when one becomes unavailable.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Ecommerce Checkout · Case 1 for \'Design a checkout for three SKUs when one becomes unavailable.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Use server quote and immutable accepted snapshot. Guard all SKU reservations in stable order.',
-    'practical_example' => 'The team is implementing Ecommerce Checkout · Case 1 and must resolve this concrete requirement: Design a checkout for three SKUs when one becomes unavailable. Acceptance evidence covers Use server quote and immutable accepted snapshot, Guard all SKU reservations in stable order, Rollback local reservations if one SKU fails, Define partial fulfillment policy before payment, so the review can distinguish the intended result from a superficially successful implementation.',
+Compare the requested quantities against guarded current availability. Lock all relevant item rows in a stable order and trace failed provisional writes. Decide when a payment intent may be created under the all-or-nothing policy.',
+    'plain_explanation' => 'An all-or-nothing checkout accepts an authoritative quote and reserves the required items as one local transaction. If a line fails, every provisional allocation in that transaction rolls back. Partial fulfillment needs its own explicit consent and pricing policy.',
+    'practical_example' => 'No durable reservation or payment initiation remains after discovering SKU 21 is unavailable. The accepted prices remain traceable to Q9.',
     'interview_question' => 'Design a checkout for three SKUs when one becomes unavailable. Answer requirements: address Use server quote and immutable accepted snapshot; Guard all SKU reservations in stable order; Rollback local reservations if one SKU fails; Define partial fulfillment policy before payment. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Use server quote and immutable accepted snapshot. Guard all SKU reservations in stable order. Rollback local reservations if one SKU fails. Use server quote and immutable accepted snapshot. Guard all SKU reservations in stable order. The main failure to prevent is: The Ecommerce Checkout · Case 1 implementation answers \'Design a checkout for three SKUs when one becomes unavailable.\' without proving Use server quote and immutable accepted snapshot. The result can appear correct while Define partial fulfillment policy before payment remains unverified, leaving the exact failure named by the question undetected. Verify Use server quote and immutable accepted snapshot with a focused assertion, state query, log, metric, or reproducible operational check for Ecommerce Checkout · Case 1.',
+    'model_answer' => 'Use server quote and immutable accepted snapshot. Guard all SKU reservations in stable order. Rollback local reservations if one SKU fails. An all-or-nothing checkout accepts an authoritative quote and reserves the required items as one local transaction. If a line fails, every provisional allocation in that transaction rolls back. Partial fulfillment needs its own explicit consent and pricing policy. No durable reservation or payment initiation remains after discovering SKU 21 is unavailable. The accepted prices remain traceable to Q9.',
     'code' => NULL,
-    'reference_solution' => 'Use server quote and immutable accepted snapshot. Guard all SKU reservations in stable order. Rollback local reservations if one SKU fails. Use server quote and immutable accepted snapshot. Guard all SKU reservations in stable order. The main failure to prevent is: The Ecommerce Checkout · Case 1 implementation answers \'Design a checkout for three SKUs when one becomes unavailable.\' without proving Use server quote and immutable accepted snapshot. The result can appear correct while Define partial fulfillment policy before payment remains unverified, leaving the exact failure named by the question undetected. Verify Use server quote and immutable accepted snapshot with a focused assertion, state query, log, metric, or reproducible operational check for Ecommerce Checkout · Case 1.',
-    'common_mistake' => 'The Ecommerce Checkout · Case 1 implementation answers \'Design a checkout for three SKUs when one becomes unavailable.\' without proving Use server quote and immutable accepted snapshot. The result can appear correct while Define partial fulfillment policy before payment remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Ecommerce Checkout · Case 1 implementation answers \'Design a checkout for three SKUs when one becomes unavailable.\' without proving Use server quote and immutable accepted snapshot. The result can appear correct while Define partial fulfillment policy before payment remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Use server quote and immutable accepted snapshot. Guard all SKU reservations in stable order. Rollback local reservations if one SKU fails. An all-or-nothing checkout accepts an authoritative quote and reserves the required items as one local transaction. If a line fails, every provisional allocation in that transaction rolls back. Partial fulfillment needs its own explicit consent and pricing policy. No durable reservation or payment initiation remains after discovering SKU 21 is unavailable. The accepted prices remain traceable to Q9.',
+    'common_mistake' => 'All-or-nothing refers to committed effects, even when the failing line is not the first one processed.',
+    'pitfall' => 'All-or-nothing refers to committed effects, even when the failing line is not the first one processed.',
   ),
   'content' => 
   array (

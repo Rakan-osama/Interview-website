@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Cache stampede, apply it to the decision \'A hot cache entry expires while 2,000 requests arrive. How do you prevent all of them querying the DB?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Use a bounded regeneration lock with a second cache check, or stale-while-revalidate when stale results are acceptable. Add TTL jitter and protect the database with timeouts/admission limits.
+    'objective' => 'Repair a timeline where a lock is present but two workers rebuild the same report.',
+    'explanation' => 'A stampede happens when many workers see the same cache miss and repeat expensive work. An atomic lock can let one worker rebuild a given key. After locking, check the cache again because another worker may already have filled it.
 
-The core idea
-Define fallback when locking or regeneration fails and measure database load under synchronized expiry.
-
-Treat Cache stampede as a contract at the boundary raised by this question: A hot cache entry expires while 2,000 requests arrive. How do you prevent all of them querying the DB? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Cache stampede from the scenario input through the decision point to the result for \'A hot cache entry expires while 2,000 requests arrive. How do you prevent all of them querying the DB?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Cache stampede and must resolve this concrete requirement: A hot cache entry expires while 2,000 requests arrive. How do you prevent all of them querying the DB? Acceptance evidence covers regeneration lock, stale strategy, TTL jitter, failure and load tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Cache stampede decision answers \'A hot cache entry expires while 2,000 requests arrive. How do you prevent all of them querying the DB?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Cache stampede implementation answers \'A hot cache entry expires while 2,000 requests arrive. How do you prevent all of them querying the DB?\' without proving regeneration lock. The result can appear correct while failure and load tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Cache stampede design for \'A hot cache entry expires while 2,000 requests arrive. How do you prevent all of them querying the DB?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Cache stampede for \'A hot cache entry expires while 2,000 requests arrive. How do you prevent all of them querying the DB?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Use a bounded regeneration lock with a second cache check, or stale-while-revalidate when stale results are acceptable. Add TTL jitter and protect the database with timeouts/admission limits.',
-    'practical_example' => 'The team is implementing Cache stampede and must resolve this concrete requirement: A hot cache entry expires while 2,000 requests arrive. How do you prevent all of them querying the DB? Acceptance evidence covers regeneration lock, stale strategy, TTL jitter, failure and load tests, so the review can distinguish the intended result from a superficially successful implementation.',
+Mark the time each worker saw its miss and the time each acquired the lock. Place a second lookup within the lock and compare the new trace. Define what callers should receive if they cannot lock within a fixed wait budget.',
+    'plain_explanation' => 'A stampede happens when many workers see the same cache miss and repeat expensive work. An atomic lock can let one worker rebuild a given key. After locking, check the cache again because another worker may already have filled it.',
+    'practical_example' => 'A rebuilds the report. B acquires the lock, sees the result from A, and returns without another expensive read.',
     'interview_question' => 'A hot cache entry expires while 2,000 requests arrive. How do you prevent all of them querying the DB? Answer requirements: address regeneration lock; stale strategy; TTL jitter; failure and load tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Use a bounded regeneration lock with a second cache check, or stale-while-revalidate when stale results are acceptable. Add TTL jitter and protect the database with timeouts/admission limits. Define fallback when locking or regeneration fails and measure database load under synchronized expiry. Use a bounded regeneration lock with a second cache check, or stale-while-revalidate when stale results are acceptable. Add TTL jitter and protect the database with timeouts/admission limits. The main failure to prevent is: The Cache stampede implementation answers \'A hot cache entry expires while 2,000 requests arrive. How do you prevent all of them querying the DB?\' without proving regeneration lock. The result can appear correct while failure and load tests remains unverified, leaving the exact failure named by the question undetected. Verify regeneration lock with a focused assertion, state query, log, metric, or reproducible operational check for Cache stampede.',
+    'model_answer' => 'Use a bounded regeneration lock with a second cache check, or stale-while-revalidate when stale results are acceptable. Add TTL jitter and protect the database with timeouts/admission limits. Define fallback when locking or regeneration fails and measure database load under synchronized expiry. A stampede happens when many workers see the same cache miss and repeat expensive work. An atomic lock can let one worker rebuild a given key. After locking, check the cache again because another worker may already have filled it. A rebuilds the report. B acquires the lock, sees the result from A, and returns without another expensive read.',
     'code' => NULL,
-    'reference_solution' => 'Use a bounded regeneration lock with a second cache check, or stale-while-revalidate when stale results are acceptable. Add TTL jitter and protect the database with timeouts/admission limits. Define fallback when locking or regeneration fails and measure database load under synchronized expiry. Use a bounded regeneration lock with a second cache check, or stale-while-revalidate when stale results are acceptable. Add TTL jitter and protect the database with timeouts/admission limits. The main failure to prevent is: The Cache stampede implementation answers \'A hot cache entry expires while 2,000 requests arrive. How do you prevent all of them querying the DB?\' without proving regeneration lock. The result can appear correct while failure and load tests remains unverified, leaving the exact failure named by the question undetected. Verify regeneration lock with a focused assertion, state query, log, metric, or reproducible operational check for Cache stampede.',
-    'common_mistake' => 'The Cache stampede implementation answers \'A hot cache entry expires while 2,000 requests arrive. How do you prevent all of them querying the DB?\' without proving regeneration lock. The result can appear correct while failure and load tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Cache stampede implementation answers \'A hot cache entry expires while 2,000 requests arrive. How do you prevent all of them querying the DB?\' without proving regeneration lock. The result can appear correct while failure and load tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Use a bounded regeneration lock with a second cache check, or stale-while-revalidate when stale results are acceptable. Add TTL jitter and protect the database with timeouts/admission limits. Define fallback when locking or regeneration fails and measure database load under synchronized expiry. A stampede happens when many workers see the same cache miss and repeat expensive work. An atomic lock can let one worker rebuild a given key. After locking, check the cache again because another worker may already have filled it. A rebuilds the report. B acquires the lock, sees the result from A, and returns without another expensive read.',
+    'common_mistake' => 'The lock serializes access, but B is using a decision made outside the critical section.',
+    'pitfall' => 'The lock serializes access, but B is using a decision made outside the critical section.',
   ),
   'content' => 
   array (

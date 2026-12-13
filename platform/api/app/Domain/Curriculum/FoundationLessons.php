@@ -47,15 +47,20 @@ final class FoundationLessons
     {
         $review = require database_path('curriculum/guided/support/artifact-exercise.php');
         $lessons = [];
+        $interviews = require database_path('curriculum/foundation-interviews.php');
+        $cases = require database_path('curriculum/foundation-questions.php');
         foreach (require database_path('curriculum/foundation-topics.php') as $slug => $topic) {
             [$title, $track, $definition, $trace, $resolution, $mistake, $tradeoff, $terms] = $topic;
             [$transferTrace, $transferResult, $transferMistake] = (require database_path('curriculum/foundation-transfers.php'))[$slug];
+            [$initial, $variation, $direct, $reasoning, $detailed, $commonMistake] = $interviews[$slug];
             $meanings = array_values($terms);
             $choices = [];
-            foreach (array_keys($terms) as $index => $term) {
-                $choices[] = ["For {$title}, which explanation of {$term} applies?", $meanings[$index],
-                    $meanings[$index], $meanings[($index + 1) % 4], 'That describes a different term in this model.',
-                    $meanings[($index + 2) % 4], 'Distinguish this operation from the one the question names.'];
+            $names = array_keys($terms);
+            foreach ($names as $index => $term) {
+                $other = ($index + 1) % 4;
+                $last = ($index + 2) % 4;
+                $choices[] = [$cases[$slug][$index], $term, $meanings[$index],
+                    $names[$other], $meanings[$other], $names[$last], $meanings[$last]];
             }
             $sources = [];
             foreach (self::sources($track) as $key) {
@@ -66,20 +71,34 @@ final class FoundationLessons
                 ['Identify the stated inputs and assumptions.', 'Trace the intermediate states before accepting the conclusion.', 'Check the result against the named boundary case.'],
                 $resolution, $mistake, $resolution."\n\nTrade-off: ".$tradeoff,
                 [$resolution, $mistake, $tradeoff], $sources,
-                "Independent scenario for {$title}\n".$transferTrace."\nVocabulary\n".implode("\n", array_map(fn ($term, $meaning) => $term.': '.$meaning, array_keys($terms), $meanings)),
-                $choices, ["Diagnose the central reasoning mistake in the {$title} trace.", $transferMistake.' '.$transferResult],
-                ["How would you verify {$title} without assuming the conclusion?", $transferResult.' '.$tradeoff],
+                $transferTrace,
+                $choices, [$initial, $transferResult], [$variation, $direct],
                 label: 'Read and explain the trace');
             $lesson['examVersion'] = 7;
             $lesson['practiceReviewed'] = true;
             foreach ($lesson['questions'] as $position => &$question) {
                 $question['weight'] = $position < 4 ? 15 : 20;
-                if ($position >= 4) {
-                    $question['rubric'] = [
-                        ['label' => 'Trace the concrete outcome', 'description' => $transferResult, 'weight' => 50],
-                        ['label' => 'Respect the assumption and limitation', 'description' => $transferMistake.' '.$tradeoff, 'weight' => 50],
+                if ($position < 4) {
+                    continue;
+                }
+                $question['difficulty'] = $position === 4 ? 'mid-level' : 'senior';
+                if ($position === 4) {
+                    $question['answer'] = [
+                        'direct' => $transferResult, 'reasoning' => $definition,
+                        'detailed' => $tradeoff, 'commonMistake' => $transferMistake,
+                        'followUp' => 'Which assumption limits the result in this case?', 'guidance' => $transferMistake.' '.$tradeoff,
+                    ];
+                } else {
+                    $question['answer'] = compact('direct', 'reasoning', 'detailed', 'commonMistake') + [
+                        'followUp' => 'How would you test this conclusion?', 'guidance' => $detailed,
                     ];
                 }
+                $answer = $question['answer'];
+                $question['rubric'] = [
+                    ['label' => 'Outcome', 'description' => $answer['direct'], 'weight' => 45],
+                    ['label' => 'Mechanism', 'description' => $answer['reasoning'], 'weight' => 35],
+                    ['label' => $position === 4 ? 'Limitation' : 'Verification', 'description' => $answer['detailed'], 'weight' => 20],
+                ];
             }
             unset($question);
             $lessons['foundation:'.$slug] = $lesson;

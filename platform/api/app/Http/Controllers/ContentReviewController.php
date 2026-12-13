@@ -19,6 +19,17 @@ final class ContentReviewController extends Controller
     public function audit(Request $request): JsonResponse
     {
         $this->authorizeAdmin($request);
+        $latest = DB::table('lesson_questions')->selectRaw('lesson_id, MAX(version) as v')->groupBy('lesson_id');
+        $active = DB::table('lesson_questions as q')
+            ->joinSub($latest, 'latest', fn ($join) => $join->on('latest.lesson_id', 'q.lesson_id')->on('latest.v', 'q.version'))
+            ->join('lessons as l', 'l.id', 'q.lesson_id')->whereNull('l.retired_at')
+            ->leftJoin('question_profiles as profile', 'profile.lesson_question_id', 'q.id')
+            ->select('l.id', 'l.title', 'q.version', 'q.answer', 'profile.family', 'profile.review_status')->get();
+        $families = $active->whereNotNull('family')->countBy('family');
+        $pending = $active->filter(function ($row) {
+                $answer = json_decode($row->answer, true);
+                return $answer['direct'] === $answer['reasoning'] && $answer['direct'] === $answer['detailed'];
+            });
         $reviewCounts = ContentReview::query()->get()->countBy(fn ($review) => ContentFingerprint::reviewStatus($review->resource_type, $review->resource_id));
         $sourceCounts = DB::table('lessons')
             ->leftJoin('content_source_links', function ($join): void {
@@ -35,9 +46,18 @@ final class ContentReviewController extends Controller
                 'concepts' => DB::table('concepts')->count(), 'competencies' => DB::table('competencies')->count(),
                 'guides' => DB::table('feature_guides')->count(), 'resources' => DB::table('resources')->count(),
                 'projects' => DB::table('projects')->count(),
+                'Current questions' => $active->count(),
+                'Questions awaiting review' => $active->where('review_status', '!=', 'reviewed')->count(),
+                'Families with variants' => $families->filter(fn ($count) => $count > 1)->count(),
+                'Questions with follow-ups' => $active->filter(fn ($row) => filled(json_decode($row->answer, true)['followUp'] ?? null))->count(),
             ],
             'schemaV3Concepts' => DB::table('concepts')->where('content', 'like', '%"schemaVersion":3%')->count(),
+            'questionReview' => $pending->groupBy('id')->map(fn ($set) => [
+                'id' => $set->first()->id, 'title' => $set->first()->title,
+                'version' => $set->first()->version, 'count' => $set->count(),
+            ])->sortByDesc('count')->values(),
             'issues' => [
+                'identicalQuestionAnswerFields' => $pending->count(),
                 'placeholderPseudocode' => DB::table('concepts')->where('content', 'like', '%Decision pseudocode%')->count(),
                 'genericMechanismProse' => DB::table('lessons')->where('explanation', 'like', '%authoritative state change%')->count(),
                 'lessonsWithFewerThanTwoSources' => $lessonsWithTooFewSources,

@@ -7,37 +7,18 @@ return array (
   'position' => 5,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Queue deployment safety, apply it to the decision \'What happens if new code changes a job class while old workers and queued payloads still exist?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Keep job payloads backward compatible across rolling releases or version jobs deliberately. Restart workers gracefully, allow in-flight work to finish within timeouts and coordinate database migrations with old/new code compatibility.
+    'objective' => 'Teach a new worker to decode both retained version 1 and new version 2 message shapes.',
+    'explanation' => 'Old messages can outlive a deployment. A new worker should understand every job version still retained in the queue, or use a migration plan that deliberately isolates those versions.
 
-The core idea
-Test old payloads against the new release and monitor failures before removing legacy handlers.
-
-Treat Queue deployment safety as a contract at the boundary raised by this question: What happens if new code changes a job class while old workers and queued payloads still exist? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Queue deployment safety from the scenario input through the decision point to the result for \'What happens if new code changes a job class while old workers and queued payloads still exist?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Queue deployment safety and must resolve this concrete requirement: What happens if new code changes a job class while old workers and queued payloads still exist? Acceptance evidence covers compatibility, graceful restart, schema rollout, old payload test, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Queue deployment safety decision answers \'What happens if new code changes a job class while old workers and queued payloads still exist?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Queue deployment safety implementation answers \'What happens if new code changes a job class while old workers and queued payloads still exist?\' without proving compatibility. The result can appear correct while old payload test remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Queue deployment safety design for \'What happens if new code changes a job class while old workers and queued payloads still exist?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Queue deployment safety for \'What happens if new code changes a job class while old workers and queued payloads still exist?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Keep job payloads backward compatible across rolling releases or version jobs deliberately. Restart workers gracefully, allow in-flight work to finish within timeouts and coordinate database migrations with old/new code compatibility.',
-    'practical_example' => 'The team is implementing Queue deployment safety and must resolve this concrete requirement: What happens if new code changes a job class while old workers and queued payloads still exist? Acceptance evidence covers compatibility, graceful restart, schema rollout, old payload test, so the review can distinguish the intended result from a superficially successful implementation.',
+Version 1 supplied reportId only and used the default locale. Version 2 adds templateLocale. The starter only recognizes the new shape. Keep an explicit decoder for the retained version with its original default. Reject unknown or invalid shapes deliberately rather than assuming they match the latest version.',
+    'plain_explanation' => 'Old messages can outlive a deployment. A new worker should understand every job version still retained in the queue, or use a migration plan that deliberately isolates those versions.',
+    'practical_example' => 'Starter reports old job unsupported. Fixed decodes it using locale en.',
     'interview_question' => 'What happens if new code changes a job class while old workers and queued payloads still exist? Answer requirements: address compatibility; graceful restart; schema rollout; old payload test. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Keep job payloads backward compatible across rolling releases or version jobs deliberately. Restart workers gracefully, allow in-flight work to finish within timeouts and coordinate database migrations with old/new code compatibility. Test old payloads against the new release and monitor failures before removing legacy handlers. Keep job payloads backward compatible across rolling releases or version jobs deliberately. Restart workers gracefully, allow in-flight work to finish within timeouts and coordinate database migrations with old/new code compatibility. The main failure to prevent is: The Queue deployment safety implementation answers \'What happens if new code changes a job class while old workers and queued payloads still exist?\' without proving compatibility. The result can appear correct while old payload test remains unverified, leaving the exact failure named by the question undetected. Verify compatibility with a focused assertion, state query, log, metric, or reproducible operational check for Queue deployment safety.',
+    'model_answer' => 'Keep job payloads backward compatible across rolling releases or version jobs deliberately. Restart workers gracefully, allow in-flight work to finish within timeouts and coordinate database migrations with old/new code compatibility. Test old payloads against the new release and monitor failures before removing legacy handlers. Old messages can outlive a deployment. A new worker should understand every job version still retained in the queue, or use a migration plan that deliberately isolates those versions. Starter reports old job unsupported. Fixed decodes it using locale en.',
     'code' => NULL,
-    'reference_solution' => 'Keep job payloads backward compatible across rolling releases or version jobs deliberately. Restart workers gracefully, allow in-flight work to finish within timeouts and coordinate database migrations with old/new code compatibility. Test old payloads against the new release and monitor failures before removing legacy handlers. Keep job payloads backward compatible across rolling releases or version jobs deliberately. Restart workers gracefully, allow in-flight work to finish within timeouts and coordinate database migrations with old/new code compatibility. The main failure to prevent is: The Queue deployment safety implementation answers \'What happens if new code changes a job class while old workers and queued payloads still exist?\' without proving compatibility. The result can appear correct while old payload test remains unverified, leaving the exact failure named by the question undetected. Verify compatibility with a focused assertion, state query, log, metric, or reproducible operational check for Queue deployment safety.',
-    'common_mistake' => 'The Queue deployment safety implementation answers \'What happens if new code changes a job class while old workers and queued payloads still exist?\' without proving compatibility. The result can appear correct while old payload test remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Queue deployment safety implementation answers \'What happens if new code changes a job class while old workers and queued payloads still exist?\' without proving compatibility. The result can appear correct while old payload test remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Keep job payloads backward compatible across rolling releases or version jobs deliberately. Restart workers gracefully, allow in-flight work to finish within timeouts and coordinate database migrations with old/new code compatibility. Test old payloads against the new release and monitor failures before removing legacy handlers. Old messages can outlive a deployment. A new worker should understand every job version still retained in the queue, or use a migration plan that deliberately isolates those versions. Starter reports old job unsupported. Fixed decodes it using locale en.',
+    'common_mistake' => 'Handle the retained version before the new-version guard.',
+    'pitfall' => 'Handle the retained version before the new-version guard.',
   ),
   'content' => 
   array (

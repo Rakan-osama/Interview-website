@@ -7,37 +7,18 @@ return array (
   'position' => 18,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Sessions and password hashes, apply it to the decision \'Why is hashing a password different from encrypting a session payload?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Use password_hash and password_verify or framework Hash APIs for passwords, with rehash checks when policy changes. Use authenticated encryption for reversible data and manage keys securely.
+    'objective' => 'Start a session only after the submitted password verifies against the stored hash.',
+    'explanation' => 'A password hash is a stored verifier for one secret. A session represents an already signed-in user. Verify the submitted secret first, then create authenticated session state.
 
-The core idea
-Rotate session IDs after authentication and set secure cookie attributes; never store plaintext passwords or reversible password encryption.
-
-Treat Sessions and password hashes as a contract at the boundary raised by this question: Why is hashing a password different from encrypting a session payload? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Sessions and password hashes from the scenario input through the decision point to the result for \'Why is hashing a password different from encrypting a session payload?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Sessions and password hashes and must resolve this concrete requirement: Why is hashing a password different from encrypting a session payload? Acceptance evidence covers password hash, verify rehash, authenticated encryption, session rotation, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Sessions and password hashes decision answers \'Why is hashing a password different from encrypting a session payload?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Sessions and password hashes implementation answers \'Why is hashing a password different from encrypting a session payload?\' without proving password hash. The result can appear correct while session rotation remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Sessions and password hashes design for \'Why is hashing a password different from encrypting a session payload?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Sessions and password hashes for \'Why is hashing a password different from encrypting a session payload?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Use password_hash and password_verify or framework Hash APIs for passwords, with rehash checks when policy changes. Use authenticated encryption for reversible data and manage keys securely.',
-    'practical_example' => 'The team is implementing Sessions and password hashes and must resolve this concrete requirement: Why is hashing a password different from encrypting a session payload? Acceptance evidence covers password hash, verify rehash, authenticated encryption, session rotation, so the review can distinguish the intended result from a superficially successful implementation.',
+The account has a stored hash, while the login form sends the submitted password. The starter compares those two representations as strings. Even the correct password is rejected. password_verify checks the password against the stored hash using the metadata in the hash itself. The session callback models the success boundary. In an HTTP app, regenerate the session ID when authentication succeeds and keep only the necessary principal information in the session.',
+    'plain_explanation' => 'A password hash is a stored verifier for one secret. A session represents an already signed-in user. Verify the submitted secret first, then create authenticated session state.',
+    'practical_example' => 'Starter: Rejected and zero sessions. Fixed: Signed in and one session.',
     'interview_question' => 'Why is hashing a password different from encrypting a session payload? Answer requirements: address password hash; verify rehash; authenticated encryption; session rotation. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Use password_hash and password_verify or framework Hash APIs for passwords, with rehash checks when policy changes. Use authenticated encryption for reversible data and manage keys securely. Rotate session IDs after authentication and set secure cookie attributes; never store plaintext passwords or reversible password encryption. Use password_hash and password_verify or framework Hash APIs for passwords, with rehash checks when policy changes. Use authenticated encryption for reversible data and manage keys securely. The main failure to prevent is: The Sessions and password hashes implementation answers \'Why is hashing a password different from encrypting a session payload?\' without proving password hash. The result can appear correct while session rotation remains unverified, leaving the exact failure named by the question undetected. Verify password hash with a focused assertion, state query, log, metric, or reproducible operational check for Sessions and password hashes.',
+    'model_answer' => 'Use password_hash and password_verify or framework Hash APIs for passwords, with rehash checks when policy changes. Use authenticated encryption for reversible data and manage keys securely. Rotate session IDs after authentication and set secure cookie attributes; never store plaintext passwords or reversible password encryption. A password hash is a stored verifier for one secret. A session represents an already signed-in user. Verify the submitted secret first, then create authenticated session state. Starter: Rejected and zero sessions. Fixed: Signed in and one session.',
     'code' => NULL,
-    'reference_solution' => 'Use password_hash and password_verify or framework Hash APIs for passwords, with rehash checks when policy changes. Use authenticated encryption for reversible data and manage keys securely. Rotate session IDs after authentication and set secure cookie attributes; never store plaintext passwords or reversible password encryption. Use password_hash and password_verify or framework Hash APIs for passwords, with rehash checks when policy changes. Use authenticated encryption for reversible data and manage keys securely. The main failure to prevent is: The Sessions and password hashes implementation answers \'Why is hashing a password different from encrypting a session payload?\' without proving password hash. The result can appear correct while session rotation remains unverified, leaving the exact failure named by the question undetected. Verify password hash with a focused assertion, state query, log, metric, or reproducible operational check for Sessions and password hashes.',
-    'common_mistake' => 'The Sessions and password hashes implementation answers \'Why is hashing a password different from encrypting a session payload?\' without proving password hash. The result can appear correct while session rotation remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Sessions and password hashes implementation answers \'Why is hashing a password different from encrypting a session payload?\' without proving password hash. The result can appear correct while session rotation remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Use password_hash and password_verify or framework Hash APIs for passwords, with rehash checks when policy changes. Use authenticated encryption for reversible data and manage keys securely. Rotate session IDs after authentication and set secure cookie attributes; never store plaintext passwords or reversible password encryption. A password hash is a stored verifier for one secret. A session represents an already signed-in user. Verify the submitted secret first, then create authenticated session state. Starter: Rejected and zero sessions. Fixed: Signed in and one session.',
+    'common_mistake' => 'Use the password verification API for comparing a candidate secret with its stored verifier.',
+    'pitfall' => 'Use the password verification API for comparing a candidate secret with its stored verifier.',
   ),
   'content' => 
   array (

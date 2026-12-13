@@ -7,39 +7,20 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Lower-bound binary search, apply it to the decision \'Implement lowerBound for a sorted integer list. Return the first index whose value is >= target, or count($nums). [1,2,2,4], 2 → 1 [1,2,2,4], 3 → 3 [], 5 → 0 [1,2], 9 → 2\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Maintain [low, high) as the candidate interval. If nums[mid] is below target, move low to mid+1; otherwise move high to mid.
+    'objective' => 'Fix lower bound so equal values do not force insertion after duplicates.',
+    'explanation' => 'Lower bound is the first position whose value is at least the target. If none qualifies, return the list length, which is still a valid insertion position. A half-open interval can naturally represent that sentinel.
 
-The core idea
-At convergence low is the first qualifying index, possibly n.
-
-Treat Lower-bound binary search as a contract at the boundary raised by this question: Implement lowerBound for a sorted integer list. Return the first index whose value is >= target, or count($nums). [1,2,2,4], 2 → 1 [1,2,2,4], 3 → 3 [], 5 → 0 [1,2], 9 → 2 The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Lower-bound binary search from the scenario input through the decision point to the result for \'Implement lowerBound for a sorted integer list. Return the first index whose value is >= target, or count($nums). [1,2,2,4], 2 → 1 [1,2,2,4], 3 → 3 [], 5 → 0 [1,2], 9 → 2\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Lower-bound binary search and must resolve this concrete requirement: Implement lowerBound for a sorted integer list. Return the first index whose value is >= target, or count($nums). [1,2,2,4], 2 → 1 [1,2,2,4], 3 → 3 [], 5 → 0 [1,2], 9 → 2 Acceptance evidence covers half-open invariant, shrink branches, duplicates end, complexity, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Lower-bound binary search decision answers \'Implement lowerBound for a sorted integer list. Return the first index whose value is >= target, or count($nums). [1,2,2,4], 2 → 1 [1,2,2,4], 3 → 3 [], 5 → 0 [1,2], 9 → 2\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Lower-bound binary search implementation answers \'Implement lowerBound for a sorted integer list. Return the first index whose value is >= target, or count($nums). [1,2,2,4], 2 → 1 [1,2,2,4], 3 → 3 [], 5 → 0 [1,2], 9 → 2\' without proving half-open invariant. The result can appear correct while complexity remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Lower-bound binary search design for \'Implement lowerBound for a sorted integer list. Return the first index whose value is >= target, or count($nums). [1,2,2,4], 2 → 1 [1,2,2,4], 3 → 3 [], 5 → 0 [1,2], 9 → 2\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Lower-bound binary search for \'Implement lowerBound for a sorted integer list. Return the first index whose value is >= target, or count($nums). [1,2,2,4], 2 → 1 [1,2,2,4], 3 → 3 [], 5 → 0 [1,2], 9 → 2\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Maintain [low, high) as the candidate interval. If nums[mid] is below target, move low to mid+1; otherwise move high to mid.',
-    'practical_example' => 'The team is implementing Lower-bound binary search and must resolve this concrete requirement: Implement lowerBound for a sorted integer list. Return the first index whose value is >= target, or count($nums). [1,2,2,4], 2 → 1 [1,2,2,4], 3 → 3 [], 5 → 0 [1,2], 9 → 2 Acceptance evidence covers half-open invariant, shrink branches, duplicates end, complexity, so the review can distinguish the intended result from a superficially successful implementation.',
+Run the starter with [1,4,4,9] and target 4. Classify equality on the qualifying side of the binary-search decision. Verify empty input and targets between or beyond values.',
+    'plain_explanation' => 'Lower bound is the first position whose value is at least the target. If none qualifies, return the list length, which is still a valid insertion position. A half-open interval can naturally represent that sentinel.',
+    'practical_example' => 'Starter returns 3. Fixed returns 1, the first position holding at least 4.',
     'interview_question' => 'Implement lowerBound for a sorted integer list. Return the first index whose value is >= target, or count($nums). [1,2,2,4], 2 → 1 [1,2,2,4], 3 → 3 [], 5 → 0 [1,2], 9 → 2 Answer requirements: address half-open invariant; shrink branches; duplicates end; complexity. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Maintain [low, high) as the candidate interval. If nums[mid] is below target, move low to mid+1; otherwise move high to mid. At convergence low is the first qualifying index, possibly n. Maintain [low, high) as the candidate interval. If nums[mid] is below target, move low to mid+1; otherwise move high to mid. The main failure to prevent is: The Lower-bound binary search implementation answers \'Implement lowerBound for a sorted integer list. Return the first index whose value is >= target, or count($nums). [1,2,2,4], 2 → 1 [1,2,2,4], 3 → 3 [], 5 → 0 [1,2], 9 → 2\' without proving half-open invariant. The result can appear correct while complexity remains unverified, leaving the exact failure named by the question undetected. Verify half-open invariant with a focused assertion, state query, log, metric, or reproducible operational check for Lower-bound binary search.',
+    'model_answer' => 'Maintain [low, high) as the candidate interval. If nums[mid] is below target, move low to mid+1; otherwise move high to mid. At convergence low is the first qualifying index, possibly n. Lower bound is the first position whose value is at least the target. If none qualifies, return the list length, which is still a valid insertion position. A half-open interval can naturally represent that sentinel. Starter returns 3. Fixed returns 1, the first position holding at least 4.',
     'code' => 'function lowerBound(array $nums, int $target): int {
     // Sorted dense integer list.
 }',
-    'reference_solution' => 'Maintain [low, high) as the candidate interval. If nums[mid] is below target, move low to mid+1; otherwise move high to mid. At convergence low is the first qualifying index, possibly n. Maintain [low, high) as the candidate interval. If nums[mid] is below target, move low to mid+1; otherwise move high to mid. The main failure to prevent is: The Lower-bound binary search implementation answers \'Implement lowerBound for a sorted integer list. Return the first index whose value is >= target, or count($nums). [1,2,2,4], 2 → 1 [1,2,2,4], 3 → 3 [], 5 → 0 [1,2], 9 → 2\' without proving half-open invariant. The result can appear correct while complexity remains unverified, leaving the exact failure named by the question undetected. Verify half-open invariant with a focused assertion, state query, log, metric, or reproducible operational check for Lower-bound binary search.',
-    'common_mistake' => 'The Lower-bound binary search implementation answers \'Implement lowerBound for a sorted integer list. Return the first index whose value is >= target, or count($nums). [1,2,2,4], 2 → 1 [1,2,2,4], 3 → 3 [], 5 → 0 [1,2], 9 → 2\' without proving half-open invariant. The result can appear correct while complexity remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Lower-bound binary search implementation answers \'Implement lowerBound for a sorted integer list. Return the first index whose value is >= target, or count($nums). [1,2,2,4], 2 → 1 [1,2,2,4], 3 → 3 [], 5 → 0 [1,2], 9 → 2\' without proving half-open invariant. The result can appear correct while complexity remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Maintain [low, high) as the candidate interval. If nums[mid] is below target, move low to mid+1; otherwise move high to mid. At convergence low is the first qualifying index, possibly n. Lower bound is the first position whose value is at least the target. If none qualifies, return the list length, which is still a valid insertion position. A half-open interval can naturally represent that sentinel. Starter returns 3. Fixed returns 1, the first position holding at least 4.',
+    'common_mistake' => 'Only elements strictly below the target are known to lie before the answer.',
+    'pitfall' => 'Only elements strictly below the target are known to lie before the answer.',
   ),
   'content' => 
   array (

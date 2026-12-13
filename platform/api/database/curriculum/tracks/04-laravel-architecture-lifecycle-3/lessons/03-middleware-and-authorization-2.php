@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Middleware and authorization, apply it to the decision \'An authenticated user requests another tenant’s invoice. Where do you enforce access and why is auth middleware insufficient?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Authentication only identifies the user. Resolve the invoice within the tenant scope and enforce an InvoicePolicy for the action.
+    'objective' => 'Require both a signed-in principal and a policy decision, with middleware forwarding the resulting response code.',
+    'explanation' => 'Authentication tells the application who is making a request. Authorization decides whether that authenticated person may perform this operation on this resource.
 
-The core idea
-Do not trust a tenant_id supplied by the client.
-
-Treat Middleware and authorization as a contract at the boundary raised by this question: An authenticated user requests another tenant’s invoice. Where do you enforce access and why is auth middleware insufficient? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Middleware and authorization from the scenario input through the decision point to the result for \'An authenticated user requests another tenant’s invoice. Where do you enforce access and why is auth middleware insufficient?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Middleware and authorization and must resolve this concrete requirement: An authenticated user requests another tenant’s invoice. Where do you enforce access and why is auth middleware insufficient? Acceptance evidence covers authentication vs authorization, policy, tenant scope, cross-tenant, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Middleware and authorization decision answers \'An authenticated user requests another tenant’s invoice. Where do you enforce access and why is auth middleware insufficient?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Middleware and authorization implementation answers \'An authenticated user requests another tenant’s invoice. Where do you enforce access and why is auth middleware insufficient?\' without proving authentication vs authorization. The result can appear correct while cross-tenant remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Middleware and authorization design for \'An authenticated user requests another tenant’s invoice. Where do you enforce access and why is auth middleware insufficient?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Middleware and authorization for \'An authenticated user requests another tenant’s invoice. Where do you enforce access and why is auth middleware insufficient?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Authentication only identifies the user. Resolve the invoice within the tenant scope and enforce an InvoicePolicy for the action.',
-    'practical_example' => 'The team is implementing Middleware and authorization and must resolve this concrete requirement: An authenticated user requests another tenant’s invoice. Where do you enforce access and why is auth middleware insufficient? Acceptance evidence covers authentication vs authorization, policy, tenant scope, cross-tenant, so the review can distinguish the intended result from a superficially successful implementation.',
+The guard rejects anonymous requests before the handler. The starter returns success for a signed-in principal even when the exercise marks permission as denied. Enforce the per-resource decision before invoking business logic. Unit-test denied and allowed outcomes independently.',
+    'plain_explanation' => 'Authentication tells the application who is making a request. Authorization decides whether that authenticated person may perform this operation on this resource.',
+    'practical_example' => 'Starter reports 200 for a signed-in denied request; fixed reports 403.',
     'interview_question' => 'An authenticated user requests another tenant’s invoice. Where do you enforce access and why is auth middleware insufficient? Answer requirements: address authentication vs authorization; policy; tenant scope; cross-tenant. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Authentication only identifies the user. Resolve the invoice within the tenant scope and enforce an InvoicePolicy for the action. Do not trust a tenant_id supplied by the client. Authentication only identifies the user. Resolve the invoice within the tenant scope and enforce an InvoicePolicy for the action. The main failure to prevent is: The Middleware and authorization implementation answers \'An authenticated user requests another tenant’s invoice. Where do you enforce access and why is auth middleware insufficient?\' without proving authentication vs authorization. The result can appear correct while cross-tenant remains unverified, leaving the exact failure named by the question undetected. Verify authentication vs authorization with a focused assertion, state query, log, metric, or reproducible operational check for Middleware and authorization.',
+    'model_answer' => 'Authentication only identifies the user. Resolve the invoice within the tenant scope and enforce an InvoicePolicy for the action. Do not trust a tenant_id supplied by the client. Authentication tells the application who is making a request. Authorization decides whether that authenticated person may perform this operation on this resource. Starter reports 200 for a signed-in denied request; fixed reports 403.',
     'code' => NULL,
-    'reference_solution' => 'Authentication only identifies the user. Resolve the invoice within the tenant scope and enforce an InvoicePolicy for the action. Do not trust a tenant_id supplied by the client. Authentication only identifies the user. Resolve the invoice within the tenant scope and enforce an InvoicePolicy for the action. The main failure to prevent is: The Middleware and authorization implementation answers \'An authenticated user requests another tenant’s invoice. Where do you enforce access and why is auth middleware insufficient?\' without proving authentication vs authorization. The result can appear correct while cross-tenant remains unverified, leaving the exact failure named by the question undetected. Verify authentication vs authorization with a focused assertion, state query, log, metric, or reproducible operational check for Middleware and authorization.',
-    'common_mistake' => 'The Middleware and authorization implementation answers \'An authenticated user requests another tenant’s invoice. Where do you enforce access and why is auth middleware insufficient?\' without proving authentication vs authorization. The result can appear correct while cross-tenant remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Middleware and authorization implementation answers \'An authenticated user requests another tenant’s invoice. Where do you enforce access and why is auth middleware insufficient?\' without proving authentication vs authorization. The result can appear correct while cross-tenant remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Authentication only identifies the user. Resolve the invoice within the tenant scope and enforce an InvoicePolicy for the action. Do not trust a tenant_id supplied by the client. Authentication tells the application who is making a request. Authorization decides whether that authenticated person may perform this operation on this resource. Starter reports 200 for a signed-in denied request; fixed reports 403.',
+    'common_mistake' => 'Keep the authentication outcome distinct, then require the policy to pass.',
+    'pitfall' => 'Keep the authentication outcome distinct, then require the policy to pass.',
   ),
   'content' => 
   array (

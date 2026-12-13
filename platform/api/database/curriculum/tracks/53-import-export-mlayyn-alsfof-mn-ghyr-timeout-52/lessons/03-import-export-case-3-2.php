@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Import & Export · Case 3, apply it to the decision \'Does cancelling an import automatically undo committed rows?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Cancellation stops future work at a boundary. Committed effects remain unless compensated.
+    'objective' => 'Report accurate cancellation after 300 rows have already been published.',
+    'explanation' => 'Cancellation stops work at a defined boundary. An earlier committed chunk remains durable. Undoing it requires a separate compensation policy that accounts for later edits and records who changed each row.
 
-The core idea
-Define provenance and undo conflict policy.
-
-Treat Import & Export · Case 3 as a contract at the boundary raised by this question: Does cancelling an import automatically undo committed rows? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Import & Export · Case 3 from the scenario input through the decision point to the result for \'Does cancelling an import automatically undo committed rows?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Import & Export · Case 3 and must resolve this concrete requirement: Does cancelling an import automatically undo committed rows? Acceptance evidence covers Cancellation stops future work at a boundary, Committed effects remain unless compensated, Define provenance and undo conflict policy, Report partial completion accurately, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Import & Export · Case 3 decision answers \'Does cancelling an import automatically undo committed rows?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Import & Export · Case 3 implementation answers \'Does cancelling an import automatically undo committed rows?\' without proving Cancellation stops future work at a boundary. The result can appear correct while Report partial completion accurately remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Import & Export · Case 3 design for \'Does cancelling an import automatically undo committed rows?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Import & Export · Case 3 for \'Does cancelling an import automatically undo committed rows?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Cancellation stops future work at a boundary. Committed effects remain unless compensated.',
-    'practical_example' => 'The team is implementing Import & Export · Case 3 and must resolve this concrete requirement: Does cancelling an import automatically undo committed rows? Acceptance evidence covers Cancellation stops future work at a boundary, Committed effects remain unless compensated, Define provenance and undo conflict policy, Report partial completion accurately, so the review can distinguish the intended result from a superficially successful implementation.',
+State when the in-flight chunk checks cancellation and what it may finish. Report committed and unprocessed counts accurately. Use row provenance and version checks for any later undo policy.',
+    'plain_explanation' => 'Cancellation stops work at a defined boundary. An earlier committed chunk remains durable. Undoing it requires a separate compensation policy that accounts for later edits and records who changed each row.',
+    'practical_example' => 'Future work stops at the agreed checkpoint. Already committed effects remain unless separately compensated; an independently edited row receives the stated conflict treatment.',
     'interview_question' => 'Does cancelling an import automatically undo committed rows? Answer requirements: address Cancellation stops future work at a boundary; Committed effects remain unless compensated; Define provenance and undo conflict policy; Report partial completion accurately. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Cancellation stops future work at a boundary. Committed effects remain unless compensated. Define provenance and undo conflict policy. Cancellation stops future work at a boundary. Committed effects remain unless compensated. The main failure to prevent is: The Import & Export · Case 3 implementation answers \'Does cancelling an import automatically undo committed rows?\' without proving Cancellation stops future work at a boundary. The result can appear correct while Report partial completion accurately remains unverified, leaving the exact failure named by the question undetected. Verify Cancellation stops future work at a boundary with a focused assertion, state query, log, metric, or reproducible operational check for Import & Export · Case 3.',
+    'model_answer' => 'Cancellation stops future work at a boundary. Committed effects remain unless compensated. Define provenance and undo conflict policy. Cancellation stops work at a defined boundary. An earlier committed chunk remains durable. Undoing it requires a separate compensation policy that accounts for later edits and records who changed each row. Future work stops at the agreed checkpoint. Already committed effects remain unless separately compensated; an independently edited row receives the stated conflict treatment.',
     'code' => NULL,
-    'reference_solution' => 'Cancellation stops future work at a boundary. Committed effects remain unless compensated. Define provenance and undo conflict policy. Cancellation stops future work at a boundary. Committed effects remain unless compensated. The main failure to prevent is: The Import & Export · Case 3 implementation answers \'Does cancelling an import automatically undo committed rows?\' without proving Cancellation stops future work at a boundary. The result can appear correct while Report partial completion accurately remains unverified, leaving the exact failure named by the question undetected. Verify Cancellation stops future work at a boundary with a focused assertion, state query, log, metric, or reproducible operational check for Import & Export · Case 3.',
-    'common_mistake' => 'The Import & Export · Case 3 implementation answers \'Does cancelling an import automatically undo committed rows?\' without proving Cancellation stops future work at a boundary. The result can appear correct while Report partial completion accurately remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Import & Export · Case 3 implementation answers \'Does cancelling an import automatically undo committed rows?\' without proving Cancellation stops future work at a boundary. The result can appear correct while Report partial completion accurately remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Cancellation stops future work at a boundary. Committed effects remain unless compensated. Define provenance and undo conflict policy. Cancellation stops work at a defined boundary. An earlier committed chunk remains durable. Undoing it requires a separate compensation policy that accounts for later edits and records who changed each row. Future work stops at the agreed checkpoint. Already committed effects remain unless separately compensated; an independently edited row receives the stated conflict treatment.',
+    'common_mistake' => 'Cancellation and reversing prior writes are distinct user actions with distinct guarantees.',
+    'pitfall' => 'Cancellation and reversing prior writes are distinct user actions with distinct guarantees.',
   ),
   'content' => 
   array (

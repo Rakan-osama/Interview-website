@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Capacity estimate with units, apply it to the decision \'Estimate raw daily storage for 80 events/sec at 1.5 KB per event, then explain why disk usage will differ.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Raw payload is 80×86400×1.5 KB = 10.368 GB/day using decimal units. Add indexes, metadata, replication, compression and retention assumptions.
+    'objective' => 'Estimate raw event storage and peak ingest for a seven-day retention policy.',
+    'explanation' => 'Capacity estimates become easier to check when units are written down. Multiply rate by bytes per event to get throughput. Multiply by retention duration to estimate stored bytes, then account for overhead and the busiest operating conditions.
 
-The core idea
-Model peak versus average rate and validate with representative data measurements.
-
-Treat Capacity estimate with units as a contract at the boundary raised by this question: Estimate raw daily storage for 80 events/sec at 1.5 KB per event, then explain why disk usage will differ. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Capacity estimate with units from the scenario input through the decision point to the result for \'Estimate raw daily storage for 80 events/sec at 1.5 KB per event, then explain why disk usage will differ.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Capacity estimate with units and must resolve this concrete requirement: Estimate raw daily storage for 80 events/sec at 1.5 KB per event, then explain why disk usage will differ. Acceptance evidence covers units calculation, overhead, workload retention, measurement, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Capacity estimate with units decision answers \'Estimate raw daily storage for 80 events/sec at 1.5 KB per event, then explain why disk usage will differ.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Capacity estimate with units implementation answers \'Estimate raw daily storage for 80 events/sec at 1.5 KB per event, then explain why disk usage will differ.\' without proving units calculation. The result can appear correct while measurement remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Capacity estimate with units design for \'Estimate raw daily storage for 80 events/sec at 1.5 KB per event, then explain why disk usage will differ.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Capacity estimate with units for \'Estimate raw daily storage for 80 events/sec at 1.5 KB per event, then explain why disk usage will differ.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Raw payload is 80×86400×1.5 KB = 10.368 GB/day using decimal units. Add indexes, metadata, replication, compression and retention assumptions.',
-    'practical_example' => 'The team is implementing Capacity estimate with units and must resolve this concrete requirement: Estimate raw daily storage for 80 events/sec at 1.5 KB per event, then explain why disk usage will differ. Acceptance evidence covers units calculation, overhead, workload retention, measurement, so the review can distinguish the intended result from a superficially successful implementation.',
+Multiply average and peak rates by payload size. Use average throughput for rough seven-day retention. Call out replication, indexes, payload variance, and headroom as separate assumptions.',
+    'plain_explanation' => 'Capacity estimates become easier to check when units are written down. Multiply rate by bytes per event to get throughput. Multiply by retention duration to estimate stored bytes, then account for overhead and the busiest operating conditions.',
+    'practical_example' => 'Average is 100,000 bytes/second, peak is 400,000 bytes/second, and raw seven-day storage is 60.48 GB in decimal units.',
     'interview_question' => 'Estimate raw daily storage for 80 events/sec at 1.5 KB per event, then explain why disk usage will differ. Answer requirements: address units calculation; overhead; workload retention; measurement. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Raw payload is 80×86400×1.5 KB = 10.368 GB/day using decimal units. Add indexes, metadata, replication, compression and retention assumptions. Model peak versus average rate and validate with representative data measurements. Raw payload is 80×86400×1.5 KB = 10.368 GB/day using decimal units. Add indexes, metadata, replication, compression and retention assumptions. The main failure to prevent is: The Capacity estimate with units implementation answers \'Estimate raw daily storage for 80 events/sec at 1.5 KB per event, then explain why disk usage will differ.\' without proving units calculation. The result can appear correct while measurement remains unverified, leaving the exact failure named by the question undetected. Verify units calculation with a focused assertion, state query, log, metric, or reproducible operational check for Capacity estimate with units.',
+    'model_answer' => 'Raw payload is 80×86400×1.5 KB = 10.368 GB/day using decimal units. Add indexes, metadata, replication, compression and retention assumptions. Model peak versus average rate and validate with representative data measurements. Capacity estimates become easier to check when units are written down. Multiply rate by bytes per event to get throughput. Multiply by retention duration to estimate stored bytes, then account for overhead and the busiest operating conditions. Average is 100,000 bytes/second, peak is 400,000 bytes/second, and raw seven-day storage is 60.48 GB in decimal units.',
     'code' => NULL,
-    'reference_solution' => 'Raw payload is 80×86400×1.5 KB = 10.368 GB/day using decimal units. Add indexes, metadata, replication, compression and retention assumptions. Model peak versus average rate and validate with representative data measurements. Raw payload is 80×86400×1.5 KB = 10.368 GB/day using decimal units. Add indexes, metadata, replication, compression and retention assumptions. The main failure to prevent is: The Capacity estimate with units implementation answers \'Estimate raw daily storage for 80 events/sec at 1.5 KB per event, then explain why disk usage will differ.\' without proving units calculation. The result can appear correct while measurement remains unverified, leaving the exact failure named by the question undetected. Verify units calculation with a focused assertion, state query, log, metric, or reproducible operational check for Capacity estimate with units.',
-    'common_mistake' => 'The Capacity estimate with units implementation answers \'Estimate raw daily storage for 80 events/sec at 1.5 KB per event, then explain why disk usage will differ.\' without proving units calculation. The result can appear correct while measurement remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Capacity estimate with units implementation answers \'Estimate raw daily storage for 80 events/sec at 1.5 KB per event, then explain why disk usage will differ.\' without proving units calculation. The result can appear correct while measurement remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Raw payload is 80×86400×1.5 KB = 10.368 GB/day using decimal units. Add indexes, metadata, replication, compression and retention assumptions. Model peak versus average rate and validate with representative data measurements. Capacity estimates become easier to check when units are written down. Multiply rate by bytes per event to get throughput. Multiply by retention duration to estimate stored bytes, then account for overhead and the busiest operating conditions. Average is 100,000 bytes/second, peak is 400,000 bytes/second, and raw seven-day storage is 60.48 GB in decimal units.',
+    'common_mistake' => 'Track seconds and bytes explicitly and separate a rate from a stored quantity.',
+    'pitfall' => 'Track seconds and bytes explicitly and separate a rate from a stored quantity.',
   ),
   'content' => 
   array (

@@ -7,37 +7,20 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Transaction and dispatch timing, apply it to the decision \'A queued listener cannot find a newly created order. Why does afterCommit help and what does it not guarantee?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Dispatch after commit so workers see committed records and rolled-back work is not enqueued. Keep handlers idempotent.
+    'objective' => 'Delay the simulated queue publication until successful Laravel transaction commit.',
+    'explanation' => 'Defer any job that depends on transactional writes until the transaction commits. Use a transactional outbox when delivery intent must survive a crash after the commit and make the consuming effect safe to retry.
 
-The core idea
-For guaranteed eventual dispatch, write an outbox record in the same transaction and deliver it with retries; test rollback and the commit-to-enqueue failure window.
+The fixture inserts a report and records the proposed publication in a test array. The starter records the job immediately, including for the report that later rolls back. Register the effect with the connection’s afterCommit hook. For durability across a process exit after commit, use a transactional outbox where required.
 
-Treat Transaction and dispatch timing as a contract at the boundary raised by this question: A queued listener cannot find a newly created order. Why does afterCommit help and what does it not guarantee? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Transaction and dispatch timing from the scenario input through the decision point to the result for \'A queued listener cannot find a newly created order. Why does afterCommit help and what does it not guarantee?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Transaction and dispatch timing and must resolve this concrete requirement: A queued listener cannot find a newly created order. Why does afterCommit help and what does it not guarantee? Acceptance evidence covers timing, rollback, outbox, idempotent tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Transaction and dispatch timing decision answers \'A queued listener cannot find a newly created order. Why does afterCommit help and what does it not guarantee?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Transaction and dispatch timing implementation answers \'A queued listener cannot find a newly created order. Why does afterCommit help and what does it not guarantee?\' without proving timing. The result can appear correct while idempotent tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Transaction and dispatch timing design for \'A queued listener cannot find a newly created order. Why does afterCommit help and what does it not guarantee?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Transaction and dispatch timing for \'A queued listener cannot find a newly created order. Why does afterCommit help and what does it not guarantee?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Dispatch after commit so workers see committed records and rolled-back work is not enqueued. Keep handlers idempotent.',
-    'practical_example' => 'The team is implementing Transaction and dispatch timing and must resolve this concrete requirement: A queued listener cannot find a newly created order. Why does afterCommit help and what does it not guarantee? Acceptance evidence covers timing, rollback, outbox, idempotent tests, so the review can distinguish the intended result from a superficially successful implementation.',
+Dispatching before commit can let a worker see missing data. Deferring dispatch until after commit solves the visibility problem, but a process can exit between commit and publication. Persist an outbox row in the same transaction when a committed event must be recoverable.',
+    'plain_explanation' => 'Defer any job that depends on transactional writes until the transaction commits. Use a transactional outbox when delivery intent must survive a crash after the commit and make the consuming effect safe to retry.',
+    'practical_example' => 'Starter records the rolled-back report. Fixed reports only the committed ID.',
     'interview_question' => 'A queued listener cannot find a newly created order. Why does afterCommit help and what does it not guarantee? Answer requirements: address timing; rollback; outbox; idempotent tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Dispatch after commit so workers see committed records and rolled-back work is not enqueued. Keep handlers idempotent. For guaranteed eventual dispatch, write an outbox record in the same transaction and deliver it with retries; test rollback and the commit-to-enqueue failure window. Dispatch after commit so workers see committed records and rolled-back work is not enqueued. Keep handlers idempotent. The main failure to prevent is: The Transaction and dispatch timing implementation answers \'A queued listener cannot find a newly created order. Why does afterCommit help and what does it not guarantee?\' without proving timing. The result can appear correct while idempotent tests remains unverified, leaving the exact failure named by the question undetected. Verify timing with a focused assertion, state query, log, metric, or reproducible operational check for Transaction and dispatch timing.',
+    'model_answer' => 'Dispatch after commit so workers see committed records and rolled-back work is not enqueued. Keep handlers idempotent. For guaranteed eventual dispatch, write an outbox record in the same transaction and deliver it with retries; test rollback and the commit-to-enqueue failure window. Defer any job that depends on transactional writes until the transaction commits. Use a transactional outbox when delivery intent must survive a crash after the commit and make the consuming effect safe to retry. Starter records the rolled-back report. Fixed reports only the committed ID.',
     'code' => NULL,
-    'reference_solution' => 'Dispatch after commit so workers see committed records and rolled-back work is not enqueued. Keep handlers idempotent. For guaranteed eventual dispatch, write an outbox record in the same transaction and deliver it with retries; test rollback and the commit-to-enqueue failure window. Dispatch after commit so workers see committed records and rolled-back work is not enqueued. Keep handlers idempotent. The main failure to prevent is: The Transaction and dispatch timing implementation answers \'A queued listener cannot find a newly created order. Why does afterCommit help and what does it not guarantee?\' without proving timing. The result can appear correct while idempotent tests remains unverified, leaving the exact failure named by the question undetected. Verify timing with a focused assertion, state query, log, metric, or reproducible operational check for Transaction and dispatch timing.',
-    'common_mistake' => 'The Transaction and dispatch timing implementation answers \'A queued listener cannot find a newly created order. Why does afterCommit help and what does it not guarantee?\' without proving timing. The result can appear correct while idempotent tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Transaction and dispatch timing implementation answers \'A queued listener cannot find a newly created order. Why does afterCommit help and what does it not guarantee?\' without proving timing. The result can appear correct while idempotent tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Dispatch after commit so workers see committed records and rolled-back work is not enqueued. Keep handlers idempotent. For guaranteed eventual dispatch, write an outbox record in the same transaction and deliver it with retries; test rollback and the commit-to-enqueue failure window. Defer any job that depends on transactional writes until the transaction commits. Use a transactional outbox when delivery intent must survive a crash after the commit and make the consuming effect safe to retry. Starter records the rolled-back report. Fixed reports only the committed ID.',
+    'common_mistake' => 'Schedule the callback with the database connection instead of running it inline.',
+    'pitfall' => 'Schedule the callback with the database connection instead of running it inline.',
   ),
   'content' => 
   array (

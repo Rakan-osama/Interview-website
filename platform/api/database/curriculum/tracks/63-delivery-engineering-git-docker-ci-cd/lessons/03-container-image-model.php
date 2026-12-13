@@ -7,33 +7,14 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Images, Containers, Layers, and Build Context, apply it to the decision \'Diagnose the slow and unsafe image build. Explain image layers, build context, cache invalidation, container writable state, and the concrete Dockerfile and `.dockerignore` changes you would make.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'An image is an immutable filesystem and metadata package assembled from reusable layers; a container is a runtime process with an isolated view of that image plus writable state. Build context controls what the builder can read.
+    'objective' => 'Keep private and unnecessary fixtures out of a build and predict what survives container replacement.',
+    'explanation' => 'An image is a set of immutable layers and configuration. A container adds a writable layer that is usually discarded on replacement. The build context is the set of files the builder can access for instructions such as COPY.
 
-The core idea
-Docker executes Dockerfile instructions to produce content-addressed layers and configuration.
-
-Treat Images, Containers, Layers, and Build Context as a contract at the boundary raised by this question: Diagnose the slow and unsafe image build. Explain image layers, build context, cache invalidation, container writable state, and the concrete Dockerfile and `.dockerignore` changes you would make. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Images, Containers, Layers, and Build Context from the scenario input through the decision point to the result for \'Diagnose the slow and unsafe image build. Explain image layers, build context, cache invalidation, container writable state, and the concrete Dockerfile and `.dockerignore` changes you would make.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-A PHP service image takes nine minutes to build, is 1.4 GB, and accidentally contains `.env` and Git history. CI sends the entire monorepo as context and invalidates dependency layers whenever any source file changes.
-
-A defensible Images, Containers, Layers, and Build Context decision answers \'Diagnose the slow and unsafe image build. Explain image layers, build context, cache invalidation, container writable state, and the concrete Dockerfile and `.dockerignore` changes you would make.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-A broad COPY instruction includes secrets and changes before dependency installation. Large images, cache misses, slow CI, and credentials visible in image history.
-
-Correct the Images, Containers, Layers, and Build Context design for \'Diagnose the slow and unsafe image build. Explain image layers, build context, cache invalidation, container writable state, and the concrete Dockerfile and `.dockerignore` changes you would make.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Images, Containers, Layers, and Build Context for \'Diagnose the slow and unsafe image build. Explain image layers, build context, cache invalidation, container writable state, and the concrete Dockerfile and `.dockerignore` changes you would make.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'An image is an immutable filesystem and metadata package assembled from reusable layers; a container is a runtime process with an isolated view of that image plus writable state. Build context controls what the builder can read.',
-    'practical_example' => 'A PHP service image takes nine minutes to build, is 1.4 GB, and accidentally contains `.env` and Git history. CI sends the entire monorepo as context and invalidates dependency layers whenever any source file changes.',
+Identify which layer first includes .env. Write a .dockerignore and narrow the COPY instructions. Decide where reports belong if they must survive container replacement.',
+    'plain_explanation' => 'An image is a set of immutable layers and configuration. A container adds a writable layer that is usually discarded on replacement. The build context is the set of files the builder can access for instructions such as COPY.',
+    'practical_example' => 'The earlier COPY can retain the dummy .env in a layer. The corrected build never copies it. A named volume or external store retains reports across container replacement.',
     'interview_question' => 'Diagnose the slow and unsafe image build. Explain image layers, build context, cache invalidation, container writable state, and the concrete Dockerfile and `.dockerignore` changes you would make.',
-    'model_answer' => 'An image is an immutable filesystem and metadata package assembled from reusable layers; a container is a runtime process with an isolated view of that image plus writable state. Build context controls what the builder can read. Docker executes Dockerfile instructions to produce content-addressed layers and configuration. An image is an immutable filesystem and metadata package assembled from reusable layers; a container is a runtime process with an isolated view of that image plus writable state. Build context controls what the builder can read. The main failure to prevent is: A broad COPY instruction includes secrets and changes before dependency installation. Large images, cache misses, slow CI, and credentials visible in image history. Verify Image and container with a focused assertion, state query, log, metric, or reproducible operational check for Images, Containers, Layers, and Build Context.',
+    'model_answer' => 'An image is an immutable filesystem and metadata package assembled from reusable layers; a container is a runtime process with an isolated view of that image plus writable state. Build context controls what the builder can read. Docker executes Dockerfile instructions to produce content-addressed layers and configuration. An image is a set of immutable layers and configuration. A container adds a writable layer that is usually discarded on replacement. The build context is the set of files the builder can access for instructions such as COPY. The earlier COPY can retain the dummy .env in a layer. The corrected build never copies it. A named volume or external store retains reports across container replacement.',
     'code' => 'FROM composer:2 AS vendor
 WORKDIR /app
 COPY platform/api/composer.json platform/api/composer.lock ./
@@ -42,9 +23,9 @@ COPY platform/api .
 
 FROM php:8.3-fpm-alpine
 COPY --from=vendor /app /var/www/html',
-    'reference_solution' => 'An image is an immutable filesystem and metadata package assembled from reusable layers; a container is a runtime process with an isolated view of that image plus writable state. Build context controls what the builder can read. Docker executes Dockerfile instructions to produce content-addressed layers and configuration. An image is an immutable filesystem and metadata package assembled from reusable layers; a container is a runtime process with an isolated view of that image plus writable state. Build context controls what the builder can read. The main failure to prevent is: A broad COPY instruction includes secrets and changes before dependency installation. Large images, cache misses, slow CI, and credentials visible in image history. Verify Image and container with a focused assertion, state query, log, metric, or reproducible operational check for Images, Containers, Layers, and Build Context.',
-    'common_mistake' => 'A broad COPY instruction includes secrets and changes before dependency installation. Large images, cache misses, slow CI, and credentials visible in image history.',
-    'pitfall' => 'A broad COPY instruction includes secrets and changes before dependency installation. Large images, cache misses, slow CI, and credentials visible in image history.',
+    'reference_solution' => 'An image is an immutable filesystem and metadata package assembled from reusable layers; a container is a runtime process with an isolated view of that image plus writable state. Build context controls what the builder can read. Docker executes Dockerfile instructions to produce content-addressed layers and configuration. An image is a set of immutable layers and configuration. A container adds a writable layer that is usually discarded on replacement. The build context is the set of files the builder can access for instructions such as COPY. The earlier COPY can retain the dummy .env in a layer. The corrected build never copies it. A named volume or external store retains reports across container replacement.',
+    'common_mistake' => 'A removal changes the final view. Earlier layers can still contain the original bytes.',
+    'pitfall' => 'A removal changes the final view. Earlier layers can still contain the original bytes.',
   ),
   'content' => 
   array (

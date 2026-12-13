@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind State transition specification, apply it to the decision \'Specify seat reservation, expiry and payment confirmation when a payment may succeed after expiry.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Define explicit reservation/payment states, ownership and invariants. Specify atomic transitions, event identities and the late-success policy: safely re-reserve, compensate or escalate.
+    'objective' => 'Prevent a completed return from moving back to approved.',
+    'explanation' => 'A state model names valid states and transitions. It also specifies who may make each transition and what happens when a caller retries or tries to change a terminal state.
 
-The core idea
-Include duplicate/concurrent events and an audit trail.
-
-Treat State transition specification as a contract at the boundary raised by this question: Specify seat reservation, expiry and payment confirmation when a payment may succeed after expiry. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace State transition specification from the scenario input through the decision point to the result for \'Specify seat reservation, expiry and payment confirmation when a payment may succeed after expiry.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing State transition specification and must resolve this concrete requirement: Specify seat reservation, expiry and payment confirmation when a payment may succeed after expiry. Acceptance evidence covers states invariants, atomic transition, late policy, tests audit, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible State transition specification decision answers \'Specify seat reservation, expiry and payment confirmation when a payment may succeed after expiry.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The State transition specification implementation answers \'Specify seat reservation, expiry and payment confirmation when a payment may succeed after expiry.\' without proving states invariants. The result can appear correct while tests audit remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the State transition specification design for \'Specify seat reservation, expiry and payment confirmation when a payment may succeed after expiry.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of State transition specification for \'Specify seat reservation, expiry and payment confirmation when a payment may succeed after expiry.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Define explicit reservation/payment states, ownership and invariants. Specify atomic transitions, event identities and the late-success policy: safely re-reserve, compensate or escalate.',
-    'practical_example' => 'The team is implementing State transition specification and must resolve this concrete requirement: Specify seat reservation, expiry and payment confirmation when a payment may succeed after expiry. Acceptance evidence covers states invariants, atomic transition, late policy, tests audit, so the review can distinguish the intended result from a superficially successful implementation.',
+Run a requested return and a completed return through approve. Allow approval only from the requested state and treat repeated approval as a defined no-op. Verify denied transitions retain the original state.',
+    'plain_explanation' => 'A state model names valid states and transitions. It also specifies who may make each transition and what happens when a caller retries or tries to change a terminal state.',
+    'practical_example' => 'Starter reopens a completed return. Fixed preserves the terminal state, while a requested return moves to approved.',
     'interview_question' => 'Specify seat reservation, expiry and payment confirmation when a payment may succeed after expiry. Answer requirements: address states invariants; atomic transition; late policy; tests audit. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Define explicit reservation/payment states, ownership and invariants. Specify atomic transitions, event identities and the late-success policy: safely re-reserve, compensate or escalate. Include duplicate/concurrent events and an audit trail. Define explicit reservation/payment states, ownership and invariants. Specify atomic transitions, event identities and the late-success policy: safely re-reserve, compensate or escalate. The main failure to prevent is: The State transition specification implementation answers \'Specify seat reservation, expiry and payment confirmation when a payment may succeed after expiry.\' without proving states invariants. The result can appear correct while tests audit remains unverified, leaving the exact failure named by the question undetected. Verify states invariants with a focused assertion, state query, log, metric, or reproducible operational check for State transition specification.',
+    'model_answer' => 'Define explicit reservation/payment states, ownership and invariants. Specify atomic transitions, event identities and the late-success policy: safely re-reserve, compensate or escalate. Include duplicate/concurrent events and an audit trail. A state model names valid states and transitions. It also specifies who may make each transition and what happens when a caller retries or tries to change a terminal state. Starter reopens a completed return. Fixed preserves the terminal state, while a requested return moves to approved.',
     'code' => NULL,
-    'reference_solution' => 'Define explicit reservation/payment states, ownership and invariants. Specify atomic transitions, event identities and the late-success policy: safely re-reserve, compensate or escalate. Include duplicate/concurrent events and an audit trail. Define explicit reservation/payment states, ownership and invariants. Specify atomic transitions, event identities and the late-success policy: safely re-reserve, compensate or escalate. The main failure to prevent is: The State transition specification implementation answers \'Specify seat reservation, expiry and payment confirmation when a payment may succeed after expiry.\' without proving states invariants. The result can appear correct while tests audit remains unverified, leaving the exact failure named by the question undetected. Verify states invariants with a focused assertion, state query, log, metric, or reproducible operational check for State transition specification.',
-    'common_mistake' => 'The State transition specification implementation answers \'Specify seat reservation, expiry and payment confirmation when a payment may succeed after expiry.\' without proving states invariants. The result can appear correct while tests audit remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The State transition specification implementation answers \'Specify seat reservation, expiry and payment confirmation when a payment may succeed after expiry.\' without proving states invariants. The result can appear correct while tests audit remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Define explicit reservation/payment states, ownership and invariants. Specify atomic transitions, event identities and the late-success policy: safely re-reserve, compensate or escalate. Include duplicate/concurrent events and an audit trail. A state model names valid states and transitions. It also specifies who may make each transition and what happens when a caller retries or tries to change a terminal state. Starter reopens a completed return. Fixed preserves the terminal state, while a requested return moves to approved.',
+    'common_mistake' => 'Use the current state to decide the next action before writing.',
+    'pitfall' => 'Use the current state to decide the next action before writing.',
   ),
   'content' => 
   array (

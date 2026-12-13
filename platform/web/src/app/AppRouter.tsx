@@ -1,10 +1,11 @@
 import { lazy, Suspense } from "react";
-import { createBrowserRouter, Navigate, RouterProvider } from "react-router-dom";
+import { createBrowserRouter, Link, RouterProvider } from "react-router-dom";
 import { ProtectedRoute } from "../features/auth/ProtectedRoute";
 import { LegacyRedirect } from "../features/navigation/LegacyRedirect";
 import { AppShell } from "../features/shell/AppShell";
 
 const DashboardPage = lazy(() => import("../features/dashboard/DashboardPage"));
+const InterviewPage = lazy(() => import('../features/interview/InterviewPage'));
 const CatalogPage = lazy(() => import("../features/curriculum/CatalogPage"));
 const LessonPage = lazy(() => import("../features/curriculum/LessonPage"));
 const AnswerReferencePage = lazy(() => import("../features/curriculum/AnswerReferencePage"));
@@ -29,6 +30,9 @@ const router = createBrowserRouter([
       { path: "/legacy", element: <LegacyRedirect /> },
       { index: true, element: <LegacyRedirect fallback={<DashboardPage />} /> },
       { path: "/dashboard", element: <DashboardPage /> },
+      { path: "/interview-studio/:session?", element: <InterviewPage /> },
+      { path: "/questions", element: <InterviewPage /> },
+      { path: "/labs", element: <InterviewPage /> },
       { path: "/tracks", element: <CatalogPage /> },
       { path: "/competencies", element: <CompetenciesPage /> },
       { path: "/competencies/:slug", element: <CompetencyDetailPage /> },
@@ -47,7 +51,7 @@ const router = createBrowserRouter([
       { path: "/resources", element: <LibraryPage /> },
       { path: "/projects", element: <ProjectsPage /> },
       { path: "/projects/:projectSlug", element: <ProjectsPage /> },
-      { path: "*", element: <Navigate to="/dashboard" replace /> },
+      { path: "*", element: <section className="page"><h1>Page not found</h1><p>This address does not match a Backend Lab page.</p><nav className="button-row"><Link className="button" to="/tracks">Browse tracks</Link><Link className="button secondary" to="/dashboard">Dashboard</Link></nav></section> },
     ],
   }] },
 ]);

@@ -7,37 +7,18 @@ return array (
   'position' => 10,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind match and enums, apply it to the decision \'Refactor status branching using a backed enum and match. What happens with an unexpected external value?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Parse the external scalar with Status::tryFrom and handle null as invalid input. match compares strictly and must cover the runtime value or throws UnhandledMatchError without a matching arm or default.
+    'objective' => 'Label known parcel states and give unknown external values a deliberate fallback.',
+    'explanation' => 'A backed enum gives your application a fixed set of states. Convert unrecognized wire values at the boundary before matching on states your application understands.
 
-The core idea
-Prefer explicit handling so a newly added case is reviewed; test invalid values and every supported state.
-
-Treat match and enums as a contract at the boundary raised by this question: Refactor status branching using a backed enum and match. What happens with an unexpected external value? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace match and enums from the scenario input through the decision point to the result for \'Refactor status branching using a backed enum and match. What happens with an unexpected external value?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing match and enums and must resolve this concrete requirement: Refactor status branching using a backed enum and match. What happens with an unexpected external value? Acceptance evidence covers tryFrom, strict match, unhandled, coverage, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible match and enums decision answers \'Refactor status branching using a backed enum and match. What happens with an unexpected external value?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The match and enums implementation answers \'Refactor status branching using a backed enum and match. What happens with an unexpected external value?\' without proving tryFrom. The result can appear correct while coverage remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the match and enums design for \'Refactor status branching using a backed enum and match. What happens with an unexpected external value?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of match and enums for \'Refactor status branching using a backed enum and match. What happens with an unexpected external value?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Parse the external scalar with Status::tryFrom and handle null as invalid input. match compares strictly and must cover the runtime value or throws UnhandledMatchError without a matching arm or default.',
-    'practical_example' => 'The team is implementing match and enums and must resolve this concrete requirement: Refactor status branching using a backed enum and match. What happens with an unexpected external value? Acceptance evidence covers tryFrom, strict match, unhandled, coverage, so the review can distinguish the intended result from a superficially successful implementation.',
+The string "returned" reaches a match expression with only ready and sent arms. PHP match compares strictly and throws UnhandledMatchError when no arm matches and there is no default. ParcelState::tryFrom turns a supported string into a known case and returns null for an unknown string. Handle null at the boundary. The remaining match can list every internal case explicitly, so a future case prompts a corresponding label decision.',
+    'plain_explanation' => 'A backed enum gives your application a fixed set of states. Convert unrecognized wire values at the boundary before matching on states your application understands.',
+    'practical_example' => 'Starter prints UnhandledMatchError. Fixed prints Unknown parcel state.',
     'interview_question' => 'Refactor status branching using a backed enum and match. What happens with an unexpected external value? Answer requirements: address tryFrom; strict match; unhandled; coverage. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Parse the external scalar with Status::tryFrom and handle null as invalid input. match compares strictly and must cover the runtime value or throws UnhandledMatchError without a matching arm or default. Prefer explicit handling so a newly added case is reviewed; test invalid values and every supported state. Parse the external scalar with Status::tryFrom and handle null as invalid input. match compares strictly and must cover the runtime value or throws UnhandledMatchError without a matching arm or default. The main failure to prevent is: The match and enums implementation answers \'Refactor status branching using a backed enum and match. What happens with an unexpected external value?\' without proving tryFrom. The result can appear correct while coverage remains unverified, leaving the exact failure named by the question undetected. Verify tryFrom with a focused assertion, state query, log, metric, or reproducible operational check for match and enums.',
+    'model_answer' => 'Parse the external scalar with Status::tryFrom and handle null as invalid input. match compares strictly and must cover the runtime value or throws UnhandledMatchError without a matching arm or default. Prefer explicit handling so a newly added case is reviewed; test invalid values and every supported state. A backed enum gives your application a fixed set of states. Convert unrecognized wire values at the boundary before matching on states your application understands. Starter prints UnhandledMatchError. Fixed prints Unknown parcel state.',
     'code' => NULL,
-    'reference_solution' => 'Parse the external scalar with Status::tryFrom and handle null as invalid input. match compares strictly and must cover the runtime value or throws UnhandledMatchError without a matching arm or default. Prefer explicit handling so a newly added case is reviewed; test invalid values and every supported state. Parse the external scalar with Status::tryFrom and handle null as invalid input. match compares strictly and must cover the runtime value or throws UnhandledMatchError without a matching arm or default. The main failure to prevent is: The match and enums implementation answers \'Refactor status branching using a backed enum and match. What happens with an unexpected external value?\' without proving tryFrom. The result can appear correct while coverage remains unverified, leaving the exact failure named by the question undetected. Verify tryFrom with a focused assertion, state query, log, metric, or reproducible operational check for match and enums.',
-    'common_mistake' => 'The match and enums implementation answers \'Refactor status branching using a backed enum and match. What happens with an unexpected external value?\' without proving tryFrom. The result can appear correct while coverage remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The match and enums implementation answers \'Refactor status branching using a backed enum and match. What happens with an unexpected external value?\' without proving tryFrom. The result can appear correct while coverage remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Parse the external scalar with Status::tryFrom and handle null as invalid input. match compares strictly and must cover the runtime value or throws UnhandledMatchError without a matching arm or default. Prefer explicit handling so a newly added case is reviewed; test invalid values and every supported state. A backed enum gives your application a fixed set of states. Convert unrecognized wire values at the boundary before matching on states your application understands. Starter prints UnhandledMatchError. Fixed prints Unknown parcel state.',
+    'common_mistake' => 'Convert the string with tryFrom and handle null before matching against enum cases.',
+    'pitfall' => 'Convert the string with tryFrom and handle null before matching against enum cases.',
   ),
   'content' => 
   array (

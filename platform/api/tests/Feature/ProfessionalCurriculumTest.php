@@ -22,7 +22,7 @@ final class ProfessionalCurriculumTest extends TestCase
         $catalog = app(CurriculumCatalog::class);
         $this->assertSame(count($catalog->tracks()), DB::table('lessons')->whereNull('retired_at')->distinct()->count('track_id'));
         $this->assertSame(count($catalog->lessons()), DB::table('lessons')->whereNull('retired_at')->count());
-        $this->assertDatabaseCount('concepts', 184);
+        $this->assertDatabaseCount('concepts', 206);
         $this->assertDatabaseCount('competencies', 7);
         $this->assertDatabaseCount('projects', 7);
 

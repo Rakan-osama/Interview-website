@@ -7,37 +7,18 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Query scopes and tenancy, apply it to the decision \'A global tenant scope protects HTTP queries. What can go wrong in jobs, admin tools or raw queries?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Pass tenant context explicitly into jobs and actions, audit scope bypasses and raw SQL, and apply authorization independently. Use local scopes for reusable filters and global scopes carefully.
+    'objective' => 'Define one reviewed tenant context and show where every export query applies it.',
+    'explanation' => 'A tenant scope limits database rows to the organization being operated on. Queue workers need an explicit trusted tenant context because no browser request follows the job into the worker.
 
-The core idea
-Test cross-tenant paths including background jobs and admin exceptions; avoid silently defaulting to an arbitrary tenant.
-
-Treat Query scopes and tenancy as a contract at the boundary raised by this question: A global tenant scope protects HTTP queries. What can go wrong in jobs, admin tools or raw queries? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Query scopes and tenancy from the scenario input through the decision point to the result for \'A global tenant scope protects HTTP queries. What can go wrong in jobs, admin tools or raw queries?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Query scopes and tenancy and must resolve this concrete requirement: A global tenant scope protects HTTP queries. What can go wrong in jobs, admin tools or raw queries? Acceptance evidence covers explicit tenant, bypass audit, authorization, cross-path tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Query scopes and tenancy decision answers \'A global tenant scope protects HTTP queries. What can go wrong in jobs, admin tools or raw queries?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Query scopes and tenancy implementation answers \'A global tenant scope protects HTTP queries. What can go wrong in jobs, admin tools or raw queries?\' without proving explicit tenant. The result can appear correct while cross-path tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Query scopes and tenancy design for \'A global tenant scope protects HTTP queries. What can go wrong in jobs, admin tools or raw queries?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Query scopes and tenancy for \'A global tenant scope protects HTTP queries. What can go wrong in jobs, admin tools or raw queries?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Pass tenant context explicitly into jobs and actions, audit scope bypasses and raw SQL, and apply authorization independently. Use local scopes for reusable filters and global scopes carefully.',
-    'practical_example' => 'The team is implementing Query scopes and tenancy and must resolve this concrete requirement: A global tenant scope protects HTTP queries. What can go wrong in jobs, admin tools or raw queries? Acceptance evidence covers explicit tenant, bypass audit, authorization, cross-path tests, so the review can distinguish the intended result from a superficially successful implementation.',
+The job can load the export record and its server-owned tenant context. Pass that context to a reusable filter and apply it consistently across related reads. Global scope can be a useful default, but any exceptions should be reviewed. Permission checks and row scope are different guarantees. Verify query results with fixtures for separate companies.',
+    'plain_explanation' => 'A tenant scope limits database rows to the organization being operated on. Queue workers need an explicit trusted tenant context because no browser request follows the job into the worker.',
+    'practical_example' => 'The worker uses a server-derived company scope for its data and keeps authorization at the appropriate boundary.',
     'interview_question' => 'A global tenant scope protects HTTP queries. What can go wrong in jobs, admin tools or raw queries? Answer requirements: address explicit tenant; bypass audit; authorization; cross-path tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Pass tenant context explicitly into jobs and actions, audit scope bypasses and raw SQL, and apply authorization independently. Use local scopes for reusable filters and global scopes carefully. Test cross-tenant paths including background jobs and admin exceptions; avoid silently defaulting to an arbitrary tenant. Pass tenant context explicitly into jobs and actions, audit scope bypasses and raw SQL, and apply authorization independently. Use local scopes for reusable filters and global scopes carefully. The main failure to prevent is: The Query scopes and tenancy implementation answers \'A global tenant scope protects HTTP queries. What can go wrong in jobs, admin tools or raw queries?\' without proving explicit tenant. The result can appear correct while cross-path tests remains unverified, leaving the exact failure named by the question undetected. Verify explicit tenant with a focused assertion, state query, log, metric, or reproducible operational check for Query scopes and tenancy.',
+    'model_answer' => 'Pass tenant context explicitly into jobs and actions, audit scope bypasses and raw SQL, and apply authorization independently. Use local scopes for reusable filters and global scopes carefully. Test cross-tenant paths including background jobs and admin exceptions; avoid silently defaulting to an arbitrary tenant. A tenant scope limits database rows to the organization being operated on. Queue workers need an explicit trusted tenant context because no browser request follows the job into the worker. The worker uses a server-derived company scope for its data and keeps authorization at the appropriate boundary.',
     'code' => NULL,
-    'reference_solution' => 'Pass tenant context explicitly into jobs and actions, audit scope bypasses and raw SQL, and apply authorization independently. Use local scopes for reusable filters and global scopes carefully. Test cross-tenant paths including background jobs and admin exceptions; avoid silently defaulting to an arbitrary tenant. Pass tenant context explicitly into jobs and actions, audit scope bypasses and raw SQL, and apply authorization independently. Use local scopes for reusable filters and global scopes carefully. The main failure to prevent is: The Query scopes and tenancy implementation answers \'A global tenant scope protects HTTP queries. What can go wrong in jobs, admin tools or raw queries?\' without proving explicit tenant. The result can appear correct while cross-path tests remains unverified, leaving the exact failure named by the question undetected. Verify explicit tenant with a focused assertion, state query, log, metric, or reproducible operational check for Query scopes and tenancy.',
-    'common_mistake' => 'The Query scopes and tenancy implementation answers \'A global tenant scope protects HTTP queries. What can go wrong in jobs, admin tools or raw queries?\' without proving explicit tenant. The result can appear correct while cross-path tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Query scopes and tenancy implementation answers \'A global tenant scope protects HTTP queries. What can go wrong in jobs, admin tools or raw queries?\' without proving explicit tenant. The result can appear correct while cross-path tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Pass tenant context explicitly into jobs and actions, audit scope bypasses and raw SQL, and apply authorization independently. Use local scopes for reusable filters and global scopes carefully. Test cross-tenant paths including background jobs and admin exceptions; avoid silently defaulting to an arbitrary tenant. A tenant scope limits database rows to the organization being operated on. Queue workers need an explicit trusted tenant context because no browser request follows the job into the worker. The worker uses a server-derived company scope for its data and keeps authorization at the appropriate boundary.',
+    'common_mistake' => 'Ask which persisted record carries the job’s tenant context.',
+    'pitfall' => 'Ask which persisted record carries the job’s tenant context.',
   ),
   'content' => 
   array (

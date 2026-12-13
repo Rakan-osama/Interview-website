@@ -7,37 +7,18 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind SaaS Billing · Case 2, apply it to the decision \'A renewal payment fails. Should access stop immediately?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Apply the explicit product grace policy. Keep paid-period boundaries separate.
+    'objective' => 'Design the customer experience during a 72-hour grace period.',
+    'explanation' => 'A renewal failure does not answer the access question by itself. The product may allow a grace period after paid access ends. Keep collection retries and feature policy coordinated, but give access a precise cutoff.
 
-The core idea
-Use dunning with bounded retries.
-
-Treat SaaS Billing · Case 2 as a contract at the boundary raised by this question: A renewal payment fails. Should access stop immediately? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace SaaS Billing · Case 2 from the scenario input through the decision point to the result for \'A renewal payment fails. Should access stop immediately?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing SaaS Billing · Case 2 and must resolve this concrete requirement: A renewal payment fails. Should access stop immediately? Acceptance evidence covers Apply the explicit product grace policy, Keep paid-period boundaries separate, Use dunning with bounded retries, Restrict features after the defined deadline, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible SaaS Billing · Case 2 decision answers \'A renewal payment fails. Should access stop immediately?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The SaaS Billing · Case 2 implementation answers \'A renewal payment fails. Should access stop immediately?\' without proving Apply the explicit product grace policy. The result can appear correct while Restrict features after the defined deadline remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the SaaS Billing · Case 2 design for \'A renewal payment fails. Should access stop immediately?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of SaaS Billing · Case 2 for \'A renewal payment fails. Should access stop immediately?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Apply the explicit product grace policy. Keep paid-period boundaries separate.',
-    'practical_example' => 'The team is implementing SaaS Billing · Case 2 and must resolve this concrete requirement: A renewal payment fails. Should access stop immediately? Acceptance evidence covers Apply the explicit product grace policy, Keep paid-period boundaries separate, Use dunning with bounded retries, Restrict features after the defined deadline, so the review can distinguish the intended result from a superficially successful implementation.',
+Separate the prior paid end from the grace cutoff. Identify access outcomes before, at, and after the cutoff. Define how a later confirmed payment restores access.',
+    'plain_explanation' => 'A renewal failure does not answer the access question by itself. The product may allow a grace period after paid access ends. Keep collection retries and feature policy coordinated, but give access a precise cutoff.',
+    'practical_example' => 'The customer receives grace until the defined cutoff. Feature restrictions apply afterward unless verified renewal qualifies for restored access.',
     'interview_question' => 'A renewal payment fails. Should access stop immediately? Answer requirements: address Apply the explicit product grace policy; Keep paid-period boundaries separate; Use dunning with bounded retries; Restrict features after the defined deadline. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Apply the explicit product grace policy. Keep paid-period boundaries separate. Use dunning with bounded retries. Apply the explicit product grace policy. Keep paid-period boundaries separate. The main failure to prevent is: The SaaS Billing · Case 2 implementation answers \'A renewal payment fails. Should access stop immediately?\' without proving Apply the explicit product grace policy. The result can appear correct while Restrict features after the defined deadline remains unverified, leaving the exact failure named by the question undetected. Verify Apply the explicit product grace policy with a focused assertion, state query, log, metric, or reproducible operational check for SaaS Billing · Case 2.',
+    'model_answer' => 'Apply the explicit product grace policy. Keep paid-period boundaries separate. Use dunning with bounded retries. A renewal failure does not answer the access question by itself. The product may allow a grace period after paid access ends. Keep collection retries and feature policy coordinated, but give access a precise cutoff. The customer receives grace until the defined cutoff. Feature restrictions apply afterward unless verified renewal qualifies for restored access.',
     'code' => NULL,
-    'reference_solution' => 'Apply the explicit product grace policy. Keep paid-period boundaries separate. Use dunning with bounded retries. Apply the explicit product grace policy. Keep paid-period boundaries separate. The main failure to prevent is: The SaaS Billing · Case 2 implementation answers \'A renewal payment fails. Should access stop immediately?\' without proving Apply the explicit product grace policy. The result can appear correct while Restrict features after the defined deadline remains unverified, leaving the exact failure named by the question undetected. Verify Apply the explicit product grace policy with a focused assertion, state query, log, metric, or reproducible operational check for SaaS Billing · Case 2.',
-    'common_mistake' => 'The SaaS Billing · Case 2 implementation answers \'A renewal payment fails. Should access stop immediately?\' without proving Apply the explicit product grace policy. The result can appear correct while Restrict features after the defined deadline remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The SaaS Billing · Case 2 implementation answers \'A renewal payment fails. Should access stop immediately?\' without proving Apply the explicit product grace policy. The result can appear correct while Restrict features after the defined deadline remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Apply the explicit product grace policy. Keep paid-period boundaries separate. Use dunning with bounded retries. A renewal failure does not answer the access question by itself. The product may allow a grace period after paid access ends. Keep collection retries and feature policy coordinated, but give access a precise cutoff. The customer receives grace until the defined cutoff. Feature restrictions apply afterward unless verified renewal qualifies for restored access.',
+    'common_mistake' => 'Dunning can continue or stop according to its own rules. It should not silently extend grace on each failure.',
+    'pitfall' => 'Dunning can continue or stop according to its own rules. It should not silently extend grace on each failure.',
   ),
   'content' => 
   array (

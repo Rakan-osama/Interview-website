@@ -7,37 +7,18 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Ecommerce Checkout · Case 4, apply it to the decision \'What if payment succeeds after stock reservations expire?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Do not blindly fulfill without stock. Use a fresh guarded reservation only if policy allows.
+    'objective' => 'Resolve a paid checkout after its only stock reservation has expired.',
+    'explanation' => 'A verified payment proves a financial event, not that stock is still allocated. After expiry, confirm fulfillment only if the policy allows and an actual guarded re-reservation succeeds. Otherwise open a linked customer-resolution flow.
 
-The core idea
-Otherwise mark paid-unallocated and request refund.
-
-Treat Ecommerce Checkout · Case 4 as a contract at the boundary raised by this question: What if payment succeeds after stock reservations expire? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Ecommerce Checkout · Case 4 from the scenario input through the decision point to the result for \'What if payment succeeds after stock reservations expire?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Ecommerce Checkout · Case 4 and must resolve this concrete requirement: What if payment succeeds after stock reservations expire? Acceptance evidence covers Do not blindly fulfill without stock, Use a fresh guarded reservation only if policy allows, Otherwise mark paid-unallocated and request refund, Recover asynchronously with reconciliation, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Ecommerce Checkout · Case 4 decision answers \'What if payment succeeds after stock reservations expire?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Ecommerce Checkout · Case 4 implementation answers \'What if payment succeeds after stock reservations expire?\' without proving Do not blindly fulfill without stock. The result can appear correct while Recover asynchronously with reconciliation remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Ecommerce Checkout · Case 4 design for \'What if payment succeeds after stock reservations expire?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Ecommerce Checkout · Case 4 for \'What if payment succeeds after stock reservations expire?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Do not blindly fulfill without stock. Use a fresh guarded reservation only if policy allows.',
-    'practical_example' => 'The team is implementing Ecommerce Checkout · Case 4 and must resolve this concrete requirement: What if payment succeeds after stock reservations expire? Acceptance evidence covers Do not blindly fulfill without stock, Use a fresh guarded reservation only if policy allows, Otherwise mark paid-unallocated and request refund, Recover asynchronously with reconciliation, so the review can distinguish the intended result from a superficially successful implementation.',
+Separate payment truth from available stock and preserve B’s allocation. Attempt fresh allocation only with the normal shared inventory guard. Define one refund effect and explicit recovery if its outcome is uncertain.',
+    'plain_explanation' => 'A verified payment proves a financial event, not that stock is still allocated. After expiry, confirm fulfillment only if the policy allows and an actual guarded re-reservation succeeds. Otherwise open a linked customer-resolution flow.',
+    'practical_example' => 'B remains allocated. If A’s guarded fresh allocation fails, A becomes paid-unallocated and enters one linked refund workflow.',
     'interview_question' => 'What if payment succeeds after stock reservations expire? Answer requirements: address Do not blindly fulfill without stock; Use a fresh guarded reservation only if policy allows; Otherwise mark paid-unallocated and request refund; Recover asynchronously with reconciliation. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Do not blindly fulfill without stock. Use a fresh guarded reservation only if policy allows. Otherwise mark paid-unallocated and request refund. Do not blindly fulfill without stock. Use a fresh guarded reservation only if policy allows. The main failure to prevent is: The Ecommerce Checkout · Case 4 implementation answers \'What if payment succeeds after stock reservations expire?\' without proving Do not blindly fulfill without stock. The result can appear correct while Recover asynchronously with reconciliation remains unverified, leaving the exact failure named by the question undetected. Verify Do not blindly fulfill without stock with a focused assertion, state query, log, metric, or reproducible operational check for Ecommerce Checkout · Case 4.',
+    'model_answer' => 'Do not blindly fulfill without stock. Use a fresh guarded reservation only if policy allows. Otherwise mark paid-unallocated and request refund. A verified payment proves a financial event, not that stock is still allocated. After expiry, confirm fulfillment only if the policy allows and an actual guarded re-reservation succeeds. Otherwise open a linked customer-resolution flow. B remains allocated. If A’s guarded fresh allocation fails, A becomes paid-unallocated and enters one linked refund workflow.',
     'code' => NULL,
-    'reference_solution' => 'Do not blindly fulfill without stock. Use a fresh guarded reservation only if policy allows. Otherwise mark paid-unallocated and request refund. Do not blindly fulfill without stock. Use a fresh guarded reservation only if policy allows. The main failure to prevent is: The Ecommerce Checkout · Case 4 implementation answers \'What if payment succeeds after stock reservations expire?\' without proving Do not blindly fulfill without stock. The result can appear correct while Recover asynchronously with reconciliation remains unverified, leaving the exact failure named by the question undetected. Verify Do not blindly fulfill without stock with a focused assertion, state query, log, metric, or reproducible operational check for Ecommerce Checkout · Case 4.',
-    'common_mistake' => 'The Ecommerce Checkout · Case 4 implementation answers \'What if payment succeeds after stock reservations expire?\' without proving Do not blindly fulfill without stock. The result can appear correct while Recover asynchronously with reconciliation remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Ecommerce Checkout · Case 4 implementation answers \'What if payment succeeds after stock reservations expire?\' without proving Do not blindly fulfill without stock. The result can appear correct while Recover asynchronously with reconciliation remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Do not blindly fulfill without stock. Use a fresh guarded reservation only if policy allows. Otherwise mark paid-unallocated and request refund. A verified payment proves a financial event, not that stock is still allocated. After expiry, confirm fulfillment only if the policy allows and an actual guarded re-reservation succeeds. Otherwise open a linked customer-resolution flow. B remains allocated. If A’s guarded fresh allocation fails, A becomes paid-unallocated and enters one linked refund workflow.',
+    'common_mistake' => 'The payment callback should not bypass normal stock allocation.',
+    'pitfall' => 'The payment callback should not bypass normal stock allocation.',
   ),
   'content' => 
   array (

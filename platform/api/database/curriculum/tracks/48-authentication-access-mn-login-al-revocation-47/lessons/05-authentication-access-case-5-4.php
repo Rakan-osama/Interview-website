@@ -7,37 +7,18 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Authentication & Access · Case 5, apply it to the decision \'How do you test account and permission changes in queued work?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Preserve trusted actor and tenant context. Define current versus snapshot authority policy.
+    'objective' => 'Prevent an export job from running after membership changes.',
+    'explanation' => 'A queued worker runs later. If the contract requires current authority, preserve the trusted actor and tenant identity and check their current permission before any sensitive effect. A saved boolean from enqueue time cannot reflect later revocation.
 
-The core idea
-Recheck sensitive access before effect.
-
-Treat Authentication & Access · Case 5 as a contract at the boundary raised by this question: How do you test account and permission changes in queued work? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Authentication & Access · Case 5 from the scenario input through the decision point to the result for \'How do you test account and permission changes in queued work?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Authentication & Access · Case 5 and must resolve this concrete requirement: How do you test account and permission changes in queued work? Acceptance evidence covers Preserve trusted actor and tenant context, Define current versus snapshot authority policy, Recheck sensitive access before effect, Test revoked membership and retry, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Authentication & Access · Case 5 decision answers \'How do you test account and permission changes in queued work?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Authentication & Access · Case 5 implementation answers \'How do you test account and permission changes in queued work?\' without proving Preserve trusted actor and tenant context. The result can appear correct while Test revoked membership and retry remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Authentication & Access · Case 5 design for \'How do you test account and permission changes in queued work?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Authentication & Access · Case 5 for \'How do you test account and permission changes in queued work?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Preserve trusted actor and tenant context. Define current versus snapshot authority policy.',
-    'practical_example' => 'The team is implementing Authentication & Access · Case 5 and must resolve this concrete requirement: How do you test account and permission changes in queued work? Acceptance evidence covers Preserve trusted actor and tenant context, Define current versus snapshot authority policy, Recheck sensitive access before effect, Test revoked membership and retry, so the review can distinguish the intended result from a superficially successful implementation.',
+Run the queued export with a valid membership, then after removal. Resolve permission from the current tenant and actor record. Verify another tenant or missing actor cannot inherit approval.',
+    'plain_explanation' => 'A queued worker runs later. If the contract requires current authority, preserve the trusted actor and tenant identity and check their current permission before any sensitive effect. A saved boolean from enqueue time cannot reflect later revocation.',
+    'practical_example' => 'Starter allows export after membership is revoked. Fixed denies it while a currently authorized member still succeeds.',
     'interview_question' => 'How do you test account and permission changes in queued work? Answer requirements: address Preserve trusted actor and tenant context; Define current versus snapshot authority policy; Recheck sensitive access before effect; Test revoked membership and retry. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Preserve trusted actor and tenant context. Define current versus snapshot authority policy. Recheck sensitive access before effect. Preserve trusted actor and tenant context. Define current versus snapshot authority policy. The main failure to prevent is: The Authentication & Access · Case 5 implementation answers \'How do you test account and permission changes in queued work?\' without proving Preserve trusted actor and tenant context. The result can appear correct while Test revoked membership and retry remains unverified, leaving the exact failure named by the question undetected. Verify Preserve trusted actor and tenant context with a focused assertion, state query, log, metric, or reproducible operational check for Authentication & Access · Case 5.',
+    'model_answer' => 'Preserve trusted actor and tenant context. Define current versus snapshot authority policy. Recheck sensitive access before effect. A queued worker runs later. If the contract requires current authority, preserve the trusted actor and tenant identity and check their current permission before any sensitive effect. A saved boolean from enqueue time cannot reflect later revocation. Starter allows export after membership is revoked. Fixed denies it while a currently authorized member still succeeds.',
     'code' => NULL,
-    'reference_solution' => 'Preserve trusted actor and tenant context. Define current versus snapshot authority policy. Recheck sensitive access before effect. Preserve trusted actor and tenant context. Define current versus snapshot authority policy. The main failure to prevent is: The Authentication & Access · Case 5 implementation answers \'How do you test account and permission changes in queued work?\' without proving Preserve trusted actor and tenant context. The result can appear correct while Test revoked membership and retry remains unverified, leaving the exact failure named by the question undetected. Verify Preserve trusted actor and tenant context with a focused assertion, state query, log, metric, or reproducible operational check for Authentication & Access · Case 5.',
-    'common_mistake' => 'The Authentication & Access · Case 5 implementation answers \'How do you test account and permission changes in queued work?\' without proving Preserve trusted actor and tenant context. The result can appear correct while Test revoked membership and retry remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Authentication & Access · Case 5 implementation answers \'How do you test account and permission changes in queued work?\' without proving Preserve trusted actor and tenant context. The result can appear correct while Test revoked membership and retry remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Preserve trusted actor and tenant context. Define current versus snapshot authority policy. Recheck sensitive access before effect. A queued worker runs later. If the contract requires current authority, preserve the trusted actor and tenant identity and check their current permission before any sensitive effect. A saved boolean from enqueue time cannot reflect later revocation. Starter allows export after membership is revoked. Fixed denies it while a currently authorized member still succeeds.',
+    'common_mistake' => 'The saved job contains the identity needed to look up permission again.',
+    'pitfall' => 'The saved job contains the identity needed to look up permission again.',
   ),
   'content' => 
   array (

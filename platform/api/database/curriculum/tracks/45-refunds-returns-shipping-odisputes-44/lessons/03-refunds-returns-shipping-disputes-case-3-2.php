@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Refunds Returns Shipping Disputes · Case 3, apply it to the decision \'How do you compute a partial refund for a discounted line?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Use the original order snapshot. Use allocated line discounts and taxes.
+    'objective' => 'Calculate a return from the original snapshot after the live catalog has changed.',
+    'explanation' => 'A partial refund should use the accepted order’s line allocations, including the original discount and tax. Specify whether shipping or fees are refunded. Allocate rounding residuals so all partial refunds reconcile to the original total under the chosen policy.
 
-The core idea
-Apply explicit shipping and fee policy.
-
-Treat Refunds Returns Shipping Disputes · Case 3 as a contract at the boundary raised by this question: How do you compute a partial refund for a discounted line? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Refunds Returns Shipping Disputes · Case 3 from the scenario input through the decision point to the result for \'How do you compute a partial refund for a discounted line?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Refunds Returns Shipping Disputes · Case 3 and must resolve this concrete requirement: How do you compute a partial refund for a discounted line? Acceptance evidence covers Use the original order snapshot, Use allocated line discounts and taxes, Apply explicit shipping and fee policy, Preserve deterministic rounding totals, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Refunds Returns Shipping Disputes · Case 3 decision answers \'How do you compute a partial refund for a discounted line?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Refunds Returns Shipping Disputes · Case 3 implementation answers \'How do you compute a partial refund for a discounted line?\' without proving Use the original order snapshot. The result can appear correct while Preserve deterministic rounding totals remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Refunds Returns Shipping Disputes · Case 3 design for \'How do you compute a partial refund for a discounted line?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Refunds Returns Shipping Disputes · Case 3 for \'How do you compute a partial refund for a discounted line?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Use the original order snapshot. Use allocated line discounts and taxes.',
-    'practical_example' => 'The team is implementing Refunds Returns Shipping Disputes · Case 3 and must resolve this concrete requirement: How do you compute a partial refund for a discounted line? Acceptance evidence covers Use the original order snapshot, Use allocated line discounts and taxes, Apply explicit shipping and fee policy, Preserve deterministic rounding totals, so the review can distinguish the intended result from a superficially successful implementation.',
+Compute the line refund from the amounts stored at acceptance. Apply the separate shipping rule. State how to handle cent residuals when later refunding several partial units.',
+    'plain_explanation' => 'A partial refund should use the accepted order’s line allocations, including the original discount and tax. Specify whether shipping or fees are refunded. Allocate rounding residuals so all partial refunds reconcile to the original total under the chosen policy.',
+    'practical_example' => 'Line A receives 1,870 cents under the stated policy. Shipping is excluded for this partial return.',
     'interview_question' => 'How do you compute a partial refund for a discounted line? Answer requirements: address Use the original order snapshot; Use allocated line discounts and taxes; Apply explicit shipping and fee policy; Preserve deterministic rounding totals. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Use the original order snapshot. Use allocated line discounts and taxes. Apply explicit shipping and fee policy. Use the original order snapshot. Use allocated line discounts and taxes. The main failure to prevent is: The Refunds Returns Shipping Disputes · Case 3 implementation answers \'How do you compute a partial refund for a discounted line?\' without proving Use the original order snapshot. The result can appear correct while Preserve deterministic rounding totals remains unverified, leaving the exact failure named by the question undetected. Verify Use the original order snapshot with a focused assertion, state query, log, metric, or reproducible operational check for Refunds Returns Shipping Disputes · Case 3.',
+    'model_answer' => 'Use the original order snapshot. Use allocated line discounts and taxes. Apply explicit shipping and fee policy. A partial refund should use the accepted order’s line allocations, including the original discount and tax. Specify whether shipping or fees are refunded. Allocate rounding residuals so all partial refunds reconcile to the original total under the chosen policy. Line A receives 1,870 cents under the stated policy. Shipping is excluded for this partial return.',
     'code' => NULL,
-    'reference_solution' => 'Use the original order snapshot. Use allocated line discounts and taxes. Apply explicit shipping and fee policy. Use the original order snapshot. Use allocated line discounts and taxes. The main failure to prevent is: The Refunds Returns Shipping Disputes · Case 3 implementation answers \'How do you compute a partial refund for a discounted line?\' without proving Use the original order snapshot. The result can appear correct while Preserve deterministic rounding totals remains unverified, leaving the exact failure named by the question undetected. Verify Use the original order snapshot with a focused assertion, state query, log, metric, or reproducible operational check for Refunds Returns Shipping Disputes · Case 3.',
-    'common_mistake' => 'The Refunds Returns Shipping Disputes · Case 3 implementation answers \'How do you compute a partial refund for a discounted line?\' without proving Use the original order snapshot. The result can appear correct while Preserve deterministic rounding totals remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Refunds Returns Shipping Disputes · Case 3 implementation answers \'How do you compute a partial refund for a discounted line?\' without proving Use the original order snapshot. The result can appear correct while Preserve deterministic rounding totals remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Use the original order snapshot. Use allocated line discounts and taxes. Apply explicit shipping and fee policy. A partial refund should use the accepted order’s line allocations, including the original discount and tax. Specify whether shipping or fees are refunded. Allocate rounding residuals so all partial refunds reconcile to the original total under the chosen policy. Line A receives 1,870 cents under the stated policy. Shipping is excluded for this partial return.',
+    'common_mistake' => 'Use original allocated amounts, and keep distinct decisions for taxes, shipping and rounding.',
+    'pitfall' => 'Use original allocated amounts, and keep distinct decisions for taxes, shipping and rounding.',
   ),
   'content' => 
   array (

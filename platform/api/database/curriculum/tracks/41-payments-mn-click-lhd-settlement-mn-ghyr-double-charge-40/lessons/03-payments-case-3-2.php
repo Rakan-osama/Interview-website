@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Payments · Case 3, apply it to the decision \'Why is event ID deduplication insufficient for order fulfillment?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Different events can represent the same business outcome. Use a semantic operation-effect uniqueness constraint.
+    'objective' => 'Prevent two distinct payment events from creating two dispatch requests.',
+    'explanation' => 'A provider delivery ID identifies one event. Two distinct events may describe one business outcome. Fulfillment needs its own uniqueness rule, such as one dispatch request per fully paid order under the stated contract.
 
-The core idea
-Commit state and outbox atomically.
-
-Treat Payments · Case 3 as a contract at the boundary raised by this question: Why is event ID deduplication insufficient for order fulfillment? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Payments · Case 3 from the scenario input through the decision point to the result for \'Why is event ID deduplication insufficient for order fulfillment?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Payments · Case 3 and must resolve this concrete requirement: Why is event ID deduplication insufficient for order fulfillment? Acceptance evidence covers Different events can represent the same business outcome, Use a semantic operation-effect uniqueness constraint, Commit state and outbox atomically, Make consumers replay-safe, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Payments · Case 3 decision answers \'Why is event ID deduplication insufficient for order fulfillment?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Payments · Case 3 implementation answers \'Why is event ID deduplication insufficient for order fulfillment?\' without proving Different events can represent the same business outcome. The result can appear correct while Make consumers replay-safe remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Payments · Case 3 design for \'Why is event ID deduplication insufficient for order fulfillment?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Payments · Case 3 for \'Why is event ID deduplication insufficient for order fulfillment?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Different events can represent the same business outcome. Use a semantic operation-effect uniqueness constraint.',
-    'practical_example' => 'The team is implementing Payments · Case 3 and must resolve this concrete requirement: Why is event ID deduplication insufficient for order fulfillment? Acceptance evidence covers Different events can represent the same business outcome, Use a semantic operation-effect uniqueness constraint, Commit state and outbox atomically, Make consumers replay-safe, so the review can distinguish the intended result from a superficially successful implementation.',
+Replay a delivery with the same delivery ID and then send a distinct ID for the same order. Track a separate durable-effect identity using the order under this fixture’s one-dispatch policy. Confirm a different order still dispatches.',
+    'plain_explanation' => 'A provider delivery ID identifies one event. Two distinct events may describe one business outcome. Fulfillment needs its own uniqueness rule, such as one dispatch request per fully paid order under the stated contract.',
+    'practical_example' => 'Starter ignores exact delivery repeats but dispatches twice when distinct deliveries report the same order success. Fixed records one dispatch per order.',
     'interview_question' => 'Why is event ID deduplication insufficient for order fulfillment? Answer requirements: address Different events can represent the same business outcome; Use a semantic operation-effect uniqueness constraint; Commit state and outbox atomically; Make consumers replay-safe. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Different events can represent the same business outcome. Use a semantic operation-effect uniqueness constraint. Commit state and outbox atomically. Different events can represent the same business outcome. Use a semantic operation-effect uniqueness constraint. The main failure to prevent is: The Payments · Case 3 implementation answers \'Why is event ID deduplication insufficient for order fulfillment?\' without proving Different events can represent the same business outcome. The result can appear correct while Make consumers replay-safe remains unverified, leaving the exact failure named by the question undetected. Verify Different events can represent the same business outcome with a focused assertion, state query, log, metric, or reproducible operational check for Payments · Case 3.',
+    'model_answer' => 'Different events can represent the same business outcome. Use a semantic operation-effect uniqueness constraint. Commit state and outbox atomically. A provider delivery ID identifies one event. Two distinct events may describe one business outcome. Fulfillment needs its own uniqueness rule, such as one dispatch request per fully paid order under the stated contract. Starter ignores exact delivery repeats but dispatches twice when distinct deliveries report the same order success. Fixed records one dispatch per order.',
     'code' => NULL,
-    'reference_solution' => 'Different events can represent the same business outcome. Use a semantic operation-effect uniqueness constraint. Commit state and outbox atomically. Different events can represent the same business outcome. Use a semantic operation-effect uniqueness constraint. The main failure to prevent is: The Payments · Case 3 implementation answers \'Why is event ID deduplication insufficient for order fulfillment?\' without proving Different events can represent the same business outcome. The result can appear correct while Make consumers replay-safe remains unverified, leaving the exact failure named by the question undetected. Verify Different events can represent the same business outcome with a focused assertion, state query, log, metric, or reproducible operational check for Payments · Case 3.',
-    'common_mistake' => 'The Payments · Case 3 implementation answers \'Why is event ID deduplication insufficient for order fulfillment?\' without proving Different events can represent the same business outcome. The result can appear correct while Make consumers replay-safe remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Payments · Case 3 implementation answers \'Why is event ID deduplication insufficient for order fulfillment?\' without proving Different events can represent the same business outcome. The result can appear correct while Make consumers replay-safe remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Different events can represent the same business outcome. Use a semantic operation-effect uniqueness constraint. Commit state and outbox atomically. A provider delivery ID identifies one event. Two distinct events may describe one business outcome. Fulfillment needs its own uniqueness rule, such as one dispatch request per fully paid order under the stated contract. Starter ignores exact delivery repeats but dispatches twice when distinct deliveries report the same order success. Fixed records one dispatch per order.',
+    'common_mistake' => 'Delivery identity and fulfillment identity answer different questions.',
+    'pitfall' => 'Delivery identity and fulfillment identity answer different questions.',
   ),
   'content' => 
   array (

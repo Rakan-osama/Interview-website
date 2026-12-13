@@ -7,37 +7,18 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Service container resolution, apply it to the decision \'Why can Laravel resolve a concrete service automatically but fail to resolve PaymentGatewayInterface?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Concrete classes can often be auto-resolved through reflection when their dependencies are resolvable. An interface needs an explicit binding in a provider.
+    'objective' => 'Resolve a report service through its ReportSource contract.',
+    'explanation' => 'A container can construct concrete classes from their constructor signatures. An interface still needs a binding that tells the container which implementation to use.
 
-The core idea
-Use bind for transient resolution, singleton for shared lifetime, or scoped for a request/job lifecycle when appropriate.
-
-Treat Service container resolution as a contract at the boundary raised by this question: Why can Laravel resolve a concrete service automatically but fail to resolve PaymentGatewayInterface? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Service container resolution from the scenario input through the decision point to the result for \'Why can Laravel resolve a concrete service automatically but fail to resolve PaymentGatewayInterface?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Service container resolution and must resolve this concrete requirement: Why can Laravel resolve a concrete service automatically but fail to resolve PaymentGatewayInterface? Acceptance evidence covers reflection, interface binding, provider, lifetime, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Service container resolution decision answers \'Why can Laravel resolve a concrete service automatically but fail to resolve PaymentGatewayInterface?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Service container resolution implementation answers \'Why can Laravel resolve a concrete service automatically but fail to resolve PaymentGatewayInterface?\' without proving reflection. The result can appear correct while lifetime remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Service container resolution design for \'Why can Laravel resolve a concrete service automatically but fail to resolve PaymentGatewayInterface?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Service container resolution for \'Why can Laravel resolve a concrete service automatically but fail to resolve PaymentGatewayInterface?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Concrete classes can often be auto-resolved through reflection when their dependencies are resolvable. An interface needs an explicit binding in a provider.',
-    'practical_example' => 'The team is implementing Service container resolution and must resolve this concrete requirement: Why can Laravel resolve a concrete service automatically but fail to resolve PaymentGatewayInterface? Acceptance evidence covers reflection, interface binding, provider, lifetime, so the review can distinguish the intended result from a superficially successful implementation.',
+Resolving the controller leads to its ReportService dependency. The container reaches ReportSource, which has no concrete constructor. Bind ReportSource to an adapter. Prove the wiring by swapping in a second adapter and resolving through the same entry point.',
+    'plain_explanation' => 'A container can construct concrete classes from their constructor signatures. An interface still needs a binding that tells the container which implementation to use.',
+    'practical_example' => 'Starter reports an unbound source; fixed returns the memory report.',
     'interview_question' => 'Why can Laravel resolve a concrete service automatically but fail to resolve PaymentGatewayInterface? Answer requirements: address reflection; interface binding; provider; lifetime. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Concrete classes can often be auto-resolved through reflection when their dependencies are resolvable. An interface needs an explicit binding in a provider. Use bind for transient resolution, singleton for shared lifetime, or scoped for a request/job lifecycle when appropriate. Concrete classes can often be auto-resolved through reflection when their dependencies are resolvable. An interface needs an explicit binding in a provider. The main failure to prevent is: The Service container resolution implementation answers \'Why can Laravel resolve a concrete service automatically but fail to resolve PaymentGatewayInterface?\' without proving reflection. The result can appear correct while lifetime remains unverified, leaving the exact failure named by the question undetected. Verify reflection with a focused assertion, state query, log, metric, or reproducible operational check for Service container resolution.',
+    'model_answer' => 'Concrete classes can often be auto-resolved through reflection when their dependencies are resolvable. An interface needs an explicit binding in a provider. Use bind for transient resolution, singleton for shared lifetime, or scoped for a request/job lifecycle when appropriate. A container can construct concrete classes from their constructor signatures. An interface still needs a binding that tells the container which implementation to use. Starter reports an unbound source; fixed returns the memory report.',
     'code' => NULL,
-    'reference_solution' => 'Concrete classes can often be auto-resolved through reflection when their dependencies are resolvable. An interface needs an explicit binding in a provider. Use bind for transient resolution, singleton for shared lifetime, or scoped for a request/job lifecycle when appropriate. Concrete classes can often be auto-resolved through reflection when their dependencies are resolvable. An interface needs an explicit binding in a provider. The main failure to prevent is: The Service container resolution implementation answers \'Why can Laravel resolve a concrete service automatically but fail to resolve PaymentGatewayInterface?\' without proving reflection. The result can appear correct while lifetime remains unverified, leaving the exact failure named by the question undetected. Verify reflection with a focused assertion, state query, log, metric, or reproducible operational check for Service container resolution.',
-    'common_mistake' => 'The Service container resolution implementation answers \'Why can Laravel resolve a concrete service automatically but fail to resolve PaymentGatewayInterface?\' without proving reflection. The result can appear correct while lifetime remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Service container resolution implementation answers \'Why can Laravel resolve a concrete service automatically but fail to resolve PaymentGatewayInterface?\' without proving reflection. The result can appear correct while lifetime remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Concrete classes can often be auto-resolved through reflection when their dependencies are resolvable. An interface needs an explicit binding in a provider. Use bind for transient resolution, singleton for shared lifetime, or scoped for a request/job lifecycle when appropriate. A container can construct concrete classes from their constructor signatures. An interface still needs a binding that tells the container which implementation to use. Starter reports an unbound source; fixed returns the memory report.',
+    'common_mistake' => 'Register the contract to implementation binding before calling make.',
+    'pitfall' => 'Register the contract to implementation binding before calling make.',
   ),
   'content' => 
   array (

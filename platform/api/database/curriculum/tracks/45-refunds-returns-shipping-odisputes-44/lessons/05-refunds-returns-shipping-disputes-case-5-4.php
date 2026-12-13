@@ -7,37 +7,18 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Refunds Returns Shipping Disputes · Case 5, apply it to the decision \'What changes when a dispute overlaps a refund?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Treat dispute as an independent case. Prevent double compensation through explicit policy.
+    'objective' => 'Investigate a pending refund and a dispute reported for the same payment.',
+    'explanation' => 'A dispute is a case with its own external identity, deadlines and money effects. It can overlap a refund request. A policy must decide how to avoid duplicate compensation while preserving evidence and independently reconciling both workflows.
 
-The core idea
-Track deadlines and evidence securely.
-
-Treat Refunds Returns Shipping Disputes · Case 5 as a contract at the boundary raised by this question: What changes when a dispute overlaps a refund? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Refunds Returns Shipping Disputes · Case 5 from the scenario input through the decision point to the result for \'What changes when a dispute overlaps a refund?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Refunds Returns Shipping Disputes · Case 5 and must resolve this concrete requirement: What changes when a dispute overlaps a refund? Acceptance evidence covers Treat dispute as an independent case, Prevent double compensation through explicit policy, Track deadlines and evidence securely, Reconcile all external and local money effects, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Refunds Returns Shipping Disputes · Case 5 decision answers \'What changes when a dispute overlaps a refund?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Refunds Returns Shipping Disputes · Case 5 implementation answers \'What changes when a dispute overlaps a refund?\' without proving Treat dispute as an independent case. The result can appear correct while Reconcile all external and local money effects remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Refunds Returns Shipping Disputes · Case 5 design for \'What changes when a dispute overlaps a refund?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Refunds Returns Shipping Disputes · Case 5 for \'What changes when a dispute overlaps a refund?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Treat dispute as an independent case. Prevent double compensation through explicit policy.',
-    'practical_example' => 'The team is implementing Refunds Returns Shipping Disputes · Case 5 and must resolve this concrete requirement: What changes when a dispute overlaps a refund? Acceptance evidence covers Treat dispute as an independent case, Prevent double compensation through explicit policy, Track deadlines and evidence securely, Reconcile all external and local money effects, so the review can distinguish the intended result from a superficially successful implementation.',
+Link both workflows to the original payment and preserve separate states. Identify what needs authoritative status and which actions must wait for policy review. Define an evidence owner and verify final combined financial effects.',
+    'plain_explanation' => 'A dispute is a case with its own external identity, deadlines and money effects. It can overlap a refund request. A policy must decide how to avoid duplicate compensation while preserving evidence and independently reconciling both workflows.',
+    'practical_example' => 'One linked case tracks dispute status and deadline. The existing refund is reconciled under its own identity while any new action follows combined-compensation policy.',
     'interview_question' => 'What changes when a dispute overlaps a refund? Answer requirements: address Treat dispute as an independent case; Prevent double compensation through explicit policy; Track deadlines and evidence securely; Reconcile all external and local money effects. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Treat dispute as an independent case. Prevent double compensation through explicit policy. Track deadlines and evidence securely. Treat dispute as an independent case. Prevent double compensation through explicit policy. The main failure to prevent is: The Refunds Returns Shipping Disputes · Case 5 implementation answers \'What changes when a dispute overlaps a refund?\' without proving Treat dispute as an independent case. The result can appear correct while Reconcile all external and local money effects remains unverified, leaving the exact failure named by the question undetected. Verify Treat dispute as an independent case with a focused assertion, state query, log, metric, or reproducible operational check for Refunds Returns Shipping Disputes · Case 5.',
+    'model_answer' => 'Treat dispute as an independent case. Prevent double compensation through explicit policy. Track deadlines and evidence securely. A dispute is a case with its own external identity, deadlines and money effects. It can overlap a refund request. A policy must decide how to avoid duplicate compensation while preserving evidence and independently reconciling both workflows. One linked case tracks dispute status and deadline. The existing refund is reconciled under its own identity while any new action follows combined-compensation policy.',
     'code' => NULL,
-    'reference_solution' => 'Treat dispute as an independent case. Prevent double compensation through explicit policy. Track deadlines and evidence securely. Treat dispute as an independent case. Prevent double compensation through explicit policy. The main failure to prevent is: The Refunds Returns Shipping Disputes · Case 5 implementation answers \'What changes when a dispute overlaps a refund?\' without proving Treat dispute as an independent case. The result can appear correct while Reconcile all external and local money effects remains unverified, leaving the exact failure named by the question undetected. Verify Treat dispute as an independent case with a focused assertion, state query, log, metric, or reproducible operational check for Refunds Returns Shipping Disputes · Case 5.',
-    'common_mistake' => 'The Refunds Returns Shipping Disputes · Case 5 implementation answers \'What changes when a dispute overlaps a refund?\' without proving Treat dispute as an independent case. The result can appear correct while Reconcile all external and local money effects remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Refunds Returns Shipping Disputes · Case 5 implementation answers \'What changes when a dispute overlaps a refund?\' without proving Treat dispute as an independent case. The result can appear correct while Reconcile all external and local money effects remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Treat dispute as an independent case. Prevent double compensation through explicit policy. Track deadlines and evidence securely. A dispute is a case with its own external identity, deadlines and money effects. It can overlap a refund request. A policy must decide how to avoid duplicate compensation while preserving evidence and independently reconciling both workflows. One linked case tracks dispute status and deadline. The existing refund is reconciled under its own identity while any new action follows combined-compensation policy.',
+    'common_mistake' => 'A new dispute is independent from the refund workflow even when both concern the same financial amount.',
+    'pitfall' => 'A new dispute is independent from the refund workflow even when both concern the same financial amount.',
   ),
   'content' => 
   array (

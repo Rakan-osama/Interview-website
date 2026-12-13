@@ -7,37 +7,18 @@ return array (
   'position' => 6,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Backups, replicas and recovery, apply it to the decision \'Why is a read replica not a sufficient backup? Define RPO, RTO and a useful restore test.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'A replica can replicate destructive changes, so keep independent backups and point-in-time recovery capability as required. RPO defines acceptable data loss; RTO defines recovery time.
+    'objective' => 'Use a restore drill timeline to decide which recovery objectives were met.',
+    'explanation' => 'A replica can improve availability but may copy a destructive change. Backups and retained logs let you reconstruct a past state. Recovery point objective is acceptable data loss. Recovery time objective is acceptable outage duration.
 
-The core idea
-Test restores into an isolated environment, verify integrity and permissions, and measure recovery against those objectives.
-
-Treat Backups, replicas and recovery as a contract at the boundary raised by this question: Why is a read replica not a sufficient backup? Define RPO, RTO and a useful restore test. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Backups, replicas and recovery from the scenario input through the decision point to the result for \'Why is a read replica not a sufficient backup? Define RPO, RTO and a useful restore test.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Backups, replicas and recovery and must resolve this concrete requirement: Why is a read replica not a sufficient backup? Define RPO, RTO and a useful restore test. Acceptance evidence covers replica propagation, RPO, RTO, restore test, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Backups, replicas and recovery decision answers \'Why is a read replica not a sufficient backup? Define RPO, RTO and a useful restore test.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Backups, replicas and recovery implementation answers \'Why is a read replica not a sufficient backup? Define RPO, RTO and a useful restore test.\' without proving replica propagation. The result can appear correct while restore test remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Backups, replicas and recovery design for \'Why is a read replica not a sufficient backup? Define RPO, RTO and a useful restore test.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Backups, replicas and recovery for \'Why is a read replica not a sufficient backup? Define RPO, RTO and a useful restore test.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'A replica can replicate destructive changes, so keep independent backups and point-in-time recovery capability as required. RPO defines acceptable data loss; RTO defines recovery time.',
-    'practical_example' => 'The team is implementing Backups, replicas and recovery and must resolve this concrete requirement: Why is a read replica not a sufficient backup? Define RPO, RTO and a useful restore test. Acceptance evidence covers replica propagation, RPO, RTO, restore test, so the review can distinguish the intended result from a superficially successful implementation.',
+Compute the gap between the target event and the last valid state. Compute the measured outage and compare with its separate target. Describe validation required before putting a restored copy into service.',
+    'plain_explanation' => 'A replica can improve availability but may copy a destructive change. Backups and retained logs let you reconstruct a past state. Recovery point objective is acceptable data loss. Recovery time objective is acceptable outage duration.',
+    'practical_example' => 'The 10-second recovery-point gap meets the target. The 35-minute outage exceeds the recovery time target.',
     'interview_question' => 'Why is a read replica not a sufficient backup? Define RPO, RTO and a useful restore test. Answer requirements: address replica propagation; RPO; RTO; restore test. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'A replica can replicate destructive changes, so keep independent backups and point-in-time recovery capability as required. RPO defines acceptable data loss; RTO defines recovery time. Test restores into an isolated environment, verify integrity and permissions, and measure recovery against those objectives. A replica can replicate destructive changes, so keep independent backups and point-in-time recovery capability as required. RPO defines acceptable data loss; RTO defines recovery time. The main failure to prevent is: The Backups, replicas and recovery implementation answers \'Why is a read replica not a sufficient backup? Define RPO, RTO and a useful restore test.\' without proving replica propagation. The result can appear correct while restore test remains unverified, leaving the exact failure named by the question undetected. Verify replica propagation with a focused assertion, state query, log, metric, or reproducible operational check for Backups, replicas and recovery.',
+    'model_answer' => 'A replica can replicate destructive changes, so keep independent backups and point-in-time recovery capability as required. RPO defines acceptable data loss; RTO defines recovery time. Test restores into an isolated environment, verify integrity and permissions, and measure recovery against those objectives. A replica can improve availability but may copy a destructive change. Backups and retained logs let you reconstruct a past state. Recovery point objective is acceptable data loss. Recovery time objective is acceptable outage duration. The 10-second recovery-point gap meets the target. The 35-minute outage exceeds the recovery time target.',
     'code' => NULL,
-    'reference_solution' => 'A replica can replicate destructive changes, so keep independent backups and point-in-time recovery capability as required. RPO defines acceptable data loss; RTO defines recovery time. Test restores into an isolated environment, verify integrity and permissions, and measure recovery against those objectives. A replica can replicate destructive changes, so keep independent backups and point-in-time recovery capability as required. RPO defines acceptable data loss; RTO defines recovery time. The main failure to prevent is: The Backups, replicas and recovery implementation answers \'Why is a read replica not a sufficient backup? Define RPO, RTO and a useful restore test.\' without proving replica propagation. The result can appear correct while restore test remains unverified, leaving the exact failure named by the question undetected. Verify replica propagation with a focused assertion, state query, log, metric, or reproducible operational check for Backups, replicas and recovery.',
-    'common_mistake' => 'The Backups, replicas and recovery implementation answers \'Why is a read replica not a sufficient backup? Define RPO, RTO and a useful restore test.\' without proving replica propagation. The result can appear correct while restore test remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Backups, replicas and recovery implementation answers \'Why is a read replica not a sufficient backup? Define RPO, RTO and a useful restore test.\' without proving replica propagation. The result can appear correct while restore test remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'A replica can replicate destructive changes, so keep independent backups and point-in-time recovery capability as required. RPO defines acceptable data loss; RTO defines recovery time. Test restores into an isolated environment, verify integrity and permissions, and measure recovery against those objectives. A replica can improve availability but may copy a destructive change. Backups and retained logs let you reconstruct a past state. Recovery point objective is acceptable data loss. Recovery time objective is acceptable outage duration. The 10-second recovery-point gap meets the target. The 35-minute outage exceeds the recovery time target.',
+    'common_mistake' => 'Measure the data-loss window and elapsed unavailability using different timestamps.',
+    'pitfall' => 'Measure the data-loss window and elapsed unavailability using different timestamps.',
   ),
   'content' => 
   array (

@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Composite, apply it to the decision \'Explain how Composite works in a production system and justify the implementation decision.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Composite is a deliberate engineering decision rather than a default tool. A strong design defines the problem and boundary first, applies Composite, leaf, tree, part whole, recursive structure, failure, monitoring, handles the main failure path explicitly, and verifies the outcome with tests and production signals.
+    'objective' => 'Include nested bundles in a shopping total.',
+    'explanation' => 'Composite lets leaves and groups implement one operation. A group combines child results through that interface, so nesting works without callers inspecting every child’s concrete type.
 
-The core idea
-Verification and rubric coverage: - Definition and mechanism: Composite, leaf, tree.
-
-Treat Composite as a contract at the boundary raised by this question: Explain how Composite works in a production system and justify the implementation decision. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Composite from the scenario input through the decision point to the result for \'Explain how Composite works in a production system and justify the implementation decision.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Composite and must resolve this concrete requirement: Explain how Composite works in a production system and justify the implementation decision. Acceptance evidence covers Definition and mechanism, Context and trade-offs, Failure handling and verification, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Composite decision answers \'Explain how Composite works in a production system and justify the implementation decision.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Composite implementation answers \'Explain how Composite works in a production system and justify the implementation decision.\' without proving Definition and mechanism. The result can appear correct while Failure handling and verification remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Composite design for \'Explain how Composite works in a production system and justify the implementation decision.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Composite for \'Explain how Composite works in a production system and justify the implementation decision.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Composite is a deliberate engineering decision rather than a default tool. A strong design defines the problem and boundary first, applies Composite, leaf, tree, part whole, recursive structure, failure, monitoring, handles the main failure path explicitly, and verifies the outcome with tests and production signals.',
-    'practical_example' => 'The team is implementing Composite and must resolve this concrete requirement: Explain how Composite works in a production system and justify the implementation decision. Acceptance evidence covers Definition and mechanism, Context and trade-offs, Failure handling and verification, so the review can distinguish the intended result from a superficially successful implementation.',
+Run one item, then a bundle containing another bundle. Call the shared operation on all children. Check empty groups and repeated items under the fixture policy.',
+    'plain_explanation' => 'Composite lets leaves and groups implement one operation. A group combines child results through that interface, so nesting works without callers inspecting every child’s concrete type.',
+    'practical_example' => 'Starter skips a nested group, returning 2. Fixed sums every child and returns 9.',
     'interview_question' => 'Explain how Composite works in a production system and justify the implementation decision. Answer requirements: address Definition and mechanism; Context and trade-offs; Failure handling and verification. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Composite is a deliberate engineering decision rather than a default tool. A strong design defines the problem and boundary first, applies Composite, leaf, tree, part whole, recursive structure, failure, monitoring, handles the main failure path explicitly, and verifies the outcome with tests and production signals. Verification and rubric coverage: - Definition and mechanism: Composite, leaf, tree. Composite is a deliberate engineering decision rather than a default tool. A strong design defines the problem and boundary first, applies Composite, leaf, tree, part whole, recursive structure, failure, monitoring, handles the main failure path explicitly, and verifies the outcome with tests and production signals. The main failure to prevent is: The Composite implementation answers \'Explain how Composite works in a production system and justify the implementation decision.\' without proving Definition and mechanism. The result can appear correct while Failure handling and verification remains unverified, leaving the exact failure named by the question undetected. Verify Definition and mechanism with a focused assertion, state query, log, metric, or reproducible operational check for Composite.',
+    'model_answer' => 'Composite lets leaves and groups implement one operation. A group combines child results through that interface, so nesting works without callers inspecting every child’s concrete type. Starter skips a nested group, returning 2. Fixed sums every child and returns 9. Run one item, then a bundle containing another bundle. Call the shared operation on all children. Check empty groups and repeated items under the fixture policy.',
     'code' => NULL,
-    'reference_solution' => 'Composite is a deliberate engineering decision rather than a default tool. A strong design defines the problem and boundary first, applies Composite, leaf, tree, part whole, recursive structure, failure, monitoring, handles the main failure path explicitly, and verifies the outcome with tests and production signals. Verification and rubric coverage: - Definition and mechanism: Composite, leaf, tree. Composite is a deliberate engineering decision rather than a default tool. A strong design defines the problem and boundary first, applies Composite, leaf, tree, part whole, recursive structure, failure, monitoring, handles the main failure path explicitly, and verifies the outcome with tests and production signals. The main failure to prevent is: The Composite implementation answers \'Explain how Composite works in a production system and justify the implementation decision.\' without proving Definition and mechanism. The result can appear correct while Failure handling and verification remains unverified, leaving the exact failure named by the question undetected. Verify Definition and mechanism with a focused assertion, state query, log, metric, or reproducible operational check for Composite.',
-    'common_mistake' => 'The Composite implementation answers \'Explain how Composite works in a production system and justify the implementation decision.\' without proving Definition and mechanism. The result can appear correct while Failure handling and verification remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Composite implementation answers \'Explain how Composite works in a production system and justify the implementation decision.\' without proving Definition and mechanism. The result can appear correct while Failure handling and verification remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Composite lets leaves and groups implement one operation. A group combines child results through that interface, so nesting works without callers inspecting every child’s concrete type. Starter skips a nested group, returning 2. Fixed sums every child and returns 9. Run one item, then a bundle containing another bundle. Call the shared operation on all children. Check empty groups and repeated items under the fixture policy.',
+    'common_mistake' => 'A bundle already implements the same `total()` operation as a single item.',
+    'pitfall' => 'A bundle already implements the same `total()` operation as a single item.',
   ),
   'content' => 
   array (

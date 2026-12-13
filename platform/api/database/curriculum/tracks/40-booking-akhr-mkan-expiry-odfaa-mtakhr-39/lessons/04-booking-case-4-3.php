@@ -7,37 +7,18 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Booking · Case 4, apply it to the decision \'How do you safely reschedule a confirmed booking?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Authorize and validate target availability. Acquire old and new resource guards in stable order.
+    'objective' => 'Plan one safe move when another operation wants to swap in the opposite direction.',
+    'explanation' => 'Rescheduling changes an old allocation and a target allocation together. Check authority and target capacity before releasing the current place. When both resources live in one database, a single transaction can perform the swap.
 
-The core idea
-Swap allocation atomically when local.
-
-Treat Booking · Case 4 as a contract at the boundary raised by this question: How do you safely reschedule a confirmed booking? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Booking · Case 4 from the scenario input through the decision point to the result for \'How do you safely reschedule a confirmed booking?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Booking · Case 4 and must resolve this concrete requirement: How do you safely reschedule a confirmed booking? Acceptance evidence covers Authorize and validate target availability, Acquire old and new resource guards in stable order, Swap allocation atomically when local, Use a staged policy for external price differences, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Booking · Case 4 decision answers \'How do you safely reschedule a confirmed booking?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Booking · Case 4 implementation answers \'How do you safely reschedule a confirmed booking?\' without proving Authorize and validate target availability. The result can appear correct while Use a staged policy for external price differences remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Booking · Case 4 design for \'How do you safely reschedule a confirmed booking?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Booking · Case 4 for \'How do you safely reschedule a confirmed booking?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Authorize and validate target availability. Acquire old and new resource guards in stable order.',
-    'practical_example' => 'The team is implementing Booking · Case 4 and must resolve this concrete requirement: How do you safely reschedule a confirmed booking? Acceptance evidence covers Authorize and validate target availability, Acquire old and new resource guards in stable order, Swap allocation atomically when local, Use a staged policy for external price differences, so the review can distinguish the intended result from a superficially successful implementation.',
+Acquire the two session guards in a common stable order. Describe the capacity check and atomic local move. Keep an external price adjustment as a staged, recoverable operation.',
+    'plain_explanation' => 'Rescheduling changes an old allocation and a target allocation together. Check authority and target capacity before releasing the current place. When both resources live in one database, a single transaction can perform the swap.',
+    'practical_example' => 'A and B share one lock order. Successful moves adjust both allocations consistently; a failed target check leaves the original intact.',
     'interview_question' => 'How do you safely reschedule a confirmed booking? Answer requirements: address Authorize and validate target availability; Acquire old and new resource guards in stable order; Swap allocation atomically when local; Use a staged policy for external price differences. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Authorize and validate target availability. Acquire old and new resource guards in stable order. Swap allocation atomically when local. Authorize and validate target availability. Acquire old and new resource guards in stable order. The main failure to prevent is: The Booking · Case 4 implementation answers \'How do you safely reschedule a confirmed booking?\' without proving Authorize and validate target availability. The result can appear correct while Use a staged policy for external price differences remains unverified, leaving the exact failure named by the question undetected. Verify Authorize and validate target availability with a focused assertion, state query, log, metric, or reproducible operational check for Booking · Case 4.',
+    'model_answer' => 'Authorize and validate target availability. Acquire old and new resource guards in stable order. Swap allocation atomically when local. Rescheduling changes an old allocation and a target allocation together. Check authority and target capacity before releasing the current place. When both resources live in one database, a single transaction can perform the swap. A and B share one lock order. Successful moves adjust both allocations consistently; a failed target check leaves the original intact.',
     'code' => NULL,
-    'reference_solution' => 'Authorize and validate target availability. Acquire old and new resource guards in stable order. Swap allocation atomically when local. Authorize and validate target availability. Acquire old and new resource guards in stable order. The main failure to prevent is: The Booking · Case 4 implementation answers \'How do you safely reschedule a confirmed booking?\' without proving Authorize and validate target availability. The result can appear correct while Use a staged policy for external price differences remains unverified, leaving the exact failure named by the question undetected. Verify Authorize and validate target availability with a focused assertion, state query, log, metric, or reproducible operational check for Booking · Case 4.',
-    'common_mistake' => 'The Booking · Case 4 implementation answers \'How do you safely reschedule a confirmed booking?\' without proving Authorize and validate target availability. The result can appear correct while Use a staged policy for external price differences remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Booking · Case 4 implementation answers \'How do you safely reschedule a confirmed booking?\' without proving Authorize and validate target availability. The result can appear correct while Use a staged policy for external price differences remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Authorize and validate target availability. Acquire old and new resource guards in stable order. Swap allocation atomically when local. Rescheduling changes an old allocation and a target allocation together. Check authority and target capacity before releasing the current place. When both resources live in one database, a single transaction can perform the swap. A and B share one lock order. Successful moves adjust both allocations consistently; a failed target check leaves the original intact.',
+    'common_mistake' => 'Lock order should be consistent for all callers even when the source and target are reversed.',
+    'pitfall' => 'Lock order should be consistent for all callers even when the source and target are reversed.',
   ),
   'content' => 
   array (

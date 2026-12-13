@@ -7,37 +7,18 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Facade versus DI, apply it to the decision \'How does a Laravel Facade differ from a real static method, and when is constructor injection clearer?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'A Facade proxies calls to an underlying container-resolved instance, so it can support framework mocking/swapping unlike a normal static method. Constructor injection makes dependencies explicit and portable.
+    'objective' => 'Make the formatter supplied to the report service control its output.',
+    'explanation' => 'A Laravel facade provides a static-looking name for an object resolved through the container. Constructor injection exposes a service’s dependency at the place where the service is wired.
 
-The core idea
-Choose based on context, avoid hidden service location everywhere and test the service behavior rather than the facade syntax.
-
-Treat Facade versus DI as a contract at the boundary raised by this question: How does a Laravel Facade differ from a real static method, and when is constructor injection clearer? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Facade versus DI from the scenario input through the decision point to the result for \'How does a Laravel Facade differ from a real static method, and when is constructor injection clearer?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Facade versus DI and must resolve this concrete requirement: How does a Laravel Facade differ from a real static method, and when is constructor injection clearer? Acceptance evidence covers proxy, container, explicit DI, testing, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Facade versus DI decision answers \'How does a Laravel Facade differ from a real static method, and when is constructor injection clearer?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Facade versus DI implementation answers \'How does a Laravel Facade differ from a real static method, and when is constructor injection clearer?\' without proving proxy. The result can appear correct while testing remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Facade versus DI design for \'How does a Laravel Facade differ from a real static method, and when is constructor injection clearer?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Facade versus DI for \'How does a Laravel Facade differ from a real static method, and when is constructor injection clearer?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'A Facade proxies calls to an underlying container-resolved instance, so it can support framework mocking/swapping unlike a normal static method. Constructor injection makes dependencies explicit and portable.',
-    'practical_example' => 'The team is implementing Facade versus DI and must resolve this concrete requirement: How does a Laravel Facade differ from a real static method, and when is constructor injection clearer? Acceptance evidence covers proxy, container, explicit DI, testing, so the review can distinguish the intended result from a superficially successful implementation.',
+The app container binds the headline facade to an uppercase formatter. render also receives a formatter, but its static facade call ignores that argument. Call the injected formatter in this service. The facade can still be used where its global container wiring is intentional.',
+    'plain_explanation' => 'A Laravel facade provides a static-looking name for an object resolved through the container. Constructor injection exposes a service’s dependency at the place where the service is wired.',
+    'practical_example' => 'Starter: NOTE. Fixed: [note].',
     'interview_question' => 'How does a Laravel Facade differ from a real static method, and when is constructor injection clearer? Answer requirements: address proxy; container; explicit DI; testing. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'A Facade proxies calls to an underlying container-resolved instance, so it can support framework mocking/swapping unlike a normal static method. Constructor injection makes dependencies explicit and portable. Choose based on context, avoid hidden service location everywhere and test the service behavior rather than the facade syntax. A Facade proxies calls to an underlying container-resolved instance, so it can support framework mocking/swapping unlike a normal static method. Constructor injection makes dependencies explicit and portable. The main failure to prevent is: The Facade versus DI implementation answers \'How does a Laravel Facade differ from a real static method, and when is constructor injection clearer?\' without proving proxy. The result can appear correct while testing remains unverified, leaving the exact failure named by the question undetected. Verify proxy with a focused assertion, state query, log, metric, or reproducible operational check for Facade versus DI.',
+    'model_answer' => 'A Facade proxies calls to an underlying container-resolved instance, so it can support framework mocking/swapping unlike a normal static method. Constructor injection makes dependencies explicit and portable. Choose based on context, avoid hidden service location everywhere and test the service behavior rather than the facade syntax. A Laravel facade provides a static-looking name for an object resolved through the container. Constructor injection exposes a service’s dependency at the place where the service is wired. Starter: NOTE. Fixed: [note].',
     'code' => NULL,
-    'reference_solution' => 'A Facade proxies calls to an underlying container-resolved instance, so it can support framework mocking/swapping unlike a normal static method. Constructor injection makes dependencies explicit and portable. Choose based on context, avoid hidden service location everywhere and test the service behavior rather than the facade syntax. A Facade proxies calls to an underlying container-resolved instance, so it can support framework mocking/swapping unlike a normal static method. Constructor injection makes dependencies explicit and portable. The main failure to prevent is: The Facade versus DI implementation answers \'How does a Laravel Facade differ from a real static method, and when is constructor injection clearer?\' without proving proxy. The result can appear correct while testing remains unverified, leaving the exact failure named by the question undetected. Verify proxy with a focused assertion, state query, log, metric, or reproducible operational check for Facade versus DI.',
-    'common_mistake' => 'The Facade versus DI implementation answers \'How does a Laravel Facade differ from a real static method, and when is constructor injection clearer?\' without proving proxy. The result can appear correct while testing remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Facade versus DI implementation answers \'How does a Laravel Facade differ from a real static method, and when is constructor injection clearer?\' without proving proxy. The result can appear correct while testing remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'A Facade proxies calls to an underlying container-resolved instance, so it can support framework mocking/swapping unlike a normal static method. Constructor injection makes dependencies explicit and portable. Choose based on context, avoid hidden service location everywhere and test the service behavior rather than the facade syntax. A Laravel facade provides a static-looking name for an object resolved through the container. Constructor injection exposes a service’s dependency at the place where the service is wired. Starter: NOTE. Fixed: [note].',
+    'common_mistake' => 'Follow the two distinct formatter references and use the one supplied by the caller.',
+    'pitfall' => 'Follow the two distinct formatter references and use the one supplied by the caller.',
   ),
   'content' => 
   array (

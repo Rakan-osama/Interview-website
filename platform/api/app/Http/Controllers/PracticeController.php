@@ -27,10 +27,12 @@ final class PracticeController extends Controller
     {
         $attempts = PracticeAttempt::query()->where('user_id', $request->user()->id)->where('lesson_id', $lesson->id);
         $selected = $request->validate(['attempt' => ['sometimes', 'string', 'ulid']])['attempt'] ?? null;
+        $latestVersion = $this->latestVersion($lesson->id);
         $attempt = $selected !== null
             ? (clone $attempts)->with('responses')->findOrFail($selected)
-            : (clone $attempts)->with('responses')->latest('created_at')->latest('id')->first();
-        $latestVersion = $this->latestVersion($lesson->id);
+            : (clone $attempts)->with('responses')
+                ->when(! $lesson->retired_at, fn ($query) => $query->where('question_set_version', $latestVersion))
+                ->latest('created_at')->latest('id')->first();
         $version = $attempt?->question_set_version ?? $latestVersion;
 
         return response()->json(['data' => [
@@ -60,7 +62,7 @@ final class PracticeController extends Controller
     public function start(Request $request, Lesson $lesson): JsonResponse
     {
         abort_if($lesson->retired_at, 410, 'This lesson is archived. You can open an existing attempt.');
-        $latest = $request->validate(['latest' => ['sometimes', 'boolean']])['latest'] ?? false;
+        $latest = $request->validate(['latest' => ['sometimes', 'boolean']])['latest'] ?? true;
         $version = $this->latestVersion($lesson->id);
         $attempt = PracticeAttempt::where('user_id', $request->user()->id)->where('lesson_id', $lesson->id)
             ->where('status', 'in_progress')

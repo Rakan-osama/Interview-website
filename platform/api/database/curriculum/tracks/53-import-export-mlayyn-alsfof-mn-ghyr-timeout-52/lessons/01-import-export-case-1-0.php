@@ -7,37 +7,18 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Import & Export · Case 1, apply it to the decision \'How do you import a large CSV without exhausting request memory?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Create an asynchronous operation. Stream parse and process bounded chunks.
+    'objective' => 'Stream quoted CSV fields instead of splitting each line on commas.',
+    'explanation' => 'A large import should return an operation identity and run in controlled background work. Parse records incrementally, store bounded batches and per-row outcomes, and checkpoint at a committed boundary. Limit workers so the import cannot exhaust shared database capacity.
 
-The core idea
-Persist per-row results and checkpoints.
-
-Treat Import & Export · Case 1 as a contract at the boundary raised by this question: How do you import a large CSV without exhausting request memory? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Import & Export · Case 1 from the scenario input through the decision point to the result for \'How do you import a large CSV without exhausting request memory?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Import & Export · Case 1 and must resolve this concrete requirement: How do you import a large CSV without exhausting request memory? Acceptance evidence covers Create an asynchronous operation, Stream parse and process bounded chunks, Persist per-row results and checkpoints, Limit concurrency and measure database impact, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Import & Export · Case 1 decision answers \'How do you import a large CSV without exhausting request memory?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Import & Export · Case 1 implementation answers \'How do you import a large CSV without exhausting request memory?\' without proving Create an asynchronous operation. The result can appear correct while Limit concurrency and measure database impact remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Import & Export · Case 1 design for \'How do you import a large CSV without exhausting request memory?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Import & Export · Case 1 for \'How do you import a large CSV without exhausting request memory?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Create an asynchronous operation. Stream parse and process bounded chunks.',
-    'practical_example' => 'The team is implementing Import & Export · Case 1 and must resolve this concrete requirement: How do you import a large CSV without exhausting request memory? Acceptance evidence covers Create an asynchronous operation, Stream parse and process bounded chunks, Persist per-row results and checkpoints, Limit concurrency and measure database impact, so the review can distinguish the intended result from a superficially successful implementation.',
+Run the fixture with a quoted comma in a product name. Use PHP’s CSV record parser on the existing stream. Run the checks for quoted values, an ordinary row, and end of file.',
+    'plain_explanation' => 'A large import should return an operation identity and run in controlled background work. Parse records incrementally, store bounded batches and per-row outcomes, and checkpoint at a committed boundary. Limit workers so the import cannot exhaust shared database capacity.',
+    'practical_example' => 'Starter reads an extra column for North, Ltd. Fixed preserves it as one field and keeps the record shape.',
     'interview_question' => 'How do you import a large CSV without exhausting request memory? Answer requirements: address Create an asynchronous operation; Stream parse and process bounded chunks; Persist per-row results and checkpoints; Limit concurrency and measure database impact. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Create an asynchronous operation. Stream parse and process bounded chunks. Persist per-row results and checkpoints. Create an asynchronous operation. Stream parse and process bounded chunks. The main failure to prevent is: The Import & Export · Case 1 implementation answers \'How do you import a large CSV without exhausting request memory?\' without proving Create an asynchronous operation. The result can appear correct while Limit concurrency and measure database impact remains unverified, leaving the exact failure named by the question undetected. Verify Create an asynchronous operation with a focused assertion, state query, log, metric, or reproducible operational check for Import & Export · Case 1.',
+    'model_answer' => 'Create an asynchronous operation. Stream parse and process bounded chunks. Persist per-row results and checkpoints. A large import should return an operation identity and run in controlled background work. Parse records incrementally, store bounded batches and per-row outcomes, and checkpoint at a committed boundary. Limit workers so the import cannot exhaust shared database capacity. Starter reads an extra column for North, Ltd. Fixed preserves it as one field and keeps the record shape.',
     'code' => NULL,
-    'reference_solution' => 'Create an asynchronous operation. Stream parse and process bounded chunks. Persist per-row results and checkpoints. Create an asynchronous operation. Stream parse and process bounded chunks. The main failure to prevent is: The Import & Export · Case 1 implementation answers \'How do you import a large CSV without exhausting request memory?\' without proving Create an asynchronous operation. The result can appear correct while Limit concurrency and measure database impact remains unverified, leaving the exact failure named by the question undetected. Verify Create an asynchronous operation with a focused assertion, state query, log, metric, or reproducible operational check for Import & Export · Case 1.',
-    'common_mistake' => 'The Import & Export · Case 1 implementation answers \'How do you import a large CSV without exhausting request memory?\' without proving Create an asynchronous operation. The result can appear correct while Limit concurrency and measure database impact remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Import & Export · Case 1 implementation answers \'How do you import a large CSV without exhausting request memory?\' without proving Create an asynchronous operation. The result can appear correct while Limit concurrency and measure database impact remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Create an asynchronous operation. Stream parse and process bounded chunks. Persist per-row results and checkpoints. A large import should return an operation identity and run in controlled background work. Parse records incrementally, store bounded batches and per-row outcomes, and checkpoint at a committed boundary. Limit workers so the import cannot exhaust shared database capacity. Starter reads an extra column for North, Ltd. Fixed preserves it as one field and keeps the record shape.',
+    'common_mistake' => 'A quoted delimiter is part of a field. The record parser owns that distinction.',
+    'pitfall' => 'A quoted delimiter is part of a field. The record parser owns that distinction.',
   ),
   'content' => 
   array (

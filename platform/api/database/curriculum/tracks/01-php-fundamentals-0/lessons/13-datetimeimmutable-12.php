@@ -7,37 +7,18 @@ return array (
   'position' => 12,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind DateTimeImmutable, apply it to the decision \'A billing date is shared by multiple calculations. Why might mutable DateTime introduce bugs?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Use DateTimeImmutable and assign the returned modified instance. Store instants consistently, commonly UTC, and convert at display boundaries.
+    'objective' => 'Schedule tomorrow’s appointment at 09:00 in its original time zone, even when the offset changes.',
+    'explanation' => '“Tomorrow at the same local time” and “24 elapsed hours from now” are different rules across daylight-saving changes. Name the rule before choosing how to add time.
 
-The core idea
-Define business timezone and end-of-month policy before adding months; test leap years, month ends and daylight-saving boundaries where relevant.
-
-Treat DateTimeImmutable as a contract at the boundary raised by this question: A billing date is shared by multiple calculations. Why might mutable DateTime introduce bugs? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace DateTimeImmutable from the scenario input through the decision point to the result for \'A billing date is shared by multiple calculations. Why might mutable DateTime introduce bugs?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing DateTimeImmutable and must resolve this concrete requirement: A billing date is shared by multiple calculations. Why might mutable DateTime introduce bugs? Acceptance evidence covers immutable return, timezone, calendar policy, boundary tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible DateTimeImmutable decision answers \'A billing date is shared by multiple calculations. Why might mutable DateTime introduce bugs?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The DateTimeImmutable implementation answers \'A billing date is shared by multiple calculations. Why might mutable DateTime introduce bugs?\' without proving immutable return. The result can appear correct while boundary tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the DateTimeImmutable design for \'A billing date is shared by multiple calculations. Why might mutable DateTime introduce bugs?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of DateTimeImmutable for \'A billing date is shared by multiple calculations. Why might mutable DateTime introduce bugs?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Use DateTimeImmutable and assign the returned modified instance. Store instants consistently, commonly UTC, and convert at display boundaries.',
-    'practical_example' => 'The team is implementing DateTimeImmutable and must resolve this concrete requirement: A billing date is shared by multiple calculations. Why might mutable DateTime introduce bugs? Acceptance evidence covers immutable return, timezone, calendar policy, boundary tests, so the review can distinguish the intended result from a superficially successful implementation.',
+The appointment starts at 09:00 in New York the day before the spring transition. The interval PT24H adds 24 elapsed hours. Clocks move forward by one hour, so the result is 10:00 on the next local day. Use a one-day calendar interval P1D to preserve 09:00 for this daily appointment. The elapsed time is 23 hours in this example. Keep the named time zone with recurring schedule rules. An offset such as -05:00 alone cannot tell you when local rules change.',
+    'plain_explanation' => '“Tomorrow at the same local time” and “24 elapsed hours from now” are different rules across daylight-saving changes. Name the rule before choosing how to add time.',
+    'practical_example' => 'Starter: 2026-03-08 10:00 EDT, 24 elapsed hours. Fixed: 2026-03-08 09:00 EDT, 23 elapsed hours.',
     'interview_question' => 'A billing date is shared by multiple calculations. Why might mutable DateTime introduce bugs? Answer requirements: address immutable return; timezone; calendar policy; boundary tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Use DateTimeImmutable and assign the returned modified instance. Store instants consistently, commonly UTC, and convert at display boundaries. Define business timezone and end-of-month policy before adding months; test leap years, month ends and daylight-saving boundaries where relevant. Use DateTimeImmutable and assign the returned modified instance. Store instants consistently, commonly UTC, and convert at display boundaries. The main failure to prevent is: The DateTimeImmutable implementation answers \'A billing date is shared by multiple calculations. Why might mutable DateTime introduce bugs?\' without proving immutable return. The result can appear correct while boundary tests remains unverified, leaving the exact failure named by the question undetected. Verify immutable return with a focused assertion, state query, log, metric, or reproducible operational check for DateTimeImmutable.',
+    'model_answer' => 'Use DateTimeImmutable and assign the returned modified instance. Store instants consistently, commonly UTC, and convert at display boundaries. Define business timezone and end-of-month policy before adding months; test leap years, month ends and daylight-saving boundaries where relevant. “Tomorrow at the same local time” and “24 elapsed hours from now” are different rules across daylight-saving changes. Name the rule before choosing how to add time. Starter: 2026-03-08 10:00 EDT, 24 elapsed hours. Fixed: 2026-03-08 09:00 EDT, 23 elapsed hours.',
     'code' => NULL,
-    'reference_solution' => 'Use DateTimeImmutable and assign the returned modified instance. Store instants consistently, commonly UTC, and convert at display boundaries. Define business timezone and end-of-month policy before adding months; test leap years, month ends and daylight-saving boundaries where relevant. Use DateTimeImmutable and assign the returned modified instance. Store instants consistently, commonly UTC, and convert at display boundaries. The main failure to prevent is: The DateTimeImmutable implementation answers \'A billing date is shared by multiple calculations. Why might mutable DateTime introduce bugs?\' without proving immutable return. The result can appear correct while boundary tests remains unverified, leaving the exact failure named by the question undetected. Verify immutable return with a focused assertion, state query, log, metric, or reproducible operational check for DateTimeImmutable.',
-    'common_mistake' => 'The DateTimeImmutable implementation answers \'A billing date is shared by multiple calculations. Why might mutable DateTime introduce bugs?\' without proving immutable return. The result can appear correct while boundary tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The DateTimeImmutable implementation answers \'A billing date is shared by multiple calculations. Why might mutable DateTime introduce bugs?\' without proving immutable return. The result can appear correct while boundary tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Use DateTimeImmutable and assign the returned modified instance. Store instants consistently, commonly UTC, and convert at display boundaries. Define business timezone and end-of-month policy before adding months; test leap years, month ends and daylight-saving boundaries where relevant. “Tomorrow at the same local time” and “24 elapsed hours from now” are different rules across daylight-saving changes. Name the rule before choosing how to add time. Starter: 2026-03-08 10:00 EDT, 24 elapsed hours. Fixed: 2026-03-08 09:00 EDT, 23 elapsed hours.',
+    'common_mistake' => 'Choose a calendar interval in days instead of a duration in hours.',
+    'pitfall' => 'Choose a calendar interval in days instead of a duration in hours.',
   ),
   'content' => 
   array (

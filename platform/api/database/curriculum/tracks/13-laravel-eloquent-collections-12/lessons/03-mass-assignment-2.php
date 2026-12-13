@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Mass assignment, apply it to the decision \'Why does fillable not replace authorization or field validation? Give an is_admin escalation example.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Allowlist assignable fields, validate input and authorize sensitive changes separately. Map ordinary profile fields explicitly and keep is_admin or tenant_id out of untrusted profile payloads.
+    'objective' => 'Update a display name without incidentally overwriting the separate locale preference.',
+    'explanation' => 'Mass assignment selects which model attributes may be assigned in bulk. An endpoint’s narrower intent still matters even when all supplied fields are generally fillable.
 
-The core idea
-Test field injection and privileged endpoints; direct property assignment still requires review even with guarded models.
-
-Treat Mass assignment as a contract at the boundary raised by this question: Why does fillable not replace authorization or field validation? Give an is_admin escalation example. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Mass assignment from the scenario input through the decision point to the result for \'Why does fillable not replace authorization or field validation? Give an is_admin escalation example.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Mass assignment and must resolve this concrete requirement: Why does fillable not replace authorization or field validation? Give an is_admin escalation example. Acceptance evidence covers fillable role, validation, authorization, injection tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Mass assignment decision answers \'Why does fillable not replace authorization or field validation? Give an is_admin escalation example.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Mass assignment implementation answers \'Why does fillable not replace authorization or field validation? Give an is_admin escalation example.\' without proving fillable role. The result can appear correct while injection tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Mass assignment design for \'Why does fillable not replace authorization or field validation? Give an is_admin escalation example.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Mass assignment for \'Why does fillable not replace authorization or field validation? Give an is_admin escalation example.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Allowlist assignable fields, validate input and authorize sensitive changes separately. Map ordinary profile fields explicitly and keep is_admin or tenant_id out of untrusted profile payloads.',
-    'practical_example' => 'The team is implementing Mass assignment and must resolve this concrete requirement: Why does fillable not replace authorization or field validation? Give an is_admin escalation example. Acceptance evidence covers fillable role, validation, authorization, injection tests, so the review can distinguish the intended result from a superficially successful implementation.',
+The profile model supports both name and locale in other workflows. The starter passes the entire payload to fill. Map the name explicitly for this endpoint. Keep sensitive account changes outside this ordinary update.',
+    'plain_explanation' => 'Mass assignment selects which model attributes may be assigned in bulk. An endpoint’s narrower intent still matters even when all supplied fields are generally fillable.',
+    'practical_example' => 'Starter name update also changes locale. Fixed changes only display_name.',
     'interview_question' => 'Why does fillable not replace authorization or field validation? Give an is_admin escalation example. Answer requirements: address fillable role; validation; authorization; injection tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Allowlist assignable fields, validate input and authorize sensitive changes separately. Map ordinary profile fields explicitly and keep is_admin or tenant_id out of untrusted profile payloads. Test field injection and privileged endpoints; direct property assignment still requires review even with guarded models. Allowlist assignable fields, validate input and authorize sensitive changes separately. Map ordinary profile fields explicitly and keep is_admin or tenant_id out of untrusted profile payloads. The main failure to prevent is: The Mass assignment implementation answers \'Why does fillable not replace authorization or field validation? Give an is_admin escalation example.\' without proving fillable role. The result can appear correct while injection tests remains unverified, leaving the exact failure named by the question undetected. Verify fillable role with a focused assertion, state query, log, metric, or reproducible operational check for Mass assignment.',
+    'model_answer' => 'Allowlist assignable fields, validate input and authorize sensitive changes separately. Map ordinary profile fields explicitly and keep is_admin or tenant_id out of untrusted profile payloads. Test field injection and privileged endpoints; direct property assignment still requires review even with guarded models. Mass assignment selects which model attributes may be assigned in bulk. An endpoint’s narrower intent still matters even when all supplied fields are generally fillable. Starter name update also changes locale. Fixed changes only display_name.',
     'code' => NULL,
-    'reference_solution' => 'Allowlist assignable fields, validate input and authorize sensitive changes separately. Map ordinary profile fields explicitly and keep is_admin or tenant_id out of untrusted profile payloads. Test field injection and privileged endpoints; direct property assignment still requires review even with guarded models. Allowlist assignable fields, validate input and authorize sensitive changes separately. Map ordinary profile fields explicitly and keep is_admin or tenant_id out of untrusted profile payloads. The main failure to prevent is: The Mass assignment implementation answers \'Why does fillable not replace authorization or field validation? Give an is_admin escalation example.\' without proving fillable role. The result can appear correct while injection tests remains unverified, leaving the exact failure named by the question undetected. Verify fillable role with a focused assertion, state query, log, metric, or reproducible operational check for Mass assignment.',
-    'common_mistake' => 'The Mass assignment implementation answers \'Why does fillable not replace authorization or field validation? Give an is_admin escalation example.\' without proving fillable role. The result can appear correct while injection tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Mass assignment implementation answers \'Why does fillable not replace authorization or field validation? Give an is_admin escalation example.\' without proving fillable role. The result can appear correct while injection tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Allowlist assignable fields, validate input and authorize sensitive changes separately. Map ordinary profile fields explicitly and keep is_admin or tenant_id out of untrusted profile payloads. Test field injection and privileged endpoints; direct property assignment still requires review even with guarded models. Mass assignment selects which model attributes may be assigned in bulk. An endpoint’s narrower intent still matters even when all supplied fields are generally fillable. Starter name update also changes locale. Fixed changes only display_name.',
+    'common_mistake' => 'Select only the columns this particular operation owns.',
+    'pitfall' => 'Select only the columns this particular operation owns.',
   ),
   'content' => 
   array (

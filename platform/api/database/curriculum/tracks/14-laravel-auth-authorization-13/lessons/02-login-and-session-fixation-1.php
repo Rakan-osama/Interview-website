@@ -7,37 +7,18 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Login and session fixation, apply it to the decision \'What should happen to session state after a successful login and after logout?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Regenerate the session ID after authentication. On logout, log out the guard, invalidate the session and regenerate the CSRF token using framework helpers.
+    'objective' => 'Use the framework session API to rotate the identifier only when the simulated authentication result is successful.',
+    'explanation' => 'Successful login establishes a new authenticated session. Rotate the session identifier at that boundary while preserving approved session data needed by the workflow.
 
-The core idea
-Use secure cookie settings, define remember-me and token revocation policy and test that an old session cannot perform protected actions.
-
-Treat Login and session fixation as a contract at the boundary raised by this question: What should happen to session state after a successful login and after logout? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Login and session fixation from the scenario input through the decision point to the result for \'What should happen to session state after a successful login and after logout?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Login and session fixation and must resolve this concrete requirement: What should happen to session state after a successful login and after logout? Acceptance evidence covers regenerate login, invalidate logout, CSRF renewal, security tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Login and session fixation decision answers \'What should happen to session state after a successful login and after logout?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Login and session fixation implementation answers \'What should happen to session state after a successful login and after logout?\' without proving regenerate login. The result can appear correct while security tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Login and session fixation design for \'What should happen to session state after a successful login and after logout?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Login and session fixation for \'What should happen to session state after a successful login and after logout?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Regenerate the session ID after authentication. On logout, log out the guard, invalidate the session and regenerate the CSRF token using framework helpers.',
-    'practical_example' => 'The team is implementing Login and session fixation and must resolve this concrete requirement: What should happen to session state after a successful login and after logout? Acceptance evidence covers regenerate login, invalidate logout, CSRF renewal, security tests, so the review can distinguish the intended result from a superficially successful implementation.',
+The fixture uses an in-memory Laravel session store and a trusted test result. The starter marks the session as signed in but does not change its identifier. Call the supported regenerate operation on success. In a real logout flow, log out the guard, invalidate the session, and regenerate the CSRF token.',
+    'plain_explanation' => 'Successful login establishes a new authenticated session. Rotate the session identifier at that boundary while preserving approved session data needed by the workflow.',
+    'practical_example' => 'Starter keeps the same identifier on success. Fixed rotates it.',
     'interview_question' => 'What should happen to session state after a successful login and after logout? Answer requirements: address regenerate login; invalidate logout; CSRF renewal; security tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Regenerate the session ID after authentication. On logout, log out the guard, invalidate the session and regenerate the CSRF token using framework helpers. Use secure cookie settings, define remember-me and token revocation policy and test that an old session cannot perform protected actions. Regenerate the session ID after authentication. On logout, log out the guard, invalidate the session and regenerate the CSRF token using framework helpers. The main failure to prevent is: The Login and session fixation implementation answers \'What should happen to session state after a successful login and after logout?\' without proving regenerate login. The result can appear correct while security tests remains unverified, leaving the exact failure named by the question undetected. Verify regenerate login with a focused assertion, state query, log, metric, or reproducible operational check for Login and session fixation.',
+    'model_answer' => 'Regenerate the session ID after authentication. On logout, log out the guard, invalidate the session and regenerate the CSRF token using framework helpers. Use secure cookie settings, define remember-me and token revocation policy and test that an old session cannot perform protected actions. Successful login establishes a new authenticated session. Rotate the session identifier at that boundary while preserving approved session data needed by the workflow. Starter keeps the same identifier on success. Fixed rotates it.',
     'code' => NULL,
-    'reference_solution' => 'Regenerate the session ID after authentication. On logout, log out the guard, invalidate the session and regenerate the CSRF token using framework helpers. Use secure cookie settings, define remember-me and token revocation policy and test that an old session cannot perform protected actions. Regenerate the session ID after authentication. On logout, log out the guard, invalidate the session and regenerate the CSRF token using framework helpers. The main failure to prevent is: The Login and session fixation implementation answers \'What should happen to session state after a successful login and after logout?\' without proving regenerate login. The result can appear correct while security tests remains unverified, leaving the exact failure named by the question undetected. Verify regenerate login with a focused assertion, state query, log, metric, or reproducible operational check for Login and session fixation.',
-    'common_mistake' => 'The Login and session fixation implementation answers \'What should happen to session state after a successful login and after logout?\' without proving regenerate login. The result can appear correct while security tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Login and session fixation implementation answers \'What should happen to session state after a successful login and after logout?\' without proving regenerate login. The result can appear correct while security tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Regenerate the session ID after authentication. On logout, log out the guard, invalidate the session and regenerate the CSRF token using framework helpers. Use secure cookie settings, define remember-me and token revocation policy and test that an old session cannot perform protected actions. Successful login establishes a new authenticated session. Rotate the session identifier at that boundary while preserving approved session data needed by the workflow. Starter keeps the same identifier on success. Fixed rotates it.',
+    'common_mistake' => 'Add the session lifecycle step after the successful authentication decision.',
+    'pitfall' => 'Add the session lifecycle step after the successful authentication decision.',
   ),
   'content' => 
   array (

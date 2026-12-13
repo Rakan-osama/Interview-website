@@ -10,6 +10,8 @@ use App\Http\Controllers\CurriculumController;
 use App\Http\Controllers\DraftAnswerController;
 use App\Http\Controllers\LearningNoteController;
 use App\Http\Controllers\LegacyProgressController;
+use App\Http\Controllers\InterviewController;
+use App\Http\Controllers\LabController;
 use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\ProgressController;
 use App\Http\Controllers\PracticeController;
@@ -25,6 +27,13 @@ Route::prefix('v1')->group(function (): void {
     Route::post('/auth/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:3,1');
     Route::post('/auth/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:3,1');
     Route::middleware('auth:sanctum')->group(function (): void {
+        Route::get('/labs', [LabController::class, 'index']);
+        Route::post('/labs/{slug}/runs', [LabController::class, 'save'])->middleware('throttle:20,1,lab-run:');
+        Route::get('/questions', [InterviewController::class, 'index']);
+        Route::put('/questions/{question}/bookmark', [InterviewController::class, 'bookmark']);
+        Route::post('/interviews', [InterviewController::class, 'start'])->middleware('throttle:20,1,interview-start:');
+        Route::get('/interviews/{session}', [InterviewController::class, 'show']);
+        Route::put('/interviews/{session}/items/{item}', [InterviewController::class, 'transition'])->middleware('throttle:120,1,interview-response:');
         Route::get('/tracks', [CurriculumController::class, 'tracks']);
         Route::get('/competencies', [CompetencyController::class, 'index']);
         Route::get('/competencies/{slug}', [CompetencyController::class, 'show']);

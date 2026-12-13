@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Top-up Withdrawal Reconciliation · Case 3, apply it to the decision \'What should a daily withdrawal reconciliation process compare?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Local and external operation identities. Amount and currency.
+    'objective' => 'Classify matched, pending, and exceptional payout details in a synthetic feed.',
+    'explanation' => 'Reconciliation compares independent records using a stable operation identity and comparable units. Gross amount, net amount, fees, currency, status, and reporting cutoff can differ for legitimate reasons that need explicit handling.
 
-The core idea
-State, fees and gross-net differences.
-
-Treat Top-up Withdrawal Reconciliation · Case 3 as a contract at the boundary raised by this question: What should a daily withdrawal reconciliation process compare? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Top-up Withdrawal Reconciliation · Case 3 from the scenario input through the decision point to the result for \'What should a daily withdrawal reconciliation process compare?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Top-up Withdrawal Reconciliation · Case 3 and must resolve this concrete requirement: What should a daily withdrawal reconciliation process compare? Acceptance evidence covers Local and external operation identities, Amount and currency, State, fees and gross-net differences, Cutoff dates and unresolved exceptions, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Top-up Withdrawal Reconciliation · Case 3 decision answers \'What should a daily withdrawal reconciliation process compare?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Top-up Withdrawal Reconciliation · Case 3 implementation answers \'What should a daily withdrawal reconciliation process compare?\' without proving Local and external operation identities. The result can appear correct while Cutoff dates and unresolved exceptions remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Top-up Withdrawal Reconciliation · Case 3 design for \'What should a daily withdrawal reconciliation process compare?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Top-up Withdrawal Reconciliation · Case 3 for \'What should a daily withdrawal reconciliation process compare?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Local and external operation identities. Amount and currency.',
-    'practical_example' => 'The team is implementing Top-up Withdrawal Reconciliation · Case 3 and must resolve this concrete requirement: What should a daily withdrawal reconciliation process compare? Acceptance evidence covers Local and external operation identities, Amount and currency, State, fees and gross-net differences, Cutoff dates and unresolved exceptions, so the review can distinguish the intended result from a superficially successful implementation.',
+Run local expectations against provider rows. Verify gross equals net plus fees in the same currency for this report. Distinguish a missing provider row from an actual amount or currency mismatch.',
+    'plain_explanation' => 'Reconciliation compares independent records using a stable operation identity and comparable units. Gross amount, net amount, fees, currency, status, and reporting cutoff can differ for legitimate reasons that need explicit handling.',
+    'practical_example' => 'Starter flags a valid report that presents net after fees. Fixed matches it and still flags true discrepancies.',
     'interview_question' => 'What should a daily withdrawal reconciliation process compare? Answer requirements: address Local and external operation identities; Amount and currency; State, fees and gross-net differences; Cutoff dates and unresolved exceptions. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Local and external operation identities. Amount and currency. State, fees and gross-net differences. Local and external operation identities. Amount and currency. The main failure to prevent is: The Top-up Withdrawal Reconciliation · Case 3 implementation answers \'What should a daily withdrawal reconciliation process compare?\' without proving Local and external operation identities. The result can appear correct while Cutoff dates and unresolved exceptions remains unverified, leaving the exact failure named by the question undetected. Verify Local and external operation identities with a focused assertion, state query, log, metric, or reproducible operational check for Top-up Withdrawal Reconciliation · Case 3.',
+    'model_answer' => 'Local and external operation identities. Amount and currency. State, fees and gross-net differences. Reconciliation compares independent records using a stable operation identity and comparable units. Gross amount, net amount, fees, currency, status, and reporting cutoff can differ for legitimate reasons that need explicit handling. Starter flags a valid report that presents net after fees. Fixed matches it and still flags true discrepancies.',
     'code' => NULL,
-    'reference_solution' => 'Local and external operation identities. Amount and currency. State, fees and gross-net differences. Local and external operation identities. Amount and currency. The main failure to prevent is: The Top-up Withdrawal Reconciliation · Case 3 implementation answers \'What should a daily withdrawal reconciliation process compare?\' without proving Local and external operation identities. The result can appear correct while Cutoff dates and unresolved exceptions remains unverified, leaving the exact failure named by the question undetected. Verify Local and external operation identities with a focused assertion, state query, log, metric, or reproducible operational check for Top-up Withdrawal Reconciliation · Case 3.',
-    'common_mistake' => 'The Top-up Withdrawal Reconciliation · Case 3 implementation answers \'What should a daily withdrawal reconciliation process compare?\' without proving Local and external operation identities. The result can appear correct while Cutoff dates and unresolved exceptions remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Top-up Withdrawal Reconciliation · Case 3 implementation answers \'What should a daily withdrawal reconciliation process compare?\' without proving Local and external operation identities. The result can appear correct while Cutoff dates and unresolved exceptions remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Local and external operation identities. Amount and currency. State, fees and gross-net differences. Reconciliation compares independent records using a stable operation identity and comparable units. Gross amount, net amount, fees, currency, status, and reporting cutoff can differ for legitimate reasons that need explicit handling. Starter flags a valid report that presents net after fees. Fixed matches it and still flags true discrepancies.',
+    'common_mistake' => 'An allowed fee changes the reported net, which is different from a bad gross amount.',
+    'pitfall' => 'An allowed fee changes the reported net, which is different from a bad gross amount.',
   ),
   'content' => 
   array (

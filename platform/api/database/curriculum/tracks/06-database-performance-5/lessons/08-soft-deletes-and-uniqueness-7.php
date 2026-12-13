@@ -7,37 +7,18 @@ return array (
   'position' => 7,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Soft deletes and uniqueness, apply it to the decision \'A soft-deleted user still blocks a unique email. Why, and what policy would you choose?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Choose whether the identity remains reserved or can be reused. Align application validation and database constraints with that policy using an engine-supported strategy, and define restore conflicts.
+    'objective' => 'Allow slug reuse after soft deletion, while still rejecting two active rows with the same slug.',
+    'explanation' => 'A soft-deleted record still exists. If the business lets a new active item reuse its slug, the database constraint must enforce uniqueness among active rows.
 
-The core idea
-Test delete, re-registration and restore concurrently; do not assume adding nullable deleted_at to a unique index behaves uniformly.
-
-Treat Soft deletes and uniqueness as a contract at the boundary raised by this question: A soft-deleted user still blocks a unique email. Why, and what policy would you choose? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Soft deletes and uniqueness from the scenario input through the decision point to the result for \'A soft-deleted user still blocks a unique email. Why, and what policy would you choose?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Soft deletes and uniqueness and must resolve this concrete requirement: A soft-deleted user still blocks a unique email. Why, and what policy would you choose? Acceptance evidence covers retained row, policy, database constraint, restore tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Soft deletes and uniqueness decision answers \'A soft-deleted user still blocks a unique email. Why, and what policy would you choose?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Soft deletes and uniqueness implementation answers \'A soft-deleted user still blocks a unique email. Why, and what policy would you choose?\' without proving retained row. The result can appear correct while restore tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Soft deletes and uniqueness design for \'A soft-deleted user still blocks a unique email. Why, and what policy would you choose?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Soft deletes and uniqueness for \'A soft-deleted user still blocks a unique email. Why, and what policy would you choose?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Choose whether the identity remains reserved or can be reused. Align application validation and database constraints with that policy using an engine-supported strategy, and define restore conflicts.',
-    'practical_example' => 'The team is implementing Soft deletes and uniqueness and must resolve this concrete requirement: A soft-deleted user still blocks a unique email. Why, and what policy would you choose? Acceptance evidence covers retained row, policy, database constraint, restore tests, so the review can distinguish the intended result from a superficially successful implementation.',
+The starter uses a unique index across every row. The old row is deleted logically but still occupies the slug in that index. SQLite supports a partial unique index whose predicate selects active rows. A later restore still needs to handle conflicts with the new active row.',
+    'plain_explanation' => 'A soft-deleted record still exists. If the business lets a new active item reuse its slug, the database constraint must enforce uniqueness among active rows.',
+    'practical_example' => 'Starter rejects reuse. Fixed permits reuse and rejects duplicate active rows and conflicting restores.',
     'interview_question' => 'A soft-deleted user still blocks a unique email. Why, and what policy would you choose? Answer requirements: address retained row; policy; database constraint; restore tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Choose whether the identity remains reserved or can be reused. Align application validation and database constraints with that policy using an engine-supported strategy, and define restore conflicts. Test delete, re-registration and restore concurrently; do not assume adding nullable deleted_at to a unique index behaves uniformly. Choose whether the identity remains reserved or can be reused. Align application validation and database constraints with that policy using an engine-supported strategy, and define restore conflicts. The main failure to prevent is: The Soft deletes and uniqueness implementation answers \'A soft-deleted user still blocks a unique email. Why, and what policy would you choose?\' without proving retained row. The result can appear correct while restore tests remains unverified, leaving the exact failure named by the question undetected. Verify retained row with a focused assertion, state query, log, metric, or reproducible operational check for Soft deletes and uniqueness.',
+    'model_answer' => 'Choose whether the identity remains reserved or can be reused. Align application validation and database constraints with that policy using an engine-supported strategy, and define restore conflicts. Test delete, re-registration and restore concurrently; do not assume adding nullable deleted_at to a unique index behaves uniformly. A soft-deleted record still exists. If the business lets a new active item reuse its slug, the database constraint must enforce uniqueness among active rows. Starter rejects reuse. Fixed permits reuse and rejects duplicate active rows and conflicting restores.',
     'code' => NULL,
-    'reference_solution' => 'Choose whether the identity remains reserved or can be reused. Align application validation and database constraints with that policy using an engine-supported strategy, and define restore conflicts. Test delete, re-registration and restore concurrently; do not assume adding nullable deleted_at to a unique index behaves uniformly. Choose whether the identity remains reserved or can be reused. Align application validation and database constraints with that policy using an engine-supported strategy, and define restore conflicts. The main failure to prevent is: The Soft deletes and uniqueness implementation answers \'A soft-deleted user still blocks a unique email. Why, and what policy would you choose?\' without proving retained row. The result can appear correct while restore tests remains unverified, leaving the exact failure named by the question undetected. Verify retained row with a focused assertion, state query, log, metric, or reproducible operational check for Soft deletes and uniqueness.',
-    'common_mistake' => 'The Soft deletes and uniqueness implementation answers \'A soft-deleted user still blocks a unique email. Why, and what policy would you choose?\' without proving retained row. The result can appear correct while restore tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Soft deletes and uniqueness implementation answers \'A soft-deleted user still blocks a unique email. Why, and what policy would you choose?\' without proving retained row. The result can appear correct while restore tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Choose whether the identity remains reserved or can be reused. Align application validation and database constraints with that policy using an engine-supported strategy, and define restore conflicts. Test delete, re-registration and restore concurrently; do not assume adding nullable deleted_at to a unique index behaves uniformly. A soft-deleted record still exists. If the business lets a new active item reuse its slug, the database constraint must enforce uniqueness among active rows. Starter rejects reuse. Fixed permits reuse and rejects duplicate active rows and conflicting restores.',
+    'common_mistake' => 'Apply the uniqueness rule to the active-row predicate.',
+    'pitfall' => 'Apply the uniqueness rule to the active-row predicate.',
   ),
   'content' => 
   array (

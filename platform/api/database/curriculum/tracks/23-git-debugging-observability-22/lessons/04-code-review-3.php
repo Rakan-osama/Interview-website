@@ -7,37 +7,18 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Code review, apply it to the decision \'What do you look for in a Laravel PR beyond style and naming?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Check requirements, authorization, validation, data constraints, transactions, query cost and failure/retry paths. Review migrations and deployment compatibility, meaningful tests and observability.
+    'objective' => 'Review a batch counter whose early return skips valid later rows.',
+    'explanation' => 'A useful review comment identifies an observable consequence and proposes a check. Read the contract, inspect a case where the patch can change it, then distinguish a behavior blocker from optional formatting feedback.
 
-The core idea
-Ask for a concrete example and trade-off rationale; avoid turning optional style preferences into blockers for unrelated code.
-
-Treat Code review as a contract at the boundary raised by this question: What do you look for in a Laravel PR beyond style and naming? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Code review from the scenario input through the decision point to the result for \'What do you look for in a Laravel PR beyond style and naming?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Code review and must resolve this concrete requirement: What do you look for in a Laravel PR beyond style and naming? Acceptance evidence covers behavior requirements, security integrity, performance failures, tests rollout, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Code review decision answers \'What do you look for in a Laravel PR beyond style and naming?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Code review implementation answers \'What do you look for in a Laravel PR beyond style and naming?\' without proving behavior requirements. The result can appear correct while tests rollout remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Code review design for \'What do you look for in a Laravel PR beyond style and naming?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Code review for \'What do you look for in a Laravel PR beyond style and naming?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Check requirements, authorization, validation, data constraints, transactions, query cost and failure/retry paths. Review migrations and deployment compatibility, meaningful tests and observability.',
-    'practical_example' => 'The team is implementing Code review and must resolve this concrete requirement: What do you look for in a Laravel PR beyond style and naming? Acceptance evidence covers behavior requirements, security integrity, performance failures, tests rollout, so the review can distinguish the intended result from a superficially successful implementation.',
+Run a batch with an invalid row followed by a valid one. Trace the loop to find what stops iteration. Repair the control flow and use a regression that proves records after the invalid row still count.',
+    'plain_explanation' => 'A useful review comment identifies an observable consequence and proposes a check. Read the contract, inspect a case where the patch can change it, then distinguish a behavior blocker from optional formatting feedback.',
+    'practical_example' => 'The starter stops at the first invalid row. The repair skips only that row and processes the rest.',
     'interview_question' => 'What do you look for in a Laravel PR beyond style and naming? Answer requirements: address behavior requirements; security integrity; performance failures; tests rollout. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Check requirements, authorization, validation, data constraints, transactions, query cost and failure/retry paths. Review migrations and deployment compatibility, meaningful tests and observability. Ask for a concrete example and trade-off rationale; avoid turning optional style preferences into blockers for unrelated code. Check requirements, authorization, validation, data constraints, transactions, query cost and failure/retry paths. Review migrations and deployment compatibility, meaningful tests and observability. The main failure to prevent is: The Code review implementation answers \'What do you look for in a Laravel PR beyond style and naming?\' without proving behavior requirements. The result can appear correct while tests rollout remains unverified, leaving the exact failure named by the question undetected. Verify behavior requirements with a focused assertion, state query, log, metric, or reproducible operational check for Code review.',
+    'model_answer' => 'Check requirements, authorization, validation, data constraints, transactions, query cost and failure/retry paths. Review migrations and deployment compatibility, meaningful tests and observability. Ask for a concrete example and trade-off rationale; avoid turning optional style preferences into blockers for unrelated code. A useful review comment identifies an observable consequence and proposes a check. Read the contract, inspect a case where the patch can change it, then distinguish a behavior blocker from optional formatting feedback. The starter stops at the first invalid row. The repair skips only that row and processes the rest.',
     'code' => NULL,
-    'reference_solution' => 'Check requirements, authorization, validation, data constraints, transactions, query cost and failure/retry paths. Review migrations and deployment compatibility, meaningful tests and observability. Ask for a concrete example and trade-off rationale; avoid turning optional style preferences into blockers for unrelated code. Check requirements, authorization, validation, data constraints, transactions, query cost and failure/retry paths. Review migrations and deployment compatibility, meaningful tests and observability. The main failure to prevent is: The Code review implementation answers \'What do you look for in a Laravel PR beyond style and naming?\' without proving behavior requirements. The result can appear correct while tests rollout remains unverified, leaving the exact failure named by the question undetected. Verify behavior requirements with a focused assertion, state query, log, metric, or reproducible operational check for Code review.',
-    'common_mistake' => 'The Code review implementation answers \'What do you look for in a Laravel PR beyond style and naming?\' without proving behavior requirements. The result can appear correct while tests rollout remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Code review implementation answers \'What do you look for in a Laravel PR beyond style and naming?\' without proving behavior requirements. The result can appear correct while tests rollout remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Check requirements, authorization, validation, data constraints, transactions, query cost and failure/retry paths. Review migrations and deployment compatibility, meaningful tests and observability. Ask for a concrete example and trade-off rationale; avoid turning optional style preferences into blockers for unrelated code. A useful review comment identifies an observable consequence and proposes a check. Read the contract, inspect a case where the patch can change it, then distinguish a behavior blocker from optional formatting feedback. The starter stops at the first invalid row. The repair skips only that row and processes the rest.',
+    'common_mistake' => 'Consider how `return` and `continue` affect code after this line.',
+    'pitfall' => 'Consider how `return` and `continue` affect code after this line.',
   ),
   'content' => 
   array (

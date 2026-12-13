@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Unique validation on update, apply it to the decision \'How do you ignore the current user when validating email uniqueness without trusting a request-provided ignore ID?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Authorize the update and pass the trusted bound user/model to Rule::unique(...)->ignore(...). Scope uniqueness if the domain requires it and retain a matching database unique constraint.
+    'objective' => 'Choose the correct update rule for an unchanged account email and a conflict with another record.',
+    'explanation' => 'Uniqueness during an update must distinguish keeping your own value from taking a value that belongs to another active record. Application validation improves feedback, and a matching database constraint handles races.
 
-The core idea
-Handle constraint conflicts and test an attacker-supplied ID plus simultaneous updates.
-
-Treat Unique validation on update as a contract at the boundary raised by this question: How do you ignore the current user when validating email uniqueness without trusting a request-provided ignore ID? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Unique validation on update from the scenario input through the decision point to the result for \'How do you ignore the current user when validating email uniqueness without trusting a request-provided ignore ID?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Unique validation on update and must resolve this concrete requirement: How do you ignore the current user when validating email uniqueness without trusting a request-provided ignore ID? Acceptance evidence covers trusted ignore, unique rule, database constraint, tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Unique validation on update decision answers \'How do you ignore the current user when validating email uniqueness without trusting a request-provided ignore ID?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Unique validation on update implementation answers \'How do you ignore the current user when validating email uniqueness without trusting a request-provided ignore ID?\' without proving trusted ignore. The result can appear correct while tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Unique validation on update design for \'How do you ignore the current user when validating email uniqueness without trusting a request-provided ignore ID?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Unique validation on update for \'How do you ignore the current user when validating email uniqueness without trusting a request-provided ignore ID?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Authorize the update and pass the trusted bound user/model to Rule::unique(...)->ignore(...). Scope uniqueness if the domain requires it and retain a matching database unique constraint.',
-    'practical_example' => 'The team is implementing Unique validation on update and must resolve this concrete requirement: How do you ignore the current user when validating email uniqueness without trusting a request-provided ignore ID? Acceptance evidence covers trusted ignore, unique rule, database constraint, tests, so the review can distinguish the intended result from a superficially successful implementation.',
+The starter counts account 42 as its own conflict when the email has not changed. Authorize the update and let the uniqueness rule ignore the trusted bound account. Keep the database uniqueness policy aligned. Translate an eventual constraint violation into the documented feedback if another request wins a race.',
+    'plain_explanation' => 'Uniqueness during an update must distinguish keeping your own value from taking a value that belongs to another active record. Application validation improves feedback, and a matching database constraint handles races.',
+    'practical_example' => 'The unchanged value is allowed. The value owned by account 57 remains a conflict.',
     'interview_question' => 'How do you ignore the current user when validating email uniqueness without trusting a request-provided ignore ID? Answer requirements: address trusted ignore; unique rule; database constraint; tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Authorize the update and pass the trusted bound user/model to Rule::unique(...)->ignore(...). Scope uniqueness if the domain requires it and retain a matching database unique constraint. Handle constraint conflicts and test an attacker-supplied ID plus simultaneous updates. Authorize the update and pass the trusted bound user/model to Rule::unique(...)->ignore(...). Scope uniqueness if the domain requires it and retain a matching database unique constraint. The main failure to prevent is: The Unique validation on update implementation answers \'How do you ignore the current user when validating email uniqueness without trusting a request-provided ignore ID?\' without proving trusted ignore. The result can appear correct while tests remains unverified, leaving the exact failure named by the question undetected. Verify trusted ignore with a focused assertion, state query, log, metric, or reproducible operational check for Unique validation on update.',
+    'model_answer' => 'Authorize the update and pass the trusted bound user/model to Rule::unique(...)->ignore(...). Scope uniqueness if the domain requires it and retain a matching database unique constraint. Handle constraint conflicts and test an attacker-supplied ID plus simultaneous updates. Uniqueness during an update must distinguish keeping your own value from taking a value that belongs to another active record. Application validation improves feedback, and a matching database constraint handles races. The unchanged value is allowed. The value owned by account 57 remains a conflict.',
     'code' => NULL,
-    'reference_solution' => 'Authorize the update and pass the trusted bound user/model to Rule::unique(...)->ignore(...). Scope uniqueness if the domain requires it and retain a matching database unique constraint. Handle constraint conflicts and test an attacker-supplied ID plus simultaneous updates. Authorize the update and pass the trusted bound user/model to Rule::unique(...)->ignore(...). Scope uniqueness if the domain requires it and retain a matching database unique constraint. The main failure to prevent is: The Unique validation on update implementation answers \'How do you ignore the current user when validating email uniqueness without trusting a request-provided ignore ID?\' without proving trusted ignore. The result can appear correct while tests remains unverified, leaving the exact failure named by the question undetected. Verify trusted ignore with a focused assertion, state query, log, metric, or reproducible operational check for Unique validation on update.',
-    'common_mistake' => 'The Unique validation on update implementation answers \'How do you ignore the current user when validating email uniqueness without trusting a request-provided ignore ID?\' without proving trusted ignore. The result can appear correct while tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Unique validation on update implementation answers \'How do you ignore the current user when validating email uniqueness without trusting a request-provided ignore ID?\' without proving trusted ignore. The result can appear correct while tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Authorize the update and pass the trusted bound user/model to Rule::unique(...)->ignore(...). Scope uniqueness if the domain requires it and retain a matching database unique constraint. Handle constraint conflicts and test an attacker-supplied ID plus simultaneous updates. Uniqueness during an update must distinguish keeping your own value from taking a value that belongs to another active record. Application validation improves feedback, and a matching database constraint handles races. The unchanged value is allowed. The value owned by account 57 remains a conflict.',
+    'common_mistake' => 'Exclude the row being updated, using the already bound model.',
+    'pitfall' => 'Exclude the row being updated, using the already bound model.',
   ),
   'content' => 
   array (

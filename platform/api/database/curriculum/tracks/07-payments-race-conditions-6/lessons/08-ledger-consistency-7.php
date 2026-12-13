@@ -7,37 +7,18 @@ return array (
   'position' => 7,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Ledger consistency, apply it to the decision \'Why keep immutable payment ledger entries instead of only updating an orders.paid boolean?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Record immutable charge/refund adjustments linked to provider references and business operations. Enforce uniqueness and atomic posting, derive or reconcile balances and preserve an audit trail.
+    'objective' => 'Keep both charge and refund entries and derive their net amount.',
+    'explanation' => 'A small ledger should explain how a balance was obtained. A correction is another linked entry, so the original transaction remains available for reconciliation.
 
-The core idea
-Correct errors with compensating entries instead of rewriting history; use an appropriate accounting model and tests for totals.
-
-Treat Ledger consistency as a contract at the boundary raised by this question: Why keep immutable payment ledger entries instead of only updating an orders.paid boolean? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Ledger consistency from the scenario input through the decision point to the result for \'Why keep immutable payment ledger entries instead of only updating an orders.paid boolean?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Ledger consistency and must resolve this concrete requirement: Why keep immutable payment ledger entries instead of only updating an orders.paid boolean? Acceptance evidence covers immutable entries, unique references, reconciliation, compensating adjustment, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Ledger consistency decision answers \'Why keep immutable payment ledger entries instead of only updating an orders.paid boolean?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Ledger consistency implementation answers \'Why keep immutable payment ledger entries instead of only updating an orders.paid boolean?\' without proving immutable entries. The result can appear correct while compensating adjustment remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Ledger consistency design for \'Why keep immutable payment ledger entries instead of only updating an orders.paid boolean?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Ledger consistency for \'Why keep immutable payment ledger entries instead of only updating an orders.paid boolean?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Record immutable charge/refund adjustments linked to provider references and business operations. Enforce uniqueness and atomic posting, derive or reconcile balances and preserve an audit trail.',
-    'practical_example' => 'The team is implementing Ledger consistency and must resolve this concrete requirement: Why keep immutable payment ledger entries instead of only updating an orders.paid boolean? Acceptance evidence covers immutable entries, unique references, reconciliation, compensating adjustment, so the review can distinguish the intended result from a superficially successful implementation.',
+A charge of 1200 is recorded under charge-7. The starter stores another amount under the same key, losing the original entry. Use a separate refund identity and record its link to the charge. Repeating the same refund event should leave the same entry in this exercise; production must reject conflicting reuse.',
+    'plain_explanation' => 'A small ledger should explain how a balance was obtained. A correction is another linked entry, so the original transaction remains available for reconciliation.',
+    'practical_example' => 'Starter reports a net of -300. Fixed retains two entries totaling 900.',
     'interview_question' => 'Why keep immutable payment ledger entries instead of only updating an orders.paid boolean? Answer requirements: address immutable entries; unique references; reconciliation; compensating adjustment. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Record immutable charge/refund adjustments linked to provider references and business operations. Enforce uniqueness and atomic posting, derive or reconcile balances and preserve an audit trail. Correct errors with compensating entries instead of rewriting history; use an appropriate accounting model and tests for totals. Record immutable charge/refund adjustments linked to provider references and business operations. Enforce uniqueness and atomic posting, derive or reconcile balances and preserve an audit trail. The main failure to prevent is: The Ledger consistency implementation answers \'Why keep immutable payment ledger entries instead of only updating an orders.paid boolean?\' without proving immutable entries. The result can appear correct while compensating adjustment remains unverified, leaving the exact failure named by the question undetected. Verify immutable entries with a focused assertion, state query, log, metric, or reproducible operational check for Ledger consistency.',
+    'model_answer' => 'Record immutable charge/refund adjustments linked to provider references and business operations. Enforce uniqueness and atomic posting, derive or reconcile balances and preserve an audit trail. Correct errors with compensating entries instead of rewriting history; use an appropriate accounting model and tests for totals. A small ledger should explain how a balance was obtained. A correction is another linked entry, so the original transaction remains available for reconciliation. Starter reports a net of -300. Fixed retains two entries totaling 900.',
     'code' => NULL,
-    'reference_solution' => 'Record immutable charge/refund adjustments linked to provider references and business operations. Enforce uniqueness and atomic posting, derive or reconcile balances and preserve an audit trail. Correct errors with compensating entries instead of rewriting history; use an appropriate accounting model and tests for totals. Record immutable charge/refund adjustments linked to provider references and business operations. Enforce uniqueness and atomic posting, derive or reconcile balances and preserve an audit trail. The main failure to prevent is: The Ledger consistency implementation answers \'Why keep immutable payment ledger entries instead of only updating an orders.paid boolean?\' without proving immutable entries. The result can appear correct while compensating adjustment remains unverified, leaving the exact failure named by the question undetected. Verify immutable entries with a focused assertion, state query, log, metric, or reproducible operational check for Ledger consistency.',
-    'common_mistake' => 'The Ledger consistency implementation answers \'Why keep immutable payment ledger entries instead of only updating an orders.paid boolean?\' without proving immutable entries. The result can appear correct while compensating adjustment remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Ledger consistency implementation answers \'Why keep immutable payment ledger entries instead of only updating an orders.paid boolean?\' without proving immutable entries. The result can appear correct while compensating adjustment remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Record immutable charge/refund adjustments linked to provider references and business operations. Enforce uniqueness and atomic posting, derive or reconcile balances and preserve an audit trail. Correct errors with compensating entries instead of rewriting history; use an appropriate accounting model and tests for totals. A small ledger should explain how a balance was obtained. A correction is another linked entry, so the original transaction remains available for reconciliation. Starter reports a net of -300. Fixed retains two entries totaling 900.',
+    'common_mistake' => 'A refund is a separate ledger operation with its own identity.',
+    'pitfall' => 'A refund is a separate ledger operation with its own identity.',
   ),
   'content' => 
   array (

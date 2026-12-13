@@ -7,37 +7,18 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Secure Uploads · Case 5, apply it to the decision \'How should deleting a private document and its derivatives work?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Validate ownership and retention requirements. Track a deletion operation.
+    'objective' => 'Design a recoverable private document deletion when one derivative store is unavailable.',
+    'explanation' => 'Document deletion can affect an original, several derivatives, metadata, and backups. Validate ownership and retention. Track each intended removal and reconcile partial results so the app can block reads without falsely reporting physical cleanup complete.
 
-The core idea
-Delete originals and derivatives safely.
-
-Treat Secure Uploads · Case 5 as a contract at the boundary raised by this question: How should deleting a private document and its derivatives work? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Secure Uploads · Case 5 from the scenario input through the decision point to the result for \'How should deleting a private document and its derivatives work?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Secure Uploads · Case 5 and must resolve this concrete requirement: How should deleting a private document and its derivatives work? Acceptance evidence covers Validate ownership and retention requirements, Track a deletion operation, Delete originals and derivatives safely, Audit results and reconcile storage metadata, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Secure Uploads · Case 5 decision answers \'How should deleting a private document and its derivatives work?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Secure Uploads · Case 5 implementation answers \'How should deleting a private document and its derivatives work?\' without proving Validate ownership and retention requirements. The result can appear correct while Audit results and reconcile storage metadata remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Secure Uploads · Case 5 design for \'How should deleting a private document and its derivatives work?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Secure Uploads · Case 5 for \'How should deleting a private document and its derivatives work?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Validate ownership and retention requirements. Track a deletion operation.',
-    'practical_example' => 'The team is implementing Secure Uploads · Case 5 and must resolve this concrete requirement: How should deleting a private document and its derivatives work? Acceptance evidence covers Validate ownership and retention requirements, Track a deletion operation, Delete originals and derivatives safely, Audit results and reconcile storage metadata, so the review can distinguish the intended result from a superficially successful implementation.',
+Validate authority and the stated retention rule before starting. Persist the operation and exact owned objects. Mark intended deletion state, retry the uncertain derivative removal, and verify completion accurately.',
+    'plain_explanation' => 'Document deletion can affect an original, several derivatives, metadata, and backups. Validate ownership and retention. Track each intended removal and reconcile partial results so the app can block reads without falsely reporting physical cleanup complete.',
+    'practical_example' => 'D82 is hidden once deletion starts. Storage cleanup remains pending until every required owned object’s outcome is verified.',
     'interview_question' => 'How should deleting a private document and its derivatives work? Answer requirements: address Validate ownership and retention requirements; Track a deletion operation; Delete originals and derivatives safely; Audit results and reconcile storage metadata. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Validate ownership and retention requirements. Track a deletion operation. Delete originals and derivatives safely. Validate ownership and retention requirements. Track a deletion operation. The main failure to prevent is: The Secure Uploads · Case 5 implementation answers \'How should deleting a private document and its derivatives work?\' without proving Validate ownership and retention requirements. The result can appear correct while Audit results and reconcile storage metadata remains unverified, leaving the exact failure named by the question undetected. Verify Validate ownership and retention requirements with a focused assertion, state query, log, metric, or reproducible operational check for Secure Uploads · Case 5.',
+    'model_answer' => 'Validate ownership and retention requirements. Track a deletion operation. Delete originals and derivatives safely. Document deletion can affect an original, several derivatives, metadata, and backups. Validate ownership and retention. Track each intended removal and reconcile partial results so the app can block reads without falsely reporting physical cleanup complete. D82 is hidden once deletion starts. Storage cleanup remains pending until every required owned object’s outcome is verified.',
     'code' => NULL,
-    'reference_solution' => 'Validate ownership and retention requirements. Track a deletion operation. Delete originals and derivatives safely. Validate ownership and retention requirements. Track a deletion operation. The main failure to prevent is: The Secure Uploads · Case 5 implementation answers \'How should deleting a private document and its derivatives work?\' without proving Validate ownership and retention requirements. The result can appear correct while Audit results and reconcile storage metadata remains unverified, leaving the exact failure named by the question undetected. Verify Validate ownership and retention requirements with a focused assertion, state query, log, metric, or reproducible operational check for Secure Uploads · Case 5.',
-    'common_mistake' => 'The Secure Uploads · Case 5 implementation answers \'How should deleting a private document and its derivatives work?\' without proving Validate ownership and retention requirements. The result can appear correct while Audit results and reconcile storage metadata remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Secure Uploads · Case 5 implementation answers \'How should deleting a private document and its derivatives work?\' without proving Validate ownership and retention requirements. The result can appear correct while Audit results and reconcile storage metadata remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Validate ownership and retention requirements. Track a deletion operation. Delete originals and derivatives safely. Document deletion can affect an original, several derivatives, metadata, and backups. Validate ownership and retention. Track each intended removal and reconcile partial results so the app can block reads without falsely reporting physical cleanup complete. D82 is hidden once deletion starts. Storage cleanup remains pending until every required owned object’s outcome is verified.',
+    'common_mistake' => 'Application visibility and verified object deletion answer different questions.',
+    'pitfall' => 'Application visibility and verified object deletion answer different questions.',
   ),
   'content' => 
   array (

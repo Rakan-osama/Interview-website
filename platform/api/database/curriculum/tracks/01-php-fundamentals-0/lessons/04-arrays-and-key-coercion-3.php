@@ -7,37 +7,18 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Arrays and key coercion, apply it to the decision \'What happens to keys "1", 1, true and "01" in a PHP array? How would you model external identifiers safely?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'The keys "1", 1 and true all address integer key 1, so later writes overwrite that entry. "01" remains a string key.
+    'objective' => 'Index integer IDs and text IDs without merging their namespaces.',
+    'explanation' => 'A PHP array is an ordered map with integer and string keys. PHP converts a decimal integer string such as "42" to an integer key, so later writes to 42 and "42" overwrite the same entry. Give different identifier types explicit namespaces when the domain needs them to stay distinct.
 
-The core idea
-Preserve external IDs as values or prefix map keys.
-
-Treat Arrays and key coercion as a contract at the boundary raised by this question: What happens to keys "1", 1, true and "01" in a PHP array? How would you model external identifiers safely? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Arrays and key coercion from the scenario input through the decision point to the result for \'What happens to keys "1", 1, true and "01" in a PHP array? How would you model external identifiers safely?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Arrays and key coercion and must resolve this concrete requirement: What happens to keys "1", 1, true and "01" in a PHP array? How would you model external identifiers safely? Acceptance evidence covers ordered map, key collision, leading zero, safe IDs, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Arrays and key coercion decision answers \'What happens to keys "1", 1, true and "01" in a PHP array? How would you model external identifiers safely?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Arrays and key coercion implementation answers \'What happens to keys "1", 1, true and "01" in a PHP array? How would you model external identifiers safely?\' without proving ordered map. The result can appear correct while safe IDs remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Arrays and key coercion design for \'What happens to keys "1", 1, true and "01" in a PHP array? How would you model external identifiers safely?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Arrays and key coercion for \'What happens to keys "1", 1, true and "01" in a PHP array? How would you model external identifiers safely?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'The keys "1", 1 and true all address integer key 1, so later writes overwrite that entry. "01" remains a string key.',
-    'practical_example' => 'The team is implementing Arrays and key coercion and must resolve this concrete requirement: What happens to keys "1", 1, true and "01" in a PHP array? How would you model external identifiers safely? Acceptance evidence covers ordered map, key collision, leading zero, safe IDs, so the review can distinguish the intended result from a superficially successful implementation.',
+The first row stores Sam under the integer key 7. The second row arrives with string "7". PHP converts that valid decimal integer key to integer 7 and overwrites Sam. String "07" keeps its leading zero and remains a string key. Prefix the key with the ID kind. The strings int:7 and text:7 preserve the original distinction and are safe to use for deterministic lookup.',
+    'plain_explanation' => 'A PHP array is an ordered map with integer and string keys. PHP converts a decimal integer string such as "42" to an integer key, so later writes to 42 and "42" overwrite the same entry. Give different identifier types explicit namespaces when the domain needs them to stay distinct.',
+    'practical_example' => 'Starter: two rows survive. Fixed: three rows survive, including both 7 and "7".',
     'interview_question' => 'What happens to keys "1", 1, true and "01" in a PHP array? How would you model external identifiers safely? Answer requirements: address ordered map; key collision; leading zero; safe IDs. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'The keys "1", 1 and true all address integer key 1, so later writes overwrite that entry. "01" remains a string key. Preserve external IDs as values or prefix map keys. The keys "1", 1 and true all address integer key 1, so later writes overwrite that entry. "01" remains a string key. The main failure to prevent is: The Arrays and key coercion implementation answers \'What happens to keys "1", 1, true and "01" in a PHP array? How would you model external identifiers safely?\' without proving ordered map. The result can appear correct while safe IDs remains unverified, leaving the exact failure named by the question undetected. Verify ordered map with a focused assertion, state query, log, metric, or reproducible operational check for Arrays and key coercion.',
+    'model_answer' => 'The keys "1", 1 and true all address integer key 1, so later writes overwrite that entry. "01" remains a string key. Preserve external IDs as values or prefix map keys. A PHP array is an ordered map with integer and string keys. PHP converts a decimal integer string such as "42" to an integer key, so later writes to 42 and "42" overwrite the same entry. Give different identifier types explicit namespaces when the domain needs them to stay distinct. Starter: two rows survive. Fixed: three rows survive, including both 7 and "7".',
     'code' => NULL,
-    'reference_solution' => 'The keys "1", 1 and true all address integer key 1, so later writes overwrite that entry. "01" remains a string key. Preserve external IDs as values or prefix map keys. The keys "1", 1 and true all address integer key 1, so later writes overwrite that entry. "01" remains a string key. The main failure to prevent is: The Arrays and key coercion implementation answers \'What happens to keys "1", 1, true and "01" in a PHP array? How would you model external identifiers safely?\' without proving ordered map. The result can appear correct while safe IDs remains unverified, leaving the exact failure named by the question undetected. Verify ordered map with a focused assertion, state query, log, metric, or reproducible operational check for Arrays and key coercion.',
-    'common_mistake' => 'The Arrays and key coercion implementation answers \'What happens to keys "1", 1, true and "01" in a PHP array? How would you model external identifiers safely?\' without proving ordered map. The result can appear correct while safe IDs remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Arrays and key coercion implementation answers \'What happens to keys "1", 1, true and "01" in a PHP array? How would you model external identifiers safely?\' without proving ordered map. The result can appear correct while safe IDs remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'The keys "1", 1 and true all address integer key 1, so later writes overwrite that entry. "01" remains a string key. Preserve external IDs as values or prefix map keys. A PHP array is an ordered map with integer and string keys. PHP converts a decimal integer string such as "42" to an integer key, so later writes to 42 and "42" overwrite the same entry. Give different identifier types explicit namespaces when the domain needs them to stay distinct. Starter: two rows survive. Fixed: three rows survive, including both 7 and "7".',
+    'common_mistake' => 'Choose a prefix from the type of the original ID before putting the value into the array.',
+    'pitfall' => 'Choose a prefix from the type of the original ID before putting the value into the array.',
   ),
   'content' => 
   array (

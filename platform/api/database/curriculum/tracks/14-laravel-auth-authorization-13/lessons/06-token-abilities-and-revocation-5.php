@@ -7,37 +7,18 @@ return array (
   'position' => 5,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Token abilities and revocation, apply it to the decision \'A token has orders:read but the user loses tenant membership. Should the endpoint still allow access?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'No. Check token ability plus current account and tenant membership and resource policy.
+    'objective' => 'Apply current account and resource decisions in addition to the token’s declared ability.',
+    'explanation' => 'A token ability states what that credential is permitted to request. The account, membership, and resource policy can change while the credential still exists.
 
-The core idea
-Revoke tokens on relevant security events, use appropriate expiry and record audited token lifecycle events.
-
-Treat Token abilities and revocation as a contract at the boundary raised by this question: A token has orders:read but the user loses tenant membership. Should the endpoint still allow access? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Token abilities and revocation from the scenario input through the decision point to the result for \'A token has orders:read but the user loses tenant membership. Should the endpoint still allow access?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Token abilities and revocation and must resolve this concrete requirement: A token has orders:read but the user loses tenant membership. Should the endpoint still allow access? Acceptance evidence covers ability plus policy, current membership, revocation, negative tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Token abilities and revocation decision answers \'A token has orders:read but the user loses tenant membership. Should the endpoint still allow access?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Token abilities and revocation implementation answers \'A token has orders:read but the user loses tenant membership. Should the endpoint still allow access?\' without proving ability plus policy. The result can appear correct while negative tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Token abilities and revocation design for \'A token has orders:read but the user loses tenant membership. Should the endpoint still allow access?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Token abilities and revocation for \'A token has orders:read but the user loses tenant membership. Should the endpoint still allow access?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'No. Check token ability plus current account and tenant membership and resource policy.',
-    'practical_example' => 'The team is implementing Token abilities and revocation and must resolve this concrete requirement: A token has orders:read but the user loses tenant membership. Should the endpoint still allow access? Acceptance evidence covers ability plus policy, current membership, revocation, negative tests, so the review can distinguish the intended result from a superficially successful implementation.',
+First resolve the valid token and check the credential ability. Resolve current account and workspace membership. Prior permission does not establish current permission. Apply resource policy at use time. Revoke credentials when their lifecycle requires it and make denial observable without logging secrets.',
+    'plain_explanation' => 'A token ability states what that credential is permitted to request. The account, membership, and resource policy can change while the credential still exists.',
+    'practical_example' => 'The request to workspace Q is denied because current membership is missing despite the token ability.',
     'interview_question' => 'A token has orders:read but the user loses tenant membership. Should the endpoint still allow access? Answer requirements: address ability plus policy; current membership; revocation; negative tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'No. Check token ability plus current account and tenant membership and resource policy. Revoke tokens on relevant security events, use appropriate expiry and record audited token lifecycle events. No. Check token ability plus current account and tenant membership and resource policy. The main failure to prevent is: The Token abilities and revocation implementation answers \'A token has orders:read but the user loses tenant membership. Should the endpoint still allow access?\' without proving ability plus policy. The result can appear correct while negative tests remains unverified, leaving the exact failure named by the question undetected. Verify ability plus policy with a focused assertion, state query, log, metric, or reproducible operational check for Token abilities and revocation.',
+    'model_answer' => 'No. Check token ability plus current account and tenant membership and resource policy. Revoke tokens on relevant security events, use appropriate expiry and record audited token lifecycle events. A token ability states what that credential is permitted to request. The account, membership, and resource policy can change while the credential still exists. The request to workspace Q is denied because current membership is missing despite the token ability.',
     'code' => NULL,
-    'reference_solution' => 'No. Check token ability plus current account and tenant membership and resource policy. Revoke tokens on relevant security events, use appropriate expiry and record audited token lifecycle events. No. Check token ability plus current account and tenant membership and resource policy. The main failure to prevent is: The Token abilities and revocation implementation answers \'A token has orders:read but the user loses tenant membership. Should the endpoint still allow access?\' without proving ability plus policy. The result can appear correct while negative tests remains unverified, leaving the exact failure named by the question undetected. Verify ability plus policy with a focused assertion, state query, log, metric, or reproducible operational check for Token abilities and revocation.',
-    'common_mistake' => 'The Token abilities and revocation implementation answers \'A token has orders:read but the user loses tenant membership. Should the endpoint still allow access?\' without proving ability plus policy. The result can appear correct while negative tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Token abilities and revocation implementation answers \'A token has orders:read but the user loses tenant membership. Should the endpoint still allow access?\' without proving ability plus policy. The result can appear correct while negative tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'No. Check token ability plus current account and tenant membership and resource policy. Revoke tokens on relevant security events, use appropriate expiry and record audited token lifecycle events. A token ability states what that credential is permitted to request. The account, membership, and resource policy can change while the credential still exists. The request to workspace Q is denied because current membership is missing despite the token ability.',
+    'common_mistake' => 'The token’s declared ability and the resource’s current permission answer different questions.',
+    'pitfall' => 'The token’s declared ability and the resource’s current permission answer different questions.',
   ),
   'content' => 
   array (

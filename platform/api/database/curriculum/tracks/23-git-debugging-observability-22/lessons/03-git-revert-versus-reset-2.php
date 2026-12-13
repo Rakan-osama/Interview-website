@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Git revert versus reset, apply it to the decision \'A bad commit is already on the shared main branch. How do you undo it safely?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Prefer git revert for a published shared commit, review the resulting diff and run relevant checks. Coordinate merge-commit reverts carefully, account for already-applied schema/data effects and deploy the validated correction.
+    'objective' => 'Select the undo method for a bad shared commit with good work after it.',
+    'explanation' => 'Git revert records a new commit that undoes a previous change while keeping the existing graph. Reset moves the current branch or index according to mode. A bad commit already on a shared branch usually calls for a reviewed revert.
 
-The core idea
-Use reset for appropriate local history changes without rewriting shared work unexpectedly.
-
-Treat Git revert versus reset as a contract at the boundary raised by this question: A bad commit is already on the shared main branch. How do you undo it safely? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Git revert versus reset from the scenario input through the decision point to the result for \'A bad commit is already on the shared main branch. How do you undo it safely?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Git revert versus reset and must resolve this concrete requirement: A bad commit is already on the shared main branch. How do you undo it safely? Acceptance evidence covers revert, shared history, diff tests, schema effect, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Git revert versus reset decision answers \'A bad commit is already on the shared main branch. How do you undo it safely?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Git revert versus reset implementation answers \'A bad commit is already on the shared main branch. How do you undo it safely?\' without proving revert. The result can appear correct while schema effect remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Git revert versus reset design for \'A bad commit is already on the shared main branch. How do you undo it safely?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Git revert versus reset for \'A bad commit is already on the shared main branch. How do you undo it safely?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Prefer git revert for a published shared commit, review the resulting diff and run relevant checks. Coordinate merge-commit reverts carefully, account for already-applied schema/data effects and deploy the validated correction.',
-    'practical_example' => 'The team is implementing Git revert versus reset and must resolve this concrete requirement: A bad commit is already on the shared main branch. How do you undo it safely? Acceptance evidence covers revert, shared history, diff tests, schema effect, so the review can distinguish the intended result from a superficially successful implementation.',
+Draw the resulting commit history after a revert of B. Identify why moving main back to A would affect C and downstream branches. Choose focused tests for the fee and valid notice behavior.',
+    'plain_explanation' => 'Git revert records a new commit that undoes a previous change while keeping the existing graph. Reset moves the current branch or index according to mode. A bad commit already on a shared branch usually calls for a reviewed revert.',
+    'practical_example' => 'The result contains a new undo commit after C. The fee is corrected and the valid notice is retained.',
     'interview_question' => 'A bad commit is already on the shared main branch. How do you undo it safely? Answer requirements: address revert; shared history; diff tests; schema effect. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Prefer git revert for a published shared commit, review the resulting diff and run relevant checks. Coordinate merge-commit reverts carefully, account for already-applied schema/data effects and deploy the validated correction. Use reset for appropriate local history changes without rewriting shared work unexpectedly. Prefer git revert for a published shared commit, review the resulting diff and run relevant checks. Coordinate merge-commit reverts carefully, account for already-applied schema/data effects and deploy the validated correction. The main failure to prevent is: The Git revert versus reset implementation answers \'A bad commit is already on the shared main branch. How do you undo it safely?\' without proving revert. The result can appear correct while schema effect remains unverified, leaving the exact failure named by the question undetected. Verify revert with a focused assertion, state query, log, metric, or reproducible operational check for Git revert versus reset.',
+    'model_answer' => 'Prefer git revert for a published shared commit, review the resulting diff and run relevant checks. Coordinate merge-commit reverts carefully, account for already-applied schema/data effects and deploy the validated correction. Use reset for appropriate local history changes without rewriting shared work unexpectedly. Git revert records a new commit that undoes a previous change while keeping the existing graph. Reset moves the current branch or index according to mode. A bad commit already on a shared branch usually calls for a reviewed revert. The result contains a new undo commit after C. The fee is corrected and the valid notice is retained.',
     'code' => NULL,
-    'reference_solution' => 'Prefer git revert for a published shared commit, review the resulting diff and run relevant checks. Coordinate merge-commit reverts carefully, account for already-applied schema/data effects and deploy the validated correction. Use reset for appropriate local history changes without rewriting shared work unexpectedly. Prefer git revert for a published shared commit, review the resulting diff and run relevant checks. Coordinate merge-commit reverts carefully, account for already-applied schema/data effects and deploy the validated correction. The main failure to prevent is: The Git revert versus reset implementation answers \'A bad commit is already on the shared main branch. How do you undo it safely?\' without proving revert. The result can appear correct while schema effect remains unverified, leaving the exact failure named by the question undetected. Verify revert with a focused assertion, state query, log, metric, or reproducible operational check for Git revert versus reset.',
-    'common_mistake' => 'The Git revert versus reset implementation answers \'A bad commit is already on the shared main branch. How do you undo it safely?\' without proving revert. The result can appear correct while schema effect remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Git revert versus reset implementation answers \'A bad commit is already on the shared main branch. How do you undo it safely?\' without proving revert. The result can appear correct while schema effect remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Prefer git revert for a published shared commit, review the resulting diff and run relevant checks. Coordinate merge-commit reverts carefully, account for already-applied schema/data effects and deploy the validated correction. Use reset for appropriate local history changes without rewriting shared work unexpectedly. Git revert records a new commit that undoes a previous change while keeping the existing graph. Reset moves the current branch or index according to mode. A bad commit already on a shared branch usually calls for a reviewed revert. The result contains a new undo commit after C. The fee is corrected and the valid notice is retained.',
+    'common_mistake' => 'The task changes the contents introduced by B while preserving the identity and ancestry of published commits.',
+    'pitfall' => 'The task changes the contents introduced by B while preserving the identity and ancestry of published commits.',
   ),
   'content' => 
   array (

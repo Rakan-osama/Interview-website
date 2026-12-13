@@ -1,0 +1,2 @@
+# Backend Lab enhancement package
+Implementation specification, not a study schedule. Start with 01, then 02–03, use 04–06 as content inputs, and execute AGENT-PROMPT.md. The earlier content seeds are proposals, not instructions to duplicate existing lessons. Source archive inspected statically; live database, effective compiled catalog and tests not executed. English-only authored content. Preserve learner history and existing architecture. The inventory TSV is a raw source inventory, not the published catalog.

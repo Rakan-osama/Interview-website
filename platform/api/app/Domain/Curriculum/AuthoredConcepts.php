@@ -6,6 +6,21 @@ use LogicException;
 
 final class AuthoredConcepts
 {
+    public static function workshops(): array
+    {
+        static $workshops;
+        if ($workshops === null) {
+            $workshops = [];
+            foreach (glob(database_path('curriculum/workshops/*.php')) as $file) {
+                foreach (require $file as $key => $workshop) {
+                    $workshops[str_replace(':', '-', $key)] = [$key, $workshop];
+                }
+            }
+        }
+
+        return $workshops;
+    }
+
     public static function definitions(): array
     {
         $definitions = require database_path('curriculum/concept-definitions.php');
@@ -13,6 +28,13 @@ final class AuthoredConcepts
             foreach ($topics as $slug => $definition) {
                 $definitions['se-'.$group.'-'.$slug] = ['se:'.$group.':'.$slug, $definition];
             }
+        }
+
+        foreach (self::workshops() as $slug => [$key, $workshop]) {
+            if (isset($definitions[$slug])) {
+                throw new LogicException("Duplicate canonical concept {$slug}.");
+            }
+            $definitions[$slug] = [$key, $workshop['definition']];
         }
 
         return $definitions;

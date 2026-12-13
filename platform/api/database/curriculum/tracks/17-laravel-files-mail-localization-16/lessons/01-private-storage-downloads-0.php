@@ -7,37 +7,18 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Private storage downloads, apply it to the decision \'An invoice PDF lives in storage. How do you expose a download safely without making the disk public?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Store invoices on a private disk with non-user-controlled paths. Authorize access to the owning invoice and stream a response or issue a short-lived scoped download URL.
+    'objective' => 'Design the download boundary for a document whose access can be revoked at any time.',
+    'explanation' => 'Private storage holds the bytes. A download handler decides whether the current user may receive those bytes. A temporary storage URL grants access until its expiry to whoever holds it, so its issuance belongs after the permission check.
 
-The core idea
-Set appropriate headers, avoid path traversal and test cross-user access, expired links and missing files.
-
-Treat Private storage downloads as a contract at the boundary raised by this question: An invoice PDF lives in storage. How do you expose a download safely without making the disk public? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Private storage downloads from the scenario input through the decision point to the result for \'An invoice PDF lives in storage. How do you expose a download safely without making the disk public?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Private storage downloads and must resolve this concrete requirement: An invoice PDF lives in storage. How do you expose a download safely without making the disk public? Acceptance evidence covers private disk, authorization, signed expiry, path tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Private storage downloads decision answers \'An invoice PDF lives in storage. How do you expose a download safely without making the disk public?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Private storage downloads implementation answers \'An invoice PDF lives in storage. How do you expose a download safely without making the disk public?\' without proving private disk. The result can appear correct while path tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Private storage downloads design for \'An invoice PDF lives in storage. How do you expose a download safely without making the disk public?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Private storage downloads for \'An invoice PDF lives in storage. How do you expose a download safely without making the disk public?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Store invoices on a private disk with non-user-controlled paths. Authorize access to the owning invoice and stream a response or issue a short-lived scoped download URL.',
-    'practical_example' => 'The team is implementing Private storage downloads and must resolve this concrete requirement: An invoice PDF lives in storage. How do you expose a download safely without making the disk public? Acceptance evidence covers private disk, authorization, signed expiry, path tests, so the review can distinguish the intended result from a superficially successful implementation.',
+Trace a download immediately after reviewer removal. Decide where to enforce permission for every new download request. Choose which document metadata and file contents should appear in access logs.',
+    'plain_explanation' => 'Private storage holds the bytes. A download handler decides whether the current user may receive those bytes. A temporary storage URL grants access until its expiry to whoever holds it, so its issuance belongs after the permission check.',
+    'practical_example' => 'The endpoint checks current permission on every request and streams the stored document only when authorized.',
     'interview_question' => 'An invoice PDF lives in storage. How do you expose a download safely without making the disk public? Answer requirements: address private disk; authorization; signed expiry; path tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Store invoices on a private disk with non-user-controlled paths. Authorize access to the owning invoice and stream a response or issue a short-lived scoped download URL. Set appropriate headers, avoid path traversal and test cross-user access, expired links and missing files. Store invoices on a private disk with non-user-controlled paths. Authorize access to the owning invoice and stream a response or issue a short-lived scoped download URL. The main failure to prevent is: The Private storage downloads implementation answers \'An invoice PDF lives in storage. How do you expose a download safely without making the disk public?\' without proving private disk. The result can appear correct while path tests remains unverified, leaving the exact failure named by the question undetected. Verify private disk with a focused assertion, state query, log, metric, or reproducible operational check for Private storage downloads.',
+    'model_answer' => 'Store invoices on a private disk with non-user-controlled paths. Authorize access to the owning invoice and stream a response or issue a short-lived scoped download URL. Set appropriate headers, avoid path traversal and test cross-user access, expired links and missing files. Private storage holds the bytes. A download handler decides whether the current user may receive those bytes. A temporary storage URL grants access until its expiry to whoever holds it, so its issuance belongs after the permission check. The endpoint checks current permission on every request and streams the stored document only when authorized.',
     'code' => NULL,
-    'reference_solution' => 'Store invoices on a private disk with non-user-controlled paths. Authorize access to the owning invoice and stream a response or issue a short-lived scoped download URL. Set appropriate headers, avoid path traversal and test cross-user access, expired links and missing files. Store invoices on a private disk with non-user-controlled paths. Authorize access to the owning invoice and stream a response or issue a short-lived scoped download URL. The main failure to prevent is: The Private storage downloads implementation answers \'An invoice PDF lives in storage. How do you expose a download safely without making the disk public?\' without proving private disk. The result can appear correct while path tests remains unverified, leaving the exact failure named by the question undetected. Verify private disk with a focused assertion, state query, log, metric, or reproducible operational check for Private storage downloads.',
-    'common_mistake' => 'The Private storage downloads implementation answers \'An invoice PDF lives in storage. How do you expose a download safely without making the disk public?\' without proving private disk. The result can appear correct while path tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Private storage downloads implementation answers \'An invoice PDF lives in storage. How do you expose a download safely without making the disk public?\' without proving private disk. The result can appear correct while path tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Store invoices on a private disk with non-user-controlled paths. Authorize access to the owning invoice and stream a response or issue a short-lived scoped download URL. Set appropriate headers, avoid path traversal and test cross-user access, expired links and missing files. Private storage holds the bytes. A download handler decides whether the current user may receive those bytes. A temporary storage URL grants access until its expiry to whoever holds it, so its issuance belongs after the permission check. The endpoint checks current permission on every request and streams the stored document only when authorized.',
+    'common_mistake' => 'Compare the lifetime of the temporary grant with the required revocation time.',
+    'pitfall' => 'Compare the lifetime of the temporary grant with the required revocation time.',
   ),
   'content' => 
   array (

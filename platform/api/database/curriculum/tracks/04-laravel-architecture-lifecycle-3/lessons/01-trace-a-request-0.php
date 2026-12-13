@@ -7,37 +7,18 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Trace a request, apply it to the decision \'Trace an HTTP request from public/index.php to the response. Where do providers and middleware fit?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'public/index.php loads the autoloader and application bootstrap. The HTTP handling pipeline bootstraps the framework, registers then boots service providers, runs middleware, resolves the route and controller through the container, and sends the response back through middleware.
+    'objective' => 'Run the request through both middleware layers and verify their order around the handler.',
+    'explanation' => 'Middleware wraps the operation it protects. A request travels into the handler through the middleware, and its response travels back through those same layers.
 
-The core idea
-Verification and rubric coverage: - entry point: index.php.
-
-Treat Trace a request as a contract at the boundary raised by this question: Trace an HTTP request from public/index.php to the response. Where do providers and middleware fit? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Trace a request from the scenario input through the decision point to the result for \'Trace an HTTP request from public/index.php to the response. Where do providers and middleware fit?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Trace a request and must resolve this concrete requirement: Trace an HTTP request from public/index.php to the response. Where do providers and middleware fit? Acceptance evidence covers entry point, providers register boot, middleware pipeline, router/controller/container, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Trace a request decision answers \'Trace an HTTP request from public/index.php to the response. Where do providers and middleware fit?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Trace a request implementation answers \'Trace an HTTP request from public/index.php to the response. Where do providers and middleware fit?\' without proving entry point. The result can appear correct while router/controller/container remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Trace a request design for \'Trace an HTTP request from public/index.php to the response. Where do providers and middleware fit?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Trace a request for \'Trace an HTTP request from public/index.php to the response. Where do providers and middleware fit?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'public/index.php loads the autoloader and application bootstrap. The HTTP handling pipeline bootstraps the framework, registers then boots service providers, runs middleware, resolves the route and controller through the container, and sends the response back through middleware.',
-    'practical_example' => 'The team is implementing Trace a request and must resolve this concrete requirement: Trace an HTTP request from public/index.php to the response. Where do providers and middleware fit? Acceptance evidence covers entry point, providers register boot, middleware pipeline, router/controller/container, so the review can distinguish the intended result from a superficially successful implementation.',
+The handler returns the current request path. It records when it ran. The direct call bypasses both layers, so neither response step runs. Send the request through the Laravel pipeline. The first listed layer starts first and finishes last.',
+    'plain_explanation' => 'Middleware wraps the operation it protects. A request travels into the handler through the middleware, and its response travels back through those same layers.',
+    'practical_example' => 'The repaired trace is outer in, inner in, handler, inner out, outer out.',
     'interview_question' => 'Trace an HTTP request from public/index.php to the response. Where do providers and middleware fit? Answer requirements: address entry point; providers register boot; middleware pipeline; router/controller/container. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'public/index.php loads the autoloader and application bootstrap. The HTTP handling pipeline bootstraps the framework, registers then boots service providers, runs middleware, resolves the route and controller through the container, and sends the response back through middleware. Verification and rubric coverage: - entry point: index.php. public/index.php loads the autoloader and application bootstrap. The HTTP handling pipeline bootstraps the framework, registers then boots service providers, runs middleware, resolves the route and controller through the container, and sends the response back through middleware. The main failure to prevent is: The Trace a request implementation answers \'Trace an HTTP request from public/index.php to the response. Where do providers and middleware fit?\' without proving entry point. The result can appear correct while router/controller/container remains unverified, leaving the exact failure named by the question undetected. Verify entry point with a focused assertion, state query, log, metric, or reproducible operational check for Trace a request.',
+    'model_answer' => 'public/index.php loads the autoloader and application bootstrap. The HTTP handling pipeline bootstraps the framework, registers then boots service providers, runs middleware, resolves the route and controller through the container, and sends the response back through middleware. Verification and rubric coverage: - entry point: index.php. Middleware wraps the operation it protects. A request travels into the handler through the middleware, and its response travels back through those same layers. The repaired trace is outer in, inner in, handler, inner out, outer out.',
     'code' => NULL,
-    'reference_solution' => 'public/index.php loads the autoloader and application bootstrap. The HTTP handling pipeline bootstraps the framework, registers then boots service providers, runs middleware, resolves the route and controller through the container, and sends the response back through middleware. Verification and rubric coverage: - entry point: index.php. public/index.php loads the autoloader and application bootstrap. The HTTP handling pipeline bootstraps the framework, registers then boots service providers, runs middleware, resolves the route and controller through the container, and sends the response back through middleware. The main failure to prevent is: The Trace a request implementation answers \'Trace an HTTP request from public/index.php to the response. Where do providers and middleware fit?\' without proving entry point. The result can appear correct while router/controller/container remains unverified, leaving the exact failure named by the question undetected. Verify entry point with a focused assertion, state query, log, metric, or reproducible operational check for Trace a request.',
-    'common_mistake' => 'The Trace a request implementation answers \'Trace an HTTP request from public/index.php to the response. Where do providers and middleware fit?\' without proving entry point. The result can appear correct while router/controller/container remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Trace a request implementation answers \'Trace an HTTP request from public/index.php to the response. Where do providers and middleware fit?\' without proving entry point. The result can appear correct while router/controller/container remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'public/index.php loads the autoloader and application bootstrap. The HTTP handling pipeline bootstraps the framework, registers then boots service providers, runs middleware, resolves the route and controller through the container, and sends the response back through middleware. Verification and rubric coverage: - entry point: index.php. Middleware wraps the operation it protects. A request travels into the handler through the middleware, and its response travels back through those same layers. The repaired trace is outer in, inner in, handler, inner out, outer out.',
+    'common_mistake' => 'Compare calling the destination directly with passing it to Pipeline::then.',
+    'pitfall' => 'Compare calling the destination directly with passing it to Pipeline::then.',
   ),
   'content' => 
   array (

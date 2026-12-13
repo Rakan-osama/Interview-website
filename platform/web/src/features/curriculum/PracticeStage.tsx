@@ -45,11 +45,10 @@ export function PracticeStage({ lesson, reviewSection, initialAttempt }: { lesso
   });
   if (query.isPending) return <div className="training-body"><p>Loading the practice set…</p></div>;
   if (query.isError || !query.data) return <div className="training-body"><p className="error">The practice set could not be loaded.</p></div>;
-  if (!query.data.attempt) return <PracticeIntroduction count={questions.length} exam={query.data.feedbackMode === "sealed"} pending={start.isPending} error={start.error} start={() => start.mutate(true)} />;
   const attempt = query.data.attempt;
   const latestVersion = query.data.latestVersion;
   const switchAttempt = <div className="button-row">
-    {!lesson.archive && (latestVersion > attempt.questionSetVersion || query.data.latestFeedbackMode !== attempt.feedbackMode) && <button type="button" className="button secondary" disabled={start.isPending} onClick={() => start.mutate(true)}>Open updated question set</button>}
+    {attempt && !lesson.archive && (latestVersion > attempt.questionSetVersion || query.data.latestFeedbackMode !== attempt.feedbackMode) && <button type="button" className="button secondary" disabled={start.isPending} onClick={() => start.mutate(true)}>Open updated question set</button>}
     {query.data.otherInProgress.map((saved) => <button key={saved.id} type="button" className="button secondary" disabled={start.isPending} onClick={() => { setSelectedAttempt(saved.id); setIndex(0); }}>Resume saved attempt (version {saved.version})</button>)}
     {query.data.recentResults.length > 0 && <label>
       <span>Previous results</span>{" "}
@@ -60,6 +59,11 @@ export function PracticeStage({ lesson, reviewSection, initialAttempt }: { lesso
     </label>}
     {start.isError && <p role="alert">{apiErrorMessage(start.error, "The saved attempt could not be opened.")}</p>}
   </div>;
+  if (!attempt) return <>
+    <PracticeIntroduction version={latestVersion} count={questions.length} exam={query.data.feedbackMode === "sealed"} pending={start.isPending} error={start.error} start={() => start.mutate(true)} />
+    {(query.data.otherInProgress.length > 0 || query.data.recentResults.length > 0) &&
+      <section className="training-body"><h3>Previous attempts</h3><p>New practice uses version {latestVersion}. Your saved work keeps its original questions.</p>{switchAttempt}</section>}
+  </>;
   if (attempt.status !== "in_progress") return <><AttemptResult lesson={lesson} attempt={attempt} questions={questions} retry={() => start.mutate(true)} pending={start.isPending} /><div className="training-body">{switchAttempt}</div></>;
   const question = questions[index];
   if (!question) return <div className="training-body"><p>This lesson has no practice questions yet.</p></div>;
@@ -79,10 +83,10 @@ export function PracticeStage({ lesson, reviewSection, initialAttempt }: { lesso
   </div>;
 }
 
-function PracticeIntroduction({ count, exam, pending, error, start }: { count: number; exam: boolean; pending: boolean; error: unknown; start: () => void }) {
+function PracticeIntroduction({ version, count, exam, pending, error, start }: { version: number; count: number; exam: boolean; pending: boolean; error: unknown; start: () => void }) {
   return <div className="training-body practice-intro">
     <h2>{exam ? "Track exam" : "Lesson practice"}</h2>
-    <p>{count} questions. {exam ? "Submit the full set to see the grade and worked answers." : "Submit each answer to see feedback and a worked solution."}</p>
+    <p>Question set v{version} · {count} questions. {exam ? "Submit the full set to see the grade and worked answers." : "Submit each answer to see feedback and a worked solution."}</p>
     <p>Written feedback uses AI when available. Keep passwords, private data, and credentials out of your answers.</p>
     <button type="button" className="button" disabled={pending} onClick={start}>{pending ? "Starting…" : exam ? "Start exam" : "Start practice"}</button>
     {Boolean(error) && <p role="alert">{apiErrorMessage(error, "The question set could not be started.")}</p>}
@@ -159,8 +163,11 @@ function QuestionFeedback({ question }: { question: PracticeQuestion }) {
       <h3>{verdict}</h3>{score !== null && <p>{score} / 100</p>}
     </div></header>
     <h4>{question.options.length ? "Right answer" : "Worked answer"}</h4>
-    <p>{feedback.answer.detailed.replace(/^Select A and B:\s*/u, "")}</p>
-    {feedback.answer.reasoning !== feedback.answer.detailed && <><h4>Why it works</h4><p>{feedback.answer.reasoning}</p></>}
+    <p>{feedback.answer.direct.replace(/^Select A and B:\s*/u, "")}</p>
+    {feedback.answer.reasoning !== feedback.answer.direct && <><h4>Why it works</h4><p>{feedback.answer.reasoning}</p></>}
+    {feedback.answer.detailed !== feedback.answer.direct && feedback.answer.detailed !== feedback.answer.reasoning && <p>{feedback.answer.detailed}</p>}
+    {!question.options.length && feedback.answer.commonMistake && <p>{feedback.answer.commonMistake}</p>}
+    {feedback.answer.followUp && <details><summary>{feedback.answer.followUp}</summary><p>{feedback.answer.guidance}</p></details>}
     {feedback.answer.code && <CodeExampleBlock code={feedback.answer.code} language="php" label="Worked solution" />}
     {question.options.map((item, index) => {
       const option = feedback.options.find(({ key }) => key === item.key);

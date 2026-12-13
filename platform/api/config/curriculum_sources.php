@@ -3,6 +3,8 @@
 return [
     'reviewed_at' => '2026-11-24',
     'sources' => [
+        ...require __DIR__.'/warehouse_sources.php',
+        ...require __DIR__.'/engineering_sources.php',
         ...require __DIR__.'/foundation_sources.php',
         ...require __DIR__.'/interview_sources.php',
         ...require __DIR__.'/laravel_curriculum_sources.php',

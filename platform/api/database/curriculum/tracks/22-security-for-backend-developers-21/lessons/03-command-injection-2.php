@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Command injection, apply it to the decision \'A thumbnail endpoint concatenates a filename into a shell command. What is the safer design?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Prefer a vetted library API. If invoking a process, use an argument-array API without a shell, fixed executable and validated options/paths.
+    'objective' => 'Review thumbnail generation for a library-first execution boundary.',
+    'explanation' => 'A shell interprets command text. For controlled application operations, prefer the corresponding library API. If a process is essential, use a fixed executable and structured argument list, then validate options and values against the task’s domain.
 
-The core idea
-Prevent option injection, use generated filenames, least-privileged execution and resource limits, and test malicious names without running destructive commands.
-
-Treat Command injection as a contract at the boundary raised by this question: A thumbnail endpoint concatenates a filename into a shell command. What is the safer design? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Command injection from the scenario input through the decision point to the result for \'A thumbnail endpoint concatenates a filename into a shell command. What is the safer design?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Command injection and must resolve this concrete requirement: A thumbnail endpoint concatenates a filename into a shell command. What is the safer design? Acceptance evidence covers no shell, argument array, option/path control, least privilege limits, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Command injection decision answers \'A thumbnail endpoint concatenates a filename into a shell command. What is the safer design?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Command injection implementation answers \'A thumbnail endpoint concatenates a filename into a shell command. What is the safer design?\' without proving no shell. The result can appear correct while least privilege limits remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Command injection design for \'A thumbnail endpoint concatenates a filename into a shell command. What is the safer design?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Command injection for \'A thumbnail endpoint concatenates a filename into a shell command. What is the safer design?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Prefer a vetted library API. If invoking a process, use an argument-array API without a shell, fixed executable and validated options/paths.',
-    'practical_example' => 'The team is implementing Command injection and must resolve this concrete requirement: A thumbnail endpoint concatenates a filename into a shell command. What is the safer design? Acceptance evidence covers no shell, argument array, option/path control, least privilege limits, so the review can distinguish the intended result from a superficially successful implementation.',
+Validate the requested width as one of the agreed values. Resolve the file through the authorized image record. Use a library call and verify the filename remains one data value.',
+    'plain_explanation' => 'A shell interprets command text. For controlled application operations, prefer the corresponding library API. If a process is essential, use a fixed executable and structured argument list, then validate options and values against the task’s domain.',
+    'practical_example' => 'The permitted width and resolved file are passed to the library. Unsupported widths stop before any external work.',
     'interview_question' => 'A thumbnail endpoint concatenates a filename into a shell command. What is the safer design? Answer requirements: address no shell; argument array; option/path control; least privilege limits. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Prefer a vetted library API. If invoking a process, use an argument-array API without a shell, fixed executable and validated options/paths. Prevent option injection, use generated filenames, least-privileged execution and resource limits, and test malicious names without running destructive commands. Prefer a vetted library API. If invoking a process, use an argument-array API without a shell, fixed executable and validated options/paths. The main failure to prevent is: The Command injection implementation answers \'A thumbnail endpoint concatenates a filename into a shell command. What is the safer design?\' without proving no shell. The result can appear correct while least privilege limits remains unverified, leaving the exact failure named by the question undetected. Verify no shell with a focused assertion, state query, log, metric, or reproducible operational check for Command injection.',
+    'model_answer' => 'Prefer a vetted library API. If invoking a process, use an argument-array API without a shell, fixed executable and validated options/paths. Prevent option injection, use generated filenames, least-privileged execution and resource limits, and test malicious names without running destructive commands. A shell interprets command text. For controlled application operations, prefer the corresponding library API. If a process is essential, use a fixed executable and structured argument list, then validate options and values against the task’s domain. The permitted width and resolved file are passed to the library. Unsupported widths stop before any external work.',
     'code' => NULL,
-    'reference_solution' => 'Prefer a vetted library API. If invoking a process, use an argument-array API without a shell, fixed executable and validated options/paths. Prevent option injection, use generated filenames, least-privileged execution and resource limits, and test malicious names without running destructive commands. Prefer a vetted library API. If invoking a process, use an argument-array API without a shell, fixed executable and validated options/paths. The main failure to prevent is: The Command injection implementation answers \'A thumbnail endpoint concatenates a filename into a shell command. What is the safer design?\' without proving no shell. The result can appear correct while least privilege limits remains unverified, leaving the exact failure named by the question undetected. Verify no shell with a focused assertion, state query, log, metric, or reproducible operational check for Command injection.',
-    'common_mistake' => 'The Command injection implementation answers \'A thumbnail endpoint concatenates a filename into a shell command. What is the safer design?\' without proving no shell. The result can appear correct while least privilege limits remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Command injection implementation answers \'A thumbnail endpoint concatenates a filename into a shell command. What is the safer design?\' without proving no shell. The result can appear correct while least privilege limits remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Prefer a vetted library API. If invoking a process, use an argument-array API without a shell, fixed executable and validated options/paths. Prevent option injection, use generated filenames, least-privileged execution and resource limits, and test malicious names without running destructive commands. A shell interprets command text. For controlled application operations, prefer the corresponding library API. If a process is essential, use a fixed executable and structured argument list, then validate options and values against the task’s domain. The permitted width and resolved file are passed to the library. Unsupported widths stop before any external work.',
+    'common_mistake' => 'The feature needs file conversion and has a suitable library; it does not require interpreting command text.',
+    'pitfall' => 'The feature needs file conversion and has a suitable library; it does not require interpreting command text.',
   ),
   'content' => 
   array (

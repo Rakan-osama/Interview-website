@@ -7,37 +7,18 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Wallet & P2P · Case 1, apply it to the decision \'A wallet has posted 100 and holds 60. Two transfers of 30 arrive. Design the result.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Available is 40 before any transfer. Serialize or version-guard current source balance.
+    'objective' => 'Stop spending money reserved by an active hold.',
+    'explanation' => 'Available funds account for active reservations. In this model, available equals posted minus holds. A concurrent send must compare current availability under a shared source-wallet guard and persist both sides together.
 
-The core idea
-One transfer succeeds and leaves available 10.
-
-Treat Wallet & P2P · Case 1 as a contract at the boundary raised by this question: A wallet has posted 100 and holds 60. Two transfers of 30 arrive. Design the result. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Wallet & P2P · Case 1 from the scenario input through the decision point to the result for \'A wallet has posted 100 and holds 60. Two transfers of 30 arrive. Design the result.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Wallet & P2P · Case 1 and must resolve this concrete requirement: A wallet has posted 100 and holds 60. Two transfers of 30 arrive. Design the result. Acceptance evidence covers Available is 40 before any transfer, Serialize or version-guard current source balance, One transfer succeeds and leaves available 10, Reject the second without partial entries, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Wallet & P2P · Case 1 decision answers \'A wallet has posted 100 and holds 60. Two transfers of 30 arrive. Design the result.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Wallet & P2P · Case 1 implementation answers \'A wallet has posted 100 and holds 60. Two transfers of 30 arrive. Design the result.\' without proving Available is 40 before any transfer. The result can appear correct while Reject the second without partial entries remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Wallet & P2P · Case 1 design for \'A wallet has posted 100 and holds 60. Two transfers of 30 arrive. Design the result.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Wallet & P2P · Case 1 for \'A wallet has posted 100 and holds 60. Two transfers of 30 arrive. Design the result.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Available is 40 before any transfer. Serialize or version-guard current source balance.',
-    'practical_example' => 'The team is implementing Wallet & P2P · Case 1 and must resolve this concrete requirement: A wallet has posted 100 and holds 60. Two transfers of 30 arrive. Design the result. Acceptance evidence covers Available is 40 before any transfer, Serialize or version-guard current source balance, One transfer succeeds and leaves available 10, Reject the second without partial entries, so the review can distinguish the intended result from a superficially successful implementation.',
+Run two sequential 30-unit sends as a deterministic model of serialized requests. Check availability using both posted funds and current active holds. Verify the rejected send creates no additional balance or journal effect.',
+    'plain_explanation' => 'Available funds account for active reservations. In this model, available equals posted minus holds. A concurrent send must compare current availability under a shared source-wallet guard and persist both sides together.',
+    'practical_example' => 'Starter allows both sends using posted funds. Fixed allows one and leaves 10 available while preserving the original hold.',
     'interview_question' => 'A wallet has posted 100 and holds 60. Two transfers of 30 arrive. Design the result. Answer requirements: address Available is 40 before any transfer; Serialize or version-guard current source balance; One transfer succeeds and leaves available 10; Reject the second without partial entries. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Available is 40 before any transfer. Serialize or version-guard current source balance. One transfer succeeds and leaves available 10. Available is 40 before any transfer. Serialize or version-guard current source balance. The main failure to prevent is: The Wallet & P2P · Case 1 implementation answers \'A wallet has posted 100 and holds 60. Two transfers of 30 arrive. Design the result.\' without proving Available is 40 before any transfer. The result can appear correct while Reject the second without partial entries remains unverified, leaving the exact failure named by the question undetected. Verify Available is 40 before any transfer with a focused assertion, state query, log, metric, or reproducible operational check for Wallet & P2P · Case 1.',
+    'model_answer' => 'Available is 40 before any transfer. Serialize or version-guard current source balance. One transfer succeeds and leaves available 10. Available funds account for active reservations. In this model, available equals posted minus holds. A concurrent send must compare current availability under a shared source-wallet guard and persist both sides together. Starter allows both sends using posted funds. Fixed allows one and leaves 10 available while preserving the original hold.',
     'code' => NULL,
-    'reference_solution' => 'Available is 40 before any transfer. Serialize or version-guard current source balance. One transfer succeeds and leaves available 10. Available is 40 before any transfer. Serialize or version-guard current source balance. The main failure to prevent is: The Wallet & P2P · Case 1 implementation answers \'A wallet has posted 100 and holds 60. Two transfers of 30 arrive. Design the result.\' without proving Available is 40 before any transfer. The result can appear correct while Reject the second without partial entries remains unverified, leaving the exact failure named by the question undetected. Verify Available is 40 before any transfer with a focused assertion, state query, log, metric, or reproducible operational check for Wallet & P2P · Case 1.',
-    'common_mistake' => 'The Wallet & P2P · Case 1 implementation answers \'A wallet has posted 100 and holds 60. Two transfers of 30 arrive. Design the result.\' without proving Available is 40 before any transfer. The result can appear correct while Reject the second without partial entries remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Wallet & P2P · Case 1 implementation answers \'A wallet has posted 100 and holds 60. Two transfers of 30 arrive. Design the result.\' without proving Available is 40 before any transfer. The result can appear correct while Reject the second without partial entries remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Available is 40 before any transfer. Serialize or version-guard current source balance. One transfer succeeds and leaves available 10. Available funds account for active reservations. In this model, available equals posted minus holds. A concurrent send must compare current availability under a shared source-wallet guard and persist both sides together. Starter allows both sends using posted funds. Fixed allows one and leaves 10 available while preserving the original hold.',
+    'common_mistake' => 'Availability is the part of posted funds still free for new operations.',
+    'pitfall' => 'Availability is the part of posted funds still free for new operations.',
   ),
   'content' => 
   array (

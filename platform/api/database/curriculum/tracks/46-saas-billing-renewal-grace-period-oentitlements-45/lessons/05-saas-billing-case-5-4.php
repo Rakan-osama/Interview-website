@@ -7,37 +7,18 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind SaaS Billing · Case 5, apply it to the decision \'How do you protect hard quotas and paid features?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Enforce tenant-scoped access on the server. Check current entitlement and expiration.
+    'objective' => 'Design authorization for a final paid export and a temporary support override.',
+    'explanation' => 'A feature entitlement grants a tenant a capability for a defined period. A quota limits consumption. Check both at the server, and use a shared atomic guard so multiple workers cannot spend the same last quota unit.
 
-The core idea
-Guard concurrent quota consumption.
-
-Treat SaaS Billing · Case 5 as a contract at the boundary raised by this question: How do you protect hard quotas and paid features? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace SaaS Billing · Case 5 from the scenario input through the decision point to the result for \'How do you protect hard quotas and paid features?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing SaaS Billing · Case 5 and must resolve this concrete requirement: How do you protect hard quotas and paid features? Acceptance evidence covers Enforce tenant-scoped access on the server, Check current entitlement and expiration, Guard concurrent quota consumption, Audit temporary overrides with deadlines, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible SaaS Billing · Case 5 decision answers \'How do you protect hard quotas and paid features?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The SaaS Billing · Case 5 implementation answers \'How do you protect hard quotas and paid features?\' without proving Enforce tenant-scoped access on the server. The result can appear correct while Audit temporary overrides with deadlines remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the SaaS Billing · Case 5 design for \'How do you protect hard quotas and paid features?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of SaaS Billing · Case 5 for \'How do you protect hard quotas and paid features?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Enforce tenant-scoped access on the server. Check current entitlement and expiration.',
-    'practical_example' => 'The team is implementing SaaS Billing · Case 5 and must resolve this concrete requirement: How do you protect hard quotas and paid features? Acceptance evidence covers Enforce tenant-scoped access on the server, Check current entitlement and expiration, Guard concurrent quota consumption, Audit temporary overrides with deadlines, so the review can distinguish the intended result from a superficially successful implementation.',
+Check the tenant and current entitlement before trying quota consumption. Atomically allocate one hard-quota unit and make replay safe. Record override authority, scope, version or unique identity, and expiry.',
+    'plain_explanation' => 'A feature entitlement grants a tenant a capability for a defined period. A quota limits consumption. Check both at the server, and use a shared atomic guard so multiple workers cannot spend the same last quota unit.',
+    'practical_example' => 'Only one independent request consumes the final quota unit. Expired grants and overrides do not authorize later exports.',
     'interview_question' => 'How do you protect hard quotas and paid features? Answer requirements: address Enforce tenant-scoped access on the server; Check current entitlement and expiration; Guard concurrent quota consumption; Audit temporary overrides with deadlines. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Enforce tenant-scoped access on the server. Check current entitlement and expiration. Guard concurrent quota consumption. Enforce tenant-scoped access on the server. Check current entitlement and expiration. The main failure to prevent is: The SaaS Billing · Case 5 implementation answers \'How do you protect hard quotas and paid features?\' without proving Enforce tenant-scoped access on the server. The result can appear correct while Audit temporary overrides with deadlines remains unverified, leaving the exact failure named by the question undetected. Verify Enforce tenant-scoped access on the server with a focused assertion, state query, log, metric, or reproducible operational check for SaaS Billing · Case 5.',
+    'model_answer' => 'Enforce tenant-scoped access on the server. Check current entitlement and expiration. Guard concurrent quota consumption. A feature entitlement grants a tenant a capability for a defined period. A quota limits consumption. Check both at the server, and use a shared atomic guard so multiple workers cannot spend the same last quota unit. Only one independent request consumes the final quota unit. Expired grants and overrides do not authorize later exports.',
     'code' => NULL,
-    'reference_solution' => 'Enforce tenant-scoped access on the server. Check current entitlement and expiration. Guard concurrent quota consumption. Enforce tenant-scoped access on the server. Check current entitlement and expiration. The main failure to prevent is: The SaaS Billing · Case 5 implementation answers \'How do you protect hard quotas and paid features?\' without proving Enforce tenant-scoped access on the server. The result can appear correct while Audit temporary overrides with deadlines remains unverified, leaving the exact failure named by the question undetected. Verify Enforce tenant-scoped access on the server with a focused assertion, state query, log, metric, or reproducible operational check for SaaS Billing · Case 5.',
-    'common_mistake' => 'The SaaS Billing · Case 5 implementation answers \'How do you protect hard quotas and paid features?\' without proving Enforce tenant-scoped access on the server. The result can appear correct while Audit temporary overrides with deadlines remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The SaaS Billing · Case 5 implementation answers \'How do you protect hard quotas and paid features?\' without proving Enforce tenant-scoped access on the server. The result can appear correct while Audit temporary overrides with deadlines remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Enforce tenant-scoped access on the server. Check current entitlement and expiration. Guard concurrent quota consumption. A feature entitlement grants a tenant a capability for a defined period. A quota limits consumption. Check both at the server, and use a shared atomic guard so multiple workers cannot spend the same last quota unit. Only one independent request consumes the final quota unit. Expired grants and overrides do not authorize later exports.',
+    'common_mistake' => 'An enabled button and an entitlement check do not reserve quota capacity.',
+    'pitfall' => 'An enabled button and an entitlement check do not reserve quota capacity.',
   ),
   'content' => 
   array (

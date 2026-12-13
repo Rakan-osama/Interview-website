@@ -7,37 +7,18 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind FormRequest rules and authorization, apply it to the decision \'Where do you put input rules, ownership checks and business invariants in a create-order flow?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Use FormRequest rules for input shape and authorize/policies for caller permissions. Build a validated DTO or explicit payload.
+    'objective' => 'Classify the four combinations of permission and validation without running the action for a rejected request.',
+    'explanation' => 'A FormRequest separates rule checks about the submitted fields from policy checks about the actor. A valid amount cannot confer permission, and permission cannot make an invalid amount valid.
 
-The core idea
-Enforce inventory/pricing invariants inside the application/domain action with transactional protection, and test both HTTP failures and direct action calls.
-
-Treat FormRequest rules and authorization as a contract at the boundary raised by this question: Where do you put input rules, ownership checks and business invariants in a create-order flow? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace FormRequest rules and authorization from the scenario input through the decision point to the result for \'Where do you put input rules, ownership checks and business invariants in a create-order flow?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing FormRequest rules and authorization and must resolve this concrete requirement: Where do you put input rules, ownership checks and business invariants in a create-order flow? Acceptance evidence covers FormRequest, authorization, explicit payload, domain invariant, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible FormRequest rules and authorization decision answers \'Where do you put input rules, ownership checks and business invariants in a create-order flow?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The FormRequest rules and authorization implementation answers \'Where do you put input rules, ownership checks and business invariants in a create-order flow?\' without proving FormRequest. The result can appear correct while domain invariant remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the FormRequest rules and authorization design for \'Where do you put input rules, ownership checks and business invariants in a create-order flow?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of FormRequest rules and authorization for \'Where do you put input rules, ownership checks and business invariants in a create-order flow?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Use FormRequest rules for input shape and authorize/policies for caller permissions. Build a validated DTO or explicit payload.',
-    'practical_example' => 'The team is implementing FormRequest rules and authorization and must resolve this concrete requirement: Where do you put input rules, ownership checks and business invariants in a create-order flow? Acceptance evidence covers FormRequest, authorization, explicit payload, domain invariant, so the review can distinguish the intended result from a superficially successful implementation.',
+The policy result arrives from a trusted test double. The starter returns accepted for every authorized request, even when field rules report a problem. Validate after the policy decision and pass only validated fields into the action. The exercise models the outcome decisions separately.',
+    'plain_explanation' => 'A FormRequest separates rule checks about the submitted fields from policy checks about the actor. A valid amount cannot confer permission, and permission cannot make an invalid amount valid.',
+    'practical_example' => 'Authorized but invalid becomes validation error; denied requests remain forbidden.',
     'interview_question' => 'Where do you put input rules, ownership checks and business invariants in a create-order flow? Answer requirements: address FormRequest; authorization; explicit payload; domain invariant. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Use FormRequest rules for input shape and authorize/policies for caller permissions. Build a validated DTO or explicit payload. Enforce inventory/pricing invariants inside the application/domain action with transactional protection, and test both HTTP failures and direct action calls. Use FormRequest rules for input shape and authorize/policies for caller permissions. Build a validated DTO or explicit payload. The main failure to prevent is: The FormRequest rules and authorization implementation answers \'Where do you put input rules, ownership checks and business invariants in a create-order flow?\' without proving FormRequest. The result can appear correct while domain invariant remains unverified, leaving the exact failure named by the question undetected. Verify FormRequest with a focused assertion, state query, log, metric, or reproducible operational check for FormRequest rules and authorization.',
+    'model_answer' => 'Use FormRequest rules for input shape and authorize/policies for caller permissions. Build a validated DTO or explicit payload. Enforce inventory/pricing invariants inside the application/domain action with transactional protection, and test both HTTP failures and direct action calls. A FormRequest separates rule checks about the submitted fields from policy checks about the actor. A valid amount cannot confer permission, and permission cannot make an invalid amount valid. Authorized but invalid becomes validation error; denied requests remain forbidden.',
     'code' => NULL,
-    'reference_solution' => 'Use FormRequest rules for input shape and authorize/policies for caller permissions. Build a validated DTO or explicit payload. Enforce inventory/pricing invariants inside the application/domain action with transactional protection, and test both HTTP failures and direct action calls. Use FormRequest rules for input shape and authorize/policies for caller permissions. Build a validated DTO or explicit payload. The main failure to prevent is: The FormRequest rules and authorization implementation answers \'Where do you put input rules, ownership checks and business invariants in a create-order flow?\' without proving FormRequest. The result can appear correct while domain invariant remains unverified, leaving the exact failure named by the question undetected. Verify FormRequest with a focused assertion, state query, log, metric, or reproducible operational check for FormRequest rules and authorization.',
-    'common_mistake' => 'The FormRequest rules and authorization implementation answers \'Where do you put input rules, ownership checks and business invariants in a create-order flow?\' without proving FormRequest. The result can appear correct while domain invariant remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The FormRequest rules and authorization implementation answers \'Where do you put input rules, ownership checks and business invariants in a create-order flow?\' without proving FormRequest. The result can appear correct while domain invariant remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Use FormRequest rules for input shape and authorize/policies for caller permissions. Build a validated DTO or explicit payload. Enforce inventory/pricing invariants inside the application/domain action with transactional protection, and test both HTTP failures and direct action calls. A FormRequest separates rule checks about the submitted fields from policy checks about the actor. A valid amount cannot confer permission, and permission cannot make an invalid amount valid. Authorized but invalid becomes validation error; denied requests remain forbidden.',
+    'common_mistake' => 'Find the missing decision after the policy guard.',
+    'pitfall' => 'Find the missing decision after the policy guard.',
   ),
   'content' => 
   array (

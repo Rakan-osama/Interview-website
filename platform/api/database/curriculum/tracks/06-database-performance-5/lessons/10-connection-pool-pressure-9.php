@@ -7,37 +7,18 @@ return array (
   'position' => 9,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Connection pool pressure, apply it to the decision \'Why can scaling queue workers make the database slower even if CPU is not saturated?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Measure active connections, waits, transaction duration, I/O and query latency. Bound worker concurrency and batch size, optimize queries and use pooling compatible with the driver/deployment where needed.
+    'objective' => 'Identify why requests are delayed and choose the first controlled concurrency change.',
+    'explanation' => 'Connection pressure is a queueing problem when requests wait for a free database connection. Separate acquisition time from SQL execution time before increasing capacity.
 
-The core idea
-Apply backpressure and load-test; simply raising connection limits or worker count may worsen contention.
-
-Treat Connection pool pressure as a contract at the boundary raised by this question: Why can scaling queue workers make the database slower even if CPU is not saturated? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Connection pool pressure from the scenario input through the decision point to the result for \'Why can scaling queue workers make the database slower even if CPU is not saturated?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Connection pool pressure and must resolve this concrete requirement: Why can scaling queue workers make the database slower even if CPU is not saturated? Acceptance evidence covers connections, waits locks, bounded concurrency, load measurement, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Connection pool pressure decision answers \'Why can scaling queue workers make the database slower even if CPU is not saturated?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Connection pool pressure implementation answers \'Why can scaling queue workers make the database slower even if CPU is not saturated?\' without proving connections. The result can appear correct while load measurement remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Connection pool pressure design for \'Why can scaling queue workers make the database slower even if CPU is not saturated?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Connection pool pressure for \'Why can scaling queue workers make the database slower even if CPU is not saturated?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Measure active connections, waits, transaction duration, I/O and query latency. Bound worker concurrency and batch size, optimize queries and use pooling compatible with the driver/deployment where needed.',
-    'practical_example' => 'The team is implementing Connection pool pressure and must resolve this concrete requirement: Why can scaling queue workers make the database slower even if CPU is not saturated? Acceptance evidence covers connections, waits locks, bounded concurrency, load measurement, so the review can distinguish the intended result from a superficially successful implementation.',
+Acquisition time dominates even though executing SQL is relatively fast. Too many concurrent report workers and long-held transactions keep the pool saturated. Cap worker concurrency and move the export wait outside the transaction. Compare database and application performance with the same request load before raising the pool limit.',
+    'plain_explanation' => 'Connection pressure is a queueing problem when requests wait for a free database connection. Separate acquisition time from SQL execution time before increasing capacity.',
+    'practical_example' => 'Lower acquisition wait by reducing the rate and duration of connection holds, while checking report throughput.',
     'interview_question' => 'Why can scaling queue workers make the database slower even if CPU is not saturated? Answer requirements: address connections; waits locks; bounded concurrency; load measurement. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Measure active connections, waits, transaction duration, I/O and query latency. Bound worker concurrency and batch size, optimize queries and use pooling compatible with the driver/deployment where needed. Apply backpressure and load-test; simply raising connection limits or worker count may worsen contention. Measure active connections, waits, transaction duration, I/O and query latency. Bound worker concurrency and batch size, optimize queries and use pooling compatible with the driver/deployment where needed. The main failure to prevent is: The Connection pool pressure implementation answers \'Why can scaling queue workers make the database slower even if CPU is not saturated?\' without proving connections. The result can appear correct while load measurement remains unverified, leaving the exact failure named by the question undetected. Verify connections with a focused assertion, state query, log, metric, or reproducible operational check for Connection pool pressure.',
+    'model_answer' => 'Measure active connections, waits, transaction duration, I/O and query latency. Bound worker concurrency and batch size, optimize queries and use pooling compatible with the driver/deployment where needed. Apply backpressure and load-test; simply raising connection limits or worker count may worsen contention. Connection pressure is a queueing problem when requests wait for a free database connection. Separate acquisition time from SQL execution time before increasing capacity. Lower acquisition wait by reducing the rate and duration of connection holds, while checking report throughput.',
     'code' => NULL,
-    'reference_solution' => 'Measure active connections, waits, transaction duration, I/O and query latency. Bound worker concurrency and batch size, optimize queries and use pooling compatible with the driver/deployment where needed. Apply backpressure and load-test; simply raising connection limits or worker count may worsen contention. Measure active connections, waits, transaction duration, I/O and query latency. Bound worker concurrency and batch size, optimize queries and use pooling compatible with the driver/deployment where needed. The main failure to prevent is: The Connection pool pressure implementation answers \'Why can scaling queue workers make the database slower even if CPU is not saturated?\' without proving connections. The result can appear correct while load measurement remains unverified, leaving the exact failure named by the question undetected. Verify connections with a focused assertion, state query, log, metric, or reproducible operational check for Connection pool pressure.',
-    'common_mistake' => 'The Connection pool pressure implementation answers \'Why can scaling queue workers make the database slower even if CPU is not saturated?\' without proving connections. The result can appear correct while load measurement remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Connection pool pressure implementation answers \'Why can scaling queue workers make the database slower even if CPU is not saturated?\' without proving connections. The result can appear correct while load measurement remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Measure active connections, waits, transaction duration, I/O and query latency. Bound worker concurrency and batch size, optimize queries and use pooling compatible with the driver/deployment where needed. Apply backpressure and load-test; simply raising connection limits or worker count may worsen contention. Connection pressure is a queueing problem when requests wait for a free database connection. Separate acquisition time from SQL execution time before increasing capacity. Lower acquisition wait by reducing the rate and duration of connection holds, while checking report throughput.',
+    'common_mistake' => 'Ask what retains a connection while the database itself is idle.',
+    'pitfall' => 'Ask what retains a connection while the database itself is idle.',
   ),
   'content' => 
   array (

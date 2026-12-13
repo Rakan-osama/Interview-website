@@ -7,37 +7,20 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind LEFT JOIN pitfalls, apply it to the decision \'A LEFT JOIN query filters right_table.status in WHERE and loses unmatched rows. Why?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'WHERE right.status =... rejects unmatched rows because NULL does not satisfy that predicate, effectively changing the result.
+    'objective' => 'Keep every team visible when matching only active members.',
+    'explanation' => 'A `LEFT JOIN` preserves left rows without a match by giving the right columns NULL. A `WHERE` condition on the right columns can then remove those rows. Put match eligibility in `ON` when the left rows must be retained.
 
-The core idea
-Move the intended right-side match condition into ON when unmatched left rows must remain, and test matched, unmatched and null-status cases.
+The ON condition determines matching rows. If none match, the result preserves the left row and fills the right fields with NULL. WHERE is evaluated on the joined result and can remove that preserved row.
 
-Treat LEFT JOIN pitfalls as a contract at the boundary raised by this question: A LEFT JOIN query filters right_table.status in WHERE and loses unmatched rows. Why? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace LEFT JOIN pitfalls from the scenario input through the decision point to the result for \'A LEFT JOIN query filters right_table.status in WHERE and loses unmatched rows. Why?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing LEFT JOIN pitfalls and must resolve this concrete requirement: A LEFT JOIN query filters right_table.status in WHERE and loses unmatched rows. Why? Acceptance evidence covers NULL semantics, WHERE effect, ON condition, cases tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible LEFT JOIN pitfalls decision answers \'A LEFT JOIN query filters right_table.status in WHERE and loses unmatched rows. Why?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The LEFT JOIN pitfalls implementation answers \'A LEFT JOIN query filters right_table.status in WHERE and loses unmatched rows. Why?\' without proving NULL semantics. The result can appear correct while cases tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the LEFT JOIN pitfalls design for \'A LEFT JOIN query filters right_table.status in WHERE and loses unmatched rows. Why?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of LEFT JOIN pitfalls for \'A LEFT JOIN query filters right_table.status in WHERE and loses unmatched rows. Why?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'WHERE right.status =... rejects unmatched rows because NULL does not satisfy that predicate, effectively changing the result.',
-    'practical_example' => 'The team is implementing LEFT JOIN pitfalls and must resolve this concrete requirement: A LEFT JOIN query filters right_table.status in WHERE and loses unmatched rows. Why? Acceptance evidence covers NULL semantics, WHERE effect, ON condition, cases tests, so the review can distinguish the intended result from a superficially successful implementation.',
+A customer with an unpaid invoice and a customer without invoices should both display zero when counting paid invoices. Filter paid status while matching and count a non-null child identifier.',
+    'plain_explanation' => 'A `LEFT JOIN` preserves left rows without a match by giving the right columns NULL. A `WHERE` condition on the right columns can then remove those rows. Put match eligibility in `ON` when the left rows must be retained.',
+    'practical_example' => 'Starter prints one team. Fixed prints three and preserves the intended active-member filter.',
     'interview_question' => 'A LEFT JOIN query filters right_table.status in WHERE and loses unmatched rows. Why? Answer requirements: address NULL semantics; WHERE effect; ON condition; cases tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'WHERE right.status =... rejects unmatched rows because NULL does not satisfy that predicate, effectively changing the result. Move the intended right-side match condition into ON when unmatched left rows must remain, and test matched, unmatched and null-status cases. WHERE right.status =... rejects unmatched rows because NULL does not satisfy that predicate, effectively changing the result. The main failure to prevent is: The LEFT JOIN pitfalls implementation answers \'A LEFT JOIN query filters right_table.status in WHERE and loses unmatched rows. Why?\' without proving NULL semantics. The result can appear correct while cases tests remains unverified, leaving the exact failure named by the question undetected. Verify NULL semantics with a focused assertion, state query, log, metric, or reproducible operational check for LEFT JOIN pitfalls.',
+    'model_answer' => 'WHERE right.status =... rejects unmatched rows because NULL does not satisfy that predicate, effectively changing the result. Move the intended right-side match condition into ON when unmatched left rows must remain, and test matched, unmatched and null-status cases. A `LEFT JOIN` preserves left rows without a match by giving the right columns NULL. A `WHERE` condition on the right columns can then remove those rows. Put match eligibility in `ON` when the left rows must be retained. Starter prints one team. Fixed prints three and preserves the intended active-member filter.',
     'code' => NULL,
-    'reference_solution' => 'WHERE right.status =... rejects unmatched rows because NULL does not satisfy that predicate, effectively changing the result. Move the intended right-side match condition into ON when unmatched left rows must remain, and test matched, unmatched and null-status cases. WHERE right.status =... rejects unmatched rows because NULL does not satisfy that predicate, effectively changing the result. The main failure to prevent is: The LEFT JOIN pitfalls implementation answers \'A LEFT JOIN query filters right_table.status in WHERE and loses unmatched rows. Why?\' without proving NULL semantics. The result can appear correct while cases tests remains unverified, leaving the exact failure named by the question undetected. Verify NULL semantics with a focused assertion, state query, log, metric, or reproducible operational check for LEFT JOIN pitfalls.',
-    'common_mistake' => 'The LEFT JOIN pitfalls implementation answers \'A LEFT JOIN query filters right_table.status in WHERE and loses unmatched rows. Why?\' without proving NULL semantics. The result can appear correct while cases tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The LEFT JOIN pitfalls implementation answers \'A LEFT JOIN query filters right_table.status in WHERE and loses unmatched rows. Why?\' without proving NULL semantics. The result can appear correct while cases tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'WHERE right.status =... rejects unmatched rows because NULL does not satisfy that predicate, effectively changing the result. Move the intended right-side match condition into ON when unmatched left rows must remain, and test matched, unmatched and null-status cases. A `LEFT JOIN` preserves left rows without a match by giving the right columns NULL. A `WHERE` condition on the right columns can then remove those rows. Put match eligibility in `ON` when the left rows must be retained. Starter prints one team. Fixed prints three and preserves the intended active-member filter.',
+    'common_mistake' => 'A right-side NULL is the expected representation of no qualifying match.',
+    'pitfall' => 'A right-side NULL is the expected representation of no qualifying match.',
   ),
   'content' => 
   array (

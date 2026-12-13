@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Marketplace · Case 3, apply it to the decision \'How do you stop two settlement workers including the same allocation?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Define allocation identity. Claim it with a database uniqueness constraint.
+    'objective' => 'Repair a local model that pays one allocation through two independent batches.',
+    'explanation' => 'A settlement batch and its allocation claims are local obligations. Two workers can select the same eligible allocation. Use a unique allocation claim and commit it with the batch item. A retry reads the existing claim.
 
-The core idea
-Commit claim and batch item atomically.
-
-Treat Marketplace · Case 3 as a contract at the boundary raised by this question: How do you stop two settlement workers including the same allocation? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Marketplace · Case 3 from the scenario input through the decision point to the result for \'How do you stop two settlement workers including the same allocation?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Marketplace · Case 3 and must resolve this concrete requirement: How do you stop two settlement workers including the same allocation? Acceptance evidence covers Define allocation identity, Claim it with a database uniqueness constraint, Commit claim and batch item atomically, Make replay return the existing claim, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Marketplace · Case 3 decision answers \'How do you stop two settlement workers including the same allocation?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Marketplace · Case 3 implementation answers \'How do you stop two settlement workers including the same allocation?\' without proving Define allocation identity. The result can appear correct while Make replay return the existing claim remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Marketplace · Case 3 design for \'How do you stop two settlement workers including the same allocation?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Marketplace · Case 3 for \'How do you stop two settlement workers including the same allocation?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Define allocation identity. Claim it with a database uniqueness constraint.',
-    'practical_example' => 'The team is implementing Marketplace · Case 3 and must resolve this concrete requirement: How do you stop two settlement workers including the same allocation? Acceptance evidence covers Define allocation identity, Claim it with a database uniqueness constraint, Commit claim and batch item atomically, Make replay return the existing claim, so the review can distinguish the intended result from a superficially successful implementation.',
+Apply selection of the same allocation from batch A and batch B. Resolve an existing allocation claim before appending a batch item. Verify a different allocation can still join batch B.',
+    'plain_explanation' => 'A settlement batch and its allocation claims are local obligations. Two workers can select the same eligible allocation. Use a unique allocation claim and commit it with the batch item. A retry reads the existing claim.',
+    'practical_example' => 'Starter puts allocation 71 in both batches. Fixed associates it only with A, while B receives allocation 73.',
     'interview_question' => 'How do you stop two settlement workers including the same allocation? Answer requirements: address Define allocation identity; Claim it with a database uniqueness constraint; Commit claim and batch item atomically; Make replay return the existing claim. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Define allocation identity. Claim it with a database uniqueness constraint. Commit claim and batch item atomically. Define allocation identity. Claim it with a database uniqueness constraint. The main failure to prevent is: The Marketplace · Case 3 implementation answers \'How do you stop two settlement workers including the same allocation?\' without proving Define allocation identity. The result can appear correct while Make replay return the existing claim remains unverified, leaving the exact failure named by the question undetected. Verify Define allocation identity with a focused assertion, state query, log, metric, or reproducible operational check for Marketplace · Case 3.',
+    'model_answer' => 'Define allocation identity. Claim it with a database uniqueness constraint. Commit claim and batch item atomically. A settlement batch and its allocation claims are local obligations. Two workers can select the same eligible allocation. Use a unique allocation claim and commit it with the batch item. A retry reads the existing claim. Starter puts allocation 71 in both batches. Fixed associates it only with A, while B receives allocation 73.',
     'code' => NULL,
-    'reference_solution' => 'Define allocation identity. Claim it with a database uniqueness constraint. Commit claim and batch item atomically. Define allocation identity. Claim it with a database uniqueness constraint. The main failure to prevent is: The Marketplace · Case 3 implementation answers \'How do you stop two settlement workers including the same allocation?\' without proving Define allocation identity. The result can appear correct while Make replay return the existing claim remains unverified, leaving the exact failure named by the question undetected. Verify Define allocation identity with a focused assertion, state query, log, metric, or reproducible operational check for Marketplace · Case 3.',
-    'common_mistake' => 'The Marketplace · Case 3 implementation answers \'How do you stop two settlement workers including the same allocation?\' without proving Define allocation identity. The result can appear correct while Make replay return the existing claim remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Marketplace · Case 3 implementation answers \'How do you stop two settlement workers including the same allocation?\' without proving Define allocation identity. The result can appear correct while Make replay return the existing claim remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Define allocation identity. Claim it with a database uniqueness constraint. Commit claim and batch item atomically. A settlement batch and its allocation claims are local obligations. Two workers can select the same eligible allocation. Use a unique allocation claim and commit it with the batch item. A retry reads the existing claim. Starter puts allocation 71 in both batches. Fixed associates it only with A, while B receives allocation 73.',
+    'common_mistake' => 'Use allocation identity for exclusivity across batches, even when their batch identities differ.',
+    'pitfall' => 'Use allocation identity for exclusivity across batches, even when their batch identities differ.',
   ),
   'content' => 
   array (

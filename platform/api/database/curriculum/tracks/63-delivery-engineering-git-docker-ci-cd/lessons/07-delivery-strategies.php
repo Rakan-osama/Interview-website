@@ -7,33 +7,14 @@ return array (
   'position' => 6,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind CI, Continuous Delivery, and Continuous Deployment, apply it to the decision \'Distinguish CI, continuous delivery, and continuous deployment, then design a staged path from this manual release process to safe on-demand delivery without pretending that automation eliminates risk.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Continuous integration validates small changes frequently. Continuous delivery keeps every accepted revision releasable through an automated pipeline, while continuous deployment automatically promotes every qualified revision to production without a manual release decision.
+    'objective' => 'Use a failing cohort to stop an unsafe rollout and preserve a route back to the old application.',
+    'explanation' => 'A rolling deployment replaces instances in batches. Blue/green keeps two environments and switches traffic between them. A canary exposes a small cohort first and compares its outcomes with the current release before expanding.
 
-The core idea
-CI is the feedback and integration discipline; delivery is the ability to deploy on demand; deployment is the policy of automatically releasing.
-
-Treat CI, Continuous Delivery, and Continuous Deployment as a contract at the boundary raised by this question: Distinguish CI, continuous delivery, and continuous deployment, then design a staged path from this manual release process to safe on-demand delivery without pretending that automation eliminates risk. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace CI, Continuous Delivery, and Continuous Deployment from the scenario input through the decision point to the result for \'Distinguish CI, continuous delivery, and continuous deployment, then design a staged path from this manual release process to safe on-demand delivery without pretending that automation eliminates risk.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-A team merges twice daily but releases monthly through a manual checklist. Environment drift, rebuilt artifacts, risky database changes, and unclear ownership make each release a six-hour event with frequent rollbacks.
-
-A defensible CI, Continuous Delivery, and Continuous Deployment decision answers \'Distinguish CI, continuous delivery, and continuous deployment, then design a staged path from this manual release process to safe on-demand delivery without pretending that automation eliminates risk.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-A pipeline promotes an unidentifiable rebuild or treats passing unit tests as complete production evidence. Production behavior cannot be traced to reviewed source, and rollback reproduces a different artifact.
-
-Correct the CI, Continuous Delivery, and Continuous Deployment design for \'Distinguish CI, continuous delivery, and continuous deployment, then design a staged path from this manual release process to safe on-demand delivery without pretending that automation eliminates risk.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of CI, Continuous Delivery, and Continuous Deployment for \'Distinguish CI, continuous delivery, and continuous deployment, then design a staged path from this manual release process to safe on-demand delivery without pretending that automation eliminates risk.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Continuous integration validates small changes frequently. Continuous delivery keeps every accepted revision releasable through an automated pipeline, while continuous deployment automatically promotes every qualified revision to production without a manual release decision.',
-    'practical_example' => 'A team merges twice daily but releases monthly through a manual checklist. Environment drift, rebuilt artifacts, risky database changes, and unclear ownership make each release a six-hour event with frequent rollbacks.',
+Calculate the error rate gap in percentage points. Decide whether the pipeline should expand traffic. Replace the destructive migration with steps that allow both versions to run.',
+    'plain_explanation' => 'A rolling deployment replaces instances in batches. Blue/green keeps two environments and switches traffic between them. A canary exposes a small cohort first and compares its outcomes with the current release before expanding.',
+    'practical_example' => 'The gap is 2.90 percentage points, so stop expansion. An additive migration and delayed cleanup preserve the previous version’s ability to serve.',
     'interview_question' => 'Distinguish CI, continuous delivery, and continuous deployment, then design a staged path from this manual release process to safe on-demand delivery without pretending that automation eliminates risk.',
-    'model_answer' => 'Continuous integration validates small changes frequently. Continuous delivery keeps every accepted revision releasable through an automated pipeline, while continuous deployment automatically promotes every qualified revision to production without a manual release decision. CI is the feedback and integration discipline; delivery is the ability to deploy on demand; deployment is the policy of automatically releasing. Continuous integration validates small changes frequently. Continuous delivery keeps every accepted revision releasable through an automated pipeline, while continuous deployment automatically promotes every qualified revision to production without a manual release decision. The main failure to prevent is: A pipeline promotes an unidentifiable rebuild or treats passing unit tests as complete production evidence. Production behavior cannot be traced to reviewed source, and rollback reproduces a different artifact. Verify CI definition with a focused assertion, state query, log, metric, or reproducible operational check for CI, Continuous Delivery, and Continuous Deployment.',
+    'model_answer' => 'Continuous integration validates small changes frequently. Continuous delivery keeps every accepted revision releasable through an automated pipeline, while continuous deployment automatically promotes every qualified revision to production without a manual release decision. CI is the feedback and integration discipline; delivery is the ability to deploy on demand; deployment is the policy of automatically releasing. A rolling deployment replaces instances in batches. Blue/green keeps two environments and switches traffic between them. A canary exposes a small cohort first and compares its outcomes with the current release before expanding. The gap is 2.90 percentage points, so stop expansion. An additive migration and delayed cleanup preserve the previous version’s ability to serve.',
     'code' => 'on accepted change:
   test source revision
   build artifact once
@@ -42,9 +23,9 @@ Production use of CI, Continuous Delivery, and Continuous Deployment for \'Disti
   verify health and migrations
   approve or automatically promote same digest
   rollback on SLO breach',
-    'reference_solution' => 'Continuous integration validates small changes frequently. Continuous delivery keeps every accepted revision releasable through an automated pipeline, while continuous deployment automatically promotes every qualified revision to production without a manual release decision. CI is the feedback and integration discipline; delivery is the ability to deploy on demand; deployment is the policy of automatically releasing. Continuous integration validates small changes frequently. Continuous delivery keeps every accepted revision releasable through an automated pipeline, while continuous deployment automatically promotes every qualified revision to production without a manual release decision. The main failure to prevent is: A pipeline promotes an unidentifiable rebuild or treats passing unit tests as complete production evidence. Production behavior cannot be traced to reviewed source, and rollback reproduces a different artifact. Verify CI definition with a focused assertion, state query, log, metric, or reproducible operational check for CI, Continuous Delivery, and Continuous Deployment.',
-    'common_mistake' => 'A pipeline promotes an unidentifiable rebuild or treats passing unit tests as complete production evidence. Production behavior cannot be traced to reviewed source, and rollback reproduces a different artifact.',
-    'pitfall' => 'A pipeline promotes an unidentifiable rebuild or treats passing unit tests as complete production evidence. Production behavior cannot be traced to reviewed source, and rollback reproduces a different artifact.',
+    'reference_solution' => 'Continuous integration validates small changes frequently. Continuous delivery keeps every accepted revision releasable through an automated pipeline, while continuous deployment automatically promotes every qualified revision to production without a manual release decision. CI is the feedback and integration discipline; delivery is the ability to deploy on demand; deployment is the policy of automatically releasing. A rolling deployment replaces instances in batches. Blue/green keeps two environments and switches traffic between them. A canary exposes a small cohort first and compares its outcomes with the current release before expanding. The gap is 2.90 percentage points, so stop expansion. An additive migration and delayed cleanup preserve the previous version’s ability to serve.',
+    'common_mistake' => 'Compare rates by version, and consider what returning traffic to the previous version actually needs.',
+    'pitfall' => 'Compare rates by version, and consider what returning traffic to the previous version actually needs.',
   ),
   'content' => 
   array (

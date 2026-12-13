@@ -7,39 +7,20 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Longest substring without repeats, apply it to the decision \'Return the maximum length of a substring without repeated ASCII bytes. "abcabcbb" → 3 "bbbbb" → 1 "abba" → 2 "" → 0 Do not enumerate all substrings.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Track the last index of each byte and a left boundary. On a repeated byte, set left to max(left, lastIndex+1), then update the best window length.
+    'objective' => 'Repair the longest unique substring calculation for `abba`.',
+    'explanation' => 'A window of unique bytes can extend until it sees a repeated byte. Move the left edge beyond that byte’s last position only when the old position is inside the current window. The left edge never moves backwards.
 
-The core idea
-The boundary never moves backward.
-
-Treat Longest substring without repeats as a contract at the boundary raised by this question: Return the maximum length of a substring without repeated ASCII bytes. "abcabcbb" → 3 "bbbbb" → 1 "abba" → 2 "" → 0 Do not enumerate all substrings. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Longest substring without repeats from the scenario input through the decision point to the result for \'Return the maximum length of a substring without repeated ASCII bytes. "abcabcbb" → 3 "bbbbb" → 1 "abba" → 2 "" → 0 Do not enumerate all substrings.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Longest substring without repeats and must resolve this concrete requirement: Return the maximum length of a substring without repeated ASCII bytes. "abcabcbb" → 3 "bbbbb" → 1 "abba" → 2 "" → 0 Do not enumerate all substrings. Acceptance evidence covers sliding window, last index map, monotonic left, complexity, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Longest substring without repeats decision answers \'Return the maximum length of a substring without repeated ASCII bytes. "abcabcbb" → 3 "bbbbb" → 1 "abba" → 2 "" → 0 Do not enumerate all substrings.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Longest substring without repeats implementation answers \'Return the maximum length of a substring without repeated ASCII bytes. "abcabcbb" → 3 "bbbbb" → 1 "abba" → 2 "" → 0 Do not enumerate all substrings.\' without proving sliding window. The result can appear correct while complexity remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Longest substring without repeats design for \'Return the maximum length of a substring without repeated ASCII bytes. "abcabcbb" → 3 "bbbbb" → 1 "abba" → 2 "" → 0 Do not enumerate all substrings.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Longest substring without repeats for \'Return the maximum length of a substring without repeated ASCII bytes. "abcabcbb" → 3 "bbbbb" → 1 "abba" → 2 "" → 0 Do not enumerate all substrings.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Track the last index of each byte and a left boundary. On a repeated byte, set left to max(left, lastIndex+1), then update the best window length.',
-    'practical_example' => 'The team is implementing Longest substring without repeats and must resolve this concrete requirement: Return the maximum length of a substring without repeated ASCII bytes. "abcabcbb" → 3 "bbbbb" → 1 "abba" → 2 "" → 0 Do not enumerate all substrings. Acceptance evidence covers sliding window, last index map, monotonic left, complexity, so the review can distinguish the intended result from a superficially successful implementation.',
+Trace the window at each byte of `abba`. Prevent the last a from moving the left edge backwards. Check empty input and input whose winning window starts in the middle.',
+    'plain_explanation' => 'A window of unique bytes can extend until it sees a repeated byte. Move the left edge beyond that byte’s last position only when the old position is inside the current window. The left edge never moves backwards.',
+    'practical_example' => 'Starter returns 3. Fixed returns 2 because the final window cannot include both bs.',
     'interview_question' => 'Return the maximum length of a substring without repeated ASCII bytes. "abcabcbb" → 3 "bbbbb" → 1 "abba" → 2 "" → 0 Do not enumerate all substrings. Answer requirements: address sliding window; last index map; monotonic left; complexity. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Track the last index of each byte and a left boundary. On a repeated byte, set left to max(left, lastIndex+1), then update the best window length. The boundary never moves backward. Track the last index of each byte and a left boundary. On a repeated byte, set left to max(left, lastIndex+1), then update the best window length. The main failure to prevent is: The Longest substring without repeats implementation answers \'Return the maximum length of a substring without repeated ASCII bytes. "abcabcbb" → 3 "bbbbb" → 1 "abba" → 2 "" → 0 Do not enumerate all substrings.\' without proving sliding window. The result can appear correct while complexity remains unverified, leaving the exact failure named by the question undetected. Verify sliding window with a focused assertion, state query, log, metric, or reproducible operational check for Longest substring without repeats.',
+    'model_answer' => 'Track the last index of each byte and a left boundary. On a repeated byte, set left to max(left, lastIndex+1), then update the best window length. The boundary never moves backward. A window of unique bytes can extend until it sees a repeated byte. Move the left edge beyond that byte’s last position only when the old position is inside the current window. The left edge never moves backwards. Starter returns 3. Fixed returns 2 because the final window cannot include both bs.',
     'code' => 'function longestUnique(string $s): int {
     // ASCII bytes.
 }',
-    'reference_solution' => 'Track the last index of each byte and a left boundary. On a repeated byte, set left to max(left, lastIndex+1), then update the best window length. The boundary never moves backward. Track the last index of each byte and a left boundary. On a repeated byte, set left to max(left, lastIndex+1), then update the best window length. The main failure to prevent is: The Longest substring without repeats implementation answers \'Return the maximum length of a substring without repeated ASCII bytes. "abcabcbb" → 3 "bbbbb" → 1 "abba" → 2 "" → 0 Do not enumerate all substrings.\' without proving sliding window. The result can appear correct while complexity remains unverified, leaving the exact failure named by the question undetected. Verify sliding window with a focused assertion, state query, log, metric, or reproducible operational check for Longest substring without repeats.',
-    'common_mistake' => 'The Longest substring without repeats implementation answers \'Return the maximum length of a substring without repeated ASCII bytes. "abcabcbb" → 3 "bbbbb" → 1 "abba" → 2 "" → 0 Do not enumerate all substrings.\' without proving sliding window. The result can appear correct while complexity remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Longest substring without repeats implementation answers \'Return the maximum length of a substring without repeated ASCII bytes. "abcabcbb" → 3 "bbbbb" → 1 "abba" → 2 "" → 0 Do not enumerate all substrings.\' without proving sliding window. The result can appear correct while complexity remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Track the last index of each byte and a left boundary. On a repeated byte, set left to max(left, lastIndex+1), then update the best window length. The boundary never moves backward. A window of unique bytes can extend until it sees a repeated byte. Move the left edge beyond that byte’s last position only when the old position is inside the current window. The left edge never moves backwards. Starter returns 3. Fixed returns 2 because the final window cannot include both bs.',
+    'common_mistake' => 'A recorded position can be older than the current window.',
+    'pitfall' => 'A recorded position can be older than the current window.',
   ),
   'content' => 
   array (

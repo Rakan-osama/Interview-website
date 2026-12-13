@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind HTTP fakes, apply it to the decision \'An adapter test uses Http::fake. What assertions make it useful, and what still needs a real integration test?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Fake success, error, timeout and malformed responses; assert URL, headers, body and call count without leaking credentials. Prevent stray requests.
+    'objective' => 'Tighten a permissive quote-provider fake that returns success for any URL.',
+    'explanation' => 'An HTTP fake lets tests control the remote result. Strong integration tests also assert the outgoing method, URL, and relevant payload. Bound the fake to expected requests and reject unexpected network calls.
 
-The core idea
-Keep a separate contract/sandbox integration check for provider compatibility and verify official docs; do not fake the adapter method under test.
-
-Treat HTTP fakes as a contract at the boundary raised by this question: An adapter test uses Http::fake. What assertions make it useful, and what still needs a real integration test? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace HTTP fakes from the scenario input through the decision point to the result for \'An adapter test uses Http::fake. What assertions make it useful, and what still needs a real integration test?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing HTTP fakes and must resolve this concrete requirement: An adapter test uses Http::fake. What assertions make it useful, and what still needs a real integration test? Acceptance evidence covers request assertions, failure cases, no stray calls, real contract check, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible HTTP fakes decision answers \'An adapter test uses Http::fake. What assertions make it useful, and what still needs a real integration test?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The HTTP fakes implementation answers \'An adapter test uses Http::fake. What assertions make it useful, and what still needs a real integration test?\' without proving request assertions. The result can appear correct while real contract check remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the HTTP fakes design for \'An adapter test uses Http::fake. What assertions make it useful, and what still needs a real integration test?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of HTTP fakes for \'An adapter test uses Http::fake. What assertions make it useful, and what still needs a real integration test?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Fake success, error, timeout and malformed responses; assert URL, headers, body and call count without leaking credentials. Prevent stray requests.',
-    'practical_example' => 'The team is implementing HTTP fakes and must resolve this concrete requirement: An adapter test uses Http::fake. What assertions make it useful, and what still needs a real integration test? Acceptance evidence covers request assertions, failure cases, no stray calls, real contract check, so the review can distinguish the intended result from a superficially successful implementation.',
+List which wrong outbound requests the wildcard could conceal. Create separate success and 429 cases for the expected endpoint and prevent stray requests. Check the public outcome and the captured outbound request.',
+    'plain_explanation' => 'An HTTP fake lets tests control the remote result. Strong integration tests also assert the outgoing method, URL, and relevant payload. Bound the fake to expected requests and reject unexpected network calls.',
+    'practical_example' => 'A wrong URL, method, or missing field fails the test. The success and rate-limit outcomes are both verified.',
     'interview_question' => 'An adapter test uses Http::fake. What assertions make it useful, and what still needs a real integration test? Answer requirements: address request assertions; failure cases; no stray calls; real contract check. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Fake success, error, timeout and malformed responses; assert URL, headers, body and call count without leaking credentials. Prevent stray requests. Keep a separate contract/sandbox integration check for provider compatibility and verify official docs; do not fake the adapter method under test. Fake success, error, timeout and malformed responses; assert URL, headers, body and call count without leaking credentials. Prevent stray requests. The main failure to prevent is: The HTTP fakes implementation answers \'An adapter test uses Http::fake. What assertions make it useful, and what still needs a real integration test?\' without proving request assertions. The result can appear correct while real contract check remains unverified, leaving the exact failure named by the question undetected. Verify request assertions with a focused assertion, state query, log, metric, or reproducible operational check for HTTP fakes.',
+    'model_answer' => 'Fake success, error, timeout and malformed responses; assert URL, headers, body and call count without leaking credentials. Prevent stray requests. Keep a separate contract/sandbox integration check for provider compatibility and verify official docs; do not fake the adapter method under test. An HTTP fake lets tests control the remote result. Strong integration tests also assert the outgoing method, URL, and relevant payload. Bound the fake to expected requests and reject unexpected network calls. A wrong URL, method, or missing field fails the test. The success and rate-limit outcomes are both verified.',
     'code' => NULL,
-    'reference_solution' => 'Fake success, error, timeout and malformed responses; assert URL, headers, body and call count without leaking credentials. Prevent stray requests. Keep a separate contract/sandbox integration check for provider compatibility and verify official docs; do not fake the adapter method under test. Fake success, error, timeout and malformed responses; assert URL, headers, body and call count without leaking credentials. Prevent stray requests. The main failure to prevent is: The HTTP fakes implementation answers \'An adapter test uses Http::fake. What assertions make it useful, and what still needs a real integration test?\' without proving request assertions. The result can appear correct while real contract check remains unverified, leaving the exact failure named by the question undetected. Verify request assertions with a focused assertion, state query, log, metric, or reproducible operational check for HTTP fakes.',
-    'common_mistake' => 'The HTTP fakes implementation answers \'An adapter test uses Http::fake. What assertions make it useful, and what still needs a real integration test?\' without proving request assertions. The result can appear correct while real contract check remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The HTTP fakes implementation answers \'An adapter test uses Http::fake. What assertions make it useful, and what still needs a real integration test?\' without proving request assertions. The result can appear correct while real contract check remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Fake success, error, timeout and malformed responses; assert URL, headers, body and call count without leaking credentials. Prevent stray requests. Keep a separate contract/sandbox integration check for provider compatibility and verify official docs; do not fake the adapter method under test. An HTTP fake lets tests control the remote result. Strong integration tests also assert the outgoing method, URL, and relevant payload. Bound the fake to expected requests and reject unexpected network calls. A wrong URL, method, or missing field fails the test. The success and rate-limit outcomes are both verified.',
+    'common_mistake' => 'Control the remote response and inspect the request that led to it.',
+    'pitfall' => 'Control the remote response and inspect the request that led to it.',
   ),
   'content' => 
   array (

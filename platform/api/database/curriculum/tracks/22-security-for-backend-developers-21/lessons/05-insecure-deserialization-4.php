@@ -7,37 +7,18 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Insecure deserialization, apply it to the decision \'Why is unserialize on untrusted input dangerous? What would you use for a simple data exchange?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Do not unserialize untrusted input. Use JSON with strict shape/type validation for plain data and avoid treating it as executable behavior.
+    'objective' => 'Replace an object restoration proposal with a versioned data contract for saved filters.',
+    'explanation' => 'A data transfer format lets clients describe values without asking the server to reconstruct application objects. Parse JSON for an external contract, validate its shape and limits, then map accepted fields to internal types in application code.
 
-The core idea
-If legacy data must be supported, migrate to a safe format with authenticated provenance and narrowly reviewed handling; allowed_classes is not a general guarantee of safety.
-
-Treat Insecure deserialization as a contract at the boundary raised by this question: Why is unserialize on untrusted input dangerous? What would you use for a simple data exchange? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Insecure deserialization from the scenario input through the decision point to the result for \'Why is unserialize on untrusted input dangerous? What would you use for a simple data exchange?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Insecure deserialization and must resolve this concrete requirement: Why is unserialize on untrusted input dangerous? What would you use for a simple data exchange? Acceptance evidence covers avoid unserialize, JSON schema, gadget risk, migration trust, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Insecure deserialization decision answers \'Why is unserialize on untrusted input dangerous? What would you use for a simple data exchange?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Insecure deserialization implementation answers \'Why is unserialize on untrusted input dangerous? What would you use for a simple data exchange?\' without proving avoid unserialize. The result can appear correct while migration trust remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Insecure deserialization design for \'Why is unserialize on untrusted input dangerous? What would you use for a simple data exchange?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Insecure deserialization for \'Why is unserialize on untrusted input dangerous? What would you use for a simple data exchange?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Do not unserialize untrusted input. Use JSON with strict shape/type validation for plain data and avoid treating it as executable behavior.',
-    'practical_example' => 'The team is implementing Insecure deserialization and must resolve this concrete requirement: Why is unserialize on untrusted input dangerous? What would you use for a simple data exchange? Acceptance evidence covers avoid unserialize, JSON schema, gadget risk, migration trust, so the review can distinguish the intended result from a superficially successful implementation.',
+Describe what the parser accepts and what the schema check accepts. List which values reach the internal filter factory. Define outcomes for malformed JSON, an unknown field, and an unsupported version.',
+    'plain_explanation' => 'A data transfer format lets clients describe values without asking the server to reconstruct application objects. Parse JSON for an external contract, validate its shape and limits, then map accepted fields to internal types in application code.',
+    'practical_example' => 'Only validated version-1 primitive data reaches the service’s own filter constructor.',
     'interview_question' => 'Why is unserialize on untrusted input dangerous? What would you use for a simple data exchange? Answer requirements: address avoid unserialize; JSON schema; gadget risk; migration trust. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Do not unserialize untrusted input. Use JSON with strict shape/type validation for plain data and avoid treating it as executable behavior. If legacy data must be supported, migrate to a safe format with authenticated provenance and narrowly reviewed handling; allowed_classes is not a general guarantee of safety. Do not unserialize untrusted input. Use JSON with strict shape/type validation for plain data and avoid treating it as executable behavior. The main failure to prevent is: The Insecure deserialization implementation answers \'Why is unserialize on untrusted input dangerous? What would you use for a simple data exchange?\' without proving avoid unserialize. The result can appear correct while migration trust remains unverified, leaving the exact failure named by the question undetected. Verify avoid unserialize with a focused assertion, state query, log, metric, or reproducible operational check for Insecure deserialization.',
+    'model_answer' => 'Do not unserialize untrusted input. Use JSON with strict shape/type validation for plain data and avoid treating it as executable behavior. If legacy data must be supported, migrate to a safe format with authenticated provenance and narrowly reviewed handling; allowed_classes is not a general guarantee of safety. A data transfer format lets clients describe values without asking the server to reconstruct application objects. Parse JSON for an external contract, validate its shape and limits, then map accepted fields to internal types in application code. Only validated version-1 primitive data reaches the service’s own filter constructor.',
     'code' => NULL,
-    'reference_solution' => 'Do not unserialize untrusted input. Use JSON with strict shape/type validation for plain data and avoid treating it as executable behavior. If legacy data must be supported, migrate to a safe format with authenticated provenance and narrowly reviewed handling; allowed_classes is not a general guarantee of safety. Do not unserialize untrusted input. Use JSON with strict shape/type validation for plain data and avoid treating it as executable behavior. The main failure to prevent is: The Insecure deserialization implementation answers \'Why is unserialize on untrusted input dangerous? What would you use for a simple data exchange?\' without proving avoid unserialize. The result can appear correct while migration trust remains unverified, leaving the exact failure named by the question undetected. Verify avoid unserialize with a focused assertion, state query, log, metric, or reproducible operational check for Insecure deserialization.',
-    'common_mistake' => 'The Insecure deserialization implementation answers \'Why is unserialize on untrusted input dangerous? What would you use for a simple data exchange?\' without proving avoid unserialize. The result can appear correct while migration trust remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Insecure deserialization implementation answers \'Why is unserialize on untrusted input dangerous? What would you use for a simple data exchange?\' without proving avoid unserialize. The result can appear correct while migration trust remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Do not unserialize untrusted input. Use JSON with strict shape/type validation for plain data and avoid treating it as executable behavior. If legacy data must be supported, migrate to a safe format with authenticated provenance and narrowly reviewed handling; allowed_classes is not a general guarantee of safety. A data transfer format lets clients describe values without asking the server to reconstruct application objects. Parse JSON for an external contract, validate its shape and limits, then map accepted fields to internal types in application code. Only validated version-1 primitive data reaches the service’s own filter constructor.',
+    'common_mistake' => 'JSON parsing and schema validation answer two different questions.',
+    'pitfall' => 'JSON parsing and schema validation answer two different questions.',
   ),
   'content' => 
   array (

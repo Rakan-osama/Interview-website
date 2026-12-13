@@ -7,37 +7,20 @@ return array (
   'position' => 13,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind JSON failures, apply it to the decision \'A downstream API returns malformed JSON and big integer IDs. How would you decode safely?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Decode with JSON_THROW_ON_ERROR and catch JsonException at the boundary. Validate the decoded shape, required fields and types.
+    'objective' => 'Accept a JSON list of item-name strings, reject broken syntax, and reject valid JSON with the wrong shape.',
+    'explanation' => 'JSON syntax and your API’s data shape are separate checks. Decoding malformed JSON and decoding the valid JSON value null can both produce PHP null unless you ask for a decoding exception.
 
-The core idea
-Use JSON_BIGINT_AS_STRING when integer identifiers may exceed supported integer range, or require IDs as strings in the contract.
+When parsing without exceptions, json_decode can return null for both valid JSON null and a decoding failure. JSON_THROW_ON_ERROR makes invalid JSON produce JsonException so the caller can distinguish the two paths.
 
-Treat JSON failures as a contract at the boundary raised by this question: A downstream API returns malformed JSON and big integer IDs. How would you decode safely? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace JSON failures from the scenario input through the decision point to the result for \'A downstream API returns malformed JSON and big integer IDs. How would you decode safely?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing JSON failures and must resolve this concrete requirement: A downstream API returns malformed JSON and big integer IDs. How would you decode safely? Acceptance evidence covers throw on error, shape validation, big integers, valid null, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible JSON failures decision answers \'A downstream API returns malformed JSON and big integer IDs. How would you decode safely?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The JSON failures implementation answers \'A downstream API returns malformed JSON and big integer IDs. How would you decode safely?\' without proving throw on error. The result can appear correct while valid null remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the JSON failures design for \'A downstream API returns malformed JSON and big integer IDs. How would you decode safely?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of JSON failures for \'A downstream API returns malformed JSON and big integer IDs. How would you decode safely?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Decode with JSON_THROW_ON_ERROR and catch JsonException at the boundary. Validate the decoded shape, required fields and types.',
-    'practical_example' => 'The team is implementing JSON failures and must resolve this concrete requirement: A downstream API returns malformed JSON and big integer IDs. How would you decode safely? Acceptance evidence covers throw on error, shape validation, big integers, valid null, so the review can distinguish the intended result from a superficially successful implementation.',
+Valid JSON can still have the wrong shape, omit fields or provide values outside the accepted range. If a numeric identifier may exceed the platform integer range, use JSON_BIGINT_AS_STRING or require the producer to send it as an explicit string.',
+    'plain_explanation' => 'JSON syntax and your API’s data shape are separate checks. Decoding malformed JSON and decoding the valid JSON value null can both produce PHP null unless you ask for a decoding exception.',
+    'practical_example' => 'Starter prints []. Fixed prints JsonException: Syntax error.',
     'interview_question' => 'A downstream API returns malformed JSON and big integer IDs. How would you decode safely? Answer requirements: address throw on error; shape validation; big integers; valid null. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Decode with JSON_THROW_ON_ERROR and catch JsonException at the boundary. Validate the decoded shape, required fields and types. Use JSON_BIGINT_AS_STRING when integer identifiers may exceed supported integer range, or require IDs as strings in the contract. Decode with JSON_THROW_ON_ERROR and catch JsonException at the boundary. Validate the decoded shape, required fields and types. The main failure to prevent is: The JSON failures implementation answers \'A downstream API returns malformed JSON and big integer IDs. How would you decode safely?\' without proving throw on error. The result can appear correct while valid null remains unverified, leaving the exact failure named by the question undetected. Verify throw on error with a focused assertion, state query, log, metric, or reproducible operational check for JSON failures.',
+    'model_answer' => 'Decode with JSON_THROW_ON_ERROR and catch JsonException at the boundary. Validate the decoded shape, required fields and types. Use JSON_BIGINT_AS_STRING when integer identifiers may exceed supported integer range, or require IDs as strings in the contract. JSON syntax and your API’s data shape are separate checks. Decoding malformed JSON and decoding the valid JSON value null can both produce PHP null unless you ask for a decoding exception. Starter prints []. Fixed prints JsonException: Syntax error.',
     'code' => NULL,
-    'reference_solution' => 'Decode with JSON_THROW_ON_ERROR and catch JsonException at the boundary. Validate the decoded shape, required fields and types. Use JSON_BIGINT_AS_STRING when integer identifiers may exceed supported integer range, or require IDs as strings in the contract. Decode with JSON_THROW_ON_ERROR and catch JsonException at the boundary. Validate the decoded shape, required fields and types. The main failure to prevent is: The JSON failures implementation answers \'A downstream API returns malformed JSON and big integer IDs. How would you decode safely?\' without proving throw on error. The result can appear correct while valid null remains unverified, leaving the exact failure named by the question undetected. Verify throw on error with a focused assertion, state query, log, metric, or reproducible operational check for JSON failures.',
-    'common_mistake' => 'The JSON failures implementation answers \'A downstream API returns malformed JSON and big integer IDs. How would you decode safely?\' without proving throw on error. The result can appear correct while valid null remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The JSON failures implementation answers \'A downstream API returns malformed JSON and big integer IDs. How would you decode safely?\' without proving throw on error. The result can appear correct while valid null remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Decode with JSON_THROW_ON_ERROR and catch JsonException at the boundary. Validate the decoded shape, required fields and types. Use JSON_BIGINT_AS_STRING when integer identifiers may exceed supported integer range, or require IDs as strings in the contract. JSON syntax and your API’s data shape are separate checks. Decoding malformed JSON and decoding the valid JSON value null can both produce PHP null unless you ask for a decoding exception. Starter prints []. Fixed prints JsonException: Syntax error.',
+    'common_mistake' => 'Ask json_decode to throw, then validate the decoded value separately from parsing.',
+    'pitfall' => 'Ask json_decode to throw, then validate the decoded value separately from parsing.',
   ),
   'content' => 
   array (

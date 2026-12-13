@@ -7,37 +7,18 @@ return array (
   'position' => 5,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Scoped state in workers, apply it to the decision \'A singleton stores the current tenant. What can go wrong under a long-lived worker and how do you fix it?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Do not retain request-specific tenant state in process-wide singletons. Pass tenant context explicitly or use appropriate scoped bindings and framework lifecycle cleanup.
+    'objective' => 'Give each worker lifecycle a fresh context while keeping one instance within that lifecycle.',
+    'explanation' => 'Long-lived workers handle more than one lifecycle in the same process. Mutable request-specific state stored in a singleton can retain a value from earlier work.
 
-The core idea
-Audit static caches and listeners, test sequential requests for different tenants on the same worker and restart workers on deployment.
-
-Treat Scoped state in workers as a contract at the boundary raised by this question: A singleton stores the current tenant. What can go wrong under a long-lived worker and how do you fix it? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Scoped state in workers from the scenario input through the decision point to the result for \'A singleton stores the current tenant. What can go wrong under a long-lived worker and how do you fix it?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Scoped state in workers and must resolve this concrete requirement: A singleton stores the current tenant. What can go wrong under a long-lived worker and how do you fix it? Acceptance evidence covers state leakage, scope, explicit context, sequential test, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Scoped state in workers decision answers \'A singleton stores the current tenant. What can go wrong under a long-lived worker and how do you fix it?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Scoped state in workers implementation answers \'A singleton stores the current tenant. What can go wrong under a long-lived worker and how do you fix it?\' without proving state leakage. The result can appear correct while sequential test remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Scoped state in workers design for \'A singleton stores the current tenant. What can go wrong under a long-lived worker and how do you fix it?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Scoped state in workers for \'A singleton stores the current tenant. What can go wrong under a long-lived worker and how do you fix it?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Do not retain request-specific tenant state in process-wide singletons. Pass tenant context explicitly or use appropriate scoped bindings and framework lifecycle cleanup.',
-    'practical_example' => 'The team is implementing Scoped state in workers and must resolve this concrete requirement: A singleton stores the current tenant. What can go wrong under a long-lived worker and how do you fix it? Acceptance evidence covers state leakage, scope, explicit context, sequential test, so the review can distinguish the intended result from a superficially successful implementation.',
+The first job stores a reference in a context object. The simulated lifecycle boundary clears the container’s scoped instances. A singleton survives that boundary. Change the binding to scoped and verify the next job gets a fresh context.',
+    'plain_explanation' => 'Long-lived workers handle more than one lifecycle in the same process. Mutable request-specific state stored in a singleton can retain a value from earlier work.',
+    'practical_example' => 'Starter prints first-job for the second lifecycle. Fixed prints empty.',
     'interview_question' => 'A singleton stores the current tenant. What can go wrong under a long-lived worker and how do you fix it? Answer requirements: address state leakage; scope; explicit context; sequential test. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Do not retain request-specific tenant state in process-wide singletons. Pass tenant context explicitly or use appropriate scoped bindings and framework lifecycle cleanup. Audit static caches and listeners, test sequential requests for different tenants on the same worker and restart workers on deployment. Do not retain request-specific tenant state in process-wide singletons. Pass tenant context explicitly or use appropriate scoped bindings and framework lifecycle cleanup. The main failure to prevent is: The Scoped state in workers implementation answers \'A singleton stores the current tenant. What can go wrong under a long-lived worker and how do you fix it?\' without proving state leakage. The result can appear correct while sequential test remains unverified, leaving the exact failure named by the question undetected. Verify state leakage with a focused assertion, state query, log, metric, or reproducible operational check for Scoped state in workers.',
+    'model_answer' => 'Do not retain request-specific tenant state in process-wide singletons. Pass tenant context explicitly or use appropriate scoped bindings and framework lifecycle cleanup. Audit static caches and listeners, test sequential requests for different tenants on the same worker and restart workers on deployment. Long-lived workers handle more than one lifecycle in the same process. Mutable request-specific state stored in a singleton can retain a value from earlier work. Starter prints first-job for the second lifecycle. Fixed prints empty.',
     'code' => NULL,
-    'reference_solution' => 'Do not retain request-specific tenant state in process-wide singletons. Pass tenant context explicitly or use appropriate scoped bindings and framework lifecycle cleanup. Audit static caches and listeners, test sequential requests for different tenants on the same worker and restart workers on deployment. Do not retain request-specific tenant state in process-wide singletons. Pass tenant context explicitly or use appropriate scoped bindings and framework lifecycle cleanup. The main failure to prevent is: The Scoped state in workers implementation answers \'A singleton stores the current tenant. What can go wrong under a long-lived worker and how do you fix it?\' without proving state leakage. The result can appear correct while sequential test remains unverified, leaving the exact failure named by the question undetected. Verify state leakage with a focused assertion, state query, log, metric, or reproducible operational check for Scoped state in workers.',
-    'common_mistake' => 'The Scoped state in workers implementation answers \'A singleton stores the current tenant. What can go wrong under a long-lived worker and how do you fix it?\' without proving state leakage. The result can appear correct while sequential test remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Scoped state in workers implementation answers \'A singleton stores the current tenant. What can go wrong under a long-lived worker and how do you fix it?\' without proving state leakage. The result can appear correct while sequential test remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Do not retain request-specific tenant state in process-wide singletons. Pass tenant context explicitly or use appropriate scoped bindings and framework lifecycle cleanup. Audit static caches and listeners, test sequential requests for different tenants on the same worker and restart workers on deployment. Long-lived workers handle more than one lifecycle in the same process. Mutable request-specific state stored in a singleton can retain a value from earlier work. Starter prints first-job for the second lifecycle. Fixed prints empty.',
+    'common_mistake' => 'Change the lifetime of the context binding rather than clearing individual fields.',
+    'pitfall' => 'Change the lifetime of the context binding rather than clearing individual fields.',
   ),
   'content' => 
   array (

@@ -7,37 +7,18 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind API resource and errors, apply it to the decision \'Design the response contract for paginated orders and validation failures. How do you avoid leaking internal fields?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Use OrderResource with an explicit field allowlist and conditional relationships. Return pagination data and links/meta, choose cursor pagination for suitable large ordered datasets, and return 422 with field errors for validation failures.
+    'objective' => 'Return a stable order representation and preserve the difference between omitted and loaded relationships.',
+    'explanation' => 'An API response is a contract with clients. Build the public representation from deliberately selected fields so it stays stable as internal records evolve.
 
-The core idea
-Document a stable error envelope and test the contract.
-
-Treat API resource and errors as a contract at the boundary raised by this question: Design the response contract for paginated orders and validation failures. How do you avoid leaking internal fields? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace API resource and errors from the scenario input through the decision point to the result for \'Design the response contract for paginated orders and validation failures. How do you avoid leaking internal fields?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing API resource and errors and must resolve this concrete requirement: Design the response contract for paginated orders and validation failures. How do you avoid leaking internal fields? Acceptance evidence covers Resource allowlist, pagination, 422, contract tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible API resource and errors decision answers \'Design the response contract for paginated orders and validation failures. How do you avoid leaking internal fields?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The API resource and errors implementation answers \'Design the response contract for paginated orders and validation failures. How do you avoid leaking internal fields?\' without proving Resource allowlist. The result can appear correct while contract tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the API resource and errors design for \'Design the response contract for paginated orders and validation failures. How do you avoid leaking internal fields?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of API resource and errors for \'Design the response contract for paginated orders and validation failures. How do you avoid leaking internal fields?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Use OrderResource with an explicit field allowlist and conditional relationships. Return pagination data and links/meta, choose cursor pagination for suitable large ordered datasets, and return 422 with field errors for validation failures.',
-    'practical_example' => 'The team is implementing API resource and errors and must resolve this concrete requirement: Design the response contract for paginated orders and validation failures. How do you avoid leaking internal fields? Acceptance evidence covers Resource allowlist, pagination, 422, contract tests, so the review can distinguish the intended result from a superficially successful implementation.',
+The starter returns the entire record, which includes an internal workflow field. Select only the promised fields when rendering an order. Include items only when they were loaded. An unloaded list is omitted; a loaded list can be empty. Clients can distinguish those cases.',
+    'plain_explanation' => 'An API response is a contract with clients. Build the public representation from deliberately selected fields so it stays stable as internal records evolve.',
+    'practical_example' => 'The fixed response contains id and total only for the shown record.',
     'interview_question' => 'Design the response contract for paginated orders and validation failures. How do you avoid leaking internal fields? Answer requirements: address Resource allowlist; pagination; 422; contract tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Use OrderResource with an explicit field allowlist and conditional relationships. Return pagination data and links/meta, choose cursor pagination for suitable large ordered datasets, and return 422 with field errors for validation failures. Document a stable error envelope and test the contract. Use OrderResource with an explicit field allowlist and conditional relationships. Return pagination data and links/meta, choose cursor pagination for suitable large ordered datasets, and return 422 with field errors for validation failures. The main failure to prevent is: The API resource and errors implementation answers \'Design the response contract for paginated orders and validation failures. How do you avoid leaking internal fields?\' without proving Resource allowlist. The result can appear correct while contract tests remains unverified, leaving the exact failure named by the question undetected. Verify Resource allowlist with a focused assertion, state query, log, metric, or reproducible operational check for API resource and errors.',
+    'model_answer' => 'Use OrderResource with an explicit field allowlist and conditional relationships. Return pagination data and links/meta, choose cursor pagination for suitable large ordered datasets, and return 422 with field errors for validation failures. Document a stable error envelope and test the contract. An API response is a contract with clients. Build the public representation from deliberately selected fields so it stays stable as internal records evolve. The fixed response contains id and total only for the shown record.',
     'code' => NULL,
-    'reference_solution' => 'Use OrderResource with an explicit field allowlist and conditional relationships. Return pagination data and links/meta, choose cursor pagination for suitable large ordered datasets, and return 422 with field errors for validation failures. Document a stable error envelope and test the contract. Use OrderResource with an explicit field allowlist and conditional relationships. Return pagination data and links/meta, choose cursor pagination for suitable large ordered datasets, and return 422 with field errors for validation failures. The main failure to prevent is: The API resource and errors implementation answers \'Design the response contract for paginated orders and validation failures. How do you avoid leaking internal fields?\' without proving Resource allowlist. The result can appear correct while contract tests remains unverified, leaving the exact failure named by the question undetected. Verify Resource allowlist with a focused assertion, state query, log, metric, or reproducible operational check for API resource and errors.',
-    'common_mistake' => 'The API resource and errors implementation answers \'Design the response contract for paginated orders and validation failures. How do you avoid leaking internal fields?\' without proving Resource allowlist. The result can appear correct while contract tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The API resource and errors implementation answers \'Design the response contract for paginated orders and validation failures. How do you avoid leaking internal fields?\' without proving Resource allowlist. The result can appear correct while contract tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Use OrderResource with an explicit field allowlist and conditional relationships. Return pagination data and links/meta, choose cursor pagination for suitable large ordered datasets, and return 422 with field errors for validation failures. Document a stable error envelope and test the contract. An API response is a contract with clients. Build the public representation from deliberately selected fields so it stays stable as internal records evolve. The fixed response contains id and total only for the shown record.',
+    'common_mistake' => 'Build a new response array rather than returning the record.',
+    'pitfall' => 'Build a new response array rather than returning the record.',
   ),
   'content' => 
   array (

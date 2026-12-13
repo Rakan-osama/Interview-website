@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Read replicas, apply it to the decision \'You send reads to a replica. Right after checkout, the order is missing. Why, and what can you do?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Replication lag causes stale reads. Route consistency-sensitive reads to the primary; Laravel sticky reads can help within the same request after a write, but do not guarantee consistency across subsequent requests.
+    'objective' => 'Read a just-written setting from the primary while keeping stale-tolerant catalogue reads on the replica.',
+    'explanation' => 'A replica can serve an older committed value while it catches up. Choose the read source based on what the user needs to observe in that operation.
 
-The core idea
-Monitor lag and design an explicit read-after-write policy; replicas do not scale writes.
-
-Treat Read replicas as a contract at the boundary raised by this question: You send reads to a replica. Right after checkout, the order is missing. Why, and what can you do? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Read replicas from the scenario input through the decision point to the result for \'You send reads to a replica. Right after checkout, the order is missing. Why, and what can you do?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Read replicas and must resolve this concrete requirement: You send reads to a replica. Right after checkout, the order is missing. Why, and what can you do? Acceptance evidence covers replication lag, primary reads, sticky request scope, monitor/consistency, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Read replicas decision answers \'You send reads to a replica. Right after checkout, the order is missing. Why, and what can you do?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Read replicas implementation answers \'You send reads to a replica. Right after checkout, the order is missing. Why, and what can you do?\' without proving replication lag. The result can appear correct while monitor/consistency remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Read replicas design for \'You send reads to a replica. Right after checkout, the order is missing. Why, and what can you do?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Read replicas for \'You send reads to a replica. Right after checkout, the order is missing. Why, and what can you do?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Replication lag causes stale reads. Route consistency-sensitive reads to the primary; Laravel sticky reads can help within the same request after a write, but do not guarantee consistency across subsequent requests.',
-    'practical_example' => 'The team is implementing Read replicas and must resolve this concrete requirement: You send reads to a replica. Right after checkout, the order is missing. Why, and what can you do? Acceptance evidence covers replication lag, primary reads, sticky request scope, monitor/consistency, so the review can distinguish the intended result from a superficially successful implementation.',
+The primary holds the new value. The replica holds a previous value. The starter sends both read classes to the replica. Route an explicitly freshness-sensitive read to the primary. Laravel sticky reads apply within the current request unless you add a separate cross-request policy.',
+    'plain_explanation' => 'A replica can serve an older committed value while it catches up. Choose the read source based on what the user needs to observe in that operation.',
+    'practical_example' => 'Starter shows old-after-save. Fixed shows new-after-save.',
     'interview_question' => 'You send reads to a replica. Right after checkout, the order is missing. Why, and what can you do? Answer requirements: address replication lag; primary reads; sticky request scope; monitor/consistency. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Replication lag causes stale reads. Route consistency-sensitive reads to the primary; Laravel sticky reads can help within the same request after a write, but do not guarantee consistency across subsequent requests. Monitor lag and design an explicit read-after-write policy; replicas do not scale writes. Replication lag causes stale reads. Route consistency-sensitive reads to the primary; Laravel sticky reads can help within the same request after a write, but do not guarantee consistency across subsequent requests. The main failure to prevent is: The Read replicas implementation answers \'You send reads to a replica. Right after checkout, the order is missing. Why, and what can you do?\' without proving replication lag. The result can appear correct while monitor/consistency remains unverified, leaving the exact failure named by the question undetected. Verify replication lag with a focused assertion, state query, log, metric, or reproducible operational check for Read replicas.',
+    'model_answer' => 'Replication lag causes stale reads. Route consistency-sensitive reads to the primary; Laravel sticky reads can help within the same request after a write, but do not guarantee consistency across subsequent requests. Monitor lag and design an explicit read-after-write policy; replicas do not scale writes. A replica can serve an older committed value while it catches up. Choose the read source based on what the user needs to observe in that operation. Starter shows old-after-save. Fixed shows new-after-save.',
     'code' => NULL,
-    'reference_solution' => 'Replication lag causes stale reads. Route consistency-sensitive reads to the primary; Laravel sticky reads can help within the same request after a write, but do not guarantee consistency across subsequent requests. Monitor lag and design an explicit read-after-write policy; replicas do not scale writes. Replication lag causes stale reads. Route consistency-sensitive reads to the primary; Laravel sticky reads can help within the same request after a write, but do not guarantee consistency across subsequent requests. The main failure to prevent is: The Read replicas implementation answers \'You send reads to a replica. Right after checkout, the order is missing. Why, and what can you do?\' without proving replication lag. The result can appear correct while monitor/consistency remains unverified, leaving the exact failure named by the question undetected. Verify replication lag with a focused assertion, state query, log, metric, or reproducible operational check for Read replicas.',
-    'common_mistake' => 'The Read replicas implementation answers \'You send reads to a replica. Right after checkout, the order is missing. Why, and what can you do?\' without proving replication lag. The result can appear correct while monitor/consistency remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Read replicas implementation answers \'You send reads to a replica. Right after checkout, the order is missing. Why, and what can you do?\' without proving replication lag. The result can appear correct while monitor/consistency remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Replication lag causes stale reads. Route consistency-sensitive reads to the primary; Laravel sticky reads can help within the same request after a write, but do not guarantee consistency across subsequent requests. Monitor lag and design an explicit read-after-write policy; replicas do not scale writes. A replica can serve an older committed value while it catches up. Choose the read source based on what the user needs to observe in that operation. Starter shows old-after-save. Fixed shows new-after-save.',
+    'common_mistake' => 'Let the caller state whether this read must observe the authoritative change.',
+    'pitfall' => 'Let the caller state whether this read must observe the authoritative change.',
   ),
   'content' => 
   array (

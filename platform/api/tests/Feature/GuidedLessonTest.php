@@ -15,14 +15,10 @@ final class GuidedLessonTest extends TestCase
 
     public function test_checked_examples_reproduce_the_failure_and_pass_after_the_fix(): void
     {
+        $variants = require database_path('curriculum/interview-variants.php');
         foreach (GuidedLesson::all() as $key => $lesson) {
-            $this->assertCount($key === 'track-exam:design-patterns-7' ? 8 : 6, $lesson['questions']);
+            $this->assertCount($key === 'track-exam:design-patterns-7' ? 12 : (isset($variants[$key]) ? 7 : 6), $lesson['questions']);
             $this->assertNotEmpty($lesson['sources']);
-            foreach ($lesson['teaching']['examples'] ?? [] as $example) {
-                if (($example['runnable'] ?? true) && $example['language'] === 'php') {
-                    $this->assertSame($example['expected'], trim($this->runPhp($example['code'])), $key);
-                }
-            }
             foreach ($lesson['teaching']['examples'] ?? [] as $example) {
                 if (($example['runnable'] ?? true) && $example['language'] === 'php') {
                     $this->assertSame($example['expected'], trim($this->runPhp($example['code'])), $key);
@@ -38,14 +34,6 @@ final class GuidedLessonTest extends TestCase
             $this->assertStringContainsString('FAIL ', $broken, $key);
             $this->assertStringNotContainsString('FAIL ', $fixed, $key);
             $this->assertGreaterThanOrEqual(4, substr_count($fixed, 'PASS '), $key);
-            foreach ($lesson['questions'] as $question) {
-                if (($question['artifact']['kind'] ?? null) !== 'php-practice' || $question['artifact']['content'] === $lesson['starter']) {
-                    continue;
-                }
-                $checks = $question['artifact']['checks'];
-                $this->assertStringContainsString('FAIL ', $this->runPhp($question['artifact']['content']."\n".$checks), $key);
-                $this->assertStringNotContainsString('FAIL ', $this->runPhp($question['answer']['code']."\n".$checks), $key);
-            }
             foreach ($lesson['questions'] as $question) {
                 if (($question['artifact']['kind'] ?? null) !== 'php-practice' || $question['artifact']['content'] === $lesson['starter']) {
                     continue;
@@ -79,12 +67,14 @@ final class GuidedLessonTest extends TestCase
                 ->from('lesson_questions as versions')
                 ->selectRaw('max(versions.version)')
                 ->whereColumn('versions.lesson_id', 'lessons.id'));
-        $this->assertSame(6 * count($publishedGuidedKeys) + 2, $currentExams->count());
+        $this->assertSame(array_sum(array_map(fn ($key) => count(GuidedLesson::find($key)['questions']), $publishedGuidedKeys)), $currentExams->count());
         $correctChoices = $currentExams
             ->join('question_options', 'question_options.lesson_question_id', '=', 'lesson_questions.id')
             ->where('question_options.is_correct', true)
             ->count();
-        $this->assertSame(4 * count($publishedGuidedKeys), $correctChoices);
+        $written = array_filter($publishedGuidedKeys, fn ($key) => (GuidedLesson::find($key)['questionFormat'] ?? null) === 'written-case');
+        $this->assertCount(22, $written);
+        $this->assertSame(4 * (count($publishedGuidedKeys) - count($written)), $correctChoices);
 
         $lesson = DB::table('lessons')->where('legacy_key', 'track-exam:laravel-architecture')->first();
         $this->actingAs(User::factory()->create());
@@ -109,12 +99,12 @@ final class GuidedLessonTest extends TestCase
             $this->assertSame(2, DB::table('content_source_links')->where('resource_type', 'lesson')
                 ->where('resource_id', $addition->id)->count());
             $this->getJson("/api/v1/lessons/{$addition->id}/questions")->assertOk()
-                ->assertJsonPath('data.version', GuidedLesson::find($key)['examVersion'] ?? 3)->assertJsonCount(6, 'data.questions');
+                ->assertJsonPath('data.version', GuidedLesson::find($key)['examVersion'] ?? 3)->assertJsonCount(count(GuidedLesson::find($key)['questions']), 'data.questions');
         }
         $base = "/api/v1/lessons/{$lesson->id}";
-        $this->getJson($base.'/questions')->assertJsonPath('data.version', 3)->assertJsonCount(0, 'data.questions.0.options');
+        $this->getJson($base.'/questions')->assertJsonPath('data.version', 4)->assertJsonCount(0, 'data.questions.0.options');
         $this->getJson($base)->assertJsonMissingPath('data.guidedLesson.questions')->assertJsonStructure(['data' => ['guidedLesson' => ['starter', 'solution', 'checks']]]);
-        $attempt = $this->postJson($base.'/practice-attempts')->assertCreated()->assertJsonPath('data.questionSetVersion', 3)->json('data');
+        $attempt = $this->postJson($base.'/practice-attempts')->assertCreated()->assertJsonPath('data.questionSetVersion', 4)->json('data');
         $attemptUrl = "/api/v1/practice-attempts/{$attempt['id']}";
         $questions = $this->getJson($attemptUrl)->assertOk()->json('data.questions');
         $this->assertSame($questions, $this->getJson($base.'/questions')->assertOk()->json('data.questions'));
@@ -133,9 +123,9 @@ final class GuidedLessonTest extends TestCase
         }
 
         $this->getJson($attemptUrl)->assertJsonPath('data.questions.0.response.feedback', null);
-        $this->getJson($base.'/answers?version=3')->assertForbidden();
+        $this->getJson($base.'/answers?version=4')->assertForbidden();
         $this->postJson($attemptUrl.'/complete')->assertOk()->assertJsonPath('data.score', 100);
-        $this->getJson($base.'/answers?version=3')->assertOk()->assertJsonCount(6, 'data.questions');
+        $this->getJson($base.'/answers?version=4')->assertOk()->assertJsonCount(6, 'data.questions');
     }
 
     public function test_explicit_upgrade_and_resume_keep_earlier_exam_responses(): void
@@ -152,9 +142,10 @@ final class GuidedLessonTest extends TestCase
         $this->putJson("/api/v1/practice-attempts/{$older}/responses/{$question['id']}", ['response' => ['selected' => [$selected]]])->assertOk();
 
         $this->seed(\Database\Seeders\PracticeQuestionSeeder::class);
-        $this->getJson($base.'/questions')->assertOk()->assertJsonPath('data.version', 2)->assertJsonPath('data.latestVersion', 3);
-        $current = $this->postJson($base.'/practice-attempts', ['latest' => true])
-            ->assertCreated()->assertJsonPath('data.questionSetVersion', 3)->json('data.id');
+        $this->getJson($base.'/questions')->assertOk()->assertJsonPath('data.version', 4)->assertJsonPath('data.attempt', null)
+            ->assertJsonPath('data.otherInProgress.0.id', $older);
+        $current = $this->postJson($base.'/practice-attempts')
+            ->assertCreated()->assertJsonPath('data.questionSetVersion', 4)->json('data.id');
         $this->assertNotSame($older, $current);
         $this->postJson($base.'/practice-attempts', ['latest' => true])->assertJsonPath('data.id', $current);
         $this->getJson($base.'/questions?attempt='.$current)->assertOk()->assertJsonPath('data.otherInProgress.0.id', $older);

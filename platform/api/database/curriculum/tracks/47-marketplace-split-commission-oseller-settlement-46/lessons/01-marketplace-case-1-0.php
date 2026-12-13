@@ -7,37 +7,18 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Marketplace · Case 1, apply it to the decision \'A buyer pays 100 with a platform fee of 10. How do you model the split?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Persist gross 100, seller allocation 90 and fee 10. Keep the commission rule snapshot.
+    'objective' => 'Reconstruct a 100-unit sale with platform commission and provider fee.',
+    'explanation' => 'A marketplace payment can be allocated across seller payable and platform revenue. Preserve the accepted split and commission rule. Provider processing fees and payout movement are separate facts whose accounting depends on the agreed responsibility.
 
-The core idea
-Record seller payable separately from platform revenue.
-
-Treat Marketplace · Case 1 as a contract at the boundary raised by this question: A buyer pays 100 with a platform fee of 10. How do you model the split? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Marketplace · Case 1 from the scenario input through the decision point to the result for \'A buyer pays 100 with a platform fee of 10. How do you model the split?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Marketplace · Case 1 and must resolve this concrete requirement: A buyer pays 100 with a platform fee of 10. How do you model the split? Acceptance evidence covers Persist gross 100, seller allocation 90 and fee 10, Keep the commission rule snapshot, Record seller payable separately from platform revenue, Account for provider fees and settlement separately, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Marketplace · Case 1 decision answers \'A buyer pays 100 with a platform fee of 10. How do you model the split?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Marketplace · Case 1 implementation answers \'A buyer pays 100 with a platform fee of 10. How do you model the split?\' without proving Persist gross 100, seller allocation 90 and fee 10. The result can appear correct while Account for provider fees and settlement separately remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Marketplace · Case 1 design for \'A buyer pays 100 with a platform fee of 10. How do you model the split?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Marketplace · Case 1 for \'A buyer pays 100 with a platform fee of 10. How do you model the split?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Persist gross 100, seller allocation 90 and fee 10. Keep the commission rule snapshot.',
-    'practical_example' => 'The team is implementing Marketplace · Case 1 and must resolve this concrete requirement: A buyer pays 100 with a platform fee of 10. How do you model the split? Acceptance evidence covers Persist gross 100, seller allocation 90 and fee 10, Keep the commission rule snapshot, Record seller payable separately from platform revenue, Account for provider fees and settlement separately, so the review can distinguish the intended result from a superficially successful implementation.',
+Show how the charge is allocated before the provider fee. Track platform revenue, provider expense, and seller payable independently. Explain why the payout statement does not redefine the original split.',
+    'plain_explanation' => 'A marketplace payment can be allocated across seller payable and platform revenue. Preserve the accepted split and commission rule. Provider processing fees and payout movement are separate facts whose accounting depends on the agreed responsibility.',
+    'practical_example' => 'Gross 100 splits into seller payable 90 and commission 10. The distinct platform fee expense of 3 does not reduce the seller’s 90 in this policy.',
     'interview_question' => 'A buyer pays 100 with a platform fee of 10. How do you model the split? Answer requirements: address Persist gross 100, seller allocation 90 and fee 10; Keep the commission rule snapshot; Record seller payable separately from platform revenue; Account for provider fees and settlement separately. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Persist gross 100, seller allocation 90 and fee 10. Keep the commission rule snapshot. Record seller payable separately from platform revenue. Persist gross 100, seller allocation 90 and fee 10. Keep the commission rule snapshot. The main failure to prevent is: The Marketplace · Case 1 implementation answers \'A buyer pays 100 with a platform fee of 10. How do you model the split?\' without proving Persist gross 100, seller allocation 90 and fee 10. The result can appear correct while Account for provider fees and settlement separately remains unverified, leaving the exact failure named by the question undetected. Verify Persist gross 100, seller allocation 90 and fee 10 with a focused assertion, state query, log, metric, or reproducible operational check for Marketplace · Case 1.',
+    'model_answer' => 'Persist gross 100, seller allocation 90 and fee 10. Keep the commission rule snapshot. Record seller payable separately from platform revenue. A marketplace payment can be allocated across seller payable and platform revenue. Preserve the accepted split and commission rule. Provider processing fees and payout movement are separate facts whose accounting depends on the agreed responsibility. Gross 100 splits into seller payable 90 and commission 10. The distinct platform fee expense of 3 does not reduce the seller’s 90 in this policy.',
     'code' => NULL,
-    'reference_solution' => 'Persist gross 100, seller allocation 90 and fee 10. Keep the commission rule snapshot. Record seller payable separately from platform revenue. Persist gross 100, seller allocation 90 and fee 10. Keep the commission rule snapshot. The main failure to prevent is: The Marketplace · Case 1 implementation answers \'A buyer pays 100 with a platform fee of 10. How do you model the split?\' without proving Persist gross 100, seller allocation 90 and fee 10. The result can appear correct while Account for provider fees and settlement separately remains unverified, leaving the exact failure named by the question undetected. Verify Persist gross 100, seller allocation 90 and fee 10 with a focused assertion, state query, log, metric, or reproducible operational check for Marketplace · Case 1.',
-    'common_mistake' => 'The Marketplace · Case 1 implementation answers \'A buyer pays 100 with a platform fee of 10. How do you model the split?\' without proving Persist gross 100, seller allocation 90 and fee 10. The result can appear correct while Account for provider fees and settlement separately remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Marketplace · Case 1 implementation answers \'A buyer pays 100 with a platform fee of 10. How do you model the split?\' without proving Persist gross 100, seller allocation 90 and fee 10. The result can appear correct while Account for provider fees and settlement separately remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Persist gross 100, seller allocation 90 and fee 10. Keep the commission rule snapshot. Record seller payable separately from platform revenue. A marketplace payment can be allocated across seller payable and platform revenue. Preserve the accepted split and commission rule. Provider processing fees and payout movement are separate facts whose accounting depends on the agreed responsibility. Gross 100 splits into seller payable 90 and commission 10. The distinct platform fee expense of 3 does not reduce the seller’s 90 in this policy.',
+    'common_mistake' => 'Distinguish what was agreed with the seller from what the provider deducts from the platform.',
+    'pitfall' => 'Distinguish what was agreed with the seller from what the provider deducts from the platform.',
   ),
   'content' => 
   array (

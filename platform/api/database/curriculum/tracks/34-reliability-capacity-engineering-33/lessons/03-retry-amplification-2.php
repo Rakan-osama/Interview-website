@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Retry amplification, apply it to the decision \'Three service layers each retry a failing request three times. Why can this make an outage worse?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Count attempts across layers and establish an end-to-end retry/deadline budget with clear ownership. Retry only appropriate transient failures, add jitter and backpressure, and protect dependencies with limits or isolation.
+    'objective' => 'Stop an upstream retry wrapper from multiplying the leaf retry budget.',
+    'explanation' => 'Retries at several layers multiply their maximum attempts. If each of three layers can make three tries, one call can become 27 leaf attempts. Choose a retry owner and cap timing and total work.
 
-The core idea
-Ensure writes are safe to retry and monitor amplification; blindly increasing timeouts or retries worsens saturation.
-
-Treat Retry amplification as a contract at the boundary raised by this question: Three service layers each retry a failing request three times. Why can this make an outage worse? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Retry amplification from the scenario input through the decision point to the result for \'Three service layers each retry a failing request three times. Why can this make an outage worse?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Retry amplification and must resolve this concrete requirement: Three service layers each retry a failing request three times. Why can this make an outage worse? Acceptance evidence covers amplification, shared budget, safe retry, jitter limits, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Retry amplification decision answers \'Three service layers each retry a failing request three times. Why can this make an outage worse?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Retry amplification implementation answers \'Three service layers each retry a failing request three times. Why can this make an outage worse?\' without proving amplification. The result can appear correct while jitter limits remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Retry amplification design for \'Three service layers each retry a failing request three times. Why can this make an outage worse?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Retry amplification for \'Three service layers each retry a failing request three times. Why can this make an outage worse?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Count attempts across layers and establish an end-to-end retry/deadline budget with clear ownership. Retry only appropriate transient failures, add jitter and backpressure, and protect dependencies with limits or isolation.',
-    'practical_example' => 'The team is implementing Retry amplification and must resolve this concrete requirement: Three service layers each retry a failing request three times. Why can this make an outage worse? Acceptance evidence covers amplification, shared budget, safe retry, jitter limits, so the review can distinguish the intended result from a superficially successful implementation.',
+Run the deterministic failure model across gateway, service, and client layers. Leave retry ownership with the downstream client in this model by making upstream layers forward once. Verify the leaf retry count on full failure and on an early success.',
+    'plain_explanation' => 'Retries at several layers multiply their maximum attempts. If each of three layers can make three tries, one call can become 27 leaf attempts. Choose a retry owner and cap timing and total work.',
+    'practical_example' => 'Starter allows 27 leaf attempts during an outage. Fixed limits them to 3.',
     'interview_question' => 'Three service layers each retry a failing request three times. Why can this make an outage worse? Answer requirements: address amplification; shared budget; safe retry; jitter limits. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Count attempts across layers and establish an end-to-end retry/deadline budget with clear ownership. Retry only appropriate transient failures, add jitter and backpressure, and protect dependencies with limits or isolation. Ensure writes are safe to retry and monitor amplification; blindly increasing timeouts or retries worsens saturation. Count attempts across layers and establish an end-to-end retry/deadline budget with clear ownership. Retry only appropriate transient failures, add jitter and backpressure, and protect dependencies with limits or isolation. The main failure to prevent is: The Retry amplification implementation answers \'Three service layers each retry a failing request three times. Why can this make an outage worse?\' without proving amplification. The result can appear correct while jitter limits remains unverified, leaving the exact failure named by the question undetected. Verify amplification with a focused assertion, state query, log, metric, or reproducible operational check for Retry amplification.',
+    'model_answer' => 'Count attempts across layers and establish an end-to-end retry/deadline budget with clear ownership. Retry only appropriate transient failures, add jitter and backpressure, and protect dependencies with limits or isolation. Ensure writes are safe to retry and monitor amplification; blindly increasing timeouts or retries worsens saturation. Retries at several layers multiply their maximum attempts. If each of three layers can make three tries, one call can become 27 leaf attempts. Choose a retry owner and cap timing and total work. Starter allows 27 leaf attempts during an outage. Fixed limits them to 3.',
     'code' => NULL,
-    'reference_solution' => 'Count attempts across layers and establish an end-to-end retry/deadline budget with clear ownership. Retry only appropriate transient failures, add jitter and backpressure, and protect dependencies with limits or isolation. Ensure writes are safe to retry and monitor amplification; blindly increasing timeouts or retries worsens saturation. Count attempts across layers and establish an end-to-end retry/deadline budget with clear ownership. Retry only appropriate transient failures, add jitter and backpressure, and protect dependencies with limits or isolation. The main failure to prevent is: The Retry amplification implementation answers \'Three service layers each retry a failing request three times. Why can this make an outage worse?\' without proving amplification. The result can appear correct while jitter limits remains unverified, leaving the exact failure named by the question undetected. Verify amplification with a focused assertion, state query, log, metric, or reproducible operational check for Retry amplification.',
-    'common_mistake' => 'The Retry amplification implementation answers \'Three service layers each retry a failing request three times. Why can this make an outage worse?\' without proving amplification. The result can appear correct while jitter limits remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Retry amplification implementation answers \'Three service layers each retry a failing request three times. Why can this make an outage worse?\' without proving amplification. The result can appear correct while jitter limits remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Count attempts across layers and establish an end-to-end retry/deadline budget with clear ownership. Retry only appropriate transient failures, add jitter and backpressure, and protect dependencies with limits or isolation. Ensure writes are safe to retry and monitor amplification; blindly increasing timeouts or retries worsens saturation. Retries at several layers multiply their maximum attempts. If each of three layers can make three tries, one call can become 27 leaf attempts. Choose a retry owner and cap timing and total work. Starter allows 27 leaf attempts during an outage. Fixed limits them to 3.',
+    'common_mistake' => 'The `attempt` helper may call its input multiple times. Count nested uses.',
+    'pitfall' => 'The `attempt` helper may call its input multiple times. Count nested uses.',
   ),
   'content' => 
   array (

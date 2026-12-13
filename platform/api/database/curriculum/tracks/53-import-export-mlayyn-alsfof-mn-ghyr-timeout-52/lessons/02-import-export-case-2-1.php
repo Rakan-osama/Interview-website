@@ -7,37 +7,18 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Import & Export · Case 2, apply it to the decision \'How do you make chunk retries safe after a crash?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Assign stable source and business identities. Enforce row and domain uniqueness.
+    'objective' => 'Recover an import chunk after its worker crashes just after committing.',
+    'explanation' => 'A chunk may commit but lose its acknowledgment. Record stable import and row identities and the relevant domain uniqueness. Update durable progress consistently with effects so a retry can safely distinguish completed and pending rows.
 
-The core idea
-Commit effects with consistent progress.
-
-Treat Import & Export · Case 2 as a contract at the boundary raised by this question: How do you make chunk retries safe after a crash? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Import & Export · Case 2 from the scenario input through the decision point to the result for \'How do you make chunk retries safe after a crash?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Import & Export · Case 2 and must resolve this concrete requirement: How do you make chunk retries safe after a crash? Acceptance evidence covers Assign stable source and business identities, Enforce row and domain uniqueness, Commit effects with consistent progress, Test crash before and after acknowledgment, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Import & Export · Case 2 decision answers \'How do you make chunk retries safe after a crash?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Import & Export · Case 2 implementation answers \'How do you make chunk retries safe after a crash?\' without proving Assign stable source and business identities. The result can appear correct while Test crash before and after acknowledgment remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Import & Export · Case 2 design for \'How do you make chunk retries safe after a crash?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Import & Export · Case 2 for \'How do you make chunk retries safe after a crash?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Assign stable source and business identities. Enforce row and domain uniqueness.',
-    'practical_example' => 'The team is implementing Import & Export · Case 2 and must resolve this concrete requirement: How do you make chunk retries safe after a crash? Acceptance evidence covers Assign stable source and business identities, Enforce row and domain uniqueness, Commit effects with consistent progress, Test crash before and after acknowledgment, so the review can distinguish the intended result from a superficially successful implementation.',
+Choose stable identities for source rows and customer business records. Check what progress and row state already committed. Return the existing outcomes on replay rather than adding rows twice.',
+    'plain_explanation' => 'A chunk may commit but lose its acknowledgment. Record stable import and row identities and the relevant domain uniqueness. Update durable progress consistently with effects so a retry can safely distinguish completed and pending rows.',
+    'practical_example' => 'Replay finds the recorded accepted and rejected results. Durable progress and the business effects stay consistent and no customer update is repeated logically.',
     'interview_question' => 'How do you make chunk retries safe after a crash? Answer requirements: address Assign stable source and business identities; Enforce row and domain uniqueness; Commit effects with consistent progress; Test crash before and after acknowledgment. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Assign stable source and business identities. Enforce row and domain uniqueness. Commit effects with consistent progress. Assign stable source and business identities. Enforce row and domain uniqueness. The main failure to prevent is: The Import & Export · Case 2 implementation answers \'How do you make chunk retries safe after a crash?\' without proving Assign stable source and business identities. The result can appear correct while Test crash before and after acknowledgment remains unverified, leaving the exact failure named by the question undetected. Verify Assign stable source and business identities with a focused assertion, state query, log, metric, or reproducible operational check for Import & Export · Case 2.',
+    'model_answer' => 'Assign stable source and business identities. Enforce row and domain uniqueness. Commit effects with consistent progress. A chunk may commit but lose its acknowledgment. Record stable import and row identities and the relevant domain uniqueness. Update durable progress consistently with effects so a retry can safely distinguish completed and pending rows. Replay finds the recorded accepted and rejected results. Durable progress and the business effects stay consistent and no customer update is repeated logically.',
     'code' => NULL,
-    'reference_solution' => 'Assign stable source and business identities. Enforce row and domain uniqueness. Commit effects with consistent progress. Assign stable source and business identities. Enforce row and domain uniqueness. The main failure to prevent is: The Import & Export · Case 2 implementation answers \'How do you make chunk retries safe after a crash?\' without proving Assign stable source and business identities. The result can appear correct while Test crash before and after acknowledgment remains unverified, leaving the exact failure named by the question undetected. Verify Assign stable source and business identities with a focused assertion, state query, log, metric, or reproducible operational check for Import & Export · Case 2.',
-    'common_mistake' => 'The Import & Export · Case 2 implementation answers \'How do you make chunk retries safe after a crash?\' without proving Assign stable source and business identities. The result can appear correct while Test crash before and after acknowledgment remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Import & Export · Case 2 implementation answers \'How do you make chunk retries safe after a crash?\' without proving Assign stable source and business identities. The result can appear correct while Test crash before and after acknowledgment remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Assign stable source and business identities. Enforce row and domain uniqueness. Commit effects with consistent progress. A chunk may commit but lose its acknowledgment. Record stable import and row identities and the relevant domain uniqueness. Update durable progress consistently with effects so a retry can safely distinguish completed and pending rows. Replay finds the recorded accepted and rejected results. Durable progress and the business effects stay consistent and no customer update is repeated logically.',
+    'common_mistake' => 'A queue acknowledgment and a database commit belong to different boundaries.',
+    'pitfall' => 'A queue acknowledgment and a database commit belong to different boundaries.',
   ),
   'content' => 
   array (

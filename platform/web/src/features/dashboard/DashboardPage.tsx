@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import {
-  ArrowRight, BarChart3, BookOpenCheck, Brain, CalendarDays, CircleAlert, Flame,
+  ArrowRight, BarChart3, BookOpenCheck, Brain, CalendarDays, CircleAlert, Flame, ClipboardList, CodeXml, MessagesSquare,
   Lightbulb, RefreshCw, Sparkles, Target, TrendingUp,
 } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
@@ -60,9 +60,15 @@ export default function DashboardPage() {
 
   return <div className="page dashboard-page">
     <header className="dashboard-hero">
-      <div><span className="eyebrow">Training dashboard</span><h1>{dashboardHeadline(data)}</h1><p>See what you have completed, how well you apply each skill, and the next focused action that will move you forward.</p><Link className="button" to={primaryAction.href}>{primaryAction.actionLabel}<ArrowRight size={18} /></Link></div>
+      <div><span className="eyebrow">Training dashboard</span><h1>{dashboardHeadline(data)}</h1><p>{primaryAction.title}</p><Link className="button" to={primaryAction.href}>{primaryAction.actionLabel}<ArrowRight size={18} /></Link></div>
       <OverallProgress summary={data.summary} />
     </header>
+
+    <nav className="dashboard-practice" aria-label="Interview and practice">
+      <Link to="/interview-studio"><MessagesSquare /><span><strong>Interview Studio</strong><small>Start or resume a mock interview</small></span><ArrowRight /></Link>
+      <Link to="/questions"><ClipboardList /><span><strong>Question bank</strong><small>Search by skill and difficulty</small></span><ArrowRight /></Link>
+      <Link to="/labs"><CodeXml /><span><strong>Engineering labs</strong><small>SQL plans, code review and design</small></span><ArrowRight /></Link>
+    </nav>
 
     <section className="dashboard-metrics" aria-label="Training summary">
       <Metric icon={<BookOpenCheck />} label="Lessons completed" value={`${data.completedLessons} / ${data.totalLessons}`} detail={`${data.completionPercentage}% of the curriculum`} />
@@ -162,10 +168,10 @@ function DashboardError({ error, retry }: { error: unknown; retry: () => void })
 }
 
 function dashboardHeadline(data: Dashboard): string {
-  if (data.attemptedQuestions === 0) return "Build your first progress signal.";
-  if (data.lessonsReadyForRetry > 0) return `${data.lessonsReadyForRetry} lesson${data.lessonsReadyForRetry === 1 ? "" : "s"} need another focused pass.`;
-  if (data.averageScore >= 80) return "Your practice evidence is getting stronger.";
-  return "Turn your latest feedback into progress.";
+  if (data.attemptedQuestions === 0) return "Start learning";
+  if (data.lessonsReadyForRetry > 0) return `${data.lessonsReadyForRetry} lesson${data.lessonsReadyForRetry === 1 ? " is" : "s are"} ready to retry`;
+  if (data.averageScore >= 80) return "Keep practicing";
+  return "Continue your training";
 }
 
 function weeklyChange(momentum: Momentum): string {

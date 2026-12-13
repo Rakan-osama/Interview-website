@@ -7,37 +7,18 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Payments · Case 2, apply it to the decision \'How do you secure and process payment webhooks?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Verify raw-body signature and provider account. Validate business amount, currency and reference.
+    'objective' => 'Design the payment webhook boundary for a multi-account shop.',
+    'explanation' => 'Webhook authenticity and business validity are separate checks. Verify the provider’s signature over the required original bytes, then validate the expected account, reference, currency, and amount. Record accepted delivery durably before acknowledging it.
 
-The core idea
-Persist a durable unique inbox record before acknowledgment.
-
-Treat Payments · Case 2 as a contract at the boundary raised by this question: How do you secure and process payment webhooks? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Payments · Case 2 from the scenario input through the decision point to the result for \'How do you secure and process payment webhooks?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Payments · Case 2 and must resolve this concrete requirement: How do you secure and process payment webhooks? Acceptance evidence covers Verify raw-body signature and provider account, Validate business amount, currency and reference, Persist a durable unique inbox record before acknowledgment, Apply effect and processed status transactionally, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Payments · Case 2 decision answers \'How do you secure and process payment webhooks?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Payments · Case 2 implementation answers \'How do you secure and process payment webhooks?\' without proving Verify raw-body signature and provider account. The result can appear correct while Apply effect and processed status transactionally remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Payments · Case 2 design for \'How do you secure and process payment webhooks?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Payments · Case 2 for \'How do you secure and process payment webhooks?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Verify raw-body signature and provider account. Validate business amount, currency and reference.',
-    'practical_example' => 'The team is implementing Payments · Case 2 and must resolve this concrete requirement: How do you secure and process payment webhooks? Acceptance evidence covers Verify raw-body signature and provider account, Validate business amount, currency and reference, Persist a durable unique inbox record before acknowledgment, Apply effect and processed status transactionally, so the review can distinguish the intended result from a superficially successful implementation.',
+Place signature and account checks before trusted processing. Separate unique inbox persistence from the business effect. Decide when to acknowledge and how the application handles wrong currency or a replay.',
+    'plain_explanation' => 'Webhook authenticity and business validity are separate checks. Verify the provider’s signature over the required original bytes, then validate the expected account, reference, currency, and amount. Record accepted delivery durably before acknowledging it.',
+    'practical_example' => 'Only verified, scoped events can affect the matching payment. Accepted delivery is durable before acknowledgment and repeated effects are prevented.',
     'interview_question' => 'How do you secure and process payment webhooks? Answer requirements: address Verify raw-body signature and provider account; Validate business amount, currency and reference; Persist a durable unique inbox record before acknowledgment; Apply effect and processed status transactionally. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Verify raw-body signature and provider account. Validate business amount, currency and reference. Persist a durable unique inbox record before acknowledgment. Verify raw-body signature and provider account. Validate business amount, currency and reference. The main failure to prevent is: The Payments · Case 2 implementation answers \'How do you secure and process payment webhooks?\' without proving Verify raw-body signature and provider account. The result can appear correct while Apply effect and processed status transactionally remains unverified, leaving the exact failure named by the question undetected. Verify Verify raw-body signature and provider account with a focused assertion, state query, log, metric, or reproducible operational check for Payments · Case 2.',
+    'model_answer' => 'Verify raw-body signature and provider account. Validate business amount, currency and reference. Persist a durable unique inbox record before acknowledgment. Webhook authenticity and business validity are separate checks. Verify the provider’s signature over the required original bytes, then validate the expected account, reference, currency, and amount. Record accepted delivery durably before acknowledging it. Only verified, scoped events can affect the matching payment. Accepted delivery is durable before acknowledgment and repeated effects are prevented.',
     'code' => NULL,
-    'reference_solution' => 'Verify raw-body signature and provider account. Validate business amount, currency and reference. Persist a durable unique inbox record before acknowledgment. Verify raw-body signature and provider account. Validate business amount, currency and reference. The main failure to prevent is: The Payments · Case 2 implementation answers \'How do you secure and process payment webhooks?\' without proving Verify raw-body signature and provider account. The result can appear correct while Apply effect and processed status transactionally remains unverified, leaving the exact failure named by the question undetected. Verify Verify raw-body signature and provider account with a focused assertion, state query, log, metric, or reproducible operational check for Payments · Case 2.',
-    'common_mistake' => 'The Payments · Case 2 implementation answers \'How do you secure and process payment webhooks?\' without proving Verify raw-body signature and provider account. The result can appear correct while Apply effect and processed status transactionally remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Payments · Case 2 implementation answers \'How do you secure and process payment webhooks?\' without proving Verify raw-body signature and provider account. The result can appear correct while Apply effect and processed status transactionally remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Verify raw-body signature and provider account. Validate business amount, currency and reference. Persist a durable unique inbox record before acknowledgment. Webhook authenticity and business validity are separate checks. Verify the provider’s signature over the required original bytes, then validate the expected account, reference, currency, and amount. Record accepted delivery durably before acknowledging it. Only verified, scoped events can affect the matching payment. Accepted delivery is durable before acknowledgment and repeated effects are prevented.',
+    'common_mistake' => 'Signature success does not prove this event matches what your customer agreed to pay.',
+    'pitfall' => 'Signature success does not prove this event matches what your customer agreed to pay.',
   ),
   'content' => 
   array (

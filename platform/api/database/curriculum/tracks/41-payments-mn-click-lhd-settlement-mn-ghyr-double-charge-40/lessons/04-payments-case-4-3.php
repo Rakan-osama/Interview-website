@@ -7,37 +7,18 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Payments · Case 4, apply it to the decision \'Explain authorization, capture, settlement and refund.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Authorization approves or reserves subject to method rules. Capture initiates collection under provider rules.
+    'objective' => 'Interpret a payment history without treating one stage as proof of the next.',
+    'explanation' => 'Payments can move through authorization, capture, settlement, and refund stages. Authorization is permission or a hold, capture requests collection, settlement concerns movement/availability of funds, and refund is its own workflow. Exact meaning and timing depend on the provider and method.
 
-The core idea
-Settlement is a separate funds movement stage.
-
-Treat Payments · Case 4 as a contract at the boundary raised by this question: Explain authorization, capture, settlement and refund. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Payments · Case 4 from the scenario input through the decision point to the result for \'Explain authorization, capture, settlement and refund.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Payments · Case 4 and must resolve this concrete requirement: Explain authorization, capture, settlement and refund. Acceptance evidence covers Authorization approves or reserves subject to method rules, Capture initiates collection under provider rules, Settlement is a separate funds movement stage, Refund is a separate return workflow, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Payments · Case 4 decision answers \'Explain authorization, capture, settlement and refund.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Payments · Case 4 implementation answers \'Explain authorization, capture, settlement and refund.\' without proving Authorization approves or reserves subject to method rules. The result can appear correct while Refund is a separate return workflow remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Payments · Case 4 design for \'Explain authorization, capture, settlement and refund.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Payments · Case 4 for \'Explain authorization, capture, settlement and refund.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Authorization approves or reserves subject to method rules. Capture initiates collection under provider rules.',
-    'practical_example' => 'The team is implementing Payments · Case 4 and must resolve this concrete requirement: Explain authorization, capture, settlement and refund. Acceptance evidence covers Authorization approves or reserves subject to method rules, Capture initiates collection under provider rules, Settlement is a separate funds movement stage, Refund is a separate return workflow, so the review can distinguish the intended result from a superficially successful implementation.',
+Identify which stage meets the order’s shipping condition. Separate the captured amount from authorization and settlement amounts. Describe why a pending refund remains separate from the original capture.',
+    'plain_explanation' => 'Payments can move through authorization, capture, settlement, and refund stages. Authorization is permission or a hold, capture requests collection, settlement concerns movement/availability of funds, and refund is its own workflow. Exact meaning and timing depend on the provider and method.',
+    'practical_example' => 'Shipping can be allowed by verified capture under the stated policy. Settlement and refund each have separate status and reconciliation evidence.',
     'interview_question' => 'Explain authorization, capture, settlement and refund. Answer requirements: address Authorization approves or reserves subject to method rules; Capture initiates collection under provider rules; Settlement is a separate funds movement stage; Refund is a separate return workflow. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Authorization approves or reserves subject to method rules. Capture initiates collection under provider rules. Settlement is a separate funds movement stage. Authorization approves or reserves subject to method rules. Capture initiates collection under provider rules. The main failure to prevent is: The Payments · Case 4 implementation answers \'Explain authorization, capture, settlement and refund.\' without proving Authorization approves or reserves subject to method rules. The result can appear correct while Refund is a separate return workflow remains unverified, leaving the exact failure named by the question undetected. Verify Authorization approves or reserves subject to method rules with a focused assertion, state query, log, metric, or reproducible operational check for Payments · Case 4.',
+    'model_answer' => 'Authorization approves or reserves subject to method rules. Capture initiates collection under provider rules. Settlement is a separate funds movement stage. Payments can move through authorization, capture, settlement, and refund stages. Authorization is permission or a hold, capture requests collection, settlement concerns movement/availability of funds, and refund is its own workflow. Exact meaning and timing depend on the provider and method. Shipping can be allowed by verified capture under the stated policy. Settlement and refund each have separate status and reconciliation evidence.',
     'code' => NULL,
-    'reference_solution' => 'Authorization approves or reserves subject to method rules. Capture initiates collection under provider rules. Settlement is a separate funds movement stage. Authorization approves or reserves subject to method rules. Capture initiates collection under provider rules. The main failure to prevent is: The Payments · Case 4 implementation answers \'Explain authorization, capture, settlement and refund.\' without proving Authorization approves or reserves subject to method rules. The result can appear correct while Refund is a separate return workflow remains unverified, leaving the exact failure named by the question undetected. Verify Authorization approves or reserves subject to method rules with a focused assertion, state query, log, metric, or reproducible operational check for Payments · Case 4.',
-    'common_mistake' => 'The Payments · Case 4 implementation answers \'Explain authorization, capture, settlement and refund.\' without proving Authorization approves or reserves subject to method rules. The result can appear correct while Refund is a separate return workflow remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Payments · Case 4 implementation answers \'Explain authorization, capture, settlement and refund.\' without proving Authorization approves or reserves subject to method rules. The result can appear correct while Refund is a separate return workflow remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Authorization approves or reserves subject to method rules. Capture initiates collection under provider rules. Settlement is a separate funds movement stage. Payments can move through authorization, capture, settlement, and refund stages. Authorization is permission or a hold, capture requests collection, settlement concerns movement/availability of funds, and refund is its own workflow. Exact meaning and timing depend on the provider and method. Shipping can be allowed by verified capture under the stated policy. Settlement and refund each have separate status and reconciliation evidence.',
+    'common_mistake' => 'The original authorization amount is a different observation from the amount later captured.',
+    'pitfall' => 'The original authorization amount is a different observation from the amount later captured.',
   ),
   'content' => 
   array (

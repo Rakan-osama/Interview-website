@@ -7,33 +7,14 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Production Multi-stage Dockerfiles and Build Cache, apply it to the decision \'Design a multi-stage build for the Laravel API and Vite SPA. Explain stage responsibilities, cache-friendly ordering, final-image contents, reproducibility, and how CI proves the image runs before publication.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Multi-stage builds separate compilation from runtime, copying only required artifacts into a smaller final image. Effective caching depends on stable inputs, deterministic dependency locks, BuildKit cache mounts, and an instruction order aligned with change frequency.
+    'objective' => 'Repair a PHP image build that reinstalls dependencies on every source edit and ships build tools.',
+    'explanation' => 'Docker reuses cached instruction results when their inputs match. Composer’s locked dependency list changes less often than application source. Copy the lockfile first so a small PHP edit can preserve the dependency layer.
 
-The core idea
-Each named stage has its own base and layer graph.
-
-Treat Production Multi-stage Dockerfiles and Build Cache as a contract at the boundary raised by this question: Design a multi-stage build for the Laravel API and Vite SPA. Explain stage responsibilities, cache-friendly ordering, final-image contents, reproducibility, and how CI proves the image runs before publication. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Production Multi-stage Dockerfiles and Build Cache from the scenario input through the decision point to the result for \'Design a multi-stage build for the Laravel API and Vite SPA. Explain stage responsibilities, cache-friendly ordering, final-image contents, reproducibility, and how CI proves the image runs before publication.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-A Laravel and React deployment currently installs Node, Composer, compilers, and development packages in production. Releases are 1.8 GB, builds are slow, and security scans report tools the application never uses at runtime.
-
-A defensible Production Multi-stage Dockerfiles and Build Cache decision answers \'Design a multi-stage build for the Laravel API and Vite SPA. Explain stage responsibilities, cache-friendly ordering, final-image contents, reproducibility, and how CI proves the image runs before publication.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-An early source COPY invalidates dependency layers or a runtime extension is present only in the builder. Every build reinstalls dependencies, or the published container fails immediately at startup.
-
-Correct the Production Multi-stage Dockerfiles and Build Cache design for \'Design a multi-stage build for the Laravel API and Vite SPA. Explain stage responsibilities, cache-friendly ordering, final-image contents, reproducibility, and how CI proves the image runs before publication.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Production Multi-stage Dockerfiles and Build Cache for \'Design a multi-stage build for the Laravel API and Vite SPA. Explain stage responsibilities, cache-friendly ordering, final-image contents, reproducibility, and how CI proves the image runs before publication.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Multi-stage builds separate compilation from runtime, copying only required artifacts into a smaller final image. Effective caching depends on stable inputs, deterministic dependency locks, BuildKit cache mounts, and an instruction order aligned with change frequency.',
-    'practical_example' => 'A Laravel and React deployment currently installs Node, Composer, compilers, and development packages in production. Releases are 1.8 GB, builds are slow, and security scans report tools the application never uses at runtime.',
+Find the instruction that changes on every PHP edit. Use a build stage and copy only runtime inputs into the final stage. Predict cache results for a source edit, then for a lockfile edit.',
+    'plain_explanation' => 'Docker reuses cached instruction results when their inputs match. Composer’s locked dependency list changes less often than application source. Copy the lockfile first so a small PHP edit can preserve the dependency layer.',
+    'practical_example' => 'A source-only edit reuses dependency installation. A lockfile edit rebuilds it. The final stage contains the app and installed dependencies.',
     'interview_question' => 'Design a multi-stage build for the Laravel API and Vite SPA. Explain stage responsibilities, cache-friendly ordering, final-image contents, reproducibility, and how CI proves the image runs before publication.',
-    'model_answer' => 'Multi-stage builds separate compilation from runtime, copying only required artifacts into a smaller final image. Effective caching depends on stable inputs, deterministic dependency locks, BuildKit cache mounts, and an instruction order aligned with change frequency. Each named stage has its own base and layer graph. Multi-stage builds separate compilation from runtime, copying only required artifacts into a smaller final image. Effective caching depends on stable inputs, deterministic dependency locks, BuildKit cache mounts, and an instruction order aligned with change frequency. The main failure to prevent is: An early source COPY invalidates dependency layers or a runtime extension is present only in the builder. Every build reinstalls dependencies, or the published container fails immediately at startup. Verify Stage separation with a focused assertion, state query, log, metric, or reproducible operational check for Production Multi-stage Dockerfiles and Build Cache.',
+    'model_answer' => 'Multi-stage builds separate compilation from runtime, copying only required artifacts into a smaller final image. Effective caching depends on stable inputs, deterministic dependency locks, BuildKit cache mounts, and an instruction order aligned with change frequency. Each named stage has its own base and layer graph. Docker reuses cached instruction results when their inputs match. Composer’s locked dependency list changes less often than application source. Copy the lockfile first so a small PHP edit can preserve the dependency layer. A source-only edit reuses dependency installation. A lockfile edit rebuilds it. The final stage contains the app and installed dependencies.',
     'code' => 'FROM node:22-alpine AS web
 WORKDIR /src
 COPY pnpm-lock.yaml package.json pnpm-workspace.yaml ./
@@ -44,9 +25,9 @@ RUN pnpm --dir platform/web build
 
 FROM php:8.3-fpm-alpine AS runtime
 COPY --from=web /src/platform/web/dist /var/www/html/public',
-    'reference_solution' => 'Multi-stage builds separate compilation from runtime, copying only required artifacts into a smaller final image. Effective caching depends on stable inputs, deterministic dependency locks, BuildKit cache mounts, and an instruction order aligned with change frequency. Each named stage has its own base and layer graph. Multi-stage builds separate compilation from runtime, copying only required artifacts into a smaller final image. Effective caching depends on stable inputs, deterministic dependency locks, BuildKit cache mounts, and an instruction order aligned with change frequency. The main failure to prevent is: An early source COPY invalidates dependency layers or a runtime extension is present only in the builder. Every build reinstalls dependencies, or the published container fails immediately at startup. Verify Stage separation with a focused assertion, state query, log, metric, or reproducible operational check for Production Multi-stage Dockerfiles and Build Cache.',
-    'common_mistake' => 'An early source COPY invalidates dependency layers or a runtime extension is present only in the builder. Every build reinstalls dependencies, or the published container fails immediately at startup.',
-    'pitfall' => 'An early source COPY invalidates dependency layers or a runtime extension is present only in the builder. Every build reinstalls dependencies, or the published container fails immediately at startup.',
+    'reference_solution' => 'Multi-stage builds separate compilation from runtime, copying only required artifacts into a smaller final image. Effective caching depends on stable inputs, deterministic dependency locks, BuildKit cache mounts, and an instruction order aligned with change frequency. Each named stage has its own base and layer graph. Docker reuses cached instruction results when their inputs match. Composer’s locked dependency list changes less often than application source. Copy the lockfile first so a small PHP edit can preserve the dependency layer. A source-only edit reuses dependency installation. A lockfile edit rebuilds it. The final stage contains the app and installed dependencies.',
+    'common_mistake' => 'If Composer scripts need source, run them once the relevant source is present.',
+    'pitfall' => 'If Composer scripts need source, run them once the relevant source is present.',
   ),
   'content' => 
   array (

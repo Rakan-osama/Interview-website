@@ -48,8 +48,10 @@ export function GuidedLessonView({ lesson, content, startExam, embedded = false,
 
 function GuidedSources({ lesson, content, startExam }: GuidedProps) {
   const sources = Array.from(new Map([...lesson.sources, ...(lesson.teaching?.references ?? [])].map((source) => [source.url, source])).values());
-  return <section className="lesson-block">
+  return <section id="guided-sources" className="lesson-block">
     <h3>Sources</h3>
+    {sources.some(s=>s.url.includes("laravel.com/")) && <p>This application uses Laravel 12. Check the <a href="https://laravel.com/php/docs/releases">Laravel 13 release notes</a> when applying examples to a newer project. Confirm the installed framework with <code>php artisan --version</code>.</p>}
+    {sources.some(s=>s.url.includes("php.net/")) && <p>Check the runtime with <code>php -v</code> before trying newer syntax. The local API uses PHP 8.5. See <a href="https://www.php.net/supported-versions.php">PHP release support</a> for the 8.6 migration guide.</p>}
     <ul>{sources.map((source) => {
       const metadata = content?.sources.find((item) => item.url === source.url);
       return <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.title}</a>{metadata && <p>{[metadata.applicableVersion, metadata.sectionLocator].filter(Boolean).join(" — ")}</p>}</li>;
@@ -89,12 +91,14 @@ export function GuidedPhpLesson({ lesson, content, startExam, embedded = false, 
 function GuidedOpening({ lesson, visuals, overview }: { lesson: GuidedLesson; visuals?: ReactNode; overview?: ReactNode }) {
   const { presentation, opening, interview, focusedPractice } = lesson.teaching ?? {};
   return <>
-    {presentation === "deep" && <nav className="lesson-toc" aria-label="On this page"><strong>On this page</strong>
+    <nav className="lesson-toc" aria-label="On this page"><strong>On this page</strong>
       <ol><li><a href="#core-idea">Core idea</a></li>
         <li><a href="#how-it-works">{focusedPractice ? "Explanation and examples" : "Walkthrough"}</a></li>
         {interview && <li><a href="#in-the-interview">Interview practice</a></li>}
-        <li><a href="#exercise">{focusedPractice ? "Lesson practice" : "Exercise"}</a></li></ol>
-    </nav>}
+        <li><a href="#exercise">{focusedPractice ? "Lesson practice" : "Exercise"}</a></li>
+        <li><a href="#guided-sources">Sources</a></li>
+      </ol>
+    </nav>
     {opening && <WorkedExample {...opening} />}
     {overview}
     {presentation === "scenario" && visuals}

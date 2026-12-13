@@ -7,37 +7,18 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Test boundaries, apply it to the decision \'Choose unit, feature and integration tests for a checkout flow. What should each prove?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Unit-test pricing and state rules, feature-test validation/authorization and response contracts, and integration-test database constraints and provider adapters. Cover failures and retries as well as the happy path.
+    'objective' => 'Map three failures in a reservation service to the test boundaries that can observe them.',
+    'explanation' => 'Choose the smallest test boundary that can observe the failure. A pure test can verify arithmetic cheaply. A database integration test can observe a database constraint, and an HTTP feature test can observe routing, validation, and serialized error behavior.
 
-The core idea
-Mock external boundaries deliberately and do not mistake a fully mocked feature test for end-to-end verification.
-
-Treat Test boundaries as a contract at the boundary raised by this question: Choose unit, feature and integration tests for a checkout flow. What should each prove? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Test boundaries from the scenario input through the decision point to the result for \'Choose unit, feature and integration tests for a checkout flow. What should each prove?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Test boundaries and must resolve this concrete requirement: Choose unit, feature and integration tests for a checkout flow. What should each prove? Acceptance evidence covers unit rules, feature contract, integration real, failure cases, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Test boundaries decision answers \'Choose unit, feature and integration tests for a checkout flow. What should each prove?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Test boundaries implementation answers \'Choose unit, feature and integration tests for a checkout flow. What should each prove?\' without proving unit rules. The result can appear correct while failure cases remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Test boundaries design for \'Choose unit, feature and integration tests for a checkout flow. What should each prove?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Test boundaries for \'Choose unit, feature and integration tests for a checkout flow. What should each prove?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Unit-test pricing and state rules, feature-test validation/authorization and response contracts, and integration-test database constraints and provider adapters. Cover failures and retries as well as the happy path.',
-    'practical_example' => 'The team is implementing Test boundaries and must resolve this concrete requirement: Choose unit, feature and integration tests for a checkout flow. What should each prove? Acceptance evidence covers unit rules, feature contract, integration real, failure cases, so the review can distinguish the intended result from a superficially successful implementation.',
+List the observable behavior for each failure. Choose a pure calculation test, database test, or HTTP feature test for each contract. Explain which failure a fake store cannot reproduce.',
+    'plain_explanation' => 'Choose the smallest test boundary that can observe the failure. A pure test can verify arithmetic cheaply. A database integration test can observe a database constraint, and an HTTP feature test can observe routing, validation, and serialized error behavior.',
+    'practical_example' => 'Arithmetic is covered cheaply, real storage verifies the uniqueness guarantee, and an HTTP test checks the public conflict response.',
     'interview_question' => 'Choose unit, feature and integration tests for a checkout flow. What should each prove? Answer requirements: address unit rules; feature contract; integration real; failure cases. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Unit-test pricing and state rules, feature-test validation/authorization and response contracts, and integration-test database constraints and provider adapters. Cover failures and retries as well as the happy path. Mock external boundaries deliberately and do not mistake a fully mocked feature test for end-to-end verification. Unit-test pricing and state rules, feature-test validation/authorization and response contracts, and integration-test database constraints and provider adapters. Cover failures and retries as well as the happy path. The main failure to prevent is: The Test boundaries implementation answers \'Choose unit, feature and integration tests for a checkout flow. What should each prove?\' without proving unit rules. The result can appear correct while failure cases remains unverified, leaving the exact failure named by the question undetected. Verify unit rules with a focused assertion, state query, log, metric, or reproducible operational check for Test boundaries.',
+    'model_answer' => 'Unit-test pricing and state rules, feature-test validation/authorization and response contracts, and integration-test database constraints and provider adapters. Cover failures and retries as well as the happy path. Mock external boundaries deliberately and do not mistake a fully mocked feature test for end-to-end verification. Choose the smallest test boundary that can observe the failure. A pure test can verify arithmetic cheaply. A database integration test can observe a database constraint, and an HTTP feature test can observe routing, validation, and serialized error behavior. Arithmetic is covered cheaply, real storage verifies the uniqueness guarantee, and an HTTP test checks the public conflict response.',
     'code' => NULL,
-    'reference_solution' => 'Unit-test pricing and state rules, feature-test validation/authorization and response contracts, and integration-test database constraints and provider adapters. Cover failures and retries as well as the happy path. Mock external boundaries deliberately and do not mistake a fully mocked feature test for end-to-end verification. Unit-test pricing and state rules, feature-test validation/authorization and response contracts, and integration-test database constraints and provider adapters. Cover failures and retries as well as the happy path. The main failure to prevent is: The Test boundaries implementation answers \'Choose unit, feature and integration tests for a checkout flow. What should each prove?\' without proving unit rules. The result can appear correct while failure cases remains unverified, leaving the exact failure named by the question undetected. Verify unit rules with a focused assertion, state query, log, metric, or reproducible operational check for Test boundaries.',
-    'common_mistake' => 'The Test boundaries implementation answers \'Choose unit, feature and integration tests for a checkout flow. What should each prove?\' without proving unit rules. The result can appear correct while failure cases remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Test boundaries implementation answers \'Choose unit, feature and integration tests for a checkout flow. What should each prove?\' without proving unit rules. The result can appear correct while failure cases remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Unit-test pricing and state rules, feature-test validation/authorization and response contracts, and integration-test database constraints and provider adapters. Cover failures and retries as well as the happy path. Mock external boundaries deliberately and do not mistake a fully mocked feature test for end-to-end verification. Choose the smallest test boundary that can observe the failure. A pure test can verify arithmetic cheaply. A database integration test can observe a database constraint, and an HTTP feature test can observe routing, validation, and serialized error behavior. Arithmetic is covered cheaply, real storage verifies the uniqueness guarantee, and an HTTP test checks the public conflict response.',
+    'common_mistake' => 'Put the real dependency inside the test only when its behavior is part of the assertion.',
+    'pitfall' => 'Put the real dependency inside the test only when its behavior is part of the assertion.',
   ),
   'content' => 
   array (

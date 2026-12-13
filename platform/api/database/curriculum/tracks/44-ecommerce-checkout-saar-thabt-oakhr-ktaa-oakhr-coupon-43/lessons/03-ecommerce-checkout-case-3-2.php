@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Ecommerce Checkout · Case 3, apply it to the decision \'How do you protect the final global coupon redemption?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Validate eligibility on the server. Claim the remaining global slot atomically.
+    'objective' => 'Protect the final coupon while supporting customer retries and reservation expiry.',
+    'explanation' => 'Coupon eligibility and global capacity are separate guards. When one redemption slot remains, use an atomic allocation. If the coupon may be held before purchase, give that hold and its later consume or release a guarded state transition.
 
-The core idea
-Enforce per-customer uniqueness when applicable.
-
-Treat Ecommerce Checkout · Case 3 as a contract at the boundary raised by this question: How do you protect the final global coupon redemption? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Ecommerce Checkout · Case 3 from the scenario input through the decision point to the result for \'How do you protect the final global coupon redemption?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Ecommerce Checkout · Case 3 and must resolve this concrete requirement: How do you protect the final global coupon redemption? Acceptance evidence covers Validate eligibility on the server, Claim the remaining global slot atomically, Enforce per-customer uniqueness when applicable, Release or consume exactly once through states, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Ecommerce Checkout · Case 3 decision answers \'How do you protect the final global coupon redemption?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Ecommerce Checkout · Case 3 implementation answers \'How do you protect the final global coupon redemption?\' without proving Validate eligibility on the server. The result can appear correct while Release or consume exactly once through states remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Ecommerce Checkout · Case 3 design for \'How do you protect the final global coupon redemption?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Ecommerce Checkout · Case 3 for \'How do you protect the final global coupon redemption?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Validate eligibility on the server. Claim the remaining global slot atomically.',
-    'practical_example' => 'The team is implementing Ecommerce Checkout · Case 3 and must resolve this concrete requirement: How do you protect the final global coupon redemption? Acceptance evidence covers Validate eligibility on the server, Claim the remaining global slot atomically, Enforce per-customer uniqueness when applicable, Release or consume exactly once through states, so the review can distinguish the intended result from a superficially successful implementation.',
+Place overall and per-customer checks inside a coherent allocation boundary. Choose how a successful reservation retry returns the existing hold. Design consume and release so they cannot both independently increment capacity.',
+    'plain_explanation' => 'Coupon eligibility and global capacity are separate guards. When one redemption slot remains, use an atomic allocation. If the coupon may be held before purchase, give that hold and its later consume or release a guarded state transition.',
+    'practical_example' => 'At most one new holder wins. Replays do not use new slots, and terminal transitions count the same allocation once.',
     'interview_question' => 'How do you protect the final global coupon redemption? Answer requirements: address Validate eligibility on the server; Claim the remaining global slot atomically; Enforce per-customer uniqueness when applicable; Release or consume exactly once through states. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Validate eligibility on the server. Claim the remaining global slot atomically. Enforce per-customer uniqueness when applicable. Validate eligibility on the server. Claim the remaining global slot atomically. The main failure to prevent is: The Ecommerce Checkout · Case 3 implementation answers \'How do you protect the final global coupon redemption?\' without proving Validate eligibility on the server. The result can appear correct while Release or consume exactly once through states remains unverified, leaving the exact failure named by the question undetected. Verify Validate eligibility on the server with a focused assertion, state query, log, metric, or reproducible operational check for Ecommerce Checkout · Case 3.',
+    'model_answer' => 'Validate eligibility on the server. Claim the remaining global slot atomically. Enforce per-customer uniqueness when applicable. Coupon eligibility and global capacity are separate guards. When one redemption slot remains, use an atomic allocation. If the coupon may be held before purchase, give that hold and its later consume or release a guarded state transition. At most one new holder wins. Replays do not use new slots, and terminal transitions count the same allocation once.',
     'code' => NULL,
-    'reference_solution' => 'Validate eligibility on the server. Claim the remaining global slot atomically. Enforce per-customer uniqueness when applicable. Validate eligibility on the server. Claim the remaining global slot atomically. The main failure to prevent is: The Ecommerce Checkout · Case 3 implementation answers \'How do you protect the final global coupon redemption?\' without proving Validate eligibility on the server. The result can appear correct while Release or consume exactly once through states remains unverified, leaving the exact failure named by the question undetected. Verify Validate eligibility on the server with a focused assertion, state query, log, metric, or reproducible operational check for Ecommerce Checkout · Case 3.',
-    'common_mistake' => 'The Ecommerce Checkout · Case 3 implementation answers \'How do you protect the final global coupon redemption?\' without proving Validate eligibility on the server. The result can appear correct while Release or consume exactly once through states remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Ecommerce Checkout · Case 3 implementation answers \'How do you protect the final global coupon redemption?\' without proving Validate eligibility on the server. The result can appear correct while Release or consume exactly once through states remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Validate eligibility on the server. Claim the remaining global slot atomically. Enforce per-customer uniqueness when applicable. Coupon eligibility and global capacity are separate guards. When one redemption slot remains, use an atomic allocation. If the coupon may be held before purchase, give that hold and its later consume or release a guarded state transition. At most one new holder wins. Replays do not use new slots, and terminal transitions count the same allocation once.',
+    'common_mistake' => 'Eligibility answers whether a user may compete. It does not award the remaining global slot.',
+    'pitfall' => 'Eligibility answers whether a user may compete. It does not award the remaining global slot.',
   ),
   'content' => 
   array (

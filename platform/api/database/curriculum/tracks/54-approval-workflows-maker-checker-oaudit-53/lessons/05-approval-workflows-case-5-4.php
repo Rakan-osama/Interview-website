@@ -7,37 +7,18 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Approval Workflows · Case 5, apply it to the decision \'How do you design maker-checker controls without a UI-only guard?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Enforce eligibility on the server. Apply role, amount and separation rules.
+    'objective' => 'Review a high-value approval that currently relies on hiding a button from the maker.',
+    'explanation' => 'Maker-checker requires server-side separation and eligibility. At decision time, check current roles, tenant and amount scope, requested version, current state, and expiry. A disabled button can explain the rule but does not enforce it.
 
-The core idea
-Check transition state and expiry.
-
-Treat Approval Workflows · Case 5 as a contract at the boundary raised by this question: How do you design maker-checker controls without a UI-only guard? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Approval Workflows · Case 5 from the scenario input through the decision point to the result for \'How do you design maker-checker controls without a UI-only guard?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Approval Workflows · Case 5 and must resolve this concrete requirement: How do you design maker-checker controls without a UI-only guard? Acceptance evidence covers Enforce eligibility on the server, Apply role, amount and separation rules, Check transition state and expiry, Test direct requests and concurrent decisions, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Approval Workflows · Case 5 decision answers \'How do you design maker-checker controls without a UI-only guard?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Approval Workflows · Case 5 implementation answers \'How do you design maker-checker controls without a UI-only guard?\' without proving Enforce eligibility on the server. The result can appear correct while Test direct requests and concurrent decisions remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Approval Workflows · Case 5 design for \'How do you design maker-checker controls without a UI-only guard?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Approval Workflows · Case 5 for \'How do you design maker-checker controls without a UI-only guard?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Enforce eligibility on the server. Apply role, amount and separation rules.',
-    'practical_example' => 'The team is implementing Approval Workflows · Case 5 and must resolve this concrete requirement: How do you design maker-checker controls without a UI-only guard? Acceptance evidence covers Enforce eligibility on the server, Apply role, amount and separation rules, Check transition state and expiry, Test direct requests and concurrent decisions, so the review can distinguish the intended result from a superficially successful implementation.',
+Define the authenticated actor and scope checks shared by both entry points. Block maker self-review, expired approvals, and invalid transitions. Test direct requests and overlapping valid decisions against durable state.',
+    'plain_explanation' => 'Maker-checker requires server-side separation and eligibility. At decision time, check current roles, tenant and amount scope, requested version, current state, and expiry. A disabled button can explain the rule but does not enforce it.',
+    'practical_example' => 'Only an eligible distinct reviewer can apply a live decision, and concurrent use cannot exceed the workflow’s allowed effects.',
     'interview_question' => 'How do you design maker-checker controls without a UI-only guard? Answer requirements: address Enforce eligibility on the server; Apply role, amount and separation rules; Check transition state and expiry; Test direct requests and concurrent decisions. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Enforce eligibility on the server. Apply role, amount and separation rules. Check transition state and expiry. Enforce eligibility on the server. Apply role, amount and separation rules. The main failure to prevent is: The Approval Workflows · Case 5 implementation answers \'How do you design maker-checker controls without a UI-only guard?\' without proving Enforce eligibility on the server. The result can appear correct while Test direct requests and concurrent decisions remains unverified, leaving the exact failure named by the question undetected. Verify Enforce eligibility on the server with a focused assertion, state query, log, metric, or reproducible operational check for Approval Workflows · Case 5.',
+    'model_answer' => 'Enforce eligibility on the server. Apply role, amount and separation rules. Check transition state and expiry. Maker-checker requires server-side separation and eligibility. At decision time, check current roles, tenant and amount scope, requested version, current state, and expiry. A disabled button can explain the rule but does not enforce it. Only an eligible distinct reviewer can apply a live decision, and concurrent use cannot exceed the workflow’s allowed effects.',
     'code' => NULL,
-    'reference_solution' => 'Enforce eligibility on the server. Apply role, amount and separation rules. Check transition state and expiry. Enforce eligibility on the server. Apply role, amount and separation rules. The main failure to prevent is: The Approval Workflows · Case 5 implementation answers \'How do you design maker-checker controls without a UI-only guard?\' without proving Enforce eligibility on the server. The result can appear correct while Test direct requests and concurrent decisions remains unverified, leaving the exact failure named by the question undetected. Verify Enforce eligibility on the server with a focused assertion, state query, log, metric, or reproducible operational check for Approval Workflows · Case 5.',
-    'common_mistake' => 'The Approval Workflows · Case 5 implementation answers \'How do you design maker-checker controls without a UI-only guard?\' without proving Enforce eligibility on the server. The result can appear correct while Test direct requests and concurrent decisions remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Approval Workflows · Case 5 implementation answers \'How do you design maker-checker controls without a UI-only guard?\' without proving Enforce eligibility on the server. The result can appear correct while Test direct requests and concurrent decisions remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Enforce eligibility on the server. Apply role, amount and separation rules. Check transition state and expiry. Maker-checker requires server-side separation and eligibility. At decision time, check current roles, tenant and amount scope, requested version, current state, and expiry. A disabled button can explain the rule but does not enforce it. Only an eligible distinct reviewer can apply a live decision, and concurrent use cannot exceed the workflow’s allowed effects.',
+    'common_mistake' => 'The interface may express a policy, but every route must reach the authoritative enforcement boundary.',
+    'pitfall' => 'The interface may express a policy, but every route must reach the authoritative enforcement boundary.',
   ),
   'content' => 
   array (

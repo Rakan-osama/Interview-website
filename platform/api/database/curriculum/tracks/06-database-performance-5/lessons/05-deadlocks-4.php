@@ -7,37 +7,18 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Deadlocks, apply it to the decision \'Two transactions lock orders and inventory in opposite order. Diagnose a deadlock and design safe retries.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Inspect database deadlock diagnostics. Acquire rows in a consistent order, keep transactions short and use suitable indexes to avoid broad scans.
+    'objective' => 'Explain the two-sided wait and define a consistent order for updating both records.',
+    'explanation' => 'A deadlock occurs when transactions wait in a cycle. The database breaks the cycle by aborting one transaction. Diagnose the competing lock order before deciding what to retry.
 
-The core idea
-Retry the entire transaction with bounded backoff where safe, keep external side effects outside retries or idempotent, and load-test contention.
-
-Treat Deadlocks as a contract at the boundary raised by this question: Two transactions lock orders and inventory in opposite order. Diagnose a deadlock and design safe retries. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Deadlocks from the scenario input through the decision point to the result for \'Two transactions lock orders and inventory in opposite order. Diagnose a deadlock and design safe retries.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Deadlocks and must resolve this concrete requirement: Two transactions lock orders and inventory in opposite order. Diagnose a deadlock and design safe retries. Acceptance evidence covers diagnostics, consistent order, short transaction, safe retry, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Deadlocks decision answers \'Two transactions lock orders and inventory in opposite order. Diagnose a deadlock and design safe retries.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Deadlocks implementation answers \'Two transactions lock orders and inventory in opposite order. Diagnose a deadlock and design safe retries.\' without proving diagnostics. The result can appear correct while safe retry remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Deadlocks design for \'Two transactions lock orders and inventory in opposite order. Diagnose a deadlock and design safe retries.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Deadlocks for \'Two transactions lock orders and inventory in opposite order. Diagnose a deadlock and design safe retries.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Inspect database deadlock diagnostics. Acquire rows in a consistent order, keep transactions short and use suitable indexes to avoid broad scans.',
-    'practical_example' => 'The team is implementing Deadlocks and must resolve this concrete requirement: Two transactions lock orders and inventory in opposite order. Diagnose a deadlock and design safe retries. Acceptance evidence covers diagnostics, consistent order, short transaction, safe retry, so the review can distinguish the intended result from a superficially successful implementation.',
+Draw each waiting transaction’s dependency. A waits on B, and B waits on A. The database selects a victim to release locks. A transaction chosen as victim does not finish its pending write. Have both transactions acquire the rows in the same key order and keep unrelated work outside the transaction. Use a bounded whole-transaction retry for transient victims when safe.',
+    'plain_explanation' => 'A deadlock occurs when transactions wait in a cycle. The database breaks the cycle by aborting one transaction. Diagnose the competing lock order before deciding what to retry.',
+    'practical_example' => 'Both write paths acquire row 18 before 42. A victim retry replays the transaction boundary.',
     'interview_question' => 'Two transactions lock orders and inventory in opposite order. Diagnose a deadlock and design safe retries. Answer requirements: address diagnostics; consistent order; short transaction; safe retry. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Inspect database deadlock diagnostics. Acquire rows in a consistent order, keep transactions short and use suitable indexes to avoid broad scans. Retry the entire transaction with bounded backoff where safe, keep external side effects outside retries or idempotent, and load-test contention. Inspect database deadlock diagnostics. Acquire rows in a consistent order, keep transactions short and use suitable indexes to avoid broad scans. The main failure to prevent is: The Deadlocks implementation answers \'Two transactions lock orders and inventory in opposite order. Diagnose a deadlock and design safe retries.\' without proving diagnostics. The result can appear correct while safe retry remains unverified, leaving the exact failure named by the question undetected. Verify diagnostics with a focused assertion, state query, log, metric, or reproducible operational check for Deadlocks.',
+    'model_answer' => 'Inspect database deadlock diagnostics. Acquire rows in a consistent order, keep transactions short and use suitable indexes to avoid broad scans. Retry the entire transaction with bounded backoff where safe, keep external side effects outside retries or idempotent, and load-test contention. A deadlock occurs when transactions wait in a cycle. The database breaks the cycle by aborting one transaction. Diagnose the competing lock order before deciding what to retry. Both write paths acquire row 18 before 42. A victim retry replays the transaction boundary.',
     'code' => NULL,
-    'reference_solution' => 'Inspect database deadlock diagnostics. Acquire rows in a consistent order, keep transactions short and use suitable indexes to avoid broad scans. Retry the entire transaction with bounded backoff where safe, keep external side effects outside retries or idempotent, and load-test contention. Inspect database deadlock diagnostics. Acquire rows in a consistent order, keep transactions short and use suitable indexes to avoid broad scans. The main failure to prevent is: The Deadlocks implementation answers \'Two transactions lock orders and inventory in opposite order. Diagnose a deadlock and design safe retries.\' without proving diagnostics. The result can appear correct while safe retry remains unverified, leaving the exact failure named by the question undetected. Verify diagnostics with a focused assertion, state query, log, metric, or reproducible operational check for Deadlocks.',
-    'common_mistake' => 'The Deadlocks implementation answers \'Two transactions lock orders and inventory in opposite order. Diagnose a deadlock and design safe retries.\' without proving diagnostics. The result can appear correct while safe retry remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Deadlocks implementation answers \'Two transactions lock orders and inventory in opposite order. Diagnose a deadlock and design safe retries.\' without proving diagnostics. The result can appear correct while safe retry remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Inspect database deadlock diagnostics. Acquire rows in a consistent order, keep transactions short and use suitable indexes to avoid broad scans. Retry the entire transaction with bounded backoff where safe, keep external side effects outside retries or idempotent, and load-test contention. A deadlock occurs when transactions wait in a cycle. The database breaks the cycle by aborting one transaction. Diagnose the competing lock order before deciding what to retry. Both write paths acquire row 18 before 42. A victim retry replays the transaction boundary.',
+    'common_mistake' => 'Find the opposite acquisition order in the evidence.',
+    'pitfall' => 'Find the opposite acquisition order in the evidence.',
   ),
   'content' => 
   array (

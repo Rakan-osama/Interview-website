@@ -7,37 +7,18 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Booking · Case 5, apply it to the decision \'Which monitoring and recovery jobs does booking need?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Track held and paid-unallocated age. Expire holds through the same guard.
+    'objective' => 'Build a recovery checklist from a status snapshot.',
+    'explanation' => 'Booking recovery covers distinct stale states. An old unpaid hold needs guarded expiry. A captured payment without allocation needs reconciliation. An old pending refund needs status verification and an explicit owner.
 
-The core idea
-Reconcile unresolved payment operations.
-
-Treat Booking · Case 5 as a contract at the boundary raised by this question: Which monitoring and recovery jobs does booking need? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Booking · Case 5 from the scenario input through the decision point to the result for \'Which monitoring and recovery jobs does booking need?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Booking · Case 5 and must resolve this concrete requirement: Which monitoring and recovery jobs does booking need? Acceptance evidence covers Track held and paid-unallocated age, Expire holds through the same guard, Reconcile unresolved payment operations, Audit changes and alert stuck refunds, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Booking · Case 5 decision answers \'Which monitoring and recovery jobs does booking need?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Booking · Case 5 implementation answers \'Which monitoring and recovery jobs does booking need?\' without proving Track held and paid-unallocated age. The result can appear correct while Audit changes and alert stuck refunds remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Booking · Case 5 design for \'Which monitoring and recovery jobs does booking need?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Booking · Case 5 for \'Which monitoring and recovery jobs does booking need?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Track held and paid-unallocated age. Expire holds through the same guard.',
-    'practical_example' => 'The team is implementing Booking · Case 5 and must resolve this concrete requirement: Which monitoring and recovery jobs does booking need? Acceptance evidence covers Track held and paid-unallocated age, Expire holds through the same guard, Reconcile unresolved payment operations, Audit changes and alert stuck refunds, so the review can distinguish the intended result from a superficially successful implementation.',
+Assign a safe recovery action and owner to each record. Use guarded state transitions even in scheduled jobs. Define alerts, auditing, and evidence for a resolved item.',
+    'plain_explanation' => 'Booking recovery covers distinct stale states. An old unpaid hold needs guarded expiry. A captured payment without allocation needs reconciliation. An old pending refund needs status verification and an explicit owner.',
+    'practical_example' => 'A expires through the allocation guard, B enters one payment-resolution path, and C is checked against the provider under its original identity.',
     'interview_question' => 'Which monitoring and recovery jobs does booking need? Answer requirements: address Track held and paid-unallocated age; Expire holds through the same guard; Reconcile unresolved payment operations; Audit changes and alert stuck refunds. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Track held and paid-unallocated age. Expire holds through the same guard. Reconcile unresolved payment operations. Track held and paid-unallocated age. Expire holds through the same guard. The main failure to prevent is: The Booking · Case 5 implementation answers \'Which monitoring and recovery jobs does booking need?\' without proving Track held and paid-unallocated age. The result can appear correct while Audit changes and alert stuck refunds remains unverified, leaving the exact failure named by the question undetected. Verify Track held and paid-unallocated age with a focused assertion, state query, log, metric, or reproducible operational check for Booking · Case 5.',
+    'model_answer' => 'Track held and paid-unallocated age. Expire holds through the same guard. Reconcile unresolved payment operations. Booking recovery covers distinct stale states. An old unpaid hold needs guarded expiry. A captured payment without allocation needs reconciliation. An old pending refund needs status verification and an explicit owner. A expires through the allocation guard, B enters one payment-resolution path, and C is checked against the provider under its original identity.',
     'code' => NULL,
-    'reference_solution' => 'Track held and paid-unallocated age. Expire holds through the same guard. Reconcile unresolved payment operations. Track held and paid-unallocated age. Expire holds through the same guard. The main failure to prevent is: The Booking · Case 5 implementation answers \'Which monitoring and recovery jobs does booking need?\' without proving Track held and paid-unallocated age. The result can appear correct while Audit changes and alert stuck refunds remains unverified, leaving the exact failure named by the question undetected. Verify Track held and paid-unallocated age with a focused assertion, state query, log, metric, or reproducible operational check for Booking · Case 5.',
-    'common_mistake' => 'The Booking · Case 5 implementation answers \'Which monitoring and recovery jobs does booking need?\' without proving Track held and paid-unallocated age. The result can appear correct while Audit changes and alert stuck refunds remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Booking · Case 5 implementation answers \'Which monitoring and recovery jobs does booking need?\' without proving Track held and paid-unallocated age. The result can appear correct while Audit changes and alert stuck refunds remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Track held and paid-unallocated age. Expire holds through the same guard. Reconcile unresolved payment operations. Booking recovery covers distinct stale states. An old unpaid hold needs guarded expiry. A captured payment without allocation needs reconciliation. An old pending refund needs status verification and an explicit owner. A expires through the allocation guard, B enters one payment-resolution path, and C is checked against the provider under its original identity.',
+    'common_mistake' => 'The age measure is useful only when it distinguishes states with different permitted actions.',
+    'pitfall' => 'The age measure is useful only when it distinguishes states with different permitted actions.',
   ),
   'content' => 
   array (

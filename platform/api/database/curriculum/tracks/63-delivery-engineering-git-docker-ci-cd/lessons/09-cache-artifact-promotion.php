@@ -7,42 +7,23 @@ return array (
   'position' => 8,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Dependency Caches, Build Artifacts, and Immutable Promotion, apply it to the decision \'Explain the security and correctness differences among caches, workflow artifacts, image tags, and image digests. Design cache keys and an immutable build-once promotion process with retention and rollback.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'A dependency cache is an untrusted performance optimization keyed by inputs; a build artifact is a tested release candidate with identity and retention. Safe delivery promotes one immutable artifact instead of rebuilding separately for each environment.
+    'objective' => 'Change a deployment from rebuild-per-environment to promoting the tested package.',
+    'explanation' => 'A dependency cache speeds repeat work and can miss at any time. A release artifact is an output selected for deployment. Building again from the same commit can produce different bytes because inputs or tooling may differ.
 
-The core idea
-Caches may be restored by partial keys and can disappear without affecting correctness.
-
-Treat Dependency Caches, Build Artifacts, and Immutable Promotion as a contract at the boundary raised by this question: Explain the security and correctness differences among caches, workflow artifacts, image tags, and image digests. Design cache keys and an immutable build-once promotion process with retention and rollback. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Dependency Caches, Build Artifacts, and Immutable Promotion from the scenario input through the decision point to the result for \'Explain the security and correctness differences among caches, workflow artifacts, image tags, and image digests. Design cache keys and an immutable build-once promotion process with retention and rollback.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-CI restores a stale vendor directory, a feature branch poisons a shared cache, and production rebuilds from source after staging approval. A rollback tag points to a different image because the tag was overwritten.
-
-A defensible Dependency Caches, Build Artifacts, and Immutable Promotion decision answers \'Explain the security and correctness differences among caches, workflow artifacts, image tags, and image digests. Design cache keys and an immutable build-once promotion process with retention and rollback.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-An overly broad key restores incompatible or attacker-controlled content. Non-reproducible builds, unexpected binaries, or a production digest that differs from staging.
-
-Correct the Dependency Caches, Build Artifacts, and Immutable Promotion design for \'Explain the security and correctness differences among caches, workflow artifacts, image tags, and image digests. Design cache keys and an immutable build-once promotion process with retention and rollback.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Dependency Caches, Build Artifacts, and Immutable Promotion for \'Explain the security and correctness differences among caches, workflow artifacts, image tags, and image digests. Design cache keys and an immutable build-once promotion process with retention and rollback.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'A dependency cache is an untrusted performance optimization keyed by inputs; a build artifact is a tested release candidate with identity and retention. Safe delivery promotes one immutable artifact instead of rebuilding separately for each environment.',
-    'practical_example' => 'CI restores a stale vendor directory, a feature branch poisons a shared cache, and production rebuilds from source after staging approval. A rollback tag points to a different image because the tag was overwritten.',
+Decide which digest production may deploy under an exact-promotion rule. Write a cache key that captures the important dependency inputs. Make deploy fail closed if the approved artifact is missing or mismatched.',
+    'plain_explanation' => 'A dependency cache speeds repeat work and can miss at any time. A release artifact is an output selected for deployment. Building again from the same commit can produce different bytes because inputs or tooling may differ.',
+    'practical_example' => 'Production deploys the approved bytes with digest A. A cache miss only slows dependency installation.',
     'interview_question' => 'Explain the security and correctness differences among caches, workflow artifacts, image tags, and image digests. Design cache keys and an immutable build-once promotion process with retention and rollback.',
-    'model_answer' => 'A dependency cache is an untrusted performance optimization keyed by inputs; a build artifact is a tested release candidate with identity and retention. Safe delivery promotes one immutable artifact instead of rebuilding separately for each environment. Caches may be restored by partial keys and can disappear without affecting correctness. A dependency cache is an untrusted performance optimization keyed by inputs; a build artifact is a tested release candidate with identity and retention. Safe delivery promotes one immutable artifact instead of rebuilding separately for each environment. The main failure to prevent is: An overly broad key restores incompatible or attacker-controlled content. Non-reproducible builds, unexpected binaries, or a production digest that differs from staging. Verify Cache semantics with a focused assertion, state query, log, metric, or reproducible operational check for Dependency Caches, Build Artifacts, and Immutable Promotion.',
+    'model_answer' => 'A dependency cache is an untrusted performance optimization keyed by inputs; a build artifact is a tested release candidate with identity and retention. Safe delivery promotes one immutable artifact instead of rebuilding separately for each environment. Caches may be restored by partial keys and can disappear without affecting correctness. A dependency cache speeds repeat work and can miss at any time. A release artifact is an output selected for deployment. Building again from the same commit can produce different bytes because inputs or tooling may differ. Production deploys the approved bytes with digest A. A cache miss only slows dependency installation.',
     'code' => '- uses: actions/cache@<full-commit-sha>
   with:
     path: ~/.composer/cache
     key: composer-${{ runner.os }}-${{ hashFiles(\'platform/api/composer.lock\') }}
 - run: docker build -t ghcr.io/org/app:${{ github.sha }} .
 - run: docker inspect --format=\'{{index .RepoDigests 0}}\' ghcr.io/org/app:${{ github.sha }}',
-    'reference_solution' => 'A dependency cache is an untrusted performance optimization keyed by inputs; a build artifact is a tested release candidate with identity and retention. Safe delivery promotes one immutable artifact instead of rebuilding separately for each environment. Caches may be restored by partial keys and can disappear without affecting correctness. A dependency cache is an untrusted performance optimization keyed by inputs; a build artifact is a tested release candidate with identity and retention. Safe delivery promotes one immutable artifact instead of rebuilding separately for each environment. The main failure to prevent is: An overly broad key restores incompatible or attacker-controlled content. Non-reproducible builds, unexpected binaries, or a production digest that differs from staging. Verify Cache semantics with a focused assertion, state query, log, metric, or reproducible operational check for Dependency Caches, Build Artifacts, and Immutable Promotion.',
-    'common_mistake' => 'An overly broad key restores incompatible or attacker-controlled content. Non-reproducible builds, unexpected binaries, or a production digest that differs from staging.',
-    'pitfall' => 'An overly broad key restores incompatible or attacker-controlled content. Non-reproducible builds, unexpected binaries, or a production digest that differs from staging.',
+    'reference_solution' => 'A dependency cache is an untrusted performance optimization keyed by inputs; a build artifact is a tested release candidate with identity and retention. Safe delivery promotes one immutable artifact instead of rebuilding separately for each environment. Caches may be restored by partial keys and can disappear without affecting correctness. A dependency cache speeds repeat work and can miss at any time. A release artifact is an output selected for deployment. Building again from the same commit can produce different bytes because inputs or tooling may differ. Production deploys the approved bytes with digest A. A cache miss only slows dependency installation.',
+    'common_mistake' => 'A cache entry is an optimization. The approved artifact has its own durable identity and retention policy.',
+    'pitfall' => 'A cache entry is an optimization. The approved artifact has its own durable identity and retention policy.',
   ),
   'content' => 
   array (

@@ -7,37 +7,18 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Nested validation, apply it to the decision \'An order payload has line items with product_id, quantity and extra admin fields. How do you validate and map it safely?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Validate array shape, size and allowed keys; validate each product ID and positive quantity, and handle duplicates according to policy. Use validated data with an explicit field mapping, compute prices server-side and reject or ignore unknown fields consistently.
+    'objective' => 'Accept one to three rows containing a valid product ID and positive quantity.',
+    'explanation' => 'Validate both a list and each record inside it. Being an array is only the outer shape; the application also needs bounded lengths, allowed fields, and valid element values.
 
-The core idea
-Test nested authorization and oversized arrays.
-
-Treat Nested validation as a contract at the boundary raised by this question: An order payload has line items with product_id, quantity and extra admin fields. How do you validate and map it safely? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Nested validation from the scenario input through the decision point to the result for \'An order payload has line items with product_id, quantity and extra admin fields. How do you validate and map it safely?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Nested validation and must resolve this concrete requirement: An order payload has line items with product_id, quantity and extra admin fields. How do you validate and map it safely? Acceptance evidence covers wildcard shape, explicit keys, server price, bounds tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Nested validation decision answers \'An order payload has line items with product_id, quantity and extra admin fields. How do you validate and map it safely?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Nested validation implementation answers \'An order payload has line items with product_id, quantity and extra admin fields. How do you validate and map it safely?\' without proving wildcard shape. The result can appear correct while bounds tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Nested validation design for \'An order payload has line items with product_id, quantity and extra admin fields. How do you validate and map it safely?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Nested validation for \'An order payload has line items with product_id, quantity and extra admin fields. How do you validate and map it safely?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Validate array shape, size and allowed keys; validate each product ID and positive quantity, and handle duplicates according to policy. Use validated data with an explicit field mapping, compute prices server-side and reject or ignore unknown fields consistently.',
-    'practical_example' => 'The team is implementing Nested validation and must resolve this concrete requirement: An order payload has line items with product_id, quantity and extra admin fields. How do you validate and map it safely? Acceptance evidence covers wildcard shape, explicit keys, server price, bounds tests, so the review can distinguish the intended result from a superficially successful implementation.',
+The starter only checks the outer list length. Add a rule for each row’s allowed keys and rules for the nested fields. In a real order flow, map only validated fields and derive prices separately from authoritative data.',
+    'plain_explanation' => 'Validate both a list and each record inside it. Being an array is only the outer shape; the application also needs bounded lengths, allowed fields, and valid element values.',
+    'practical_example' => 'Starter accepts the zero quantity. Fixed rejects it.',
     'interview_question' => 'An order payload has line items with product_id, quantity and extra admin fields. How do you validate and map it safely? Answer requirements: address wildcard shape; explicit keys; server price; bounds tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Validate array shape, size and allowed keys; validate each product ID and positive quantity, and handle duplicates according to policy. Use validated data with an explicit field mapping, compute prices server-side and reject or ignore unknown fields consistently. Test nested authorization and oversized arrays. Validate array shape, size and allowed keys; validate each product ID and positive quantity, and handle duplicates according to policy. Use validated data with an explicit field mapping, compute prices server-side and reject or ignore unknown fields consistently. The main failure to prevent is: The Nested validation implementation answers \'An order payload has line items with product_id, quantity and extra admin fields. How do you validate and map it safely?\' without proving wildcard shape. The result can appear correct while bounds tests remains unverified, leaving the exact failure named by the question undetected. Verify wildcard shape with a focused assertion, state query, log, metric, or reproducible operational check for Nested validation.',
+    'model_answer' => 'Validate array shape, size and allowed keys; validate each product ID and positive quantity, and handle duplicates according to policy. Use validated data with an explicit field mapping, compute prices server-side and reject or ignore unknown fields consistently. Test nested authorization and oversized arrays. Validate both a list and each record inside it. Being an array is only the outer shape; the application also needs bounded lengths, allowed fields, and valid element values. Starter accepts the zero quantity. Fixed rejects it.',
     'code' => NULL,
-    'reference_solution' => 'Validate array shape, size and allowed keys; validate each product ID and positive quantity, and handle duplicates according to policy. Use validated data with an explicit field mapping, compute prices server-side and reject or ignore unknown fields consistently. Test nested authorization and oversized arrays. Validate array shape, size and allowed keys; validate each product ID and positive quantity, and handle duplicates according to policy. Use validated data with an explicit field mapping, compute prices server-side and reject or ignore unknown fields consistently. The main failure to prevent is: The Nested validation implementation answers \'An order payload has line items with product_id, quantity and extra admin fields. How do you validate and map it safely?\' without proving wildcard shape. The result can appear correct while bounds tests remains unverified, leaving the exact failure named by the question undetected. Verify wildcard shape with a focused assertion, state query, log, metric, or reproducible operational check for Nested validation.',
-    'common_mistake' => 'The Nested validation implementation answers \'An order payload has line items with product_id, quantity and extra admin fields. How do you validate and map it safely?\' without proving wildcard shape. The result can appear correct while bounds tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Nested validation implementation answers \'An order payload has line items with product_id, quantity and extra admin fields. How do you validate and map it safely?\' without proving wildcard shape. The result can appear correct while bounds tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Validate array shape, size and allowed keys; validate each product ID and positive quantity, and handle duplicates according to policy. Use validated data with an explicit field mapping, compute prices server-side and reject or ignore unknown fields consistently. Test nested authorization and oversized arrays. Validate both a list and each record inside it. Being an array is only the outer shape; the application also needs bounded lengths, allowed fields, and valid element values. Starter accepts the zero quantity. Fixed rejects it.',
+    'common_mistake' => 'Add rules for items.* and the values beneath each item.',
+    'pitfall' => 'Add rules for items.* and the values beneath each item.',
   ),
   'content' => 
   array (

@@ -3,6 +3,7 @@
 $addition = require dirname(__DIR__).'/guided/support/lesson-addition.php';
 
 return [
+    ...(require dirname(__DIR__).'/guided/support/workshop-entries.php')('database-performance-5'),
     ['before' => '5-6'] + $addition(
         'sql-performance:partial-index', 'postgresql-partial-indexes', 'Partial Indexes and Prepared Query Plans', 'sql',
         ['postgresql-partial-indexes', 'postgresql-explain'],

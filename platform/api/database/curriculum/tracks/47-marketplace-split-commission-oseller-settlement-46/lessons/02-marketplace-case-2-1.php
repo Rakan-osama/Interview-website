@@ -7,37 +7,18 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Marketplace · Case 2, apply it to the decision \'Why should payment success not always trigger seller payout?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Delivery and return eligibility may not be complete. Risk reserve and onboarding policy can apply.
+    'objective' => 'Compute which seller allocations are eligible for a scheduled payout.',
+    'explanation' => 'Successful collection funds an order, but a seller may become eligible for payout only after delivery, a return window, onboarding, and risk checks. Eligibility calculates payable scope. External execution moves the approved funds.
 
-The core idea
-Settlement calculation differs from external payout.
-
-Treat Marketplace · Case 2 as a contract at the boundary raised by this question: Why should payment success not always trigger seller payout? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Marketplace · Case 2 from the scenario input through the decision point to the result for \'Why should payment success not always trigger seller payout?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Marketplace · Case 2 and must resolve this concrete requirement: Why should payment success not always trigger seller payout? Acceptance evidence covers Delivery and return eligibility may not be complete, Risk reserve and onboarding policy can apply, Settlement calculation differs from external payout, Use explicit eligible amount guards, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Marketplace · Case 2 decision answers \'Why should payment success not always trigger seller payout?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Marketplace · Case 2 implementation answers \'Why should payment success not always trigger seller payout?\' without proving Delivery and return eligibility may not be complete. The result can appear correct while Use explicit eligible amount guards remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Marketplace · Case 2 design for \'Why should payment success not always trigger seller payout?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Marketplace · Case 2 for \'Why should payment success not always trigger seller payout?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Delivery and return eligibility may not be complete. Risk reserve and onboarding policy can apply.',
-    'practical_example' => 'The team is implementing Marketplace · Case 2 and must resolve this concrete requirement: Why should payment success not always trigger seller payout? Acceptance evidence covers Delivery and return eligibility may not be complete, Risk reserve and onboarding policy can apply, Settlement calculation differs from external payout, Use explicit eligible amount guards, so the review can distinguish the intended result from a superficially successful implementation.',
+Identify which payment and delivery facts are insufficient alone. Compute the eligible total under the stated policy. Separate a settled allocation claim from a provider payout result.',
+    'plain_explanation' => 'Successful collection funds an order, but a seller may become eligible for payout only after delivery, a return window, onboarding, and risk checks. Eligibility calculates payable scope. External execution moves the approved funds.',
+    'practical_example' => 'The eligible amount is 30. The other amounts remain pending or reserved until the documented requirements change.',
     'interview_question' => 'Why should payment success not always trigger seller payout? Answer requirements: address Delivery and return eligibility may not be complete; Risk reserve and onboarding policy can apply; Settlement calculation differs from external payout; Use explicit eligible amount guards. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Delivery and return eligibility may not be complete. Risk reserve and onboarding policy can apply. Settlement calculation differs from external payout. Delivery and return eligibility may not be complete. Risk reserve and onboarding policy can apply. The main failure to prevent is: The Marketplace · Case 2 implementation answers \'Why should payment success not always trigger seller payout?\' without proving Delivery and return eligibility may not be complete. The result can appear correct while Use explicit eligible amount guards remains unverified, leaving the exact failure named by the question undetected. Verify Delivery and return eligibility may not be complete with a focused assertion, state query, log, metric, or reproducible operational check for Marketplace · Case 2.',
+    'model_answer' => 'Delivery and return eligibility may not be complete. Risk reserve and onboarding policy can apply. Settlement calculation differs from external payout. Successful collection funds an order, but a seller may become eligible for payout only after delivery, a return window, onboarding, and risk checks. Eligibility calculates payable scope. External execution moves the approved funds. The eligible amount is 30. The other amounts remain pending or reserved until the documented requirements change.',
     'code' => NULL,
-    'reference_solution' => 'Delivery and return eligibility may not be complete. Risk reserve and onboarding policy can apply. Settlement calculation differs from external payout. Delivery and return eligibility may not be complete. Risk reserve and onboarding policy can apply. The main failure to prevent is: The Marketplace · Case 2 implementation answers \'Why should payment success not always trigger seller payout?\' without proving Delivery and return eligibility may not be complete. The result can appear correct while Use explicit eligible amount guards remains unverified, leaving the exact failure named by the question undetected. Verify Delivery and return eligibility may not be complete with a focused assertion, state query, log, metric, or reproducible operational check for Marketplace · Case 2.',
-    'common_mistake' => 'The Marketplace · Case 2 implementation answers \'Why should payment success not always trigger seller payout?\' without proving Delivery and return eligibility may not be complete. The result can appear correct while Use explicit eligible amount guards remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Marketplace · Case 2 implementation answers \'Why should payment success not always trigger seller payout?\' without proving Delivery and return eligibility may not be complete. The result can appear correct while Use explicit eligible amount guards remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Delivery and return eligibility may not be complete. Risk reserve and onboarding policy can apply. Settlement calculation differs from external payout. Successful collection funds an order, but a seller may become eligible for payout only after delivery, a return window, onboarding, and risk checks. Eligibility calculates payable scope. External execution moves the approved funds. The eligible amount is 30. The other amounts remain pending or reserved until the documented requirements change.',
+    'common_mistake' => 'Work from each allocation’s eligibility evidence and exclusions, not just paid totals.',
+    'pitfall' => 'Work from each allocation’s eligibility evidence and exclusions, not just paid totals.',
   ),
   'content' => 
   array (

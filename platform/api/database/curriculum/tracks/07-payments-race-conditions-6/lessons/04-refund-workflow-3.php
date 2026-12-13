@@ -7,37 +7,18 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Refund workflow, apply it to the decision \'Design partial refunds with two concurrent refund requests against the same payment.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Authorize the operation and compute refundable balance from trusted ledger data. Atomically reserve the amount, persist a unique refund key and call the provider idempotently.
+    'objective' => 'Keep posted plus pending refunds within the captured amount.',
+    'explanation' => 'A pending refund uses part of the amount still available for refunds. Reserve that amount before starting an external refund operation.
 
-The core idea
-Model pending/succeeded/failed states, reconcile ambiguous results and prevent total refunds exceeding the captured amount under concurrency.
-
-Treat Refund workflow as a contract at the boundary raised by this question: Design partial refunds with two concurrent refund requests against the same payment. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Refund workflow from the scenario input through the decision point to the result for \'Design partial refunds with two concurrent refund requests against the same payment.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Refund workflow and must resolve this concrete requirement: Design partial refunds with two concurrent refund requests against the same payment. Acceptance evidence covers authorized trusted amount, atomic reserve, idempotency, reconcile totals, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Refund workflow decision answers \'Design partial refunds with two concurrent refund requests against the same payment.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Refund workflow implementation answers \'Design partial refunds with two concurrent refund requests against the same payment.\' without proving authorized trusted amount. The result can appear correct while reconcile totals remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Refund workflow design for \'Design partial refunds with two concurrent refund requests against the same payment.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Refund workflow for \'Design partial refunds with two concurrent refund requests against the same payment.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Authorize the operation and compute refundable balance from trusted ledger data. Atomically reserve the amount, persist a unique refund key and call the provider idempotently.',
-    'practical_example' => 'The team is implementing Refund workflow and must resolve this concrete requirement: Design partial refunds with two concurrent refund requests against the same payment. Acceptance evidence covers authorized trusted amount, atomic reserve, idempotency, reconcile totals, so the review can distinguish the intended result from a superficially successful implementation.',
+The fixture has captured 1000, finalized 300, and already reserved 500. The starter considers finalized refunds only, so it admits an additional 400. Subtract both posted and reserved amounts, then atomically reserve the new amount when allowed. The in-memory exercise models the decision; production needs durable coordination.',
+    'plain_explanation' => 'A pending refund uses part of the amount still available for refunds. Reserve that amount before starting an external refund operation.',
+    'practical_example' => 'Starter admits the new 400 request. Fixed rejects it because only 200 remains.',
     'interview_question' => 'Design partial refunds with two concurrent refund requests against the same payment. Answer requirements: address authorized trusted amount; atomic reserve; idempotency; reconcile totals. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Authorize the operation and compute refundable balance from trusted ledger data. Atomically reserve the amount, persist a unique refund key and call the provider idempotently. Model pending/succeeded/failed states, reconcile ambiguous results and prevent total refunds exceeding the captured amount under concurrency. Authorize the operation and compute refundable balance from trusted ledger data. Atomically reserve the amount, persist a unique refund key and call the provider idempotently. The main failure to prevent is: The Refund workflow implementation answers \'Design partial refunds with two concurrent refund requests against the same payment.\' without proving authorized trusted amount. The result can appear correct while reconcile totals remains unverified, leaving the exact failure named by the question undetected. Verify authorized trusted amount with a focused assertion, state query, log, metric, or reproducible operational check for Refund workflow.',
+    'model_answer' => 'Authorize the operation and compute refundable balance from trusted ledger data. Atomically reserve the amount, persist a unique refund key and call the provider idempotently. Model pending/succeeded/failed states, reconcile ambiguous results and prevent total refunds exceeding the captured amount under concurrency. A pending refund uses part of the amount still available for refunds. Reserve that amount before starting an external refund operation. Starter admits the new 400 request. Fixed rejects it because only 200 remains.',
     'code' => NULL,
-    'reference_solution' => 'Authorize the operation and compute refundable balance from trusted ledger data. Atomically reserve the amount, persist a unique refund key and call the provider idempotently. Model pending/succeeded/failed states, reconcile ambiguous results and prevent total refunds exceeding the captured amount under concurrency. Authorize the operation and compute refundable balance from trusted ledger data. Atomically reserve the amount, persist a unique refund key and call the provider idempotently. The main failure to prevent is: The Refund workflow implementation answers \'Design partial refunds with two concurrent refund requests against the same payment.\' without proving authorized trusted amount. The result can appear correct while reconcile totals remains unverified, leaving the exact failure named by the question undetected. Verify authorized trusted amount with a focused assertion, state query, log, metric, or reproducible operational check for Refund workflow.',
-    'common_mistake' => 'The Refund workflow implementation answers \'Design partial refunds with two concurrent refund requests against the same payment.\' without proving authorized trusted amount. The result can appear correct while reconcile totals remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Refund workflow implementation answers \'Design partial refunds with two concurrent refund requests against the same payment.\' without proving authorized trusted amount. The result can appear correct while reconcile totals remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Authorize the operation and compute refundable balance from trusted ledger data. Atomically reserve the amount, persist a unique refund key and call the provider idempotently. Model pending/succeeded/failed states, reconcile ambiguous results and prevent total refunds exceeding the captured amount under concurrency. A pending refund uses part of the amount still available for refunds. Reserve that amount before starting an external refund operation. Starter admits the new 400 request. Fixed rejects it because only 200 remains.',
+    'common_mistake' => 'Find the money already reserved for refunds that have not settled.',
+    'pitfall' => 'Find the money already reserved for refunds that have not settled.',
   ),
   'content' => 
   array (

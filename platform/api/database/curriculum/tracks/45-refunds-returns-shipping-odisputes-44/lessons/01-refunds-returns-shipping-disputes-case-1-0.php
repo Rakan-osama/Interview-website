@@ -7,37 +7,18 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Refunds Returns Shipping Disputes · Case 1, apply it to the decision \'A payment captured 100, refunded 30 and has 50 pending. How much can be requested?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Only 20 remains under this reservation policy. Include pending reserved refunds in the budget.
+    'objective' => 'Reject a second refund that would exceed the remaining captured amount.',
+    'explanation' => 'A refund budget counts both confirmed refunds and unresolved reservations. When a refund remains pending, it already occupies part of the available budget. Claim new amounts atomically so requests cannot both act on the same remaining balance.
 
-The core idea
-Claim the next amount atomically.
-
-Treat Refunds Returns Shipping Disputes · Case 1 as a contract at the boundary raised by this question: A payment captured 100, refunded 30 and has 50 pending. How much can be requested? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Refunds Returns Shipping Disputes · Case 1 from the scenario input through the decision point to the result for \'A payment captured 100, refunded 30 and has 50 pending. How much can be requested?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Refunds Returns Shipping Disputes · Case 1 and must resolve this concrete requirement: A payment captured 100, refunded 30 and has 50 pending. How much can be requested? Acceptance evidence covers Only 20 remains under this reservation policy, Include pending reserved refunds in the budget, Claim the next amount atomically, Release only on confirmed failure, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Refunds Returns Shipping Disputes · Case 1 decision answers \'A payment captured 100, refunded 30 and has 50 pending. How much can be requested?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Refunds Returns Shipping Disputes · Case 1 implementation answers \'A payment captured 100, refunded 30 and has 50 pending. How much can be requested?\' without proving Only 20 remains under this reservation policy. The result can appear correct while Release only on confirmed failure remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Refunds Returns Shipping Disputes · Case 1 design for \'A payment captured 100, refunded 30 and has 50 pending. How much can be requested?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Refunds Returns Shipping Disputes · Case 1 for \'A payment captured 100, refunded 30 and has 50 pending. How much can be requested?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Only 20 remains under this reservation policy. Include pending reserved refunds in the budget.',
-    'practical_example' => 'The team is implementing Refunds Returns Shipping Disputes · Case 1 and must resolve this concrete requirement: A payment captured 100, refunded 30 and has 50 pending. How much can be requested? Acceptance evidence covers Only 20 remains under this reservation policy, Include pending reserved refunds in the budget, Claim the next amount atomically, Release only on confirmed failure, so the review can distinguish the intended result from a superficially successful implementation.',
+Start with captured 100, refunded 30, and pending reservations of 50. Deduct pending reservations from the amount available to request. Verify an exact remaining claim succeeds and the next claim fails.',
+    'plain_explanation' => 'A refund budget counts both confirmed refunds and unresolved reservations. When a refund remains pending, it already occupies part of the available budget. Claim new amounts atomically so requests cannot both act on the same remaining balance.',
+    'practical_example' => 'Starter permits a 25-unit refund. Fixed rejects it, allows an exact 20-unit refund with clean state, and then denies more.',
     'interview_question' => 'A payment captured 100, refunded 30 and has 50 pending. How much can be requested? Answer requirements: address Only 20 remains under this reservation policy; Include pending reserved refunds in the budget; Claim the next amount atomically; Release only on confirmed failure. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Only 20 remains under this reservation policy. Include pending reserved refunds in the budget. Claim the next amount atomically. Only 20 remains under this reservation policy. Include pending reserved refunds in the budget. The main failure to prevent is: The Refunds Returns Shipping Disputes · Case 1 implementation answers \'A payment captured 100, refunded 30 and has 50 pending. How much can be requested?\' without proving Only 20 remains under this reservation policy. The result can appear correct while Release only on confirmed failure remains unverified, leaving the exact failure named by the question undetected. Verify Only 20 remains under this reservation policy with a focused assertion, state query, log, metric, or reproducible operational check for Refunds Returns Shipping Disputes · Case 1.',
+    'model_answer' => 'Only 20 remains under this reservation policy. Include pending reserved refunds in the budget. Claim the next amount atomically. A refund budget counts both confirmed refunds and unresolved reservations. When a refund remains pending, it already occupies part of the available budget. Claim new amounts atomically so requests cannot both act on the same remaining balance. Starter permits a 25-unit refund. Fixed rejects it, allows an exact 20-unit refund with clean state, and then denies more.',
     'code' => NULL,
-    'reference_solution' => 'Only 20 remains under this reservation policy. Include pending reserved refunds in the budget. Claim the next amount atomically. Only 20 remains under this reservation policy. Include pending reserved refunds in the budget. The main failure to prevent is: The Refunds Returns Shipping Disputes · Case 1 implementation answers \'A payment captured 100, refunded 30 and has 50 pending. How much can be requested?\' without proving Only 20 remains under this reservation policy. The result can appear correct while Release only on confirmed failure remains unverified, leaving the exact failure named by the question undetected. Verify Only 20 remains under this reservation policy with a focused assertion, state query, log, metric, or reproducible operational check for Refunds Returns Shipping Disputes · Case 1.',
-    'common_mistake' => 'The Refunds Returns Shipping Disputes · Case 1 implementation answers \'A payment captured 100, refunded 30 and has 50 pending. How much can be requested?\' without proving Only 20 remains under this reservation policy. The result can appear correct while Release only on confirmed failure remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Refunds Returns Shipping Disputes · Case 1 implementation answers \'A payment captured 100, refunded 30 and has 50 pending. How much can be requested?\' without proving Only 20 remains under this reservation policy. The result can appear correct while Release only on confirmed failure remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Only 20 remains under this reservation policy. Include pending reserved refunds in the budget. Claim the next amount atomically. A refund budget counts both confirmed refunds and unresolved reservations. When a refund remains pending, it already occupies part of the available budget. Claim new amounts atomically so requests cannot both act on the same remaining balance. Starter permits a 25-unit refund. Fixed rejects it, allows an exact 20-unit refund with clean state, and then denies more.',
+    'common_mistake' => 'The amount a new operation may claim is smaller than capture minus confirmed refunds.',
+    'pitfall' => 'The amount a new operation may claim is smaller than capture minus confirmed refunds.',
   ),
   'content' => 
   array (

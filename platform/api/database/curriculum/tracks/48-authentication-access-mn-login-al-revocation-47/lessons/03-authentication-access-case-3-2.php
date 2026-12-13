@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Authentication & Access · Case 3, apply it to the decision \'How do you implement a one-time password-reset flow?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Use short-lived purpose-bound challenge. Store a protected token representation.
+    'objective' => 'Make two simultaneous uses of one reset challenge produce one password change.',
+    'explanation' => 'A password reset challenge is short-lived, purpose-bound, and single-use. Also protect its stored representation, use a consistent public request response, and decide which active sessions or credentials are revoked after a completed reset.
 
-The core idea
-Consume it atomically once.
-
-Treat Authentication & Access · Case 3 as a contract at the boundary raised by this question: How do you implement a one-time password-reset flow? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Authentication & Access · Case 3 from the scenario input through the decision point to the result for \'How do you implement a one-time password-reset flow?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Authentication & Access · Case 3 and must resolve this concrete requirement: How do you implement a one-time password-reset flow? Acceptance evidence covers Use short-lived purpose-bound challenge, Store a protected token representation, Consume it atomically once, Apply session revocation and safe responses, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Authentication & Access · Case 3 decision answers \'How do you implement a one-time password-reset flow?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Authentication & Access · Case 3 implementation answers \'How do you implement a one-time password-reset flow?\' without proving Use short-lived purpose-bound challenge. The result can appear correct while Apply session revocation and safe responses remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Authentication & Access · Case 3 design for \'How do you implement a one-time password-reset flow?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Authentication & Access · Case 3 for \'How do you implement a one-time password-reset flow?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Use short-lived purpose-bound challenge. Store a protected token representation.',
-    'practical_example' => 'The team is implementing Authentication & Access · Case 3 and must resolve this concrete requirement: How do you implement a one-time password-reset flow? Acceptance evidence covers Use short-lived purpose-bound challenge, Store a protected token representation, Consume it atomically once, Apply session revocation and safe responses, so the review can distinguish the intended result from a superficially successful implementation.',
+Describe how the challenge is issued and scoped. Bind valid consumption and password change in an appropriate atomic boundary. Specify publicly safe error messages and the intended revocation effect.',
+    'plain_explanation' => 'A password reset challenge is short-lived, purpose-bound, and single-use. Also protect its stored representation, use a consistent public request response, and decide which active sessions or credentials are revoked after a completed reset.',
+    'practical_example' => 'One request changes the password and consumes the challenge. The other cannot change it again. Old browser sessions are revoked according to policy.',
     'interview_question' => 'How do you implement a one-time password-reset flow? Answer requirements: address Use short-lived purpose-bound challenge; Store a protected token representation; Consume it atomically once; Apply session revocation and safe responses. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Use short-lived purpose-bound challenge. Store a protected token representation. Consume it atomically once. Use short-lived purpose-bound challenge. Store a protected token representation. The main failure to prevent is: The Authentication & Access · Case 3 implementation answers \'How do you implement a one-time password-reset flow?\' without proving Use short-lived purpose-bound challenge. The result can appear correct while Apply session revocation and safe responses remains unverified, leaving the exact failure named by the question undetected. Verify Use short-lived purpose-bound challenge with a focused assertion, state query, log, metric, or reproducible operational check for Authentication & Access · Case 3.',
+    'model_answer' => 'Use short-lived purpose-bound challenge. Store a protected token representation. Consume it atomically once. A password reset challenge is short-lived, purpose-bound, and single-use. Also protect its stored representation, use a consistent public request response, and decide which active sessions or credentials are revoked after a completed reset. One request changes the password and consumes the challenge. The other cannot change it again. Old browser sessions are revoked according to policy.',
     'code' => NULL,
-    'reference_solution' => 'Use short-lived purpose-bound challenge. Store a protected token representation. Consume it atomically once. Use short-lived purpose-bound challenge. Store a protected token representation. The main failure to prevent is: The Authentication & Access · Case 3 implementation answers \'How do you implement a one-time password-reset flow?\' without proving Use short-lived purpose-bound challenge. The result can appear correct while Apply session revocation and safe responses remains unverified, leaving the exact failure named by the question undetected. Verify Use short-lived purpose-bound challenge with a focused assertion, state query, log, metric, or reproducible operational check for Authentication & Access · Case 3.',
-    'common_mistake' => 'The Authentication & Access · Case 3 implementation answers \'How do you implement a one-time password-reset flow?\' without proving Use short-lived purpose-bound challenge. The result can appear correct while Apply session revocation and safe responses remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Authentication & Access · Case 3 implementation answers \'How do you implement a one-time password-reset flow?\' without proving Use short-lived purpose-bound challenge. The result can appear correct while Apply session revocation and safe responses remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Use short-lived purpose-bound challenge. Store a protected token representation. Consume it atomically once. A password reset challenge is short-lived, purpose-bound, and single-use. Also protect its stored representation, use a consistent public request response, and decide which active sessions or credentials are revoked after a completed reset. One request changes the password and consumes the challenge. The other cannot change it again. Old browser sessions are revoked according to policy.',
+    'common_mistake' => 'A validity check followed later by an unguarded update can be observed as valid by multiple requests.',
+    'pitfall' => 'A validity check followed later by an unguarded update can be observed as valid by multiple requests.',
   ),
   'content' => 
   array (

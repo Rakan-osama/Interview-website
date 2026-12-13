@@ -7,37 +7,18 @@ return array (
   'position' => 6,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Tree traversal and recursion, apply it to the decision \'Traverse a binary tree in-order. Explain the base case, call-stack cost and when an iterative stack is safer.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Return on a null node, traverse left, visit the node and traverse right. Time O(n), auxiliary stack O(h); a skewed tree has height n.
+    'objective' => 'Restore sorted output from an in-order traversal of a binary search tree.',
+    'explanation' => 'A recursive traversal needs a base case and progress toward it. Visit order depends on where the current value is handled relative to the child calls. In-order traversal visits the left side before the current value.
 
-The core idea
-Use an explicit stack for depth limits, validate whether the input is truly a tree and test empty, singleton and skewed shapes.
-
-Treat Tree traversal and recursion as a contract at the boundary raised by this question: Traverse a binary tree in-order. Explain the base case, call-stack cost and when an iterative stack is safer. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Tree traversal and recursion from the scenario input through the decision point to the result for \'Traverse a binary tree in-order. Explain the base case, call-stack cost and when an iterative stack is safer.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Tree traversal and recursion and must resolve this concrete requirement: Traverse a binary tree in-order. Explain the base case, call-stack cost and when an iterative stack is safer. Acceptance evidence covers base case, inorder sequence, height space, iterative limits, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Tree traversal and recursion decision answers \'Traverse a binary tree in-order. Explain the base case, call-stack cost and when an iterative stack is safer.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Tree traversal and recursion implementation answers \'Traverse a binary tree in-order. Explain the base case, call-stack cost and when an iterative stack is safer.\' without proving base case. The result can appear correct while iterative limits remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Tree traversal and recursion design for \'Traverse a binary tree in-order. Explain the base case, call-stack cost and when an iterative stack is safer.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Tree traversal and recursion for \'Traverse a binary tree in-order. Explain the base case, call-stack cost and when an iterative stack is safer.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Return on a null node, traverse left, visit the node and traverse right. Time O(n), auxiliary stack O(h); a skewed tree has height n.',
-    'practical_example' => 'The team is implementing Tree traversal and recursion and must resolve this concrete requirement: Traverse a binary tree in-order. Explain the base case, call-stack cost and when an iterative stack is safer. Acceptance evidence covers base case, inorder sequence, height space, iterative limits, so the review can distinguish the intended result from a superficially successful implementation.',
+Run the starter against an asymmetric tree. Move the root value between the two recursive calls. Check an empty tree and a subtree with only one child.',
+    'plain_explanation' => 'A recursive traversal needs a base case and progress toward it. Visit order depends on where the current value is handled relative to the child calls. In-order traversal visits the left side before the current value.',
+    'practical_example' => 'Starter returns [5,2,4,9]. Fixed returns [2,4,5,9].',
     'interview_question' => 'Traverse a binary tree in-order. Explain the base case, call-stack cost and when an iterative stack is safer. Answer requirements: address base case; inorder sequence; height space; iterative limits. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Return on a null node, traverse left, visit the node and traverse right. Time O(n), auxiliary stack O(h); a skewed tree has height n. Use an explicit stack for depth limits, validate whether the input is truly a tree and test empty, singleton and skewed shapes. Return on a null node, traverse left, visit the node and traverse right. Time O(n), auxiliary stack O(h); a skewed tree has height n. The main failure to prevent is: The Tree traversal and recursion implementation answers \'Traverse a binary tree in-order. Explain the base case, call-stack cost and when an iterative stack is safer.\' without proving base case. The result can appear correct while iterative limits remains unverified, leaving the exact failure named by the question undetected. Verify base case with a focused assertion, state query, log, metric, or reproducible operational check for Tree traversal and recursion.',
+    'model_answer' => 'Return on a null node, traverse left, visit the node and traverse right. Time O(n), auxiliary stack O(h); a skewed tree has height n. Use an explicit stack for depth limits, validate whether the input is truly a tree and test empty, singleton and skewed shapes. A recursive traversal needs a base case and progress toward it. Visit order depends on where the current value is handled relative to the child calls. In-order traversal visits the left side before the current value. Starter returns [5,2,4,9]. Fixed returns [2,4,5,9].',
     'code' => NULL,
-    'reference_solution' => 'Return on a null node, traverse left, visit the node and traverse right. Time O(n), auxiliary stack O(h); a skewed tree has height n. Use an explicit stack for depth limits, validate whether the input is truly a tree and test empty, singleton and skewed shapes. Return on a null node, traverse left, visit the node and traverse right. Time O(n), auxiliary stack O(h); a skewed tree has height n. The main failure to prevent is: The Tree traversal and recursion implementation answers \'Traverse a binary tree in-order. Explain the base case, call-stack cost and when an iterative stack is safer.\' without proving base case. The result can appear correct while iterative limits remains unverified, leaving the exact failure named by the question undetected. Verify base case with a focused assertion, state query, log, metric, or reproducible operational check for Tree traversal and recursion.',
-    'common_mistake' => 'The Tree traversal and recursion implementation answers \'Traverse a binary tree in-order. Explain the base case, call-stack cost and when an iterative stack is safer.\' without proving base case. The result can appear correct while iterative limits remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Tree traversal and recursion implementation answers \'Traverse a binary tree in-order. Explain the base case, call-stack cost and when an iterative stack is safer.\' without proving base case. The result can appear correct while iterative limits remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Return on a null node, traverse left, visit the node and traverse right. Time O(n), auxiliary stack O(h); a skewed tree has height n. Use an explicit stack for depth limits, validate whether the input is truly a tree and test empty, singleton and skewed shapes. A recursive traversal needs a base case and progress toward it. Visit order depends on where the current value is handled relative to the child calls. In-order traversal visits the left side before the current value. Starter returns [5,2,4,9]. Fixed returns [2,4,5,9].',
+    'common_mistake' => 'Recursive calls visit the correct subtrees. Inspect the position of the current node in the result.',
+    'pitfall' => 'Recursive calls visit the correct subtrees. Inspect the position of the current node in the result.',
   ),
   'content' => 
   array (

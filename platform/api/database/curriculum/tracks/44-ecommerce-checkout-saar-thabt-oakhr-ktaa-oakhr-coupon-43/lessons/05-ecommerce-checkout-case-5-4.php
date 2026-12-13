@@ -7,37 +7,18 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Ecommerce Checkout · Case 5, apply it to the decision \'Which boundaries should checkout keep separate?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Cart and accepted order snapshot. Stock reservation and shipment movement.
+    'objective' => 'Separate five states currently compressed into a single `paid` flag.',
+    'explanation' => 'A checkout coordinates several lifecycles. A cart is editable, an accepted order snapshot is historical, a reservation affects availability, shipment records stock movement, and payment and coupon effects have their own identities and terminal states.
 
-The core idea
-Payment and fulfillment outcomes.
-
-Treat Ecommerce Checkout · Case 5 as a contract at the boundary raised by this question: Which boundaries should checkout keep separate? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Ecommerce Checkout · Case 5 from the scenario input through the decision point to the result for \'Which boundaries should checkout keep separate?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Ecommerce Checkout · Case 5 and must resolve this concrete requirement: Which boundaries should checkout keep separate? Acceptance evidence covers Cart and accepted order snapshot, Stock reservation and shipment movement, Payment and fulfillment outcomes, Coupon reservation and consumption policy, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Ecommerce Checkout · Case 5 decision answers \'Which boundaries should checkout keep separate?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Ecommerce Checkout · Case 5 implementation answers \'Which boundaries should checkout keep separate?\' without proving Cart and accepted order snapshot. The result can appear correct while Coupon reservation and consumption policy remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Ecommerce Checkout · Case 5 design for \'Which boundaries should checkout keep separate?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Ecommerce Checkout · Case 5 for \'Which boundaries should checkout keep separate?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Cart and accepted order snapshot. Stock reservation and shipment movement.',
-    'practical_example' => 'The team is implementing Ecommerce Checkout · Case 5 and must resolve this concrete requirement: Which boundaries should checkout keep separate? Acceptance evidence covers Cart and accepted order snapshot, Stock reservation and shipment movement, Payment and fulfillment outcomes, Coupon reservation and consumption policy, so the review can distinguish the intended result from a superficially successful implementation.',
+Map each lifecycle to the authority that can change it. Distinguish reservation stock from physically shipped stock. Identify which transitions can be coordinated by events while retaining independent state.',
+    'plain_explanation' => 'A checkout coordinates several lifecycles. A cart is editable, an accepted order snapshot is historical, a reservation affects availability, shipment records stock movement, and payment and coupon effects have their own identities and terminal states.',
+    'practical_example' => 'The model can display paid, reserved stock, not shipped, and coupon held simultaneously without conflating those outcomes.',
     'interview_question' => 'Which boundaries should checkout keep separate? Answer requirements: address Cart and accepted order snapshot; Stock reservation and shipment movement; Payment and fulfillment outcomes; Coupon reservation and consumption policy. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Cart and accepted order snapshot. Stock reservation and shipment movement. Payment and fulfillment outcomes. Cart and accepted order snapshot. Stock reservation and shipment movement. The main failure to prevent is: The Ecommerce Checkout · Case 5 implementation answers \'Which boundaries should checkout keep separate?\' without proving Cart and accepted order snapshot. The result can appear correct while Coupon reservation and consumption policy remains unverified, leaving the exact failure named by the question undetected. Verify Cart and accepted order snapshot with a focused assertion, state query, log, metric, or reproducible operational check for Ecommerce Checkout · Case 5.',
+    'model_answer' => 'Cart and accepted order snapshot. Stock reservation and shipment movement. Payment and fulfillment outcomes. A checkout coordinates several lifecycles. A cart is editable, an accepted order snapshot is historical, a reservation affects availability, shipment records stock movement, and payment and coupon effects have their own identities and terminal states. The model can display paid, reserved stock, not shipped, and coupon held simultaneously without conflating those outcomes.',
     'code' => NULL,
-    'reference_solution' => 'Cart and accepted order snapshot. Stock reservation and shipment movement. Payment and fulfillment outcomes. Cart and accepted order snapshot. Stock reservation and shipment movement. The main failure to prevent is: The Ecommerce Checkout · Case 5 implementation answers \'Which boundaries should checkout keep separate?\' without proving Cart and accepted order snapshot. The result can appear correct while Coupon reservation and consumption policy remains unverified, leaving the exact failure named by the question undetected. Verify Cart and accepted order snapshot with a focused assertion, state query, log, metric, or reproducible operational check for Ecommerce Checkout · Case 5.',
-    'common_mistake' => 'The Ecommerce Checkout · Case 5 implementation answers \'Which boundaries should checkout keep separate?\' without proving Cart and accepted order snapshot. The result can appear correct while Coupon reservation and consumption policy remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Ecommerce Checkout · Case 5 implementation answers \'Which boundaries should checkout keep separate?\' without proving Cart and accepted order snapshot. The result can appear correct while Coupon reservation and consumption policy remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Cart and accepted order snapshot. Stock reservation and shipment movement. Payment and fulfillment outcomes. A checkout coordinates several lifecycles. A cart is editable, an accepted order snapshot is historical, a reservation affects availability, shipment records stock movement, and payment and coupon effects have their own identities and terminal states. The model can display paid, reserved stock, not shipped, and coupon held simultaneously without conflating those outcomes.',
+    'common_mistake' => 'Ask what one system fact a status should assert and who can verify it.',
+    'pitfall' => 'Ask what one system fact a status should assert and who can verify it.',
   ),
   'content' => 
   array (

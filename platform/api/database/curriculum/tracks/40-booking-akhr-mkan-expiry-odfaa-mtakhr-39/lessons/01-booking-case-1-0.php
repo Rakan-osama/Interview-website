@@ -7,37 +7,18 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Booking · Case 1, apply it to the decision \'Two customers reserve the last seat concurrently. Design the safe transaction.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Lock a stable shared session guard. Validate current active holds and confirmed capacity.
+    'objective' => 'Protect the final seat when two requests both see an empty hold table.',
+    'explanation' => 'A capacity check is only reliable if it still holds when the hold commits. Serialize changes through a stable shared resource, even when the query for existing holds returns no rows.
 
-The core idea
-Persist hold and capacity effect atomically.
-
-Treat Booking · Case 1 as a contract at the boundary raised by this question: Two customers reserve the last seat concurrently. Design the safe transaction. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Booking · Case 1 from the scenario input through the decision point to the result for \'Two customers reserve the last seat concurrently. Design the safe transaction.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Booking · Case 1 and must resolve this concrete requirement: Two customers reserve the last seat concurrently. Design the safe transaction. Acceptance evidence covers Lock a stable shared session guard, Validate current active holds and confirmed capacity, Persist hold and capacity effect atomically, Replay a stable client operation and test concurrency, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Booking · Case 1 decision answers \'Two customers reserve the last seat concurrently. Design the safe transaction.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Booking · Case 1 implementation answers \'Two customers reserve the last seat concurrently. Design the safe transaction.\' without proving Lock a stable shared session guard. The result can appear correct while Replay a stable client operation and test concurrency remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Booking · Case 1 design for \'Two customers reserve the last seat concurrently. Design the safe transaction.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Booking · Case 1 for \'Two customers reserve the last seat concurrently. Design the safe transaction.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Lock a stable shared session guard. Validate current active holds and confirmed capacity.',
-    'practical_example' => 'The team is implementing Booking · Case 1 and must resolve this concrete requirement: Two customers reserve the last seat concurrently. Design the safe transaction. Acceptance evidence covers Lock a stable shared session guard, Validate current active holds and confirmed capacity, Persist hold and capacity effect atomically, Replay a stable client operation and test concurrency, so the review can distinguish the intended result from a superficially successful implementation.',
+Identify why an empty result may leave no row to lock. Choose a lock on the session row or a guarded atomic capacity update. Describe what a retry and a losing request observe.',
+    'plain_explanation' => 'A capacity check is only reliable if it still holds when the hold commits. Serialize changes through a stable shared resource, even when the query for existing holds returns no rows.',
+    'practical_example' => 'Exactly one logical hold commits. A retry of its ID returns the recorded hold instead of consuming another seat.',
     'interview_question' => 'Two customers reserve the last seat concurrently. Design the safe transaction. Answer requirements: address Lock a stable shared session guard; Validate current active holds and confirmed capacity; Persist hold and capacity effect atomically; Replay a stable client operation and test concurrency. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Lock a stable shared session guard. Validate current active holds and confirmed capacity. Persist hold and capacity effect atomically. Lock a stable shared session guard. Validate current active holds and confirmed capacity. The main failure to prevent is: The Booking · Case 1 implementation answers \'Two customers reserve the last seat concurrently. Design the safe transaction.\' without proving Lock a stable shared session guard. The result can appear correct while Replay a stable client operation and test concurrency remains unverified, leaving the exact failure named by the question undetected. Verify Lock a stable shared session guard with a focused assertion, state query, log, metric, or reproducible operational check for Booking · Case 1.',
+    'model_answer' => 'Lock a stable shared session guard. Validate current active holds and confirmed capacity. Persist hold and capacity effect atomically. A capacity check is only reliable if it still holds when the hold commits. Serialize changes through a stable shared resource, even when the query for existing holds returns no rows. Exactly one logical hold commits. A retry of its ID returns the recorded hold instead of consuming another seat.',
     'code' => NULL,
-    'reference_solution' => 'Lock a stable shared session guard. Validate current active holds and confirmed capacity. Persist hold and capacity effect atomically. Lock a stable shared session guard. Validate current active holds and confirmed capacity. The main failure to prevent is: The Booking · Case 1 implementation answers \'Two customers reserve the last seat concurrently. Design the safe transaction.\' without proving Lock a stable shared session guard. The result can appear correct while Replay a stable client operation and test concurrency remains unverified, leaving the exact failure named by the question undetected. Verify Lock a stable shared session guard with a focused assertion, state query, log, metric, or reproducible operational check for Booking · Case 1.',
-    'common_mistake' => 'The Booking · Case 1 implementation answers \'Two customers reserve the last seat concurrently. Design the safe transaction.\' without proving Lock a stable shared session guard. The result can appear correct while Replay a stable client operation and test concurrency remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Booking · Case 1 implementation answers \'Two customers reserve the last seat concurrently. Design the safe transaction.\' without proving Lock a stable shared session guard. The result can appear correct while Replay a stable client operation and test concurrency remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Lock a stable shared session guard. Validate current active holds and confirmed capacity. Persist hold and capacity effect atomically. A capacity check is only reliable if it still holds when the hold commits. Serialize changes through a stable shared resource, even when the query for existing holds returns no rows. Exactly one logical hold commits. A retry of its ID returns the recorded hold instead of consuming another seat.',
+    'common_mistake' => 'The session row exists even when its child holds do not.',
+    'pitfall' => 'The session row exists even when its child holds do not.',
   ),
   'content' => 
   array (

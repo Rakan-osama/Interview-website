@@ -7,37 +7,18 @@ return array (
   'position' => 1,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Notifications · Case 2, apply it to the decision \'Does provider accepted mean an email was delivered?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Accepted and delivered are different stages. Track later bounce or complaint evidence.
+    'objective' => 'Read an acceptance, delayed delivery, and complaint timeline.',
+    'explanation' => 'Provider acceptance means the provider took responsibility for processing the send request. A delivery event usually says the recipient’s mail server accepted it. Neither proves the recipient read it. Bounce and complaint feedback are separate verified outcomes.
 
-The core idea
-Handle verified callbacks idempotently.
-
-Treat Notifications · Case 2 as a contract at the boundary raised by this question: Does provider accepted mean an email was delivered? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Notifications · Case 2 from the scenario input through the decision point to the result for \'Does provider accepted mean an email was delivered?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Notifications · Case 2 and must resolve this concrete requirement: Does provider accepted mean an email was delivered? Acceptance evidence covers Accepted and delivered are different stages, Track later bounce or complaint evidence, Handle verified callbacks idempotently, Do not resend solely because callback is missing, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Notifications · Case 2 decision answers \'Does provider accepted mean an email was delivered?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Notifications · Case 2 implementation answers \'Does provider accepted mean an email was delivered?\' without proving Accepted and delivered are different stages. The result can appear correct while Do not resend solely because callback is missing remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Notifications · Case 2 design for \'Does provider accepted mean an email was delivered?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Notifications · Case 2 for \'Does provider accepted mean an email was delivered?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Accepted and delivered are different stages. Track later bounce or complaint evidence.',
-    'practical_example' => 'The team is implementing Notifications · Case 2 and must resolve this concrete requirement: Does provider accepted mean an email was delivered? Acceptance evidence covers Accepted and delivered are different stages, Track later bounce or complaint evidence, Handle verified callbacks idempotently, Do not resend solely because callback is missing, so the review can distinguish the intended result from a superficially successful implementation.',
+Label the strongest evidence available at each time. Specify how to handle verified callbacks without repeating effects. Apply the applicable suppression policy without resending just because a callback was delayed.',
+    'plain_explanation' => 'Provider acceptance means the provider took responsibility for processing the send request. A delivery event usually says the recipient’s mail server accepted it. Neither proves the recipient read it. Bounce and complaint feedback are separate verified outcomes.',
+    'practical_example' => 'Track accepted and delivered independently, record the complaint once, and apply the defined future suppression rule. Missing early feedback does not trigger a blind resend.',
     'interview_question' => 'Does provider accepted mean an email was delivered? Answer requirements: address Accepted and delivered are different stages; Track later bounce or complaint evidence; Handle verified callbacks idempotently; Do not resend solely because callback is missing. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Accepted and delivered are different stages. Track later bounce or complaint evidence. Handle verified callbacks idempotently. Accepted and delivered are different stages. Track later bounce or complaint evidence. The main failure to prevent is: The Notifications · Case 2 implementation answers \'Does provider accepted mean an email was delivered?\' without proving Accepted and delivered are different stages. The result can appear correct while Do not resend solely because callback is missing remains unverified, leaving the exact failure named by the question undetected. Verify Accepted and delivered are different stages with a focused assertion, state query, log, metric, or reproducible operational check for Notifications · Case 2.',
+    'model_answer' => 'Accepted and delivered are different stages. Track later bounce or complaint evidence. Handle verified callbacks idempotently. Provider acceptance means the provider took responsibility for processing the send request. A delivery event usually says the recipient’s mail server accepted it. Neither proves the recipient read it. Bounce and complaint feedback are separate verified outcomes. Track accepted and delivered independently, record the complaint once, and apply the defined future suppression rule. Missing early feedback does not trigger a blind resend.',
     'code' => NULL,
-    'reference_solution' => 'Accepted and delivered are different stages. Track later bounce or complaint evidence. Handle verified callbacks idempotently. Accepted and delivered are different stages. Track later bounce or complaint evidence. The main failure to prevent is: The Notifications · Case 2 implementation answers \'Does provider accepted mean an email was delivered?\' without proving Accepted and delivered are different stages. The result can appear correct while Do not resend solely because callback is missing remains unverified, leaving the exact failure named by the question undetected. Verify Accepted and delivered are different stages with a focused assertion, state query, log, metric, or reproducible operational check for Notifications · Case 2.',
-    'common_mistake' => 'The Notifications · Case 2 implementation answers \'Does provider accepted mean an email was delivered?\' without proving Accepted and delivered are different stages. The result can appear correct while Do not resend solely because callback is missing remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Notifications · Case 2 implementation answers \'Does provider accepted mean an email was delivered?\' without proving Accepted and delivered are different stages. The result can appear correct while Do not resend solely because callback is missing remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Accepted and delivered are different stages. Track later bounce or complaint evidence. Handle verified callbacks idempotently. Provider acceptance means the provider took responsibility for processing the send request. A delivery event usually says the recipient’s mail server accepted it. Neither proves the recipient read it. Bounce and complaint feedback are separate verified outcomes. Track accepted and delivered independently, record the complaint once, and apply the defined future suppression rule. Missing early feedback does not trigger a blind resend.',
+    'common_mistake' => 'The absence of a callback is not a verified provider failure.',
+    'pitfall' => 'The absence of a callback is not a verified provider failure.',
   ),
   'content' => 
   array (

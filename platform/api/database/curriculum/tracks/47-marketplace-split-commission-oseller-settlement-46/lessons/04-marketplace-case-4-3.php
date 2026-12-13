@@ -7,37 +7,18 @@ return array (
   'position' => 3,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Marketplace · Case 4, apply it to the decision \'What happens when a buyer refund arrives after the seller was paid?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Use the original split allocation. Create linked refund and correction operations.
+    'objective' => 'Construct a correction after a seller payout has already settled.',
+    'explanation' => 'A buyer refund after seller payout changes obligations through new linked operations. Use the original split. Depending on policy, the seller share can come from a reserve, later receipts, a receivable, or an approved loss path.
 
-The core idea
-Apply seller recovery or reserve policy.
-
-Treat Marketplace · Case 4 as a contract at the boundary raised by this question: What happens when a buyer refund arrives after the seller was paid? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Marketplace · Case 4 from the scenario input through the decision point to the result for \'What happens when a buyer refund arrives after the seller was paid?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Marketplace · Case 4 and must resolve this concrete requirement: What happens when a buyer refund arrives after the seller was paid? Acceptance evidence covers Use the original split allocation, Create linked refund and correction operations, Apply seller recovery or reserve policy, Reconcile and preserve the posted history, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Marketplace · Case 4 decision answers \'What happens when a buyer refund arrives after the seller was paid?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Marketplace · Case 4 implementation answers \'What happens when a buyer refund arrives after the seller was paid?\' without proving Use the original split allocation. The result can appear correct while Reconcile and preserve the posted history remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Marketplace · Case 4 design for \'What happens when a buyer refund arrives after the seller was paid?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Marketplace · Case 4 for \'What happens when a buyer refund arrives after the seller was paid?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Use the original split allocation. Create linked refund and correction operations.',
-    'practical_example' => 'The team is implementing Marketplace · Case 4 and must resolve this concrete requirement: What happens when a buyer refund arrives after the seller was paid? Acceptance evidence covers Use the original split allocation, Create linked refund and correction operations, Apply seller recovery or reserve policy, Reconcile and preserve the posted history, so the review can distinguish the intended result from a superficially successful implementation.',
+Calculate the seller and platform shares of the refund. Apply the seller reserve and identify the remaining recovery or receivable. Keep the posted original payment and payout intact.',
+    'plain_explanation' => 'A buyer refund after seller payout changes obligations through new linked operations. Use the original split. Depending on policy, the seller share can come from a reserve, later receipts, a receivable, or an approved loss path.',
+    'practical_example' => 'The buyer refund is 40. Original split attributes 36 to seller recovery and 4 to platform commission reversal. Fifteen from reserve leaves 21 to handle under the approved policy.',
     'interview_question' => 'What happens when a buyer refund arrives after the seller was paid? Answer requirements: address Use the original split allocation; Create linked refund and correction operations; Apply seller recovery or reserve policy; Reconcile and preserve the posted history. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Use the original split allocation. Create linked refund and correction operations. Apply seller recovery or reserve policy. Use the original split allocation. Create linked refund and correction operations. The main failure to prevent is: The Marketplace · Case 4 implementation answers \'What happens when a buyer refund arrives after the seller was paid?\' without proving Use the original split allocation. The result can appear correct while Reconcile and preserve the posted history remains unverified, leaving the exact failure named by the question undetected. Verify Use the original split allocation with a focused assertion, state query, log, metric, or reproducible operational check for Marketplace · Case 4.',
+    'model_answer' => 'Use the original split allocation. Create linked refund and correction operations. Apply seller recovery or reserve policy. A buyer refund after seller payout changes obligations through new linked operations. Use the original split. Depending on policy, the seller share can come from a reserve, later receipts, a receivable, or an approved loss path. The buyer refund is 40. Original split attributes 36 to seller recovery and 4 to platform commission reversal. Fifteen from reserve leaves 21 to handle under the approved policy.',
     'code' => NULL,
-    'reference_solution' => 'Use the original split allocation. Create linked refund and correction operations. Apply seller recovery or reserve policy. Use the original split allocation. Create linked refund and correction operations. The main failure to prevent is: The Marketplace · Case 4 implementation answers \'What happens when a buyer refund arrives after the seller was paid?\' without proving Use the original split allocation. The result can appear correct while Reconcile and preserve the posted history remains unverified, leaving the exact failure named by the question undetected. Verify Use the original split allocation with a focused assertion, state query, log, metric, or reproducible operational check for Marketplace · Case 4.',
-    'common_mistake' => 'The Marketplace · Case 4 implementation answers \'What happens when a buyer refund arrives after the seller was paid?\' without proving Use the original split allocation. The result can appear correct while Reconcile and preserve the posted history remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Marketplace · Case 4 implementation answers \'What happens when a buyer refund arrives after the seller was paid?\' without proving Use the original split allocation. The result can appear correct while Reconcile and preserve the posted history remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Use the original split allocation. Create linked refund and correction operations. Apply seller recovery or reserve policy. A buyer refund after seller payout changes obligations through new linked operations. Use the original split. Depending on policy, the seller share can come from a reserve, later receipts, a receivable, or an approved loss path. The buyer refund is 40. Original split attributes 36 to seller recovery and 4 to platform commission reversal. Fifteen from reserve leaves 21 to handle under the approved policy.',
+    'common_mistake' => 'Start with original allocations before considering who presently has the funds.',
+    'pitfall' => 'Start with original allocations before considering who presently has the funds.',
   ),
   'content' => 
   array (

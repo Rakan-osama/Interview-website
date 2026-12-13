@@ -1,0 +1,68 @@
+.tracks-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(22px, 3vw, 36px);
+  border-radius: 20px;
+  color: var(--color-surface);
+  background: radial-gradient(ellipse at 100% 0, var(--color-brand-700), transparent 70%), var(--color-slate);
+}
+.tracks-banner > div:first-child { min-width: 0; overflow-wrap: anywhere; }
+.tracks-banner > div:first-child > :first-child { font-weight: 700; color: var(--color-border); font-size: 12px; letter-spacing: .06em; }
+.tracks-banner h1 { font-size: clamp(28px, 3vw, 42px); letter-spacing: -.035em; line-height: 1.13; margin: 9px 0; }
+.tracks-banner p { margin: 0; line-height: 1.55; color: var(--color-brand-100); max-width: 68ch; }
+.tracks-banner > a, .track-completion { display: flex; align-items: center; gap: 10px; color: var(--color-surface); flex-shrink: 0; background: #ffffff14; border: 1px solid #ffffff38; border-radius: 14px; padding: 18px; font-size: 14px; }
+.tracks-banner strong { font-size: 24px; }
+.track-completion { flex-direction: column; gap: 4px; }
+.track-completion progress { width: 136px; margin-top: 10px; accent-color: var(--color-control); }
+.track-filters { display: grid; grid-template-columns: 1.6fr 1.1fr 1fr 1fr; gap: 14px; margin: 22px 0 14px; }
+.track-filters label { display: grid; min-width: 0; gap: 7px; font-size: 13px; font-weight: 700; }
+.track-filters label span { position: relative; }
+.track-filters label svg { position: absolute; top: 14px; left: 12px; color: var(--color-brand-600); }
+.track-filters input, .track-filters select { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; padding: 10px; height: 46px; width: 100%; min-width: 0; font: inherit; font-weight: 400; font-size: 14px; color: var(--color-slate); }
+.track-filters span input { padding-left: 38px; }
+.track-results, .track-card footer, .track-samples a, .track-card-top span, .track-card footer a, .track-actions a { display: flex; align-items: center; gap: 7px; }
+.track-results { justify-content: space-between; font-size: 14px; color: var(--color-muted); }
+.track-results button { border: 0; background: none; font-weight: 700; color: var(--color-brand-700); cursor: pointer; }
+.curriculum-catalog .catalog-section-links a, .track-jumps a { background: var(--color-brand-100); color: var(--color-brand-700); border-radius: 20px; padding: 7px 12px; font-size: 13px; font-weight: 600; }
+.catalog-section h2 small { color: var(--color-muted); font-size: 15px; vertical-align: middle; }
+.curriculum-catalog .track-card { min-width: 0; padding: 20px; border-top: 3px solid var(--color-accent); overflow-wrap: anywhere; }
+.track-card-top, .track-card footer { font-size: 13px; color: var(--color-brand-700); font-weight: 650; }
+.curriculum-catalog .track-card p { line-height: 1.55; margin: 5px 0 12px; font-size: 14px; }
+.track-samples { display: grid; gap: 7px; margin-bottom: 22px; font-size: 13px; }
+.track-samples a { line-height: 1.45; color: var(--color-slate); }
+.track-samples svg { flex: none; color: var(--color-brand-600); }
+.curriculum-catalog .track-meta { flex-wrap: wrap; gap: 6px; }
+.track-meta a { color: var(--color-brand-700); font-weight: 700; }
+.track-card progress { margin: 9px 0 16px; width: 100%; height: 8px; accent-color: var(--color-brand-600); }
+.track-card footer { justify-content: space-between; flex-wrap: wrap; }
+.track-card footer a:last-child { padding: 7px 10px; background: var(--color-brand-100); border-radius: 8px; }
+.track-detail .track-filters { grid-template-columns: 2fr 1fr; scroll-margin-top: 85px; }
+.track-actions, .track-jumps { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.track-actions a { color: var(--color-surface); padding: 10px 13px; border-radius: 10px; border: 1px solid #ffffff63; font-size: 14px; font-weight: 650; }
+.track-actions a:first-child { color: var(--color-brand-700); background: var(--color-surface); }
+.track-detail .lesson-sequence { scroll-margin-top: 82px; }
+.track-detail .lesson-row div { min-width: 0; overflow-wrap: anywhere; }
+.track-detail .lesson-row small { line-height: 1.5; }
+.lesson-evidence { display: block; font-size: 12px; font-weight: 650; margin-top: 8px; color: var(--color-brand-700); }
+.track-detail a:hover, .curriculum-catalog a:hover { text-decoration: underline; }
+@media (max-width: 1150px) {
+  .track-filters { grid-template-columns: 1fr 1fr; }
+  .tracks-banner { flex-wrap: wrap; }
+  .track-completion { flex-direction: row; flex-wrap: wrap; gap: 8px; padding: 10px; }
+  .track-completion progress { margin-top: 0; }
+}
+@media (max-width: 640px) {
+  .page.curriculum-catalog, .page.track-detail { padding: 22px 14px 62px; }
+  .track-filters, .track-detail .track-filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .track-filters label:first-child, .track-detail .track-filters label { grid-column: 1 / -1; }
+  .curriculum-catalog .track-filters label:nth-child(2) { grid-column: 1 / -1; }
+  .tracks-banner { gap: 16px; padding: 20px; }
+  .tracks-banner > a { padding: 10px; font-size: 13px; flex-wrap: wrap; flex-shrink: 1; }
+  .tracks-banner > a strong { font-size: 19px; }
+  .track-completion { flex-shrink: 1; }
+  .track-detail .lesson-row { grid-template-columns: 36px 1fr 16px; gap: 9px; }
+  .track-detail .lesson-row > :nth-child(3):not(:last-child) { display: none; }
+  .track-actions a { font-size: 13px; }
+}

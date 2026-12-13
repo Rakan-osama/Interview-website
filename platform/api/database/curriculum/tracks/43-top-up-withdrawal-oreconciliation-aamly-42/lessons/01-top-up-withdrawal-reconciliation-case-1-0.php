@@ -7,37 +7,18 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Top-up Withdrawal Reconciliation · Case 1, apply it to the decision \'Model an 80 withdrawal before and after bank settlement.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Reserve available funds first. Reclassify wallet liability into payout payable.
+    'objective' => 'Post the stages of an 80-unit withdrawal in a simplified single-currency ledger.',
+    'explanation' => 'A withdrawal reserves spendable funds, then can move the platform’s obligation from a wallet liability to a payout payable. When settlement is verified, reducing payable and cash records the external movement. Returns and failures have separate entries and lifecycle rules.
 
-The core idea
-On settlement debit payable and credit cash asset.
-
-Treat Top-up Withdrawal Reconciliation · Case 1 as a contract at the boundary raised by this question: Model an 80 withdrawal before and after bank settlement. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Top-up Withdrawal Reconciliation · Case 1 from the scenario input through the decision point to the result for \'Model an 80 withdrawal before and after bank settlement.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Top-up Withdrawal Reconciliation · Case 1 and must resolve this concrete requirement: Model an 80 withdrawal before and after bank settlement. Acceptance evidence covers Reserve available funds first, Reclassify wallet liability into payout payable, On settlement debit payable and credit cash asset, Use separate journals for failure or later return, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Top-up Withdrawal Reconciliation · Case 1 decision answers \'Model an 80 withdrawal before and after bank settlement.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Top-up Withdrawal Reconciliation · Case 1 implementation answers \'Model an 80 withdrawal before and after bank settlement.\' without proving Reserve available funds first. The result can appear correct while Use separate journals for failure or later return remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Top-up Withdrawal Reconciliation · Case 1 design for \'Model an 80 withdrawal before and after bank settlement.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Top-up Withdrawal Reconciliation · Case 1 for \'Model an 80 withdrawal before and after bank settlement.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Reserve available funds first. Reclassify wallet liability into payout payable.',
-    'practical_example' => 'The team is implementing Top-up Withdrawal Reconciliation · Case 1 and must resolve this concrete requirement: Model an 80 withdrawal before and after bank settlement. Acceptance evidence covers Reserve available funds first, Reclassify wallet liability into payout payable, On settlement debit payable and credit cash asset, Use separate journals for failure or later return, so the review can distinguish the intended result from a superficially successful implementation.',
+Compute availability while funds are reserved. Write the reclassification journal and the cash-settlement journal separately. Explain how a subsequent bank return would preserve the original history.',
+    'plain_explanation' => 'A withdrawal reserves spendable funds, then can move the platform’s obligation from a wallet liability to a payout payable. When settlement is verified, reducing payable and cash records the external movement. Returns and failures have separate entries and lifecycle rules.',
+    'practical_example' => 'Availability drops to 40. At reclassification, debit wallet liability and credit payout payable by 80. At verified settlement, debit payout payable and credit cash by 80.',
     'interview_question' => 'Model an 80 withdrawal before and after bank settlement. Answer requirements: address Reserve available funds first; Reclassify wallet liability into payout payable; On settlement debit payable and credit cash asset; Use separate journals for failure or later return. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Reserve available funds first. Reclassify wallet liability into payout payable. On settlement debit payable and credit cash asset. Reserve available funds first. Reclassify wallet liability into payout payable. The main failure to prevent is: The Top-up Withdrawal Reconciliation · Case 1 implementation answers \'Model an 80 withdrawal before and after bank settlement.\' without proving Reserve available funds first. The result can appear correct while Use separate journals for failure or later return remains unverified, leaving the exact failure named by the question undetected. Verify Reserve available funds first with a focused assertion, state query, log, metric, or reproducible operational check for Top-up Withdrawal Reconciliation · Case 1.',
+    'model_answer' => 'Reserve available funds first. Reclassify wallet liability into payout payable. On settlement debit payable and credit cash asset. A withdrawal reserves spendable funds, then can move the platform’s obligation from a wallet liability to a payout payable. When settlement is verified, reducing payable and cash records the external movement. Returns and failures have separate entries and lifecycle rules. Availability drops to 40. At reclassification, debit wallet liability and credit payout payable by 80. At verified settlement, debit payout payable and credit cash by 80.',
     'code' => NULL,
-    'reference_solution' => 'Reserve available funds first. Reclassify wallet liability into payout payable. On settlement debit payable and credit cash asset. Reserve available funds first. Reclassify wallet liability into payout payable. The main failure to prevent is: The Top-up Withdrawal Reconciliation · Case 1 implementation answers \'Model an 80 withdrawal before and after bank settlement.\' without proving Reserve available funds first. The result can appear correct while Use separate journals for failure or later return remains unverified, leaving the exact failure named by the question undetected. Verify Reserve available funds first with a focused assertion, state query, log, metric, or reproducible operational check for Top-up Withdrawal Reconciliation · Case 1.',
-    'common_mistake' => 'The Top-up Withdrawal Reconciliation · Case 1 implementation answers \'Model an 80 withdrawal before and after bank settlement.\' without proving Reserve available funds first. The result can appear correct while Use separate journals for failure or later return remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Top-up Withdrawal Reconciliation · Case 1 implementation answers \'Model an 80 withdrawal before and after bank settlement.\' without proving Reserve available funds first. The result can appear correct while Use separate journals for failure or later return remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Reserve available funds first. Reclassify wallet liability into payout payable. On settlement debit payable and credit cash asset. A withdrawal reserves spendable funds, then can move the platform’s obligation from a wallet liability to a payout payable. When settlement is verified, reducing payable and cash records the external movement. Returns and failures have separate entries and lifecycle rules. Availability drops to 40. At reclassification, debit wallet liability and credit payout payable by 80. At verified settlement, debit payout payable and credit cash by 80.',
+    'common_mistake' => 'A pending payout is a liability transition. It is not yet a confirmed cash movement.',
+    'pitfall' => 'A pending payout is a liability transition. It is not yet a confirmed cash movement.',
   ),
   'content' => 
   array (

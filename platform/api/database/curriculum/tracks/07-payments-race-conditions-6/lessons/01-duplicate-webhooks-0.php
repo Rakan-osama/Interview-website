@@ -7,37 +7,18 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Duplicate webhooks, apply it to the decision \'A provider sends payment.succeeded three times, including concurrently. How do you prevent duplicate fulfillment?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Verify the signature against the raw payload. Record the provider event ID with a unique constraint and handle the duplicate conflict.
+    'objective' => 'Record one invoice action per verified delivery identity.',
+    'explanation' => 'A webhook can arrive more than once. Acknowledging a retry and applying its business effect are separate decisions.
 
-The core idea
-Atomically transition payment state and write an outbox record in a transaction.
-
-Treat Duplicate webhooks as a contract at the boundary raised by this question: A provider sends payment.succeeded three times, including concurrently. How do you prevent duplicate fulfillment? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Duplicate webhooks from the scenario input through the decision point to the result for \'A provider sends payment.succeeded three times, including concurrently. How do you prevent duplicate fulfillment?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Duplicate webhooks and must resolve this concrete requirement: A provider sends payment.succeeded three times, including concurrently. How do you prevent duplicate fulfillment? Acceptance evidence covers signature, unique event ID, transaction + state, idempotent fulfillment, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Duplicate webhooks decision answers \'A provider sends payment.succeeded three times, including concurrently. How do you prevent duplicate fulfillment?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Duplicate webhooks implementation answers \'A provider sends payment.succeeded three times, including concurrently. How do you prevent duplicate fulfillment?\' without proving signature. The result can appear correct while idempotent fulfillment remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Duplicate webhooks design for \'A provider sends payment.succeeded three times, including concurrently. How do you prevent duplicate fulfillment?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Duplicate webhooks for \'A provider sends payment.succeeded three times, including concurrently. How do you prevent duplicate fulfillment?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Verify the signature against the raw payload. Record the provider event ID with a unique constraint and handle the duplicate conflict.',
-    'practical_example' => 'The team is implementing Duplicate webhooks and must resolve this concrete requirement: A provider sends payment.succeeded three times, including concurrently. How do you prevent duplicate fulfillment? Acceptance evidence covers signature, unique event ID, transaction + state, idempotent fulfillment, so the review can distinguish the intended result from a superficially successful implementation.',
+The exercise starts after provider verification and runs entirely in memory. The starter records an action every time the handler is called. Remember the event identity before adding the action. In production, use durable uniqueness and couple the receipt and business write in one transaction or durable workflow.',
+    'plain_explanation' => 'A webhook can arrive more than once. Acknowledging a retry and applying its business effect are separate decisions.',
+    'practical_example' => 'Starter records two actions for one event. Fixed records one.',
     'interview_question' => 'A provider sends payment.succeeded three times, including concurrently. How do you prevent duplicate fulfillment? Answer requirements: address signature; unique event ID; transaction + state; idempotent fulfillment. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Verify the signature against the raw payload. Record the provider event ID with a unique constraint and handle the duplicate conflict. Atomically transition payment state and write an outbox record in a transaction. Verify the signature against the raw payload. Record the provider event ID with a unique constraint and handle the duplicate conflict. The main failure to prevent is: The Duplicate webhooks implementation answers \'A provider sends payment.succeeded three times, including concurrently. How do you prevent duplicate fulfillment?\' without proving signature. The result can appear correct while idempotent fulfillment remains unverified, leaving the exact failure named by the question undetected. Verify signature with a focused assertion, state query, log, metric, or reproducible operational check for Duplicate webhooks.',
+    'model_answer' => 'Verify the signature against the raw payload. Record the provider event ID with a unique constraint and handle the duplicate conflict. Atomically transition payment state and write an outbox record in a transaction. A webhook can arrive more than once. Acknowledging a retry and applying its business effect are separate decisions. Starter records two actions for one event. Fixed records one.',
     'code' => NULL,
-    'reference_solution' => 'Verify the signature against the raw payload. Record the provider event ID with a unique constraint and handle the duplicate conflict. Atomically transition payment state and write an outbox record in a transaction. Verify the signature against the raw payload. Record the provider event ID with a unique constraint and handle the duplicate conflict. The main failure to prevent is: The Duplicate webhooks implementation answers \'A provider sends payment.succeeded three times, including concurrently. How do you prevent duplicate fulfillment?\' without proving signature. The result can appear correct while idempotent fulfillment remains unverified, leaving the exact failure named by the question undetected. Verify signature with a focused assertion, state query, log, metric, or reproducible operational check for Duplicate webhooks.',
-    'common_mistake' => 'The Duplicate webhooks implementation answers \'A provider sends payment.succeeded three times, including concurrently. How do you prevent duplicate fulfillment?\' without proving signature. The result can appear correct while idempotent fulfillment remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Duplicate webhooks implementation answers \'A provider sends payment.succeeded three times, including concurrently. How do you prevent duplicate fulfillment?\' without proving signature. The result can appear correct while idempotent fulfillment remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Verify the signature against the raw payload. Record the provider event ID with a unique constraint and handle the duplicate conflict. Atomically transition payment state and write an outbox record in a transaction. A webhook can arrive more than once. Acknowledging a retry and applying its business effect are separate decisions. Starter records two actions for one event. Fixed records one.',
+    'common_mistake' => 'Check whether the event identity has already been handled.',
+    'pitfall' => 'Check whether the event identity has already been handled.',
   ),
   'content' => 
   array (

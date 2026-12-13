@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Queued notifications, apply it to the decision \'Should a notification failure roll back a completed checkout? Explain your delivery strategy.\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Commit checkout first and dispatch a queued notification after commit, using an outbox when durable delivery is required. Make notification effects idempotent where needed, define retry/failure visibility and avoid sending secrets in logs.
+    'objective' => 'Diagnose a duplicated booking email after the provider accepted the first attempt.',
+    'explanation' => 'Queuing puts notification delivery outside the HTTP request. A retry can run a delivery attempt again, so decide what counts as one logical notification and how the delivery channel handles duplicate attempts.
 
-The core idea
-Test the notification contract and separately test transport failure handling.
-
-Treat Queued notifications as a contract at the boundary raised by this question: Should a notification failure roll back a completed checkout? Explain your delivery strategy. The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Queued notifications from the scenario input through the decision point to the result for \'Should a notification failure roll back a completed checkout? Explain your delivery strategy.\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Queued notifications and must resolve this concrete requirement: Should a notification failure roll back a completed checkout? Explain your delivery strategy. Acceptance evidence covers after commit, queued delivery, outbox retries, testing transport, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Queued notifications decision answers \'Should a notification failure roll back a completed checkout? Explain your delivery strategy.\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Queued notifications implementation answers \'Should a notification failure roll back a completed checkout? Explain your delivery strategy.\' without proving after commit. The result can appear correct while testing transport remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Queued notifications design for \'Should a notification failure roll back a completed checkout? Explain your delivery strategy.\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Queued notifications for \'Should a notification failure roll back a completed checkout? Explain your delivery strategy.\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Commit checkout first and dispatch a queued notification after commit, using an outbox when durable delivery is required. Make notification effects idempotent where needed, define retry/failure visibility and avoid sending secrets in logs.',
-    'practical_example' => 'The team is implementing Queued notifications and must resolve this concrete requirement: Should a notification failure roll back a completed checkout? Explain your delivery strategy. Acceptance evidence covers after commit, queued delivery, outbox retries, testing transport, so the review can distinguish the intended result from a superficially successful implementation.',
+Identify the ambiguous outcome after the first timeout. Choose a stable delivery identity scoped to event, recipient, and channel. Verify the same identity on retry and show how a deliberate second message receives a distinct identity.',
+    'plain_explanation' => 'Queuing puts notification delivery outside the HTTP request. A retry can run a delivery attempt again, so decide what counts as one logical notification and how the delivery channel handles duplicate attempts.',
+    'practical_example' => 'Within the provider’s supported window, retry uses the same delivery identity and does not send a second logical message.',
     'interview_question' => 'Should a notification failure roll back a completed checkout? Explain your delivery strategy. Answer requirements: address after commit; queued delivery; outbox retries; testing transport. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Commit checkout first and dispatch a queued notification after commit, using an outbox when durable delivery is required. Make notification effects idempotent where needed, define retry/failure visibility and avoid sending secrets in logs. Test the notification contract and separately test transport failure handling. Commit checkout first and dispatch a queued notification after commit, using an outbox when durable delivery is required. Make notification effects idempotent where needed, define retry/failure visibility and avoid sending secrets in logs. The main failure to prevent is: The Queued notifications implementation answers \'Should a notification failure roll back a completed checkout? Explain your delivery strategy.\' without proving after commit. The result can appear correct while testing transport remains unverified, leaving the exact failure named by the question undetected. Verify after commit with a focused assertion, state query, log, metric, or reproducible operational check for Queued notifications.',
+    'model_answer' => 'Commit checkout first and dispatch a queued notification after commit, using an outbox when durable delivery is required. Make notification effects idempotent where needed, define retry/failure visibility and avoid sending secrets in logs. Test the notification contract and separately test transport failure handling. Queuing puts notification delivery outside the HTTP request. A retry can run a delivery attempt again, so decide what counts as one logical notification and how the delivery channel handles duplicate attempts. Within the provider’s supported window, retry uses the same delivery identity and does not send a second logical message.',
     'code' => NULL,
-    'reference_solution' => 'Commit checkout first and dispatch a queued notification after commit, using an outbox when durable delivery is required. Make notification effects idempotent where needed, define retry/failure visibility and avoid sending secrets in logs. Test the notification contract and separately test transport failure handling. Commit checkout first and dispatch a queued notification after commit, using an outbox when durable delivery is required. Make notification effects idempotent where needed, define retry/failure visibility and avoid sending secrets in logs. The main failure to prevent is: The Queued notifications implementation answers \'Should a notification failure roll back a completed checkout? Explain your delivery strategy.\' without proving after commit. The result can appear correct while testing transport remains unverified, leaving the exact failure named by the question undetected. Verify after commit with a focused assertion, state query, log, metric, or reproducible operational check for Queued notifications.',
-    'common_mistake' => 'The Queued notifications implementation answers \'Should a notification failure roll back a completed checkout? Explain your delivery strategy.\' without proving after commit. The result can appear correct while testing transport remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Queued notifications implementation answers \'Should a notification failure roll back a completed checkout? Explain your delivery strategy.\' without proving after commit. The result can appear correct while testing transport remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Commit checkout first and dispatch a queued notification after commit, using an outbox when durable delivery is required. Make notification effects idempotent where needed, define retry/failure visibility and avoid sending secrets in logs. Test the notification contract and separately test transport failure handling. Queuing puts notification delivery outside the HTTP request. A retry can run a delivery attempt again, so decide what counts as one logical notification and how the delivery channel handles duplicate attempts. Within the provider’s supported window, retry uses the same delivery identity and does not send a second logical message.',
+    'common_mistake' => 'A worker timeout does not classify delivery as accepted or rejected.',
+    'pitfall' => 'A worker timeout does not classify delivery as accepted or rejected.',
   ),
   'content' => 
   array (

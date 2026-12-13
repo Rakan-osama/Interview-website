@@ -7,37 +7,18 @@ return array (
   'position' => 2,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Forwarded headers trust, apply it to the decision \'A client changes X-Forwarded-For to evade rate limits. What is wrong with the trust boundary?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Trust forwarding headers only from configured known proxies and define sanitization at the edge. Use the verified client address/scheme, account for proxy chains and test spoofed headers.
+    'objective' => 'Design correct scheme and client information for an app behind a designated edge proxy.',
+    'explanation' => 'Forwarded headers describe information relayed by a proxy. Treat these values as trusted only when they come through configured trusted infrastructure that overwrites or handles the fields according to policy.
 
-The core idea
-Combine source limits with actor/account limits where appropriate; CORS and TLS do not fix this trust mistake.
-
-Treat Forwarded headers trust as a contract at the boundary raised by this question: A client changes X-Forwarded-For to evade rate limits. What is wrong with the trust boundary? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Forwarded headers trust from the scenario input through the decision point to the result for \'A client changes X-Forwarded-For to evade rate limits. What is wrong with the trust boundary?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Forwarded headers trust and must resolve this concrete requirement: A client changes X-Forwarded-For to evade rate limits. What is wrong with the trust boundary? Acceptance evidence covers trusted proxies, edge sanitization, test spoof, layered limiting, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Forwarded headers trust decision answers \'A client changes X-Forwarded-For to evade rate limits. What is wrong with the trust boundary?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Forwarded headers trust implementation answers \'A client changes X-Forwarded-For to evade rate limits. What is wrong with the trust boundary?\' without proving trusted proxies. The result can appear correct while layered limiting remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Forwarded headers trust design for \'A client changes X-Forwarded-For to evade rate limits. What is wrong with the trust boundary?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Forwarded headers trust for \'A client changes X-Forwarded-For to evade rate limits. What is wrong with the trust boundary?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Trust forwarding headers only from configured known proxies and define sanitization at the edge. Use the verified client address/scheme, account for proxy chains and test spoofed headers.',
-    'practical_example' => 'The team is implementing Forwarded headers trust and must resolve this concrete requirement: A client changes X-Forwarded-For to evade rate limits. What is wrong with the trust boundary? Acceptance evidence covers trusted proxies, edge sanitization, test spoof, layered limiting, so the review can distinguish the intended result from a superficially successful implementation.',
+Describe the edge’s responsibility for canonical proxy metadata. Configure the app to trust forwarding information from its actual edge only. Test externally generated URL scheme and handling of traffic outside the trusted path.',
+    'plain_explanation' => 'Forwarded headers describe information relayed by a proxy. Treat these values as trusted only when they come through configured trusted infrastructure that overwrites or handles the fields according to policy.',
+    'practical_example' => 'The app generates HTTPS redirects for legitimate forwarded traffic and does not treat untrusted forwarding fields as authoritative.',
     'interview_question' => 'A client changes X-Forwarded-For to evade rate limits. What is wrong with the trust boundary? Answer requirements: address trusted proxies; edge sanitization; test spoof; layered limiting. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Trust forwarding headers only from configured known proxies and define sanitization at the edge. Use the verified client address/scheme, account for proxy chains and test spoofed headers. Combine source limits with actor/account limits where appropriate; CORS and TLS do not fix this trust mistake. Trust forwarding headers only from configured known proxies and define sanitization at the edge. Use the verified client address/scheme, account for proxy chains and test spoofed headers. The main failure to prevent is: The Forwarded headers trust implementation answers \'A client changes X-Forwarded-For to evade rate limits. What is wrong with the trust boundary?\' without proving trusted proxies. The result can appear correct while layered limiting remains unverified, leaving the exact failure named by the question undetected. Verify trusted proxies with a focused assertion, state query, log, metric, or reproducible operational check for Forwarded headers trust.',
+    'model_answer' => 'Trust forwarding headers only from configured known proxies and define sanitization at the edge. Use the verified client address/scheme, account for proxy chains and test spoofed headers. Combine source limits with actor/account limits where appropriate; CORS and TLS do not fix this trust mistake. Forwarded headers describe information relayed by a proxy. Treat these values as trusted only when they come through configured trusted infrastructure that overwrites or handles the fields according to policy. The app generates HTTPS redirects for legitimate forwarded traffic and does not treat untrusted forwarding fields as authoritative.',
     'code' => NULL,
-    'reference_solution' => 'Trust forwarding headers only from configured known proxies and define sanitization at the edge. Use the verified client address/scheme, account for proxy chains and test spoofed headers. Combine source limits with actor/account limits where appropriate; CORS and TLS do not fix this trust mistake. Trust forwarding headers only from configured known proxies and define sanitization at the edge. Use the verified client address/scheme, account for proxy chains and test spoofed headers. The main failure to prevent is: The Forwarded headers trust implementation answers \'A client changes X-Forwarded-For to evade rate limits. What is wrong with the trust boundary?\' without proving trusted proxies. The result can appear correct while layered limiting remains unverified, leaving the exact failure named by the question undetected. Verify trusted proxies with a focused assertion, state query, log, metric, or reproducible operational check for Forwarded headers trust.',
-    'common_mistake' => 'The Forwarded headers trust implementation answers \'A client changes X-Forwarded-For to evade rate limits. What is wrong with the trust boundary?\' without proving trusted proxies. The result can appear correct while layered limiting remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Forwarded headers trust implementation answers \'A client changes X-Forwarded-For to evade rate limits. What is wrong with the trust boundary?\' without proving trusted proxies. The result can appear correct while layered limiting remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Trust forwarding headers only from configured known proxies and define sanitization at the edge. Use the verified client address/scheme, account for proxy chains and test spoofed headers. Combine source limits with actor/account limits where appropriate; CORS and TLS do not fix this trust mistake. Forwarded headers describe information relayed by a proxy. Treat these values as trusted only when they come through configured trusted infrastructure that overwrites or handles the fields according to policy. The app generates HTTPS redirects for legitimate forwarded traffic and does not treat untrusted forwarding fields as authoritative.',
+    'common_mistake' => 'The value of a header is separate from the authority of the immediate peer that delivered it.',
+    'pitfall' => 'The value of a header is separate from the authority of the immediate peer that delivered it.',
   ),
   'content' => 
   array (

@@ -47,7 +47,7 @@ function LessonExperience({ trackSlug, lessonSlug }: { trackSlug: string; lesson
   };
   return <div className="page training-page">
     <Link className="back-link" to={`/tracks/${trackSlug}`}>All lessons in {lesson.track.title}</Link>
-    <header className="training-heading"><div><span className="eyebrow">{lesson.track.title}</span><h1>{lesson.title}</h1></div><AddToPlan source={{ kind: "lesson", lessonId: lesson.id }} /></header>
+    <header className="training-heading"><div><span className="eyebrow">{lesson.track.title}</span><h1>{lesson.title}</h1></div><Link className="text-link" to={"/questions?q="+encodeURIComponent(lesson.title)}>Interview questions</Link><AddToPlan source={{ kind: "lesson", lessonId: lesson.id }} /></header>
     {merged && <p className="lesson-merge-note">{merged.title} was merged into this lesson. {merged.studyTopic && <Link className="text-link" to={merged.studyTopic.href}>Study {merged.studyTopic.title}</Link>} {merged.historyPath && <Link to={merged.historyPath}>Open saved work</Link>}</p>}
     <div className="training-layout"><LessonNavigation track={trackQuery.data} trackSlug={trackSlug} lessonSlug={lessonSlug} /><section className="training-panel"><TrainingTabs tab={tab} setTab={setTab} answersPath={`/tracks/${trackSlug}/lessons/${lessonSlug}/answers`} />{tab === "learn" && <LessonLearningStage lesson={lesson} startAnswer={() => setTab("practice")} />}{tab === "practice" && <PracticeStage key={attempt} lesson={lesson} initialAttempt={attempt} reviewSection={reviewSection} />}</section></div>
   </div>;

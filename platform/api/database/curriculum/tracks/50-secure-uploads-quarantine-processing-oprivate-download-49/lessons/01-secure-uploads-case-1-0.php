@@ -7,37 +7,18 @@ return array (
   'position' => 0,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Secure Uploads · Case 1, apply it to the decision \'How do you design secure direct-to-storage uploads?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Create an authorized scoped upload intent. Use opaque keys and bounded policies.
+    'objective' => 'Design direct upload for expense attachments that remain quarantined until approved.',
+    'explanation' => 'Direct upload sends file bytes directly from a client to object storage. The server still owns authorization, the scoped destination, and final acceptance. An upload acknowledgment only says storage received bytes.
 
-The core idea
-Verify the uploaded object server-side.
-
-Treat Secure Uploads · Case 1 as a contract at the boundary raised by this question: How do you design secure direct-to-storage uploads? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Secure Uploads · Case 1 from the scenario input through the decision point to the result for \'How do you design secure direct-to-storage uploads?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Secure Uploads · Case 1 and must resolve this concrete requirement: How do you design secure direct-to-storage uploads? Acceptance evidence covers Create an authorized scoped upload intent, Use opaque keys and bounded policies, Verify the uploaded object server-side, Keep it private until processing approves, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Secure Uploads · Case 1 decision answers \'How do you design secure direct-to-storage uploads?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Secure Uploads · Case 1 implementation answers \'How do you design secure direct-to-storage uploads?\' without proving Create an authorized scoped upload intent. The result can appear correct while Keep it private until processing approves remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Secure Uploads · Case 1 design for \'How do you design secure direct-to-storage uploads?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Secure Uploads · Case 1 for \'How do you design secure direct-to-storage uploads?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Create an authorized scoped upload intent. Use opaque keys and bounded policies.',
-    'practical_example' => 'The team is implementing Secure Uploads · Case 1 and must resolve this concrete requirement: How do you design secure direct-to-storage uploads? Acceptance evidence covers Create an authorized scoped upload intent, Use opaque keys and bounded policies, Verify the uploaded object server-side, Keep it private until processing approves, so the review can distinguish the intended result from a superficially successful implementation.',
+Create a record that ties the upload to actor, object key and expense. Choose which size, lifetime and object key constraints the upload mechanism can enforce; verify application limits afterward. Define when retrieval becomes permitted.',
+    'plain_explanation' => 'Direct upload sends file bytes directly from a client to object storage. The server still owns authorization, the scoped destination, and final acceptance. An upload acknowledgment only says storage received bytes.',
+    'practical_example' => 'Upload is bounded and tied to the authorized expense. The stored object remains private and is accepted only after server-side verification and processing.',
     'interview_question' => 'How do you design secure direct-to-storage uploads? Answer requirements: address Create an authorized scoped upload intent; Use opaque keys and bounded policies; Verify the uploaded object server-side; Keep it private until processing approves. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Create an authorized scoped upload intent. Use opaque keys and bounded policies. Verify the uploaded object server-side. Create an authorized scoped upload intent. Use opaque keys and bounded policies. The main failure to prevent is: The Secure Uploads · Case 1 implementation answers \'How do you design secure direct-to-storage uploads?\' without proving Create an authorized scoped upload intent. The result can appear correct while Keep it private until processing approves remains unverified, leaving the exact failure named by the question undetected. Verify Create an authorized scoped upload intent with a focused assertion, state query, log, metric, or reproducible operational check for Secure Uploads · Case 1.',
+    'model_answer' => 'Create an authorized scoped upload intent. Use opaque keys and bounded policies. Verify the uploaded object server-side. Direct upload sends file bytes directly from a client to object storage. The server still owns authorization, the scoped destination, and final acceptance. An upload acknowledgment only says storage received bytes. Upload is bounded and tied to the authorized expense. The stored object remains private and is accepted only after server-side verification and processing.',
     'code' => NULL,
-    'reference_solution' => 'Create an authorized scoped upload intent. Use opaque keys and bounded policies. Verify the uploaded object server-side. Create an authorized scoped upload intent. Use opaque keys and bounded policies. The main failure to prevent is: The Secure Uploads · Case 1 implementation answers \'How do you design secure direct-to-storage uploads?\' without proving Create an authorized scoped upload intent. The result can appear correct while Keep it private until processing approves remains unverified, leaving the exact failure named by the question undetected. Verify Create an authorized scoped upload intent with a focused assertion, state query, log, metric, or reproducible operational check for Secure Uploads · Case 1.',
-    'common_mistake' => 'The Secure Uploads · Case 1 implementation answers \'How do you design secure direct-to-storage uploads?\' without proving Create an authorized scoped upload intent. The result can appear correct while Keep it private until processing approves remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Secure Uploads · Case 1 implementation answers \'How do you design secure direct-to-storage uploads?\' without proving Create an authorized scoped upload intent. The result can appear correct while Keep it private until processing approves remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Create an authorized scoped upload intent. Use opaque keys and bounded policies. Verify the uploaded object server-side. Direct upload sends file bytes directly from a client to object storage. The server still owns authorization, the scoped destination, and final acceptance. An upload acknowledgment only says storage received bytes. Upload is bounded and tied to the authorized expense. The stored object remains private and is accepted only after server-side verification and processing.',
+    'common_mistake' => 'Issuing an upload capability and accepting uploaded content happen at different boundaries.',
+    'pitfall' => 'Issuing an upload capability and accepting uploaded content happen at different boundaries.',
   ),
   'content' => 
   array (

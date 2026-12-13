@@ -7,37 +7,18 @@ return array (
   'position' => 4,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind Notifications · Case 5, apply it to the decision \'How should transactional and marketing preferences differ?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Classify notification purpose explicitly. Apply per-category channel preferences.
+    'objective' => 'Resolve preference decisions for campaigns, receipts and account security alerts.',
+    'explanation' => 'Purpose determines which notification rule applies. Marketing, purchase receipts, and required security alerts can have separate consent and channel policies. Apply the policy on the server using a trusted purpose and current preferences.
 
-The core idea
-Keep security policy distinct.
-
-Treat Notifications · Case 5 as a contract at the boundary raised by this question: How should transactional and marketing preferences differ? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace Notifications · Case 5 from the scenario input through the decision point to the result for \'How should transactional and marketing preferences differ?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing Notifications · Case 5 and must resolve this concrete requirement: How should transactional and marketing preferences differ? Acceptance evidence covers Classify notification purpose explicitly, Apply per-category channel preferences, Keep security policy distinct, Audit suppression without leaking message secrets, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible Notifications · Case 5 decision answers \'How should transactional and marketing preferences differ?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The Notifications · Case 5 implementation answers \'How should transactional and marketing preferences differ?\' without proving Classify notification purpose explicitly. The result can appear correct while Audit suppression without leaking message secrets remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the Notifications · Case 5 design for \'How should transactional and marketing preferences differ?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of Notifications · Case 5 for \'How should transactional and marketing preferences differ?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Classify notification purpose explicitly. Apply per-category channel preferences.',
-    'practical_example' => 'The team is implementing Notifications · Case 5 and must resolve this concrete requirement: How should transactional and marketing preferences differ? Acceptance evidence covers Classify notification purpose explicitly, Apply per-category channel preferences, Keep security policy distinct, Audit suppression without leaking message secrets, so the review can distinguish the intended result from a superficially successful implementation.',
+Assign each notification a trusted provider-independent purpose. Determine which user and channel preferences apply per category. Write audit evidence that cannot reveal message contents or tokens.',
+    'plain_explanation' => 'Purpose determines which notification rule applies. Marketing, purchase receipts, and required security alerts can have separate consent and channel policies. Apply the policy on the server using a trusted purpose and current preferences.',
+    'practical_example' => 'Promotional email is suppressed. The qualifying receipt and security alert follow their specified separate paths and record only safe outcomes.',
     'interview_question' => 'How should transactional and marketing preferences differ? Answer requirements: address Classify notification purpose explicitly; Apply per-category channel preferences; Keep security policy distinct; Audit suppression without leaking message secrets. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Classify notification purpose explicitly. Apply per-category channel preferences. Keep security policy distinct. Classify notification purpose explicitly. Apply per-category channel preferences. The main failure to prevent is: The Notifications · Case 5 implementation answers \'How should transactional and marketing preferences differ?\' without proving Classify notification purpose explicitly. The result can appear correct while Audit suppression without leaking message secrets remains unverified, leaving the exact failure named by the question undetected. Verify Classify notification purpose explicitly with a focused assertion, state query, log, metric, or reproducible operational check for Notifications · Case 5.',
+    'model_answer' => 'Classify notification purpose explicitly. Apply per-category channel preferences. Keep security policy distinct. Purpose determines which notification rule applies. Marketing, purchase receipts, and required security alerts can have separate consent and channel policies. Apply the policy on the server using a trusted purpose and current preferences. Promotional email is suppressed. The qualifying receipt and security alert follow their specified separate paths and record only safe outcomes.',
     'code' => NULL,
-    'reference_solution' => 'Classify notification purpose explicitly. Apply per-category channel preferences. Keep security policy distinct. Classify notification purpose explicitly. Apply per-category channel preferences. The main failure to prevent is: The Notifications · Case 5 implementation answers \'How should transactional and marketing preferences differ?\' without proving Classify notification purpose explicitly. The result can appear correct while Audit suppression without leaking message secrets remains unverified, leaving the exact failure named by the question undetected. Verify Classify notification purpose explicitly with a focused assertion, state query, log, metric, or reproducible operational check for Notifications · Case 5.',
-    'common_mistake' => 'The Notifications · Case 5 implementation answers \'How should transactional and marketing preferences differ?\' without proving Classify notification purpose explicitly. The result can appear correct while Audit suppression without leaking message secrets remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The Notifications · Case 5 implementation answers \'How should transactional and marketing preferences differ?\' without proving Classify notification purpose explicitly. The result can appear correct while Audit suppression without leaking message secrets remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Classify notification purpose explicitly. Apply per-category channel preferences. Keep security policy distinct. Purpose determines which notification rule applies. Marketing, purchase receipts, and required security alerts can have separate consent and channel policies. Apply the policy on the server using a trusted purpose and current preferences. Promotional email is suppressed. The qualifying receipt and security alert follow their specified separate paths and record only safe outcomes.',
+    'common_mistake' => 'A single global marketing preference cannot determine all necessary event categories.',
+    'pitfall' => 'A single global marketing preference cannot determine all necessary event categories.',
   ),
   'content' => 
   array (

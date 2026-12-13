@@ -7,37 +7,18 @@ return array (
   'position' => 7,
   'fields' => 
   array (
-    'objective' => 'Explain the guarantee behind API filtering and sort allowlists, apply it to the decision \'A list endpoint accepts sort_by and filter fields from the client. How do you prevent abuse?\', identify its failure boundary, and verify the result with observable evidence.',
-    'explanation' => 'Map allowed public sort/filter names to known columns and operators. Validate directions, types, lengths and page size, parameterize values, enforce tenant scope and index supported queries.
+    'objective' => 'Accept only the documented public fields and directions, then return a validated sort specification.',
+    'explanation' => 'A public API can expose friendly sort names without exposing storage names. An explicit mapping makes available sorts predictable and keeps identifiers separate from input values.
 
-The core idea
-Reject arbitrary SQL fragments and expensive unsupported combinations; test malicious and oversized input.
-
-Treat API filtering and sort allowlists as a contract at the boundary raised by this question: A list endpoint accepts sort_by and filter fields from the client. How do you prevent abuse? The contract is useful only when the owner, input, authoritative state, and observable outcome are explicit.
-
-How it works
-Trace API filtering and sort allowlists from the scenario input through the decision point to the result for \'A list endpoint accepts sort_by and filter fields from the client. How do you prevent abuse?\'. At each step, connect the mechanism to the specific evidence required by this topic.
-
-Worked example
-The team is implementing API filtering and sort allowlists and must resolve this concrete requirement: A list endpoint accepts sort_by and filter fields from the client. How do you prevent abuse? Acceptance evidence covers allowlist, parameter values, query bounds, tenant tests, so the review can distinguish the intended result from a superficially successful implementation.
-
-A defensible API filtering and sort allowlists decision answers \'A list endpoint accepts sort_by and filter fields from the client. How do you prevent abuse?\', identifies the authoritative result, and records a check that would fail if the guarantee were broken.
-
-Common mistake and correction
-The API filtering and sort allowlists implementation answers \'A list endpoint accepts sort_by and filter fields from the client. How do you prevent abuse?\' without proving allowlist. The result can appear correct while tenant tests remains unverified, leaving the exact failure named by the question undetected.
-
-Correct the API filtering and sort allowlists design for \'A list endpoint accepts sort_by and filter fields from the client. How do you prevent abuse?\' by restating the violated requirement, moving enforcement to the authoritative boundary, and adding a regression check for the exact failing condition.
-
-Using it in production
-Production use of API filtering and sort allowlists for \'A list endpoint accepts sort_by and filter fields from the client. How do you prevent abuse?\' must remain correct when the scenario is retried, receives invalid input, or reaches the failure condition. Operational evidence must measure the promised outcome, not only the absence of exceptions.',
-    'plain_explanation' => 'Map allowed public sort/filter names to known columns and operators. Validate directions, types, lengths and page size, parameterize values, enforce tenant scope and index supported queries.',
-    'practical_example' => 'The team is implementing API filtering and sort allowlists and must resolve this concrete requirement: A list endpoint accepts sort_by and filter fields from the client. How do you prevent abuse? Acceptance evidence covers allowlist, parameter values, query bounds, tenant tests, so the review can distinguish the intended result from a superficially successful implementation.',
+The caller chooses the public label recent. The starter echoes the label itself, so it never selects the intended storage field. Map the label to the corresponding column and reject unsupported choices. The exercise returns a structured sort specification and does not execute SQL.',
+    'plain_explanation' => 'A public API can expose friendly sort names without exposing storage names. An explicit mapping makes available sorts predictable and keeps identifiers separate from input values.',
+    'practical_example' => 'Starter returns recent. Fixed returns created_at.',
     'interview_question' => 'A list endpoint accepts sort_by and filter fields from the client. How do you prevent abuse? Answer requirements: address allowlist; parameter values; query bounds; tenant tests. Finish with one concrete decision, one important failure mode or trade-off, and one way to verify the result.',
-    'model_answer' => 'Map allowed public sort/filter names to known columns and operators. Validate directions, types, lengths and page size, parameterize values, enforce tenant scope and index supported queries. Reject arbitrary SQL fragments and expensive unsupported combinations; test malicious and oversized input. Map allowed public sort/filter names to known columns and operators. Validate directions, types, lengths and page size, parameterize values, enforce tenant scope and index supported queries. The main failure to prevent is: The API filtering and sort allowlists implementation answers \'A list endpoint accepts sort_by and filter fields from the client. How do you prevent abuse?\' without proving allowlist. The result can appear correct while tenant tests remains unverified, leaving the exact failure named by the question undetected. Verify allowlist with a focused assertion, state query, log, metric, or reproducible operational check for API filtering and sort allowlists.',
+    'model_answer' => 'Map allowed public sort/filter names to known columns and operators. Validate directions, types, lengths and page size, parameterize values, enforce tenant scope and index supported queries. Reject arbitrary SQL fragments and expensive unsupported combinations; test malicious and oversized input. A public API can expose friendly sort names without exposing storage names. An explicit mapping makes available sorts predictable and keeps identifiers separate from input values. Starter returns recent. Fixed returns created_at.',
     'code' => NULL,
-    'reference_solution' => 'Map allowed public sort/filter names to known columns and operators. Validate directions, types, lengths and page size, parameterize values, enforce tenant scope and index supported queries. Reject arbitrary SQL fragments and expensive unsupported combinations; test malicious and oversized input. Map allowed public sort/filter names to known columns and operators. Validate directions, types, lengths and page size, parameterize values, enforce tenant scope and index supported queries. The main failure to prevent is: The API filtering and sort allowlists implementation answers \'A list endpoint accepts sort_by and filter fields from the client. How do you prevent abuse?\' without proving allowlist. The result can appear correct while tenant tests remains unverified, leaving the exact failure named by the question undetected. Verify allowlist with a focused assertion, state query, log, metric, or reproducible operational check for API filtering and sort allowlists.',
-    'common_mistake' => 'The API filtering and sort allowlists implementation answers \'A list endpoint accepts sort_by and filter fields from the client. How do you prevent abuse?\' without proving allowlist. The result can appear correct while tenant tests remains unverified, leaving the exact failure named by the question undetected.',
-    'pitfall' => 'The API filtering and sort allowlists implementation answers \'A list endpoint accepts sort_by and filter fields from the client. How do you prevent abuse?\' without proving allowlist. The result can appear correct while tenant tests remains unverified, leaving the exact failure named by the question undetected.',
+    'reference_solution' => 'Map allowed public sort/filter names to known columns and operators. Validate directions, types, lengths and page size, parameterize values, enforce tenant scope and index supported queries. Reject arbitrary SQL fragments and expensive unsupported combinations; test malicious and oversized input. A public API can expose friendly sort names without exposing storage names. An explicit mapping makes available sorts predictable and keeps identifiers separate from input values. Starter returns recent. Fixed returns created_at.',
+    'common_mistake' => 'Use an allowlist keyed by public labels.',
+    'pitfall' => 'Use an allowlist keyed by public labels.',
   ),
   'content' => 
   array (
