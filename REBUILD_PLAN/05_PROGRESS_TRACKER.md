@@ -7,7 +7,7 @@
 | P02 Database and migration | VERIFIED | S05 | 98b3778 | P03 S01 |
 | P03 UI and navigation | VERIFIED | S05 | c187518 | P04 S01 |
 | P04 Learning engine | VERIFIED | S05 | 85504ee | P05 S01 |
-| P05 Curriculum rebuild | IN_PROGRESS | S05 (B021) | P05-B021 dataset and reconciliation | S03 review B022 starting at hashing-collisions |
+| P05 Curriculum rebuild | IN_PROGRESS | S05 (B022) | P05-B022 dataset and reconciliation | S03 review B023 starting at merge-overlapping-intervals-5 |
 | P06 Question engine | TODO | — | — | S01 |
 | P07 Code editor | TODO | — | — | S01 |
 | P08 My Notes | TODO | — | — | S01 |
@@ -65,6 +65,8 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - B020. Ten rewrites published with 300 associated questions preserved. Four PHP examples and six design reviews, including two verified Git scenarios. Both MariaDB reconciliations and six Laravel tests with 122 assertions passed.
 
 - B021. Ten rewrites published with 306 associated questions preserved. Ten PHP examples, both MariaDB reconciliations and six Laravel tests with 122 assertions passed.
+
+- B022. Ten rewrites published with 276 associated questions preserved. Eight PHP examples, two package design reviews, both MariaDB reconciliations and six Laravel tests with 122 assertions passed.
 
 ## Step evidence
 
@@ -219,3 +221,7 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P05 B021 S03 and S04 VERIFIED. All ten algorithms and data-structure fixtures passed exact-output checks. S05 IN_PROGRESS.
 
 - P05 B021 S05 VERIFIED. Both MariaDB copies reconciled 185 reviewed lessons, 338 original answers, 16 counts and 33 foreign keys. B022 S03 IN_PROGRESS.
+
+- P05 B022 S03 and S04 VERIFIED. Eight PHP examples passed and two package design cases were reviewed. S05 IN_PROGRESS.
+
+- P05 B022 S05 VERIFIED. Both MariaDB copies reconciled 195 reviewed lessons, 328 original answers, 16 counts and 33 foreign keys. B023 S03 IN_PROGRESS.
