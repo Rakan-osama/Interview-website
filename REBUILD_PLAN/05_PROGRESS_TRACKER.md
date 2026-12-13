@@ -8,7 +8,7 @@
 | P03 UI and navigation | VERIFIED | S05 | c187518 | P04 S01 |
 | P04 Learning engine | VERIFIED | S05 | 85504ee | P05 S01 |
 | P05 Curriculum rebuild | VERIFIED | S05 and exit gate | P05.md, B054, published-coverage.csv and full verifier rerun | P06 S01 |
-| P06 Question engine | IN_PROGRESS | S03 | 10 tests, MariaDB replay smoke and reconciliation | S04 render original artifact and scenario shapes and reviewed solutions |
+| P06 Question engine | IN_PROGRESS | S04 | legacy artifacts and references render, 608 syntax checks, 11 tests and local browser evidence | S05 implement group practice selection and deliberate incorrect review |
 | P07 Code editor | TODO | — | — | S01 |
 | P08 My Notes | TODO | — | — | S01 |
 | P09 My Tasks | TODO | — | — | S01 |
@@ -367,3 +367,5 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P06 S02 VERIFIED. Written practice paginates within existing lesson routes. Answer reveal works with empty input and creates no score, attempt or draft. Existing saved lesson drafts render for their owner only. Laravel passed 8 tests with 149 assertions. S03 IN_PROGRESS.
 
 - P06 S03 VERIFIED. Both choice types use stable option IDs, scoped validation, shuffled presentation and private feedback. Replay preserves the first submission. Laravel passed 10 tests and 189 assertions. Disposable MariaDB smoke passed 15 assertions and reconciliation after rollback. S04 IN_PROGRESS.
+
+- P06 S04 VERIFIED for presentation. Escaped contextual artifacts, scenario text and structured reference sections render through the existing editor assets. All 608 imported PHP solution blocks passed syntax checking. Edge verified reveal and editor rendering at 1440 and 390 widths. Laravel passed 11 tests and 205 assertions. S05 IN_PROGRESS.

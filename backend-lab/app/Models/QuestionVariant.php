@@ -10,6 +10,29 @@ class QuestionVariant extends Model
 {
     protected $casts = ['details' => 'array'];
 
+    public function artifact(): array
+    {
+        $artifact = $this->details['artifact'] ?? null;
+        if (is_string($artifact)) {
+            $decoded = json_decode($artifact, true);
+            $artifact = is_array($decoded) ? $decoded : ['content' => $artifact];
+        }
+
+        return is_array($artifact) ? array_filter($artifact, 'is_string') : [];
+    }
+
+    public function referenceAnswer(): array
+    {
+        $answer = json_decode($this->answer, true);
+        if (!is_array($answer)) {
+            return ['direct' => $this->answer];
+        }
+
+        $parts = array_intersect_key($answer, array_flip(['direct', 'reasoning', 'detailed', 'code', 'commonMistake', 'followUp', 'guidance']));
+
+        return array_filter($parts, fn ($part) => is_string($part) && trim($part) !== '');
+    }
+
     public function question(): BelongsTo
     {
         return $this->belongsTo(Question::class);

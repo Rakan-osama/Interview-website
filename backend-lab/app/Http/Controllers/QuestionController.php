@@ -48,6 +48,8 @@ class QuestionController extends Controller
             'attempt' => $attempt,
             'options' => $variant->question->type->isChoice() ? $variant->options->shuffle() : collect(),
             'submissionId' => (string) Str::uuid(),
+            'artifact' => $variant->artifact(),
+            'referenceAnswer' => !$variant->question->type->isChoice() || $attempt ? $variant->referenceAnswer() : [],
         ]);
     }
 

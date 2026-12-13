@@ -16,7 +16,7 @@
             </li>
         @endforeach
     </ul>
-    <p class="preserve">{{ $variant->answer }}</p>
+    @include('practice.reference')
     <a href="{{ route('practice.show', [$track->slug, $lesson->slug, $variant]) }}">Try again</a>
 @else
     <form method="post" action="{{ route('practice.attempt', [$track->slug, $lesson->slug, $variant]) }}">

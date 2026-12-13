@@ -2,7 +2,6 @@
 @section('title', $lesson->title)
 @section('trail')<a href="{{ route('tracks.show', $track->slug) }}">{{ $track->title }}</a> / @endsection
 @section('page')
-@include('editor-assets')
 <article class="reader">
     <p>{{ $lesson->objective }}</p>
     <form class="mb-3" method="post" action="{{ route('lessons.completion', [$track->slug, $lesson->slug]) }}">
@@ -34,7 +33,7 @@
             <h2>{{ $example['label'] }}</h2>
             <p>{{ $example['purpose'] }}</p>
             @if (in_array($example['language'], ['php', 'sql']))
-                <textarea class="form-control" aria-label="{{ $example['label'] }}" data-code="{{ $example['language'] === 'php' ? 'application/x-httpd-php' : 'text/x-sql' }}">{{ $example['content'] }}</textarea>
+                <x-code-editor :language="$example['language']" :label="$example['label']" :code="$example['content']" />
             @else
                 <p class="preserve">{{ $example['content'] }}</p>
             @endif

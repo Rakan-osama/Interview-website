@@ -6,14 +6,20 @@
     <x-card class="mb-3">
         <p class="small text-body-secondary">{{ $variant->question->type->label() }}</p>
         <p class="preserve">{{ $variant->prompt }}</p>
+        @include('practice.material')
         @if ($variant->question->type->isChoice())
             @include('practice.choice')
         @else
-            <label for="practice-answer" class="form-label">Your answer (optional, unsaved)</label>
-            <textarea id="practice-answer" class="form-control mb-3" rows="5"></textarea>
+            @if (isset($referenceAnswer['code']) || in_array($artifact['language'] ?? '', ['php', 'sql'], true))
+                <label for="practice-answer" class="form-label mt-3">Your code (optional, unsaved)</label>
+                <div class="mb-3"><x-code-editor id="practice-answer" :language="$artifact['language'] ?? 'php'" label="Your code (optional, unsaved)" /></div>
+            @else
+                <label for="practice-answer" class="form-label">Your answer (optional, unsaved)</label>
+                <textarea id="practice-answer" class="form-control mb-3" rows="5"></textarea>
+            @endif
             <details>
                 <summary>Show Professional Answer</summary>
-                <p class="mt-2 preserve">{{ $variant->answer }}</p>
+                @include('practice.reference')
             </details>
         @endif
     </x-card>

@@ -120,6 +120,44 @@ class QuestionPracticeTest extends TestCase
         $this->assertDatabaseCount('draft_answers', 1);
     }
 
+    public function test_legacy_artifacts_and_reference_code_render_as_escaped_material(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $lesson = $this->lesson('web', 'requests');
+        $variant = $this->variant($lesson, 'artifact_analysis', 'Review this PHP');
+        DB::table('question_variants')->where('id', $variant)->update([
+            'details' => json_encode([
+                'context' => 'Review context',
+                'artifact' => json_encode([
+                    'kind' => 'code',
+                    'language' => 'php',
+                    'content' => '</textarea><script>Exercise</script>',
+                    'requirements' => 'Keep the identifier',
+                    'checks' => 'Check blank input',
+                    'expected' => 'Empty value fails',
+                    'localRun' => 'Legacy metadata',
+                ], JSON_THROW_ON_ERROR),
+            ], JSON_THROW_ON_ERROR),
+            'answer' => json_encode([
+                'direct' => 'Validate input at the boundary.',
+                'reasoning' => 'Validate input at the boundary.',
+                'detailed' => 'Check the parsed value rather than its display form.',
+                'code' => '<?php echo "safe";',
+            ], JSON_THROW_ON_ERROR),
+        ]);
+        $page = $this->get('/tracks/web/lessons/requests/practice/'.$variant)->assertOk()
+            ->assertSee('Review context')->assertSee('Keep the identifier')
+            ->assertSee('Check blank input')->assertSee('Empty value fails')
+            ->assertSee('</textarea><script>Exercise</script>')
+            ->assertDontSee('</textarea><script>Exercise</script>', false)
+            ->assertSee('Show Professional Answer')->assertSee('Reference code')
+            ->assertSee('<?php echo "safe";')->assertDontSee('"direct"')->assertDontSee('Legacy metadata')
+            ->assertSee('data-code="application/x-httpd-php"', false);
+        $this->assertSame(1, substr_count($page->getContent(), 'Validate input at the boundary.'));
+        $this->assertDatabaseCount('mcq_attempts', 0);
+        $this->assertDatabaseCount('draft_answers', 0);
+    }
+
     private function lesson(string $track, string $slug): int
     {
         $base = ['title' => 'Learning', 'position' => 1];
