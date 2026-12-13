@@ -2,7 +2,7 @@
 
 | Phase | Status | Last verified step | Evidence/commit | Next action |
 |---|---|---|---|---|
-| P00 Audit and backup | IN_PROGRESS | S03 | 2e1e34c | S04 checkpoint and test restore |
+| P00 Audit and backup | VERIFIED | S05 | 1bb66c3 | P01 S01 |
 | P01 Clean Laravel foundation | TODO | — | — | S01 |
 | P02 Database and migration | TODO | — | — | S01 |
 | P03 UI and navigation | TODO | — | — | S01 |
@@ -31,3 +31,7 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P00 S02 VERIFIED. node REBUILD_PLAN/inventory.cjs classified 49 roots and 1181 tracked files in inventory.md after adding packages. S03 IN_PROGRESS (base 2e1e34c). Next - S03 export and reconcile sources.
 
 - P00 S03 VERIFIED. php REBUILD_PLAN/export.php 82830 rows hashed, counts.md. node REBUILD_PLAN/assets.cjs 1318 files hash matched. P00.md records SQL and SQLite comparisons. S04 IN_PROGRESS (base 2e1e34c). Next - S04 checkpoint and test restore.
+
+- P00 S04 VERIFIED. restore.cjs + export.php verify matched 59 tables and 82830 rows. Bundle clone fsck passed, local.tar 544 extracted files matched. S05 IN_PROGRESS (base 1bb66c3). Next - S05 capture baseline and review migration gate.
+
+- P00 S05 VERIFIED. P00.md mapping, risks, 4 baseline PNGs, curriculum regression passed. D001 and 07 gate signed. Original files unchanged (base 1bb66c3). Next - P01 S01.

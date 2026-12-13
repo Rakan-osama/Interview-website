@@ -1,6 +1,6 @@
 # Final acceptance checklist
 
-- [ ] P00: Verified restore, reconciled inventory and approved non-destructive migration strategy.
+- [x] P00: Verified restore, reconciled inventory and approved non-destructive migration strategy.
 - [ ] P01: Fresh application runs on Apache/MySQL with no serve, queue or frontend dev processes.
 - [ ] P02: No silent data loss, duplicate imports or orphaned references; original DB untouched.
 - [ ] P03: Five destinations only; consistent compact UI, no dead links or giant banners.
