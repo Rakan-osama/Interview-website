@@ -7,7 +7,7 @@
 | P02 Database and migration | VERIFIED | S05 | 98b3778 | P03 S01 |
 | P03 UI and navigation | VERIFIED | S05 | c187518 | P04 S01 |
 | P04 Learning engine | VERIFIED | S05 | 85504ee | P05 S01 |
-| P05 Curriculum rebuild | IN_PROGRESS | S05 (B012) | P05-B012 dataset and reconciliation | S03 review B013 starting at review-generated-code-1 |
+| P05 Curriculum rebuild | IN_PROGRESS | S05 (B013) | P05-B013 dataset and reconciliation | S03 review B014 starting at php-runtime-fibers |
 | P06 Question engine | TODO | — | — | S01 |
 | P07 Code editor | TODO | — | — | S01 |
 | P08 My Notes | TODO | — | — | S01 |
@@ -47,6 +47,8 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - B011. Ten rewrites published with 390 related questions preserved. Ten PHP output checks, two MariaDB reconciliations and six Laravel tests with 122 assertions passed.
 
 - B012. Ten rewrites published with 302 associated questions preserved. Four PHP examples, six design reviews, two MariaDB reconciliations and six Laravel tests with 122 assertions passed.
+
+- B013. Ten rewrites published with 330 associated questions preserved. Five PHP examples and five design exercises verified in scope. Both MariaDB reconciliations and six Laravel tests with 122 assertions passed.
 
 ## Step evidence
 
@@ -165,3 +167,7 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P05 B012 S03 and S04 VERIFIED. Ten rewrites checked against the original objectives and primary references. Four exact-output examples passed and six design exercises were reviewed. S05 IN_PROGRESS.
 
 - P05 B012 S05 VERIFIED. Rehearsed and twice applied. Both MariaDB copies reconciled 95 reviewed lessons, 428 original answers, 16 counts and 33 foreign keys. B013 S03 IN_PROGRESS.
+
+- P05 B013 S03 and S04 VERIFIED. Five exact-output PHP examples passed and five designs were reviewed. S05 IN_PROGRESS.
+
+- P05 B013 S05 VERIFIED. Rehearsed and reapplied successfully. Both MariaDB copies reconciled 105 reviewed lessons, 418 original answers, 16 counts and 33 foreign keys. B014 S03 IN_PROGRESS.
