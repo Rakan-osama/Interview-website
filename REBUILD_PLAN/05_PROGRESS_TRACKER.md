@@ -7,7 +7,7 @@
 | P02 Database and migration | VERIFIED | S05 | 98b3778 | P03 S01 |
 | P03 UI and navigation | VERIFIED | S05 | c187518 | P04 S01 |
 | P04 Learning engine | VERIFIED | S05 | 85504ee | P05 S01 |
-| P05 Curriculum rebuild | IN_PROGRESS | S05 (B015) | P05-B015 dataset and reconciliation | S03 review B016 starting at job-payload-design-0 |
+| P05 Curriculum rebuild | IN_PROGRESS | S05 (B016) | P05-B016 dataset and reconciliation | S03 review B017 starting at laravel-cache-exam |
 | P06 Question engine | TODO | — | — | S01 |
 | P07 Code editor | TODO | — | — | S01 |
 | P08 My Notes | TODO | — | — | S01 |
@@ -53,6 +53,8 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - B014. Ten rewrites published with 282 associated questions preserved. Six PHP examples, four design reviews, both MariaDB reconciliations and six Laravel tests with 122 assertions passed.
 
 - B015. Ten rewrites published with 283 associated questions preserved. Five PHP examples, five design reviews, both MariaDB reconciliations and six Laravel tests with 122 assertions passed.
+
+- B016. Ten rewrites published with 319 associated questions preserved. Five PHP examples, five design reviews, both MariaDB reconciliations and six Laravel tests with 122 assertions passed.
 
 ## Step evidence
 
@@ -183,3 +185,7 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P05 B015 S03 and S04 VERIFIED. Five runtime examples passed and five Eloquent and authentication design cases were reviewed. S05 IN_PROGRESS.
 
 - P05 B015 S05 VERIFIED. Both MariaDB copies reconciled 125 reviewed lessons, 398 original answers, 16 counts and 33 foreign keys after rehearsal and repeat publication. B016 S03 IN_PROGRESS.
+
+- P05 B016 S03 and S04 VERIFIED. Five runtime examples passed and five queue/cache design exercises were reviewed. S05 IN_PROGRESS.
+
+- P05 B016 S05 VERIFIED. Both MariaDB copies reconciled 135 reviewed lessons, 388 original answers, 16 counts and 33 foreign keys after rehearsal and repeat publication. B017 S03 IN_PROGRESS.
