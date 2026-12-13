@@ -7,7 +7,7 @@
 | P02 Database and migration | VERIFIED | S05 | 98b3778 | P03 S01 |
 | P03 UI and navigation | VERIFIED | S05 | c187518 | P04 S01 |
 | P04 Learning engine | VERIFIED | S05 | 85504ee | P05 S01 |
-| P05 Curriculum rebuild | IN_PROGRESS | S05 (B029) | P05-B029 dataset and reconciliation | S03 review B030 starting at test-doubles-at-the-right-boundary-1 |
+| P05 Curriculum rebuild | IN_PROGRESS | S05 (B030) | P05-B030 dataset and reconciliation | S03 review B031 starting at event-schema-compatibility-1 |
 | P06 Question engine | TODO | — | — | S01 |
 | P07 Code editor | TODO | — | — | S01 |
 | P08 My Notes | TODO | — | — | S01 |
@@ -255,3 +255,7 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P05 B029 S03 and S04 VERIFIED. Five executable fixtures passed, including ambiguous outbox delivery and retry limits. Five distributed design exercises were reviewed. S05 IN_PROGRESS.
 
 - P05 B029 S05 VERIFIED. Ten lessons published and 301 associated questions preserved. Both MariaDB copies reconciled 265 reviewed lessons, 258 original answers, 16 counts and 33 foreign keys. Laravel passed six tests with 122 assertions. B030 S03 IN_PROGRESS.
+
+- P05 B030 S03 and S04 VERIFIED. Four executable fixtures and six design reviews passed in scope. S05 IN_PROGRESS.
+
+- P05 B030 S05 VERIFIED. Ten lessons published and 318 associated questions preserved. Both MariaDB copies reconciled 275 reviewed lessons, 248 original answers, 16 counts and 33 foreign keys. Laravel passed six tests with 122 assertions. B031 S03 IN_PROGRESS.
