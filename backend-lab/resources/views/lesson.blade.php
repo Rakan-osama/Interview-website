@@ -1,0 +1,84 @@
+@extends('layouts.workspace')
+@section('title', $lesson->title)
+@section('trail')<a href="{{ route('tracks.show', $track->slug) }}">{{ $track->title }}</a> / @endsection
+@section('page')
+@include('editor-assets')
+<article class="reader">
+    <p>{{ $lesson->objective }}</p>
+    <form class="mb-3" method="post" action="{{ route('lessons.completion', [$track->slug, $lesson->slug]) }}">
+        @csrf
+        @method('PUT')
+        <input type="hidden" name="completed" value="{{ $completed ? 0 : 1 }}">
+        @if ($completed)<span class="me-2">Completed</span>@endif
+        <x-button>{{ $completed ? 'Undo completion' : 'Mark as Completed' }}</x-button>
+    </form>
+    <div class="d-flex gap-3 flex-wrap mb-3">
+        <a href="#practice">Practice</a><a href="#notes">My notes</a><a href="#references">References</a>
+    </div>
+    <x-card class="mb-3">
+        @if ($definition = $content['definition'] ?? $article['explanation'] ?? null)
+            <p>{{ $definition }}</p>
+        @endif
+        @foreach ($content['sections'] ?? [] as $section)
+            <h2 class="mt-4">{{ $section['title'] }}</h2>
+            @foreach ($section['paragraphs'] ?? [] as $paragraph)
+                <p>{{ $paragraph }}</p>
+            @endforeach
+            @if (!empty($section['bullets']))
+                <ul>@foreach ($section['bullets'] as $bullet)<li>{{ $bullet }}</li>@endforeach</ul>
+            @endif
+        @endforeach
+    </x-card>
+    @foreach ($content['artifacts'] ?? [] as $example)
+        <x-card class="mb-3">
+            <h2>{{ $example['label'] }}</h2>
+            <p>{{ $example['purpose'] }}</p>
+            @if (in_array($example['language'], ['php', 'sql']))
+                <textarea class="form-control" aria-label="{{ $example['label'] }}" data-code="{{ $example['language'] === 'php' ? 'application/x-httpd-php' : 'text/x-sql' }}">{{ $example['content'] }}</textarea>
+            @else
+                <p class="preserve">{{ $example['content'] }}</p>
+            @endif
+            <ol class="mt-3">@foreach ($example['walkthrough'] as $step)<li>{{ $step }}</li>@endforeach</ol>
+            <p>{{ $example['expectedResult'] }}</p>
+        </x-card>
+    @endforeach
+    <x-card id="practice" class="mb-3">
+        <h2>Practice</h2>
+        <p>{{ $article['interview_question'] }}</p>
+        <label for="attempt" class="form-label">Try an answer (optional, not saved)</label>
+        <textarea id="attempt" class="form-control mb-3" rows="4"></textarea>
+        <details>
+            <summary>Show reference answer</summary>
+            <p class="mt-2 preserve">{{ $article['model_answer'] }}</p>
+            @if (!empty($article['common_mistake']))
+                <h3>Common mistake</h3><p>{{ $article['common_mistake'] }}</p>
+            @endif
+        </details>
+    </x-card>
+    <x-card id="notes" class="mb-3">
+        <h2>My notes</h2>
+        @foreach ($notes as $note)
+            <p class="preserve">{{ $note->body }}</p>
+        @endforeach
+        <form method="post" action="{{ route('lessons.note', [$track->slug, $lesson->slug]) }}">
+            @csrf
+            <label for="body" class="form-label">Add a lesson note</label>
+            <textarea id="body" name="body" class="form-control mb-2" required maxlength="20000">{{ old('body') }}</textarea>
+            @error('body')<x-alert type="danger">{{ $message }}</x-alert>@enderror
+            <x-button>Save note</x-button>
+        </form>
+    </x-card>
+    <section id="references">
+        <h2>References</h2>
+        <ul>
+            @foreach ($references as $source)
+                <li><a href="{{ $source['url'] }}" rel="noreferrer">{{ $source['title'] }}</a> {{ $source['applicable_version'] }}</li>
+            @endforeach
+        </ul>
+    </section>
+    <nav aria-label="Lesson navigation" class="d-flex justify-content-between">
+        @if ($previous)<a href="{{ route('lessons.show', [$track->slug, $previous]) }}">Previous lesson</a>@endif
+        @if ($next)<a class="ms-auto" href="{{ route('lessons.show', [$track->slug, $next]) }}">Next lesson</a>@endif
+    </nav>
+</article>
+@endsection

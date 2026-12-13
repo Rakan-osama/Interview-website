@@ -16,6 +16,13 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/tracks', [LearningController::class, 'index'])->name('tracks');
+    Route::prefix('/tracks/{track:slug}')->scopeBindings()->controller(LearningController::class)->group(function () {
+        Route::get('/', 'show')->name('tracks.show');
+        Route::get('/groups/{group:slug}/review', 'review')->name('groups.review');
+        Route::get('/lessons/{lesson:slug}', 'lesson')->name('lessons.show');
+        Route::post('/lessons/{lesson:slug}/notes', 'note')->name('lessons.note');
+        Route::put('/lessons/{lesson:slug}/completion', 'completion')->name('lessons.completion');
+    });
     Route::get('/notes', [NoteController::class, 'index'])->name('notes');
     Route::get('/tasks', [TaskController::class, 'index'])->name('tasks');
     Route::get('/books', [BookController::class, 'index'])->name('books');

@@ -6,7 +6,7 @@
 | P01 Clean Laravel foundation | VERIFIED | S05 | c50dbd2 | P02 S01 |
 | P02 Database and migration | VERIFIED | S05 | f512abd | P03 S01 |
 | P03 UI and navigation | VERIFIED | S05 | 98b3778 | P04 S01 |
-| P04 Learning engine | TODO | — | — | S01 |
+| P04 Learning engine | VERIFIED | S05 | c187518 | P05 S01 |
 | P05 Curriculum rebuild | TODO | — | — | S01 |
 | P06 Question engine | TODO | — | — | S01 |
 | P07 Code editor | TODO | — | — | S01 |
@@ -71,3 +71,15 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P03 S04 VERIFIED. AppRouter.tsx reviewed. Routes redirect retired sections without adding sidebar items. NavigationTest 50 assertions passed. S05 IN_PROGRESS (base 98b3778). Next - S05 browser checks.
 
 - P03 S05 VERIFIED. 20 captures, focus/contrast/overflow checks, 5 tests 88 assertions and post-test DB reconciliation passed. P03.md, D004 (base 98b3778). Next - P04 S01.
+
+- P04 S01 IN_PROGRESS. P03 gate c187518. P04.md plan (base c187518). Next - S01 models and routes.
+
+- P04 S01 VERIFIED. Eight models, scoped routes, artisan 4 track routes. Eloquent 9 domains with questions, 79 active tracks, 523 attached lessons. Endpoint rendering S03-S04. S02 IN_PROGRESS (base c187518). Next - S02 track metadata and continue.
+
+- P04 S02 VERIFIED. LearningController and tracks view rendered 12 cards and 12 Open links in first page smoke test. No source level assignments. S03 IN_PROGRESS (base c187518). Next - S03 grouped track and review.
+
+- P04 S03 VERIFIED. track and review Blade plus LearningController rendered 20 practice links and 20 review disclosures without duplication. S04 IN_PROGRESS (base c187518). Next - S04 reader, references and contextual notes.
+
+- P04 S04 VERIFIED. Reader, note endpoint, CSS, references.json from 1621 source links. All 498 active lessons rendered with references and contextual reveal in CLI. S05 IN_PROGRESS (base c187518). Next - S05 progress and reload tests.
+
+- P04 S05 VERIFIED. LearningTest, routes, reader, controller, browser.mjs. 6 tests 122 assertions. Apache reload, undo and reconciliation passed. P04.md and D005 (base c187518). Next - P05 S01.

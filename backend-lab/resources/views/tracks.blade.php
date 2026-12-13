@@ -7,9 +7,21 @@
 </form>
 <div class="grid-cards mb-3">
     @forelse ($tracks as $track)
-        <x-card>
+        @php
+            $completed = $track->lessons->filter(fn ($l) => $l->progress->first()?->completed_at)->count();
+            $resume = $track->lessons->filter(fn ($l) => $l->progress->first()?->last_opened_at)
+                ->sortByDesc(fn ($l) => $l->progress->first()->last_opened_at)->first();
+            $levels = $track->lessons->pluck('level')->filter()->unique()->join(', ');
+        @endphp
+        <x-card class="track-card">
+            <div class="muted mb-2">{{ $track->domain->title }}</div>
             <h2>{{ $track->title }}</h2>
-            <span class="muted">{{ $track->lessons }} {{ Str::plural('lesson', $track->lessons) }}</span>
+            <p class="muted">{{ $track->description }}</p>
+            <div class="mt-auto muted">Level · {{ $levels ?: 'Unassigned' }}</div>
+            <div class="d-flex align-items-center justify-content-between gap-2 mt-2">
+                <span class="muted">{{ $completed }} / {{ $track->lessons->count() }} lessons</span>
+                <x-button :href="$resume ? route('lessons.show', [$track->slug, $resume->slug]) : route('tracks.show', $track->slug)">{{ $resume ? 'Continue' : 'Open' }}</x-button>
+            </div>
         </x-card>
     @empty
         <x-empty icon="search" title="No matching tracks"><a href="/tracks">Clear search</a></x-empty>

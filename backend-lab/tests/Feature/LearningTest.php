@@ -1,0 +1,57 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+class LearningTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_free_navigation_manual_completion_and_ownership(): void
+    {
+        $a = User::factory()->create();
+        $b = User::factory()->create();
+        $base = ['title' => 'Logic', 'position' => 1, 'slug' => 'logic'];
+        DB::table('domains')->insert($base);
+        DB::table('tracks')->insert($base + ['domain_id' => 1]);
+        DB::table('tracks')->insert(['domain_id' => 1, 'slug' => 'other'] + $base);
+        DB::table('lesson_groups')->insert(['track_id' => 1] + $base);
+        foreach (['first', 'last', 'retired'] as $slug) {
+            DB::table('lessons')->insert([
+                'slug' => $slug, 'lesson_group_id' => 1, 'retired_at' => $slug === 'retired' ? now() : null,
+                'article' => json_encode(['interview_question' => 'Why?', 'model_answer' => 'Because.']),
+            ] + $base);
+        }
+        $path = '/tracks/logic/lessons/last';
+        $this->get($path)->assertRedirect('/login');
+        $this->actingAs($a);
+        $this->get('/tracks/logic')->assertOk()->assertSee('Not started');
+        $this->get('/tracks/logic/groups/logic/review')->assertOk()->assertSee('Why?');
+        $this->get('/tracks/other/lessons/last')->assertNotFound();
+        $this->get('/tracks/logic/lessons/retired')->assertNotFound();
+        $this->get($path)->assertOk()->assertSee('Previous lesson')->assertDontSee('Next lesson')->assertSee('Mark as Completed');
+        $this->assertDatabaseHas('lesson_progress', ['user_id' => $a->id, 'lesson_id' => 2, 'completed_at' => null]);
+        $this->get('/tracks')->assertSee('Continue')->assertSee($path);
+        $this->put($path.'/completion', ['completed' => 1])->assertRedirect($path);
+        $date = DB::table('lesson_progress')->value('completed_at');
+        $this->assertNotNull($date);
+        $this->travel(5)->seconds();
+        $this->put($path.'/completion', ['completed' => 1])->assertRedirect($path);
+        $this->get($path)->assertSee('Undo completion');
+        $this->assertDatabaseCount('lesson_progress', 1);
+        $this->assertSame($date, DB::table('lesson_progress')->value('completed_at'));
+        $this->get('/tracks')->assertSee('1 / 2 lessons');
+        $this->post($path.'/notes', ['body' => '<script>private</script>'])->assertRedirect();
+        $this->get($path)->assertSee('<script>private</script>')->assertDontSee('<script>private</script>', false);
+        $this->actingAs($b)->get($path)->assertDontSee('private')->assertSee('Mark as Completed');
+        $this->put($path.'/completion', ['completed' => 0, 'user_id' => $a->id])->assertRedirect();
+        $this->actingAs($a)->get($path)->assertSee('Undo completion');
+        $this->put($path.'/completion', ['completed' => 0])->assertRedirect();
+        $this->get($path)->assertSee('Mark as Completed');
+        $this->get('/tracks')->assertSee('0 / 2 lessons');
+    }
+}

@@ -81,7 +81,23 @@ try {
    }
   }
  }
+ await send('Page.navigate',{url:origin+'/tracks'})
+ await until(()=>evaluate("!!document.querySelector('.track-card a')"))
+ await evaluate("document.querySelector('.track-card a').click()")
+ await until(()=>evaluate("!!document.querySelector('ol.list-group a')"))
+ await evaluate("document.querySelector('ol.list-group a').click()")
+ await until(()=>evaluate("!!document.querySelector('.reader')"))
+ for(const value of [1,0]){
+  await until(()=>evaluate("document.readyState==='complete' && document.querySelector('[name=completed]')?.value==='"+value+"'"))
+  await evaluate("document.querySelector('[name=completed]').form.requestSubmit()")
+  await until(()=>evaluate("document.querySelector('[name=completed]')?.value==='"+(1-value)+"'"))
+  await send('Page.reload',{ignoreCache:true})
+  await sleep(650)
+  await until(()=>evaluate("document.readyState==='complete' && document.querySelector('[name=completed]')?.value==='"+(1-value)+"'"))
+ }
+ if(await evaluate('document.documentElement.scrollWidth>document.documentElement.clientWidth'))throw Error('Lesson overflow')
+ console.log('Lesson complete and undo after reload passed')
 } finally {
- php(`DB::transaction(function(){DB::table('sessions')->where('user_id',${id})->delete(); DB::table('users')->where('id',${id})->where('email','${email}')->whereNull('source_key')->delete();});`)
+ php(`DB::transaction(function(){DB::table('lesson_progress')->where('user_id',${id})->delete(); DB::table('sessions')->where('user_id',${id})->delete(); DB::table('users')->where('id',${id})->where('email','${email}')->whereNull('source_key')->delete();});`)
  if(socket?.readyState===1){socket.send(JSON.stringify({id:++seq,method:'Browser.close'}));socket.close()}
 }

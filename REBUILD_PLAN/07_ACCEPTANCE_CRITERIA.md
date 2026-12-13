@@ -4,7 +4,7 @@
 - [x] P01: Fresh application runs on Apache/MySQL with no serve, queue or frontend dev processes.
 - [x] P02: No silent data loss, duplicate imports or orphaned references; original DB untouched.
 - [x] P03: Five destinations only; consistent compact UI, no dead links or giant banners.
-- [ ] P04: Free navigation and accurate manual progress survive reload; all questions remain contextual.
+- [x] P04: Free navigation and accurate manual progress survive reload; all questions remain contextual.
 - [ ] P05: Every original lesson has a disposition; coverage matrix reconciled; no placeholder or unverified claims of review.
 - [ ] P06: Only MCQs graded; varied validated questions and correct contextual navigation.
 - [ ] P07: Shared editor everywhere; no unsafe execution or mandatory extra runtime.

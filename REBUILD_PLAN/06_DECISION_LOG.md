@@ -11,3 +11,5 @@ D002 · 2026-12-13 · P01 · Use 127.0.0.1:8181 to avoid hosts edits and LAN exp
 D003 · 2026-12-13 · P02 · Preserve source IDs because 5,606 lesson/slug pairs repeat. Map only explicit successors. Insert-only import from pinned P00 archive to avoid overwriting subsequent user edits. No new written grades. Historical MCQ choices scored from snapshot keys and distinguishable by source_key. P02.md and reconcile.php record checks.
 
 D004 · 2026-12-13 · P03 · Use Bootstrap offcanvas under 992px and 220px rail above. Preserve only broad retired route redirects where exact semantic links are unknown. P03.md captures layout checks.
+
+D005 · 2026-12-13 · P04 · Scope lesson and group routes through track relationships. Review references embedded questions directly. Show Unassigned for unknown levels pending P05. Render original HTTPS references with no claim of editorial verification. See P04.md.
