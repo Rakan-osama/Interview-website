@@ -25,7 +25,7 @@ checkCount("SELECT COUNT(*) $join",523);
 $reviewed = in_array('--reviewed', $argv, true);
 $entries = [];
 if ($reviewed) {
-    foreach (['P05-B001', 'P05-B002'] as $batchId) {
+    foreach (['P05-B001', 'P05-B002', 'P05-B003'] as $batchId) {
         $batch = json_decode(file_get_contents(__DIR__."/../backend-lab/database/content/$batchId.json"), true, flags: JSON_THROW_ON_ERROR);
         foreach ($batch as $entry) {
             $entries[] = $entry + ['batch_id' => $batchId];
@@ -33,14 +33,16 @@ if ($reviewed) {
     }
 }
 checkCount("SELECT COUNT(*) $join AND JSON_EXTRACT(d.article,'$.reviewed_batch') IS NULL
- AND BINARY JSON_UNQUOTE(JSON_EXTRACT(d.article,'$.model_answer'))=BINARY s.model_answer",523-count($entries));
+ AND BINARY JSON_UNQUOTE(JSON_EXTRACT(d.article,'$.model_answer'))=BINARY s.model_answer
+ AND BINARY d.objective=BINARY s.objective",523-count($entries));
 foreach ($entries as $entry) {
-    $query = $db->prepare("SELECT article,level FROM lessons WHERE source_key=? AND slug=?");
+    $query = $db->prepare("SELECT article,level,objective FROM lessons WHERE source_key=? AND slug=?");
     $query->execute([$entry['source_key'],$entry['slug']]);
     $row = $query->fetch(PDO::FETCH_ASSOC);
     $article = json_decode($row['article'] ?? '{}',true,flags:JSON_THROW_ON_ERROR);
     $content = json_decode($article['learning_content'] ?? '{}',true,flags:JSON_THROW_ON_ERROR);
     if (($article['reviewed_batch'] ?? null) !== $entry['batch_id'] || $row['level'] !== $entry['level']
+        || $row['objective'] !== $entry['objective']
         || $article['model_answer'] !== $entry['answer'] || $article['interview_question'] !== $entry['question']
         || $article['reviewed_reference'] !== $entry['reference'] || $content['artifacts'][0]['content'] !== $entry['code']) {
         throw new RuntimeException('Reviewed lesson differs from dataset '.$entry['slug']);

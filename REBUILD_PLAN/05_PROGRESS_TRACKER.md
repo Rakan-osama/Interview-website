@@ -7,7 +7,7 @@
 | P02 Database and migration | VERIFIED | S05 | 98b3778 | P03 S01 |
 | P03 UI and navigation | VERIFIED | S05 | c187518 | P04 S01 |
 | P04 Learning engine | VERIFIED | S05 | 85504ee | P05 S01 |
-| P05 Curriculum rebuild | IN_PROGRESS | S05 (B002) | P05-B002 dataset and reconciliation | S03 review B003 OOP starting at encapsulation-and-invariants-3 |
+| P05 Curriculum rebuild | IN_PROGRESS | S05 (B003) | P05-B003 dataset and reconciliation | S03 review B004 starting at static-methods-and-testability-7 |
 | P06 Question engine | TODO | — | — | S01 |
 | P07 Code editor | TODO | — | — | S01 |
 | P08 My Notes | TODO | — | — | S01 |
@@ -27,6 +27,8 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - B001. Source IDs and references in database/content/P05-B001.json. Ten rewrites published through ReviewedCurriculumSeeder. 372 related archived questions preserved and ten contextual prompts rewritten. PHP CLI passed ten exact-output checks. Both database reconciliations and Laravel 6 tests / 122 assertions passed. B002 starts at match-and-enums-10.
 
 - B002. Source IDs and references in database/content/P05-B002.json. Ten rewrites and ten contextual prompts published. 372 related archived questions preserved. PHP CLI passed ten exact-output checks. Disposable and live MariaDB reconciliation and Laravel 6 tests / 122 assertions passed. B003 starts at encapsulation-and-invariants-3.
+
+- B003. Five rewrites published from database/content/P05-B003.json. 181 related questions preserved. Five retirement dispositions documented in P05.md. Five PHP examples, both database reconciliations and six Laravel tests with 122 assertions passed. B004 starts at static-methods-and-testability-7.
 
 ## Step evidence
 
@@ -107,3 +109,7 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P05 B002 S03 and S04 VERIFIED for ten targeted rewrites and contextual prompts. Ten examples passed with PHP CLI, including UTF-8 validation with mbstring. Official PHP manual references are in the batch dataset. S05 IN_PROGRESS.
 
 - P05 B002 S05 VERIFIED. Applied the seeder to the disposable database and twice to backend_lab. Reconciliation checked both published batches, 503 remaining source answers, 16 counts and 33 foreign keys. B003 S03 IN_PROGRESS.
+
+- P05 B003 S03 and S04 VERIFIED for five active rewrites and five archived dispositions. Five PHP example outputs passed. P05.md records retirement decisions. S05 IN_PROGRESS.
+
+- P05 B003 S05 VERIFIED. Seeded the disposable copy and seeded backend_lab twice. Reconciliation passed 16 counts, 33 foreign keys, 25 revised lessons and 498 original answers. B004 S03 IN_PROGRESS.
