@@ -30,4 +30,4 @@ The reviewed batch manifest at checkpoint `e76307f` contains 51 datasets with 49
 ## Remaining P05 work
 
 Batch B053 is published. Both MariaDB copies reconcile 523 original and 11 supplemental lessons. See the B053 entry in `P05.md` for the verification scope.
-- Reconcile the full topic matrix against the published content. The 20-component review above does not establish coverage for all 204 baseline topics. Resolve additional missing topics in bounded batches before running the exit gate.
+The published-coverage.csv matrix aligns all 204 baseline topics with explicit batch and lesson references and records 188 covered, nine partial and seven missing topics. Coverage here means the topic has directly relevant teaching material. It does not imply that all examples for that topic were run. Batch B054 addresses the remaining partial and missing topic rows before the exit gate.

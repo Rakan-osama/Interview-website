@@ -7,7 +7,7 @@
 | P02 Database and migration | VERIFIED | S05 | 98b3778 | P03 S01 |
 | P03 UI and navigation | VERIFIED | S05 | c187518 | P04 S01 |
 | P04 Learning engine | VERIFIED | S05 | 85504ee | P05 S01 |
-| P05 Curriculum rebuild | IN_PROGRESS | S05 (B053) | 11 supplemental lessons published and reconciled | S02 reconcile all 204 baseline topics against released lessons |
+| P05 Curriculum rebuild | IN_PROGRESS | S02 (204-topic review) | published-coverage.csv maps 188 covered, 9 partial and 7 missing topics | S03 author B054 for remaining topic coverage |
 | P06 Question engine | TODO | — | — | S01 |
 | P07 Code editor | TODO | — | — | S01 |
 | P08 My Notes | TODO | — | — | S01 |
@@ -353,3 +353,5 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P05 B053 S03 and S04 VERIFIED at three executed exercises and eight documented design reviews. Xdebug is unavailable to CLI PHP and Pest is absent from project dependencies. S05 publication IN_PROGRESS.
 
 - P05 B053 S05 VERIFIED. Eleven supplemental lessons published in eight existing tracks. Both MariaDB copies reconciled 534 lessons, 15,404 original questions, 16 count checks and 33 foreign-key checks. Authenticated track and lesson rendering passed 78 assertions on the disposable database. Laravel passed six tests and 122 assertions. Resume S02 by mapping the full 204-topic baseline to reviewed lessons using coverage.csv, reviewed-batches.json and P05_COVERAGE_REVIEW.md.
+
+- P05 S02 full published coverage review recorded. Checked all 204 baseline topics and every cited slug against the batch manifest. B054 S03 IN_PROGRESS. Start with PHP lexical scope and attributes, then runtime, networking, Laravel data setup, architecture and end-to-end testing.
