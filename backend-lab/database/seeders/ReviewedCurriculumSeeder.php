@@ -10,7 +10,7 @@ class ReviewedCurriculumSeeder extends Seeder
 {
     public function run(): void
     {
-        foreach (['P05-B001', 'P05-B002', 'P05-B003'] as $batchId) {
+        foreach (['P05-B001', 'P05-B002', 'P05-B003', 'P05-B005'] as $batchId) {
             $this->publish($batchId);
         }
     }

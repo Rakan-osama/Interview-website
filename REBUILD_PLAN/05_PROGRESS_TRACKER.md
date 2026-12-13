@@ -7,7 +7,7 @@
 | P02 Database and migration | VERIFIED | S05 | 98b3778 | P03 S01 |
 | P03 UI and navigation | VERIFIED | S05 | c187518 | P04 S01 |
 | P04 Learning engine | VERIFIED | S05 | 85504ee | P05 S01 |
-| P05 Curriculum rebuild | IN_PROGRESS | S05 (B004) | P05.md retirement review | S03 review B005 starting at dto-versus-domain-object-6 |
+| P05 Curriculum rebuild | IN_PROGRESS | S05 (B005) | P05-B005 dataset and reconciliation | S03 review B006 starting at http-status-and-idempotency-3 |
 | P06 Question engine | TODO | — | — | S01 |
 | P07 Code editor | TODO | — | — | S01 |
 | P08 My Notes | TODO | — | — | S01 |
@@ -29,6 +29,10 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - B002. Source IDs and references in database/content/P05-B002.json. Ten rewrites and ten contextual prompts published. 372 related archived questions preserved. PHP CLI passed ten exact-output checks. Disposable and live MariaDB reconciliation and Laravel 6 tests / 122 assertions passed. B003 starts at encapsulation-and-invariants-3.
 
 - B003. Five rewrites published from database/content/P05-B003.json. 181 related questions preserved. Five retirement dispositions documented in P05.md. Five PHP examples, both database reconciliations and six Laravel tests with 122 assertions passed. B004 starts at static-methods-and-testability-7.
+
+- B004. Ten archived dispositions and two preserved successor links documented in P05.md. 288 related questions preserved. Live reconciliation passed. Checkpoint 41e3e6e. B005 starts at dto-versus-domain-object-6.
+
+- B005. Seven rewrites published from database/content/P05-B005.json, with 180 related questions preserved. Three other originals and their 78 questions remain archived. Seven CLI outputs, both database reconciliations and six Laravel tests with 122 assertions passed.
 
 ## Step evidence
 
@@ -115,3 +119,7 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P05 B003 S05 VERIFIED. Seeded the disposable copy and seeded backend_lab twice. Reconciliation passed 16 counts, 33 foreign keys, 25 revised lessons and 498 original answers. B004 S03 IN_PROGRESS.
 
 - P05 B004 S03–S05 VERIFIED for retirement dispositions. Reviewed all ten original objectives, two successor links and 288 archived questions against the inventory. No lesson publication in this batch. B005 S03 IN_PROGRESS.
+
+- P05 B005 S03 and S04 VERIFIED. Seven rewrites passed exact-output CLI runs, including Laravel 13.46.0 provider and pipeline exercises and an in-memory SQLite update. Three retirement dispositions recorded in P05.md. S05 IN_PROGRESS.
+
+- P05 B005 S05 VERIFIED. Seeded disposable MariaDB and seeded backend_lab twice. Reconciled 32 reviewed lessons, 491 original answers, 16 counts and 33 foreign keys in both copies. B006 S03 IN_PROGRESS.
