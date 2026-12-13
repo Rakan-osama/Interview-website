@@ -27,7 +27,6 @@ The reviewed batch manifest at checkpoint `e76307f` contains 51 datasets with 49
 | Payment concepts | B033 `payments-case-4-3` and B036 `marketplace-case-4-3` cover settlement and reconciliation. |
 | Jobs and production bugs | B053 `failed-job-replay-runbook` covers exhausted retries, durable effects and verified replay decisions. |
 
-## Remaining P05 work
+## P05 exit evidence
 
-Batch B053 is published. Both MariaDB copies reconcile 523 original and 11 supplemental lessons. See the B053 entry in `P05.md` for the verification scope.
-The published-coverage.csv matrix aligns all 204 baseline topics with explicit batch and lesson references and records 188 covered, nine partial and seven missing topics. Coverage here means the topic has directly relevant teaching material. It does not imply that all examples for that topic were run. Batch B054 addresses the remaining partial and missing topic rows before the exit gate.
+Batch B054 addresses the final nine partial and seven missing topic rows. The published-coverage.csv matrix maps all 204 baseline topics to published lesson references. Coverage means the topic has directly relevant teaching material. See the B053 and B054 entries in `P05.md` for which examples ran and which received documentation review.

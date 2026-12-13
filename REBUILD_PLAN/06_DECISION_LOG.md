@@ -15,3 +15,5 @@ D004 · 2026-12-13 · P03 · Use Bootstrap offcanvas under 992px and 220px rail 
 D005 · 2026-12-13 · P04 · Scope lesson and group routes through track relationships. Review references embedded questions directly. Show Unassigned for unknown levels pending P05. Render original HTTPS references with no claim of editorial verification. See P04.md.
 
 D006 · 2026-12-13 · P05 · Use stable supplemental lesson keys and the existing lesson groups for new curriculum topics. The reviewed seeder appends new lessons to their track group and repeats publication without creating duplicates. This avoids introducing a separate curriculum model. Reconciliation distinguishes supplemental records from the 523 legacy originals. Evidence P05.md B053.
+
+D007 · 2026-12-13 · P05 · Use published-coverage.csv as the evidence mapping for all 204 baseline topics. The original lexical inventory remains available for candidate discovery. Distinguish reviewed design exercises from executed examples in evidence. See P05.md for database, batch and route verification.
