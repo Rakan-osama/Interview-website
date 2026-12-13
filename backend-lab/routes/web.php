@@ -5,6 +5,7 @@ use App\Http\Controllers\BookController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LearningController;
 use App\Http\Controllers\NoteController;
+use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\TaskController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,6 +24,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/lessons/{lesson:slug}/notes', 'note')->name('lessons.note');
         Route::put('/lessons/{lesson:slug}/completion', 'completion')->name('lessons.completion');
     });
+    Route::prefix('/tracks/{track:slug}/lessons/{lesson:slug}/practice')
+        ->scopeBindings()->controller(QuestionController::class)->group(function () {
+            Route::get('/', 'index')->name('practice.index');
+            Route::get('/{variant}', 'show')->name('practice.show');
+        });
     Route::get('/notes', [NoteController::class, 'index'])->name('notes');
     Route::get('/tasks', [TaskController::class, 'index'])->name('tasks');
     Route::get('/books', [BookController::class, 'index'])->name('books');

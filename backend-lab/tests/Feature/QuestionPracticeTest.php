@@ -1,0 +1,90 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+class QuestionPracticeTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_written_practice_is_scoped_and_reveals_an_ungraded_answer(): void
+    {
+        $learner = User::factory()->create();
+        $lesson = $this->lesson('web', 'requests');
+        $otherLesson = $this->lesson('web', 'responses');
+        $otherTrackLesson = $this->lesson('storage', 'queries');
+        $archivedLesson = $this->lesson('web', 'archived');
+        DB::table('lessons')->where('id', $archivedLesson)->update(['retired_at' => now()]);
+
+        $question = $this->variant($lesson, 'short_answer', 'Explain this request');
+        $otherQuestion = $this->variant($otherLesson, 'short_answer', 'Explain another lesson');
+        $archivedQuestion = $this->variant($archivedLesson, 'short_answer', 'Archived question');
+        $mcq = $this->variant($lesson, 'single_choice', 'Choose a response');
+        $this->variant($otherTrackLesson, 'short_answer', 'Storage question');
+
+        $path = '/tracks/web/lessons/requests/practice';
+        $this->get($path.'/'.$question)->assertRedirect('/login');
+        $this->actingAs($learner)->get($path)->assertOk()
+            ->assertSee('Explain this request')->assertDontSee('Explain another lesson')->assertDontSee('Choose a response');
+        $this->get($path.'/'.$question)->assertOk()
+            ->assertSee('Question prompt')
+            ->assertSee('Show Professional Answer')
+            ->assertSee('<script>Reference answer</script>')
+            ->assertDontSee('<script>Reference answer</script>', false)
+            ->assertSee('Your answer (optional, unsaved)')
+            ->assertSee('<textarea id="practice-answer" class="form-control mb-3" rows="5"></textarea>', false);
+        $this->get($path.'/'.$mcq)->assertNotFound();
+        $this->get($path.'/'.$otherQuestion)->assertNotFound();
+        $this->get('/tracks/storage/lessons/requests/practice/'.$question)->assertNotFound();
+        $this->get('/tracks/web/lessons/archived/practice/'.$archivedQuestion)->assertNotFound();
+        $this->assertDatabaseCount('mcq_attempts', 0);
+        $this->assertDatabaseCount('draft_answers', 0);
+    }
+
+    public function test_imported_lesson_draft_is_visible_to_its_owner(): void
+    {
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
+        $lesson = $this->lesson('web', 'requests');
+        DB::table('draft_answers')->insert(['lesson_id' => $lesson, 'user_id' => $owner->id, 'answer' => '<b>My draft</b>']);
+
+        $path = '/tracks/web/lessons/requests';
+        $this->actingAs($owner)->get($path)->assertOk()
+            ->assertSee('Saved lesson draft')->assertSee('<b>My draft</b>')->assertDontSee('<b>My draft</b>', false);
+        $this->actingAs($other)->get($path)->assertOk()
+            ->assertDontSee('Saved lesson draft')->assertDontSee('My draft');
+        $this->assertDatabaseCount('draft_answers', 1);
+    }
+
+    private function lesson(string $track, string $slug): int
+    {
+        $base = ['title' => 'Learning', 'position' => 1];
+        $domain = DB::table('domains')->where('slug', 'learning')->value('id')
+            ?? DB::table('domains')->insertGetId($base + ['slug' => 'learning']);
+        $trackId = DB::table('tracks')->where('slug', $track)->value('id')
+            ?? DB::table('tracks')->insertGetId($base + ['slug' => $track, 'domain_id' => $domain]);
+        $group = DB::table('lesson_groups')->where('track_id', $trackId)->value('id')
+            ?? DB::table('lesson_groups')->insertGetId($base + ['slug' => $track, 'track_id' => $trackId]);
+
+        return DB::table('lessons')->insertGetId($base + [
+            'slug' => $slug,
+            'lesson_group_id' => $group,
+            'article' => json_encode(['interview_question' => 'Lesson exercise', 'model_answer' => 'Lesson answer'], JSON_THROW_ON_ERROR),
+        ]);
+    }
+
+    private function variant(int $lesson, string $type, string $title): int
+    {
+        $question = DB::table('questions')->insertGetId(['lesson_id' => $lesson, 'type' => $type, 'title' => $title, 'position' => 1]);
+
+        return DB::table('question_variants')->insertGetId([
+            'question_id' => $question,
+            'prompt' => 'Question prompt',
+            'answer' => '<script>Reference answer</script>',
+        ]);
+    }
+}

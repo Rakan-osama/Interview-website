@@ -67,6 +67,7 @@ class LearningController extends Controller
             ]];
         }
         $notes = DB::table('notes')->where(['user_id' => $owner, 'lesson_id' => $lesson->id])->latest('updated_at')->get();
+        $savedDraft = $lesson->drafts()->where('user_id', $owner)->value('answer');
 
         $key = ['user_id' => $owner, 'lesson_id' => $lesson->id];
         DB::table('lesson_progress')->upsert(
@@ -75,7 +76,7 @@ class LearningController extends Controller
         );
         $completed = DB::table('lesson_progress')->where($key)->value('completed_at') !== null;
 
-        return view('lesson', compact('track', 'lesson', 'article', 'content', 'references', 'previous', 'next', 'notes', 'completed'));
+        return view('lesson', compact('track', 'lesson', 'article', 'content', 'references', 'previous', 'next', 'notes', 'completed', 'savedDraft'));
     }
 
     public function completion(Request $request, Track $track, Lesson $lesson): \Illuminate\Http\RedirectResponse

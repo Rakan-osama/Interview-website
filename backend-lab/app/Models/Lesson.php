@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 class Lesson extends Model
 {
@@ -18,6 +19,11 @@ class Lesson extends Model
     public function questions(): HasMany
     {
         return $this->hasMany(Question::class);
+    }
+
+    public function variants(): HasManyThrough
+    {
+        return $this->hasManyThrough(QuestionVariant::class, Question::class);
     }
 
     public function drafts(): HasMany

@@ -11,6 +11,18 @@ enum QuestionType: string
     case FeatureDesign = 'feature_design';
     case ProductionIncident = 'production_incident';
 
+    public function label(): string
+    {
+        return match ($this) {
+            self::SingleChoice => 'Single choice',
+            self::MultipleChoice => 'Multiple choice',
+            self::ShortAnswer => 'Short answer',
+            self::ArtifactAnalysis => 'Artifact analysis',
+            self::FeatureDesign => 'Feature design',
+            self::ProductionIncident => 'Production incident',
+        };
+    }
+
     public function isChoice(): bool
     {
         return match ($this) {

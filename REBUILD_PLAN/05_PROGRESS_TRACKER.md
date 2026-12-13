@@ -8,7 +8,7 @@
 | P03 UI and navigation | VERIFIED | S05 | c187518 | P04 S01 |
 | P04 Learning engine | VERIFIED | S05 | 85504ee | P05 S01 |
 | P05 Curriculum rebuild | VERIFIED | S05 and exit gate | P05.md, B054, published-coverage.csv and full verifier rerun | P06 S01 |
-| P06 Question engine | IN_PROGRESS | S01 (domain and import compatibility) | P06.md and stored relationships verified on MariaDB | S02 implement scoped written practice and answer reveal |
+| P06 Question engine | IN_PROGRESS | S02 | scoped written questions, optional input, owner-only legacy draft and 8 tests | S03 implement choice submission and feedback |
 | P07 Code editor | TODO | — | — | S01 |
 | P08 My Notes | TODO | — | — | S01 |
 | P09 My Tasks | TODO | — | — | S01 |
@@ -363,3 +363,5 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P06 S01 IN_PROGRESS. MariaDB contains 15,404 original questions and variants, 14,720 attached to active lessons, 27,048 options, 44 historical MCQ attempts and 12 legacy draft answers. Existing choice types are single_choice and multiple_choice.
 
 - P06 S01 model VERIFIED. Read-only model audit verified 8,440 choice questions, 6,964 response-only questions, 14,720 active group questions, 44 historical attempts with 45 selected options, and 12 linked legacy drafts. Laravel passed 6 tests and 122 assertions. S02 IN_PROGRESS. Next action: add scoped written-question browsing and ungraded reveal using preserved variant IDs.
+
+- P06 S02 VERIFIED. Written practice paginates within existing lesson routes. Answer reveal works with empty input and creates no score, attempt or draft. Existing saved lesson drafts render for their owner only. Laravel passed 8 tests with 149 assertions. S03 IN_PROGRESS.

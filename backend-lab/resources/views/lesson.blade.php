@@ -50,12 +50,19 @@
         <label for="attempt" class="form-label">Try an answer (optional, not saved)</label>
         <textarea id="attempt" class="form-control mb-3" rows="4"></textarea>
         <details>
-            <summary>Show reference answer</summary>
+            <summary>Show Professional Answer</summary>
             <p class="mt-2 preserve">{{ $article['model_answer'] }}</p>
             @if (!empty($article['common_mistake']))
                 <h3>Common mistake</h3><p>{{ $article['common_mistake'] }}</p>
             @endif
         </details>
+        @if (filled($savedDraft))
+            <details class="mt-3">
+                <summary>Saved lesson draft</summary>
+                <p class="mt-2 preserve">{{ $savedDraft }}</p>
+            </details>
+        @endif
+        <a class="d-inline-block mt-3" href="{{ route('practice.index', [$track->slug, $lesson->slug]) }}">Browse practice questions</a>
     </x-card>
     <x-card id="notes" class="mb-3">
         <h2>My notes</h2>
