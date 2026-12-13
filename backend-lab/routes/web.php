@@ -28,6 +28,7 @@ Route::middleware('auth')->group(function () {
         ->scopeBindings()->controller(QuestionController::class)->group(function () {
             Route::get('/', 'index')->name('practice.index');
             Route::get('/{variant}', 'show')->name('practice.show');
+            Route::post('/{variant}/attempts', 'storeAttempt')->name('practice.attempt');
         });
     Route::get('/notes', [NoteController::class, 'index'])->name('notes');
     Route::get('/tasks', [TaskController::class, 'index'])->name('tasks');

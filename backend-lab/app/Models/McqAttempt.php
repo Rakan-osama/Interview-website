@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class McqAttempt extends Model
 {
+    protected $fillable = ['source_key', 'user_id', 'question_variant_id', 'is_correct', 'answered_at'];
+
     protected $casts = ['is_correct' => 'boolean', 'answered_at' => 'datetime'];
 
     public function variant(): BelongsTo

@@ -4,8 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Enums\QuestionType;
 use App\Models\Lesson;
+use App\Models\McqAttempt;
 use App\Models\QuestionVariant;
 use App\Models\Track;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class QuestionController extends Controller
@@ -15,7 +21,6 @@ class QuestionController extends Controller
         abort_if($lesson->retired_at !== null, 404);
 
         $questions = $lesson->questions()
-            ->whereNotIn('type', [QuestionType::SingleChoice->value, QuestionType::MultipleChoice->value])
             ->whereHas('variants')
             ->with('variants:id,question_id')
             ->orderBy('position')->orderBy('id')
@@ -24,10 +29,70 @@ class QuestionController extends Controller
         return view('practice.index', compact('track', 'lesson', 'questions'));
     }
 
-    public function show(Track $track, Lesson $lesson, QuestionVariant $variant): View
+    public function show(Request $request, Track $track, Lesson $lesson, QuestionVariant $variant): View
     {
-        abort_if($lesson->retired_at !== null || $variant->question->type->isChoice(), 404);
+        abort_if($lesson->retired_at !== null, 404);
 
-        return view('practice.show', compact('track', 'lesson', 'variant'));
+        $attempt = null;
+        if ($request->query->has('attempt')) {
+            $attemptId = filter_var($request->query('attempt'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            abort_if(!$attemptId || !$variant->question->type->isChoice(), 404);
+            $attempt = $variant->attempts()->where('user_id', $request->user()->id)
+                ->with('selectedOptions')->findOrFail($attemptId);
+        }
+
+        return view('practice.show', [
+            'track' => $track,
+            'lesson' => $lesson,
+            'variant' => $variant,
+            'attempt' => $attempt,
+            'options' => $variant->question->type->isChoice() ? $variant->options->shuffle() : collect(),
+            'submissionId' => (string) Str::uuid(),
+        ]);
+    }
+
+    public function storeAttempt(Request $request, Track $track, Lesson $lesson, QuestionVariant $variant): RedirectResponse
+    {
+        $type = $variant->question->type;
+        abort_if($lesson->retired_at !== null || !$type->isChoice(), 404);
+
+        $options = $variant->options;
+        $correct = $options->where('is_correct', true)->modelKeys();
+        $single = $type === QuestionType::SingleChoice;
+        abort_if($options->count() < 2 || count($correct) < 1 || count($correct) === $options->count()
+            || ($single && count($correct) !== 1), 404);
+
+        $input = $request->validate([
+            'submission_id' => 'required|uuid',
+            'options' => ['required', 'array', 'list', $single ? 'size:1' : 'max:'.$options->count()],
+            'options.*' => 'required|integer|distinct|min:1',
+        ]);
+        $selected = array_map('intval', $input['options']);
+        if (array_diff($selected, $options->modelKeys()) !== []) {
+            throw ValidationException::withMessages(['options' => 'Choose options from this question.']);
+        }
+        sort($selected, SORT_NUMERIC);
+        sort($correct, SORT_NUMERIC);
+
+        $owner = $request->user()->id;
+        $sourceKey = 'practice:'.$owner.':'.$variant->id.':'.strtolower($input['submission_id']);
+        $attempt = DB::transaction(function () use ($sourceKey, $owner, $variant, $selected, $correct): McqAttempt {
+            $attempt = McqAttempt::query()->createOrFirst(
+                ['source_key' => $sourceKey],
+                [
+                    'user_id' => $owner,
+                    'question_variant_id' => $variant->id,
+                    'is_correct' => $selected === $correct,
+                    'answered_at' => now(),
+                ],
+            );
+            if ($attempt->wasRecentlyCreated) {
+                $attempt->selectedOptions()->attach($selected);
+            }
+
+            return $attempt;
+        }, 3);
+
+        return redirect()->route('practice.show', [$track->slug, $lesson->slug, $variant, 'attempt' => $attempt->id]);
     }
 }

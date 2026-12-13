@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class QuestionPracticeTest extends TestCase
@@ -24,12 +25,14 @@ class QuestionPracticeTest extends TestCase
         $otherQuestion = $this->variant($otherLesson, 'short_answer', 'Explain another lesson');
         $archivedQuestion = $this->variant($archivedLesson, 'short_answer', 'Archived question');
         $mcq = $this->variant($lesson, 'single_choice', 'Choose a response');
+        $option = $this->option($mcq, true, 'A choice');
+        $this->option($mcq, false, 'Another choice');
         $this->variant($otherTrackLesson, 'short_answer', 'Storage question');
 
         $path = '/tracks/web/lessons/requests/practice';
         $this->get($path.'/'.$question)->assertRedirect('/login');
         $this->actingAs($learner)->get($path)->assertOk()
-            ->assertSee('Explain this request')->assertDontSee('Explain another lesson')->assertDontSee('Choose a response');
+            ->assertSee('Explain this request')->assertDontSee('Explain another lesson')->assertSee('Choose a response');
         $this->get($path.'/'.$question)->assertOk()
             ->assertSee('Question prompt')
             ->assertSee('Show Professional Answer')
@@ -37,12 +40,69 @@ class QuestionPracticeTest extends TestCase
             ->assertDontSee('<script>Reference answer</script>', false)
             ->assertSee('Your answer (optional, unsaved)')
             ->assertSee('<textarea id="practice-answer" class="form-control mb-3" rows="5"></textarea>', false);
-        $this->get($path.'/'.$mcq)->assertNotFound();
+        $this->post($path.'/'.$question.'/attempts', ['submission_id' => (string) Str::uuid(), 'options' => [$option]])->assertNotFound();
         $this->get($path.'/'.$otherQuestion)->assertNotFound();
         $this->get('/tracks/storage/lessons/requests/practice/'.$question)->assertNotFound();
         $this->get('/tracks/web/lessons/archived/practice/'.$archivedQuestion)->assertNotFound();
         $this->assertDatabaseCount('mcq_attempts', 0);
         $this->assertDatabaseCount('draft_answers', 0);
+    }
+
+    public function test_choice_submission_validates_scope_and_persists_first_feedback_once(): void
+    {
+        $learner = User::factory()->create();
+        $other = User::factory()->create();
+        $lesson = $this->lesson('web', 'requests');
+        $variant = $this->variant($lesson, 'single_choice', 'Choose a response');
+        $correct = $this->option($variant, true, 'Correct text');
+        $incorrect = $this->option($variant, false, 'Distractor text');
+        $foreign = $this->option($this->variant($lesson, 'single_choice', 'Another response'), true, 'Foreign option');
+
+        $path = '/tracks/web/lessons/requests/practice/'.$variant;
+        $input = ['submission_id' => (string) Str::uuid(), 'options' => [$correct]];
+        $this->post($path.'/attempts', $input)->assertRedirect('/login');
+        $this->actingAs($learner)->get($path)->assertOk()
+            ->assertSee('value="'.$correct.'"', false)
+            ->assertSee('type="radio"', false)
+            ->assertDontSee('Reason for Correct text')
+            ->assertDontSee('Correct option')
+            ->assertDontSee('Reference answer');
+        $this->from($path)->post($path.'/attempts', array_replace($input, ['options' => [$foreign]]))
+            ->assertRedirect($path)->assertSessionHasErrors('options');
+        $this->from($path)->post($path.'/attempts', array_replace($input, ['options' => [$correct, $incorrect]]))
+            ->assertRedirect($path)->assertSessionHasErrors('options');
+        $this->assertDatabaseCount('mcq_attempts', 0);
+
+        $response = $this->post($path.'/attempts', $input);
+        $attemptId = DB::table('mcq_attempts')->value('id');
+        $feedback = $path.'?attempt='.$attemptId;
+        $response->assertRedirect($feedback);
+        $this->post($path.'/attempts', array_replace($input, ['options' => [$incorrect]]))->assertRedirect($feedback);
+        $this->assertDatabaseCount('mcq_attempts', 1);
+        $this->assertDatabaseHas('mcq_attempts', ['id' => $attemptId, 'user_id' => $learner->id, 'is_correct' => true]);
+        $this->assertDatabaseHas('mcq_attempt_question_option', ['mcq_attempt_id' => $attemptId, 'question_option_id' => $correct]);
+        $this->get($feedback)->assertOk()->assertSee('Correct option')->assertSee('Your selection')->assertSee('Reason for Correct text');
+        $this->actingAs($other)->get($feedback)->assertNotFound();
+    }
+
+    public function test_multiple_choice_compares_the_entire_selected_set(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $lesson = $this->lesson('web', 'requests');
+        $variant = $this->variant($lesson, 'multiple_choice', 'Choose all relevant responses');
+        $first = $this->option($variant, true, 'First correct text');
+        $second = $this->option($variant, true, 'Second correct text');
+        $incorrect = $this->option($variant, false, 'Distractor text');
+
+        $path = '/tracks/web/lessons/requests/practice/'.$variant;
+        $this->get($path)->assertOk()->assertSee('type="checkbox"', false);
+        $this->from($path)->post($path.'/attempts', ['submission_id' => (string) Str::uuid(), 'options' => [$first, $first]])
+            ->assertRedirect($path)->assertSessionHasErrors('options.0');
+        foreach ([[$second, $first], [$first], [$first, $second, $incorrect]] as $selection) {
+            $this->post($path.'/attempts', ['submission_id' => (string) Str::uuid(), 'options' => $selection])->assertRedirect();
+        }
+        $this->assertSame([1, 0, 0], DB::table('mcq_attempts')->orderBy('id')->pluck('is_correct')->all());
+        $this->assertDatabaseCount('mcq_attempt_question_option', 6);
     }
 
     public function test_imported_lesson_draft_is_visible_to_its_owner(): void
@@ -85,6 +145,18 @@ class QuestionPracticeTest extends TestCase
             'question_id' => $question,
             'prompt' => 'Question prompt',
             'answer' => '<script>Reference answer</script>',
+        ]);
+    }
+
+    private function option(int $variant, bool $correct, string $text): int
+    {
+        return DB::table('question_options')->insertGetId([
+            'question_variant_id' => $variant,
+            'option_key' => $text,
+            'text' => $text,
+            'is_correct' => $correct,
+            'rationale' => 'Reason for '.$text,
+            'position' => 1,
         ]);
     }
 }
