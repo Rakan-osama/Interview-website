@@ -7,7 +7,7 @@
 | P02 Database and migration | VERIFIED | S05 | 98b3778 | P03 S01 |
 | P03 UI and navigation | VERIFIED | S05 | c187518 | P04 S01 |
 | P04 Learning engine | VERIFIED | S05 | 85504ee | P05 S01 |
-| P05 Curriculum rebuild | IN_PROGRESS | S05 (B011) | P05-B011 dataset and reconciliation | S03 review B012 starting at design-patterns-7-exam |
+| P05 Curriculum rebuild | IN_PROGRESS | S05 (B012) | P05-B012 dataset and reconciliation | S03 review B013 starting at review-generated-code-1 |
 | P06 Question engine | TODO | — | — | S01 |
 | P07 Code editor | TODO | — | — | S01 |
 | P08 My Notes | TODO | — | — | S01 |
@@ -45,6 +45,8 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - B010. Eight rewrites published with 312 associated questions preserved. Two retired originals and their 54 questions remain archived. Eight PHP output checks, two MariaDB reconciliations and six Laravel tests with 122 assertions passed.
 
 - B011. Ten rewrites published with 390 related questions preserved. Ten PHP output checks, two MariaDB reconciliations and six Laravel tests with 122 assertions passed.
+
+- B012. Ten rewrites published with 302 associated questions preserved. Four PHP examples, six design reviews, two MariaDB reconciliations and six Laravel tests with 122 assertions passed.
 
 ## Step evidence
 
@@ -159,3 +161,7 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P05 B011 S03 and S04 VERIFIED. Ten behavior and repository examples passed exact-output checks, including SQLite and in-memory scope parity. S05 IN_PROGRESS.
 
 - P05 B011 S05 VERIFIED. Applied on disposable MariaDB and twice on backend_lab. Both reconciled 85 reviewed lessons, 438 original answers, 16 counts and 33 foreign keys. B012 S03 IN_PROGRESS.
+
+- P05 B012 S03 and S04 VERIFIED. Ten rewrites checked against the original objectives and primary references. Four exact-output examples passed and six design exercises were reviewed. S05 IN_PROGRESS.
+
+- P05 B012 S05 VERIFIED. Rehearsed and twice applied. Both MariaDB copies reconciled 95 reviewed lessons, 428 original answers, 16 counts and 33 foreign keys. B013 S03 IN_PROGRESS.
