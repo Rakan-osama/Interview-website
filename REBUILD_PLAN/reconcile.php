@@ -25,7 +25,8 @@ checkCount("SELECT COUNT(*) $join",523);
 $reviewed = in_array('--reviewed', $argv, true);
 $entries = [];
 if ($reviewed) {
-    foreach (['P05-B001', 'P05-B002', 'P05-B003', 'P05-B005', 'P05-B006', 'P05-B007', 'P05-B008'] as $batchId) {
+    $batches = json_decode(file_get_contents(__DIR__.'/../backend-lab/database/content/reviewed-batches.json'), true, flags: JSON_THROW_ON_ERROR);
+    foreach ($batches as $batchId) {
         $batch = json_decode(file_get_contents(__DIR__."/../backend-lab/database/content/$batchId.json"), true, flags: JSON_THROW_ON_ERROR);
         foreach ($batch as $entry) {
             $entries[] = $entry + ['batch_id' => $batchId];

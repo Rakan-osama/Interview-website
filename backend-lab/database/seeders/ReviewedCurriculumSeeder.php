@@ -10,7 +10,8 @@ class ReviewedCurriculumSeeder extends Seeder
 {
     public function run(): void
     {
-        foreach (['P05-B001', 'P05-B002', 'P05-B003', 'P05-B005', 'P05-B006', 'P05-B007', 'P05-B008'] as $batchId) {
+        $batches = json_decode(file_get_contents(database_path('content/reviewed-batches.json')), true, flags: JSON_THROW_ON_ERROR);
+        foreach ($batches as $batchId) {
             $this->publish($batchId);
         }
     }
