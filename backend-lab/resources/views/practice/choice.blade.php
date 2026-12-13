@@ -17,9 +17,9 @@
         @endforeach
     </ul>
     @include('practice.reference')
-    <a href="{{ route('practice.show', [$track->slug, $lesson->slug, $variant]) }}">Try again</a>
+    <a href="{{ route('practice.show', array_filter([$track->slug, $lesson->slug, $variant, 'review' => $reviewMode])) }}">Try again</a>
 @else
-    <form method="post" action="{{ route('practice.attempt', [$track->slug, $lesson->slug, $variant]) }}">
+    <form method="post" action="{{ route('practice.attempt', array_filter([$track->slug, $lesson->slug, $variant, 'review' => $reviewMode])) }}">
         @csrf
         <input type="hidden" name="submission_id" value="{{ $submissionId }}">
         <fieldset class="mb-3">

@@ -158,6 +158,67 @@ class QuestionPracticeTest extends TestCase
         $this->assertDatabaseCount('draft_answers', 0);
     }
 
+    public function test_group_practice_prefers_unseen_variants_and_keeps_views_private(): void
+    {
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
+        $lesson = $this->lesson('web', 'requests');
+        $archived = $this->lesson('web', 'archived');
+        DB::table('lessons')->where('id', $archived)->update(['retired_at' => now()]);
+        $this->variant($archived, 'short_answer', 'Archived');
+        $first = $this->variant($lesson, 'short_answer', 'Written question');
+        $second = DB::table('question_variants')->insertGetId([
+            'question_id' => DB::table('question_variants')->where('id', $first)->value('question_id'),
+            'prompt' => 'A curated alternative prompt',
+            'answer' => 'Alternative answer',
+        ]);
+        $this->variant($this->lesson('storage', 'queries'), 'short_answer', 'Outside group');
+
+        $review = '/tracks/web/groups/web/review';
+        $next = $review.'/next';
+        $firstPath = '/tracks/web/lessons/requests/practice/'.$first.'?review=all';
+        $secondPath = '/tracks/web/lessons/requests/practice/'.$second.'?review=all';
+        $this->actingAs($owner)->get($review)->assertOk()->assertSee('Start group practice')->assertSee('Review incorrect choices');
+        $this->get($next)->assertRedirect($firstPath);
+        $this->get($firstPath)->assertOk()->assertSee('Next group question')->assertSee('Back to group review');
+        $this->get($next)->assertRedirect($secondPath);
+        $this->get($secondPath)->assertOk()->assertSee('A curated alternative prompt');
+        $this->get($next.'?skip='.$second)->assertRedirect($firstPath);
+        $this->get('/tracks/storage/groups/web/review/next')->assertNotFound();
+        $this->actingAs($other)->get($next)->assertRedirect($firstPath);
+        $this->assertDatabaseCount('question_variant_views', 2);
+        $this->assertDatabaseCount('mcq_attempts', 0);
+    }
+
+    public function test_incorrect_review_uses_only_the_learners_latest_result_in_the_group(): void
+    {
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
+        $lesson = $this->lesson('web', 'requests');
+        $missed = $this->variant($lesson, 'single_choice', 'Missed');
+        $recovered = $this->variant($lesson, 'single_choice', 'Recovered');
+        $foreign = $this->variant($this->lesson('storage', 'queries'), 'single_choice', 'Wrong group');
+        $correct = $this->option($missed, true, 'Correct text');
+        $this->option($missed, false, 'Distractor text');
+
+        foreach ([[$missed, false, $owner->id], [$missed, true, $other->id], [$recovered, false, $owner->id],
+            [$recovered, true, $owner->id], [$foreign, false, $owner->id]] as [$variant, $result, $userId]) {
+            DB::table('mcq_attempts')->insert([
+                'question_variant_id' => $variant, 'is_correct' => $result, 'user_id' => $userId,
+                'answered_at' => now()->subMinute(),
+            ]);
+        }
+        $review = '/tracks/web/groups/web/review';
+        $next = $review.'/next?mode=incorrect';
+        $path = '/tracks/web/lessons/requests/practice/'.$missed;
+        $this->actingAs($owner)->get($next)->assertRedirect($path.'?review=incorrect');
+        $this->get($path.'?review=incorrect')->assertOk()->assertSee('mode=incorrect');
+        $this->post($path.'/attempts?review=incorrect', ['submission_id' => (string) Str::uuid(), 'options' => [$correct]])
+            ->assertRedirectContains('review=incorrect');
+        $this->get($next)->assertRedirect($review);
+        $this->get($review)->assertSee('No other incorrect choices to revisit in this group.');
+    }
+
     private function lesson(string $track, string $slug): int
     {
         $base = ['title' => 'Learning', 'position' => 1];

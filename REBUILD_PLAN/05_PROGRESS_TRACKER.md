@@ -8,7 +8,7 @@
 | P03 UI and navigation | VERIFIED | S05 | c187518 | P04 S01 |
 | P04 Learning engine | VERIFIED | S05 | 85504ee | P05 S01 |
 | P05 Curriculum rebuild | VERIFIED | S05 and exit gate | P05.md, B054, published-coverage.csv and full verifier rerun | P06 S01 |
-| P06 Question engine | IN_PROGRESS | S04 | legacy artifacts and references render, 608 syntax checks, 11 tests and local browser evidence | S05 implement group practice selection and deliberate incorrect review |
+| P06 Question engine | IN_PROGRESS | S05 | group selection, 13 tests, MariaDB route rehearsal and reconciled migration | S06 audit exact and semantic duplicates, editorial quality and variants |
 | P07 Code editor | TODO | — | — | S01 |
 | P08 My Notes | TODO | — | — | S01 |
 | P09 My Tasks | TODO | — | — | S01 |
@@ -369,3 +369,5 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P06 S03 VERIFIED. Both choice types use stable option IDs, scoped validation, shuffled presentation and private feedback. Replay preserves the first submission. Laravel passed 10 tests and 189 assertions. Disposable MariaDB smoke passed 15 assertions and reconciliation after rollback. S04 IN_PROGRESS.
 
 - P06 S04 VERIFIED for presentation. Escaped contextual artifacts, scenario text and structured reference sections render through the existing editor assets. All 608 imported PHP solution blocks passed syntax checking. Edge verified reveal and editor rendering at 1440 and 390 widths. Laravel passed 11 tests and 205 assertions. S05 IN_PROGRESS.
+
+- P06 S05 VERIFIED. Group routes prefer unseen variants and offer review based on each learner history. The additive view migration ran on both replacement databases. Laravel passed 13 tests with 233 assertions. Disposable MariaDB smoke passed 11 assertions and rolled back fixture data. Both copies reconciled 16 counts and 35 foreign keys. S06 IN_PROGRESS.

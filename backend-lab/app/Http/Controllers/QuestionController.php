@@ -41,6 +41,12 @@ class QuestionController extends Controller
                 ->with('selectedOptions')->findOrFail($attemptId);
         }
 
+        DB::table('question_variant_views')->upsert([[
+            'user_id' => $request->user()->id,
+            'question_variant_id' => $variant->id,
+            'viewed_at' => now()->format('Y-m-d H:i:s.u'),
+        ]], ['user_id', 'question_variant_id'], ['viewed_at']);
+
         return view('practice.show', [
             'track' => $track,
             'lesson' => $lesson,
@@ -50,6 +56,7 @@ class QuestionController extends Controller
             'submissionId' => (string) Str::uuid(),
             'artifact' => $variant->artifact(),
             'referenceAnswer' => !$variant->question->type->isChoice() || $attempt ? $variant->referenceAnswer() : [],
+            'reviewMode' => $this->reviewMode($request),
         ]);
     }
 
@@ -95,6 +102,15 @@ class QuestionController extends Controller
             return $attempt;
         }, 3);
 
-        return redirect()->route('practice.show', [$track->slug, $lesson->slug, $variant, 'attempt' => $attempt->id]);
+        return redirect()->route('practice.show', array_filter([
+            $track->slug, $lesson->slug, $variant, 'attempt' => $attempt->id, 'review' => $this->reviewMode($request),
+        ]));
+    }
+
+    private function reviewMode(Request $request): ?string
+    {
+        $mode = $request->query('review');
+
+        return in_array($mode, ['all', 'incorrect'], true) ? $mode : null;
     }
 }

@@ -3,6 +3,7 @@
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GroupPracticeController;
 use App\Http\Controllers\LearningController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\QuestionController;
@@ -30,6 +31,8 @@ Route::middleware('auth')->group(function () {
             Route::get('/{variant}', 'show')->name('practice.show');
             Route::post('/{variant}/attempts', 'storeAttempt')->name('practice.attempt');
         });
+    Route::get('/tracks/{track:slug}/groups/{group:slug}/review/next', [GroupPracticeController::class, 'next'])
+        ->scopeBindings()->name('groups.practice.next');
     Route::get('/notes', [NoteController::class, 'index'])->name('notes');
     Route::get('/tasks', [TaskController::class, 'index'])->name('tasks');
     Route::get('/books', [BookController::class, 'index'])->name('books');

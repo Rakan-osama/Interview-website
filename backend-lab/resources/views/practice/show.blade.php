@@ -23,6 +23,13 @@
             </details>
         @endif
     </x-card>
-    <a href="{{ route('practice.index', [$track->slug, $lesson->slug]) }}">Back to lesson practice</a>
+    <nav class="d-flex flex-wrap gap-3" aria-label="Practice navigation">
+        @if ($reviewMode)
+            <a href="{{ route('groups.practice.next', [$track->slug, $lesson->group->slug, 'mode' => $reviewMode, 'skip' => $variant->id]) }}">Next group question</a>
+            <a href="{{ route('groups.review', [$track->slug, $lesson->group->slug]) }}">Back to group review</a>
+        @else
+            <a href="{{ route('practice.index', [$track->slug, $lesson->slug]) }}">Back to lesson practice</a>
+        @endif
+    </nav>
 </article>
 @endsection
