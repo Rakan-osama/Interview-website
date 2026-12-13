@@ -1,0 +1,183 @@
+[
+  {
+    "source_key": "01M7K34QNGNJ94XMZDZJ213YYA",
+    "slug": "zero-downtime-deployment-3",
+    "title": "Zero-downtime deployment",
+    "objective": "Write a rollout order that blocks bad replacements before healthy replicas are removed.",
+    "level": "Mid-Level",
+    "disposition": "Rewrite",
+    "archived_questions": 30,
+    "reference": "https://laravel.com/docs/13.x/deployment",
+    "explanation": "Apply a compatible schema expansion, validate release configuration and artifacts, then start a replacement without taking the old replicas out of service. Admit the new replica only after its required checks pass. Drain old workers according to the job compatibility and timeout policy. Roll back application traffic when the replacement fails readiness and preserve the previous schema contract.",
+    "question": "Should a failed replacement take the place of a healthy old replica?",
+    "answer": "Keep the healthy replicas serving and halt the rollout. Fix the configuration failure and verify the replacement before it receives traffic.",
+    "language": "text",
+    "code": "Expand the schema, start v2 with missing config, and verify it fails readiness. Confirm all three v1 replicas continue serving and existing jobs finish within the drain policy.",
+    "expected": "The rollout stops before admitting the unhealthy replacement. The existing service remains available."
+  },
+  {
+    "source_key": "01M7K34QNNQWB5EJZDVQ12E2MY",
+    "slug": "maintenance-and-health-checks-5",
+    "title": "Maintenance and health checks",
+    "objective": "Choose probe behavior during a database interruption and a stuck process.",
+    "level": "Mid-Level",
+    "disposition": "Rewrite",
+    "archived_questions": 30,
+    "reference": "https://kubernetes.io/docs/concepts/workloads/pods/probes/",
+    "explanation": "Readiness reports whether a replica should receive traffic. Liveness reports whether the process is still capable of progressing. A brief database problem can require removing a replica from the serving set while leaving the application process available to recover. A stuck process can fail a local liveness check and eventually restart. Configure thresholds to avoid rapid flapping.",
+    "question": "What should happen to a responsive replica that cannot use a database required by its routes?",
+    "answer": "Fail readiness for those routes. Use a suitable liveness signal to distinguish temporary dependency loss from a stuck process.",
+    "language": "text",
+    "code": "Replica A responds to a cheap local probe but loses its required database. Replica B stops responding even locally. Trace load balancer and supervisor behavior.",
+    "expected": "Remove A from routing until recovery while keeping the process alive. Remove B and restart it according to the liveness threshold."
+  },
+  {
+    "source_key": "01M8WESVY17YPKD0NAHK4PKWYD",
+    "slug": "laravel-deployment-exam",
+    "title": "Laravel Deployment Exam",
+    "objective": "Deploy compatible changes while refreshing workers and verifying the release’s user-facing behavior.",
+    "level": "Mid-Level",
+    "disposition": "Rewrite",
+    "archived_questions": 12,
+    "reference": "https://laravel.com/docs/13.x/queues#queue-workers-and-deployment",
+    "explanation": "Long-lived Laravel workers can hold the previous code and configuration after the web application restarts. Expand the database schema first and ensure queued payloads stay compatible across releases or drain the old workload before switching. Gracefully reload workers using the deployment's process controls and verify real web and background operations.",
+    "question": "Why is a 200 response from a static route inadequate as the release check?",
+    "answer": "It does not prove current Laravel configuration, database compatibility, or worker processing. Check a relevant web route and an observable test job, and confirm workers run the intended release.",
+    "language": "text",
+    "code": "Deploy a nullable column and a compatible job change. Build configuration, admit healthy web instances, then reload workers gracefully and process a known job.",
+    "expected": "The previous and new payloads behave as planned, a representative route works, and the test job commits its expected result."
+  },
+  {
+    "source_key": "01M8WEC4WT989PE4373YC94YQX",
+    "slug": "sql-create-insert-update-delete",
+    "title": "Create, Insert, Update and Delete",
+    "objective": "Update one inventory row and prove other warehouses and item codes stay untouched.",
+    "level": "Mid-Level",
+    "disposition": "Rewrite",
+    "archived_questions": 18,
+    "reference": "https://www.sqlite.org/lang_update.html",
+    "explanation": "Use the full stock key to target one warehouse and SKU. Include the available quantity condition in the update so simultaneous decrements cannot take the row below zero. Read the affected row count and handle zero as a reservation failure or missing target under the application contract.",
+    "question": "Which conditions allow decrementing warehouse 1 SKU A without touching the same SKU elsewhere?",
+    "answer": "Match warehouse and SKU and ensure the row has the needed quantity. Use positive integer amounts validated before binding them.",
+    "language": "php",
+    "code": "<?php\ndeclare(strict_types=1);\n\n$db = new PDO('sqlite::memory:');\n$db->exec(<<<'SQL'\nCREATE TABLE stock (warehouse_id INTEGER, sku TEXT, quantity INTEGER NOT NULL CHECK (quantity >= 0), PRIMARY KEY (warehouse_id, sku));\nINSERT INTO stock VALUES (1,'A',8), (2,'A',20), (1,'B',9);\nSQL);\n$decrement = $db->prepare('UPDATE stock SET quantity = quantity - ? WHERE warehouse_id = ? AND sku = ? AND quantity >= ?');\n$decrement->execute([2, 1, 'A', 2]);\necho $decrement->rowCount(), PHP_EOL;\n$decrement->execute([9, 1, 'A', 9]);\necho $decrement->rowCount(), PHP_EOL;\n$sql = <<<'SQL'\nSELECT warehouse_id, sku, quantity FROM stock ORDER BY warehouse_id, sku\nSQL;\n$rows = $db->query($sql)->fetchAll(PDO::FETCH_NUM);\necho json_encode($rows, JSON_THROW_ON_ERROR), PHP_EOL;\n",
+    "expected": "1\n0\n[[1,\"A\",6],[1,\"B\",9],[2,\"A\",20]]",
+    "extensions": [
+      "pdo_sqlite"
+    ]
+  },
+  {
+    "source_key": "01M8WEC4YJJNHM4HDW0VGMFSG0",
+    "slug": "sql-select-where-order-by",
+    "title": "SELECT, WHERE and ORDER BY",
+    "objective": "Return only this account’s open and pending orders and make the row order deterministic.",
+    "level": "Mid-Level",
+    "disposition": "Rewrite",
+    "archived_questions": 18,
+    "reference": "https://www.sqlite.org/lang_select.html",
+    "explanation": "Constrain the account before choosing the eligible statuses. An ungrouped OR can make a status match independent of the account restriction. An IN test expresses the same acceptable values directly. Add a unique tie-breaker to an ordered list so equal timestamps remain deterministic.",
+    "question": "Why can a pending order from account 8 appear when account 7 was requested?",
+    "answer": "An ungrouped OR status predicate can apply to the full table. Tie both status alternatives to the account predicate.",
+    "language": "php",
+    "code": "<?php\ndeclare(strict_types=1);\n\n$db = new PDO('sqlite::memory:');\n$db->exec(<<<'SQL'\nCREATE TABLE orders (id INTEGER PRIMARY KEY, account_id INTEGER NOT NULL, status TEXT NOT NULL, created_at INTEGER NOT NULL);\nINSERT INTO orders VALUES (1,7,'open',10),(2,7,'pending',10),(3,8,'pending',5),(4,7,'closed',2);\nSQL);\n$sql = <<<'SQL'\nSELECT id FROM orders WHERE account_id = 7 AND status IN ('open','pending') ORDER BY created_at, id\nSQL;\n$rows = $db->query($sql)->fetchAll(PDO::FETCH_NUM);\necho json_encode($rows, JSON_THROW_ON_ERROR), PHP_EOL;\n",
+    "expected": "[[1],[2]]",
+    "extensions": [
+      "pdo_sqlite"
+    ]
+  },
+  {
+    "source_key": "01M7K34QQ3TAF1MCMGK3G3DE4G",
+    "slug": "left-join-pitfalls-2",
+    "title": "LEFT JOIN pitfalls",
+    "objective": "Keep every team visible when matching only active members.",
+    "level": "Mid-Level",
+    "disposition": "Rewrite",
+    "archived_questions": 30,
+    "reference": "https://www.sqlite.org/lang_select.html",
+    "explanation": "A left join keeps each left-side row and supplies nulls when there is no eligible right-side match. Filtering the right-side active flag in WHERE removes those null-extended rows. Put match eligibility into ON when teams with no active members should still appear.",
+    "question": "Where does the active predicate belong when the result must include all teams?",
+    "answer": "Place it in the join condition alongside team membership. Teams without any active match receive null member columns.",
+    "language": "php",
+    "code": "<?php\ndeclare(strict_types=1);\n\n$db = new PDO('sqlite::memory:');\n$db->exec(<<<'SQL'\nCREATE TABLE teams (id INTEGER PRIMARY KEY);\nCREATE TABLE members (id INTEGER PRIMARY KEY, team_id INTEGER, active INTEGER);\nINSERT INTO teams VALUES (1), (2), (3);\nINSERT INTO members VALUES (10,1,1), (20,2,0);\nSQL);\n$sql = <<<'SQL'\nSELECT teams.id, members.id FROM teams LEFT JOIN members ON members.team_id = teams.id AND members.active = 1 ORDER BY teams.id\nSQL;\n$rows = $db->query($sql)->fetchAll(PDO::FETCH_NUM);\necho json_encode($rows, JSON_THROW_ON_ERROR), PHP_EOL;\n",
+    "expected": "[[1,10],[2,null],[3,null]]",
+    "extensions": [
+      "pdo_sqlite"
+    ]
+  },
+  {
+    "source_key": "01M7K34QZFRZ6CMRSTVG9GJ469",
+    "slug": "sql-null-and-join-cardinality-4",
+    "title": "SQL NULL and join cardinality",
+    "objective": "Fix a report that counts one ticket for a user with no ticket.",
+    "level": "Mid-Level",
+    "disposition": "Rewrite",
+    "archived_questions": 30,
+    "reference": "https://www.sqlite.org/lang_aggfunc.html",
+    "explanation": "With a left join a user with no ticket still produces one output row. COUNT(*) counts that row. Counting the non-null primary key from the matched ticket counts only actual matches. If more child tables are added, reevaluate the result grain to prevent duplicated counts.",
+    "question": "How do you get zero for a user with no tickets?",
+    "answer": "Count the ticket's non-null identifier and group by the user. A null extended row contributes zero.",
+    "language": "php",
+    "code": "<?php\ndeclare(strict_types=1);\n\n$db = new PDO('sqlite::memory:');\n$db->exec(<<<'SQL'\nCREATE TABLE users (id INTEGER PRIMARY KEY);\nCREATE TABLE tickets (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL);\nINSERT INTO users VALUES (1), (2), (3);\nINSERT INTO tickets VALUES (10,1),(20,3),(21,3);\nSQL);\n$sql = <<<'SQL'\nSELECT users.id, COUNT(tickets.id) FROM users LEFT JOIN tickets ON tickets.user_id = users.id GROUP BY users.id ORDER BY users.id\nSQL;\n$rows = $db->query($sql)->fetchAll(PDO::FETCH_NUM);\necho json_encode($rows, JSON_THROW_ON_ERROR), PHP_EOL;\n",
+    "expected": "[[1,1],[2,0],[3,2]]",
+    "extensions": [
+      "pdo_sqlite"
+    ]
+  },
+  {
+    "source_key": "01M7K34QQ6GFSH818FEH9VY9Z4",
+    "slug": "aggregate-correctness-3",
+    "title": "Aggregate correctness",
+    "objective": "Explain why a receipt report shows inflated charges and refunds.",
+    "level": "Mid-Level",
+    "disposition": "Rewrite",
+    "archived_questions": 30,
+    "reference": "https://www.sqlite.org/lang_with.html",
+    "explanation": "Joining two one-to-many children directly can produce every combination of child rows. Summing that join multiplies charges and refunds. Aggregate each child at the order grain before joining. Distinct amounts would collapse separate transactions that happen to have equal amounts.",
+    "question": "How can two equal 800-cent charges be counted correctly when there are also two refunds?",
+    "answer": "Sum the two charge rows before the join and separately sum refunds. Join the two per-order aggregate rows.",
+    "language": "php",
+    "code": "<?php\ndeclare(strict_types=1);\n\n$db = new PDO('sqlite::memory:');\n$db->exec(<<<'SQL'\nCREATE TABLE orders (id INTEGER PRIMARY KEY);\nCREATE TABLE charges (order_id INTEGER, cents INTEGER);\nCREATE TABLE refunds (order_id INTEGER, cents INTEGER);\nINSERT INTO orders VALUES (70),(71);\nINSERT INTO charges VALUES (70,800),(70,800);\nINSERT INTO refunds VALUES (70,100),(70,300);\nSQL);\n$sql = <<<'SQL'\nWITH charge_totals AS (SELECT order_id, SUM(cents) AS total FROM charges GROUP BY order_id),\nrefund_totals AS (SELECT order_id, SUM(cents) AS total FROM refunds GROUP BY order_id)\nSELECT orders.id, COALESCE(c.total,0), COALESCE(r.total,0)\nFROM orders LEFT JOIN charge_totals c ON c.order_id = orders.id\nLEFT JOIN refund_totals r ON r.order_id = orders.id ORDER BY orders.id\nSQL;\n$rows = $db->query($sql)->fetchAll(PDO::FETCH_NUM);\necho json_encode($rows, JSON_THROW_ON_ERROR), PHP_EOL;\n",
+    "expected": "[[70,1600,400],[71,0,0]]",
+    "extensions": [
+      "pdo_sqlite"
+    ]
+  },
+  {
+    "source_key": "01M8WF2ZMHCESFBKP2Y16YQCSS",
+    "slug": "sql-common-table-expressions",
+    "title": "Common Table Expressions and Report Grain",
+    "objective": "Produce one revenue total and shipment count for each requested account.",
+    "level": "Mid-Level",
+    "disposition": "Rewrite",
+    "archived_questions": 24,
+    "reference": "https://www.sqlite.org/lang_with.html",
+    "explanation": "Name intermediate aggregates at their intended grain. Sum order cents by account directly and count shipments through the order-to-account relationship in a separate aggregate. Join both one-row-per-account results back to accounts and use zero for empty totals when the contract requires it.",
+    "question": "Why can joining shipments before totaling revenue overcount it?",
+    "answer": "The order's cents repeat once per shipment. Aggregate revenue independently from shipments and then join the totals by account.",
+    "language": "php",
+    "code": "<?php\ndeclare(strict_types=1);\n\n$db = new PDO('sqlite::memory:');\n$db->exec(<<<'SQL'\nCREATE TABLE accounts (id INTEGER PRIMARY KEY);\nCREATE TABLE orders (id INTEGER PRIMARY KEY, account_id INTEGER, cents INTEGER);\nCREATE TABLE shipments (id INTEGER PRIMARY KEY, order_id INTEGER);\nINSERT INTO accounts VALUES (1),(2);\nINSERT INTO orders VALUES (10,1,100),(11,1,40);\nINSERT INTO shipments VALUES (20,10),(21,10);\nSQL);\n$sql = <<<'SQL'\nWITH revenues AS (\n    SELECT account_id, SUM(cents) AS total FROM orders GROUP BY account_id\n), shipped AS (\n    SELECT o.account_id, COUNT(s.id) AS total FROM shipments s JOIN orders o ON o.id = s.order_id GROUP BY o.account_id\n)\nSELECT a.id, COALESCE(r.total,0), COALESCE(s.total,0) FROM accounts a\nLEFT JOIN revenues r ON r.account_id = a.id\nLEFT JOIN shipped s ON s.account_id = a.id ORDER BY a.id\nSQL;\n$rows = $db->query($sql)->fetchAll(PDO::FETCH_NUM);\necho json_encode($rows, JSON_THROW_ON_ERROR), PHP_EOL;\n",
+    "expected": "[[1,140,2],[2,0,0]]",
+    "extensions": [
+      "pdo_sqlite"
+    ]
+  },
+  {
+    "source_key": "01M7K34QQGGFESYCQW9P5Y1FE0",
+    "slug": "window-functions-7",
+    "title": "Window functions",
+    "objective": "Return the latest activity per project, breaking timestamp ties by event ID.",
+    "level": "Mid-Level",
+    "disposition": "Rewrite",
+    "archived_questions": 30,
+    "reference": "https://www.sqlite.org/windowfunctions.html",
+    "explanation": "Partition row numbering by project to produce an independent ranking for each project. Sort by descending event time and descending event ID to pick a deterministic winner on a tie. Filter rank one in an outer query so the window function ranks all eligible events.",
+    "question": "What happens if the window has ORDER BY but no PARTITION BY project_id?",
+    "answer": "The query ranks all activity as one partition. Filtering row one then keeps only a single event across all projects.",
+    "language": "php",
+    "code": "<?php\ndeclare(strict_types=1);\n\n$db = new PDO('sqlite::memory:');\n$db->exec(<<<'SQL'\nCREATE TABLE activity (id INTEGER PRIMARY KEY, project_id INTEGER, happened_at INTEGER);\nINSERT INTO activity VALUES (1,17,3),(2,17,5),(3,17,5),(4,29,6),(5,29,4);\nSQL);\n$sql = <<<'SQL'\nWITH ranked AS (\n    SELECT id, project_id, ROW_NUMBER() OVER (PARTITION BY project_id ORDER BY happened_at DESC, id DESC) AS position\n    FROM activity\n)\nSELECT project_id, id FROM ranked WHERE position = 1 ORDER BY project_id\nSQL;\n$rows = $db->query($sql)->fetchAll(PDO::FETCH_NUM);\necho json_encode($rows, JSON_THROW_ON_ERROR), PHP_EOL;\n",
+    "expected": "[[17,3],[29,4]]",
+    "extensions": [
+      "pdo_sqlite"
+    ]
+  }
+]
