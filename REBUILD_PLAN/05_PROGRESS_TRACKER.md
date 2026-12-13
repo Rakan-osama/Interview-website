@@ -3,7 +3,7 @@
 | Phase | Status | Last verified step | Evidence/commit | Next action |
 |---|---|---|---|---|
 | P00 Audit and backup | VERIFIED | S05 | 1bb66c3 | P01 S01 |
-| P01 Clean Laravel foundation | TODO | — | — | S01 |
+| P01 Clean Laravel foundation | VERIFIED | S05 | c50dbd2 | P02 S01 |
 | P02 Database and migration | TODO | — | — | S01 |
 | P03 UI and navigation | TODO | — | — | S01 |
 | P04 Learning engine | TODO | — | — | S01 |
@@ -35,3 +35,15 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P00 S04 VERIFIED. restore.cjs + export.php verify matched 59 tables and 82830 rows. Bundle clone fsck passed, local.tar 544 extracted files matched. S05 IN_PROGRESS (base 1bb66c3). Next - S05 capture baseline and review migration gate.
 
 - P00 S05 VERIFIED. P00.md mapping, risks, 4 baseline PNGs, curriculum regression passed. D001 and 07 gate signed. Original files unchanged (base 1bb66c3). Next - P01 S01.
+
+- P01 S01 IN_PROGRESS. P00 closed at c50dbd2. P01.md plan (base c50dbd2). Next - S01 create Laravel skeleton.
+
+- P01 S01 VERIFIED. Laravel 13.46.0 composer.lock and .env.example in backend-lab. Composer check-platform-reqs exit 0, audit clean, key and artisan routes passed after install. S02 IN_PROGRESS (base c50dbd2). Next - S02 local Blade assets.
+
+- P01 S02 VERIFIED. assets.sha256 17 files incl licenses, JS syntax passed, artisan view:cache passed. Full editor deferred P07. S03 IN_PROGRESS (base c50dbd2). Next - S03 login and sessions.
+
+- P01 S03 VERIFIED. backend_lab migration passed after correcting escaped database grant. SessionController, LoginRequest, web.php, session views and SessionTest. 3 tests 32 assertions incl stock example. No accounts imported. S04 IN_PROGRESS (base c50dbd2). Next - S04 verify sync file handling.
+
+- P01 S04 VERIFIED. Both assessment jobs retire with text grading. No upload handler in legacy app. config/queue.php sync, PrivateFileTest fake private disk validation and access passed, 4 tests 38 assertions. S05 IN_PROGRESS (base c50dbd2). Next - S05 bind Apache to loopback and verify gate.
+
+- P01 S05 VERIFIED. P01.md, backend-lab.conf, README and D002. HTTP, MariaDB, security and test checks passed (base c50dbd2). Next - P02 S01.

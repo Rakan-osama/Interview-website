@@ -5,3 +5,5 @@ Record ID, date, phase, decision, alternatives, rationale, consequences and veri
 Initial proposed decisions: clean sibling rebuild; preserve legacy backup; Laravel/Blade/Bootstrap; local static editor assets; manual tasks plus confirmed suggestions; optional daily recommendation; safe runner conditional; curriculum level not professional certification. Validate environment and record any deviations.
 
 D001 · 2026-12-13 · P00 · Engineering approval under the requested non-destructive rebuild. Adopt P00.md crosswalk and isolated backend-lab/ sibling of platform/ with separate database and loopback Apache binding. In-place upgrade rejected because overlapping seed snapshots and two accounts risk data loss. Retain authentication. Private local backups verified against 59 tables and 544 extracted files. This approves preparation only, no deletion or cutover.
+
+D002 · 2026-12-13 · P01 · Use 127.0.0.1:8181 to avoid hosts edits and LAN exposure. Laravel 13 on PHP 8.5, database sessions, file cache and sync queue. Sibling backend-lab has no shared application dependencies. No self-registration as existing owners will be migrated. Evidence P01.md.
