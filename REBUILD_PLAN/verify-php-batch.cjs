@@ -18,7 +18,7 @@ for (const [index, entry] of batch.entries()) {
     assert.equal(entry.slug, active[index].slug)
     assert.equal(entry.archived_questions, active[index].questions)
     assert.equal(new URL(entry.reference).protocol, 'https:')
-    if (entry.language === 'text') {
+    if (['text', 'sql'].includes(entry.language)) {
         assert.ok(entry.code.trim() && entry.expected.trim())
         console.log('DESIGN EXERCISE', entry.slug)
         continue
@@ -43,5 +43,5 @@ for (const [index, entry] of batch.entries()) {
     assert.equal(result.stdout.replace(/\r\n/g, '\n').trimEnd(), entry.expected, entry.slug)
     console.log('PASS', entry.slug)
 }
-const designCount = batch.filter(entry => entry.language === 'text').length
+const designCount = batch.filter(entry => ['text', 'sql'].includes(entry.language)).length
 console.log(batch.length - designCount, 'PHP examples;', designCount, 'design exercises;', source.length - active.length, 'archived source rows')
