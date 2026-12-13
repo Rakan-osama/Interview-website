@@ -22,6 +22,9 @@ class ReviewedCurriculumSeeder extends Seeder
 
         DB::transaction(function () use ($entries, $batchId): void {
             foreach ($entries as $entry) {
+                if (isset($entry['track_source_key'])) {
+                    $this->ensureSupplementalLesson($entry);
+                }
                 $query = DB::table('lessons')->where('source_key', $entry['source_key'])->whereNull('retired_at');
                 $lesson = (clone $query)->lockForUpdate()->first();
                 if (!$lesson || $lesson->slug !== $entry['slug']) {
@@ -48,5 +51,33 @@ class ReviewedCurriculumSeeder extends Seeder
                 ]);
             }
         });
+    }
+
+    private function ensureSupplementalLesson(array $entry): void
+    {
+        $group = DB::table('lesson_groups')->where('source_key', $entry['track_source_key'])->lockForUpdate()->first();
+        if (!$group || !str_starts_with($entry['source_key'], 'supplemental:')) {
+            throw new RuntimeException('Invalid supplemental lesson identity for '.$entry['slug']);
+        }
+
+        $existing = DB::table('lessons')->where('source_key', $entry['source_key'])->first();
+        if ($existing) {
+            if ($existing->lesson_group_id !== $group->id || $existing->title !== $entry['title']) {
+                throw new RuntimeException('Supplemental lesson identity changed for '.$entry['slug']);
+            }
+
+            return;
+        }
+
+        DB::table('lessons')->insert([
+            'source_key' => $entry['source_key'],
+            'lesson_group_id' => $group->id,
+            'slug' => $entry['slug'],
+            'title' => $entry['title'],
+            'position' => DB::table('lessons')->where('lesson_group_id', $group->id)->max('position') + 1,
+            'article' => '{}',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
     }
 }

@@ -6,17 +6,36 @@ const {inventory} = require('./curriculum.cjs')
 
 const [batchId, first, last] = process.argv.slice(2)
 assert.match(batchId ?? '', /^P05-B[0-9]{3}$/)
-assert.match(first ?? '', /^[1-9][0-9]*$/)
-assert.match(last ?? '', /^[1-9][0-9]*$/)
-assert.ok(Number(first) <= Number(last) && Number(last) <= inventory.length)
-
-const source = inventory.slice(Number(first) - 1, Number(last))
-const active = source.filter(row => row.disposition === 'Pending review')
 const batch = JSON.parse(fs.readFileSync('backend-lab/database/content/'+batchId+'.json', 'utf8'))
-assert.deepEqual(batch.map(entry => entry.source_key), active.map(row => row.source))
+const supplemental = first === undefined && last === undefined
+let source = []
+let active = []
+if (supplemental) {
+    const tracks = new Set(inventory.map(row => row.track_key))
+    assert.ok(batch.length >= 10 && batch.length <= 20)
+    assert.equal(new Set(batch.map(entry => entry.source_key)).size, batch.length)
+    assert.equal(new Set(batch.map(entry => entry.slug)).size, batch.length)
+    for (const entry of batch) {
+        assert.equal(entry.source_key, 'supplemental:' + entry.slug)
+        assert.ok(tracks.has(entry.track_source_key))
+        assert.ok(!inventory.some(row => row.slug === entry.slug))
+        for (const field of ['title', 'objective', 'explanation', 'question', 'answer', 'code', 'expected']) {
+            assert.ok(entry[field]?.trim(), entry.slug + ' ' + field)
+        }
+    }
+} else {
+    assert.match(first ?? '', /^[1-9][0-9]*$/)
+    assert.match(last ?? '', /^[1-9][0-9]*$/)
+    assert.ok(Number(first) <= Number(last) && Number(last) <= inventory.length)
+    source = inventory.slice(Number(first) - 1, Number(last))
+    active = source.filter(row => row.disposition === 'Pending review')
+    assert.deepEqual(batch.map(entry => entry.source_key), active.map(row => row.source))
+}
 for (const [index, entry] of batch.entries()) {
-    assert.equal(entry.slug, active[index].slug)
-    assert.equal(entry.archived_questions, active[index].questions)
+    if (!supplemental) {
+        assert.equal(entry.slug, active[index].slug)
+        assert.equal(entry.archived_questions, active[index].questions)
+    }
     assert.equal(new URL(entry.reference).protocol, 'https:')
     if (['text', 'sql'].includes(entry.language)) {
         assert.ok(entry.code.trim() && entry.expected.trim())

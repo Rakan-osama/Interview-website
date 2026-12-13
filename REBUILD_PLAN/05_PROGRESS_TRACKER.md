@@ -7,7 +7,7 @@
 | P02 Database and migration | VERIFIED | S05 | 98b3778 | P03 S01 |
 | P03 UI and navigation | VERIFIED | S05 | c187518 | P04 S01 |
 | P04 Learning engine | VERIFIED | S05 | 85504ee | P05 S01 |
-| P05 Curriculum rebuild | IN_PROGRESS | S02 (targeted published coverage) | P05_COVERAGE_REVIEW.md and 51-batch ID reconciliation | S03 author B053 lessons for eleven identified gaps |
+| P05 Curriculum rebuild | IN_PROGRESS | S05 (B053) | 11 supplemental lessons published and reconciled | S02 reconcile all 204 baseline topics against released lessons |
 | P06 Question engine | TODO | — | — | S01 |
 | P07 Code editor | TODO | — | — | S01 |
 | P08 My Notes | TODO | — | — | S01 |
@@ -349,3 +349,7 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P05 B052 S05 VERIFIED. Thirteen lessons published and 85 associated questions preserved. Both MariaDB copies reconciled 498 reviewed lessons, 25 original answers, 16 counts and 33 foreign keys. Laravel passed six tests with 122 assertions. S02 coverage reconciliation IN_PROGRESS.
 
 - P05 targeted S02 coverage review verified for the 20 expanded candidates. All 498 active source keys, 25 archived source keys and 15,404 associated questions reconciled. Eleven teaching gaps are recorded. B053 S03 IN_PROGRESS. Next action is to author the first PCRE lesson and prepare publication of additive content using existing tracks.
+
+- P05 B053 S03 and S04 VERIFIED at three executed exercises and eight documented design reviews. Xdebug is unavailable to CLI PHP and Pest is absent from project dependencies. S05 publication IN_PROGRESS.
+
+- P05 B053 S05 VERIFIED. Eleven supplemental lessons published in eight existing tracks. Both MariaDB copies reconciled 534 lessons, 15,404 original questions, 16 count checks and 33 foreign-key checks. Authenticated track and lesson rendering passed 78 assertions on the disposable database. Laravel passed six tests and 122 assertions. Resume S02 by mapping the full 204-topic baseline to reviewed lessons using coverage.csv, reviewed-batches.json and P05_COVERAGE_REVIEW.md.

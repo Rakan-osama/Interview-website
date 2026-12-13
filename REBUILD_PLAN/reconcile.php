@@ -3,12 +3,24 @@
 if (PHP_SAPI !== 'cli' || !in_array($argv[1] ?? '', ['backend_lab_p02_test','backend_lab'], true)) exit(2);
 $db = new PDO("mysql:host=127.0.0.1;dbname={$argv[1]};charset=utf8mb4",'root','');
 $db->exec('START TRANSACTION READ ONLY');
+$reviewed = in_array('--reviewed', $argv, true);
+$entries = [];
+if ($reviewed) {
+    $batches = json_decode(file_get_contents(__DIR__.'/../backend-lab/database/content/reviewed-batches.json'), true, flags: JSON_THROW_ON_ERROR);
+    foreach ($batches as $batchId) {
+        $batch = json_decode(file_get_contents(__DIR__."/../backend-lab/database/content/$batchId.json"), true, flags: JSON_THROW_ON_ERROR);
+        foreach ($batch as $entry) {
+            $entries[] = $entry + ['batch_id' => $batchId];
+        }
+    }
+}
+$supplementalCount = count(array_filter($entries, fn (array $entry): bool => isset($entry['track_source_key'])));
 function checkCount(string $query, int $expected=0): void {
     global $db;
     $actual = (int)$db->query(str_replace('old.', 'p00_20261213_interview_platform.', $query))->fetchColumn();
     if ($actual !== $expected) throw new RuntimeException("$query yielded $actual instead of $expected");
 }
-$counts=['domains'=>10,'tracks'=>83,'lesson_groups'=>83,'lessons'=>523,'questions'=>15404,
+$counts=['domains'=>10,'tracks'=>83,'lesson_groups'=>83,'lessons'=>523 + $supplementalCount,'questions'=>15404,
 'question_variants'=>15404,'question_options'=>27048,'users'=>2,'notes'=>1,'tasks'=>1,
 'draft_answers'=>12,'mcq_attempts'=>44,'mcq_attempt_question_option'=>45,'legacy_history'=>146,
 'lesson_progress'=>0,'skills'=>6];
@@ -22,30 +34,22 @@ checkCount("SELECT COUNT(*) FROM lessons WHERE successor_id IS NOT NULL",8);
 $join = "FROM old.lessons s JOIN lessons d ON d.source_key=s.id LEFT JOIN lessons n ON d.successor_id=n.id
  WHERE BINARY d.title=BINARY s.title AND (n.source_key <=> s.superseded_by_lesson_id)";
 checkCount("SELECT COUNT(*) $join",523);
-$reviewed = in_array('--reviewed', $argv, true);
-$entries = [];
-if ($reviewed) {
-    $batches = json_decode(file_get_contents(__DIR__.'/../backend-lab/database/content/reviewed-batches.json'), true, flags: JSON_THROW_ON_ERROR);
-    foreach ($batches as $batchId) {
-        $batch = json_decode(file_get_contents(__DIR__."/../backend-lab/database/content/$batchId.json"), true, flags: JSON_THROW_ON_ERROR);
-        foreach ($batch as $entry) {
-            $entries[] = $entry + ['batch_id' => $batchId];
-        }
-    }
-}
 checkCount("SELECT COUNT(*) $join AND JSON_EXTRACT(d.article,'$.reviewed_batch') IS NULL
  AND BINARY JSON_UNQUOTE(JSON_EXTRACT(d.article,'$.model_answer'))=BINARY s.model_answer
- AND BINARY d.objective=BINARY s.objective",523-count($entries));
+ AND BINARY d.objective=BINARY s.objective",523-count($entries)+$supplementalCount);
 foreach ($entries as $entry) {
-    $query = $db->prepare("SELECT article,level,objective FROM lessons WHERE source_key=? AND slug=?");
+    $query = $db->prepare("SELECT l.article,l.level,l.objective,l.title,g.source_key AS track_source_key
+        FROM lessons l JOIN lesson_groups g ON g.id=l.lesson_group_id WHERE l.source_key=? AND l.slug=?");
     $query->execute([$entry['source_key'],$entry['slug']]);
     $row = $query->fetch(PDO::FETCH_ASSOC);
     $article = json_decode($row['article'] ?? '{}',true,flags:JSON_THROW_ON_ERROR);
     $content = json_decode($article['learning_content'] ?? '{}',true,flags:JSON_THROW_ON_ERROR);
     if (($article['reviewed_batch'] ?? null) !== $entry['batch_id'] || $row['level'] !== $entry['level']
+        || (isset($entry['track_source_key']) && ($row['track_source_key'] !== $entry['track_source_key'] || $row['title'] !== $entry['title']))
         || $row['objective'] !== $entry['objective']
         || $article['model_answer'] !== $entry['answer'] || $article['interview_question'] !== $entry['question']
-        || $article['reviewed_reference'] !== $entry['reference'] || $content['artifacts'][0]['content'] !== $entry['code']
+        || $article['reviewed_reference'] !== $entry['reference'] || $content['definition'] !== $entry['explanation']
+        || $content['artifacts'][0]['content'] !== $entry['code'] || $content['artifacts'][0]['expectedResult'] !== $entry['expected']
         || $content['artifacts'][0]['language'] !== ($entry['language'] ?? 'php')) {
         throw new RuntimeException('Reviewed lesson differs from dataset '.$entry['slug']);
     }

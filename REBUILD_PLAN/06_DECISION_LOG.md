@@ -13,3 +13,5 @@ D003 · 2026-12-13 · P02 · Preserve source IDs because 5,606 lesson/slug pairs
 D004 · 2026-12-13 · P03 · Use Bootstrap offcanvas under 992px and 220px rail above. Preserve only broad retired route redirects where exact semantic links are unknown. P03.md captures layout checks.
 
 D005 · 2026-12-13 · P04 · Scope lesson and group routes through track relationships. Review references embedded questions directly. Show Unassigned for unknown levels pending P05. Render original HTTPS references with no claim of editorial verification. See P04.md.
+
+D006 · 2026-12-13 · P05 · Use stable supplemental lesson keys and the existing lesson groups for new curriculum topics. The reviewed seeder appends new lessons to their track group and repeats publication without creating duplicates. This avoids introducing a separate curriculum model. Reconciliation distinguishes supplemental records from the 523 legacy originals. Evidence P05.md B053.

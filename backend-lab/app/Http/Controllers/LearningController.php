@@ -63,7 +63,7 @@ class LearningController extends Controller
             $references = [[
                 'url' => $article['reviewed_reference'],
                 'title' => 'Reference for the worked example',
-                'applicable_version' => 'Verified with PHP 8.5.0',
+                'applicable_version' => null,
             ]];
         }
         $notes = DB::table('notes')->where(['user_id' => $owner, 'lesson_id' => $lesson->id])->latest('updated_at')->get();
