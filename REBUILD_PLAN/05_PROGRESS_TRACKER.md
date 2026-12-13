@@ -7,7 +7,7 @@
 | P02 Database and migration | VERIFIED | S05 | 98b3778 | P03 S01 |
 | P03 UI and navigation | VERIFIED | S05 | c187518 | P04 S01 |
 | P04 Learning engine | VERIFIED | S05 | 85504ee | P05 S01 |
-| P05 Curriculum rebuild | IN_PROGRESS | S05 (B009) | P05-B009 dataset and reconciliation | S03 review B010 starting at command-and-use-cases-6 |
+| P05 Curriculum rebuild | IN_PROGRESS | S05 (B010) | P05-B010 dataset and reconciliation | S03 review B011 starting at mediator |
 | P06 Question engine | TODO | — | — | S01 |
 | P07 Code editor | TODO | — | — | S01 |
 | P08 My Notes | TODO | — | — | S01 |
@@ -41,6 +41,8 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - B008. Nine rewrites published from database/content/P05-B008.json. 282 associated archived questions and 30 retired Strategy questions preserved. Six executable examples, three case reviews, two database reconciliations and six Laravel tests with 122 assertions passed.
 
 - B009. Six design-pattern rewrites published, with 228 associated questions preserved. Four retired sources and their 120 questions remain archived with their successor mappings. Six PHP output checks, two MariaDB reconciliations and six Laravel tests with 122 assertions passed.
+
+- B010. Eight rewrites published with 312 associated questions preserved. Two retired originals and their 54 questions remain archived. Eight PHP output checks, two MariaDB reconciliations and six Laravel tests with 122 assertions passed.
 
 ## Step evidence
 
@@ -147,3 +149,7 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P05 B009 S03 and S04 VERIFIED. Six design-pattern rewrites passed PHP exact-output checks against the source mapping. Four retirement dispositions established. S05 IN_PROGRESS.
 
 - P05 B009 S05 VERIFIED. Rehearsed, published twice, reconciled 67 reviewed lessons, 456 original answers, 16 counts and 33 foreign keys. Publication and reconciliation share reviewed-batches.json. B010 S03 IN_PROGRESS.
+
+- P05 B010 S03 and S04 VERIFIED. Eight pattern examples passed exact-output checks, including authorization before initialization and exception propagation. Two retired sources reviewed. S05 IN_PROGRESS.
+
+- P05 B010 S05 VERIFIED. Rehearsed and applied twice. Reconciled 75 reviewed lessons, 448 original answers, 16 counts and 33 foreign keys in both copies. B011 S03 IN_PROGRESS.
