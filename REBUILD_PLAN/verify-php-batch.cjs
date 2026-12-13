@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
+const path = require('node:path')
 const {spawnSync} = require('node:child_process')
 const {inventory} = require('./curriculum.cjs')
 
@@ -17,7 +18,17 @@ for (const [index, entry] of batch.entries()) {
     assert.equal(entry.slug, active[index].slug)
     assert.equal(entry.archived_questions, active[index].questions)
     assert.equal(new URL(entry.reference).protocol, 'https:')
-    const result = spawnSync('php', ['-n', '-d', 'display_errors=stderr', '-d', 'error_reporting=-1'], {
+    const args = ['-n', '-d', 'display_errors=stderr', '-d', 'error_reporting=-1']
+    const extensions = entry.extensions ?? []
+    if (extensions.length) {
+        const config = spawnSync('php', ['-r', 'echo ini_get("extension_dir");'], {encoding: 'utf8'})
+        assert.equal(config.status, 0)
+        for (const extension of extensions) {
+            assert.equal(extension, 'pdo_sqlite')
+            args.push('-d', 'extension='+path.join(config.stdout.trim(), 'php_'+extension+'.dll'))
+        }
+    }
+    const result = spawnSync('php', args, {
         input: entry.code, encoding: 'utf8', timeout: 10000,
     })
     assert.ifError(result.error)

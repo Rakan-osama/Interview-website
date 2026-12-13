@@ -7,7 +7,7 @@
 | P02 Database and migration | VERIFIED | S05 | 98b3778 | P03 S01 |
 | P03 UI and navigation | VERIFIED | S05 | c187518 | P04 S01 |
 | P04 Learning engine | VERIFIED | S05 | 85504ee | P05 S01 |
-| P05 Curriculum rebuild | IN_PROGRESS | S05 (B010) | P05-B010 dataset and reconciliation | S03 review B011 starting at mediator |
+| P05 Curriculum rebuild | IN_PROGRESS | S05 (B011) | P05-B011 dataset and reconciliation | S03 review B012 starting at design-patterns-7-exam |
 | P06 Question engine | TODO | — | — | S01 |
 | P07 Code editor | TODO | — | — | S01 |
 | P08 My Notes | TODO | — | — | S01 |
@@ -43,6 +43,8 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - B009. Six design-pattern rewrites published, with 228 associated questions preserved. Four retired sources and their 120 questions remain archived with their successor mappings. Six PHP output checks, two MariaDB reconciliations and six Laravel tests with 122 assertions passed.
 
 - B010. Eight rewrites published with 312 associated questions preserved. Two retired originals and their 54 questions remain archived. Eight PHP output checks, two MariaDB reconciliations and six Laravel tests with 122 assertions passed.
+
+- B011. Ten rewrites published with 390 related questions preserved. Ten PHP output checks, two MariaDB reconciliations and six Laravel tests with 122 assertions passed.
 
 ## Step evidence
 
@@ -153,3 +155,7 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P05 B010 S03 and S04 VERIFIED. Eight pattern examples passed exact-output checks, including authorization before initialization and exception propagation. Two retired sources reviewed. S05 IN_PROGRESS.
 
 - P05 B010 S05 VERIFIED. Rehearsed and applied twice. Reconciled 75 reviewed lessons, 448 original answers, 16 counts and 33 foreign keys in both copies. B011 S03 IN_PROGRESS.
+
+- P05 B011 S03 and S04 VERIFIED. Ten behavior and repository examples passed exact-output checks, including SQLite and in-memory scope parity. S05 IN_PROGRESS.
+
+- P05 B011 S05 VERIFIED. Applied on disposable MariaDB and twice on backend_lab. Both reconciled 85 reviewed lessons, 438 original answers, 16 counts and 33 foreign keys. B012 S03 IN_PROGRESS.
