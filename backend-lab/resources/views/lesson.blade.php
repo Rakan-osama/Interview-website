@@ -38,8 +38,10 @@
             @else
                 <p class="preserve">{{ $example['content'] }}</p>
             @endif
-            <ol class="mt-3">@foreach ($example['walkthrough'] as $step)<li>{{ $step }}</li>@endforeach</ol>
-            <p>{{ $example['expectedResult'] }}</p>
+            @if (!empty($example['walkthrough']))
+                <ol class="mt-3">@foreach ($example['walkthrough'] as $step)<li>{{ $step }}</li>@endforeach</ol>
+            @endif
+            <p class="preserve mt-3">{{ $example['expectedResult'] }}</p>
         </x-card>
     @endforeach
     <x-card id="practice" class="mb-3">

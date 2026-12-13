@@ -19,9 +19,25 @@ foreach($keys as [$child,$column,$parent,$id]){
 }
 checkCount("SELECT COUNT(*) FROM lessons WHERE retired_at IS NOT NULL",25);
 checkCount("SELECT COUNT(*) FROM lessons WHERE successor_id IS NOT NULL",8);
-checkCount("SELECT COUNT(*) FROM old.lessons s JOIN lessons d ON d.source_key=s.id LEFT JOIN lessons n ON d.successor_id=n.id
- WHERE BINARY d.title=BINARY s.title AND (n.source_key <=> s.superseded_by_lesson_id)
- AND BINARY JSON_UNQUOTE(JSON_EXTRACT(d.article,'$.model_answer'))=BINARY s.model_answer",523);
+$join = "FROM old.lessons s JOIN lessons d ON d.source_key=s.id LEFT JOIN lessons n ON d.successor_id=n.id
+ WHERE BINARY d.title=BINARY s.title AND (n.source_key <=> s.superseded_by_lesson_id)";
+checkCount("SELECT COUNT(*) $join",523);
+$reviewed = in_array('--reviewed', $argv, true);
+$entries = $reviewed ? json_decode(file_get_contents(__DIR__.'/../backend-lab/database/content/P05-B001.json'), true, flags: JSON_THROW_ON_ERROR) : [];
+checkCount("SELECT COUNT(*) $join AND JSON_EXTRACT(d.article,'$.reviewed_batch') IS NULL
+ AND BINARY JSON_UNQUOTE(JSON_EXTRACT(d.article,'$.model_answer'))=BINARY s.model_answer",523-count($entries));
+foreach ($entries as $entry) {
+    $query = $db->prepare("SELECT article,level FROM lessons WHERE source_key=? AND slug=?");
+    $query->execute([$entry['source_key'],$entry['slug']]);
+    $row = $query->fetch(PDO::FETCH_ASSOC);
+    $article = json_decode($row['article'] ?? '{}',true,flags:JSON_THROW_ON_ERROR);
+    $content = json_decode($article['learning_content'] ?? '{}',true,flags:JSON_THROW_ON_ERROR);
+    if (($article['reviewed_batch'] ?? null) !== 'P05-B001' || $row['level'] !== $entry['level']
+        || $article['model_answer'] !== $entry['answer'] || $article['interview_question'] !== $entry['question']
+        || $article['reviewed_reference'] !== $entry['reference'] || $content['artifacts'][0]['content'] !== $entry['code']) {
+        throw new RuntimeException('Reviewed lesson differs from dataset '.$entry['slug']);
+    }
+}
 checkCount("SELECT COUNT(*) FROM old.lesson_questions s JOIN question_variants v ON v.source_key=s.id JOIN questions q ON q.id=v.question_id JOIN lessons l ON l.id=q.lesson_id
  WHERE l.source_key=s.lesson_id AND q.source_key=s.id AND BINARY v.prompt=BINARY s.prompt AND BINARY v.answer=BINARY s.answer",15404);
 checkCount("SELECT COUNT(*) FROM old.question_options s JOIN question_options o ON o.source_key=s.id JOIN question_variants v ON v.id=o.question_variant_id WHERE v.source_key=s.lesson_question_id AND BINARY o.text=BINARY s.text AND s.is_correct=o.is_correct",27048);

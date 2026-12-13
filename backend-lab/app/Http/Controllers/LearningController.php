@@ -59,6 +59,13 @@ class LearningController extends Controller
         $content = json_decode($article['learning_content'] ?? '{}', true, flags: JSON_THROW_ON_ERROR);
         $catalog = json_decode(file_get_contents(database_path('content/references.json')), true, flags: JSON_THROW_ON_ERROR);
         $references = array_intersect_key($catalog['sources'], array_flip($catalog['links'][$lesson->source_key] ?? []));
+        if (isset($article['reviewed_reference'])) {
+            $references = [[
+                'url' => $article['reviewed_reference'],
+                'title' => 'Reference for the worked example',
+                'applicable_version' => 'Verified with PHP 8.5.0',
+            ]];
+        }
         $notes = DB::table('notes')->where(['user_id' => $owner, 'lesson_id' => $lesson->id])->latest('updated_at')->get();
 
         $key = ['user_id' => $owner, 'lesson_id' => $lesson->id];

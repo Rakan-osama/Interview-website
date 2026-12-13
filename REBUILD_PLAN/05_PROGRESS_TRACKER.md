@@ -7,7 +7,7 @@
 | P02 Database and migration | VERIFIED | S05 | 98b3778 | P03 S01 |
 | P03 UI and navigation | VERIFIED | S05 | c187518 | P04 S01 |
 | P04 Learning engine | VERIFIED | S05 | 85504ee | P05 S01 |
-| P05 Curriculum rebuild | IN_PROGRESS | S01 | 85504ee | S02 inspect 20 unmatched components starting with regex and Xdebug in examples, questions and code outside learning_content |
+| P05 Curriculum rebuild | IN_PROGRESS | S05 (B001) | P05-B001 dataset and seeder | S03 review B002 starting at match-and-enums-10 |
 | P06 Question engine | TODO | — | — | S01 |
 | P07 Code editor | TODO | — | — | S01 |
 | P08 My Notes | TODO | — | — | S01 |
@@ -23,6 +23,8 @@ Phase/step; status; files changed; commands and actual results; counts; blocker;
 
 ## Curriculum batch log
 Batch ID; source IDs; dispositions; lesson/question counts; references; test evidence; next batch.
+
+- B001. Source IDs and references in database/content/P05-B001.json. Ten rewrites published through ReviewedCurriculumSeeder. 372 related archived questions preserved and ten contextual prompts rewritten. PHP CLI passed ten exact-output checks. Both database reconciliations and Laravel 6 tests / 122 assertions passed. B002 starts at match-and-enums-10.
 
 ## Step evidence
 
@@ -93,3 +95,9 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P05 S02 IN_PROGRESS. coverage.cjs generated coverage.csv, duplicate-objectives.csv and version-review.csv. 204 topics, 3 matching pairs, 224 version flags. No editorial approvals. See P05.md (base 85504ee). Next - S02 compare regex and iterators against full articles then reconcile 53 potential gaps and version claims.
 
 - P05 Second pass gap-screen.csv 81 component checks, 61 possible matches and 20 unresolved. No editorial review claimed. Verify candidate depth and version dependencies before B001 (base 85504ee). Next - S02 inspect 20 unmatched components starting with regex and Xdebug in examples, questions and code outside learning_content.
+
+- P05 S02 VERIFIED. Expanded scan of hash-checked exports produced gap-expanded.csv with ten remaining unmatched components. P05.md records duplicate objectives, example defects and official version baseline. S03 IN_PROGRESS for B001.
+
+- P05 B001 S03 and S04 VERIFIED for ten scoped rewrites. PHP 8.5.0 CLI passed ten exact-output checks. Official PHP manual and RFC 9110 references consulted. S05 IN_PROGRESS.
+
+- P05 B001 S05 VERIFIED. Seeded disposable MariaDB copy and reconciled, then seeded backend_lab twice and reconciled 16 counts, 33 foreign keys, legacy and reviewed content. Six Laravel tests passed. B002 S03 IN_PROGRESS, start with the next ten inventory rows.
