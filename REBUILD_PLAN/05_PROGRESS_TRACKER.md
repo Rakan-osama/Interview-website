@@ -2,12 +2,12 @@
 
 | Phase | Status | Last verified step | Evidence/commit | Next action |
 |---|---|---|---|---|
-| P00 Audit and backup | VERIFIED | S05 | 1bb66c3 | P01 S01 |
-| P01 Clean Laravel foundation | VERIFIED | S05 | c50dbd2 | P02 S01 |
-| P02 Database and migration | VERIFIED | S05 | f512abd | P03 S01 |
-| P03 UI and navigation | VERIFIED | S05 | 98b3778 | P04 S01 |
-| P04 Learning engine | VERIFIED | S05 | c187518 | P05 S01 |
-| P05 Curriculum rebuild | TODO | — | — | S01 |
+| P00 Audit and backup | VERIFIED | S05 | c50dbd2 | P01 S01 |
+| P01 Clean Laravel foundation | VERIFIED | S05 | f512abd | P02 S01 |
+| P02 Database and migration | VERIFIED | S05 | 98b3778 | P03 S01 |
+| P03 UI and navigation | VERIFIED | S05 | c187518 | P04 S01 |
+| P04 Learning engine | VERIFIED | S05 | 85504ee | P05 S01 |
+| P05 Curriculum rebuild | IN_PROGRESS | S01 | 85504ee | S02 inspect 20 unmatched components starting with regex and Xdebug in examples, questions and code outside learning_content |
 | P06 Question engine | TODO | — | — | S01 |
 | P07 Code editor | TODO | — | — | S01 |
 | P08 My Notes | TODO | — | — | S01 |
@@ -23,6 +23,8 @@ Phase/step; status; files changed; commands and actual results; counts; blocker;
 
 ## Curriculum batch log
 Batch ID; source IDs; dispositions; lesson/question counts; references; test evidence; next batch.
+
+## Step evidence
 
 - P00 S01 IN_PROGRESS. Added P00.md plan after initial discovery of 58+1 InnoDB tables (base 2e1e34c). Next - S01 trace runtime.
 
@@ -83,3 +85,11 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P04 S04 VERIFIED. Reader, note endpoint, CSS, references.json from 1621 source links. All 498 active lessons rendered with references and contextual reveal in CLI. S05 IN_PROGRESS (base c187518). Next - S05 progress and reload tests.
 
 - P04 S05 VERIFIED. LearningTest, routes, reader, controller, browser.mjs. 6 tests 122 assertions. Apache reload, undo and reconciliation passed. P04.md and D005 (base c187518). Next - P05 S01.
+
+- P05 S01 IN_PROGRESS. P04 gate 85504ee. P05.md plan (base 85504ee). Next - S01 inventory source lessons.
+
+- P05 S01 VERIFIED. curriculum.cjs generated lesson-inventory.csv. 523 IDs and objectives, 498 active, 25 retired, 15404 questions. 520 structurally complete, 3 flagged. 113/311/99 provisional levels only. S02 IN_PROGRESS (base 85504ee). Next - S02 coverage and version triage.
+
+- P05 S02 IN_PROGRESS. coverage.cjs generated coverage.csv, duplicate-objectives.csv and version-review.csv. 204 topics, 3 matching pairs, 224 version flags. No editorial approvals. See P05.md (base 85504ee). Next - S02 compare regex and iterators against full articles then reconcile 53 potential gaps and version claims.
+
+- P05 Second pass gap-screen.csv 81 component checks, 61 possible matches and 20 unresolved. No editorial review claimed. Verify candidate depth and version dependencies before B001 (base 85504ee). Next - S02 inspect 20 unmatched components starting with regex and Xdebug in examples, questions and code outside learning_content.
