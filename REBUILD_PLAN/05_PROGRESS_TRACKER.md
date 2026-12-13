@@ -8,7 +8,7 @@
 | P03 UI and navigation | VERIFIED | S05 | c187518 | P04 S01 |
 | P04 Learning engine | VERIFIED | S05 | 85504ee | P05 S01 |
 | P05 Curriculum rebuild | VERIFIED | S05 and exit gate | P05.md, B054, published-coverage.csv and full verifier rerun | P06 S01 |
-| P06 Question engine | TODO | — | — | S01 |
+| P06 Question engine | IN_PROGRESS | S01 (domain and import compatibility) | P06.md and stored relationships verified on MariaDB | S02 implement scoped written practice and answer reveal |
 | P07 Code editor | TODO | — | — | S01 |
 | P08 My Notes | TODO | — | — | S01 |
 | P09 My Tasks | TODO | — | — | S01 |
@@ -359,3 +359,7 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P05 B054 S03 and S04 VERIFIED. Three examples passed the batch verifier and the CLI exercise passed separate stdout, stderr and exit status checks. Nine other exercises received documentation review. S05 IN_PROGRESS.
 
 - P05 B054 S05 and exit gate VERIFIED. Published thirteen supplemental lessons, bringing the total to 522 active and 25 archived. All 204 topics mapped and all 53 published batch verifiers passed. Both MariaDB copies reconciled 547 lessons and 15,404 original questions. Continue P06 S01.
+
+- P06 S01 IN_PROGRESS. MariaDB contains 15,404 original questions and variants, 14,720 attached to active lessons, 27,048 options, 44 historical MCQ attempts and 12 legacy draft answers. Existing choice types are single_choice and multiple_choice.
+
+- P06 S01 model VERIFIED. Read-only model audit verified 8,440 choice questions, 6,964 response-only questions, 14,720 active group questions, 44 historical attempts with 45 selected options, and 12 linked legacy drafts. Laravel passed 6 tests and 122 assertions. S02 IN_PROGRESS. Next action: add scoped written-question browsing and ungraded reveal using preserved variant IDs.

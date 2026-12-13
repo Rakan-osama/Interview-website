@@ -19,4 +19,9 @@ class QuestionVariant extends Model
     {
         return $this->hasMany(QuestionOption::class);
     }
+
+    public function attempts(): HasMany
+    {
+        return $this->hasMany(McqAttempt::class);
+    }
 }

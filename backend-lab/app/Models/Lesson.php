@@ -20,6 +20,11 @@ class Lesson extends Model
         return $this->hasMany(Question::class);
     }
 
+    public function drafts(): HasMany
+    {
+        return $this->hasMany(DraftAnswer::class);
+    }
+
     public function progress(): HasMany
     {
         return $this->hasMany(LessonProgress::class);
