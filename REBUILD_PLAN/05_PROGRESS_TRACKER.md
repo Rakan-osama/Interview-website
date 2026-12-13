@@ -7,7 +7,7 @@
 | P02 Database and migration | VERIFIED | S05 | 98b3778 | P03 S01 |
 | P03 UI and navigation | VERIFIED | S05 | c187518 | P04 S01 |
 | P04 Learning engine | VERIFIED | S05 | 85504ee | P05 S01 |
-| P05 Curriculum rebuild | IN_PROGRESS | S05 (B016) | P05-B016 dataset and reconciliation | S03 review B017 starting at laravel-cache-exam |
+| P05 Curriculum rebuild | IN_PROGRESS | S05 (B017) | P05-B017 dataset and reconciliation | S03 review B018 starting at regression-and-test-oracles-5 |
 | P06 Question engine | TODO | — | — | S01 |
 | P07 Code editor | TODO | — | — | S01 |
 | P08 My Notes | TODO | — | — | S01 |
@@ -55,6 +55,8 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - B015. Ten rewrites published with 283 associated questions preserved. Five PHP examples, five design reviews, both MariaDB reconciliations and six Laravel tests with 122 assertions passed.
 
 - B016. Ten rewrites published with 319 associated questions preserved. Five PHP examples, five design reviews, both MariaDB reconciliations and six Laravel tests with 122 assertions passed.
+
+- B017. Ten rewrites published with 258 associated questions preserved. Three PHP examples, seven design reviews, both MariaDB reconciliations and six Laravel tests with 122 assertions passed.
 
 ## Step evidence
 
@@ -189,3 +191,7 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P05 B016 S03 and S04 VERIFIED. Five runtime examples passed and five queue/cache design exercises were reviewed. S05 IN_PROGRESS.
 
 - P05 B016 S05 VERIFIED. Both MariaDB copies reconciled 135 reviewed lessons, 388 original answers, 16 counts and 33 foreign keys after rehearsal and repeat publication. B017 S03 IN_PROGRESS.
+
+- P05 B017 S03 and S04 VERIFIED. Three PHP examples passed and seven design exercises were reviewed. S05 IN_PROGRESS.
+
+- P05 B017 S05 VERIFIED. Both MariaDB copies reconciled 145 reviewed lessons, 378 original answers, 16 counts and 33 foreign keys after rehearsal and repeat publication. B018 S03 IN_PROGRESS.
