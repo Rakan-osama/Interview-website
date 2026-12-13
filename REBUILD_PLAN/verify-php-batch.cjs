@@ -30,12 +30,12 @@ for (const [index, entry] of batch.entries()) {
         const config = spawnSync('php', ['-r', 'echo ini_get("extension_dir");'], {encoding: 'utf8'})
         assert.equal(config.status, 0)
         for (const extension of extensions) {
-            assert.equal(extension, 'pdo_sqlite')
+            assert.ok(['mbstring', 'pdo_sqlite'].includes(extension))
             args.push('-d', 'extension='+path.join(config.stdout.trim(), 'php_'+extension+'.dll'))
         }
     }
     const result = spawnSync('php', args, {
-        input: entry.code, encoding: 'utf8', timeout: 10000,
+        cwd: 'backend-lab', input: entry.code, encoding: 'utf8', timeout: 10000,
     })
     assert.ifError(result.error)
     assert.equal(result.status, 0, entry.slug+' '+result.stderr)
