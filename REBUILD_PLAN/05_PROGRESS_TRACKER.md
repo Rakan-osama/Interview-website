@@ -7,7 +7,7 @@
 | P02 Database and migration | VERIFIED | S05 | 98b3778 | P03 S01 |
 | P03 UI and navigation | VERIFIED | S05 | c187518 | P04 S01 |
 | P04 Learning engine | VERIFIED | S05 | 85504ee | P05 S01 |
-| P05 Curriculum rebuild | IN_PROGRESS | S05 (B005) | P05-B005 dataset and reconciliation | S03 review B006 starting at http-status-and-idempotency-3 |
+| P05 Curriculum rebuild | IN_PROGRESS | S05 (B006) | P05-B006 dataset and reconciliation | S03 review B007 starting at deadlocks-4 |
 | P06 Question engine | TODO | — | — | S01 |
 | P07 Code editor | TODO | — | — | S01 |
 | P08 My Notes | TODO | — | — | S01 |
@@ -33,6 +33,8 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - B004. Ten archived dispositions and two preserved successor links documented in P05.md. 288 related questions preserved. Live reconciliation passed. Checkpoint 41e3e6e. B005 starts at dto-versus-domain-object-6.
 
 - B005. Seven rewrites published from database/content/P05-B005.json, with 180 related questions preserved. Three other originals and their 78 questions remain archived. Seven CLI outputs, both database reconciliations and six Laravel tests with 122 assertions passed.
+
+- B006. Ten rewrites published from database/content/P05-B006.json. 330 related archived questions preserved. Eight executable checks passed and two security design exercises were reviewed against standards. Both database copies and six Laravel tests with 122 assertions passed.
 
 ## Step evidence
 
@@ -123,3 +125,7 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P05 B005 S03 and S04 VERIFIED. Seven rewrites passed exact-output CLI runs, including Laravel 13.46.0 provider and pipeline exercises and an in-memory SQLite update. Three retirement dispositions recorded in P05.md. S05 IN_PROGRESS.
 
 - P05 B005 S05 VERIFIED. Seeded disposable MariaDB and seeded backend_lab twice. Reconciled 32 reviewed lessons, 491 original answers, 16 counts and 33 foreign keys in both copies. B006 S03 IN_PROGRESS.
+
+- P05 B006 S03 and S04 VERIFIED. Ten rewrites, eight executable fixtures and two manually reviewed token-policy exercises. Eight exact-output checks passed. S05 IN_PROGRESS.
+
+- P05 B006 S05 VERIFIED. Rehearsed on disposable MariaDB and applied twice on backend_lab. Both reconciled 42 reviewed lessons, 481 original answers, 16 counts and 33 foreign keys. B007 S03 IN_PROGRESS.

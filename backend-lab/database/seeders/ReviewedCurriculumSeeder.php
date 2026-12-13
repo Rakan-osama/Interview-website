@@ -10,7 +10,7 @@ class ReviewedCurriculumSeeder extends Seeder
 {
     public function run(): void
     {
-        foreach (['P05-B001', 'P05-B002', 'P05-B003', 'P05-B005'] as $batchId) {
+        foreach (['P05-B001', 'P05-B002', 'P05-B003', 'P05-B005', 'P05-B006'] as $batchId) {
             $this->publish($batchId);
         }
     }
@@ -34,7 +34,7 @@ class ReviewedCurriculumSeeder extends Seeder
                 $article['learning_content'] = json_encode([
                     'definition' => $entry['explanation'],
                     'artifacts' => [[
-                        'language' => 'php', 'label' => 'Worked example', 'purpose' => $entry['objective'],
+                        'language' => $entry['language'] ?? 'php', 'label' => 'Worked example', 'purpose' => $entry['objective'],
                         'content' => $entry['code'], 'walkthrough' => [], 'expectedResult' => $entry['expected'],
                     ]],
                 ], JSON_THROW_ON_ERROR);

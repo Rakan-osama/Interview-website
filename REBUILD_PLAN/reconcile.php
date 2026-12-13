@@ -25,7 +25,7 @@ checkCount("SELECT COUNT(*) $join",523);
 $reviewed = in_array('--reviewed', $argv, true);
 $entries = [];
 if ($reviewed) {
-    foreach (['P05-B001', 'P05-B002', 'P05-B003', 'P05-B005'] as $batchId) {
+    foreach (['P05-B001', 'P05-B002', 'P05-B003', 'P05-B005', 'P05-B006'] as $batchId) {
         $batch = json_decode(file_get_contents(__DIR__."/../backend-lab/database/content/$batchId.json"), true, flags: JSON_THROW_ON_ERROR);
         foreach ($batch as $entry) {
             $entries[] = $entry + ['batch_id' => $batchId];
@@ -44,7 +44,8 @@ foreach ($entries as $entry) {
     if (($article['reviewed_batch'] ?? null) !== $entry['batch_id'] || $row['level'] !== $entry['level']
         || $row['objective'] !== $entry['objective']
         || $article['model_answer'] !== $entry['answer'] || $article['interview_question'] !== $entry['question']
-        || $article['reviewed_reference'] !== $entry['reference'] || $content['artifacts'][0]['content'] !== $entry['code']) {
+        || $article['reviewed_reference'] !== $entry['reference'] || $content['artifacts'][0]['content'] !== $entry['code']
+        || $content['artifacts'][0]['language'] !== ($entry['language'] ?? 'php')) {
         throw new RuntimeException('Reviewed lesson differs from dataset '.$entry['slug']);
     }
 }
