@@ -7,7 +7,7 @@
 | P02 Database and migration | VERIFIED | S05 | 98b3778 | P03 S01 |
 | P03 UI and navigation | VERIFIED | S05 | c187518 | P04 S01 |
 | P04 Learning engine | VERIFIED | S05 | 85504ee | P05 S01 |
-| P05 Curriculum rebuild | IN_PROGRESS | S05 (B001) | P05-B001 dataset and seeder | S03 review B002 starting at match-and-enums-10 |
+| P05 Curriculum rebuild | IN_PROGRESS | S05 (B002) | P05-B002 dataset and reconciliation | S03 review B003 OOP starting at encapsulation-and-invariants-3 |
 | P06 Question engine | TODO | — | — | S01 |
 | P07 Code editor | TODO | — | — | S01 |
 | P08 My Notes | TODO | — | — | S01 |
@@ -25,6 +25,8 @@ Phase/step; status; files changed; commands and actual results; counts; blocker;
 Batch ID; source IDs; dispositions; lesson/question counts; references; test evidence; next batch.
 
 - B001. Source IDs and references in database/content/P05-B001.json. Ten rewrites published through ReviewedCurriculumSeeder. 372 related archived questions preserved and ten contextual prompts rewritten. PHP CLI passed ten exact-output checks. Both database reconciliations and Laravel 6 tests / 122 assertions passed. B002 starts at match-and-enums-10.
+
+- B002. Source IDs and references in database/content/P05-B002.json. Ten rewrites and ten contextual prompts published. 372 related archived questions preserved. PHP CLI passed ten exact-output checks. Disposable and live MariaDB reconciliation and Laravel 6 tests / 122 assertions passed. B003 starts at encapsulation-and-invariants-3.
 
 ## Step evidence
 
@@ -101,3 +103,7 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P05 B001 S03 and S04 VERIFIED for ten scoped rewrites. PHP 8.5.0 CLI passed ten exact-output checks. Official PHP manual and RFC 9110 references consulted. S05 IN_PROGRESS.
 
 - P05 B001 S05 VERIFIED. Seeded disposable MariaDB copy and reconciled, then seeded backend_lab twice and reconciled 16 counts, 33 foreign keys, legacy and reviewed content. Six Laravel tests passed. B002 S03 IN_PROGRESS, start with the next ten inventory rows.
+
+- P05 B002 S03 and S04 VERIFIED for ten targeted rewrites and contextual prompts. Ten examples passed with PHP CLI, including UTF-8 validation with mbstring. Official PHP manual references are in the batch dataset. S05 IN_PROGRESS.
+
+- P05 B002 S05 VERIFIED. Applied the seeder to the disposable database and twice to backend_lab. Reconciliation checked both published batches, 503 remaining source answers, 16 counts and 33 foreign keys. B003 S03 IN_PROGRESS.
