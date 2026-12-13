@@ -5,7 +5,7 @@
 | P00 Audit and backup | VERIFIED | S05 | 1bb66c3 | P01 S01 |
 | P01 Clean Laravel foundation | VERIFIED | S05 | c50dbd2 | P02 S01 |
 | P02 Database and migration | VERIFIED | S05 | f512abd | P03 S01 |
-| P03 UI and navigation | TODO | — | — | S01 |
+| P03 UI and navigation | VERIFIED | S05 | 98b3778 | P04 S01 |
 | P04 Learning engine | TODO | — | — | S01 |
 | P05 Curriculum rebuild | TODO | — | — | S01 |
 | P06 Question engine | TODO | — | — | S01 |
@@ -59,3 +59,15 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P02 S04 VERIFIED. Trial and backend_lab commits reported 523 lessons, 15404 variants, 2 accounts, 146 histories and 44 MCQs. P02.md details retained snapshot. S05 IN_PROGRESS (base f512abd). Next - S05 compare target and rerun on test schema.
 
 - P02 S05 VERIFIED. reconcile.php both schemas after rerun 16 counts and 33 FK checks passed. 4 tests 38 assertions. P02.md, D003 and gate updated (base f512abd). Next - P03 S01.
+
+- P03 S01 IN_PROGRESS. P02 gate 98b3778. P03.md plan (base 98b3778). Next - S01 responsive layout.
+
+- P03 S01 VERIFIED. layouts/workspace, dashboard and app.css. SessionTest 2 passed 31 assertions. Browser and destination checks scheduled S03/S05. S02 IN_PROGRESS (base 98b3778). Next - S02 shared controls.
+
+- P03 S02 VERIFIED. 6 components and CSS overrides. php artisan view:cache succeeded. S03 IN_PROGRESS (base 98b3778). Next - S03 render destinations.
+
+- P03 S03 VERIFIED. 5 controllers, Blade pages, web routes, Bootstrap paging and NavigationTest. 5 tests 78 assertions. S04 IN_PROGRESS (base 98b3778). Next - S04 redirect retired sections.
+
+- P03 S04 VERIFIED. AppRouter.tsx reviewed. Routes redirect retired sections without adding sidebar items. NavigationTest 50 assertions passed. S05 IN_PROGRESS (base 98b3778). Next - S05 browser checks.
+
+- P03 S05 VERIFIED. 20 captures, focus/contrast/overflow checks, 5 tests 88 assertions and post-test DB reconciliation passed. P03.md, D004 (base 98b3778). Next - P04 S01.

@@ -9,3 +9,5 @@ D001 · 2026-12-13 · P00 · Engineering approval under the requested non-destru
 D002 · 2026-12-13 · P01 · Use 127.0.0.1:8181 to avoid hosts edits and LAN exposure. Laravel 13 on PHP 8.5, database sessions, file cache and sync queue. Sibling backend-lab has no shared application dependencies. No self-registration as existing owners will be migrated. Evidence P01.md.
 
 D003 · 2026-12-13 · P02 · Preserve source IDs because 5,606 lesson/slug pairs repeat. Map only explicit successors. Insert-only import from pinned P00 archive to avoid overwriting subsequent user edits. No new written grades. Historical MCQ choices scored from snapshot keys and distinguishable by source_key. P02.md and reconcile.php record checks.
+
+D004 · 2026-12-13 · P03 · Use Bootstrap offcanvas under 992px and 220px rail above. Preserve only broad retired route redirects where exact semantic links are unknown. P03.md captures layout checks.
