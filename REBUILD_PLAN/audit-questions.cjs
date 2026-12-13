@@ -1,0 +1,97 @@
+const assert = require('node:assert/strict')
+const {inventory, read, save} = require('./curriculum.cjs')
+
+const questions = read('lesson_questions')
+const options = read('question_options')
+const optionsByQuestion = Object.groupBy(options, option => option.lesson_question_id)
+const questionsByLesson = Object.groupBy(questions, question => question.lesson_id)
+const choiceTypes = new Set(['single_choice', 'multiple_choice'])
+const normalize = value => String(value ?? '').normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim()
+const tokens = value => new Set(normalize(value).match(/[\p{L}\p{N}_]+/gu) ?? [])
+const artifactContent = row => row.artifact ? JSON.parse(row.artifact).content ?? '' : ''
+const answers = new Map(questions.map(row => [row.id, JSON.parse(row.answer)]))
+
+assert.equal(questions.length, 15404)
+assert.equal(options.length, 27048)
+assert.equal(new Set(questions.map(row => row.id)).size, questions.length)
+
+const summary = inventory.map(lesson => {
+    const rows = questionsByLesson[lesson.source] ?? []
+    const prompts = new Map()
+    const responseSignatures = new Set()
+    const directAnswers = new Map()
+    const choiceRationales = new Set()
+    const repeatedRationaleOptions = new Set()
+    let choiceCount = 0
+    let invalidChoiceKeys = 0
+    let duplicateOptionSets = 0
+    let emptyAnswers = 0
+    let nearPromptPairs = 0
+
+    const evidence = rows.map(row => {
+        const prompt = normalize(row.prompt)
+        const context = normalize(row.context)
+        const artifact = normalize(artifactContent(row))
+        const signature = JSON.stringify([row.type, prompt, context, artifact])
+        const answer = normalize(answers.get(row.id).direct)
+        prompts.set(signature, (prompts.get(signature) ?? 0) + 1)
+        directAnswers.set(answer, (directAnswers.get(answer) ?? 0) + 1)
+        if (!answer) emptyAnswers++
+
+        const choices = optionsByQuestion[row.id] ?? []
+        const optionSignature = choices.map(option => JSON.stringify([
+            normalize(option.text), option.is_correct, normalize(option.rationale),
+        ])).sort()
+        responseSignatures.add(JSON.stringify([signature, row.artifact, row.answer, optionSignature]))
+        if (choiceTypes.has(row.type)) {
+            choiceCount++
+            const correctCount = choices.filter(option => option.is_correct === 1).length
+            if (choices.length < 2 || correctCount < 1 || correctCount >= choices.length
+                || (row.type === 'single_choice' && correctCount !== 1)) invalidChoiceKeys++
+            if (new Set(choices.map(option => normalize(option.text))).size !== choices.length) duplicateOptionSets++
+            for (const option of choices) {
+                const rationale = normalize(option.rationale)
+                if (choiceRationales.has(rationale)) repeatedRationaleOptions.add(option.id)
+                choiceRationales.add(rationale)
+            }
+        } else {
+            assert.equal(choices.length, 0, row.id)
+        }
+        return {type: row.type, prompt, context, artifact, terms: tokens(prompt)}
+    })
+
+    for (const [index, first] of evidence.entries()) {
+        for (const second of evidence.slice(index + 1)) {
+            if (first.type !== second.type || first.context !== second.context || first.artifact !== second.artifact
+                || first.prompt === second.prompt) continue
+            const shared = first.terms.intersection(second.terms).size
+            const total = first.terms.union(second.terms).size
+            if (shared >= 8 && shared / total >= 0.8) nearPromptPairs++
+        }
+    }
+
+    return {
+        source_key: lesson.source,
+        slug: lesson.slug,
+        source_state: lesson.disposition === 'Pending review' ? 'Active' : 'Archived',
+        questions: rows.length,
+        choice_questions: choiceCount,
+        duplicate_prompt_rows: rows.length - prompts.size,
+        duplicate_content_rows: rows.length - responseSignatures.size,
+        near_prompt_pairs: nearPromptPairs,
+        repeated_direct_answer_rows: rows.length - directAnswers.size,
+        empty_direct_answers: emptyAnswers,
+        invalid_choice_keys: invalidChoiceKeys,
+        duplicate_option_sets: duplicateOptionSets,
+        repeated_rationale_options: repeatedRationaleOptions.size,
+    }
+})
+
+assert.equal(summary.reduce((total, row) => total + row.questions, 0), questions.length)
+save('question-audit', summary)
+for (const [state, rows] of Object.entries(Object.groupBy(summary, row => row.source_state))) {
+    const measures = Object.keys(rows[0]).slice(3)
+    console.log(state, rows.length, Object.fromEntries(measures.map(name => [
+        name, rows.reduce((total, row) => total + row[name], 0),
+    ])))
+}
