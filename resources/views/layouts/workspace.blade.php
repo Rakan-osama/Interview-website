@@ -27,7 +27,8 @@
             <span class="d-none d-sm-inline">Workspace <i class="bi bi-chevron-right mx-2 small"></i></span>
             @yield('trail')<span aria-current="page">@yield('title')</span>
         </nav>
-        <form method="post" action="{{ route('logout') }}" class="ms-auto">
+        <a class="ms-auto btn btn-sm" href="{{ route('profile') }}" aria-label="Profile"><i class="bi bi-person"></i></a>
+        <form method="post" action="{{ route('logout') }}">
             @csrf
             <button class="btn btn-sm text-nowrap" aria-label="Sign out"><i class="bi bi-box-arrow-right me-1"></i> Sign out</button>
         </form>

@@ -13,7 +13,13 @@
         <input class="form-control mb-3" type="email" id="email" name="email" value="{{ old('email') }}" autocomplete="username" required>
         <label class="form-label" for="password">Password</label>
         <input class="form-control mb-4" type="password" id="password" name="password" autocomplete="current-password" required>
+        @if(session('status')) <p role="status">{{ session('status') }}</p> @endif
+        <label class="mb-3"><input type="checkbox" name="remember" value="1"> Remember me</label>
         <button class="btn btn-primary w-100">Sign in</button>
+        <div class="d-flex flex-wrap justify-content-between mt-3">
+            <a href="{{ route('register') }}">Create account</a>
+            <a href="{{ route('password.request') }}">Forgot password?</a>
+        </div>
     </form>
 </div>
 @endsection

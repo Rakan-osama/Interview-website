@@ -12,6 +12,8 @@ Run composer install from the lockfile and php artisan migrate --force for pendi
 
 ## Updates
 
+The local log mailer writes reset messages to private storage/logs/mail-YYYY-MM-DD.log. Reset links expire in 60 minutes. For actual delivery set MAIL_MAILER=smtp, MAIL_HOST, MAIL_PORT, MAIL_SCHEME, MAIL_USERNAME, MAIL_PASSWORD and MAIL_FROM_ADDRESS privately, then clear cached configuration. Use a trusted HTTPS host and secure cookies before any public deployment.
+
 Back up Git history, uncommitted changes, private configuration, storage, the Apache configuration and the database before updating. Use mysqldump with --single-transaction --hex-blob --order-by-primary --skip-comments --skip-dump-date and --result-file in the private recovery directory. Test restoration by comparing a deterministic re-export and checking the Git bundle with git bundle verify and a bare clone. Keep recovery files outside the repository.
 
 For updates, use php artisan down, install the reviewed revision and locked dependencies, migrate, then run php artisan optimize:clear and php artisan up. Check the health route and sign-in. Restore the previous revision and matching data together if verification fails.

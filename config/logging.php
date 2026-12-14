@@ -51,6 +51,11 @@ return [
     */
 
     'channels' => [
+        'local_mail' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/mail.log'),
+            'days' => 1,
+        ],
 
         'stack' => [
             'driver' => 'stack',

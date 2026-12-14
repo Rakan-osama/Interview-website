@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\SessionController;
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GroupPracticeController;
@@ -11,11 +12,20 @@ use App\Http\Controllers\TaskController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
+    Route::view('/register', 'account', ['mode'=>'register'])->name('register');
+    Route::post('/register', [AccountController::class, 'register'])->middleware('throttle:5,1,register');
+    Route::view('/forgot-password', 'account', ['mode'=>'forgot'])->name('password.request');
+    Route::post('/forgot-password', [AccountController::class, 'forgot'])->middleware('throttle:5,1,forgot')->name('password.email');
+    Route::view('/reset-password/{token}', 'account', ['mode'=>'reset'])->name('password.reset');
+    Route::post('/reset-password', [AccountController::class, 'reset'])->middleware('throttle:5,1,reset')->name('password.update');
     Route::view('/login', 'login')->name('login');
     Route::post('/login', [SessionController::class, 'store'])->middleware('throttle:5,1');
 });
 
 Route::middleware('auth')->group(function () {
+    Route::view('/profile', 'profile')->name('profile');
+    Route::patch('/profile', [AccountController::class, 'update'])->middleware('throttle:5,1,profile');
+    Route::put('/profile/password', [AccountController::class, 'changePassword'])->middleware('throttle:5,1,change');
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/tracks', [LearningController::class, 'index'])->name('tracks');
     Route::prefix('/tracks/{track:slug}')->scopeBindings()->controller(LearningController::class)->group(function () {
