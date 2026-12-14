@@ -8,7 +8,7 @@
 | P03 UI and navigation | VERIFIED | S05 | c187518 | P04 S01 |
 | P04 Learning engine | VERIFIED | S05 | 85504ee | P05 S01 |
 | P05 Curriculum rebuild | VERIFIED | S05 and exit gate | P05.md, B054, published-coverage.csv and full verifier rerun | P06 S01 |
-| P06 Question engine | IN_PROGRESS | S06 exact-repeat handling and B001 editorial publication | P06-B001.json and MariaDB reconciliation | S06 B002 continue PHP Fundamentals with DateTimeImmutable and original repeat families |
+| P06 Question engine | IN_PROGRESS | S06 B002 publication | 22 curated variants and 56 options on both MariaDB copies | S06 review same-choice prompt families with distinct feedback and curate B003 |
 | P07 Code editor | TODO | — | — | S01 |
 | P08 My Notes | TODO | — | — | S01 |
 | P09 My Tasks | TODO | — | — | S01 |
@@ -377,3 +377,5 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P06 S06 exact repeat handling VERIFIED. Both MariaDB copies matched 3,306 links and passed 16 count checks and 36 foreign-key checks. Laravel passed 14 tests and 248 assertions. Next action: review the first PHP Fundamentals batch and publish distinct curated variants.
 
 - P06 S06 B001 VERIFIED. Published 12 PHP Fundamentals variants with 28 validated options. Thirteen executable cases passed and both MariaDB copies retained 3,306 duplicate links and passed 16 counts and 36 foreign-key checks. Laravel passed 14 tests and 248 assertions, and the disposable curated route rehearsal passed 13 assertions. B002 starts with datetimeimmutable-12.
+
+- P06 S06 B002 VERIFIED. Published ten variants and 28 options across eight PHP Fundamentals lessons. The 11 PHP fixture runs, two disposable publication runs, replacement reconciliation and 14 Laravel tests (248 assertions) passed. Next action is to group same-choice assessment candidates with differing answer payloads and continue B003 at encapsulation-and-invariants-3.

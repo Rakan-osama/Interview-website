@@ -1,0 +1,360 @@
+[
+  {
+    "key": "time-preserve-local-appointment",
+    "question_source_key": "01M8QAY6P6GRJQ1P992WWPSB64",
+    "type": "single_choice",
+    "title": "Tomorrow at the same wall-clock time",
+    "prompt": "An appointment is set for March 8, 2025 at 09:00 in America/New_York. The next appointment is one calendar day later in the same timezone. Which elapsed duration applies?",
+    "reference": "https://www.php.net/manual/en/datetimeimmutable.modify.php",
+    "answer": {
+      "direct": "The clock advances by one hour overnight. The next local 09:00 ISO timestamp has a different offset and is 23 elapsed hours later."
+    },
+    "options": [
+      [
+        "23 hours",
+        true,
+        "The offset advances from UTC-05:00 to UTC?04:00."
+      ],
+      [
+        "24 hours",
+        false,
+        "That would be a fixed elapsed duration, which is not the local appointment rule."
+      ],
+      [
+        "25 hours",
+        false,
+        "A 25-hour interval can occur when the clock moves back, not forward."
+      ],
+      [
+        "The local appointment has no UTC instant.",
+        false,
+        "09:00 exists on both dates and each occurrence maps to one UTC instant."
+      ]
+    ],
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\ndeclare(strict_types=1);\n\n$start = new DateTimeImmutable('2025-03-08 09:00:00', new DateTimeZone('America/New_York'));\n$next = $start->modify('+1 day');\necho intdiv($next->getTimestamp()-$start->getTimestamp(),3600), PHP_EOL;\n"
+      }
+    },
+    "verification": {
+      "observed": "23"
+    }
+  },
+  {
+    "key": "time-keep-returned-date",
+    "question_source_key": "01M8QAY6P6GRJQ1P992WWPSB64",
+    "type": "single_choice",
+    "title": "Where did the rescheduled date go?",
+    "prompt": "A reminder starts on April 10. A caller invokes modify('+2 days') on a DateTimeImmutable instance and explicitly discards its return with a void cast. Which result is still stored in the original variable?",
+    "reference": "https://www.php.net/manual/en/class.datetimeimmutable.php",
+    "answer": {
+      "direct": "The original remains April 10. Assign the returned instance if the caller wants to keep the modified date."
+    },
+    "options": [
+      [
+        "April 10",
+        true,
+        "The method returns a new instance and leaves the original untouched."
+      ],
+      [
+        "April 12",
+        false,
+        "That date belongs to the new return value."
+      ],
+      [
+        "April 8",
+        false,
+        "The supplied modifier moves forward."
+      ],
+      [
+        "The original variable becomes null.",
+        false,
+        "Calling a method does not reassign the caller's variable."
+      ]
+    ],
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\ndeclare(strict_types=1);\n\n$date = new DateTimeImmutable('2025-04-10T09:00:00Z');\n(void) $date->modify('+2 days');\necho $date->format('F j'), PHP_EOL;\n"
+      }
+    },
+    "verification": {
+      "observed": "April 10"
+    }
+  },
+  {
+    "key": "json-list-required",
+    "question_source_key": "01M8QAY6RXXT1K55SHK8F2SPYA",
+    "type": "multiple_choice",
+    "title": "Separate JSON syntax from list validation",
+    "prompt": "The endpoint accepts only a JSON array containing strings. Which checks are necessary to classify bad syntax separately and reject JSON objects with numeric keys?",
+    "reference": "https://www.php.net/manual/en/function.json-decode.php",
+    "answer": {
+      "direct": "Decode with JSON_THROW_ON_ERROR and without associative-object conversion. Then require a PHP array containing only strings. An object with a numeric property remains stdClass and fails the array check."
+    },
+    "options": [
+      [
+        "Catch JsonException from decoding with JSON_THROW_ON_ERROR.",
+        true,
+        "It distinguishes invalid syntax from a decoded null value."
+      ],
+      [
+        "Decode objects as objects, then require an array whose elements are strings.",
+        true,
+        "This preserves the JSON object versus array distinction and validates elements."
+      ],
+      [
+        "Convert every decoded root to an array.",
+        false,
+        "A cast can erase the shape distinction."
+      ],
+      [
+        "Accept any input that decodes without throwing.",
+        false,
+        "A valid JSON object or scalar can still violate the contract."
+      ]
+    ],
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\ndeclare(strict_types=1);\n\n$input = ['[\"mint\"]','{\"0\":\"mint\"}','[','[false]'];\nforeach ($input as $json) {\n    try {\n        $value = json_decode($json, false, 512, JSON_THROW_ON_ERROR);\n        echo is_array($value) && array_all($value, fn ($item): bool => is_string($item)) ? 'accepted' : 'shape', PHP_EOL;\n    } catch (JsonException) {\n        echo 'syntax', PHP_EOL;\n    }\n}\n"
+      }
+    },
+    "verification": {
+      "observed": "accepted\nshape\nsyntax\nshape"
+    }
+  },
+  {
+    "key": "amount-round-trip-int-cents",
+    "question_source_key": "01M8QAY6TSNXKJSZYY3S500YK0",
+    "type": "artifact_analysis",
+    "title": "Parse a fixed-scale invoice amount",
+    "prompt": "The pricing form accepts at most six whole digits and exactly two fractional digits, without a sign. Why can casting a multiplied float give the wrong cents? Show a parser that rejects input outside the contract.",
+    "reference": "https://www.php.net/manual/en/language.types.float.php",
+    "answer": {
+      "direct": "Binary floating point may represent a decimal product just below the expected integer, and an integer cast truncates it. Validate decimal text and combine the digit groups as integers. The six-digit bound also keeps the multiplication safe.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction parseCents(string $input): ?int\n{\n    if (preg_match('/\\A([0-9]{1,6})\\.([0-9]{2})\\z/', $input, $match) !== 1) {\n        return null;\n    }\n    return (int) $match[1] * 100 + (int) $match[2];\n}\nforeach (['0.29','000023.08','2.9','-2.00','1000000.00'] as $input) {\n    echo parseCents($input) ?? 'invalid', PHP_EOL;\n}\n"
+    },
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\ndeclare(strict_types=1);\n\necho (int) ((float) '0.29' * 100), PHP_EOL;\n"
+      }
+    },
+    "verification": {
+      "observed": "28",
+      "expected": "29\n2308\ninvalid\ninvalid\ninvalid"
+    }
+  },
+  {
+    "key": "named-argument-router-compatibility",
+    "question_source_key": "01M8QAY6Y1FH0SPGZQCE39S3Z8",
+    "type": "single_choice",
+    "title": "A parameter rename breaks one caller",
+    "prompt": "A library renames the parameter limit to pageSize without changing its type, position, or default. Which existing call breaks at runtime?",
+    "reference": "https://www.php.net/manual/en/functions.arguments.php",
+    "answer": {
+      "direct": "Named PHP arguments bind to the parameter name. Keep limit as the public parameter name and use a different local variable if clearer naming is needed internally."
+    },
+    "options": [
+      [
+        "listItems(limit: 20)",
+        true,
+        "The public signature no longer contains a limit parameter."
+      ],
+      [
+        "listItems(20)",
+        false,
+        "Positional binding continues to use the first parameter."
+      ],
+      [
+        "listItems()",
+        false,
+        "The default remains unchanged."
+      ],
+      [
+        "No call breaks because the type stays int.",
+        false,
+        "The name is part of the contract for named callers."
+      ]
+    ],
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\ndeclare(strict_types=1);\n\nfunction listItems(int $pageSize=10): int { return $pageSize; }\necho listItems(20), PHP_EOL;\ntry { listItems(limit: 20); } catch (Error) { echo 'unknown name', PHP_EOL; }\n"
+      }
+    },
+    "verification": {
+      "observed": "20\nunknown name"
+    }
+  },
+  {
+    "key": "utf8-compound-label",
+    "question_source_key": "01M8QAY7220REFZV0BWN5DRK6T",
+    "type": "single_choice",
+    "title": "Count code points in a decomposed label",
+    "prompt": "A product spec limits valid UTF-8 labels by Unicode code points. The fixture is a decomposed e with a combining accent consisting of U+0065 followed by U+0301. How many code points count against the limit?",
+    "reference": "https://www.php.net/manual/en/function.mb-strlen.php",
+    "answer": {
+      "direct": "The decomposed form uses two code points, even though a reader usually sees one grapheme. Use a UTF-8 character-counting operation for the stated contract and validate the encoding."
+    },
+    "options": [
+      [
+        "Two code points",
+        true,
+        "The base character and the combining accent each have a code point."
+      ],
+      [
+        "One code point",
+        false,
+        "A user-perceived grapheme can span multiple code points."
+      ],
+      [
+        "Three code points",
+        false,
+        "Three is the byte length of this UTF-8 sequence."
+      ],
+      [
+        "It is invalid UTF-8.",
+        false,
+        "Both code points are valid and encoded in a valid sequence."
+      ]
+    ],
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\ndeclare(strict_types=1);\n\n$label = \"e\\u{0301}\";\necho preg_match_all('/./us', $label), ' ', strlen($label), PHP_EOL;\n"
+      }
+    },
+    "verification": {
+      "observed": "2 3"
+    }
+  },
+  {
+    "key": "rehash-after-valid-login",
+    "question_source_key": "01M8QAY73V04CGGKYTHXNJG692",
+    "type": "multiple_choice",
+    "title": "Upgrade a hash during a valid sign-in",
+    "prompt": "The stored password hash uses an older allowed work factor. Which two actions preserve login correctness while upgrading it?",
+    "reference": "https://www.php.net/manual/en/function.password-needs-rehash.php",
+    "answer": {
+      "direct": "First verify the submitted password against the stored hash. After successful verification, check the stored hash parameters and, if outdated, hash the submitted password under the current configuration."
+    },
+    "options": [
+      [
+        "Verify the submitted password before rehashing.",
+        true,
+        "The submitted password must be shown to belong to the account."
+      ],
+      [
+        "Rehash the submitted password after a successful verification if the stored hash needs an upgrade.",
+        true,
+        "The new hash must represent the original credential."
+      ],
+      [
+        "Pass the stored hash as the password input to password_hash.",
+        false,
+        "That changes the credential to the encoded hash string."
+      ],
+      [
+        "Treat password_needs_rehash as proof of identity.",
+        false,
+        "It checks the hash's parameters, not the submitted credential."
+      ]
+    ],
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\ndeclare(strict_types=1);\n\n$stored = password_hash('fixture-password', PASSWORD_BCRYPT, ['cost'=>4]);\n$verified = password_verify('fixture-password', $stored);\n$upgrade = password_needs_rehash($stored, PASSWORD_BCRYPT, ['cost'=>5]);\n$new = password_hash('fixture-password', PASSWORD_BCRYPT, ['cost'=>5]);\necho (int) $verified, ' ', (int) $upgrade, ' ', (int) password_verify('fixture-password',$new), PHP_EOL;\n"
+      }
+    },
+    "verification": {
+      "observed": "1 1 1"
+    }
+  },
+  {
+    "key": "generator-count-and-total",
+    "question_source_key": "01M8QAY75K3EPETWGBRNT3HJN4",
+    "type": "artifact_analysis",
+    "title": "Count and total a one-pass cursor",
+    "prompt": "An export accepts iterable amounts and currently calls count() before summing. What happens when it receives a Generator, and how can it return count and total without materializing or traversing it twice?",
+    "reference": "https://www.php.net/manual/en/language.generators.overview.php",
+    "answer": {
+      "direct": "A Generator is traversable, but does not implement Countable. Accumulate the count and total as values arrive in one foreach loop.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction summarize(iterable $amounts): array\n{\n    $count = $total = 0;\n    foreach ($amounts as $amount) {\n        $count++;\n        $total += $amount;\n    }\n    return [$count, $total];\n}\nfunction amounts(): Generator { yield 8; yield 13; }\necho json_encode(summarize(amounts()), JSON_THROW_ON_ERROR), PHP_EOL;\n"
+    },
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\ndeclare(strict_types=1);\n\nfunction amounts(): Generator { yield 8; yield 13; }\ntry { count(amounts()); } catch (TypeError) { echo 'TypeError', PHP_EOL; }\n"
+      }
+    },
+    "verification": {
+      "observed": "TypeError",
+      "expected": "[2,21]"
+    }
+  },
+  {
+    "key": "generator-checkpoint-retry",
+    "question_source_key": "01M8QAY76388RK9YHFBZ6VFR5G",
+    "type": "production_incident",
+    "title": "Resume a report after its cursor is exhausted",
+    "prompt": "A report streams rows from a generator. A recoverable writer error occurs halfway through, and retrying attempts to rewind the generator. How should the job restart safely without duplicating output?",
+    "reference": "https://www.php.net/manual/en/language.generators.overview.php",
+    "answer": {
+      "direct": "Open a new cursor over the same snapshot or stable ordering. Resume after a durable checkpoint only when its output is committed and can safely be replayed. Otherwise discard the isolated incomplete attempt and rebuild the file before publishing it."
+    }
+  },
+  {
+    "key": "dnf-collection-type",
+    "question_source_key": "01M8QAY76JSGNG8ZV33A99XCQZ",
+    "type": "single_choice",
+    "title": "State the count-and-iterate contract",
+    "prompt": "A summary accepts arrays and objects that implement both Traversable and Countable. Its helper must call count() and then foreach without type errors. Which PHP 8.5 signature states that contract?",
+    "reference": "https://www.php.net/manual/en/language.types.declarations.php",
+    "answer": {
+      "direct": "Use array|(Traversable&Countable). The array branch can be counted and iterated. The object branch requires both interfaces."
+    },
+    "options": [
+      [
+        "array|(Traversable&Countable)",
+        true,
+        "Each accepted branch supports both operations."
+      ],
+      [
+        "iterable",
+        false,
+        "It also accepts non-Countable traversable objects such as Generator."
+      ],
+      [
+        "array|Countable",
+        false,
+        "A Countable object need not be Traversable."
+      ],
+      [
+        "Traversable|Countable",
+        false,
+        "The union requires only one interface and excludes arrays."
+      ]
+    ],
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\ndeclare(strict_types=1);\n\nfunction countRows(array|(Traversable&Countable) $rows): int { return count($rows); }\necho countRows(['a']), ' ', countRows(new ArrayIterator(['a','b'])), PHP_EOL;\nfunction rows(): Generator { yield 'a'; }\ntry { countRows(rows()); } catch (TypeError) { echo 'rejected', PHP_EOL; }\n"
+      }
+    },
+    "verification": {
+      "observed": "1 2\nrejected"
+    }
+  }
+]
