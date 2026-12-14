@@ -1,28 +1,22 @@
-# Interview Platform
+# Backend Lab
 
-An English-only backend interview-preparation platform containing 78 active learning tracks, 463 entries (434 teaching lessons and 29 track exams), 184 canonical concepts, 7 ordered competency paths, 16 feature-design guides, 12 resources, and 7 applied projects.
+Start XAMPP Apache and MariaDB. Open [Backend Lab](http://127.0.0.1:8181/login). This workspace runs on Windows with XAMPP PHP 8.5, Laravel 13, Blade and locally bundled Bootstrap and CodeMirror assets.
 
-The platform teaches concepts before interview practice, with worked examples, separate transfer scenarios, prerequisites, vocabulary, persistent learner answers, and progress tracking. Junior, Mid-level, and Senior Backend paths reuse the same lessons alongside delivery, caching, security, and relational-data competency hubs. Concepts have explicit definitions and example owners rather than inheriting content from an arbitrary linked lesson.
+## Installation and recovery
 
-## Applications
+Use the repository root for Composer and Artisan. Configure a loopback-only Apache virtual host on 127.0.0.1:8181, deny the repository directory, and allow local access with AllowOverride All only for its public directory. Enable PHP, rewrite and headers. Validate with httpd.exe -t before restarting. Check /up, /login and denial of /.env. The XAMPP phpMyAdmin alias belongs on the local administrative listener.
 
-- `platform/api`: Laravel REST API, Sanctum session authentication, MariaDB persistence, curriculum revisions, and queued assessments.
-- `platform/web`: React/Vite SPA with route-level loading, offline mutation support, structured lesson pages, progress, projects, and CMS features.
-- `scripts`: repeatable XAMPP setup, migration, validation, and content tools.
-- `.github/workflows`: pinned, least-privilege CI, release, provenance, and protected deployment pipelines.
-- `Dockerfile` and `compose.yaml`: production-style PHP-FPM, Nginx, MariaDB, Redis, queue-worker, and scheduler topology.
-- `app`: preserved legacy migration source until every cleanup and rollback gate is approved.
+Use the existing backend_lab MariaDB database. Keep its matching private .env, APP_KEY and storage/app together. For recovery, stop application writes, verify the external Git bundle and SQL and file digests, restore the matching revision, and restore the verified backup into the empty recovery target with the MariaDB client. Rehearse in an isolated offline directory first. Never import over live learner data. Set the database host to 127.0.0.1 and use a dedicated account limited to backend_lab.
 
-For local setup and exact run commands, begin with [START-HERE.md](START-HERE.md). Architecture and dependency rules are documented in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Run composer install from the lockfile and php artisan migrate --force for pending forward migrations. Run php artisan optimize:clear after moving paths. Run php artisan test with development packages and PDO SQLite enabled. Tests use in-memory SQLite. Install with composer install --no-dev --optimize-autoloader for runtime only.
 
-Learner accounts, answers, attempts, and progress are stored in MariaDB and remain available after signing in again. Authored curriculum and interface content use English and global left-to-right layout; learner-entered text remains unrestricted.
+## Updates
 
-From `platform/api`, run `php artisan curriculum:audit --guided-complete --teaching-complete --practice-reviewed-complete` to check the versioned publication inventory, teaching coverage, project cases, prerequisite graph, source links, question rubrics, and placeholder definitions. Inventory expectations live in `database/curriculum/inventory.php`.
+Back up Git history, uncommitted changes, private configuration, storage, the Apache configuration and the database before updating. Use mysqldump with --single-transaction --hex-blob --order-by-primary --skip-comments --skip-dump-date and --result-file in the private recovery directory. Test restoration by comparing a deterministic re-export and checking the Git bundle with git bundle verify and a bare clone. Keep recovery files outside the repository.
 
-To update an existing installation, run `php artisan migrate --force`, preview with `php artisan curriculum:enhance --dry-run`, then run `php artisan curriculum:enhance`. Publication preserves lesson identities and historical question sets; it updates authored concepts, domain guides, projects, reading guidance, and role paths transactionally. The command does not recreate accounts or learner progress.
+For updates, use php artisan down, install the reviewed revision and locked dependencies, migrate, then run php artisan optimize:clear and php artisan up. Check the health route and sign-in. Restore the previous revision and matching data together if verification fails.
 
-Structural checks and assembled teaching examples are not independent editorial approval. Review status is bound to the effective content hash; changed material needs review. Legacy deterministic feedback reports vocabulary coverage and cannot establish conceptual mastery. Claim-source links may remain explicitly unverified until reviewed.
+## Curriculum
 
-Delivery and container operations are documented in [docs/DELIVERY.md](docs/DELIVERY.md).
+Back up the data before publishing. Validate reviewed manifests and their stable source keys. Run php artisan db:seed --class=ReviewedCurriculumSeeder --force for reviewed lessons, CuratedQuestionSeeder for curated variants, and BookCatalogSeeder for books. Reconcile learner records and review the published pages after changes.
 
-For local desktop/mobile smoke checks, start Laravel and run `node scripts/check-curriculum-browser.mjs`. The check uses Edge by default (`BROWSER_BINARY` can select another Chromium binary), creates and removes its own synthetic learner without sending email, and saves screenshots under the ignored `work/` directory.

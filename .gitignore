@@ -1,62 +1,27 @@
-# Dependencies
-/node_modules/
-**/node_modules/
-**/vendor/
-/.corepack/
-/.npm-cache/
-**/.corepack/
-**/.npm-cache/
-/.pnp
-.pnp.*
-# Keep authored Yarn tooling if the project adopts Yarn.
-/.yarn/*
-!/.yarn/patches/
-!/.yarn/plugins/
-!/.yarn/releases/
-!/.yarn/versions/
-
-# Generated builds and framework state
-/dist/
-**/dist/
-/platform/api/public/spa/
-/.next/
-/.vinext/
-**/.next/
-**/.vinext/
-/out/
-next-env.d.ts
-*.tsbuildinfo
-
-# Test output
-/coverage/
-**/coverage/
-
-# Recoverable local migration backups
-/backups/
-
-# Package-manager logs
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# Local environment and keys
-.env*
-!.env.example
-.dev.vars*
-*.pem
-
-# Checkout-local tool state
-/.wrangler/
-/.sites-runtime/
-**/.wrangler/
-**/.sites-runtime/
-
-# Workspace scaffolding and publication archives
-/.agents/
-/.codex/
-/outputs/
-/work/
-
-# OS metadata
+*.log
 .DS_Store
+.env
+.env.backup
+.env.production
+.phpactor.json
+.phpunit.result.cache
+/.fleet
+/.idea
+/.nova
+/.phpunit.cache
+/.vscode
+/.zed
+/auth.json
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/vendor
+Homestead.json
+Homestead.yaml
+Thumbs.db
+
+!/public/assets/vendor/
+!/public/assets/vendor/**

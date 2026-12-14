@@ -1,4 +1,0 @@
-engine	network	index	access	estimated_rows	r_rows	Extra
-10.4.28-MariaDB	skip_networking=1	none	ALL	9986	5.00	Using where; Using filesort
-10.4.28-MariaDB	skip_networking=1	by_tenant	ref	100	5.00	Using where; Using filesort
-10.4.28-MariaDB	skip_networking=1	by_feed	range	18	5.00	Using where; Using index
