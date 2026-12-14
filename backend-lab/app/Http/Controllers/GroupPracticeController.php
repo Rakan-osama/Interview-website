@@ -36,7 +36,7 @@ class GroupPracticeController extends Controller
             $variants->whereIn('questions.type', [QuestionType::SingleChoice->value, QuestionType::MultipleChoice->value])
                 ->where($latestResult, false);
         } else {
-            $variants->orderByRaw(
+            $variants->forRoutinePractice()->orderByRaw(
                 'CASE WHEN views.viewed_at IS NULL AND NOT EXISTS ('.$attempts->select('id')->toSql().') THEN 0 ELSE 1 END',
                 $attempts->getBindings(),
             );

@@ -21,8 +21,7 @@ class QuestionController extends Controller
         abort_if($lesson->retired_at !== null, 404);
 
         $questions = $lesson->questions()
-            ->whereHas('variants')
-            ->with('variants:id,question_id')
+            ->withWhereHas('variants', fn ($variants) => $variants->forRoutinePractice()->orderBy('id'))
             ->orderBy('position')->orderBy('id')
             ->paginate(12);
 

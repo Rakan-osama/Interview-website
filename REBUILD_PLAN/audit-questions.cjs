@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict')
+const fs = require('node:fs')
 const {inventory, read, save} = require('./curriculum.cjs')
 
 const questions = read('lesson_questions')
@@ -89,6 +90,25 @@ const summary = inventory.map(lesson => {
 
 assert.equal(summary.reduce((total, row) => total + row.questions, 0), questions.length)
 save('question-audit', summary)
+
+const duplicateVariants = {}
+for (const lesson of inventory.filter(row => row.disposition === 'Pending review')) {
+    const representatives = new Map()
+    const rows = [...(questionsByLesson[lesson.source] ?? [])]
+        .sort((left, right) => left.position - right.position || left.id.localeCompare(right.id))
+    for (const row of rows) {
+        const options = (optionsByQuestion[row.id] ?? [])
+            .map(option => JSON.stringify([option.text, option.is_correct, option.rationale])).sort()
+        const signature = JSON.stringify([row.type, row.title, row.prompt, row.context, row.artifact, row.answer, options])
+        if (representatives.has(signature)) {
+            duplicateVariants[row.id] = representatives.get(signature)
+        } else {
+            representatives.set(signature, row.id)
+        }
+    }
+}
+fs.writeFileSync('backend-lab/database/content/question-duplicates.json', JSON.stringify(duplicateVariants, null, 2) + '\n')
+console.log('Byte-identical active practice variants to omit by default:', Object.keys(duplicateVariants).length)
 for (const [state, rows] of Object.entries(Object.groupBy(summary, row => row.source_state))) {
     const measures = Object.keys(rows[0]).slice(3)
     console.log(state, rows.length, Object.fromEntries(measures.map(name => [

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -9,6 +11,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class QuestionVariant extends Model
 {
     protected $casts = ['details' => 'array'];
+
+    #[Scope]
+    protected function forRoutinePractice(Builder $query): void
+    {
+        $query->whereNull('question_variants.duplicate_of_variant_id');
+    }
 
     public function artifact(): array
     {

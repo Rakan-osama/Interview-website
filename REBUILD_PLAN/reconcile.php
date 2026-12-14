@@ -64,4 +64,13 @@ foreach(['notes'=>['learning_notes','document',1],'tasks'=>['study_tasks','title
 checkCount("SELECT COUNT(*) FROM mcq_attempt_question_option p JOIN mcq_attempts a ON p.mcq_attempt_id=a.id JOIN question_options o ON p.question_option_id=o.id WHERE a.question_variant_id<>o.question_variant_id");
 checkCount("SELECT COUNT(*) FROM old.reading_states");
 checkCount("SELECT COUNT(*) FROM legacy_history WHERE kind='question_responses'",67);
+if (in_array('--question-duplicates', $argv, true)) {
+    $expected = json_decode(file_get_contents(__DIR__.'/../backend-lab/database/content/question-duplicates.json'), true, flags: JSON_THROW_ON_ERROR);
+    $actual = $db->query("SELECT duplicate.source_key, retained.source_key
+        FROM question_variants duplicate JOIN question_variants retained ON retained.id=duplicate.duplicate_of_variant_id")->fetchAll(PDO::FETCH_KEY_PAIR);
+    ksort($expected);
+    ksort($actual);
+    if ($actual !== $expected) throw new RuntimeException('Question duplicate links differ from published content');
+    echo count($actual)." duplicate variant links matched the source mapping\n";
+}
 echo count($counts)." counts, ".count($keys)." FK checks, lesson, question, option, owner and history comparisons passed\n";

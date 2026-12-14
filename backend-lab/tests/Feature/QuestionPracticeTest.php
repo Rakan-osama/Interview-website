@@ -219,6 +219,34 @@ class QuestionPracticeTest extends TestCase
         $this->get($review)->assertSee('No other incorrect choices to revisit in this group.');
     }
 
+    public function test_routine_practice_omits_duplicates_without_breaking_old_variant_links(): void
+    {
+        $learner = User::factory()->create();
+        $lesson = $this->lesson('web', 'requests');
+        $retained = $this->variant($lesson, 'single_choice', 'Retained question');
+        $duplicate = $this->variant($lesson, 'single_choice', 'Duplicate question');
+        $this->option($duplicate, true, 'Correct answer');
+        $wrong = $this->option($duplicate, false, 'Wrong answer');
+        DB::table('question_variants')->where('id', $duplicate)->update(['duplicate_of_variant_id' => $retained]);
+        $attempt = DB::table('mcq_attempts')->insertGetId([
+            'user_id' => $learner->id, 'question_variant_id' => $duplicate,
+            'is_correct' => false, 'answered_at' => now(),
+        ]);
+        DB::table('mcq_attempt_question_option')->insert(['mcq_attempt_id' => $attempt, 'question_option_id' => $wrong]);
+
+        $practice = '/tracks/web/lessons/requests/practice';
+        $next = '/tracks/web/groups/web/review/next';
+        $this->actingAs($learner)->get($practice)->assertOk()
+            ->assertSee('Retained question')->assertDontSee('Duplicate question');
+        $this->get($next)->assertRedirect($practice.'/'.$retained.'?review=all');
+        $this->get($next.'?skip='.$retained)->assertRedirect('/tracks/web/groups/web/review');
+        $this->get($next.'?mode=incorrect')->assertRedirect($practice.'/'.$duplicate.'?review=incorrect');
+        $this->get($practice.'/'.$duplicate.'?attempt='.$attempt)->assertOk()
+            ->assertSee('Duplicate question')->assertSee('Your selection')->assertSee('Wrong answer');
+        $this->assertDatabaseCount('question_variants', 2);
+        $this->assertDatabaseCount('mcq_attempts', 1);
+    }
+
     private function lesson(string $track, string $slug): int
     {
         $base = ['title' => 'Learning', 'position' => 1];
