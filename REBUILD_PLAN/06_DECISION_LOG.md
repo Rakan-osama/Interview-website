@@ -41,3 +41,5 @@ D017. 2026-12-14. P11. Count lessons as unstudied until opened or manually compl
 D018. 2026-12-14. P12. Deploy only backend-lab/public and preserve the separate original application for rollback. Keep the framework and exercised test tools. Remove unused starter queue/console settings and the unused mocking development packages through Composer. Use owner-scoped projections and joins supported by measured route profiles. Evidence in P12.md.
 
 D019. 2026-12-14. P13. Declare PHP example extension requirements in their existing lesson metadata and use the PHP manual's current exception-handling pages in the publication. Retain the previous work and local CLI execution decision. Evidence in P13.md.
+
+D020. 2026-12-14. P14. Keep the verified workspace installation and loopback virtual host on port 8181. Rehearse recovery in dedicated schemas and retain both the P00 original set and a separate replacement recovery set. Evidence in P14.md.

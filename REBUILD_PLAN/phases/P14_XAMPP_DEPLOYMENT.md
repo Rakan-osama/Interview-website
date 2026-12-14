@@ -5,19 +5,19 @@ Prerequisite: P13 closed with evidence.
 ## Steps
 
 ### P14-S01
-- [ ] Prepare installation under C:\xampp\htdocs\backend-lab (adjust actual path); configure Apache DocumentRoot to public and deny private paths via all host aliases.
+- [x] Prepare installation under C:\xampp\htdocs\backend-lab (adjust actual path); configure Apache DocumentRoot to public and deny private paths via all host aliases.
 - Evidence: record changed files, commands/results and remaining risks in tracker.
 
 ### P14-S02
-- [ ] Configure .env, app key, DB, sessions and local assets; use Composer and Artisan only for setup/maintenance.
+- [x] Configure .env, app key, DB, sessions and local assets; use Composer and Artisan only for setup/maintenance.
 - Evidence: record changed files, commands/results and remaining risks in tracker.
 
 ### P14-S03
-- [ ] Import verified content and personal data into final DB; verify phpMyAdmin access and backup/restore.
+- [x] Import verified content and personal data into final DB; verify phpMyAdmin access and backup/restore.
 - Evidence: record changed files, commands/results and remaining risks in tracker.
 
 ### P14-S04
-- [ ] Restart Apache/MySQL and test without artisan serve, queue:work, npm, Node, Redis or Docker; test full workflow.
+- [x] Restart Apache/MySQL and test without artisan serve, queue:work, npm, Node, Redis or Docker; test full workflow.
 - Evidence: record changed files, commands/results and remaining risks in tracker.
 
 ### P14-S05
