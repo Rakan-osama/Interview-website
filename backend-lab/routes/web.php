@@ -43,6 +43,13 @@ Route::middleware('auth')->group(function () {
     Route::put('/notes/{note}', [NoteController::class, 'update'])->whereNumber('note')->name('notes.update');
     Route::delete('/notes/{note}', [NoteController::class, 'destroy'])->whereNumber('note')->name('notes.destroy');
     Route::get('/tasks', [TaskController::class, 'index'])->name('tasks');
+    Route::get('/tasks/create', [TaskController::class, 'create'])->name('tasks.create');
+    Route::post('/tasks', [TaskController::class, 'store'])->name('tasks.store');
+    Route::post('/tasks/suggestion', [TaskController::class, 'confirmSuggestion'])->name('tasks.suggestion.confirm');
+    Route::get('/tasks/{task}/edit', [TaskController::class, 'edit'])->whereNumber('task')->name('tasks.edit');
+    Route::patch('/tasks/{task}/status', [TaskController::class, 'move'])->whereNumber('task')->name('tasks.move');
+    Route::put('/tasks/{task}', [TaskController::class, 'update'])->whereNumber('task')->name('tasks.update');
+    Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])->whereNumber('task')->name('tasks.destroy');
     Route::get('/books', [BookController::class, 'index'])->name('books');
     Route::redirect('/dashboard', '/');
     Route::redirect('/progress', '/');

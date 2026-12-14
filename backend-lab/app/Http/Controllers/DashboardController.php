@@ -14,8 +14,8 @@ class DashboardController extends Controller
         $total = DB::table('lessons')->whereNull('retired_at')->count();
         $completed = DB::table('lesson_progress')->join('lessons', 'lessons.id', '=', 'lesson_progress.lesson_id')
             ->where('user_id', $user->id)->whereNotNull('completed_at')->whereNull('retired_at')->count();
-        $openTasks = DB::table('tasks')->where('user_id', $user->id)->where('status', '!=', 'done')->count();
-        $notes = DB::table('notes')->where('user_id', $user->id)->count();
+        $openTasks = DB::table('tasks')->where('user_id', $user->id)->where('status', '!=', 'done')->whereNull('deleted_at')->count();
+        $notes = DB::table('notes')->where('user_id', $user->id)->whereNull('deleted_at')->count();
 
         return view('dashboard', compact('total', 'completed', 'openTasks', 'notes', 'user'));
     }

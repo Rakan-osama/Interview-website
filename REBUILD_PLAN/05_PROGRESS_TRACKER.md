@@ -11,7 +11,7 @@
 | P06 Question engine | VERIFIED | S01 draft completion and exit gate | P06.md, 19 tests / 312 assertions, two database reconciliations and Edge | P07 S01 |
 | P07 Code editor | VERIFIED | S06 and exit gate | P07.md, 20 tests / 319 assertions and Edge at four widths | P08 S01 |
 | P08 My Notes | VERIFIED | S04 and exit gate | P08.md, 23 tests / 414 assertions, both database copies and Edge | P09 S01 |
-| P09 My Tasks | TODO | — | — | S01 |
+| P09 My Tasks | VERIFIED | S04 and exit gate | P09.md, 26 tests / 503 assertions, both database copies and Edge | P10 S01 |
 | P10 Books | TODO | — | — | S01 |
 | P11 Dashboard | TODO | — | — | S01 |
 | P12 Cleanup and performance | TODO | — | — | S01 |
@@ -425,3 +425,13 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P08 S03 VERIFIED. The scoped lesson action preselects both links. Related notes and reader links use the same records and remain owner-scoped. Laravel passed 23 tests with 414 assertions. S04 IN_PROGRESS.
 
 - P08 S04 and exit gate VERIFIED. Laravel passed 23 tests with 414 assertions. Edge passed CRUD, pinning, search, tags, code escaping and contextual navigation, with four-width reader and form checks. Both databases reconciled the original document and owners after synthetic cleanup. Continue P09 S01.
+
+- P09 S01 IN_PROGRESS. One imported dated To do task and no books in the replacement DB. P09.md records the model, board, transactional ordering and confirmed suggestion steps. Next action is implementing owner-scoped writes and rehearsing the additive task migration.
+
+- P09 S01 VERIFIED. Task writes support all fields, valid contextual links, completion transitions and recoverable deletion. Both schema copies reconciled. Laravel passed 24 tests with 451 assertions. S02 IN_PROGRESS.
+
+- P09 S02 VERIFIED. Edge moved a card with native drag and with a keyboard-only status submission. Completion survived reload and the board fit four widths. Laravel passed 24 tests with 451 assertions. S03 IN_PROGRESS.
+
+- P09 S03 VERIFIED. Owner-scoped placement persists, rejects stale moves and supports concurrent writes. Edge verified order after reload and two concurrent moves persisted. Laravel passed 25 tests with 476 assertions. XAMPP restarted with the existing Apache config and loopback MariaDB binding. S04 IN_PROGRESS.
+
+- P09 S04 and exit gate VERIFIED. Browser preview made zero tasks, confirmation made one and replay made zero. Four widths passed. The database constraint and eligibility checks preserve intentional task creation. Both databases passed 16 counts and 39 FK checks. Laravel passed 26 tests with 503 assertions. Continue P10 S01.

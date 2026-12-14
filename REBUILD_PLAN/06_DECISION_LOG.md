@@ -29,3 +29,5 @@ D011. 2026-12-14. P06. Store explicitly saved written practice drafts by owner a
 D012. 2026-12-14. P07. Keep the existing pinned CodeMirror 5 installation as the shared lightweight editor and add upstream static modes. The replacement serves all assets directly from Apache. Use curriculum results and local execution instructions because isolation requirements could not be demonstrated on the Windows host. Evidence in P07.md.
 
 D013. 2026-12-14. P08. Preserve the legacy note document while allowing Markdown edits. Render imported document blocks in the existing shared code editor and derive a lesson note's track from the parent lesson. Keep deleted notes recoverable in the database. Tags remain private to their owner. Evidence in P08.md.
+
+D014. 2026-12-14. P09. Use an owner-row transaction to serialize valid board position changes while preserving completion timestamps. Suggestions use private progress and require a separate confirmation. Preserve their original lesson identity for deduplication and soft-delete discarded tasks. Evidence in P09.md.

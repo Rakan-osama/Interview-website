@@ -51,4 +51,8 @@ h3 { font-size: 15px; font-weight: 650; }
 .code-editor { min-width: 0; max-width: 100%; }
 .code-editor .CodeMirror { font-size: 14px; border: 1px solid var(--line); height: 280px; }
 .note-content .code-editor { margin-bottom: 1rem; }
+.task-column { background: var(--bs-tertiary-bg); }
+.task-column.task-drop-target { outline: 2px solid var(--bs-primary); outline-offset: -2px; }
+.task-insert-before { box-shadow: 0 -3px var(--bs-primary); }
+[data-task-drag] { cursor: grab; }
 .workspace h1 { overflow-wrap: anywhere; }
