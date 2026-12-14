@@ -37,3 +37,5 @@ D015. 2026-12-14. P10. Use publisher-listed edition page counts and publisher-ba
 D016. 2026-12-14. P11. Require complete coverage at each populated level and all lower levels for a curriculum milestone. Review existing supported advanced exercises for Senior designation because all published lessons were labeled Junior or Mid-Level. Change only level metadata for selected exercises, with no changes to lesson content, identities or progress. Evidence in P11.md.
 
 D017. 2026-12-14. P11. Count lessons as unstudied until opened or manually completed, and calculate current MCQ weakness from the latest owner attempt. Bookmarks express an independent learner choice. Recommendations are optional and the existing task confirmation route controls task creation. Evidence in P11.md.
+
+D018. 2026-12-14. P12. Deploy only backend-lab/public and preserve the separate original application for rollback. Keep the framework and exercised test tools. Remove unused starter queue/console settings and the unused mocking development packages through Composer. Use owner-scoped projections and joins supported by measured route profiles. Evidence in P12.md.

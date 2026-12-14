@@ -21,7 +21,10 @@ class QuestionController extends Controller
         abort_if($lesson->retired_at !== null, 404);
 
         $questions = $lesson->questions()
-            ->withWhereHas('variants', fn ($variants) => $variants->forRoutinePractice()->orderBy('id'))
+            ->select(['questions.id', 'questions.title', 'questions.type'])
+            ->whereHas('variants', fn ($variants) => $variants->forRoutinePractice())
+            ->with(['variants' => fn ($variants) => $variants->forRoutinePractice()
+                ->select(['question_variants.id', 'question_id', 'details'])->orderBy('id')])
             ->withExists(['variants as has_curated_practice' => fn ($variants) => $variants->where('source_key', 'like', 'curated:%')])
             ->orderByDesc('has_curated_practice')
             ->orderBy('position')->orderBy('id')

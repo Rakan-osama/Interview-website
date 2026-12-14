@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Lesson;
-use App\Models\LessonProgress;
 use App\Models\User;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Collection;
@@ -49,12 +48,19 @@ class CurriculumProgress
 
     public function studyLinks(User $owner): array
     {
-        $visit = LessonProgress::with('lesson.group.track')->where('user_id', $owner->id)->whereNotNull('last_opened_at')
-            ->whereHas('lesson', fn ($query) => $query->whereNull('retired_at'))
-            ->orderByDesc('last_opened_at')->orderByDesc('lesson_id')->first();
-        $lesson = $visit?->lesson;
+        $visit = DB::table('lesson_progress as progress')
+            ->join('lessons', 'lessons.id', '=', 'progress.lesson_id')
+            ->join('lesson_groups', 'lesson_groups.id', '=', 'lessons.lesson_group_id')
+            ->join('tracks', 'tracks.id', '=', 'lesson_groups.track_id')
+            ->where('progress.user_id', $owner->id)->whereNotNull('progress.last_opened_at')->whereNull('lessons.retired_at')
+            ->orderByDesc('progress.last_opened_at')->orderByDesc('progress.lesson_id')
+            ->first([
+                'progress.lesson_id', 'progress.completed_at', 'lessons.title', 'lessons.slug',
+                'lessons.position as lesson_position', 'lesson_groups.id as group_id', 'lesson_groups.position as group_position',
+                'lesson_groups.track_id', 'tracks.slug as track_slug',
+            ]);
         $resume = $visit && $visit->completed_at === null
-            ? ['title' => $lesson->title, 'lesson' => $lesson->slug, 'track' => $lesson->group->track->slug]
+            ? ['title' => $visit->title, 'lesson' => $visit->slug, 'track' => $visit->track_slug]
             : null;
 
         $incomplete = Lesson::query()->join('lesson_groups', 'lesson_groups.id', '=', 'lessons.lesson_group_id')
@@ -62,16 +68,15 @@ class CurriculumProgress
             ->join('domains', 'domains.id', '=', 'tracks.domain_id')
             ->whereNull('lessons.retired_at')
             ->whereDoesntHave('progress', fn ($query) => $query->where('user_id', $owner->id)->whereNotNull('completed_at'))
-            ->when($resume, fn ($query) => $query->where('lessons.id', '!=', $lesson->id))
+            ->when($resume, fn ($query) => $query->where('lessons.id', '!=', $visit->lesson_id))
             ->orderBy('domains.position')->orderBy('domains.id')->orderBy('tracks.position')->orderBy('tracks.id')
             ->orderBy('lesson_groups.position')->orderBy('lesson_groups.id')->orderBy('lessons.position')->orderBy('lessons.id')
             ->select(['lessons.title', 'lessons.slug', 'tracks.slug as track_slug']);
         $next = null;
-        if ($lesson) {
-            $group = $lesson->group;
-            $next = (clone $incomplete)->where('tracks.id', $group->track_id)
+        if ($visit) {
+            $next = (clone $incomplete)->where('tracks.id', $visit->track_id)
                 ->whereRaw('(lesson_groups.position, lesson_groups.id, lessons.position, lessons.id) > (?, ?, ?, ?)',
-                    [$group->position, $group->id, $lesson->position, $lesson->id])->first();
+                    [$visit->group_position, $visit->group_id, $visit->lesson_position, $visit->lesson_id])->first();
         }
         $next ??= $incomplete->first();
 

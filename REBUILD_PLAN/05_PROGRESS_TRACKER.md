@@ -14,7 +14,7 @@
 | P09 My Tasks | VERIFIED | S04 and exit gate | P09.md, 26 tests / 503 assertions, both database copies and Edge | P10 S01 |
 | P10 Books | VERIFIED | S04 and exit gate | P10.md, publisher records, 29 tests / 646 assertions, both schemas and Edge | P11 S01 |
 | P11 Dashboard | VERIFIED | S05 and exit gate | P11.md, 34 tests / 721 assertions, both schemas and Edge | P12 S01 |
-| P12 Cleanup and performance | TODO | — | — | S01 |
+| P12 Cleanup and performance | VERIFIED | S05 and exit gate | P12.md, backup and Composer checks, route profiling and README | P13 S01 |
 | P13 Testing and security | TODO | — | — | S01 |
 | P14 XAMPP deployment | TODO | — | — | S01 |
 
@@ -455,3 +455,15 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P11 S04 VERIFIED. Unstudied lessons, private bookmarks and current MCQ weaknesses render independently. MariaDB confirmed both owners' latest-miss counts. Laravel passed 34 tests with 713 assertions. S05 IN_PROGRESS.
 
 - P11 S05 and exit gate VERIFIED. Edge covered zero state, manual completion and undo, bookmarks, MCQ review, optional recommendation and confirmed task preview at all four widths. Both schemas passed 19 counts and 41 FK checks. Laravel passed 34 tests with 721 assertions. Continue P12 S01.
+
+- P12 S01 IN_PROGRESS. The replacement has its own public root, lockfile, static browser assets and archived P00 inventory. Next action is verifying the preserved source artifacts and checking the runtime boundary against Apache.
+
+- P12 S01 VERIFIED. P00 checksums, 1,318 extraction hashes, restored definitions and 82,830 rows matched. Both Apache roots responded and the original tracked trees have no changes. S02 IN_PROGRESS.
+
+- P12 S02 VERIFIED. The replacement has no old frontend/cloud/container build tooling or queue worker. Removed unused queue backend settings and the stock console demo through recoverable Git changes. Laravel passed 34 tests with 721 assertions. S03 IN_PROGRESS.
+
+- P12 S03 VERIFIED. Composer removed unused Mockery, Hamcrest and old plugin permissions after disposable rehearsal and private recovery backup. No production package changed. Laravel passed 34 tests with 721 assertions, and all asset/license hashes matched. S04 IN_PROGRESS.
+
+- P12 S04 VERIFIED. Measured ten authenticated Apache routes with nine samples per version. Repeatable query reductions were 13 to 10 on Dashboard, 11 to 10 on Notes and 8 to 7 on Tasks. Reduced loaded payloads for note and practice lists. Laravel passed 34 tests with 721 assertions. S05 IN_PROGRESS.
+
+- P12 S05 and exit gate VERIFIED. README consolidates setup, import, verification and rollback. Apache rejects or cannot find private paths. Both database copies passed 19 counts and 41 FK checks. Continue P13 S01.

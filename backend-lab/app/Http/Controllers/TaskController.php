@@ -23,9 +23,11 @@ class TaskController extends Controller
     public function index(Request $request): View
     {
         $owner = $request->user();
-        $tasks = Task::ownedBy($owner)->with(['book:id,title', 'track:id,title,slug', 'lesson.group.track'])
-            ->orderBy('position')->orderBy('id')->get()
-            ->groupBy(fn (Task $task) => $task->status->value);
+        $rows = Task::ownedBy($owner)->with([
+            'book:id,title', 'lesson:id,title,slug,retired_at,lesson_group_id', 'lesson.group:id,track_id', 'lesson.group.track:id,slug',
+        ])->orderBy('position')->orderBy('id')->get();
+        $rows->whereNull('lesson_id')->load('track:id,title,slug');
+        $tasks = $rows->groupBy(fn (Task $task) => $task->status->value);
         $showSuggestion = $request->boolean('suggest');
         $suggestion = $showSuggestion ? $this->suggestion($owner) : null;
 

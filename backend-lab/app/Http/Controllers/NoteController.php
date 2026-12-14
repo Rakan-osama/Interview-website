@@ -18,12 +18,19 @@ use Illuminate\View\View;
 
 class NoteController extends Controller
 {
+    private const CONTEXT = [
+        'tags', 'book:id,title', 'lesson:id,title,slug,retired_at,lesson_group_id',
+        'lesson.group:id,track_id', 'lesson.group.track:id,slug',
+    ];
+
     public function index(Request $request): View
     {
         $owner = $request->user();
         $search = is_string($request->query('q')) ? Str::substr(trim($request->query('q')), 0, 160) : '';
         $tag = is_string($request->query('tag')) ? Str::substr($request->query('tag'), 0, 40) : '';
-        $query = Note::ownedBy($owner)->with(['tags', 'track', 'lesson.group.track', 'book:id,title']);
+        $query = Note::ownedBy($owner)->with(self::CONTEXT)
+            ->select(['notes.id', 'notes.title', 'notes.pinned', 'notes.updated_at', 'notes.lesson_id', 'notes.track_id', 'notes.book_id'])
+            ->selectRaw('SUBSTR(notes.body, 1, 161) AS body');
 
         if ($search !== '') {
             $pattern = '%'.strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
@@ -43,6 +50,7 @@ class NoteController extends Controller
 
         $notes = $query->orderByDesc('pinned')->latest('updated_at')->orderByDesc('id')->paginate(15)
             ->appends(array_filter(['q' => $search, 'tag' => $tag], fn (string $filter) => $filter !== ''));
+        $notes->getCollection()->whereNull('lesson_id')->load('track:id,title,slug');
         $tags = Tag::where('user_id', $owner->id)->whereHas('notes', fn ($notes) => $notes->ownedBy($owner))
             ->orderBy('name')->pluck('name');
 
@@ -70,7 +78,10 @@ class NoteController extends Controller
 
     public function show(Request $request, string $note): View
     {
-        $note = Note::ownedBy($request->user())->with(['tags', 'track', 'lesson.group.track', 'book:id,title'])->findOrFail($note);
+        $note = Note::ownedBy($request->user())->with(self::CONTEXT)->findOrFail($note);
+        if ($note->lesson_id === null) {
+            $note->load('track:id,title,slug');
+        }
 
         return view('notes.show', compact('note'));
     }
