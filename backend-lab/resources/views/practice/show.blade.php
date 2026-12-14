@@ -16,13 +16,7 @@
             @endif
         @else
             @unless ($variant->isWithdrawn())
-                @if (isset($referenceAnswer['code']) || in_array($artifact['language'] ?? '', ['php', 'sql'], true))
-                    <label for="practice-answer" class="form-label mt-3">Your code (optional, unsaved)</label>
-                    <div class="mb-3"><x-code-editor id="practice-answer" :language="$artifact['language'] ?? 'php'" label="Your code (optional, unsaved)" /></div>
-                @else
-                    <label for="practice-answer" class="form-label">Your answer (optional, unsaved)</label>
-                    <textarea id="practice-answer" class="form-control mb-3" rows="5"></textarea>
-                @endif
+                @include('practice.written-draft')
             @endunless
             <details>
                 <summary>Show Professional Answer</summary>

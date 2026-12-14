@@ -30,6 +30,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/', 'index')->name('practice.index');
             Route::get('/{variant}', 'show')->name('practice.show');
             Route::post('/{variant}/attempts', 'storeAttempt')->name('practice.attempt');
+            Route::put('/{variant}/draft', 'saveDraft')->name('practice.draft');
         });
     Route::get('/tracks/{track:slug}/groups/{group:slug}/review/next', [GroupPracticeController::class, 'next'])
         ->scopeBindings()->name('groups.practice.next');

@@ -38,12 +38,49 @@ class QuestionPracticeTest extends TestCase
             ->assertSee('Show Professional Answer')
             ->assertSee('<script>Reference answer</script>')
             ->assertDontSee('<script>Reference answer</script>', false)
-            ->assertSee('Your answer (optional, unsaved)')
-            ->assertSee('<textarea id="practice-answer" class="form-control mb-3" rows="5"></textarea>', false);
+            ->assertSee('Your answer (optional)')
+            ->assertSee('<textarea id="practice-answer" name="written_draft" class="form-control mb-2" rows="5">', false);
         $this->post($path.'/'.$question.'/attempts', ['submission_id' => (string) Str::uuid(), 'options' => [$option]])->assertNotFound();
         $this->get($path.'/'.$otherQuestion)->assertNotFound();
         $this->get('/tracks/storage/lessons/requests/practice/'.$question)->assertNotFound();
         $this->get('/tracks/web/lessons/archived/practice/'.$archivedQuestion)->assertNotFound();
+        $this->assertDatabaseCount('mcq_attempts', 0);
+        $this->assertDatabaseCount('draft_answers', 0);
+        $this->assertDatabaseCount('question_variant_drafts', 0);
+    }
+
+    public function test_written_drafts_are_opt_in_private_and_preserve_code_bytes(): void
+    {
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
+        $lesson = $this->lesson('web', 'requests');
+        $variant = $this->variant($lesson, 'artifact_analysis', 'Review the boundary');
+        $choice = $this->variant($lesson, 'single_choice', 'Choose the response');
+        $foreign = $this->variant($this->lesson('web', 'responses'), 'short_answer', 'Another lesson');
+        DB::table('question_variants')->where('id', $variant)->update([
+            'details' => json_encode(['artifact' => ['language' => 'php', 'content' => '<?php echo 1;']], JSON_THROW_ON_ERROR),
+        ]);
+        $base = '/tracks/web/lessons/requests/practice/';
+        $path = $base.$variant;
+        $draft = "\n    echo '<script>draft</script>';  \n";
+
+        $this->put($path.'/draft', ['written_draft' => $draft])->assertRedirect('/login');
+        $this->actingAs($owner)->get($path)->assertOk()->assertSee('Show Professional Answer');
+        $this->assertDatabaseCount('question_variant_drafts', 0);
+        $this->put($base.$foreign.'/draft', ['written_draft' => $draft])->assertNotFound();
+        $this->put($base.$choice.'/draft', ['written_draft' => $draft])->assertNotFound();
+        $this->put($path.'/draft?review=all', ['written_draft' => $draft, 'user_id' => $other->id])
+            ->assertRedirect($path.'?review=all');
+        $this->assertDatabaseHas('question_variant_drafts', [
+            'user_id' => $owner->id, 'question_variant_id' => $variant, 'body' => $draft,
+        ]);
+        $this->get($path)->assertOk()->assertSee('Draft saved')->assertSee('<script>draft</script>')
+            ->assertDontSee('<script>draft</script>', false);
+        $this->actingAs($other)->get($path)->assertOk()->assertDontSee('draft&lt;/script&gt;', false);
+        $this->put($path.'/draft', ['written_draft' => 'Separate draft'])->assertRedirect($path);
+        $this->actingAs($owner)->put($path.'/draft', ['written_draft' => ''])->assertRedirect($path);
+        $this->assertDatabaseMissing('question_variant_drafts', ['user_id' => $owner->id, 'question_variant_id' => $variant]);
+        $this->assertDatabaseHas('question_variant_drafts', ['user_id' => $other->id, 'question_variant_id' => $variant, 'body' => 'Separate draft']);
         $this->assertDatabaseCount('mcq_attempts', 0);
         $this->assertDatabaseCount('draft_answers', 0);
     }

@@ -23,3 +23,5 @@ D008 · 2026-12-13 · P06 · Grade the two imported choice types only. Preserve 
 D009 · 2026-12-14 · P06 · Consolidate choice assessments in routine selection when their lesson, prompt, candidate inputs and grading agree exactly. Keep each original question and historical link. Surface distinct feedback after an authorized submission. Similar wording and differing open-ended answers still require editorial review. Evidence P06.md.
 
 D010 · 2026-12-14 · P06 · Withdraw identified rubric placeholders and choices with a complete generic template signature from new scoring. Keep their original records and historical results. Store the editorial reason on the variant, with the repeatable manifest as publication input. Each affected lesson retains a routine choice question. Evidence P06.md.
+
+D011. 2026-12-14. P06. Store explicitly saved written practice drafts by owner and variant. Keep the imported lesson-level draft as a separate read-only reference. Saving, clearing and revealing leave assessment history untouched. Preserve whitespace for code answers. Evidence in P06.md.

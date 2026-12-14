@@ -59,7 +59,33 @@ class QuestionController extends Controller
             'referenceAnswer' => !$variant->question->type->isChoice() || $attempt ? $variant->referenceAnswer() : [],
             'alternateFeedback' => !$variant->question->type->isChoice() || $attempt ? $variant->alternateFeedback() : [],
             'reviewMode' => $this->reviewMode($request),
+            'draft' => !$variant->question->type->isChoice() && !$variant->isWithdrawn()
+                ? DB::table('question_variant_drafts')->where(['user_id' => $request->user()->id, 'question_variant_id' => $variant->id])->value('body')
+                : null,
         ]);
+    }
+
+    public function saveDraft(Request $request, Track $track, Lesson $lesson, QuestionVariant $variant): RedirectResponse
+    {
+        abort_if($lesson->retired_at !== null || $variant->question->type->isChoice(), 404);
+        abort_if($variant->isWithdrawn(), 410);
+
+        $input = $request->validate(['written_draft' => 'present|nullable|string|max:20000']);
+        $body = $input['written_draft'];
+        $key = ['user_id' => $request->user()->id, 'question_variant_id' => $variant->id];
+        if ($body === null || trim($body) === '') {
+            DB::table('question_variant_drafts')->where($key)->delete();
+            $status = 'Draft cleared';
+        } else {
+            DB::table('question_variant_drafts')->upsert([
+                $key + ['body' => $body, 'created_at' => now(), 'updated_at' => now()],
+            ], ['user_id', 'question_variant_id'], ['body', 'updated_at']);
+            $status = 'Draft saved';
+        }
+
+        return redirect()->route('practice.show', array_filter([
+            $track->slug, $lesson->slug, $variant, 'review' => $this->reviewMode($request),
+        ]))->with('practice_status', $status);
     }
 
     public function storeAttempt(Request $request, Track $track, Lesson $lesson, QuestionVariant $variant): RedirectResponse

@@ -8,7 +8,7 @@
 | P03 UI and navigation | VERIFIED | S05 | c187518 | P04 S01 |
 | P04 Learning engine | VERIFIED | S05 | 85504ee | P05 S01 |
 | P05 Curriculum rebuild | VERIFIED | S05 and exit gate | P05.md, B054, published-coverage.csv and full verifier rerun | P06 S01 |
-| P06 Question engine | IN_PROGRESS | S06 B006 and written equivalences | 1203 written links added; 6830 total links reconciled | finish explicit saved written drafts and run the full P06 acceptance gate |
+| P06 Question engine | VERIFIED | S01 draft completion and exit gate | P06.md, 19 tests / 312 assertions, two database reconciliations and Edge | P07 S01 |
 | P07 Code editor | TODO | — | — | S01 |
 | P08 My Notes | TODO | — | — | S01 |
 | P09 My Tasks | TODO | — | — | S01 |
@@ -399,3 +399,5 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P06 S06 scaffold disposition VERIFIED. 760 exact written scaffolds removed from routine practice. All 380 affected lessons retain another written exercise and originals remain reachable with answer reveal. Both databases reconciled 2,408 withdrawals total. Laravel passed 17 tests and 277 assertions. Next action: group exact written inputs while preserving every distinct explanation and code sample.
 
 - P06 S06 written input grouping VERIFIED. Both MariaDB copies matched 1,203 written links, bringing all links to 6,830. Alternate explanations and code remain accessible after an ungraded reveal. Laravel passed 18 tests and 287 assertions. Acceptance review found S01 still requires explicit opt-in written draft saving for new questions. Preserve the 12 lesson-level originals and implement private per-variant drafts before the exit gate.
+
+- P06 S01 optional drafts and exit gate VERIFIED. Private drafts preserve code and create no attempts. All six batch verifiers passed with 63 variants and 46 executed fixtures. Both MariaDB copies passed 16 counts and 38 foreign-key checks after browser fixture cleanup. Edge passed four widths, empty written reveal, draft reload, both MCQ formats and incorrect group review. Laravel passed 19 tests with 312 assertions. Continue P07 S01.
