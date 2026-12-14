@@ -8,7 +8,7 @@
 | P03 UI and navigation | VERIFIED | S05 | c187518 | P04 S01 |
 | P04 Learning engine | VERIFIED | S05 | 85504ee | P05 S01 |
 | P05 Curriculum rebuild | VERIFIED | S05 and exit gate | P05.md, B054, published-coverage.csv and full verifier rerun | P06 S01 |
-| P06 Question engine | IN_PROGRESS | S06 B005 and near-match review | 53 curated variants, 125 near-match pairs dispositioned | S06 B006 at sql-indexed-date-ranges-and-query-plans and review repeated open-ended families |
+| P06 Question engine | IN_PROGRESS | S06 B006 | 63 curated variants and 140 options reconciled | S06 review repeated open-ended assessments and scaffold artifacts, then B007 at last-item-in-stock-1 |
 | P07 Code editor | TODO | — | — | S01 |
 | P08 My Notes | TODO | — | — | S01 |
 | P09 My Tasks | TODO | — | — | S01 |
@@ -393,3 +393,5 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P06 S06 B005 VERIFIED. Published ten variants and 24 options. Four PHP fixture cases passed, including actual SQLite before and after query plans and tied ordering. Both MariaDB copies reconciled 53 curated variants, 128 options, 5,627 repeat links and 1,648 withdrawals. Laravel passed 16 tests and 266 assertions. Next action is to record the distinct concepts in the 125 routine near-match pairs.
 
 - P06 S06 near-match disposition VERIFIED for the 125 routine candidate pairs across 21 lessons. All retained as distinct tasks after comparing prompt deltas and keyed answers. Complete editorial evidence is in question-near-matches.csv and P06.md. Resume B006 at sql-indexed-date-ranges-and-query-plans and assess repeated open-ended families.
+
+- P06 S06 B006 VERIFIED. Ten query and delivery variants added with 12 options. Four SQLite-backed PHP cases passed. Both MariaDB copies reconciled 63 curated variants, 140 options, and preserved source content. Laravel passed 16 tests and 266 assertions. Next action: separate genuine alternate written explanations from identical exercise inputs and disposition confirmed scaffold artifacts.

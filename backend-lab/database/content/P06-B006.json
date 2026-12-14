@@ -1,0 +1,208 @@
+[
+  {
+    "key": "sqlite-boundary-in-day-range",
+    "question_source_key": "01M8WECBM5SMEM4XKBJ16NRNDF",
+    "type": "artifact_analysis",
+    "title": "Keep exactly one UTC day in an indexed query",
+    "prompt": "An events API filters UTC timestamps by applying date() to an indexed column. Change the query to use an indexable range and keep midnight of the following day outside the result.",
+    "reference": "https://sqlite.org/queryplanner.html",
+    "answer": {
+      "direct": "Use the half-open interval from the requested midnight through, but excluding, the next midnight. Comparing the stored timestamp values directly lets SQLite use the ordinary index. Confirm rows on both boundaries.",
+      "code": "<?php\ndeclare(strict_types=1);\n\n$db=new PDO('sqlite::memory:');\n$db->exec(\"CREATE TABLE events(id INTEGER PRIMARY KEY, recorded_at TEXT NOT NULL); CREATE INDEX events_date ON events(recorded_at); INSERT INTO events VALUES (1,'2025-03-31 23:59:59'),(2,'2025-04-01 00:00:00'),(3,'2025-04-01 23:59:59'),(4,'2025-04-02 00:00:00')\");\n$sql='SELECT id FROM events WHERE recorded_at>=? AND recorded_at<? ORDER BY recorded_at';\n$bounds=['2025-04-01 00:00:00','2025-04-02 00:00:00'];\n$query=$db->prepare($sql); $query->execute($bounds);\necho implode(',', $query->fetchAll(PDO::FETCH_COLUMN)),PHP_EOL;\n$plan=$db->prepare('EXPLAIN QUERY PLAN '.$sql); $plan->execute($bounds);\necho str_contains(implode(' ',array_column($plan->fetchAll(PDO::FETCH_ASSOC),'detail')),'SEARCH')?'range search':'scan',PHP_EOL;\n"
+    },
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\ndeclare(strict_types=1);\n\n$db=new PDO('sqlite::memory:');\n$db->exec(\"CREATE TABLE events(id INTEGER PRIMARY KEY, recorded_at TEXT NOT NULL); CREATE INDEX events_date ON events(recorded_at); INSERT INTO events VALUES (1,'2025-03-31 23:59:59'),(2,'2025-04-01 00:00:00'),(3,'2025-04-01 23:59:59'),(4,'2025-04-02 00:00:00')\");\n$sql=\"SELECT id FROM events WHERE date(recorded_at)='2025-04-01' ORDER BY recorded_at\";\necho implode(',', $db->query($sql)->fetchAll(PDO::FETCH_COLUMN)),PHP_EOL;\n$plan=implode(' ',array_column($db->query('EXPLAIN QUERY PLAN '.$sql)->fetchAll(PDO::FETCH_ASSOC),'detail'));\necho str_contains($plan,'SEARCH')?'range search':'scan',PHP_EOL;\n"
+      }
+    },
+    "verification": {
+      "observed": "2,3\nscan",
+      "expected": "2,3\nrange search",
+      "extensions": [
+        "pdo_sqlite"
+      ]
+    }
+  },
+  {
+    "key": "report-slow-after-query-completes",
+    "question_source_key": "01M8QAYA187J653KNHWSDXPZKV",
+    "type": "production_incident",
+    "title": "Find the wait after the query completes",
+    "prompt": "A report endpoint takes 1,600 ms. Connection checkout takes 20 ms, the SQL completes in 90 ms, and the application spends 1,350 ms serializing the response. What should the first experiment measure?",
+    "reference": "https://laravel.com/docs/13.x/database#monitoring-your-databases",
+    "answer": {
+      "direct": "Measure row count, payload bytes, serialization work and memory. Keep query filters and data constant while comparing the same logical response using fewer fields or a smaller page permitted by the contract. This isolates the largest measured component instead of assuming the database is slow."
+    }
+  },
+  {
+    "key": "soft-delete-restore-collision",
+    "question_source_key": "01M8QAYA2MJP3CBXSQAR21S1KW",
+    "type": "multiple_choice",
+    "title": "Restore safely when a slug has been reused",
+    "prompt": "In SQLite a partial unique index enforces unique slugs only on active rows. A soft-deleted article's slug is reused, then the old article is restored. Which behaviors preserve the invariant?",
+    "reference": "https://sqlite.org/partialindex.html",
+    "answer": {
+      "direct": "Keep the constraint on active rows. Restoring the deleted article with the now-occupied slug must fail unless the caller chooses a different valid slug as part of the operation."
+    },
+    "options": [
+      [
+        "Check restore under the same active-row unique constraint.",
+        true,
+        "Restore changes the old record so it participates in the constraint again."
+      ],
+      [
+        "Surface the conflict or require a new slug before restoring.",
+        true,
+        "Either response avoids two active articles with the same slug."
+      ],
+      [
+        "Allow the restore because the row was created first.",
+        false,
+        "Earlier creation does not grant a unique-key exemption."
+      ],
+      [
+        "Temporarily drop the unique constraint during restore.",
+        false,
+        "The operation could commit an invalid state and invite concurrent conflicts."
+      ]
+    ]
+  },
+  {
+    "key": "sqlite-restore-partial-uniqueness",
+    "question_source_key": "01M8QAYA322CF5E401N00M5RNM",
+    "type": "artifact_analysis",
+    "title": "Keep a failed restoration atomic",
+    "prompt": "A test SQLite database has a deleted page and an active page sharing one slug. The restore command clears deleted_at. Show how to enforce active-only uniqueness and preserve the old row when that update conflicts.",
+    "reference": "https://sqlite.org/partialindex.html",
+    "answer": {
+      "direct": "Create a partial unique index for rows where deleted_at is null. Treat the duplicate error as an application conflict. The rejected update leaves the old row deleted.",
+      "code": "<?php\ndeclare(strict_types=1);\n\n$db=new PDO('sqlite::memory:');\n$db->exec(\"CREATE TABLE pages(id INTEGER PRIMARY KEY,slug TEXT NOT NULL,deleted_at TEXT); CREATE UNIQUE INDEX unique_live_slug ON pages(slug) WHERE deleted_at IS NULL; INSERT INTO pages VALUES(1,'intro','2025-01-01'),(2,'intro',NULL)\");\ntry { $db->exec('UPDATE pages SET deleted_at=NULL WHERE id=1'); } catch (PDOException $error) { echo $error->getCode(),PHP_EOL; }\necho $db->query('SELECT COUNT(*) FROM pages WHERE deleted_at IS NULL')->fetchColumn(),PHP_EOL;\n"
+    },
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\ndeclare(strict_types=1);\n\n$db=new PDO('sqlite::memory:');\n$db->exec(\"CREATE TABLE pages(id INTEGER PRIMARY KEY,slug TEXT NOT NULL,deleted_at TEXT); INSERT INTO pages VALUES(1,'intro','2025-01-01'),(2,'intro',NULL); UPDATE pages SET deleted_at=NULL WHERE id=1\");\necho $db->query('SELECT COUNT(*) FROM pages WHERE deleted_at IS NULL')->fetchColumn(),PHP_EOL;\n"
+      }
+    },
+    "verification": {
+      "observed": "2",
+      "expected": "23000\n1",
+      "extensions": [
+        "pdo_sqlite"
+      ]
+    }
+  },
+  {
+    "key": "editor-lock-short-lifetime",
+    "question_source_key": "01M8QAYA4Y3FXPRAQM6097JKST",
+    "type": "single_choice",
+    "title": "Keep an edit form open without holding a row lock",
+    "prompt": "A manager may keep an invoice form open for 30 minutes. Low-contention concurrent changes should be detected when the manager submits. Which strategy fits?",
+    "reference": "https://www.postgresql.org/docs/current/explicit-locking.html",
+    "answer": {
+      "direct": "Use a version carried by the form and enforce it in the saved update. A conflict can be shown to the manager for review. Keep database transactions short."
+    },
+    "options": [
+      [
+        "Compare the loaded version with the current version in the update predicate.",
+        true,
+        "Optimistic concurrency detects a stale submission without locking during editing."
+      ],
+      [
+        "Hold an exclusive row lock from form open through submit.",
+        false,
+        "The lock would block other work for the full human editing interval."
+      ],
+      [
+        "Always overwrite the most recent state.",
+        false,
+        "A valid concurrent change can disappear."
+      ],
+      [
+        "Read the version after updating without using it in the predicate.",
+        false,
+        "The guard would run after the potentially destructive write."
+      ]
+    ]
+  },
+  {
+    "key": "pool-timeout-control-load",
+    "question_source_key": "01M8QAYA9DKRCZ9TBAVRCY3453",
+    "type": "production_incident",
+    "title": "Address pool pressure without multiplying it",
+    "prompt": "Requests wait 800 ms for a connection but SQL averages 45 ms. The database is already at its connection cap and six worker pods open their own pools. What change should you try first, and what evidence would support it?",
+    "reference": "https://laravel.com/docs/13.x/database#monitoring-your-databases",
+    "answer": {
+      "direct": "Reduce simultaneous connection demand or pool allocation per worker under a controlled load. Check checkout wait percentiles, active database sessions, transaction duration, successful throughput and errors. Adding workers or enlarging every local pool can increase pressure on the same cap."
+    }
+  },
+  {
+    "key": "mysql-inner-rows-per-loop",
+    "question_source_key": "01M9PMBARP2JAXQ5ACR0J3SFS3",
+    "type": "short_answer",
+    "title": "Read rows per loop in EXPLAIN ANALYZE",
+    "prompt": "An illustrative MySQL 8.4 trace reports actual rows=3 loops=120 for the inner node of a nested loop. How many rows does the inner node emit overall, and what can that number not tell you about rows examined?",
+    "reference": "https://dev.mysql.com/doc/refman/8.4/en/explain.html",
+    "answer": {
+      "direct": "The actual rows field is a per-loop average, so about 360 rows are emitted. This does not prove 360 input rows were examined. A filter or an intervening iterator may process more inputs before emitting its results."
+    }
+  },
+  {
+    "key": "mysql-index-order-spans-tenants",
+    "question_source_key": "01M9PMBASCMGEVKJJFFE7AMP47",
+    "type": "short_answer",
+    "title": "Explain a sort with a composite index",
+    "prompt": "An index orders invoices by (tenant_id, recorded_at). An IN filter returns rows from several tenants, and the report requires one global recorded_at ordering. Why might a sort remain?",
+    "reference": "https://dev.mysql.com/doc/refman/8.4/en/order-by-optimization.html",
+    "answer": {
+      "direct": "The index orders the timestamp inside each tenant group, not globally across tenants. A plan using that index can retrieve the groups efficiently and still need a sort or merge for the requested global timestamp order. Measure the complete plan for the actual filter cardinality."
+    }
+  },
+  {
+    "key": "mysql-first-estimate-divergence",
+    "question_source_key": "01M9PMBAT2W8T157A67G4VM0TK",
+    "type": "short_answer",
+    "title": "Locate the first estimate divergence",
+    "prompt": "MySQL estimates one tenant-filtered invoice per customer but EXPLAIN ANALYZE reports an average of 70. The final join also has a large error. What should you investigate first?",
+    "reference": "https://dev.mysql.com/doc/refman/8.4/en/optimizer-statistics.html",
+    "answer": {
+      "direct": "Inspect the earlier filter estimate rather than starting at the final join. Compare actual distributions and the chosen index statistics against the relevant tenant and predicates. Check whether skew, correlated columns or stale statistics may explain the early error, and verify any change by comparing the same plan and workload."
+    }
+  },
+  {
+    "key": "webhook-claim-before-recording",
+    "question_source_key": "01M8QAYAMF1M1R4PKXJ394342X",
+    "type": "multiple_choice",
+    "title": "Handle concurrent verified webhook redelivery",
+    "prompt": "Two workers receive the same already-verified invoice delivery ID. Which changes keep exactly one local invoice action even when both workers start before either one commits?",
+    "reference": "https://laravel.com/docs/13.x/database#database-transactions",
+    "answer": {
+      "direct": "Protect the stable incoming delivery ID with a unique constraint. In the same transaction, claim the delivery and persist the corresponding local action. If the action must reach another system, use a durable intent and an idempotent consumer."
+    },
+    "options": [
+      [
+        "Enforce the delivery identity with a unique database constraint.",
+        true,
+        "Only one transaction can own the verified delivery claim."
+      ],
+      [
+        "Persist both the claim and local invoice action in the same transaction.",
+        true,
+        "A failure does not leave a committed claim without its action."
+      ],
+      [
+        "Check first for an existing delivery and then insert without a constraint.",
+        false,
+        "Concurrent workers can both pass the initial check."
+      ],
+      [
+        "Use a per-process variable to remember IDs.",
+        false,
+        "Concurrent processes and restarts do not share the same memory."
+      ]
+    ]
+  }
+]
