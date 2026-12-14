@@ -100,4 +100,13 @@ if ($curated) {
     }
     echo count($curated)." curated variants and $curatedOptions options matched the content\n";
 }
+if (in_array('--question-withdrawals', $argv, true)) {
+    $expected = json_decode(file_get_contents(__DIR__.'/../backend-lab/database/content/question-withdrawals.json'), true, flags: JSON_THROW_ON_ERROR);
+    $stored = $db->query("SELECT source_key, withdrawal_reason FROM question_variants
+        WHERE withdrawal_reason IS NOT NULL")->fetchAll(PDO::FETCH_KEY_PAIR);
+    ksort($expected);
+    ksort($stored);
+    if ($stored !== $expected) throw new RuntimeException('Question withdrawals differ from published dispositions');
+    echo count($stored)." withdrawn source variants matched the editorial manifest\n";
+}
 echo count($counts)." counts, ".count($keys)." FK checks, lesson, question, option, owner and history comparisons passed\n";

@@ -121,6 +121,36 @@ fs.writeFileSync('backend-lab/database/content/question-duplicates.json', JSON.s
 fs.writeFileSync('backend-lab/database/content/question-choice-equivalents.json', JSON.stringify(equivalentChoiceVariants, null, 2) + '\n')
 console.log('Byte-identical active practice variants to omit by default:', Object.keys(duplicateVariants).length)
 console.log('Equivalent choice variants with different feedback:', Object.keys(equivalentChoiceVariants).length)
+
+const activeLessons = new Set(inventory.filter(row => row.disposition === 'Pending review').map(row => row.source))
+const activeChoices = questions.filter(row => activeLessons.has(row.lesson_id) && choiceTypes.has(row.type))
+const withdrawals = {}
+for (const row of activeChoices.sort((left, right) => left.id.localeCompare(right.id))) {
+    const options = optionsByQuestion[row.id]
+    const wrong = options.filter(option => option.is_correct === 0).map(option => option.text)
+    const topic = wrong.map(text => text.match(/^Use (.+) because mature systems use it, without documenting constraints\.$/))
+        .find(Boolean)?.[1]
+    if (options.some(option => /^Criterion(?:\s+\d+)?$/i.test(option.text.trim()))) {
+        withdrawals[row.id] = 'rubric_placeholder'
+    } else if (row.type === 'single_choice' && topic && wrong.length === 3
+        && row.prompt.startsWith(`Which answer best demonstrates production-ready understanding of ${topic} in `)
+        && wrong.includes(`Add ${topic} everywhere now so future scale is automatically handled.`)
+        && wrong.includes(`Treat ${topic} as an implementation detail that requires no tests or operational signals.`)) {
+        withdrawals[row.id] = 'generic_distractors'
+    } else if (row.type === 'multiple_choice' && wrong.length === 2
+        && /^For .+, select every action that makes the implementation defensible in production\.$/.test(row.prompt)
+        && wrong.includes('Hide partial failures so the happy-path metric remains green.')
+        && wrong.includes('Copy another system’s architecture without checking workload or ownership constraints.')) {
+        withdrawals[row.id] = 'generic_distractors'
+    }
+}
+const available = activeChoices.filter(row => !duplicateVariants[row.id] && !equivalentChoiceVariants[row.id])
+const affected = new Set(available.filter(row => withdrawals[row.id]).map(row => row.lesson_id))
+const remaining = new Set(available.filter(row => !withdrawals[row.id]).map(row => row.lesson_id))
+for (const lesson of affected) assert.ok(remaining.has(lesson), `Withdrawal would remove all routine choice practice from ${lesson}`)
+fs.writeFileSync('backend-lab/database/content/question-withdrawals.json', JSON.stringify(withdrawals, null, 2) + '\n')
+console.log('Confirmed withdrawals:', Object.keys(withdrawals).length, 'source variants,',
+    available.filter(row => withdrawals[row.id]).length, 'routine variants across', affected.size, 'lessons')
 for (const [state, rows] of Object.entries(Object.groupBy(summary, row => row.source_state))) {
     const measures = Object.keys(rows[0]).slice(3)
     console.log(state, rows.length, Object.fromEntries(measures.map(name => [

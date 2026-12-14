@@ -8,7 +8,7 @@
 | P03 UI and navigation | VERIFIED | S05 | c187518 | P04 S01 |
 | P04 Learning engine | VERIFIED | S05 | 85504ee | P05 S01 |
 | P05 Curriculum rebuild | VERIFIED | S05 and exit gate | P05.md, B054, published-coverage.csv and full verifier rerun | P06 S01 |
-| P06 Question engine | IN_PROGRESS | S06 B004 | 43 curated variants and 104 options reconciled | S06 review canned choice distractors across original lessons; then B005 starts at cursor-pagination-6 |
+| P06 Question engine | IN_PROGRESS | S06 B004 and template withdrawals | 43 curated variants, 1648 withdrawals, 2115 routine choice variants | S06 B005 review pagination, authentication and API reliability from cursor-pagination-6 |
 | P07 Code editor | TODO | — | — | S01 |
 | P08 My Notes | TODO | — | — | S01 |
 | P09 My Tasks | TODO | — | — | S01 |
@@ -387,3 +387,5 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P06 S06 confirmed placeholder disposition VERIFIED. Both abstraction variants with literal rubric choices are withdrawn from new scores. Original results remain accessible to their owners. MariaDB confirmed both source IDs and the available curated carrier variant. Laravel passed 16 tests with 266 assertions. B004 starts at laravel-application-structure.
 
 - P06 S06 B004 VERIFIED. Published 11 Laravel architecture and API variants with 24 options. Six PHP cases executed, including Laravel Pipeline and JsonResource. Both MariaDB copies reconciled 43 curated variants and 104 added options. Laravel passed 16 tests and 266 assertions. Next action: verify the two generic distractor families and preserve their original assessments while excluding confirmed templates from new scoring.
+
+- P06 S06 generic choice template disposition VERIFIED. 1,648 source variants met complete literal matching rules, including both previously withdrawn rubric placeholders. 1,143 had been available in routine selection. All 412 affected lessons retain a routine choice. Both databases matched the editorial manifest and preserved all original content and attempts. Laravel passed 16 tests and 266 assertions. Next action is B005 at cursor-pagination-6 and review of remaining near-match candidate families.

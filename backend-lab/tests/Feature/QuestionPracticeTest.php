@@ -276,8 +276,7 @@ class QuestionPracticeTest extends TestCase
         $learner = User::factory()->create();
         $lesson = $this->lesson('web', 'requests');
         $variant = $this->variant($lesson, 'single_choice', 'Withdrawn placeholder');
-        DB::table('question_variants')->where('id', $variant)->update(['source_key' => 'fixture-withdrawn']);
-        config(['question-practice.withdrawn_variants' => ['fixture-withdrawn']]);
+        DB::table('question_variants')->where('id', $variant)->update(['withdrawal_reason' => 'rubric_placeholder']);
         $wrong = $this->option($variant, false, 'Wrong option');
         $this->option($variant, true, 'Correct option text');
         $attempt = DB::table('mcq_attempts')->insertGetId([

@@ -22,13 +22,12 @@ class QuestionVariant extends Model
     #[Scope]
     protected function availableForPractice(Builder $query): void
     {
-        $query->where(fn (Builder $variants) => $variants->whereNull('question_variants.source_key')
-            ->orWhereNotIn('question_variants.source_key', config('question-practice.withdrawn_variants')));
+        $query->whereNull('question_variants.withdrawal_reason');
     }
 
     public function isWithdrawn(): bool
     {
-        return in_array($this->source_key, config('question-practice.withdrawn_variants'), true);
+        return $this->withdrawal_reason !== null;
     }
 
     public function displayTitle(): string
