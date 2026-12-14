@@ -8,7 +8,7 @@
 | P03 UI and navigation | VERIFIED | S05 | c187518 | P04 S01 |
 | P04 Learning engine | VERIFIED | S05 | 85504ee | P05 S01 |
 | P05 Curriculum rebuild | VERIFIED | S05 and exit gate | P05.md, B054, published-coverage.csv and full verifier rerun | P06 S01 |
-| P06 Question engine | IN_PROGRESS | S06 B002 publication | 22 curated variants and 56 options on both MariaDB copies | S06 review same-choice prompt families with distinct feedback and curate B003 |
+| P06 Question engine | IN_PROGRESS | S06 choice equivalence and B002 | 5627 verified source links and 22 curated variants | S06 B003 review encapsulation, abstraction and object contracts |
 | P07 Code editor | TODO | — | — | S01 |
 | P08 My Notes | TODO | — | — | S01 |
 | P09 My Tasks | TODO | — | — | S01 |
@@ -379,3 +379,5 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P06 S06 B001 VERIFIED. Published 12 PHP Fundamentals variants with 28 validated options. Thirteen executable cases passed and both MariaDB copies retained 3,306 duplicate links and passed 16 counts and 36 foreign-key checks. Laravel passed 14 tests and 248 assertions, and the disposable curated route rehearsal passed 13 assertions. B002 starts with datetimeimmutable-12.
 
 - P06 S06 B002 VERIFIED. Published ten variants and 28 options across eight PHP Fundamentals lessons. The 11 PHP fixture runs, two disposable publication runs, replacement reconciliation and 14 Laravel tests (248 assertions) passed. Next action is to group same-choice assessment candidates with differing answer payloads and continue B003 at encapsulation-and-invariants-3.
+
+- P06 S06 equivalent choice grouping VERIFIED. Another 2,321 assessments share exact prompts, context, artifacts, answer keys and option rationales. Both databases matched all 5,627 links and retained all original records. Alternate explanations remain accessible after scoring. Laravel passed 15 tests with 255 assertions and disposable MariaDB smoke passed 10 assertions. Resume B003 at encapsulation-and-invariants-3.

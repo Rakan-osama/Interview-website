@@ -247,6 +247,30 @@ class QuestionPracticeTest extends TestCase
         $this->assertDatabaseCount('mcq_attempts', 1);
     }
 
+    public function test_equivalent_choice_explanations_are_preserved_behind_feedback(): void
+    {
+        $learner = User::factory()->create();
+        $lesson = $this->lesson('web', 'requests');
+        $retained = $this->variant($lesson, 'multiple_choice', 'Choose two checks');
+        $alternate = $this->variant($lesson, 'multiple_choice', 'Choose two checks');
+        DB::table('question_variants')->where('id', $alternate)->update([
+            'duplicate_of_variant_id' => $retained, 'answer' => 'Additional feedback for the same checked choices.',
+        ]);
+        foreach ([$retained, $alternate] as $id) {
+            $this->option($id, true, 'First check');
+            $this->option($id, true, 'Second check');
+            $this->option($id, false, 'Distractor');
+        }
+
+        $path = '/tracks/web/lessons/requests/practice/'.$retained;
+        $this->actingAs($learner)->get($path)->assertOk()->assertDontSee('Additional feedback');
+        $selected = DB::table('question_options')->where('question_variant_id', $retained)->where('is_correct', true)->pluck('id')->all();
+        $response = $this->post($path.'/attempts', ['submission_id' => (string) Str::uuid(), 'options' => $selected])->assertRedirect();
+        $this->get($response->headers->get('Location'))->assertOk()
+            ->assertSee('Alternate explanation')->assertSee('Additional feedback for the same checked choices.');
+        $this->assertDatabaseCount('mcq_attempts', 1);
+    }
+
     private function lesson(string $track, string $slug): int
     {
         $base = ['title' => 'Learning', 'position' => 1];

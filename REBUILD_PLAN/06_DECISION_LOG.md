@@ -19,3 +19,5 @@ D006 · 2026-12-13 · P05 · Use stable supplemental lesson keys and the existin
 D007 · 2026-12-13 · P05 · Use published-coverage.csv as the evidence mapping for all 204 baseline topics. The original lexical inventory remains available for candidate discovery. Distinguish reviewed design exercises from executed examples in evidence. See P05.md for database, batch and route verification.
 
 D008 · 2026-12-13 · P06 · Grade the two imported choice types only. Preserve original choice option IDs and use the existing unique attempt source key for scoped retry identity. Track variant viewing separately for unseen-first group practice, and derive incorrect review from each learner's latest choice attempt. Preserve lesson-level historical drafts as owner-only reference text. See P06.md for verification.
+
+D009 · 2026-12-14 · P06 · Consolidate choice assessments in routine selection when their lesson, prompt, candidate inputs and grading agree exactly. Keep each original question and historical link. Surface distinct feedback after an authorized submission. Similar wording and differing open-ended answers still require editorial review. Evidence P06.md.

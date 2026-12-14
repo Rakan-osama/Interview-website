@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -59,5 +60,18 @@ class QuestionVariant extends Model
     public function attempts(): HasMany
     {
         return $this->hasMany(McqAttempt::class);
+    }
+
+    public function alternateChoiceFeedback(): Collection
+    {
+        $root = $this->duplicate_of_variant_id ?? $this->id;
+
+        return self::query()
+            ->where(fn (Builder $query) => $query->whereKey($root)->orWhere('duplicate_of_variant_id', $root))
+            ->whereKeyNot($this->id)
+            ->orderBy('id')
+            ->get()
+            ->reject(fn (self $variant) => $variant->answer === $this->answer)
+            ->uniqueStrict('answer');
     }
 }

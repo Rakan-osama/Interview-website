@@ -92,8 +92,10 @@ assert.equal(summary.reduce((total, row) => total + row.questions, 0), questions
 save('question-audit', summary)
 
 const duplicateVariants = {}
+const equivalentChoiceVariants = {}
 for (const lesson of inventory.filter(row => row.disposition === 'Pending review')) {
     const representatives = new Map()
+    const assessments = new Map()
     const rows = [...(questionsByLesson[lesson.source] ?? [])]
         .sort((left, right) => left.position - right.position || left.id.localeCompare(right.id))
     for (const row of rows) {
@@ -104,11 +106,21 @@ for (const lesson of inventory.filter(row => row.disposition === 'Pending review
             duplicateVariants[row.id] = representatives.get(signature)
         } else {
             representatives.set(signature, row.id)
+            if (choiceTypes.has(row.type)) {
+                const assessment = JSON.stringify([row.type, row.title, row.prompt, row.context, row.artifact, options])
+                if (assessments.has(assessment)) {
+                    equivalentChoiceVariants[row.id] = assessments.get(assessment)
+                } else {
+                    assessments.set(assessment, row.id)
+                }
+            }
         }
     }
 }
 fs.writeFileSync('backend-lab/database/content/question-duplicates.json', JSON.stringify(duplicateVariants, null, 2) + '\n')
+fs.writeFileSync('backend-lab/database/content/question-choice-equivalents.json', JSON.stringify(equivalentChoiceVariants, null, 2) + '\n')
 console.log('Byte-identical active practice variants to omit by default:', Object.keys(duplicateVariants).length)
+console.log('Equivalent choice variants with different feedback:', Object.keys(equivalentChoiceVariants).length)
 for (const [state, rows] of Object.entries(Object.groupBy(summary, row => row.source_state))) {
     const measures = Object.keys(rows[0]).slice(3)
     console.log(state, rows.length, Object.fromEntries(measures.map(name => [

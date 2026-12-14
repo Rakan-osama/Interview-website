@@ -73,13 +73,15 @@ checkCount("SELECT COUNT(*) FROM mcq_attempt_question_option p JOIN mcq_attempts
 checkCount("SELECT COUNT(*) FROM old.reading_states");
 checkCount("SELECT COUNT(*) FROM legacy_history WHERE kind='question_responses'",67);
 if (in_array('--question-duplicates', $argv, true)) {
-    $expected = json_decode(file_get_contents(__DIR__.'/../backend-lab/database/content/question-duplicates.json'), true, flags: JSON_THROW_ON_ERROR);
+    $exact = json_decode(file_get_contents(__DIR__.'/../backend-lab/database/content/question-duplicates.json'), true, flags: JSON_THROW_ON_ERROR);
+    $equivalent = json_decode(file_get_contents(__DIR__.'/../backend-lab/database/content/question-choice-equivalents.json'), true, flags: JSON_THROW_ON_ERROR);
+    $expected = array_map(fn ($key) => $equivalent[$key] ?? $key, $exact + $equivalent);
     $actual = $db->query("SELECT duplicate.source_key, retained.source_key
         FROM question_variants duplicate JOIN question_variants retained ON retained.id=duplicate.duplicate_of_variant_id")->fetchAll(PDO::FETCH_KEY_PAIR);
     ksort($expected);
     ksort($actual);
     if ($actual !== $expected) throw new RuntimeException('Question duplicate links differ from published content');
-    echo count($actual)." duplicate variant links matched the source mapping\n";
+    echo count($exact)." exact and ".count($equivalent)." equivalent choice links matched the source mappings\n";
 }
 if ($curated) {
     $variantQuery = $db->prepare("SELECT v.id,v.prompt,v.answer,v.details,q.source_key AS question_source_key,q.type
