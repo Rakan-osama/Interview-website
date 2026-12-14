@@ -21,7 +21,7 @@ function normalize(value) {
 
 function verifyPhp(code, expected, key) {
     const result = spawnSync('php', ['-n', '-d', 'display_errors=stderr', '-d', 'error_reporting=-1'], {
-        input: code, encoding: 'utf8', timeout: 5000,
+        cwd: 'backend-lab', input: code, encoding: 'utf8', timeout: 5000,
     })
     assert.ifError(result.error)
     assert.equal(result.status, 0, key + ' ' + result.stderr)

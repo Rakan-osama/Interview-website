@@ -1,0 +1,291 @@
+[
+  {
+    "key": "billing-period-migration-boundary",
+    "question_source_key": "01M8WF33MW2ZMB322PQPGRPNF7",
+    "type": "single_choice",
+    "title": "Add a billing period across deployments",
+    "prompt": "Invoices need a nullable billing period before a report can use it. Which change gives fresh installs and existing databases the same schema?",
+    "reference": "https://laravel.com/docs/13.x/structure",
+    "answer": {
+      "direct": "Add an additive migration under database/migrations and apply it before the reporting code depends on the column."
+    },
+    "options": [
+      [
+        "Add a schema migration.",
+        true,
+        "Versioned migrations cover new and existing databases."
+      ],
+      [
+        "Add an Eloquent date cast.",
+        false,
+        "A cast changes value interpretation, not schema."
+      ],
+      [
+        "Add the field in a JSON resource.",
+        false,
+        "Resources describe response data, not storage."
+      ],
+      [
+        "Make the change only in the production SQL console.",
+        false,
+        "Other installations would lack the versioned change."
+      ]
+    ]
+  },
+  {
+    "key": "billing-export-integration",
+    "question_source_key": "01M8WF33P2YFZW06JBC1CSXJY7",
+    "type": "short_answer",
+    "title": "Verify the new period filter end to end",
+    "prompt": "An additive billing-period migration and a Laravel export route are ready. How would a small integration test detect an absent column or a report that ignores the filter?",
+    "reference": "https://laravel.com/docs/13.x/structure",
+    "answer": {
+      "direct": "Build a fresh test database using migrations. Create authorized invoices in two periods, request the export for one period, and assert the CSV includes the matching invoice and omits the other. A response status alone does not verify the filter."
+    }
+  },
+  {
+    "key": "middleware-denial-order",
+    "question_source_key": "01M8QAY8G2PEH2D3WDG7HA52PV",
+    "type": "artifact_analysis",
+    "title": "Trace an early request denial",
+    "prompt": "The outer middleware logs before and after the inner layer. The access layer should deny one request without invoking its handler. Correct the example and explain both traces.",
+    "reference": "https://laravel.com/docs/13.x/middleware",
+    "answer": {
+      "direct": "Return the denial before invoking the continuation. Outer middleware still finishes its response-side work. The accepted request reaches the handler.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nrequire 'vendor/autoload.php';\nuse Illuminate\\Pipeline\\Pipeline;\n$log = function ($allowed, $next) { echo 'before '; $result = $next($allowed); echo 'after '; return $result; };\n$access = fn ($allowed, $next) => $allowed ? $next($allowed) : 'denied';\n$handler = function () { echo 'handler '; return 'ok'; };\nforeach ([false, true] as $allowed) echo (new Pipeline())->send($allowed)->through([$log, $access])->then($handler), PHP_EOL;\n"
+    },
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\ndeclare(strict_types=1);\n\nrequire 'vendor/autoload.php';\nuse Illuminate\\Pipeline\\Pipeline;\n$log = function ($allowed, $next) { echo 'before '; $result = $next($allowed); echo 'after '; return $result; };\n$access = fn ($allowed, $next) => $next($allowed);\n$handler = function () { echo 'handler '; return 'ok'; };\necho (new Pipeline())->send(false)->through([$log, $access])->then($handler), PHP_EOL;\n"
+      }
+    },
+    "verification": {
+      "observed": "before handler after ok",
+      "expected": "before after denied\nbefore handler after ok"
+    }
+  },
+  {
+    "key": "provider-boot-collector",
+    "question_source_key": "01M8WF33PA1JNHQFXJX8TEGSKQ",
+    "type": "single_choice",
+    "title": "Resolve a shared collector after registration",
+    "prompt": "AnalyticsProvider needs a collector from another provider during startup. Where should it resolve and initialize that collector so its own registration can run first?",
+    "reference": "https://laravel.com/docs/13.x/providers",
+    "answer": {
+      "direct": "Bind dependencies in register and perform cross-provider startup work in boot, after the configured providers have registered."
+    },
+    "options": [
+      [
+        "Initialize it in boot.",
+        true,
+        "The boot stage follows provider registration."
+      ],
+      [
+        "Initialize it when PHP reads the provider class file.",
+        false,
+        "Class loading is not application boot."
+      ],
+      [
+        "Resolve it in register and assume provider order.",
+        false,
+        "The other binding may be unavailable during registration."
+      ],
+      [
+        "Initialize it on the first matching HTTP route.",
+        false,
+        "Console entry points would miss initialization."
+      ]
+    ]
+  },
+  {
+    "key": "inventory-module-transaction",
+    "question_source_key": "01M8QAYQATDP4ZEM50Z47C7JYQ",
+    "type": "multiple_choice",
+    "title": "Move stock changes behind the owning module",
+    "prompt": "An order controller writes a stock decrement and order row on the same transactional connection. What protects the inventory rule and ensures the two writes commit together?",
+    "reference": "https://laravel.com/docs/13.x/container",
+    "answer": {
+      "direct": "Call an inventory-owned reservation operation from a use case that coordinates both writes in one transaction. The stock owner defines and protects its own invariant."
+    },
+    "options": [
+      [
+        "Make the inventory module validate and execute reservations.",
+        true,
+        "The owning module protects stock consistently for all callers."
+      ],
+      [
+        "Coordinate both writes in one transaction on the shared connection.",
+        true,
+        "A failure can roll back both changes."
+      ],
+      [
+        "Commit the decrement before trying an independent order insert.",
+        false,
+        "An insert failure can leave stock allocated without an order."
+      ],
+      [
+        "Move the unrestricted update into another controller.",
+        false,
+        "The database mutation still bypasses the inventory boundary."
+      ]
+    ]
+  },
+  {
+    "key": "invoice-entry-point-consistency",
+    "question_source_key": "01M8WECAX0RQ2QYZ0ARGXXZX4G",
+    "type": "short_answer",
+    "title": "Prove invoice actions agree across entry points",
+    "prompt": "Finance can trigger an approved invoice email from a browser or an Artisan command. What test evidence would show that a refactor keeps both calls consistent on authorization and duplicate handling?",
+    "reference": "https://laravel.com/docs/13.x/lifecycle",
+    "answer": {
+      "direct": "Keep identity and input adaptation explicit in each entry point, then call the shared use case. In a disposable database with a fake delivery adapter, check allowed and disallowed callers and retry the same operation. Verify only one delivery intent is stored and that unrelated invoice data remains unchanged."
+    }
+  },
+  {
+    "key": "resource-customer-missing-vs-null",
+    "question_source_key": "01M8QAY8W36Z84M6E86HKGHV4Q",
+    "type": "artifact_analysis",
+    "title": "Preserve missing versus null customer",
+    "prompt": "A JSON resource should omit customer when it was not loaded and return null when it was loaded with no match. Fix a fixture that always emits the field.",
+    "reference": "https://laravel.com/docs/13.x/eloquent-resources",
+    "answer": {
+      "direct": "Use whenLoaded to distinguish an omitted relationship from a loaded null. Both representations are observable API contracts.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nrequire 'vendor/autoload.php';\nuse Illuminate\\Database\\Eloquent\\Model;\nuse Illuminate\\Http\\Request;\nuse Illuminate\\Http\\Resources\\Json\\JsonResource;\nfinal class Order extends Model {}\nfinal class OrderResource extends JsonResource {\n    public function toArray(Request $request): array {\n        return ['id'=>$this->resource->id,'customer'=>$this->whenLoaded('customer')];\n    }\n}\nforeach ([false, true] as $loaded) {\n    $order=(new Order())->forceFill(['id'=>7]);\n    if ($loaded) $order->setRelation('customer',null);\n    echo json_encode((new OrderResource($order))->resolve(new Request()), JSON_THROW_ON_ERROR), PHP_EOL;\n}\n"
+    },
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\ndeclare(strict_types=1);\n\nforeach ([false, true] as $loaded) echo json_encode(['id'=>7,'customer'=>null],JSON_THROW_ON_ERROR), PHP_EOL;\n"
+      }
+    },
+    "verification": {
+      "observed": "{\"id\":7,\"customer\":null}\n{\"id\":7,\"customer\":null}",
+      "expected": "{\"id\":7}\n{\"id\":7,\"customer\":null}"
+    }
+  },
+  {
+    "key": "invoice-version-update-predicate",
+    "question_source_key": "01M8QAY8XGY6DPYVCHBPWDRD43",
+    "type": "multiple_choice",
+    "title": "Keep the edit check inside the write",
+    "prompt": "Two requests both load invoice version 4. A saves and advances to version 5. B then attempts its version 4 update. Which changes make the second write reject the stale edit?",
+    "reference": "https://laravel.com/php/docs/13.x/queries",
+    "answer": {
+      "direct": "Use invoice identity, tenant scope and expected version as predicates in the same UPDATE. Advance the version on success. Handle zero affected rows without overwriting the newer state."
+    },
+    "options": [
+      [
+        "Put the expected version in the UPDATE predicate.",
+        true,
+        "A stale request can no longer match the changed row."
+      ],
+      [
+        "Advance the version in the same successful update.",
+        true,
+        "Both data and concurrency identity change atomically."
+      ],
+      [
+        "Check the version only with an earlier SELECT.",
+        false,
+        "Another writer can commit before the statement that updates the row."
+      ],
+      [
+        "Replace the expected version with the latest number and blindly repeat the edit.",
+        false,
+        "That can overwrite the newer edit without resolving the conflict."
+      ]
+    ]
+  },
+  {
+    "key": "absolute-quantity-on-put-retry",
+    "question_source_key": "01M8QAY8ZEH0NNVSF4A9WVZG21",
+    "type": "artifact_analysis",
+    "title": "Keep absolute quantity stable on a retry",
+    "prompt": "A customer asks to set quantity to 3. The first response is lost and the same request arrives again. The handler adds the requested amount rather than assigning it. Correct the retry behavior.",
+    "reference": "https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2",
+    "answer": {
+      "direct": "Set the quantity to the requested absolute state. If the real handler emits separate business effects, protect those effects under their own retry contract.",
+      "code": "<?php\ndeclare(strict_types=1);\n\n$quantity=2;\nforeach ([3,3] as $request) { $quantity=$request; echo $quantity, PHP_EOL; }\n"
+    },
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\ndeclare(strict_types=1);\n\n$quantity=2;\nforeach ([3,3] as $request) { $quantity += $request; echo $quantity, PHP_EOL; }\n"
+      }
+    },
+    "verification": {
+      "observed": "5\n8",
+      "expected": "3\n3"
+    }
+  },
+  {
+    "key": "tenant-user-report-budget",
+    "question_source_key": "01M8QAY90HAGV36AMMZF6D341R",
+    "type": "single_choice",
+    "title": "Give each tenant-user pair a report allowance",
+    "prompt": "One authorized user belongs to two tenants. Reports in tenant A must not exhaust that user's allowance in tenant B. Which key meets this requirement?",
+    "reference": "https://laravel.com/docs/13.x/rate-limiting",
+    "answer": {
+      "direct": "Use an unambiguous key containing the operation, authorized tenant ID and authenticated user ID. Enforce resource access independently."
+    },
+    "options": [
+      [
+        "Report operation, validated tenant ID and authenticated user ID.",
+        true,
+        "The three entries isolate the policy per operation and tenant-user pair."
+      ],
+      [
+        "Report operation and user ID only.",
+        false,
+        "Both tenants consume the same user's bucket."
+      ],
+      [
+        "Report operation and tenant ID only.",
+        false,
+        "All users in one tenant share the bucket."
+      ],
+      [
+        "Arbitrary tenant and user values provided in the request body.",
+        false,
+        "The caller could choose a different bucket without being entitled to it."
+      ]
+    ]
+  },
+  {
+    "key": "money-fields-remain-compatible",
+    "question_source_key": "01M8QAY924W90JYRHV065A3MQA",
+    "type": "single_choice",
+    "title": "Add cents without changing existing totals",
+    "prompt": "Clients of an invoice endpoint expect total to be the string `12.30`. A new client requires integer cents. Which deployment preserves the old contract?",
+    "reference": "https://laravel.com/docs/13.x/eloquent-resources",
+    "answer": {
+      "direct": "Keep total in its original units and string type. After checking existing clients tolerate added fields, expose a separate amountCents integer."
+    },
+    "options": [
+      [
+        "Keep total as the same string and add amountCents.",
+        true,
+        "Existing clients still receive the field and type they use."
+      ],
+      [
+        "Change total to the number 1230.",
+        false,
+        "Both representation and unit change."
+      ],
+      [
+        "Change total to a decimal JSON number.",
+        false,
+        "That changes the promised string type."
+      ],
+      [
+        "Remove total once the new client stops using it.",
+        false,
+        "Other supported clients may still require it."
+      ]
+    ]
+  }
+]
