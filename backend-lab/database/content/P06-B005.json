@@ -1,0 +1,271 @@
+[
+  {
+    "key": "full-cursor-tie-break",
+    "question_source_key": "01M8QAY9499DRVDR3N6J9SMGAM",
+    "type": "artifact_analysis",
+    "title": "Keep a row that shares the cursor timestamp",
+    "prompt": "Three invoices have timestamps 20, 20 and 10 and descending IDs 9, 7 and 8 respectively. Page one ends at (20, 9). A strict timestamp filter misses an invoice. Write a predicate that works with descending timestamp and ID.",
+    "reference": "https://laravel.com/docs/13.x/pagination",
+    "answer": {
+      "direct": "Use a lexicographic comparison. Keep earlier timestamps or equal timestamps with a smaller ID. The cursor and ordering must use the same tie-breaker.",
+      "code": "<?php\ndeclare(strict_types=1);\n\n$rows=[[20,9],[20,7],[10,8]];\n$older=array_filter($rows,fn ($r)=>$r[0]<20 || ($r[0]===20 && $r[1]<9));\necho implode(',',array_column($older,1)),PHP_EOL;\n"
+    },
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\ndeclare(strict_types=1);\n\n$rows=[[20,9],[20,7],[10,8]];\n$older=array_filter($rows,fn ($r)=>$r[0]<20);\necho implode(',',array_column($older,1)),PHP_EOL;\n"
+      }
+    },
+    "verification": {
+      "observed": "8",
+      "expected": "7,8"
+    }
+  },
+  {
+    "key": "sort-public-names-map-to-columns",
+    "question_source_key": "01M8QAY95N44FSX86TNSWGQDN7",
+    "type": "multiple_choice",
+    "title": "Keep order parameters on the documented contract",
+    "prompt": "A list endpoint accepts created and total as public sort fields and asc or desc as directions. What should the server do with the submitted field and direction?",
+    "reference": "https://www.php.net/manual/en/pdo.prepare.php",
+    "answer": {
+      "direct": "Map the public field to a trusted column name and validate the direction independently. Bind ordinary WHERE values. SQL identifiers and keywords are selected from trusted tokens rather than supplied as data placeholders."
+    },
+    "options": [
+      [
+        "Map created and total through a server-owned field allowlist.",
+        true,
+        "A public alias resolves to a fixed internal identifier."
+      ],
+      [
+        "Accept only the two documented direction tokens.",
+        true,
+        "Direction is a SQL keyword, so choose it from known values."
+      ],
+      [
+        "Treat a parameter placeholder as a general column identifier.",
+        false,
+        "Parameters represent values, not query structure."
+      ],
+      [
+        "Accept any string after using the value-escaping function.",
+        false,
+        "Value quoting does not authorize query identifiers or keywords."
+      ]
+    ]
+  },
+  {
+    "key": "jwt-valid-signature-wrong-audience",
+    "question_source_key": "01M8QAY971RF9E5XXS63RZAH2T",
+    "type": "single_choice",
+    "title": "Reject a valid token for a different service",
+    "prompt": "A report API receives a JWT access token with a valid issuer signature, a future expiry and an audience for the invoice API. The report API is absent from the token's audience. What should the report API do?",
+    "reference": "https://www.rfc-editor.org/rfc/rfc9068.html#name-validating-jwt-access-token",
+    "answer": {
+      "direct": "Reject it. A valid signature alone does not show that this API is the intended recipient. Validate the configured issuer, audience, expiry and token purpose before applying resource authorization."
+    },
+    "options": [
+      [
+        "Reject the token as intended for a different audience.",
+        true,
+        "The audience check must cover the receiving resource server."
+      ],
+      [
+        "Accept it because the signature and expiry are valid.",
+        false,
+        "Neither check establishes the intended recipient."
+      ],
+      [
+        "Accept it when the two APIs use the same issuer.",
+        false,
+        "A shared issuer can sign tokens for different audiences."
+      ],
+      [
+        "Replace the audience locally with the current endpoint's audience.",
+        false,
+        "Local replacement would override the issuer's assertion instead of validating it."
+      ]
+    ]
+  },
+  {
+    "key": "oidc-identify-and-api-credentials",
+    "question_source_key": "01M8QAY98YNA9PW3D074EKPK4E",
+    "type": "multiple_choice",
+    "title": "Keep sign-in and API credentials distinct",
+    "prompt": "A dashboard integrates OpenID Connect for user sign-in and calls a separate report API. Which two decisions match the intended uses of the tokens?",
+    "reference": "https://openid.net/specs/openid-connect-core-1_0.html",
+    "answer": {
+      "direct": "The relying client validates the ID token for the sign-in event. The resource server receives an appropriate access token and enforces its audience and resource permissions."
+    },
+    "options": [
+      [
+        "Validate the ID token in the relying client to establish the sign-in outcome.",
+        true,
+        "The ID token conveys the authentication result to its client."
+      ],
+      [
+        "Call the report API using an access token intended for that resource.",
+        true,
+        "The report server can validate its intended recipient and access policy."
+      ],
+      [
+        "Send the ID token as the report API bearer credential by default.",
+        false,
+        "An authentication result for the client does not replace a resource access token."
+      ],
+      [
+        "Skip authorization once the dashboard has a verified user identity.",
+        false,
+        "Knowing the user identity does not confer permission to every report."
+      ]
+    ]
+  },
+  {
+    "key": "openapi-contract-numeric-progress",
+    "question_source_key": "01M9369R9T3JQN2XNNQ3663ANQ",
+    "type": "short_answer",
+    "title": "Catch a response type regression in CI",
+    "prompt": "The OpenAPI 3.1 contract says track progress is an integer. An older client uses that number in calculations. Which CI case catches a controller that now sends the progress as a JSON string while otherwise returning the same response?",
+    "reference": "https://spec.openapis.org/oas/v3.1.1.html",
+    "answer": {
+      "direct": "Exercise the real route in a disposable environment and validate the success response against the matching OpenAPI response schema, including required integer progress. Assert the response fails schema validation for a string regression. Keep consumer examples for constraints the schema does not express."
+    }
+  },
+  {
+    "key": "sqlite-index-sort-tenant-prefix",
+    "question_source_key": "01M8QAY9HGDX6PV8CN8BY89WPZ",
+    "type": "artifact_analysis",
+    "title": "Align the composite index with the ordered query",
+    "prompt": "The report filters on tenant and status and orders by created_at and id. The plan shows a temporary sort despite an index on tenant alone. Explain the new index and verify that the sorted result still includes timestamp ties.",
+    "reference": "https://sqlite.org/queryplanner.html",
+    "answer": {
+      "direct": "Put the equality fields first, followed by the ordered fields. The tenant-only index finds the account but cannot produce the required order. The executable SQLite case checks both the tied result rows and the absence of a temporary sort in the revised plan.",
+      "code": "<?php\ndeclare(strict_types=1);\n\n$db=new PDO('sqlite::memory:');\n$db->exec(\"CREATE TABLE invoices(id INTEGER PRIMARY KEY, tenant INTEGER, status TEXT, created_at INTEGER); CREATE INDEX report_idx ON invoices(tenant,status,created_at DESC,id DESC); INSERT INTO invoices VALUES(3,1,'paid',20),(5,1,'paid',20),(8,2,'paid',21),(6,1,'draft',22),(2,1,'paid',10)\");\n$sql=\"SELECT id FROM invoices WHERE tenant=1 AND status='paid' ORDER BY created_at DESC,id DESC\";\n$plan=implode(' ',array_column($db->query('EXPLAIN QUERY PLAN '.$sql)->fetchAll(PDO::FETCH_ASSOC),'detail'));\necho str_contains($plan,'TEMP B-TREE')?'sort required':'index ordered',PHP_EOL;\necho implode(',',$db->query($sql)->fetchAll(PDO::FETCH_COLUMN)),PHP_EOL;\n"
+    },
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\ndeclare(strict_types=1);\n\n$db=new PDO('sqlite::memory:');\n$db->exec(\"CREATE TABLE invoices(id INTEGER PRIMARY KEY, tenant INTEGER, status TEXT, created_at INTEGER); CREATE INDEX tenant_idx ON invoices(tenant)\");\n$sql=\"SELECT id FROM invoices WHERE tenant=1 AND status='paid' ORDER BY created_at DESC,id DESC\";\n$plan=implode(' ',array_column($db->query('EXPLAIN QUERY PLAN '.$sql)->fetchAll(PDO::FETCH_ASSOC),'detail'));\necho str_contains($plan,'TEMP B-TREE')?'sort required':'index ordered',PHP_EOL;\n"
+      }
+    },
+    "verification": {
+      "observed": "sort required",
+      "expected": "index ordered\n5,3,2",
+      "extensions": [
+        "pdo_sqlite"
+      ]
+    }
+  },
+  {
+    "key": "price-cache-update-after-commit",
+    "question_source_key": "01M8QAY9N3BTQEFMK5M6THJYY0",
+    "type": "production_incident",
+    "title": "Recover a price cache that drifted from committed data",
+    "prompt": "After a rolled-back price edit, users see a price that was never committed because a worker updated the cache during the transaction. How would you contain the issue and prevent recurrence?",
+    "reference": "https://laravel.com/docs/13.x/database#database-transactions",
+    "answer": {
+      "direct": "Repair the affected cache keys using prices from the committed database. Move cache invalidation after a successful commit and exercise both commit and rollback in tests. Account for a failed invalidation through an expiration or retry policy appropriate to the allowed staleness."
+    }
+  },
+  {
+    "key": "deadlock-stable-resource-order",
+    "question_source_key": "01M8QAY9TFWE1E728BRQRVQBR6",
+    "type": "multiple_choice",
+    "title": "Remove a two-row lock-order cycle",
+    "prompt": "One transfer locks account A and waits for B. Another locks B and waits for A. Which changes reduce this cycle and recover safely if a deadlock still occurs?",
+    "reference": "https://laravel.com/docs/13.x/database#handling-deadlocks",
+    "answer": {
+      "direct": "Take the account locks in the same deterministic key order on both code paths. If the database aborts a transaction on deadlock, retry the whole transaction under a bounded policy; keep irreversible external effects outside the retried closure."
+    },
+    "options": [
+      [
+        "Acquire account locks in the same ID order in both flows.",
+        true,
+        "A consistent order removes this specific wait cycle."
+      ],
+      [
+        "Retry the whole aborted transaction with bounded attempts.",
+        true,
+        "An aborted transaction cannot safely be resumed in the middle."
+      ],
+      [
+        "Keep the held locks while waiting forever.",
+        false,
+        "This supplies no mechanism to break the cycle."
+      ],
+      [
+        "Send an external payment from inside every retried transaction.",
+        false,
+        "A failed database attempt cannot retract an external effect."
+      ]
+    ]
+  },
+  {
+    "key": "postgres-repeatable-report-snapshot",
+    "question_source_key": "01M8QAY9WTT5EE1ZWNBSRW3VAZ",
+    "type": "single_choice",
+    "title": "Keep two PostgreSQL report reads on one snapshot",
+    "prompt": "A PostgreSQL report issues two ordinary SELECTs inside one transaction. Another transaction commits an update between them. Which isolation level gives this read-only report one consistent snapshot without requiring serializable execution?",
+    "reference": "https://www.postgresql.org/docs/current/transaction-iso.html",
+    "answer": {
+      "direct": "Use Repeatable Read in PostgreSQL. Its ordinary reads use the transaction snapshot. Read Committed uses a fresh snapshot at each statement."
+    },
+    "options": [
+      [
+        "Repeatable Read.",
+        true,
+        "The second ordinary read sees the same snapshot as the first."
+      ],
+      [
+        "Read Committed.",
+        false,
+        "An intervening commit can become visible to the next statement."
+      ],
+      [
+        "Autocommit with each SELECT in a separate transaction.",
+        false,
+        "The two statements would not share a transaction snapshot."
+      ],
+      [
+        "An application-level sleep between the two reads.",
+        false,
+        "Timing is not an isolation guarantee."
+      ]
+    ]
+  },
+  {
+    "key": "postgres-index-only-queued-rows",
+    "question_source_key": "01M8WF33RZFWWCZZFTJGPPDXC5",
+    "type": "single_choice",
+    "title": "Index the queued subset",
+    "prompt": "Only queued jobs are polled by scheduled_at then id. Most jobs are completed, and the poll query always includes the literal predicate status = 'queued'. Which index fits this access pattern while avoiding entries for completed jobs?",
+    "reference": "https://www.postgresql.org/docs/current/indexes-partial.html",
+    "answer": {
+      "direct": "A partial B-tree index on scheduled_at and id with the same queued predicate indexes just the relevant subset. Check plans for the actual query shape because PostgreSQL must be able to establish that the query implies the index predicate."
+    },
+    "options": [
+      [
+        "Index scheduled_at and id WHERE status = 'queued'.",
+        true,
+        "It covers the queued subset in the polling order."
+      ],
+      [
+        "Index status only over every row.",
+        false,
+        "It includes completed jobs and does not provide the requested ordering."
+      ],
+      [
+        "Index scheduled_at and id over every row.",
+        false,
+        "It provides order but still builds entries for completed jobs."
+      ],
+      [
+        "Create a partial index WHERE status = 'completed'.",
+        false,
+        "It excludes exactly the rows the poll query needs."
+      ]
+    ]
+  }
+]

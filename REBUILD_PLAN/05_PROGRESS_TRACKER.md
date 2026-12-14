@@ -8,7 +8,7 @@
 | P03 UI and navigation | VERIFIED | S05 | c187518 | P04 S01 |
 | P04 Learning engine | VERIFIED | S05 | 85504ee | P05 S01 |
 | P05 Curriculum rebuild | VERIFIED | S05 and exit gate | P05.md, B054, published-coverage.csv and full verifier rerun | P06 S01 |
-| P06 Question engine | IN_PROGRESS | S06 B004 and template withdrawals | 43 curated variants, 1648 withdrawals, 2115 routine choice variants | S06 B005 review pagination, authentication and API reliability from cursor-pagination-6 |
+| P06 Question engine | IN_PROGRESS | S06 B005 | 53 curated variants, 128 added options and editorial withdrawals reconciled | S06 reconcile 125 remaining near-match candidates then B006 at sql-indexed-date-ranges-and-query-plans |
 | P07 Code editor | TODO | — | — | S01 |
 | P08 My Notes | TODO | — | — | S01 |
 | P09 My Tasks | TODO | — | — | S01 |
@@ -389,3 +389,5 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P06 S06 B004 VERIFIED. Published 11 Laravel architecture and API variants with 24 options. Six PHP cases executed, including Laravel Pipeline and JsonResource. Both MariaDB copies reconciled 43 curated variants and 104 added options. Laravel passed 16 tests and 266 assertions. Next action: verify the two generic distractor families and preserve their original assessments while excluding confirmed templates from new scoring.
 
 - P06 S06 generic choice template disposition VERIFIED. 1,648 source variants met complete literal matching rules, including both previously withdrawn rubric placeholders. 1,143 had been available in routine selection. All 412 affected lessons retain a routine choice. Both databases matched the editorial manifest and preserved all original content and attempts. Laravel passed 16 tests and 266 assertions. Next action is B005 at cursor-pagination-6 and review of remaining near-match candidate families.
+
+- P06 S06 B005 VERIFIED. Published ten variants and 24 options. Four PHP fixture cases passed, including actual SQLite before and after query plans and tied ordering. Both MariaDB copies reconciled 53 curated variants, 128 options, 5,627 repeat links and 1,648 withdrawals. Laravel passed 16 tests and 266 assertions. Next action is to record the distinct concepts in the 125 routine near-match pairs.

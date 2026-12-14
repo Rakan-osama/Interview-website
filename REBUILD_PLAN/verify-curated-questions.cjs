@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
+const path = require('node:path')
 const {spawnSync} = require('node:child_process')
 const {read} = require('./curriculum.cjs')
 
@@ -19,8 +20,17 @@ function normalize(value) {
     return value.toLowerCase().replace(/\s+/g, ' ').trim()
 }
 
-function verifyPhp(code, expected, key) {
-    const result = spawnSync('php', ['-n', '-d', 'display_errors=stderr', '-d', 'error_reporting=-1'], {
+function verifyPhp(code, expected, key, extensions = []) {
+    const args = ['-n', '-d', 'display_errors=stderr', '-d', 'error_reporting=-1']
+    if (extensions.length) {
+        const config = spawnSync('php', ['-r', 'echo ini_get("extension_dir");'], {encoding: 'utf8'})
+        assert.equal(config.status, 0)
+        for (const extension of extensions) {
+            assert.equal(extension, 'pdo_sqlite', key)
+            args.push('-d', 'extension='+path.join(config.stdout.trim(), 'php_'+extension+'.dll'))
+        }
+    }
+    const result = spawnSync('php', args, {
         cwd: 'backend-lab', input: code, encoding: 'utf8', timeout: 5000,
     })
     assert.ifError(result.error)
@@ -57,8 +67,9 @@ for (const variant of variants) {
     }
 
     if (variant.verification) {
-        verifyPhp(variant.details.artifact.content, variant.verification.observed, variant.key)
-        if (variant.answer.code) verifyPhp(variant.answer.code, variant.verification.expected, variant.key)
+        const {observed, expected, extensions} = variant.verification
+        verifyPhp(variant.details.artifact.content, observed, variant.key, extensions)
+        if (variant.answer.code) verifyPhp(variant.answer.code, expected, variant.key, extensions)
     }
 }
 console.log(variants.length, 'curated variants validated,', fixtures, 'PHP cases executed')
