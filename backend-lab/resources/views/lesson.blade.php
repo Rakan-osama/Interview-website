@@ -71,17 +71,22 @@
         <a class="d-inline-block mt-3" href="{{ route('practice.index', [$track->slug, $lesson->slug]) }}">Browse practice questions</a>
     </x-card>
     <x-card id="notes" class="mb-3">
-        <h2>My notes</h2>
-        @foreach ($notes as $note)
-            <p class="preserve">{{ $note->body }}</p>
-        @endforeach
-        <form method="post" action="{{ route('lessons.note', [$track->slug, $lesson->slug]) }}">
-            @csrf
-            <label for="body" class="form-label">Add a lesson note</label>
-            <textarea id="body" name="body" class="form-control mb-2" required maxlength="20000">{{ old('body') }}</textarea>
-            @error('body')<x-alert type="danger">{{ $message }}</x-alert>@enderror
-            <x-button>Save note</x-button>
-        </form>
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <h2 class="mb-0">My notes</h2>
+            <a class="btn btn-sm btn-outline-secondary" href="{{ route('lessons.notes.create', [$track->slug, $lesson->slug]) }}">Add note</a>
+        </div>
+        @if ($notes->isEmpty())
+            <p class="text-body-secondary mb-0">No notes for this lesson yet.</p>
+        @else
+            <ul class="list-unstyled mb-0">
+                @foreach ($notes as $note)
+                    <li class="text-break">
+                        <a href="{{ route('notes.show', $note) }}">{{ $note->title }}</a>
+                        <p class="text-body-secondary">{{ Str::limit($note->body, 160) }}</p>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
     </x-card>
     <section id="references">
         <h2>References</h2>

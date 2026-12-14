@@ -50,4 +50,5 @@ h3 { font-size: 15px; font-weight: 650; }
 .preserve { white-space: pre-wrap; }
 .code-editor { min-width: 0; max-width: 100%; }
 .code-editor .CodeMirror { font-size: 14px; border: 1px solid var(--line); height: 280px; }
+.note-content .code-editor { margin-bottom: 1rem; }
 .workspace h1 { overflow-wrap: anywhere; }

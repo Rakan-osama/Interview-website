@@ -22,6 +22,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/', 'show')->name('tracks.show');
         Route::get('/groups/{group:slug}/review', 'review')->name('groups.review');
         Route::get('/lessons/{lesson:slug}', 'lesson')->name('lessons.show');
+        Route::get('/lessons/{lesson:slug}/notes/create', [NoteController::class, 'createForLesson'])->name('lessons.notes.create');
         Route::post('/lessons/{lesson:slug}/notes', 'note')->name('lessons.note');
         Route::put('/lessons/{lesson:slug}/completion', 'completion')->name('lessons.completion');
     });
@@ -35,6 +36,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/tracks/{track:slug}/groups/{group:slug}/review/next', [GroupPracticeController::class, 'next'])
         ->scopeBindings()->name('groups.practice.next');
     Route::get('/notes', [NoteController::class, 'index'])->name('notes');
+    Route::get('/notes/create', [NoteController::class, 'create'])->name('notes.create');
+    Route::post('/notes', [NoteController::class, 'store'])->name('notes.store');
+    Route::get('/notes/{note}', [NoteController::class, 'show'])->whereNumber('note')->name('notes.show');
+    Route::get('/notes/{note}/edit', [NoteController::class, 'edit'])->whereNumber('note')->name('notes.edit');
+    Route::put('/notes/{note}', [NoteController::class, 'update'])->whereNumber('note')->name('notes.update');
+    Route::delete('/notes/{note}', [NoteController::class, 'destroy'])->whereNumber('note')->name('notes.destroy');
     Route::get('/tasks', [TaskController::class, 'index'])->name('tasks');
     Route::get('/books', [BookController::class, 'index'])->name('books');
     Route::redirect('/dashboard', '/');

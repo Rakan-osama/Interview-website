@@ -11,7 +11,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->trimStrings(except: ['written_draft']);
+        $middleware->trimStrings(except: ['written_draft', 'body']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

@@ -10,7 +10,7 @@
 | P05 Curriculum rebuild | VERIFIED | S05 and exit gate | P05.md, B054, published-coverage.csv and full verifier rerun | P06 S01 |
 | P06 Question engine | VERIFIED | S01 draft completion and exit gate | P06.md, 19 tests / 312 assertions, two database reconciliations and Edge | P07 S01 |
 | P07 Code editor | VERIFIED | S06 and exit gate | P07.md, 20 tests / 319 assertions and Edge at four widths | P08 S01 |
-| P08 My Notes | TODO | — | — | S01 |
+| P08 My Notes | VERIFIED | S04 and exit gate | P08.md, 23 tests / 414 assertions, both database copies and Edge | P09 S01 |
 | P09 My Tasks | TODO | — | — | S01 |
 | P10 Books | TODO | — | — | S01 |
 | P11 Dashboard | TODO | — | — | S01 |
@@ -415,3 +415,13 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P07 S05 VERIFIED. Published PHP CLI practice returned the expected stdout, stderr and exit codes when run locally. No application runner route is present. S06 IN_PROGRESS.
 
 - P07 S06 and exit gate VERIFIED. Laravel passed 20 tests with 319 assertions. Edge through Apache passed expected result and local instructions, Tab navigation, lazy initialization, copy, reset, draft save and four-width layout. Shared editor uses pinned local assets. No runner was added because Windows isolation was not demonstrated. Continue P08 S01.
+
+- P08 S01 IN_PROGRESS. The existing replacement database holds one lesson-linked imported note with a 160-byte preview and three code blocks in its preserved document. Existing tag and pivot tables are empty. P08.md records the plan. Next action is to implement owner-scoped note writes, optional links and tags using the existing relationships.
+
+- P08 S01 VERIFIED. Owner-scoped storage supports all three link types, private tags, pinning and recoverable deletion. Both replacement schemas migrated and reconciled. Laravel passed 21 tests with 354 assertions. S02 IN_PROGRESS.
+
+- P08 S02 VERIFIED. Pinned-first search, tags and CRUD pages use CommonMark and the shared code editor. The full imported document is searchable and remains stored after edits. Laravel passed 23 tests with 401 assertions. S03 IN_PROGRESS.
+
+- P08 S03 VERIFIED. The scoped lesson action preselects both links. Related notes and reader links use the same records and remain owner-scoped. Laravel passed 23 tests with 414 assertions. S04 IN_PROGRESS.
+
+- P08 S04 and exit gate VERIFIED. Laravel passed 23 tests with 414 assertions. Edge passed CRUD, pinning, search, tags, code escaping and contextual navigation, with four-width reader and form checks. Both databases reconciled the original document and owners after synthetic cleanup. Continue P09 S01.

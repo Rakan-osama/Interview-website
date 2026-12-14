@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Lesson;
+use App\Models\Note;
 use App\Models\LessonGroup;
 use App\Models\Track;
 use Illuminate\Http\Request;
@@ -66,7 +67,8 @@ class LearningController extends Controller
                 'applicable_version' => null,
             ]];
         }
-        $notes = DB::table('notes')->where(['user_id' => $owner, 'lesson_id' => $lesson->id])->latest('updated_at')->get();
+        $notes = Note::ownedBy($request->user())->where('lesson_id', $lesson->id)
+            ->orderByDesc('pinned')->latest('updated_at')->orderByDesc('id')->get();
         $savedDraft = $lesson->drafts()->where('user_id', $owner)->value('answer');
 
         $key = ['user_id' => $owner, 'lesson_id' => $lesson->id];
