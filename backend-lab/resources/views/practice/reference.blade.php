@@ -1,6 +1,9 @@
 @if (isset($referenceAnswer['direct']))
     <p class="mt-2 preserve">{{ $referenceAnswer['direct'] }}</p>
 @endif
+@if ($referenceAnswer && ($reference = data_get($variant->details, 'reference')))
+    <p class="small"><a href="{{ $reference }}" rel="noreferrer">Source reference</a></p>
+@endif
 @php($shown = array_map('trim', array_intersect_key($referenceAnswer, ['direct' => true])))
 @foreach (['reasoning' => 'Reasoning', 'detailed' => 'Explanation', 'commonMistake' => 'Common mistake', 'followUp' => 'Follow-up question', 'guidance' => 'Guidance'] as $key => $heading)
     @if (isset($referenceAnswer[$key]) && !in_array(trim($referenceAnswer[$key]), $shown, true))

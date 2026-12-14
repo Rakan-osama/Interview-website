@@ -22,6 +22,8 @@ class QuestionController extends Controller
 
         $questions = $lesson->questions()
             ->withWhereHas('variants', fn ($variants) => $variants->forRoutinePractice()->orderBy('id'))
+            ->withExists(['variants as has_curated_practice' => fn ($variants) => $variants->where('source_key', 'like', 'curated:%')])
+            ->orderByDesc('has_curated_practice')
             ->orderBy('position')->orderBy('id')
             ->paginate(12);
 

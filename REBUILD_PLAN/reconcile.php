@@ -15,13 +15,21 @@ if ($reviewed) {
     }
 }
 $supplementalCount = count(array_filter($entries, fn (array $entry): bool => isset($entry['track_source_key'])));
+$curated = [];
+if (in_array('--curated-questions', $argv, true)) {
+    $batches = json_decode(file_get_contents(__DIR__.'/../backend-lab/database/content/curated-question-batches.json'), true, flags: JSON_THROW_ON_ERROR);
+    foreach ($batches as $batch) {
+        $curated = array_merge($curated, json_decode(file_get_contents(__DIR__."/../backend-lab/database/content/$batch.json"), true, flags: JSON_THROW_ON_ERROR));
+    }
+}
+$curatedOptions = array_sum(array_map(fn (array $variant): int => count($variant['options'] ?? []), $curated));
 function checkCount(string $query, int $expected=0): void {
     global $db;
     $actual = (int)$db->query(str_replace('old.', 'p00_20261213_interview_platform.', $query))->fetchColumn();
     if ($actual !== $expected) throw new RuntimeException("$query yielded $actual instead of $expected");
 }
 $counts=['domains'=>10,'tracks'=>83,'lesson_groups'=>83,'lessons'=>523 + $supplementalCount,'questions'=>15404,
-'question_variants'=>15404,'question_options'=>27048,'users'=>2,'notes'=>1,'tasks'=>1,
+'question_variants'=>15404 + count($curated),'question_options'=>27048 + $curatedOptions,'users'=>2,'notes'=>1,'tasks'=>1,
 'draft_answers'=>12,'mcq_attempts'=>44,'mcq_attempt_question_option'=>45,'legacy_history'=>146,
 'lesson_progress'=>0,'skills'=>6];
 foreach($counts as $table=>$n)checkCount("SELECT COUNT(*) FROM $table",$n);
@@ -72,5 +80,22 @@ if (in_array('--question-duplicates', $argv, true)) {
     ksort($actual);
     if ($actual !== $expected) throw new RuntimeException('Question duplicate links differ from published content');
     echo count($actual)." duplicate variant links matched the source mapping\n";
+}
+if ($curated) {
+    $variantQuery = $db->prepare("SELECT v.id,v.prompt,v.answer,v.details,q.source_key AS question_source_key,q.type
+        FROM question_variants v JOIN questions q ON q.id=v.question_id WHERE v.source_key=?");
+    $optionsQuery = $db->prepare("SELECT text,is_correct,rationale FROM question_options WHERE question_variant_id=? ORDER BY position");
+    foreach ($curated as $entry) {
+        $variantQuery->execute(['curated:'.$entry['key']]);
+        $row = $variantQuery->fetch(PDO::FETCH_ASSOC);
+        $details = ['title' => $entry['title'], 'reference' => $entry['reference']] + ($entry['details'] ?? []);
+        if (!$row || $row['prompt'] !== $entry['prompt'] || $row['question_source_key'] !== $entry['question_source_key']
+            || $row['type'] !== $entry['type'] || json_decode($row['answer'], true) !== $entry['answer']
+            || json_decode($row['details'], true) !== $details) throw new RuntimeException('Curated variant mismatch '.$entry['key']);
+        $optionsQuery->execute([$row['id']]);
+        $options = array_map(fn (array $option): array => [$option[0], (bool)$option[1], $option[2]], $optionsQuery->fetchAll(PDO::FETCH_NUM));
+        if ($options !== ($entry['options'] ?? [])) throw new RuntimeException('Curated option mismatch '.$entry['key']);
+    }
+    echo count($curated)." curated variants and $curatedOptions options matched the content\n";
 }
 echo count($counts)." counts, ".count($keys)." FK checks, lesson, question, option, owner and history comparisons passed\n";

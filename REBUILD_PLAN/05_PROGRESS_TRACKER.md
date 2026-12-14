@@ -8,7 +8,7 @@
 | P03 UI and navigation | VERIFIED | S05 | c187518 | P04 S01 |
 | P04 Learning engine | VERIFIED | S05 | 85504ee | P05 S01 |
 | P05 Curriculum rebuild | VERIFIED | S05 and exit gate | P05.md, B054, published-coverage.csv and full verifier rerun | P06 S01 |
-| P06 Question engine | IN_PROGRESS | S05 and S06 exact repeat mapping | 3306 exact links verified, 14 tests and 248 assertions | S06 review remaining families and publish curated variants |
+| P06 Question engine | IN_PROGRESS | S06 exact-repeat handling and B001 editorial publication | P06-B001.json and MariaDB reconciliation | S06 B002 continue PHP Fundamentals with DateTimeImmutable and original repeat families |
 | P07 Code editor | TODO | — | — | S01 |
 | P08 My Notes | TODO | — | — | S01 |
 | P09 My Tasks | TODO | — | — | S01 |
@@ -375,3 +375,5 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P06 S06 read-only audit ran twice with identical output. Among 14,720 active original questions, it found 7,529 repeated prompt rows, 3,306 exact-content repeats and 133 near-prompt candidate pairs. Source identities remain intact. Next action: emit a source-key mapping for exact-content repeats and exclude only those aliases from default selection after verifying direct access and attempt history.
 
 - P06 S06 exact repeat handling VERIFIED. Both MariaDB copies matched 3,306 links and passed 16 count checks and 36 foreign-key checks. Laravel passed 14 tests and 248 assertions. Next action: review the first PHP Fundamentals batch and publish distinct curated variants.
+
+- P06 S06 B001 VERIFIED. Published 12 PHP Fundamentals variants with 28 validated options. Thirteen executable cases passed and both MariaDB copies retained 3,306 duplicate links and passed 16 counts and 36 foreign-key checks. Laravel passed 14 tests and 248 assertions, and the disposable curated route rehearsal passed 13 assertions. B002 starts with datetimeimmutable-12.

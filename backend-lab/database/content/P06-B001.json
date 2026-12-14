@@ -1,0 +1,394 @@
+[
+  {
+    "key": "caller-controls-types",
+    "question_source_key": "01M8QAY59JV5B5AE040S8GWJFS",
+    "type": "single_choice",
+    "title": "A strict caller sends a decimal string",
+    "prompt": "A controller file declares strict_types=1. Its helper accepts an int but is declared in a different file that has no strict_types directive. What happens when the controller calls it with '18'?",
+    "reference": "https://www.php.net/manual/en/language.types.declarations.php",
+    "answer": {
+      "direct": "The caller's declaration governs this call. Passing a string to the int parameter raises TypeError before the helper body runs."
+    },
+    "options": [
+      [
+        "It raises TypeError before the helper runs.",
+        true,
+        "The PHP file containing the call enables strict typing."
+      ],
+      [
+        "It passes the integer 18.",
+        false,
+        "A coercive caller could convert this value, but the specified caller is strict."
+      ],
+      [
+        "It passes the string '18' to the helper.",
+        false,
+        "The typed parameter prevents that value from entering the helper."
+      ],
+      [
+        "It fails only if both files declare strict typing.",
+        false,
+        "The callee's directive is irrelevant to coercion at this call site."
+      ]
+    ],
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\ndeclare(strict_types=1);\n\nfunction units(int $units): int { return $units; }\ntry { units('18'); } catch (TypeError) { echo 'TypeError', PHP_EOL; }\n"
+      }
+    },
+    "verification": {
+      "observed": "TypeError"
+    }
+  },
+  {
+    "key": "preserve-zero-string",
+    "question_source_key": "01M8QAY61RD8GTX43M4KAY47QS",
+    "type": "multiple_choice",
+    "title": "Preserve zero as a valid bin code",
+    "prompt": "An API accepts a bin code only if it is a nonempty string. Which two inputs should a regression test include to expose an empty() check that treats any nonempty value as valid?",
+    "reference": "https://www.php.net/manual/en/function.empty.php",
+    "answer": {
+      "direct": "Use '0' to catch false rejection and 12 to catch false acceptance. The contract depends on type and an explicit comparison with the empty string."
+    },
+    "options": [
+      [
+        "The string '0' must be accepted.",
+        true,
+        "empty('0') is true, so this exposes a false rejection."
+      ],
+      [
+        "The integer 12 must be rejected.",
+        true,
+        "empty(12) is false, so a truthiness test accepts an invalid type."
+      ],
+      [
+        "The empty string must be accepted.",
+        false,
+        "The contract permits only nonempty strings."
+      ],
+      [
+        "Null must be accepted as a string.",
+        false,
+        "Null is outside the type contract."
+      ]
+    ],
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\ndeclare(strict_types=1);\n\nforeach (['0',12] as $value) {\n    echo (int) !empty($value), ' ', (int) (is_string($value) && $value !== ''), PHP_EOL;\n}\n"
+      }
+    },
+    "verification": {
+      "observed": "0 1\n1 0"
+    }
+  },
+  {
+    "key": "exception-boundary-mapping",
+    "question_source_key": "01M8QAY651M915TTECS7S60VZV",
+    "type": "production_incident",
+    "title": "Distinguish a timeout from a rejection",
+    "prompt": "An invoice adapter returns a documented rejection for one request and times out after sending a second request. What outcomes should your application report and how should operations resolve the uncertain one?",
+    "reference": "https://www.php.net/manual/en/language.exceptions.php",
+    "answer": {
+      "direct": "Return the known rejection for the first request. Keep the second operation pending verification under its original identity. Use the provider's supported status lookup or verified events and expose a correlation reference without leaking adapter internals."
+    }
+  },
+  {
+    "key": "numeric-array-keys",
+    "question_source_key": "01M8QAY65NACW774AY67GGWFW5",
+    "type": "single_choice",
+    "title": "Which source key survives?",
+    "prompt": "What JSON is printed after storing 'internal' under the integer key 8 and then writing 'external' under the string key '8'?",
+    "reference": "https://www.php.net/manual/en/language.types.array.php",
+    "answer": {
+      "direct": "PHP converts the decimal string key '8' to integer 8. The second write replaces the value. Use an explicit namespace such as 'source:8' when that distinction must be preserved."
+    },
+    "options": [
+      [
+        "{\"8\":\"external\"}",
+        true,
+        "Both writes target the same integer key. JSON represents a nonsequential key as an object property."
+      ],
+      [
+        "{\"8\":\"internal\"}",
+        false,
+        "The second write replaces the first rather than filling only missing keys."
+      ],
+      [
+        "[\"internal\",\"external\"]",
+        false,
+        "Assignment uses the explicit key and does not append."
+      ],
+      [
+        "[\"external\"]",
+        false,
+        "The remaining key is 8, so JSON encoding produces an object rather than a zero-indexed list."
+      ]
+    ],
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\ndeclare(strict_types=1);\n\n$rows = [8 => 'internal'];\n$rows['8'] = 'external';\necho json_encode($rows, JSON_THROW_ON_ERROR), PHP_EOL;\n"
+      }
+    },
+    "verification": {
+      "observed": "{\"8\":\"external\"}"
+    }
+  },
+  {
+    "key": "merge-preserve-id",
+    "question_source_key": "01M8QAY683FCRB03K1Q6GKJCT0",
+    "type": "artifact_analysis",
+    "title": "Keep a numeric ID during a merge",
+    "prompt": "Two export segments contain rows indexed by numeric IDs. The established policy keeps the left record on an ID conflict. Why is array_merge wrong, and which operation keeps IDs and left precedence?",
+    "reference": "https://www.php.net/manual/en/function.array-merge.php",
+    "answer": {
+      "direct": "array_merge appends numerical-keyed values and renumbers them. Array union keeps original keys and uses the left value on overlap. Confirm behavior for existing ID 10 and right-only ID 21.",
+      "code": "<?php\ndeclare(strict_types=1);\n\n$old = [10 => 'approved'];\n$new = [10 => 'draft',21 => 'pending'];\necho json_encode($old + $new, JSON_THROW_ON_ERROR), PHP_EOL;\n"
+    },
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\ndeclare(strict_types=1);\n\n$old = [10 => 'approved'];\n$new = [10 => 'draft',21 => 'pending'];\necho json_encode(array_merge($old,$new)), PHP_EOL;\n"
+      }
+    },
+    "verification": {
+      "observed": "[\"approved\",\"draft\",\"pending\"]",
+      "expected": "{\"10\":\"approved\",\"21\":\"pending\"}"
+    }
+  },
+  {
+    "key": "release-foreach-reference",
+    "question_source_key": "01M8QAY6A2736RXPYAVXXKHVBG",
+    "type": "artifact_analysis",
+    "title": "Find a lingering foreach reference",
+    "prompt": "The first loop increments the counters by reference. The second loop only reads them. Why does the last number become 3, and how would you fix the loop while preserving the first update?",
+    "reference": "https://www.php.net/manual/en/control-structures.foreach.php",
+    "answer": {
+      "direct": "The loop variable remains a reference to the last array slot. Assigning ordinary values to it in the next loop writes to that slot. Call unset($value) after the by-reference loop.",
+      "code": "<?php\ndeclare(strict_types=1);\n\n$counts = [1,2,3];\nforeach ($counts as &$value) { $value++; }\nunset($value);\nforeach ($counts as $value) {}\necho json_encode($counts), PHP_EOL;\n"
+    },
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\ndeclare(strict_types=1);\n\n$counts = [1,2,3];\nforeach ($counts as &$value) { $value++; }\nforeach ($counts as $value) {}\necho json_encode($counts), PHP_EOL;\n"
+      }
+    },
+    "verification": {
+      "observed": "[2,3,3]",
+      "expected": "[2,3,4]"
+    }
+  },
+  {
+    "key": "clone-nested-address",
+    "question_source_key": "01M8QAY6BCWJTPXZAD4R9M4YS9",
+    "type": "multiple_choice",
+    "title": "Keep the original address during a preview",
+    "prompt": "A draft order object owns a mutable address object. Which statements are true after cloning the draft order and changing the copy's address city?",
+    "reference": "https://www.php.net/manual/en/language.oop5.cloning.php",
+    "answer": {
+      "direct": "Cloning the outer object is shallow. It retains the nested address object unless the copy operation explicitly clones that child or uses an immutable address."
+    },
+    "options": [
+      [
+        "The order object itself has a different identity.",
+        true,
+        "clone creates a new instance of the outer object."
+      ],
+      [
+        "Both order objects can refer to the same mutable address.",
+        true,
+        "A default shallow clone copies the object handle of the child."
+      ],
+      [
+        "The nested city automatically becomes immutable.",
+        false,
+        "Cloning does not change the mutability of nested values."
+      ],
+      [
+        "The address is always cloned when the outer object is cloned.",
+        false,
+        "Cloning nested objects requires an explicit copy strategy."
+      ]
+    ],
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\ndeclare(strict_types=1);\n\n$order = (object) ['address' => (object) ['city' => 'Cairo']];\n$copy = clone $order;\n$copy->address->city = 'Giza';\necho (int) ($copy !== $order), ' ', $order->address->city, PHP_EOL;\n"
+      }
+    },
+    "verification": {
+      "observed": "1 Giza"
+    }
+  },
+  {
+    "key": "capture-rate-at-construction",
+    "question_source_key": "01M8QAY6D3JX6QCG1Z2JRACNKC",
+    "type": "single_choice",
+    "title": "Read a captured quote rate",
+    "prompt": "The service makes an arrow function when the rate is 2. It then assigns 3 to the outer rate. What is printed for a quantity of 5?",
+    "reference": "https://www.php.net/manual/en/functions.arrow.php",
+    "answer": {
+      "direct": "Arrow functions capture outer scalars by value at creation. The calculation uses 2 and prints 10."
+    },
+    "options": [
+      [
+        "10",
+        true,
+        "The arrow captures the value 2 when defined."
+      ],
+      [
+        "15",
+        false,
+        "The later assignment changes the outer variable alone."
+      ],
+      [
+        "5",
+        false,
+        "The function multiplies the input by the captured rate."
+      ],
+      [
+        "An undefined variable warning",
+        false,
+        "The arrow function captures the variable automatically."
+      ]
+    ],
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\ndeclare(strict_types=1);\n\n$rate = 2;\n$quote = fn (int $quantity): int => $quantity * $rate;\n$rate = 3;\necho $quote(5), PHP_EOL;\n"
+      }
+    },
+    "verification": {
+      "observed": "10"
+    }
+  },
+  {
+    "key": "stream-export-in-chunks",
+    "question_source_key": "01M8QAY6GE3Z5DB32AH51E8MMD",
+    "type": "production_incident",
+    "title": "Find the allocation that breaks a streaming export",
+    "prompt": "The database cursor yields one record at a time, but a worker builds an array from the whole cursor before writing a CSV. Memory use rises with file size. Which change and measurement would establish improvement?",
+    "reference": "https://www.php.net/manual/en/language.generators.overview.php",
+    "answer": {
+      "direct": "Write each item or a bounded chunk before advancing the cursor. Compare peak memory under a representative export and verify row counts and quoting. Include downstream buffering in the measurement because a generator alone does not bound the entire pipeline."
+    }
+  },
+  {
+    "key": "patch-null-versus-absent",
+    "question_source_key": "01M8QAY6H0EAZTR79AF2P01XFT",
+    "type": "single_choice",
+    "title": "Keep clear separate from unchanged",
+    "prompt": "For a partial update, omitted nickname means leave it unchanged and explicit null means clear it. Which test correctly distinguishes those inputs?",
+    "reference": "https://www.php.net/manual/en/function.array-key-exists.php",
+    "answer": {
+      "direct": "Use array_key_exists on the input. It returns true for a present key with null. isset is false in both cases."
+    },
+    "options": [
+      [
+        "array_key_exists('nickname', $input)",
+        true,
+        "It tests key presence even for null."
+      ],
+      [
+        "isset($input['nickname'])",
+        false,
+        "It returns false for explicit null and missing keys."
+      ],
+      [
+        "empty($input['nickname'])",
+        false,
+        "It treats both inputs as empty and conflates other values too."
+      ],
+      [
+        "$input['nickname'] ?? null",
+        false,
+        "It returns null for both and therefore erases the distinction."
+      ]
+    ],
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\ndeclare(strict_types=1);\n\nforeach ([[],['nickname'=>null]] as $input) {\n    echo (int) array_key_exists('nickname',$input), ' ', (int) isset($input['nickname']), PHP_EOL;\n}\n"
+      }
+    },
+    "verification": {
+      "observed": "0 0\n1 0"
+    }
+  },
+  {
+    "key": "backed-enum-unrecognized-status",
+    "question_source_key": "01M8QAY6K99NP3APJ47TKMQD3H",
+    "type": "artifact_analysis",
+    "title": "Validate an unknown external state",
+    "prompt": "The vendor can send a string status absent from the backed enum. Why can State::from('pending-v2') fail, and how should the boundary handle unfamiliar strings?",
+    "reference": "https://www.php.net/manual/en/language.enumerations.backed.php",
+    "answer": {
+      "direct": "from throws ValueError for an invalid backed value. Use tryFrom for a value of the expected scalar type, then reject the unknown state or hold it for reconciliation under a documented contract. Treating an unknown state as paid would assert an unsupported outcome.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nenum State: string { case Paid = 'paid'; }\nforeach (['paid','pending-v2'] as $raw) {\n    echo State::tryFrom($raw)?->value ?? 'unknown', PHP_EOL;\n}\n"
+    },
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\ndeclare(strict_types=1);\n\nenum State: string { case Paid = 'paid'; }\ntry { State::from('pending-v2'); } catch (ValueError) { echo 'ValueError', PHP_EOL; }\n"
+      }
+    },
+    "verification": {
+      "observed": "ValueError",
+      "expected": "paid\nunknown"
+    }
+  },
+  {
+    "key": "finally-keeps-exception",
+    "question_source_key": "01M8QAY6MGGSDVFBQC8N7KRB3S",
+    "type": "single_choice",
+    "title": "Trace cleanup after a failed import",
+    "prompt": "A helper throws RuntimeException inside try, its finally prints 'closed', and the caller catches and prints 'caught'. Which output occurs?",
+    "reference": "https://www.php.net/manual/en/language.exceptions.php",
+    "answer": {
+      "direct": "The finally block executes while the exception propagates, then the outer catch handles it. Avoid a return or a new failure in cleanup that masks the original problem."
+    },
+    "options": [
+      [
+        "closed then caught",
+        true,
+        "The finally block runs before control transfers to the outer catch."
+      ],
+      [
+        "caught then closed",
+        false,
+        "The caller handles the failure after the helper's cleanup."
+      ],
+      [
+        "caught only",
+        false,
+        "An exception does not skip the finally block."
+      ],
+      [
+        "closed only",
+        false,
+        "A plain finally block does not catch or suppress the exception."
+      ]
+    ],
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\ndeclare(strict_types=1);\n\nfunction readImport(): void {\n    try { throw new RuntimeException('failed'); }\n    finally { echo 'closed', PHP_EOL; }\n}\ntry { readImport(); } catch (RuntimeException) { echo 'caught', PHP_EOL; }\n"
+      }
+    },
+    "verification": {
+      "observed": "closed\ncaught"
+    }
+  }
+]

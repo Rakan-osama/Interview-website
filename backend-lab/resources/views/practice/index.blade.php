@@ -9,7 +9,7 @@
                 <a href="{{ route('practice.show', [$track->slug, $lesson->slug, $question->variants->first()]) }}">{{ $question->title }}</a>
                 <span class="text-body-secondary small">{{ $question->type->label() }}</span>
                 @foreach ($question->variants->skip(1) as $variant)
-                    <a class="ms-2 small" href="{{ route('practice.show', [$track->slug, $lesson->slug, $variant]) }}">Variation {{ $loop->iteration + 1 }}</a>
+                    <a class="ms-2 small" href="{{ route('practice.show', [$track->slug, $lesson->slug, $variant]) }}">{{ data_get($variant->details, 'title', 'Variation '.($loop->iteration + 1)) }}</a>
                 @endforeach
             </li>
         @empty

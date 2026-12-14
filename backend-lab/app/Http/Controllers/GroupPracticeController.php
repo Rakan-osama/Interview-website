@@ -42,7 +42,12 @@ class GroupPracticeController extends Controller
             );
         }
 
-        $variant = $variants->orderBy('views.viewed_at')->orderBy('lessons.position')
+        $variants->orderBy('views.viewed_at');
+        if ($mode === 'all') {
+            $variants->orderByRaw('CASE WHEN question_variants.source_key LIKE ? THEN 0 ELSE 1 END', ['curated:%']);
+        }
+
+        $variant = $variants->orderBy('lessons.position')
             ->orderBy('questions.position')->orderBy('question_variants.id')
             ->first(['question_variants.id', 'lessons.slug as lesson_slug']);
         if (!$variant) {

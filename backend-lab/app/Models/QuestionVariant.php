@@ -18,6 +18,11 @@ class QuestionVariant extends Model
         $query->whereNull('question_variants.duplicate_of_variant_id');
     }
 
+    public function displayTitle(): string
+    {
+        return $this->details['title'] ?? $this->question->title;
+    }
+
     public function artifact(): array
     {
         $artifact = $this->details['artifact'] ?? null;

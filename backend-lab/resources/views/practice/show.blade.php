@@ -1,5 +1,5 @@
 @extends('layouts.workspace')
-@section('title', $variant->question->title)
+@section('title', $variant->displayTitle())
 @section('trail')<a href="{{ route('lessons.show', [$track->slug, $lesson->slug]) }}">{{ $lesson->title }}</a> / @endsection
 @section('page')
 <article class="reader">
