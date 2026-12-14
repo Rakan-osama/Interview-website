@@ -60,6 +60,7 @@
     "question": "How do you replace date(created_at) while retaining the final fractional second of the day?",
     "answer": "Use created_at >= start AND created_at < next_start. For a business-local date, compute those boundaries in the named zone before converting to storage units. Check the plan and test both boundaries.",
     "language": "php",
+    "extensions": ["pdo_sqlite"],
     "code": "<?php\ndeclare(strict_types=1);\n\n$db = new PDO('sqlite::memory:');\n$db->exec('CREATE TABLE orders (id INTEGER PRIMARY KEY, created_at TEXT NOT NULL)');\n$db->exec('CREATE INDEX orders_created_idx ON orders (created_at)');\n$db->exec(\"INSERT INTO orders VALUES (1, '2025-04-09 23:59:59'), (2, '2025-04-10 00:00:00'), (3, '2025-04-10 23:59:59.999'), (4, '2025-04-11 00:00:00')\");\n$sql = 'SELECT id FROM orders WHERE created_at >= ? AND created_at < ? ORDER BY created_at';\n$bounds = ['2025-04-10 00:00:00', '2025-04-11 00:00:00'];\n$query = $db->prepare($sql);\n$query->execute($bounds);\necho json_encode($query->fetchAll(PDO::FETCH_COLUMN), JSON_THROW_ON_ERROR), PHP_EOL;\n$explain = $db->prepare('EXPLAIN QUERY PLAN '.$sql);\n$explain->execute($bounds);\n$plan = implode(' ', array_column($explain->fetchAll(PDO::FETCH_ASSOC), 'detail'));\necho str_contains($plan, 'SEARCH') && str_contains($plan, 'orders_created_idx') ? 'Index range search' : 'Other plan', PHP_EOL;\n",
     "expected": "[2,3]\nIndex range search"
   },
@@ -92,6 +93,7 @@
     "question": "A slug was reused after a soft delete. What should happen when someone restores the older record?",
     "answer": "Reject the restore if both would be active with the same slug. Let a database constraint arbitrate concurrent writes. Return a conflict or require a deliberate rename. On MariaDB, evaluate a unique generated active key after verifying its version and collation semantics.",
     "language": "php",
+    "extensions": ["pdo_sqlite"],
     "code": "<?php\ndeclare(strict_types=1);\n\n$db = new PDO('sqlite::memory:');\n$db->exec('CREATE TABLE entries (id INTEGER PRIMARY KEY, slug TEXT NOT NULL, deleted_at TEXT)');\n$db->exec('CREATE UNIQUE INDEX active_slug ON entries (slug) WHERE deleted_at IS NULL');\n\nfunction attempt(PDO $db, string $sql, array $params): string\n{\n    try {\n        $db->prepare($sql)->execute($params);\n        return 'Saved';\n    } catch (PDOException $error) {\n        if ($error->getCode() !== '23000') {\n            throw $error;\n        }\n        return 'Conflict';\n    }\n}\n\n$insert = 'INSERT INTO entries (slug, deleted_at) VALUES (?, ?)';\necho attempt($db, $insert, ['guide', '2026-02-01']), PHP_EOL;\necho attempt($db, $insert, ['guide', null]), PHP_EOL;\necho attempt($db, $insert, ['guide', null]), PHP_EOL;\necho attempt($db, 'UPDATE entries SET deleted_at = NULL WHERE id = ?', [1]), PHP_EOL;\necho $db->query('SELECT id FROM entries WHERE deleted_at IS NULL')->fetchColumn(), PHP_EOL;\n",
     "expected": "Saved\nSaved\nConflict\nConflict\n2"
   },

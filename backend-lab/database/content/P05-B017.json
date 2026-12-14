@@ -55,7 +55,7 @@
     "disposition": "Rewrite",
     "archived_questions": 36,
     "objective": "Close a temporary export stream even when encoding an item fails.",
-    "reference": "https://www.php.net/language.exceptions",
+    "reference": "https://www.php.net/manual/en/control-structures.finally.php",
     "explanation": "Put stream cleanup in finally after ownership transfers to the exporter. Handle both a domain failure and a stream read or write failure. The caller can verify the original exception and that both streams are closed.",
     "question": "Where should fclose run if validation or encoding fails before export completes?",
     "answer": "Place it in finally around the operations that use the stream, and document which component owns closing it. Avoid returning from finally so the original result or exception can reach the caller.",

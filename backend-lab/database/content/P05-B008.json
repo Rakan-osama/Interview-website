@@ -28,6 +28,7 @@
     "question": "What prevents a retried webhook from generating a second invoice action?",
     "answer": "Use a unique provider account and event identity and commit the receipt and durable action together. Handle different event IDs describing the same business change with a separate domain invariant when needed. Verify the provider signature before this logic.",
     "language": "php",
+    "extensions": ["pdo_sqlite"],
     "code": "<?php\ndeclare(strict_types=1);\n\n$db = new PDO('sqlite::memory:');\n$db->exec('CREATE TABLE receipts (account TEXT, event TEXT, PRIMARY KEY (account, event))');\n$db->exec('CREATE TABLE actions (invoice INTEGER NOT NULL)');\n\nfunction applyVerifiedEvent(PDO $db, string $account, string $event, int $invoice): void\n{\n    $db->beginTransaction();\n    try {\n        $receipt = $db->prepare('INSERT INTO receipts VALUES (?, ?) ON CONFLICT (account, event) DO NOTHING');\n        $receipt->execute([$account, $event]);\n        if ($receipt->rowCount() === 1) {\n            $db->prepare('INSERT INTO actions VALUES (?)')->execute([$invoice]);\n        }\n        $db->commit();\n    } catch (Throwable $error) {\n        $db->rollBack();\n        throw $error;\n    }\n}\n\napplyVerifiedEvent($db, 'demo-account', 'demo-event', 44);\napplyVerifiedEvent($db, 'demo-account', 'demo-event', 44);\necho $db->query('SELECT COUNT(*) FROM actions')->fetchColumn(), PHP_EOL;\n",
     "expected": "1"
   },
@@ -44,6 +45,7 @@
     "question": "How can two workers race for one unit without both succeeding?",
     "answer": "Use a single update conditioned on available >= units and check affected rows. In production, test concurrent connections against the actual engine, including transient failures and retry behavior.",
     "language": "php",
+    "extensions": ["pdo_sqlite"],
     "code": "<?php\ndeclare(strict_types=1);\n\nfunction claim(PDO $db, int $units): bool\n{\n    if ($units <= 0) {\n        return false;\n    }\n    $statement = $db->prepare('UPDATE inventory SET available = available - ? WHERE id = ? AND available >= ?');\n    $statement->execute([$units, 1, $units]);\n\n    return $statement->rowCount() === 1;\n}\n\n$db = new PDO('sqlite::memory:');\n$db->exec('CREATE TABLE inventory (id INTEGER PRIMARY KEY, available INTEGER NOT NULL CHECK (available >= 0))');\n$db->exec('INSERT INTO inventory VALUES (1, 1)');\necho json_encode([claim($db, 0), claim($db, 1), claim($db, 1), $db->query('SELECT available FROM inventory')->fetchColumn()]), PHP_EOL;\n",
     "expected": "[false,true,false,0]"
   },

@@ -27,7 +27,7 @@
     "expected": "Released\n[\"alpha\",\"beta\"]\nReleased\nInvalid input row",
     "question": "What happens if an importer returns from finally after its parser throws?",
     "answer": "The return suppresses the pending exception. Leave finally without a return and close the resource there. A cleanup exception can also supersede the original exception, so handle that possibility explicitly when cleanup can fail.",
-    "reference": "https://www.php.net/manual/en/language.exceptions.php"
+    "reference": "https://www.php.net/manual/en/control-structures.finally.php"
   },
   {
     "source_key": "01M7K34Q77TXVHSXHM4VF936WH",
@@ -98,6 +98,7 @@
     "disposition": "Rewrite",
     "archived_questions": 36,
     "explanation": "Validate UTF-8 and count Unicode code points using mbstring. The byte length of café is five, while the code-point length is four.",
+    "extensions": ["mbstring"],
     "code": "<?php\ndeclare(strict_types=1);\n\nfunction fitsLabel(string $label, int $maxCodePoints): bool\n{\n    if (!mb_check_encoding($label, 'UTF-8')) {\n        return false;\n    }\n    return mb_strlen($label, 'UTF-8') <= $maxCodePoints;\n}\n\nforeach (['café', \"cafe\\u{0301}\", \"\\xC3\"] as $label) {\n    echo fitsLabel($label, 4) ? 'Accepted' : 'Rejected', PHP_EOL;\n}\n",
     "expected": "Accepted\nRejected\nRejected",
     "question": "What should a label length validator count?",

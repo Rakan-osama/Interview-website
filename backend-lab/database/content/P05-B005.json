@@ -101,6 +101,7 @@
     "explanation": "Include the expected version in the update predicate and increment it in the same statement. A stale edit changes zero rows. SQLite is used only for this disposable example.",
     "question": "Two clients edit the same task. Why is checking its version in a separate read insufficient?",
     "answer": "The row can change between the read and the write. Put the row ID, authorization scope and expected version into the guarded update. For an HTTP If-Match precondition, use 412 on failure. An application-defined version conflict can use 409.",
+    "extensions": ["pdo_sqlite"],
     "code": "<?php\ndeclare(strict_types=1);\n\nfunction changeTitle(PDO $db, int $version, string $title): bool\n{\n    $query = $db->prepare(\n        'UPDATE tasks SET title = ?, version = version + 1 WHERE id = ? AND version = ?'\n    );\n    $query->execute([$title, 1, $version]);\n\n    return $query->rowCount() === 1;\n}\n\n$db = new PDO('sqlite::memory:');\n$db->exec('CREATE TABLE tasks (id INTEGER PRIMARY KEY, title TEXT, version INTEGER)');\n$db->exec(\"INSERT INTO tasks VALUES (1, 'Blue', 2)\");\n\nforeach ([[1, 'Green'], [2, 'Amber']] as [$version, $title]) {\n    echo changeTitle($db, $version, $title) ? 'Saved' : 'Conflict', PHP_EOL;\n    $row = $db->query('SELECT title, version FROM tasks WHERE id = 1')->fetch(PDO::FETCH_ASSOC);\n    echo json_encode($row, JSON_THROW_ON_ERROR), PHP_EOL;\n}\n",
     "expected": "Conflict\n{\"title\":\"Blue\",\"version\":2}\nSaved\n{\"title\":\"Amber\",\"version\":3}"
   }

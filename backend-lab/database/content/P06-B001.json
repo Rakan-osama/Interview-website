@@ -91,7 +91,7 @@
     "type": "production_incident",
     "title": "Distinguish a timeout from a rejection",
     "prompt": "An invoice adapter returns a documented rejection for one request and times out after sending a second request. What outcomes should your application report and how should operations resolve the uncertain one?",
-    "reference": "https://www.php.net/manual/en/language.exceptions.php",
+    "reference": "https://www.php.net/manual/en/control-structures.try-catch.php",
     "answer": {
       "direct": "Return the known rejection for the first request. Keep the second operation pending verification under its original identity. Use the provider's supported status lookup or verified events and expose a correlation reference without leaking adapter internals."
     }
@@ -354,7 +354,7 @@
     "type": "single_choice",
     "title": "Trace cleanup after a failed import",
     "prompt": "A helper throws RuntimeException inside try, its finally prints 'closed', and the caller catches and prints 'caught'. Which output occurs?",
-    "reference": "https://www.php.net/manual/en/language.exceptions.php",
+    "reference": "https://www.php.net/manual/en/control-structures.finally.php",
     "answer": {
       "direct": "The finally block executes while the exception propagates, then the outer catch handles it. Avoid a return or a new failure in cleanup that masks the original problem."
     },

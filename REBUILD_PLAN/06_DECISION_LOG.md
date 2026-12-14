@@ -39,3 +39,5 @@ D016. 2026-12-14. P11. Require complete coverage at each populated level and all
 D017. 2026-12-14. P11. Count lessons as unstudied until opened or manually completed, and calculate current MCQ weakness from the latest owner attempt. Bookmarks express an independent learner choice. Recommendations are optional and the existing task confirmation route controls task creation. Evidence in P11.md.
 
 D018. 2026-12-14. P12. Deploy only backend-lab/public and preserve the separate original application for rollback. Keep the framework and exercised test tools. Remove unused starter queue/console settings and the unused mocking development packages through Composer. Use owner-scoped projections and joins supported by measured route profiles. Evidence in P12.md.
+
+D019. 2026-12-14. P13. Declare PHP example extension requirements in their existing lesson metadata and use the PHP manual's current exception-handling pages in the publication. Retain the previous work and local CLI execution decision. Evidence in P13.md.

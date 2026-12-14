@@ -15,7 +15,7 @@
 | P10 Books | VERIFIED | S04 and exit gate | P10.md, publisher records, 29 tests / 646 assertions, both schemas and Edge | P11 S01 |
 | P11 Dashboard | VERIFIED | S05 and exit gate | P11.md, 34 tests / 721 assertions, both schemas and Edge | P12 S01 |
 | P12 Cleanup and performance | VERIFIED | S05 and exit gate | P12.md, backup and Composer checks, route profiling and README | P13 S01 |
-| P13 Testing and security | TODO | — | — | S01 |
+| P13 Testing and security | VERIFIED | S05 and exit gate | P13.md, 34 tests / 721 assertions, 61 verifier groups, both database copies and Edge | P14 S01 |
 | P14 XAMPP deployment | TODO | — | — | S01 |
 
 ## Step log template
@@ -467,3 +467,15 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P12 S04 VERIFIED. Measured ten authenticated Apache routes with nine samples per version. Repeatable query reductions were 13 to 10 on Dashboard, 11 to 10 on Notes and 8 to 7 on Tasks. Reduced loaded payloads for note and practice lists. Laravel passed 34 tests with 721 assertions. S05 IN_PROGRESS.
 
 - P12 S05 and exit gate VERIFIED. README consolidates setup, import, verification and rollback. Apache rejects or cannot find private paths. Both database copies passed 19 counts and 41 FK checks. Continue P13 S01.
+
+- P13 S01 IN_PROGRESS. Existing suite covers all product sections. Next action is a fresh MariaDB migration outside both original and replacement schemas, plus a full feature/unit run.
+
+- P13 S01 VERIFIED. Fresh MariaDB install applied 13 migrations and matched all 28 application tables. Composer production requirements passed. Laravel passed 34 tests with 721 assertions. S02 IN_PROGRESS.
+
+- P13 S02 VERIFIED. Actual XAMPP rejected missing/stale CSRF, wrong-owner access and public requests for private data. Session cookie attributes and rotation passed. The locked Composer audit returned zero advisories or abandoned packages. S03 IN_PROGRESS.
+
+- P13 S03 VERIFIED. Edge passed five destinations and nine contextual views at four widths, keyboard skip/menu focus, lazy editor reveal and zero console or request errors. S04 IN_PROGRESS.
+
+- P13 S04 VERIFIED. All 61 curriculum verifier groups passed, including 246 PHP examples, 276 design exercises and 46 curated PHP cases. Replaced broken PHP references and verified all historical MCQ identity, choices, UTC timestamps and results against the restore. Both schemas passed 19 count and 41 FK checks. S05 IN_PROGRESS.
+
+- P13 S05 and exit gate VERIFIED. Laravel passed 34 tests and 721 assertions after corrections. The security, installation, curriculum and browser results and their limits are recorded in P13.md. Continue P14 S01.

@@ -140,6 +140,7 @@
     "question": "Why put tenant and status before creation time in this report index?",
     "answer": "Both filters are equality predicates. The matching index range can then be read in creation-time order. Check the execution plan for index use and sorting, and measure write overhead before retaining the index.",
     "language": "php",
+    "extensions": ["pdo_sqlite"],
     "code": "<?php\ndeclare(strict_types=1);\n\n$db = new PDO('sqlite::memory:');\n$db->exec('CREATE TABLE orders (id INTEGER PRIMARY KEY, tenant_id INTEGER, status TEXT, created_at INTEGER)');\n$db->exec(\"INSERT INTO orders VALUES (1, 7, 'open', 20), (2, 7, 'closed', 15), (3, 8, 'open', 12), (4, 7, 'open', 10)\");\n$db->exec('CREATE INDEX report_orders ON orders (tenant_id, status, created_at)');\n$sql = \"SELECT id FROM orders WHERE tenant_id = 7 AND status = 'open' ORDER BY created_at\";\n$plan = implode(' | ', array_column($db->query('EXPLAIN QUERY PLAN '.$sql)->fetchAll(PDO::FETCH_ASSOC), 'detail'));\necho str_contains($plan, 'report_orders') ? 'Report index used' : 'Report index missing', PHP_EOL;\necho str_contains($plan, 'TEMP B-TREE') ? 'Temporary sort' : 'No temporary sort', PHP_EOL;\necho json_encode($db->query($sql)->fetchAll(PDO::FETCH_COLUMN), JSON_THROW_ON_ERROR), PHP_EOL;\n",
     "expected": "Report index used\nNo temporary sort\n[4,1]"
   },
