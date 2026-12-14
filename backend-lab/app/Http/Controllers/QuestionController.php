@@ -57,7 +57,7 @@ class QuestionController extends Controller
             'submissionId' => (string) Str::uuid(),
             'artifact' => $variant->artifact(),
             'referenceAnswer' => !$variant->question->type->isChoice() || $attempt ? $variant->referenceAnswer() : [],
-            'alternateFeedback' => $attempt ? $variant->alternateChoiceFeedback() : [],
+            'alternateFeedback' => !$variant->question->type->isChoice() || $attempt ? $variant->alternateFeedback() : [],
             'reviewMode' => $this->reviewMode($request),
         ]);
     }

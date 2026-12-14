@@ -175,7 +175,21 @@ fs.writeFileSync('backend-lab/database/content/question-withdrawals.json', JSON.
 console.log('Confirmed withdrawals:', Object.keys(withdrawals).length, 'source variants,',
     available.filter(row => withdrawals[row.id]).length, 'routine choice variants across', affected.size, 'lessons and',
     routineWritten.filter(row => withdrawals[row.id]).length, 'routine written variants across', affectedWritten.size, 'lessons')
-const suppressed = new Set(Object.keys({...duplicateVariants, ...equivalentChoiceVariants, ...withdrawals}))
+const writtenByInput = new Map()
+const equivalentWrittenVariants = {}
+for (const row of routineWritten.filter(row => !withdrawals[row.id])
+    .sort((left, right) => left.position - right.position || left.id.localeCompare(right.id))) {
+    assert.equal((optionsByQuestion[row.id] ?? []).length, 0)
+    const input = JSON.stringify([row.lesson_id, row.type, row.title, row.prompt, row.context, row.artifact])
+    if (writtenByInput.has(input)) {
+        equivalentWrittenVariants[row.id] = writtenByInput.get(input)
+    } else {
+        writtenByInput.set(input, row.id)
+    }
+}
+fs.writeFileSync('backend-lab/database/content/question-written-equivalents.json', JSON.stringify(equivalentWrittenVariants, null, 2) + '\n')
+console.log('Equivalent written inputs with different feedback:', Object.keys(equivalentWrittenVariants).length)
+const suppressed = new Set(Object.keys({...duplicateVariants, ...equivalentChoiceVariants, ...equivalentWrittenVariants, ...withdrawals}))
 const choiceKey = id => (optionsByQuestion[id] ?? [])
     .filter(option => option.is_correct === 1).map(option => option.text).sort().join(' | ')
 const remainingPairs = nearPairs.filter(pair => !suppressed.has(pair.first_source_key) && !suppressed.has(pair.second_source_key))

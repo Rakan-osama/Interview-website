@@ -27,6 +27,7 @@
             <details>
                 <summary>Show Professional Answer</summary>
                 @include('practice.reference')
+                @include('practice.alternate-feedback')
             </details>
         @endif
     </x-card>

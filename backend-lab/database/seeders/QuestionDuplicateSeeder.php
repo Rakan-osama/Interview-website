@@ -13,15 +13,18 @@ class QuestionDuplicateSeeder extends Seeder
     public function run(): void
     {
         $exact = json_decode(file_get_contents(database_path('content/question-duplicates.json')), true, flags: JSON_THROW_ON_ERROR);
-        $equivalent = json_decode(file_get_contents(database_path('content/question-choice-equivalents.json')), true, flags: JSON_THROW_ON_ERROR);
+        $choices = json_decode(file_get_contents(database_path('content/question-choice-equivalents.json')), true, flags: JSON_THROW_ON_ERROR);
+        $written = json_decode(file_get_contents(database_path('content/question-written-equivalents.json')), true, flags: JSON_THROW_ON_ERROR);
+        $equivalent = $choices + $written;
         $mapping = $exact + $equivalent;
-        if (array_intersect_key($exact, $equivalent)
+        if (array_intersect_key($choices, $written)
+            || array_intersect_key($exact, $equivalent)
             || array_intersect_key($mapping, array_flip($equivalent))
             || array_intersect_key($exact, array_flip($exact))) {
-            throw new RuntimeException('Duplicate and equivalent choice links must converge on retained variants');
+            throw new RuntimeException('Duplicate and equivalent question links must converge on retained variants');
         }
 
-        DB::transaction(function () use ($mapping, $equivalent): void {
+        DB::transaction(function () use ($mapping, $equivalent, $choices, $written): void {
             foreach (array_chunk($mapping, 500, preserve_keys: true) as $batch) {
                 $roots = array_map(fn ($key) => $equivalent[$key] ?? $key, $batch);
                 $variants = QuestionVariant::query()->with(['question', 'options'])
@@ -31,12 +34,12 @@ class QuestionDuplicateSeeder extends Seeder
                     $duplicate = $variants->get($duplicateKey);
                     $retained = $variants->get($retainedKey);
                     $root = $variants->get($roots[$duplicateKey]);
-                    $gradedPair = isset($equivalent[$duplicateKey]);
                     if (!$duplicate || !$retained || !$root || $root->duplicate_of_variant_id !== null
                         || $this->assessment($duplicate) !== $this->assessment($retained)
-                        || (!$gradedPair && $duplicate->answer !== $retained->answer)
-                        || (($gradedPair || $root->id !== $retained->id)
-                            && (!$duplicate->question->type->isChoice() || $this->assessment($duplicate) !== $this->assessment($root)))) {
+                        || (!isset($equivalent[$duplicateKey]) && $duplicate->answer !== $retained->answer)
+                        || (isset($choices[$duplicateKey]) && !$duplicate->question->type->isChoice())
+                        || (isset($written[$duplicateKey]) && ($duplicate->question->type->isChoice() || $duplicate->options->isNotEmpty()))
+                        || ($root->id !== $retained->id && $this->assessment($duplicate) !== $this->assessment($root))) {
                         throw new RuntimeException('Cannot publish duplicate variant link for '.$duplicateKey);
                     }
 

@@ -311,6 +311,27 @@ class QuestionPracticeTest extends TestCase
         $this->assertDatabaseCount('mcq_attempts', 0);
     }
 
+    public function test_equivalent_written_inputs_keep_alternate_code_in_the_reference(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $lesson = $this->lesson('web', 'requests');
+        $primary = $this->variant($lesson, 'artifact_analysis', 'Review a range');
+        $alternate = $this->variant($lesson, 'artifact_analysis', 'Review a range');
+        DB::table('question_variants')->where('id', $alternate)->update([
+            'duplicate_of_variant_id' => $primary,
+            'answer' => json_encode(['direct' => 'Use an exclusive upper bound.', 'code' => '<?php echo "alternate";'], JSON_THROW_ON_ERROR),
+        ]);
+
+        $practice = '/tracks/web/lessons/requests/practice';
+        $this->get($practice)->assertOk()->assertSee($practice.'/'.$primary)->assertDontSee($practice.'/'.$alternate);
+        $this->get($practice.'/'.$primary)->assertOk()
+            ->assertSeeInOrder(['Show Professional Answer', 'Alternate explanation', 'Use an exclusive upper bound.', 'Reference code'])
+            ->assertSee('<?php echo "alternate";');
+        $this->get($practice.'/'.$alternate)->assertOk()->assertSee('Use an exclusive upper bound.');
+        $this->assertDatabaseCount('mcq_attempts', 0);
+        $this->assertDatabaseCount('draft_answers', 0);
+    }
+
     private function lesson(string $track, string $slug): int
     {
         $base = ['title' => 'Learning', 'position' => 1];

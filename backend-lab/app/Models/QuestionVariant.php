@@ -73,7 +73,7 @@ class QuestionVariant extends Model
         return $this->hasMany(McqAttempt::class);
     }
 
-    public function alternateChoiceFeedback(): Collection
+    public function alternateFeedback(): Collection
     {
         $root = $this->duplicate_of_variant_id ?? $this->id;
 

@@ -17,12 +17,7 @@
         @endforeach
     </ul>
     @include('practice.reference')
-    @foreach ($alternateFeedback as $alternate)
-        <details class="mb-3">
-            <summary>Alternate explanation</summary>
-            @include('practice.reference', ['variant' => $alternate, 'referenceAnswer' => $alternate->referenceAnswer()])
-        </details>
-    @endforeach
+    @include('practice.alternate-feedback')
     @unless ($variant->isWithdrawn())
         <a href="{{ route('practice.show', array_filter([$track->slug, $lesson->slug, $variant, 'review' => $reviewMode])) }}">Try again</a>
     @endunless
