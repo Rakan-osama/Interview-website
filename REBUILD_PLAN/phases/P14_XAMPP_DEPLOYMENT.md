@@ -21,7 +21,7 @@ Prerequisite: P13 closed with evidence.
 - Evidence: record changed files, commands/results and remaining risks in tracker.
 
 ### P14-S05
-- [ ] Write exact installation, update, backup and rollback instructions; produce final delivery report with counts, removed files and test evidence; retain legacy backup.
+- [x] Write exact installation, update, backup and rollback instructions; produce final delivery report with counts, removed files and test evidence; retain legacy backup.
 - Evidence: record changed files, commands/results and remaining risks in tracker.
 
 ## Exit gate

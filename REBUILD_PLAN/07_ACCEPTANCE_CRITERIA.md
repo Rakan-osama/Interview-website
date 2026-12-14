@@ -14,7 +14,9 @@
 - [x] P11: All metrics reconcile with DB; zero-state and completion/undo tested.
 - [x] P12: No unnecessary runtime dependencies; measured performance and removal evidence recorded.
 - [x] P13: All mandatory acceptance tests pass; any optional limitation clearly documented.
-- [ ] P14: Daily usage requires only Apache and MySQL; final acceptance checklist signed off by evidence.
-- [ ] Final report: old/new architecture, removed and retained dependencies/files with reasons, schema/import/backup, original and final lesson counts and dispositions, question/variant counts, feature status, actual test results, browser evidence, installation and rollback, known limitations.
-- [ ] No placeholder lessons, fake metrics or unverified claims.
-- [ ] Original data remains recoverable.
+- [x] P14: Daily usage requires only Apache and MySQL; final acceptance checklist signed off by evidence.
+- [x] Final report: old/new architecture, removed and retained dependencies/files with reasons, schema/import/backup, original and final lesson counts and dispositions, question/variant counts, feature status, actual test results, browser evidence, installation and rollback, known limitations.
+- [x] No placeholder lessons, fake metrics or unverified claims.
+- [x] Original data remains recoverable.
+
+[Final delivery evidence](FINAL_REPORT.md)

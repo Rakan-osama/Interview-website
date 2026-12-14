@@ -16,7 +16,7 @@
 | P11 Dashboard | VERIFIED | S05 and exit gate | P11.md, 34 tests / 721 assertions, both schemas and Edge | P12 S01 |
 | P12 Cleanup and performance | VERIFIED | S05 and exit gate | P12.md, backup and Composer checks, route profiling and README | P13 S01 |
 | P13 Testing and security | VERIFIED | S05 and exit gate | P13.md, 34 tests / 721 assertions, 61 verifier groups, both database copies and Edge | P14 S01 |
-| P14 XAMPP deployment | IN_PROGRESS | S04 | P14.md, two service restarts and live HTTP, Edge and Laravel workflows | S05 publish recovery instructions, delivery report and final checkpoint |
+| P14 XAMPP deployment | VERIFIED | S05 and exit gate | P14.md, FINAL_REPORT.md, live workflows and verified recovery | Complete |
 
 ## Step log template
 Phase/step; status; files changed; commands and actual results; counts; blocker; commit; exact next action.
@@ -489,3 +489,5 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P14 S03 VERIFIED. phpMyAdmin displayed the final schema, final data reconciled, and a fresh private backup restored to 28 tables and 59,117 rows with a byte-identical dump. S04 IN_PROGRESS.
 
 - P14 S04 VERIFIED. Apache and MariaDB restarted. Live HTTP and four-width Edge workflows passed. The Laravel rerun passed 34 tests with 721 assertions and post-cleanup reconciliation passed 19 counts and 41 FK checks. S05 IN_PROGRESS.
+
+- P14 S05 and exit gate VERIFIED. Installation, update, backup and rollback instructions are in backend-lab/README.md. FINAL_REPORT.md links the accepted results. Verified the replacement Git recovery, SQL restore, storage files, configuration and the original recovery set. All phases are complete.
