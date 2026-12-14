@@ -11,6 +11,7 @@ const normalize = value => String(value ?? '').normalize('NFKC').toLowerCase().r
 const tokens = value => new Set(normalize(value).match(/[\p{L}\p{N}_]+/gu) ?? [])
 const artifactContent = row => row.artifact ? JSON.parse(row.artifact).content ?? '' : ''
 const answers = new Map(questions.map(row => [row.id, JSON.parse(row.answer)]))
+const nearPairs = []
 
 assert.equal(questions.length, 15404)
 assert.equal(options.length, 27048)
@@ -58,7 +59,7 @@ const summary = inventory.map(lesson => {
         } else {
             assert.equal(choices.length, 0, row.id)
         }
-        return {type: row.type, prompt, context, artifact, terms: tokens(prompt)}
+        return {id: row.id, type: row.type, prompt, context, artifact, terms: tokens(prompt)}
     })
 
     for (const [index, first] of evidence.entries()) {
@@ -67,7 +68,16 @@ const summary = inventory.map(lesson => {
                 || first.prompt === second.prompt) continue
             const shared = first.terms.intersection(second.terms).size
             const total = first.terms.union(second.terms).size
-            if (shared >= 8 && shared / total >= 0.8) nearPromptPairs++
+            if (shared >= 8 && shared / total >= 0.8) {
+                nearPromptPairs++
+                if (lesson.disposition === 'Pending review') {
+                    nearPairs.push({
+                        lesson: lesson.slug, type: first.type,
+                        first_source_key: first.id, second_source_key: second.id,
+                        first_prompt: first.prompt, second_prompt: second.prompt,
+                    })
+                }
+            }
         }
     }
 
@@ -151,6 +161,15 @@ for (const lesson of affected) assert.ok(remaining.has(lesson), `Withdrawal woul
 fs.writeFileSync('backend-lab/database/content/question-withdrawals.json', JSON.stringify(withdrawals, null, 2) + '\n')
 console.log('Confirmed withdrawals:', Object.keys(withdrawals).length, 'source variants,',
     available.filter(row => withdrawals[row.id]).length, 'routine variants across', affected.size, 'lessons')
+const suppressed = new Set(Object.keys({...duplicateVariants, ...equivalentChoiceVariants, ...withdrawals}))
+const choiceKey = id => (optionsByQuestion[id] ?? [])
+    .filter(option => option.is_correct === 1).map(option => option.text).sort().join(' | ')
+const remainingPairs = nearPairs.filter(pair => !suppressed.has(pair.first_source_key) && !suppressed.has(pair.second_source_key))
+    .map(pair => ({
+        ...pair, first_keyed_answer: choiceKey(pair.first_source_key), second_keyed_answer: choiceKey(pair.second_source_key),
+    }))
+save('question-near-matches', remainingPairs)
+console.log(remainingPairs.length, 'remaining routine near-match pairs across', new Set(remainingPairs.map(pair => pair.lesson)).size, 'lessons')
 for (const [state, rows] of Object.entries(Object.groupBy(summary, row => row.source_state))) {
     const measures = Object.keys(rows[0]).slice(3)
     console.log(state, rows.length, Object.fromEntries(measures.map(name => [
