@@ -37,6 +37,12 @@ class TaskController extends Controller
         return $this->form(new Task);
     }
 
+    public function createForBook(Book $book): View
+    {
+        return $this->form(new Task(['title' => $book->title, 'book_id' => $book->id]))
+            ->with('returnToBook', route('books.show', $book));
+    }
+
     public function edit(Request $request, string $task): View
     {
         return $this->form(Task::ownedBy($request->user())->findOrFail($task));

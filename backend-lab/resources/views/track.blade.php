@@ -28,4 +28,14 @@
 @if (!$track->groups->pluck('lessons')->flatten()->count())
     <x-empty icon="archive" title="No active lessons"><a href="/tracks">Browse tracks</a></x-empty>
 @endif
+@if ($track->books->isNotEmpty())
+    <x-card class="mt-3">
+        <h2>Related books</h2>
+        <ul class="mb-0">
+            @foreach ($track->books as $book)
+                <li><a href="{{ route('books.show', $book) }}">{{ $book->title }}</a></li>
+            @endforeach
+        </ul>
+    </x-card>
+@endif
 @endsection

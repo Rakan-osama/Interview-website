@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Book;
 use App\Models\Lesson;
 use App\Models\Note;
 use App\Models\Tag;
@@ -22,7 +23,7 @@ class NoteController extends Controller
         $owner = $request->user();
         $search = is_string($request->query('q')) ? Str::substr(trim($request->query('q')), 0, 160) : '';
         $tag = is_string($request->query('tag')) ? Str::substr($request->query('tag'), 0, 40) : '';
-        $query = Note::ownedBy($owner)->with(['tags', 'track', 'lesson.group.track']);
+        $query = Note::ownedBy($owner)->with(['tags', 'track', 'lesson.group.track', 'book:id,title']);
 
         if ($search !== '') {
             $pattern = '%'.strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
@@ -61,9 +62,15 @@ class NoteController extends Controller
         return $this->form($note)->with('returnToLesson', route('lessons.show', [$track->slug, $lesson->slug]).'#notes');
     }
 
+    public function createForBook(Book $book): View
+    {
+        return $this->form(new Note(['title' => $book->title, 'book_id' => $book->id]))
+            ->with('returnToBook', route('books.show', $book));
+    }
+
     public function show(Request $request, string $note): View
     {
-        $note = Note::ownedBy($request->user())->with(['tags', 'track', 'lesson.group.track'])->findOrFail($note);
+        $note = Note::ownedBy($request->user())->with(['tags', 'track', 'lesson.group.track', 'book:id,title'])->findOrFail($note);
 
         return view('notes.show', compact('note'));
     }
@@ -99,12 +106,13 @@ class NoteController extends Controller
     private function form(Note $note): View
     {
         $tracks = Track::orderBy('title')->get(['id', 'title']);
+        $books = Book::orderBy('position')->orderBy('title')->get(['id', 'title']);
         $lessons = Lesson::with('group:id,track_id')->where(fn ($query) => $query->whereNull('retired_at')
             ->orWhere('id', $note->lesson_id))->orderBy('title')
             ->get(['id', 'title', 'lesson_group_id', 'retired_at'])
             ->groupBy(fn (Lesson $lesson) => $lesson->group->track_id);
 
-        return view('notes.form', compact('note', 'tracks', 'lessons'));
+        return view('notes.form', compact('note', 'tracks', 'lessons', 'books'));
     }
 
     private function save(Request $request, Note $note): void
@@ -115,6 +123,7 @@ class NoteController extends Controller
             'pinned' => ['sometimes', 'boolean'],
             'lesson_id' => ['nullable', 'integer', 'exists:lessons,id'],
             'track_id' => ['nullable', 'integer', 'exists:tracks,id'],
+            'book_id' => ['nullable', 'integer', 'exists:books,id'],
             'tags' => ['nullable', 'string', 'max:600'],
         ]);
         $trackId = $data['track_id'] ?? null;
@@ -139,7 +148,7 @@ class NoteController extends Controller
                 ? Note::ownedBy($request->user())->lockForUpdate()->findOrFail($note->id)
                 : $note;
             $record->fill(Arr::only($data, ['title', 'body']) + [
-                'lesson_id' => $lessonId, 'track_id' => $trackId,
+                'lesson_id' => $lessonId, 'track_id' => $trackId, 'book_id' => $data['book_id'] ?? null,
                 'body_is_markdown' => true, 'pinned' => $request->boolean('pinned'),
             ])->save();
             if ($tags->isNotEmpty()) {

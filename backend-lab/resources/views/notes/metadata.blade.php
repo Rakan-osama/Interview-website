@@ -7,6 +7,9 @@
     @elseif ($note->track)
         <a href="{{ route('tracks.show', $note->track->slug) }}">{{ $note->track->title }}</a>
     @endif
+    @if ($note->book)
+        <a href="{{ route('books.show', $note->book) }}">{{ $note->book->title }}</a>
+    @endif
     @foreach ($note->tags as $label)
         <a class="badge text-bg-light text-wrap text-break" href="{{ route('notes', ['tag' => $label->name]) }}">{{ $label->name }}</a>
     @endforeach

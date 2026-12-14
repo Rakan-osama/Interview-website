@@ -51,6 +51,11 @@ Route::middleware('auth')->group(function () {
     Route::put('/tasks/{task}', [TaskController::class, 'update'])->whereNumber('task')->name('tasks.update');
     Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])->whereNumber('task')->name('tasks.destroy');
     Route::get('/books', [BookController::class, 'index'])->name('books');
+    Route::get('/books/{book}', [BookController::class, 'show'])->whereNumber('book')->name('books.show');
+    Route::put('/books/{book}/progress', [BookController::class, 'saveProgress'])->whereNumber('book')->name('books.progress');
+    Route::put('/books/{book}/plan', [BookController::class, 'savePlan'])->whereNumber('book')->name('books.plan');
+    Route::get('/books/{book}/notes/create', [NoteController::class, 'createForBook'])->whereNumber('book')->name('books.notes.create');
+    Route::get('/books/{book}/tasks/create', [TaskController::class, 'createForBook'])->whereNumber('book')->name('books.tasks.create');
     Route::redirect('/dashboard', '/');
     Route::redirect('/progress', '/');
     Route::redirect('/planner', '/tasks');

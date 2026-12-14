@@ -23,6 +23,10 @@ if (in_array('--curated-questions', $argv, true)) {
     }
 }
 $curatedOptions = array_sum(array_map(fn (array $variant): int => count($variant['options'] ?? []), $curated));
+$books = in_array('--book-catalog', $argv, true)
+    ? json_decode(file_get_contents(__DIR__.'/../backend-lab/database/content/book-catalog.json'), true, flags: JSON_THROW_ON_ERROR)
+    : [];
+$skills = array_unique(array_merge(['PHP', 'Laravel', 'SQL', 'Testing', 'Security', 'System Design'], ...array_column($books, 'skills')));
 function checkCount(string $query, int $expected=0): void {
     global $db;
     $actual = (int)$db->query(str_replace('old.', 'p00_20261213_interview_platform.', $query))->fetchColumn();
@@ -31,8 +35,39 @@ function checkCount(string $query, int $expected=0): void {
 $counts=['domains'=>10,'tracks'=>83,'lesson_groups'=>83,'lessons'=>523 + $supplementalCount,'questions'=>15404,
 'question_variants'=>15404 + count($curated),'question_options'=>27048 + $curatedOptions,'users'=>2,'notes'=>1,'tasks'=>1,
 'draft_answers'=>12,'mcq_attempts'=>44,'mcq_attempt_question_option'=>45,'legacy_history'=>146,
-'lesson_progress'=>0,'skills'=>6];
+'lesson_progress'=>0,'skills'=>count($skills)];
+if ($books) {
+    $counts += [
+        'books' => count($books),
+        'book_track' => array_sum(array_map(fn (array $book) => count($book['tracks']), $books)),
+        'book_skill' => array_sum(array_map(fn (array $book) => count($book['skills']), $books)),
+    ];
+}
 foreach($counts as $table=>$n)checkCount("SELECT COUNT(*) FROM $table",$n);
+if ($books) {
+    $bookQuery = $db->prepare('SELECT * FROM books WHERE source_key=?');
+    $trackQuery = $db->prepare('SELECT t.slug FROM book_track p JOIN tracks t ON t.id=p.track_id WHERE p.book_id=?');
+    $skillQuery = $db->prepare('SELECT s.name FROM book_skill p JOIN skills s ON s.id=p.skill_id WHERE p.book_id=?');
+    foreach ($books as $index => $entry) {
+        $bookQuery->execute(['book:'.$entry['key']]);
+        $row = $bookQuery->fetch(PDO::FETCH_ASSOC);
+        if (!$row || (int) $row['position'] !== $index + 1
+            || json_decode($row['reading_plan'], true, flags: JSON_THROW_ON_ERROR) !== ['steps' => $entry['steps'], 'chapters' => $entry['chapters'] ?? []]) {
+            throw new RuntimeException('Book plan or position mismatch '.$entry['key']);
+        }
+        foreach (['title','author','edition','publisher','publisher_url','page_count','level','summary','prerequisites','reason'] as $field) {
+            if ((string) $row[$field] !== (string) $entry[$field]) throw new RuntimeException('Book field mismatch '.$entry['key'].' '.$field);
+        }
+        foreach (['tracks' => $trackQuery, 'skills' => $skillQuery] as $field => $query) {
+            $query->execute([$row['id']]);
+            $actual = $query->fetchAll(PDO::FETCH_COLUMN);
+            sort($actual);
+            sort($entry[$field]);
+            if ($actual !== $entry[$field]) throw new RuntimeException('Book link mismatch '.$entry['key'].' '.$field);
+        }
+    }
+    echo count($books)." books, {$counts['book_track']} track links and {$counts['book_skill']} skill links matched the catalog\n";
+}
 $keys=$db->query("SELECT table_name,column_name,referenced_table_name,referenced_column_name FROM information_schema.key_column_usage WHERE table_schema=database() AND referenced_table_name IS NOT NULL")->fetchAll(PDO::FETCH_NUM);
 foreach($keys as [$child,$column,$parent,$id]){
     checkCount("SELECT COUNT(*) FROM $child c LEFT JOIN $parent p ON c.$column=p.$id WHERE c.$column IS NOT NULL AND p.$id IS NULL");

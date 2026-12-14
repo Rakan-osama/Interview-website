@@ -32,7 +32,7 @@ class LearningController extends Controller
             'lessons' => fn ($q) => $q->whereNull('retired_at')->orderBy('position')->orderBy('id')
                 ->select('id', 'lesson_group_id', 'slug', 'title')
                 ->with(['progress' => fn ($q) => $q->where('user_id', $request->user()->id)]),
-        ])]);
+        ]), 'books:id,title']);
 
         return view('track', compact('track'));
     }

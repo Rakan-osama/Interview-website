@@ -19,7 +19,7 @@
         @elseif ($task->track)
             <a class="text-break" href="{{ route('tracks.show', $task->track->slug) }}">{{ $task->track->title }}</a>
         @endif
-        @if ($task->book)<span class="text-break">{{ $task->book->title }}</span>@endif
+        @if ($task->book)<a class="text-break" href="{{ route('books.show', $task->book) }}">{{ $task->book->title }}</a>@endif
     </div>
     <form method="post" action="{{ route('tasks.move', $task) }}" data-task-move class="d-flex flex-wrap gap-2">
         @csrf

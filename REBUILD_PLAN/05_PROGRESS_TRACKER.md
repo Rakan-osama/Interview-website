@@ -12,7 +12,7 @@
 | P07 Code editor | VERIFIED | S06 and exit gate | P07.md, 20 tests / 319 assertions and Edge at four widths | P08 S01 |
 | P08 My Notes | VERIFIED | S04 and exit gate | P08.md, 23 tests / 414 assertions, both database copies and Edge | P09 S01 |
 | P09 My Tasks | VERIFIED | S04 and exit gate | P09.md, 26 tests / 503 assertions, both database copies and Edge | P10 S01 |
-| P10 Books | TODO | — | — | S01 |
+| P10 Books | VERIFIED | S04 and exit gate | P10.md, publisher records, 29 tests / 646 assertions, both schemas and Edge | P11 S01 |
 | P11 Dashboard | TODO | — | — | S01 |
 | P12 Cleanup and performance | TODO | — | — | S01 |
 | P13 Testing and security | TODO | — | — | S01 |
@@ -435,3 +435,11 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P09 S03 VERIFIED. Owner-scoped placement persists, rejects stale moves and supports concurrent writes. Edge verified order after reload and two concurrent moves persisted. Laravel passed 25 tests with 476 assertions. XAMPP restarted with the existing Apache config and loopback MariaDB binding. S04 IN_PROGRESS.
 
 - P09 S04 and exit gate VERIFIED. Browser preview made zero tasks, confirmation made one and replay made zero. Four widths passed. The database constraint and eligibility checks preserve intentional task creation. Both databases passed 16 counts and 39 FK checks. Laravel passed 26 tests with 503 assertions. Continue P10 S01.
+\n- P10 S01 IN_PROGRESS. Current catalog is empty and the schema already defines books, skill/track pivots and private reading progress. Next action is verify the proposed editions and map publisher-confirmed books to real tracks.
+- P10 S01 VERIFIED. Verified 11 publisher records, 10 optional chapter identifiers and 28 live track slugs. Reading order and level are editorial. S02 IN_PROGRESS.
+
+- P10 S02 VERIFIED. Both databases matched 11 books, 33 track links and 16 skill links. Repeat publication preserved IDs. Catalog filters, details and two-way track links passed. Laravel passed 27 tests with 575 assertions. S03 IN_PROGRESS.
+
+- P10 S03 VERIFIED. Reading status, pages, chapter, dates and derived percent are private and persist through the existing unique owner/book record. Both schemas migrated and reconciled. Laravel passed 28 tests with 608 assertions. S04 IN_PROGRESS.
+
+- P10 S04 and exit gate VERIFIED. Edge verified private plans, contextual reading notes/tasks, filters, page/chapter reload and completion at four widths. Both schemas matched all publisher-backed catalog records and pivots. Laravel passed 29 tests with 646 assertions. Continue P11 S01.

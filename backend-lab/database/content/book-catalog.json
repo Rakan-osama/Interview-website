@@ -1,0 +1,225 @@
+[
+    {
+        "key": "programming-php-4e",
+        "title": "Programming PHP",
+        "author": "Kevin Tatroe and Peter MacIntyre",
+        "edition": "4th edition",
+        "publisher": "O’Reilly Media",
+        "publisher_url": "https://www.oreilly.com/library/view/programming-php-4th/9781492054122/",
+        "page_count": 542,
+        "level": "Junior",
+        "skills": ["PHP"],
+        "tracks": ["php-fundamentals-0", "php-runtime-tooling-10"],
+        "summary": "A PHP language and web programming reference covering core types, functions, HTTP input and database access.",
+        "prerequisites": "Basic HTML and the ability to run a PHP script from a terminal.",
+        "reason": "Build a mental model of PHP before adding Laravel conventions. Check version-sensitive examples against the current PHP manual.",
+        "steps": [
+            "Read the language basics and test how PHP casts form input.",
+            "Write small functions with boundary cases for arrays and strings.",
+            "Build a script that reads input and queries a disposable database with PDO."
+        ],
+        "chapters": {"2": "Language Basics", "3": "Functions", "4": "Strings"}
+    },
+    {
+        "key": "learning-sql-3e",
+        "title": "Learning SQL",
+        "author": "Alan Beaulieu",
+        "edition": "3rd edition",
+        "publisher": "O’Reilly Media",
+        "publisher_url": "https://www.oreilly.com/library/view/learning-sql-3rd/9781492057604/",
+        "page_count": 380,
+        "level": "Junior",
+        "skills": ["SQL"],
+        "tracks": ["sql-fundamentals", "sql-data-modeling-20", "database-performance-5"],
+        "summary": "A practical introduction to relational queries, data modification, transactions and analysis.",
+        "prerequisites": "A disposable SQL database and familiarity with table rows and columns.",
+        "reason": "Understand what the query builder sends to the database and detect problems in joins, aggregation and transaction boundaries.",
+        "steps": [
+            "Create a small order schema and practice filtering and joins.",
+            "Compare aggregate results with and without NULL values and duplicate joins.",
+            "Test a constraint and roll back an unsuccessful transaction."
+        ],
+        "chapters": {"3": "Query Primer", "4": "Filtering", "5": "Querying Multiple Tables", "12": "Transactions", "13": "Indexes and Constraints"}
+    },
+    {
+        "key": "linux-command-line-3e",
+        "title": "The Linux Command Line",
+        "author": "William Shotts",
+        "edition": "3rd edition",
+        "publisher": "No Starch Press",
+        "publisher_url": "https://nostarch.com/linux-command-line-3e",
+        "page_count": 544,
+        "level": "Junior",
+        "skills": ["Tooling"],
+        "tracks": ["operating-systems-concurrency-28", "delivery-engineering-git-docker-ci-cd"],
+        "summary": "A hands-on introduction to Linux shell use, files, permissions, processes and scripting.",
+        "prerequisites": "Access to a Linux environment for exercises. A basic terminal and text editor are sufficient.",
+        "reason": "Learn to inspect backend jobs and files in the environment where many PHP applications run. The shell exercises use Linux.",
+        "steps": [
+            "Practice relative paths and inspect permission bits in a scratch directory.",
+            "Build a pipeline that filters a sample log and redirects diagnostics.",
+            "Write a Bash script with explicit input checks and exit codes."
+        ]
+    },
+    {
+        "key": "laravel-up-running-3e",
+        "title": "Laravel: Up & Running",
+        "author": "Matt Stauffer",
+        "edition": "3rd edition",
+        "publisher": "O’Reilly Media",
+        "publisher_url": "https://www.oreilly.com/library/view/laravel-up/9781098153250/",
+        "page_count": 572,
+        "level": "Junior",
+        "skills": ["Laravel", "PHP"],
+        "tracks": ["laravel-architecture", "laravel-routing", "laravel-blade", "laravel-eloquent", "laravel-testing"],
+        "summary": "A practical tour of Laravel requests, routing, Blade, Eloquent and tests.",
+        "prerequisites": "Comfort writing PHP functions and classes and running simple SQL queries.",
+        "reason": "Connect the main framework features by building one feature end to end. Use current Laravel documentation for version-specific commands and defaults.",
+        "steps": [
+            "Trace one request through a route, controller and Blade view.",
+            "Create a migration and implement a scoped Eloquent relationship.",
+            "Test a successful action and a denied request through the web route."
+        ],
+        "chapters": {"4": "Blade Templating", "5": "Databases and Eloquent"}
+    },
+    {
+        "key": "head-first-design-patterns-2e",
+        "title": "Head First Design Patterns",
+        "author": "Eric Freeman and Elisabeth Robson",
+        "edition": "2nd edition",
+        "publisher": "O’Reilly Media",
+        "publisher_url": "https://www.oreilly.com/library/view/head-first-design/9781492077992/",
+        "page_count": 672,
+        "level": "Mid-Level",
+        "skills": ["Object-Oriented Design"],
+        "tracks": ["oop-solid-1", "design-patterns-7", "solid-principles"],
+        "summary": "An exercise-led treatment of responsibilities and common object composition patterns.",
+        "prerequisites": "Understand interfaces, inheritance and composition. The book's examples use Java.",
+        "reason": "Learn when changing relationships between objects reduces coupling. Recreate selected examples in PHP using the simplest useful design.",
+        "steps": [
+            "Compare composition and inheritance for an interchangeable pricing policy.",
+            "Build an adapter around an external client without changing its callers.",
+            "Identify a case where a direct function is simpler than a pattern."
+        ]
+    },
+    {
+        "key": "unit-testing-principles-2020",
+        "title": "Unit Testing Principles, Practices, and Patterns",
+        "author": "Vladimir Khorikov",
+        "edition": "January 2020 edition",
+        "publisher": "Manning",
+        "publisher_url": "https://www.manning.com/books/unit-testing",
+        "page_count": 304,
+        "level": "Mid-Level",
+        "skills": ["Testing"],
+        "tracks": ["testing-quality-18", "laravel-testing", "quality-testing-delivery-34"],
+        "summary": "A guide to test scope, maintainability, test doubles and integration boundaries.",
+        "prerequisites": "Have written a few automated tests. Examples are in C# and the trade-offs can be applied to PHPUnit.",
+        "reason": "Choose tests by the regressions they catch and their maintenance cost. Apply those choices to one PHP feature.",
+        "steps": [
+            "Identify the invariant and public behavior that one PHP unit test should protect.",
+            "Replace a mock-heavy test with a behavior-focused test.",
+            "Add an integration test for a genuine database or framework boundary."
+        ]
+    },
+    {
+        "key": "designing-web-apis-2018",
+        "title": "Designing Web APIs",
+        "author": "Brenda Jin, Saurabh Sahni and Amir Shevat",
+        "edition": "September 2018 edition",
+        "publisher": "O’Reilly Media",
+        "publisher_url": "https://www.oreilly.com/library/view/designing-web-apis/9781492026914/",
+        "page_count": 230,
+        "level": "Mid-Level",
+        "skills": ["API Design", "Security"],
+        "tracks": ["apis-4", "http-networking-fundamentals-19", "search-filtering-query-contracts-ostable-pagination-51"],
+        "summary": "A design guide for API consumers, interfaces, evolution and operation.",
+        "prerequisites": "Understand HTTP methods, status codes and JSON responses.",
+        "reason": "Plan API evolution from a caller's viewpoint and apply current standards when implementing protocol details.",
+        "steps": [
+            "Describe one consumer workflow and document the response contract.",
+            "Compare pagination choices against changing data and stable ordering.",
+            "Write a compatibility test for a proposed response change."
+        ]
+    },
+    {
+        "key": "web-security-for-developers-2020",
+        "title": "Web Security for Developers",
+        "author": "Malcolm McDonald",
+        "edition": "June 2020 edition",
+        "publisher": "No Starch Press",
+        "publisher_url": "https://nostarch.com/websecurity",
+        "page_count": 216,
+        "level": "Mid-Level",
+        "skills": ["Security"],
+        "tracks": ["security-for-backend-developers-21", "security-engineering-privacy-35", "software-engineering-application-security-2025"],
+        "summary": "A developer's overview of web trust boundaries, account protection and common application security controls.",
+        "prerequisites": "Know how a browser submits a form and how sessions and SQL are used by an application.",
+        "reason": "Tie security controls to application behavior. Use current framework documentation and security guidance for production configuration.",
+        "steps": [
+            "Trace where authentication and authorization protect a private record.",
+            "Review output escaping, query binding and request forgery protection.",
+            "Add regression tests that confirm the application rejects unsafe input."
+        ]
+    },
+    {
+        "key": "high-performance-mysql-4e",
+        "title": "High Performance MySQL",
+        "author": "Silvia Botros and Jeremy Tinley",
+        "edition": "4th edition",
+        "publisher": "O’Reilly Media",
+        "publisher_url": "https://www.oreilly.com/library/view/high-performance-mysql/9781492080503/",
+        "page_count": 386,
+        "level": "Senior",
+        "skills": ["SQL", "Reliability"],
+        "tracks": ["database-performance-5", "data-modeling-database-internals-30", "reliability-capacity-engineering-33"],
+        "summary": "A study of MySQL performance, operations, instrumentation and scaling choices.",
+        "prerequisites": "Write joins, read basic execution plans and understand transactions.",
+        "reason": "Connect an observed database bottleneck to its evidence before making an indexing or configuration change. Check MySQL and MariaDB version differences.",
+        "steps": [
+            "Capture a baseline execution plan and characterize the workload.",
+            "Test one index or query change and compare it with the baseline.",
+            "Explain how a failure or recovery would affect the measured workload."
+        ]
+    },
+    {
+        "key": "release-it-2e",
+        "title": "Release It!",
+        "author": "Michael T. Nygard",
+        "edition": "2nd edition",
+        "publisher": "The Pragmatic Bookshelf",
+        "publisher_url": "https://pragprog.com/titles/mnee2/release-it-second-edition/",
+        "page_count": 376,
+        "level": "Senior",
+        "skills": ["Reliability", "System Design"],
+        "tracks": ["reliability-capacity-engineering-33", "software-engineering-production-scaling", "system-design-scalability-8"],
+        "summary": "Production software design through stability failures, dependency limits and recovery choices.",
+        "prerequisites": "Know dependency timeouts, service metrics and how a backend requests external work.",
+        "reason": "Use failure analysis to decide which defensive boundaries a service needs and how operators can tell whether they work.",
+        "steps": [
+            "Map failure propagation across one synchronous dependency call.",
+            "Review timeouts and bounded retry behavior against a request budget.",
+            "Document a recovery signal and an operational test for the failure."
+        ]
+    },
+    {
+        "key": "designing-data-intensive-applications-2e",
+        "title": "Designing Data-Intensive Applications",
+        "author": "Martin Kleppmann and Chris Riccomini",
+        "edition": "2nd edition",
+        "publisher": "O’Reilly Media",
+        "publisher_url": "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/",
+        "page_count": 672,
+        "level": "Senior",
+        "skills": ["System Design", "SQL"],
+        "tracks": ["system-design-scalability-8", "distributed-systems-messaging-32", "data-modeling-database-internals-30"],
+        "summary": "Reasoning about storage, consistency and data processing in systems that span components.",
+        "prerequisites": "Understand relational transactions, common data models and asynchronous messaging basics.",
+        "reason": "Compare data system trade-offs against product requirements and specify what users observe during failures.",
+        "steps": [
+            "Sketch reads and writes for a workload and identify its consistency needs.",
+            "Compare replication and partitioning trade-offs for the workload.",
+            "Specify what a consumer can observe when an event is delayed or delivered twice."
+        ]
+    }
+]

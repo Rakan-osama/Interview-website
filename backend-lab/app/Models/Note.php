@@ -14,7 +14,7 @@ class Note extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = ['title', 'body', 'body_is_markdown', 'pinned', 'lesson_id', 'track_id'];
+    protected $fillable = ['title', 'body', 'body_is_markdown', 'pinned', 'lesson_id', 'track_id', 'book_id'];
 
     protected $casts = [
         'body_is_markdown' => 'boolean',
@@ -36,6 +36,11 @@ class Note extends Model
     public function track(): BelongsTo
     {
         return $this->belongsTo(Track::class);
+    }
+
+    public function book(): BelongsTo
+    {
+        return $this->belongsTo(Book::class);
     }
 
     public function tags(): BelongsToMany

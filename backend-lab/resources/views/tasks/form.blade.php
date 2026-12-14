@@ -79,7 +79,7 @@
             </div>
         </div>
         <x-button>Save task</x-button>
-        <a class="btn btn-outline-secondary" href="{{ route('tasks') }}">Cancel</a>
+        <a class="btn btn-outline-secondary" href="{{ $returnToBook ?? route('tasks') }}">Cancel</a>
     </form>
     @if ($task->exists)
         <form class="mt-3" method="post" action="{{ route('tasks.destroy', $task) }}">

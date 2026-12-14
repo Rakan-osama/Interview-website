@@ -31,3 +31,5 @@ D012. 2026-12-14. P07. Keep the existing pinned CodeMirror 5 installation as the
 D013. 2026-12-14. P08. Preserve the legacy note document while allowing Markdown edits. Render imported document blocks in the existing shared code editor and derive a lesson note's track from the parent lesson. Keep deleted notes recoverable in the database. Tags remain private to their owner. Evidence in P08.md.
 
 D014. 2026-12-14. P09. Use an owner-row transaction to serialize valid board position changes while preserving completion timestamps. Suggestions use private progress and require a separate confirmation. Preserve their original lesson identity for deduplication and soft-delete discarded tasks. Evidence in P09.md.
+
+D015. 2026-12-14. P10. Use publisher-listed edition page counts and publisher-backed chapter bookmarks. Derive percent from pages and completion. Store the personal reading plan in the existing owner/book record with an optional status. Link reading notes and tasks through their existing book keys. Evidence in P10.md.

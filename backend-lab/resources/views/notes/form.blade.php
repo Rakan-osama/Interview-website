@@ -52,6 +52,16 @@
                 </select>
                 @error('lesson_id') <x-alert type="danger">{{ $message }}</x-alert> @enderror
             </div>
+            <div class="col-sm">
+                <label for="note-book" class="form-label">Book</label>
+                <select class="form-select" id="note-book" name="book_id">
+                    <option value="">No book selected</option>
+                    @foreach ($books as $book)
+                        <option value="{{ $book->id }}" @selected($field('book_id', $note->book_id) === (string) $book->id)>{{ $book->title }}</option>
+                    @endforeach
+                </select>
+                @error('book_id') <x-alert type="danger">{{ $message }}</x-alert> @enderror
+            </div>
         </div>
         <div class="form-check mb-3">
             <input type="hidden" name="pinned" value="0">
@@ -59,7 +69,7 @@
             <label class="form-check-label" for="note-pin">Pin note</label>
         </div>
         <x-button>Save note</x-button>
-        <a class="btn btn-outline-secondary" href="{{ $note->exists ? route('notes.show', $note) : ($returnToLesson ?? route('notes')) }}">Cancel</a>
+        <a class="btn btn-outline-secondary" href="{{ $note->exists ? route('notes.show', $note) : ($returnToLesson ?? $returnToBook ?? route('notes')) }}">Cancel</a>
     </form>
 </x-card>
 @endsection
