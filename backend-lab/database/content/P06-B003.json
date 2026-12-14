@@ -1,0 +1,308 @@
+[
+  {
+    "key": "reject-reservation-atomically",
+    "question_source_key": "01M8QAY7E9DV1MEKSHRV2GPTQZ",
+    "type": "single_choice",
+    "title": "Reject a reservation before mutating stock",
+    "prompt": "A stock object has 4 units. Its reserve method must reject requests for more units than remain. Which sequence preserves the inventory invariant when asked to reserve 5?",
+    "reference": "https://www.php.net/manual/en/language.oop5.visibility.php",
+    "answer": {
+      "direct": "Validate the request against the current private stock before decrementing. Rejection should leave the observable state at 4."
+    },
+    "options": [
+      [
+        "Check the amount and return a rejection before subtracting.",
+        true,
+        "The state is unchanged for invalid requests."
+      ],
+      [
+        "Subtract first and return false if stock went negative.",
+        false,
+        "The rejection leaves the object in an invalid state."
+      ],
+      [
+        "Clamp the result to zero and return false.",
+        false,
+        "A failed operation must not consume the remaining stock."
+      ],
+      [
+        "Expose remaining stock and let the caller fix it.",
+        false,
+        "A caller can forget to restore state or use a stale value."
+      ]
+    ],
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\ndeclare(strict_types=1);\n\nfinal class Stock {\n    public function __construct(private int $remaining) {}\n    public function reserve(int $amount): bool {\n        if ($amount < 1 || $amount > $this->remaining) return false;\n        $this->remaining -= $amount;\n        return true;\n    }\n    public function remaining(): int { return $this->remaining; }\n}\n$stock=new Stock(4);\necho (int) $stock->reserve(5), ' ', $stock->remaining(), PHP_EOL;\n"
+      }
+    },
+    "verification": {
+      "observed": "0 4"
+    }
+  },
+  {
+    "key": "guard-order-state-transitions",
+    "question_source_key": "01M8QAY7EQV1DY29K6G91BAW3X",
+    "type": "artifact_analysis",
+    "title": "Keep shipment behind payment",
+    "prompt": "The object exposes status publicly. Show how a caller could bypass the paid-to-shipped transition by assigning a status directly. Rewrite the object to reject shipping a pending order.",
+    "reference": "https://www.php.net/manual/en/language.oop5.visibility.php",
+    "answer": {
+      "direct": "Public assignment bypasses the domain guard. Make the state private and expose transitions that validate their preconditions before updating it. The rejected shipment leaves the state pending.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfinal class Order {\n    private string $status='pending';\n    public function pay(): void {\n        if ($this->status !== 'pending') throw new LogicException('Not pending');\n        $this->status='paid';\n    }\n    public function ship(): void {\n        if ($this->status !== 'paid') throw new LogicException('Not paid');\n        $this->status='shipped';\n    }\n    public function status(): string { return $this->status; }\n}\n$order=new Order();\ntry { $order->ship(); } catch (LogicException) { echo $order->status(), PHP_EOL; }\n$order->pay();\n$order->ship();\necho $order->status(), PHP_EOL;\n"
+    },
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\ndeclare(strict_types=1);\n\nfinal class Order { public string $status='pending'; }\n$order=new Order();\n$order->status='shipped';\necho $order->status, PHP_EOL;\n"
+      }
+    },
+    "verification": {
+      "observed": "shipped",
+      "expected": "pending\nshipped"
+    }
+  },
+  {
+    "key": "carrier-status-contract",
+    "question_source_key": "01M8QAY7P3FFYHC3CSRY5AXZPF",
+    "type": "single_choice",
+    "title": "Translate an unfamiliar carrier state",
+    "prompt": "A carrier response contains state H for handoff, D for delivered, and a newly introduced code Z. Which mapping keeps the application from claiming that an unrecognized shipment completed?",
+    "reference": "https://www.php.net/manual/en/language.oop5.interfaces.php",
+    "answer": {
+      "direct": "Map known upstream values to an application-owned status and keep an explicit unknown case. The checkout domain should act on that result instead of guessing from provider-specific text."
+    },
+    "options": [
+      [
+        "Map Z to an unknown status for reconciliation.",
+        true,
+        "This preserves uncertainty when the upstream response cannot be interpreted."
+      ],
+      [
+        "Treat any response besides H as delivered.",
+        false,
+        "A new code does not prove that delivery happened."
+      ],
+      [
+        "Use the latest successful order status for this shipment.",
+        false,
+        "Another order supplies no evidence for this shipment."
+      ],
+      [
+        "Expose carrier strings as approved domain states.",
+        false,
+        "The domain would lose its own state contract."
+      ]
+    ],
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\ndeclare(strict_types=1);\n\nenum Delivery { case HandedOff; case Delivered; case Unknown; }\nfunction translate(string $code): Delivery {\n    return match ($code) { 'H'=>Delivery::HandedOff, 'D'=>Delivery::Delivered, default=>Delivery::Unknown };\n}\necho translate('Z')->name, PHP_EOL;\n"
+      }
+    },
+    "verification": {
+      "observed": "Unknown"
+    }
+  },
+  {
+    "key": "carrier-port-boundary",
+    "question_source_key": "01M8QAY7PB4JRCEC12VYZZM4AW",
+    "type": "multiple_choice",
+    "title": "Keep a carrier switch local",
+    "prompt": "A checkout service must support two carriers whose response formats differ. Which changes let the application add another carrier without modifying shipment business rules?",
+    "reference": "https://www.php.net/manual/en/language.oop5.interfaces.php",
+    "answer": {
+      "direct": "Define a domain contract with normalized outcomes. Map each carrier response inside its adapter and build tests around known, unknown, and failed provider responses."
+    },
+    "options": [
+      [
+        "Make checkout depend on an interface with checkout-owned outcomes.",
+        true,
+        "That keeps business rules independent of a provider SDK."
+      ],
+      [
+        "Translate provider status codes in each carrier adapter.",
+        true,
+        "Each adapter owns the translation for its response format."
+      ],
+      [
+        "Add a concrete-class switch in the business rule for every carrier.",
+        false,
+        "That places provider discrimination back inside the domain."
+      ],
+      [
+        "Catch all failures and report delivery success.",
+        false,
+        "Success requires evidence and cannot be inferred from an exception."
+      ]
+    ]
+  },
+  {
+    "key": "preserve-parent-label",
+    "question_source_key": "01M8WECAN9FKBY4QNFFM7J4G05",
+    "type": "single_choice",
+    "title": "Extend invoice labels without losing padding",
+    "prompt": "The base formatter produces INV-0007. The subclass must add Europe while preserving the parent's prefix and padding. Which implementation meets that contract?",
+    "reference": "https://www.php.net/manual/en/language.oop5.inheritance.php",
+    "answer": {
+      "direct": "Build the extension on the parent method to preserve the existing identifier formatting behavior. The example appends a suffix after delegating."
+    },
+    "options": [
+      [
+        "Return parent::label($id) followed by '-EU'.",
+        true,
+        "This preserves prefix and padding before adding the regional suffix."
+      ],
+      [
+        "Return $id followed by '-EU'.",
+        false,
+        "The integer alone drops both the prefix and padding."
+      ],
+      [
+        "Override the method and append '-EU' to the class name.",
+        false,
+        "The result has no formatted invoice identifier."
+      ],
+      [
+        "Expand the signature to require a new argument at each call site.",
+        false,
+        "A required argument would change the existing contract."
+      ]
+    ],
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\ndeclare(strict_types=1);\n\nclass InvoiceFormatter {\n    public function label(int $id): string { return sprintf('INV-%04d', $id); }\n}\nfinal class EuropeanInvoice extends InvoiceFormatter {\n    public function label(int $id): string { return parent::label($id).'-EU'; }\n}\necho (new EuropeanInvoice())->label(7), PHP_EOL;\n"
+      }
+    },
+    "verification": {
+      "observed": "INV-0007-EU"
+    }
+  },
+  {
+    "key": "formatter-dispatch-by-contract",
+    "question_source_key": "01M8QAY7KS8GG1VPWE8ZY1E2NV",
+    "type": "single_choice",
+    "title": "Render a mixed list of formatters",
+    "prompt": "What output does a batch renderer produce when it calls render('a') on a bracket formatter followed by an uppercase formatter, both implementing Formatter?",
+    "reference": "https://www.php.net/manual/en/language.oop5.interfaces.php",
+    "answer": {
+      "direct": "The call is dispatched on the concrete instance through the shared interface. The result follows the order of the input formatter list."
+    },
+    "options": [
+      [
+        "[a], then A",
+        true,
+        "The first object adds brackets and the next converts to uppercase."
+      ],
+      [
+        "[A], then [A]",
+        false,
+        "Each object receives the same original string and applies its own implementation."
+      ],
+      [
+        "a, then a",
+        false,
+        "Both objects implement their formatting behavior."
+      ],
+      [
+        "The renderer must switch on class names.",
+        false,
+        "The interface promises render, so a caller can invoke it directly."
+      ]
+    ],
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\ndeclare(strict_types=1);\n\ninterface Formatter { public function render(string $input): string; }\nfinal class Brackets implements Formatter { public function render(string $input): string { return '['.$input.']'; } }\nfinal class Upper implements Formatter { public function render(string $input): string { return strtoupper($input); } }\nforeach ([new Brackets(),new Upper()] as $formatter) echo $formatter->render('a'), PHP_EOL;\n"
+      }
+    },
+    "verification": {
+      "observed": "[a]\nA"
+    }
+  },
+  {
+    "key": "formatter-contract-violation",
+    "question_source_key": "01M8QAY7MCMD1HAVMX8XGY46SF",
+    "type": "production_incident",
+    "title": "Handle one rejected formatter input",
+    "prompt": "An export uses interchangeable formatters. The contract allows a typed validation error for input with embedded newlines. A new formatter rejects a plain code and the entire export now fails. What do you check and how do you recover without duplicating published rows?",
+    "reference": "https://www.php.net/manual/en/language.oop5.interfaces.php",
+    "answer": {
+      "direct": "Reproduce the failing code and compare it with the documented contract. Roll back or isolate the incompatible formatter and distinguish expected validation from the contract violation. Restart from a validated committed checkpoint or rebuild an isolated file before publishing. Add a shared contract test for a plain code and a newline."
+    }
+  },
+  {
+    "key": "renewal-guard-every-caller",
+    "question_source_key": "01M99N11KTV285BP9BQN9FJW6H",
+    "type": "single_choice",
+    "title": "Protect expiry during renewal",
+    "prompt": "A subscription is expired and cannot renew after a grace period. Both an API handler and a scheduled batch can renew subscriptions. Which design ensures that every caller applies the same rule?",
+    "reference": "https://www.php.net/manual/en/language.oop5.basic.php",
+    "answer": {
+      "direct": "Keep expiry private and expose a renewal operation that checks the grace period before assigning a new expiry. Both entry points call that operation and can handle an explicit rejection."
+    },
+    "options": [
+      [
+        "Have both callers use a guarded renewal method with private expiry.",
+        true,
+        "The state change and the rule are enforced at the same boundary."
+      ],
+      [
+        "Put the grace-period check only in the API handler.",
+        false,
+        "Scheduled callers can bypass the check."
+      ],
+      [
+        "Make expiry public and document the grace period.",
+        false,
+        "Nothing prevents an invalid assignment."
+      ],
+      [
+        "Update expiry before checking the grace period.",
+        false,
+        "A rejection may leave the subscription changed."
+      ]
+    ]
+  },
+  {
+    "key": "inject-clock-by-contract",
+    "question_source_key": "01M99N11MVKKN5JN8ER0REC5ZN",
+    "type": "short_answer",
+    "title": "Test the order cutoff deterministically",
+    "prompt": "Trial and paid accounts follow different cutoff rules, but the same fulfillment service checks both. What shared contract would avoid class-name switches, and which tests would catch disagreement at the cutoff?",
+    "reference": "https://www.php.net/manual/en/language.oop5.interfaces.php",
+    "answer": {
+      "direct": "Give both account policies a shared eligibility contract with an explicit result and a supplied current instant. Test both implementations immediately before, at and after their stated cutoff, and verify the service handles the result uniformly."
+    }
+  },
+  {
+    "key": "renewal-notification-boundary",
+    "question_source_key": "01M99N11MQKGW2MTAG2P6X5PG9",
+    "type": "artifact_analysis",
+    "title": "Keep renewal independent of the SMS vendor",
+    "prompt": "A renewal workflow correctly checks a grace period but calls the SMS implementation before it knows whether the renewal was accepted. How should the workflow protect subscription state and notify without depending on a concrete vendor?",
+    "reference": "https://www.php.net/manual/en/language.oop5.interfaces.php",
+    "answer": {
+      "direct": "Move the state guard into a renewal operation. Invoke a notification contract only after successful renewal, and after commit when persistence is involved. The exercise models the acceptance ordering in memory. A durable production notification can use an outbox.",
+      "code": "<?php\ndeclare(strict_types=1);\n\ninterface Notification\n{\n    public function renewalAccepted(): void;\n}\nfinal class RecordingNotification implements Notification\n{\n    public function renewalAccepted(): void { echo 'notify', PHP_EOL; }\n}\nfinal class Subscription\n{\n    public function __construct(private bool $withinGrace) {}\n    public function renew(): bool\n    {\n        if (!$this->withinGrace) return false;\n        $this->withinGrace = false;\n        return true;\n    }\n}\nfunction renew(Subscription $subscription, Notification $notification): void\n{\n    if (!$subscription->renew()) {\n        echo 'rejected', PHP_EOL;\n        return;\n    }\n    echo 'renewed', PHP_EOL;\n    $notification->renewalAccepted();\n}\n$notification = new RecordingNotification();\nrenew(new Subscription(false), $notification);\nrenew(new Subscription(true), $notification);\n"
+    },
+    "details": {
+      "artifact": {
+        "kind": "code",
+        "language": "php",
+        "content": "<?php\n\n$accepted = false;\necho 'SMS queued', PHP_EOL;\necho $accepted ? 'renewed' : 'rejected', PHP_EOL;\n"
+      }
+    },
+    "verification": {
+      "observed": "SMS queued\nrejected",
+      "expected": "rejected\nrenewed\nnotify"
+    }
+  }
+]
