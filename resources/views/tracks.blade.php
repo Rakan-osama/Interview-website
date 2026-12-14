@@ -1,9 +1,10 @@
 @extends('layouts.workspace')
 @section('title', 'Learning Tracks')
 @section('page')
-<form class="d-flex gap-2 align-items-end mb-3">
+<form class="d-flex flex-wrap gap-2 align-items-end mb-3">
     <div><x-input name="q" label="Search tracks" type="search" :value="$search" maxlength="100" /></div>
     <x-button>Search</x-button>
+    <a href="{{ route('interview') }}" class="btn btn-outline-primary">Interview practice</a>
 </form>
 <div class="grid-cards mb-3">
     @forelse ($tracks as $track)

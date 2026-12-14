@@ -57,7 +57,7 @@ class QuestionController extends Controller
             'variant' => $variant,
             'attempt' => $attempt,
             'options' => $variant->question->type->isChoice() ? $variant->options->shuffle() : collect(),
-            'submissionId' => (string) Str::uuid(),
+            'submissionId' => session('round.current') === $variant->id ? session('round.submission') : (string) Str::uuid(),
             'artifact' => $variant->artifact(),
             'referenceAnswer' => !$variant->question->type->isChoice() || $attempt ? $variant->referenceAnswer() : [],
             'alternateFeedback' => !$variant->question->type->isChoice() || $attempt ? $variant->alternateFeedback() : [],
@@ -93,6 +93,11 @@ class QuestionController extends Controller
 
     public function storeAttempt(Request $request, Track $track, Lesson $lesson, QuestionVariant $variant): RedirectResponse
     {
+        if (session('round.current') === $variant->id && session('round.deadline')
+            && now()->timestamp >= session('round.deadline')) {
+            $request->session()->forget('round');
+            return to_route('interview')->with('status', 'Time is up.');
+        }
         $type = $variant->question->type;
         abort_if($lesson->retired_at !== null || !$type->isChoice(), 404);
         abort_if($variant->isWithdrawn(), 410);

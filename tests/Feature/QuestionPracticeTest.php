@@ -12,6 +12,21 @@ class QuestionPracticeTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_interview_follow_up_exhaustion_and_deadline(): void
+    {
+        $lesson = $this->lesson('laravel-routing', 'requests');
+        $first = $this->variant($lesson, 'short_answer', 'Explain');
+        $second = $this->variant($lesson, 'artifact_analysis', 'Diagnose');
+        $this->actingAs(User::factory()->create())->get('/tracks/interview')->assertOk();
+        $this->post('/tracks/interview', ['mode'=>'role','role'=>'laravel'])->assertSessionHas('round.current', $first);
+        $this->post('/tracks/interview/next', ['variant'=>$first,'assessment'=>'review'])->assertSessionHas('round.current', $second);
+        $this->post('/tracks/interview/next', ['variant'=>$second,'assessment'=>'confident'])->assertSessionMissing('round');
+        $this->post('/tracks/interview', ['mode'=>'timed']);
+        $this->travel(11)->minutes();
+        $this->post('/tracks/interview/next', ['variant'=>$first,'assessment'=>'review'])->assertSessionHas('status', 'Time is up.');
+        $this->assertDatabaseCount('mcq_attempts', 0);
+    }
+
     public function test_written_practice_is_scoped_and_reveals_an_ungraded_answer(): void
     {
         $learner = User::factory()->create();
