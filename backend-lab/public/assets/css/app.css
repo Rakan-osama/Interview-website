@@ -48,5 +48,6 @@ h3 { font-size: 15px; font-weight: 650; }
 .track-card .card-body { display: flex; flex-direction: column; }
 .reader { max-width: 820px; line-height: 1.65; overflow-wrap: anywhere; }
 .preserve { white-space: pre-wrap; }
-.reader .CodeMirror { font-size: 14px; border: 1px solid var(--line); height: 280px; }
+.code-editor { min-width: 0; max-width: 100%; }
+.code-editor .CodeMirror { font-size: 14px; border: 1px solid var(--line); height: 280px; }
 .workspace h1 { overflow-wrap: anywhere; }

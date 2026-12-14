@@ -15,3 +15,8 @@ d42835b595367cbecb6095f07c8813e1650291a4b2e331a18009536d516454ae  public/assets/
 759e44b7561d950e26eac3400e18135eb38d91b20b669d9fc7d153b6d9745727  public/assets/vendor/codemirror@5.65.20/mode/php/php.min.js
 935d52ecc5367b460f25fce8afee2672622728d3fe00bddf09d3886a47071304  public/assets/vendor/codemirror@5.65.20/mode/sql/sql.min.js
 412d43c63df882b58f454fae32a0f3ded40f56a4ef8f5114af37db7d9e1b32f1  public/assets/vendor/codemirror@5.65.20/mode/xml/xml.min.js
+640dc7401606efa17eb8c3990a81291b083e0cf42d542b10f90bb2fb532f90a1  public/assets/vendor/codemirror@5.65.20/addon/mode/simple.min.js
+df304c51a36f12bc1fd6c32ef1e1c76e1425f7adb08af43f8fb188c55d5d6e3d  public/assets/vendor/codemirror@5.65.20/mode/yaml/yaml.min.js
+70766105911ee3493b5df1daa0151119e97a5412245217238d2316aae460a39a  public/assets/vendor/codemirror@5.65.20/mode/shell/shell.min.js
+bd32a7864ac32abe8969d848d668e8d1e6d23aa647772e2dcf61e7b33b2ab042  public/assets/vendor/codemirror@5.65.20/mode/powershell/powershell.min.js
+fd49fb2274113ec9fc412cf20e15d4bfcebc70048e79e45341ca7778f6cc87ae  public/assets/vendor/codemirror@5.65.20/mode/dockerfile/dockerfile.min.js

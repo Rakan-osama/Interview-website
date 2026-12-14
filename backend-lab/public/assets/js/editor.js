@@ -1,12 +1,70 @@
-document.querySelectorAll('textarea[data-code]').forEach(field => {
+function initializeCodeEditor(container) {
+    const field = container.querySelector('textarea[data-code]');
+    const toolbar = container.querySelector('[data-editor-toolbar]');
+    const copy = container.querySelector('[data-editor-copy]');
+    const edit = container.querySelector('[data-editor-edit]');
+    const reset = container.querySelector('[data-editor-reset]');
+    const status = container.querySelector('[data-editor-status]');
+    const initialValue = field.value;
+    const focused = document.activeElement === field;
+    const cursor = field.selectionStart;
+    const selection = field.selectionEnd;
     const editor = CodeMirror.fromTextArea(field, {
         mode: field.dataset.code,
         lineNumbers: true,
-        screenReaderLabel: field.getAttribute('aria-label') || 'Code',
-        extraKeys: { Esc: editor => editor.getInputField().blur() }
+        readOnly: field.readOnly,
+        indentUnit: 4,
+        tabSize: 4,
+        screenReaderLabel: field.getAttribute('aria-label'),
+        extraKeys: {
+            Tab: false,
+            'Shift-Tab': false,
+            Esc: instance => instance.getInputField().blur(),
+        },
     });
-    const details = field.closest('details');
-    details?.addEventListener('toggle', () => {
-        if (details.open) editor.refresh();
+
+    if (focused) {
+        editor.setSelection(editor.posFromIndex(cursor), editor.posFromIndex(selection));
+        editor.focus();
+    }
+    field.form?.addEventListener('reset', () => {
+        requestAnimationFrame(() => editor.setValue(field.value));
     });
-});
+    edit?.addEventListener('click', () => {
+        editor.setOption('readOnly', false);
+        editor.focus();
+        edit.hidden = true;
+    });
+    reset.addEventListener('click', () => {
+        editor.setValue(initialValue);
+        editor.focus();
+        status.textContent = 'Original code restored.';
+    });
+    editor.on('change', () => {
+        reset.disabled = editor.getValue() === initialValue;
+        status.textContent = '';
+    });
+    copy.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(editor.getValue());
+            status.textContent = 'Code copied.';
+        } catch {
+            editor.execCommand('selectAll');
+            editor.focus();
+            status.textContent = 'Code selected. Press Ctrl+C to copy.';
+        }
+    });
+    toolbar.hidden = false;
+}
+
+if (typeof CodeMirror !== 'undefined') {
+    const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+            if (entry.isIntersecting) {
+                observer.unobserve(entry.target);
+                initializeCodeEditor(entry.target);
+            }
+        }
+    });
+    document.querySelectorAll('[data-editor]').forEach(container => observer.observe(container));
+}

@@ -25,3 +25,5 @@ D009 · 2026-12-14 · P06 · Consolidate choice assessments in routine selection
 D010 · 2026-12-14 · P06 · Withdraw identified rubric placeholders and choices with a complete generic template signature from new scoring. Keep their original records and historical results. Store the editorial reason on the variant, with the repeatable manifest as publication input. Each affected lesson retains a routine choice question. Evidence P06.md.
 
 D011. 2026-12-14. P06. Store explicitly saved written practice drafts by owner and variant. Keep the imported lesson-level draft as a separate read-only reference. Saving, clearing and revealing leave assessment history untouched. Preserve whitespace for code answers. Evidence in P06.md.
+
+D012. 2026-12-14. P07. Keep the existing pinned CodeMirror 5 installation as the shared lightweight editor and add upstream static modes. The replacement serves all assets directly from Apache. Use curriculum results and local execution instructions because isolation requirements could not be demonstrated on the Windows host. Evidence in P07.md.

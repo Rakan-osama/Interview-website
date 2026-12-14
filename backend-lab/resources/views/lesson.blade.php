@@ -32,15 +32,22 @@
         <x-card class="mb-3">
             <h2>{{ $example['label'] }}</h2>
             <p>{{ $example['purpose'] }}</p>
-            @if (in_array($example['language'], ['php', 'sql']))
-                <x-code-editor :language="$example['language']" :label="$example['label']" :code="$example['content']" />
+            @php($mode = \App\Support\CodeLanguage::mode($example['language'] ?? null, $example['content']))
+            @if ($mode)
+                <x-code-editor :language="$example['language'] ?? null" :label="$example['label']" :code="$example['content']" />
             @else
                 <p class="preserve">{{ $example['content'] }}</p>
             @endif
             @if (!empty($example['walkthrough']))
                 <ol class="mt-3">@foreach ($example['walkthrough'] as $step)<li>{{ $step }}</li>@endforeach</ol>
             @endif
-            <p class="preserve mt-3">{{ $example['expectedResult'] }}</p>
+            @if (filled($example['expectedResult'] ?? null))
+                <h3 class="h6 mt-3">Expected result</h3>
+                <p class="preserve">{{ $example['expectedResult'] }}</p>
+            @endif
+            @if (in_array($mode, ['application/x-httpd-php', 'text/x-php'], true))
+                <x-php-local-instructions />
+            @endif
         </x-card>
     @endforeach
     <x-card id="practice" class="mb-3">

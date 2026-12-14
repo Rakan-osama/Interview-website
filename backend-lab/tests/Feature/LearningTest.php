@@ -11,6 +11,36 @@ class LearningTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_worked_code_and_expected_output_are_escaped(): void
+    {
+        $user = User::factory()->create();
+        $base = ['title' => 'Output', 'position' => 1, 'slug' => 'output'];
+        $domain = DB::table('domains')->insertGetId($base);
+        $track = DB::table('tracks')->insertGetId(['domain_id' => $domain] + $base);
+        $group = DB::table('lesson_groups')->insertGetId(['track_id' => $track] + $base);
+        $code = '<?php echo "</textarea><script>example</script>";';
+        $output = '</textarea><script>example</script>';
+        DB::table('lessons')->insert([
+            'lesson_group_id' => $group,
+            'article' => json_encode([
+                'interview_question' => 'What is printed?',
+                'model_answer' => 'The string.',
+                'learning_content' => json_encode(['artifacts' => [[
+                    'language' => 'text',
+                    'label' => 'Worked example',
+                    'purpose' => 'Compare code and output',
+                    'content' => $code,
+                    'expectedResult' => $output,
+                ]]], JSON_THROW_ON_ERROR),
+            ], JSON_THROW_ON_ERROR),
+        ] + $base);
+
+        $this->actingAs($user)->get('/tracks/output/lessons/output')->assertOk()
+            ->assertSee('data-code="application/x-httpd-php"', false)
+            ->assertSee($code)->assertSee($output)->assertDontSee($output, false)
+            ->assertSee('Expected result')->assertSee('Run PHP locally');
+    }
+
     public function test_free_navigation_manual_completion_and_ownership(): void
     {
         $a = User::factory()->create();

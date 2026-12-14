@@ -9,7 +9,7 @@
 | P04 Learning engine | VERIFIED | S05 | 85504ee | P05 S01 |
 | P05 Curriculum rebuild | VERIFIED | S05 and exit gate | P05.md, B054, published-coverage.csv and full verifier rerun | P06 S01 |
 | P06 Question engine | VERIFIED | S01 draft completion and exit gate | P06.md, 19 tests / 312 assertions, two database reconciliations and Edge | P07 S01 |
-| P07 Code editor | TODO | — | — | S01 |
+| P07 Code editor | VERIFIED | S06 and exit gate | P07.md, 20 tests / 319 assertions and Edge at four widths | P08 S01 |
 | P08 My Notes | TODO | — | — | S01 |
 | P09 My Tasks | TODO | — | — | S01 |
 | P10 Books | TODO | — | — | S01 |
@@ -401,3 +401,17 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P06 S06 written input grouping VERIFIED. Both MariaDB copies matched 1,203 written links, bringing all links to 6,830. Alternate explanations and code remain accessible after an ungraded reveal. Laravel passed 18 tests and 287 assertions. Acceptance review found S01 still requires explicit opt-in written draft saving for new questions. Preserve the 12 lesson-level originals and implement private per-variant drafts before the exit gate.
 
 - P06 S01 optional drafts and exit gate VERIFIED. Private drafts preserve code and create no attempts. All six batch verifiers passed with 63 variants and 46 executed fixtures. Both MariaDB copies passed 16 counts and 38 foreign-key checks after browser fixture cleanup. Edge passed four widths, empty written reveal, draft reload, both MCQ formats and incorrect group review. Laravel passed 19 tests with 312 assertions. Continue P07 S01.
+
+- P07 S01 IN_PROGRESS. Existing CodeMirror 5.65.20 identified in backend-lab/public/assets/vendor. Implementation plan recorded in P07.md. Next action is verifying local delivery and the upstream pin.
+
+- P07 S01 VERIFIED. Nine CodeMirror files served by Apache matched their SHA-256 pins. The local MIT license matched its recorded checksum. S02 IN_PROGRESS. Next action is to vendor the four missing language files and extend the shared component.
+
+- P07 S02 VERIFIED. Edge tokenized all 12 mode configurations and rendered a PHP lesson previously labeled text. Five new pinned assets matched Apache byte hashes. S03 IN_PROGRESS.
+
+- P07 S03 VERIFIED. Edge verified lazy initialization, read-only/edit, reset, indentation, clipboard contents and exact draft reload at four widths without page overflow. S04 IN_PROGRESS.
+
+- P07 S04 VERIFIED. No available execution target could demonstrate the documented isolation boundaries. S05 IN_PROGRESS using expected results and local execution instructions.
+
+- P07 S05 VERIFIED. Published PHP CLI practice returned the expected stdout, stderr and exit codes when run locally. No application runner route is present. S06 IN_PROGRESS.
+
+- P07 S06 and exit gate VERIFIED. Laravel passed 20 tests with 319 assertions. Edge through Apache passed expected result and local instructions, Tab navigation, lazy initialization, copy, reset, draft save and four-width layout. Shared editor uses pinned local assets. No runner was added because Windows isolation was not demonstrated. Continue P08 S01.
