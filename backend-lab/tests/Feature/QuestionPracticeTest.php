@@ -295,6 +295,22 @@ class QuestionPracticeTest extends TestCase
         $this->assertDatabaseCount('mcq_attempts', 1);
     }
 
+    public function test_withdrawn_scaffold_keeps_its_reference_without_an_active_worksheet(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $lesson = $this->lesson('web', 'requests');
+        $variant = $this->variant($lesson, 'artifact_analysis', 'Withdrawn scaffold');
+        $other = $this->variant($lesson, 'short_answer', 'Retained written question');
+        DB::table('question_variants')->where('id', $variant)->update(['withdrawal_reason' => 'scaffold_artifact']);
+
+        $practice = '/tracks/web/lessons/requests/practice';
+        $this->get($practice)->assertOk()->assertDontSee('Withdrawn scaffold')->assertSee('Retained written question');
+        $this->get('/tracks/web/groups/web/review/next')->assertRedirect($practice.'/'.$other.'?review=all');
+        $this->get($practice.'/'.$variant)->assertOk()->assertSee('withdrawn from practice')
+            ->assertDontSee('practice-answer')->assertSee('Show Professional Answer')->assertSee('Reference answer');
+        $this->assertDatabaseCount('mcq_attempts', 0);
+    }
+
     private function lesson(string $track, string $slug): int
     {
         $base = ['title' => 'Learning', 'position' => 1];

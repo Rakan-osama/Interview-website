@@ -134,6 +134,7 @@ console.log('Equivalent choice variants with different feedback:', Object.keys(e
 
 const activeLessons = new Set(inventory.filter(row => row.disposition === 'Pending review').map(row => row.source))
 const activeChoices = questions.filter(row => activeLessons.has(row.lesson_id) && choiceTypes.has(row.type))
+const activeWritten = questions.filter(row => activeLessons.has(row.lesson_id) && !choiceTypes.has(row.type))
 const withdrawals = {}
 for (const row of activeChoices.sort((left, right) => left.id.localeCompare(right.id))) {
     const options = optionsByQuestion[row.id]
@@ -158,9 +159,22 @@ const available = activeChoices.filter(row => !duplicateVariants[row.id] && !equ
 const affected = new Set(available.filter(row => withdrawals[row.id]).map(row => row.lesson_id))
 const remaining = new Set(available.filter(row => !withdrawals[row.id]).map(row => row.lesson_id))
 for (const lesson of affected) assert.ok(remaining.has(lesson), `Withdrawal would remove all routine choice practice from ${lesson}`)
+const scaffold = /^Topic: [^\r\n]+\nInput: untrusted or changing production state\nDecision: apply the mechanism\nOutput: success\nFailure handling: not specified\nVerification: not specified$/
+for (const row of activeWritten) {
+    const artifact = row.type === 'artifact_analysis' && row.artifact ? JSON.parse(row.artifact) : null
+    if (artifact?.kind === 'engineering-contract' && artifact.language === 'plain-text'
+        && Object.keys(artifact).length === 3 && scaffold.test(artifact.content)) {
+        withdrawals[row.id] = 'scaffold_artifact'
+    }
+}
+const routineWritten = activeWritten.filter(row => !duplicateVariants[row.id])
+const affectedWritten = new Set(routineWritten.filter(row => withdrawals[row.id]).map(row => row.lesson_id))
+const remainingWritten = new Set(routineWritten.filter(row => !withdrawals[row.id]).map(row => row.lesson_id))
+for (const lesson of affectedWritten) assert.ok(remainingWritten.has(lesson), `Withdrawal would remove all routine written practice from ${lesson}`)
 fs.writeFileSync('backend-lab/database/content/question-withdrawals.json', JSON.stringify(withdrawals, null, 2) + '\n')
 console.log('Confirmed withdrawals:', Object.keys(withdrawals).length, 'source variants,',
-    available.filter(row => withdrawals[row.id]).length, 'routine variants across', affected.size, 'lessons')
+    available.filter(row => withdrawals[row.id]).length, 'routine choice variants across', affected.size, 'lessons and',
+    routineWritten.filter(row => withdrawals[row.id]).length, 'routine written variants across', affectedWritten.size, 'lessons')
 const suppressed = new Set(Object.keys({...duplicateVariants, ...equivalentChoiceVariants, ...withdrawals}))
 const choiceKey = id => (optionsByQuestion[id] ?? [])
     .filter(option => option.is_correct === 1).map(option => option.text).sort().join(' | ')

@@ -8,7 +8,7 @@
 | P03 UI and navigation | VERIFIED | S05 | c187518 | P04 S01 |
 | P04 Learning engine | VERIFIED | S05 | 85504ee | P05 S01 |
 | P05 Curriculum rebuild | VERIFIED | S05 and exit gate | P05.md, B054, published-coverage.csv and full verifier rerun | P06 S01 |
-| P06 Question engine | IN_PROGRESS | S06 B006 | 63 curated variants and 140 options reconciled | S06 review repeated open-ended assessments and scaffold artifacts, then B007 at last-item-in-stock-1 |
+| P06 Question engine | IN_PROGRESS | S06 B006 and written scaffold withdrawals | 63 curated variants, 2408 withdrawals, both databases reconciled | S06 compare identical written inputs with different explanations |
 | P07 Code editor | TODO | — | — | S01 |
 | P08 My Notes | TODO | — | — | S01 |
 | P09 My Tasks | TODO | — | — | S01 |
@@ -395,3 +395,5 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P06 S06 near-match disposition VERIFIED for the 125 routine candidate pairs across 21 lessons. All retained as distinct tasks after comparing prompt deltas and keyed answers. Complete editorial evidence is in question-near-matches.csv and P06.md. Resume B006 at sql-indexed-date-ranges-and-query-plans and assess repeated open-ended families.
 
 - P06 S06 B006 VERIFIED. Ten query and delivery variants added with 12 options. Four SQLite-backed PHP cases passed. Both MariaDB copies reconciled 63 curated variants, 140 options, and preserved source content. Laravel passed 16 tests and 266 assertions. Next action: separate genuine alternate written explanations from identical exercise inputs and disposition confirmed scaffold artifacts.
+
+- P06 S06 scaffold disposition VERIFIED. 760 exact written scaffolds removed from routine practice. All 380 affected lessons retain another written exercise and originals remain reachable with answer reveal. Both databases reconciled 2,408 withdrawals total. Laravel passed 17 tests and 277 assertions. Next action: group exact written inputs while preserving every distinct explanation and code sample.
