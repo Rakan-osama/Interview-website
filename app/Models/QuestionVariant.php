@@ -77,11 +77,19 @@ class QuestionVariant extends Model
     {
         $root = $this->duplicate_of_variant_id ?? $this->id;
 
-        return self::query()
+        $related = self::query()
             ->where(fn (Builder $query) => $query->whereKey($root)->orWhere('duplicate_of_variant_id', $root))
             ->whereKeyNot($this->id)
             ->orderBy('id')
-            ->get()
+            ->get();
+        $canonical = $root === $this->id ? $this : $related->find($root);
+        foreach ($canonical?->details['alternate_answers'] ?? [] as $answer) {
+            $alternate = new self();
+            $alternate->answer = $answer;
+            $related->push($alternate);
+        }
+
+        return $related
             ->reject(fn (self $variant) => $variant->answer === $this->answer)
             ->uniqueStrict('answer');
     }

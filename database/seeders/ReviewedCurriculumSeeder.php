@@ -11,16 +11,17 @@ class ReviewedCurriculumSeeder extends Seeder
     public function run(): void
     {
         $batches = json_decode(file_get_contents(database_path('content/reviewed-batches.json')), true, flags: JSON_THROW_ON_ERROR);
+        $sections = json_decode(file_get_contents(database_path('content/lesson-sections.json')), true, flags: JSON_THROW_ON_ERROR);
         foreach ($batches as $batchId) {
-            $this->publish($batchId);
+            $this->publish($batchId, $sections);
         }
     }
 
-    private function publish(string $batchId): void
+    private function publish(string $batchId, array $sections): void
     {
         $entries = json_decode(file_get_contents(database_path("content/$batchId.json")), true, flags: JSON_THROW_ON_ERROR);
 
-        DB::transaction(function () use ($entries, $batchId): void {
+        DB::transaction(function () use ($entries, $batchId, $sections): void {
             foreach ($entries as $entry) {
                 if (isset($entry['track_source_key'])) {
                     $this->ensureSupplementalLesson($entry);
@@ -35,7 +36,9 @@ class ReviewedCurriculumSeeder extends Seeder
                 $article['interview_question'] = $entry['question'];
                 $article['model_answer'] = $entry['answer'];
                 unset($article['common_mistake']);
+                $section = $sections[$entry['slug']] ?? null;
                 $article['learning_content'] = json_encode([
+                    'sections' => $section ? [['title' => $section[0], 'paragraphs' => [$section[1]]]] : [],
                     'definition' => $entry['explanation'],
                     'artifacts' => [[
                         'language' => $entry['language'] ?? 'php', 'label' => 'Worked example', 'purpose' => $entry['objective'],

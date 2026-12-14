@@ -1,0 +1,66 @@
+{
+    "php-oop-object-relationships": [
+        "Delegation and the Law of Demeter",
+        "A checkout reaching through order.customer.address.region couples itself to three layouts. Delegate shippingZone() to the order and let a shipping policy own regional rules. This keeps callers stable as addresses change. A pass-through method for every getter would simply move the coupling."
+    ],
+    "entity-versus-value-object-1": [
+        "Immutability at a boundary",
+        "A Money value returns a new value when added. Reject a currency mismatch before adding integer minor units. A readonly property can still point to a mutable object, so use immutable members or defensive copies."
+    ],
+    "liskov-substitution-2": [
+        "PHP variance",
+        "A method accepting a Document can be implemented with a wider input type. A return of Document may narrow to Invoice. Requiring an Invoice as input would break callers that supply other documents. Check behavioral promises such as preserving IDs as well as signatures."
+    ],
+    "repository-trade-offs-3": [
+        "Choosing a persistence boundary",
+        "Eloquent Active Record lets the model save itself. A Data Mapper owns translation between storage and domain objects. A Unit of Work tracks changes and flushes them at a transaction boundary. A Service Layer coordinates use cases such as reserving inventory and recording an outbox event. Add these boundaries when consistency rules span objects or storage formats differ."
+    ],
+    "isolation-levels-5": [
+        "MVCC and ACID in a transfer",
+        "Session A reads account 7 under repeatable read. B transfers funds and commits. A second ordinary consistent read in A retains its snapshot. A locking read can see newer state. Atomicity groups the debit and credit, consistency depends on enforced invariants, isolation controls interleaving and durability depends on the commit and storage settings."
+    ],
+    "mysql-innodb-index-structure": [
+        "B+ trees and lookup cost",
+        "InnoDB stores row data at clustered index leaves. Secondary entries include the clustered key. A covering index can satisfy a projection directly. Compare an index on (tenant_id, created_at) for SELECT id with the same query selecting a large body column. The latter normally needs clustered lookups."
+    ],
+    "mysql-execution-plans": [
+        "Actual vs estimated rows",
+        "In MariaDB 10.4, EXPLAIN estimates work. ANALYZE SELECT executes the query and reports measured r_rows and r_filtered. Compare them per loop against rows and filtered on a representative fixture. MySQL 8.0.18+ uses EXPLAIN ANALYZE with different output. Avoid comparing total rows to a per-loop estimate."
+    ],
+    "sql-indexed-date-ranges-and-query-plans": [
+        "Sargability",
+        "Compare DATE(created_at) = a day with created_at >= day_start AND created_at < next_day_start. The second shape exposes a range on an ordinary timestamp index in MariaDB 10.4. Compute both instants in the business time zone before converting to storage time."
+    ],
+    "window-functions-7": [
+        "Top-N and running totals",
+        "For values 7, 7, 3, DENSE_RANK returns 1, 1, 2. Use ROW_NUMBER with a stable unique tie-breaker when exactly two rows are required. For a cumulative sum per physical row specify ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW and order by timestamp and ID."
+    ],
+    "left-join-pitfalls-2": [
+        "Correlated subqueries",
+        "A customer with two orders appears twice in an inner join. WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id) returns each matching customer once. For customers without orders, NOT EXISTS avoids the unknown result of NOT IN when the subquery contains NULL."
+    ],
+    "reliable-queues-1": [
+        "Dead-letter queue (DLQ)",
+        "After bounded retries, store the event ID, failure class and redacted diagnostic. Alert on age and volume. Fix the consumer before replay, reuse the original idempotency key and verify the downstream side effect exactly once."
+    ],
+    "broken-access-control": [
+        "IDOR regression",
+        "Create two owners and a private invoice for each. Request the second invoice while authenticated as the first. Verify denial for read, update and export, then assert the original row and export queue are unchanged. Resolve the resource through the owner relationship before authorization."
+    ],
+    "graph-traversal-4": [
+        "BFS and DFS",
+        "On edges A→B, A→C, B→D and C→D, mark visited when enqueuing. BFS visits D once at depth two. DFS can use an explicit stack for reachability. Both take O(V + E) with adjacency lists. Only BFS guarantees shortest edge count for unweighted paths."
+    ],
+    "complexity-analysis-0": [
+        "Big O and sliding windows",
+        "For the largest sum of three adjacent values in [2, 1, 4, 3], the first sum is 7. Remove 2 and add 3 to get 8. Maintaining one sum gives linear time and constant auxiliary space. Initialize with the first full window so all-negative inputs work."
+    ],
+    "warehouse-cdc-incremental": [
+        "Incremental loads and retries",
+        "Capture an upper watermark at batch start. Merge by source primary key and event version, then advance the checkpoint only after the target commit. Replaying a committed batch must preserve the same totals. Use an overlap window when timestamps can arrive late."
+    ],
+    "load-balancer": [
+        "High-traffic API failure",
+        "Assume 12,000 GET /catalog requests per second across four equal backends. Losing one increases demand from 3,000 to 4,000 per survivor. If each sustains 3,500, shed at least 1,500 requests per second or serve cached data. Route client → balancer → healthy replica → product store. Track saturation and retry volume while draining unhealthy replicas."
+    ]
+}
