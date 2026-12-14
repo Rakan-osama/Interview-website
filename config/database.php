@@ -44,6 +44,21 @@ return [
             'transaction_mode' => 'DEFERRED',
         ],
 
+        'lab' => [
+            'driver' => 'mysql',
+            'host' => '127.0.0.1',
+            'port' => env('DB_PORT', '3306'),
+            'database' => env('DB_DATABASE'),
+            'username' => 'backend_lab_reader',
+            'password' => env('LAB_READER_PASSWORD'),
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'options' => extension_loaded('pdo_mysql') ? [
+                (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_MULTI_STATEMENTS : PDO::MYSQL_ATTR_MULTI_STATEMENTS) => false,
+                PDO::ATTR_TIMEOUT => 2,
+            ] : [],
+        ],
+
         'mysql' => [
             'driver' => 'mysql',
             'url' => env('DB_URL'),

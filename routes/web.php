@@ -3,6 +3,7 @@
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\InterviewController;
+use App\Http\Controllers\LabController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GroupPracticeController;
@@ -24,6 +25,8 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/tracks/labs', [LabController::class, 'show'])->name('labs');
+    Route::post('/tracks/labs', [LabController::class, 'run'])->middleware('throttle:30,1,labs');
     Route::get('/tracks/interview', [InterviewController::class, 'index'])->name('interview');
     Route::post('/tracks/interview', [InterviewController::class, 'start']);
     Route::post('/tracks/interview/next', [InterviewController::class, 'next'])->name('interview.next');

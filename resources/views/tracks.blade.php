@@ -5,6 +5,7 @@
     <div><x-input name="q" label="Search tracks" type="search" :value="$search" maxlength="100" /></div>
     <x-button>Search</x-button>
     <a href="{{ route('interview') }}" class="btn btn-outline-primary">Interview practice</a>
+    <a href="{{ route('labs') }}" class="btn btn-outline-primary">Practice labs</a>
 </form>
 <div class="grid-cards mb-3">
     @forelse ($tracks as $track)
