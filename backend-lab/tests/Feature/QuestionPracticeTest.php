@@ -271,6 +271,31 @@ class QuestionPracticeTest extends TestCase
         $this->assertDatabaseCount('mcq_attempts', 1);
     }
 
+    public function test_withdrawn_choices_keep_recorded_feedback_without_accepting_new_scores(): void
+    {
+        $learner = User::factory()->create();
+        $lesson = $this->lesson('web', 'requests');
+        $variant = $this->variant($lesson, 'single_choice', 'Withdrawn placeholder');
+        DB::table('question_variants')->where('id', $variant)->update(['source_key' => 'fixture-withdrawn']);
+        config(['question-practice.withdrawn_variants' => ['fixture-withdrawn']]);
+        $wrong = $this->option($variant, false, 'Wrong option');
+        $this->option($variant, true, 'Correct option text');
+        $attempt = DB::table('mcq_attempts')->insertGetId([
+            'user_id' => $learner->id, 'question_variant_id' => $variant,
+            'is_correct' => false, 'answered_at' => now(),
+        ]);
+        DB::table('mcq_attempt_question_option')->insert(['mcq_attempt_id' => $attempt, 'question_option_id' => $wrong]);
+
+        $practice = '/tracks/web/lessons/requests/practice';
+        $review = '/tracks/web/groups/web/review';
+        $this->actingAs($learner)->get($practice)->assertOk()->assertDontSee('Withdrawn placeholder');
+        $this->get($review.'/next?mode=incorrect')->assertRedirect($review);
+        $this->get($practice.'/'.$variant)->assertOk()->assertSee('withdrawn from practice')->assertDontSee('Check answer');
+        $this->get($practice.'/'.$variant.'?attempt='.$attempt)->assertOk()->assertSee('Your selection');
+        $this->post($practice.'/'.$variant.'/attempts', ['submission_id' => (string) Str::uuid(), 'options' => [$wrong]])->assertGone();
+        $this->assertDatabaseCount('mcq_attempts', 1);
+    }
+
     private function lesson(string $track, string $slug): int
     {
         $base = ['title' => 'Learning', 'position' => 1];

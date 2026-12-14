@@ -8,7 +8,7 @@
 | P03 UI and navigation | VERIFIED | S05 | c187518 | P04 S01 |
 | P04 Learning engine | VERIFIED | S05 | 85504ee | P05 S01 |
 | P05 Curriculum rebuild | VERIFIED | S05 and exit gate | P05.md, B054, published-coverage.csv and full verifier rerun | P06 S01 |
-| P06 Question engine | IN_PROGRESS | S06 B003 publication | 32 curated variants, 80 added options and 5627 source links | S06 classify confirmed placeholder choices and start B004 at laravel-application-structure |
+| P06 Question engine | IN_PROGRESS | S06 B003 and confirmed placeholder withdrawal | 32 curated variants, 5627 source links, two withdrawn variants and route tests | S06 B004 review and curate Laravel architecture starting at laravel-application-structure |
 | P07 Code editor | TODO | — | — | S01 |
 | P08 My Notes | TODO | — | — | S01 |
 | P09 My Tasks | TODO | — | — | S01 |
@@ -383,3 +383,5 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P06 S06 equivalent choice grouping VERIFIED. Another 2,321 assessments share exact prompts, context, artifacts, answer keys and option rationales. Both databases matched all 5,627 links and retained all original records. Alternate explanations remain accessible after scoring. Laravel passed 15 tests with 255 assertions and disposable MariaDB smoke passed 10 assertions. Resume B003 at encapsulation-and-invariants-3.
 
 - P06 S06 B003 VERIFIED. Ten object-design variants and 24 options published. Eight PHP cases passed. Repeat disposable publication and live reconciliation verified 32 curated variants and 80 added options. Laravel passed 15 tests and 255 assertions. Next action: record a disposition for the confirmed Criterion-only choice family and continue with Laravel architecture.
+
+- P06 S06 confirmed placeholder disposition VERIFIED. Both abstraction variants with literal rubric choices are withdrawn from new scores. Original results remain accessible to their owners. MariaDB confirmed both source IDs and the available curated carrier variant. Laravel passed 16 tests with 266 assertions. B004 starts at laravel-application-structure.

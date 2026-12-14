@@ -33,7 +33,8 @@ class GroupPracticeController extends Controller
 
         if ($mode === 'incorrect') {
             $latestResult = $attempts->select('is_correct')->orderByDesc('answered_at')->orderByDesc('id')->limit(1);
-            $variants->whereIn('questions.type', [QuestionType::SingleChoice->value, QuestionType::MultipleChoice->value])
+            $variants->availableForPractice()
+                ->whereIn('questions.type', [QuestionType::SingleChoice->value, QuestionType::MultipleChoice->value])
                 ->where($latestResult, false);
         } else {
             $variants->forRoutinePractice()->orderByRaw(

@@ -23,7 +23,9 @@
             @include('practice.reference', ['variant' => $alternate, 'referenceAnswer' => $alternate->referenceAnswer()])
         </details>
     @endforeach
-    <a href="{{ route('practice.show', array_filter([$track->slug, $lesson->slug, $variant, 'review' => $reviewMode])) }}">Try again</a>
+    @unless ($variant->isWithdrawn())
+        <a href="{{ route('practice.show', array_filter([$track->slug, $lesson->slug, $variant, 'review' => $reviewMode])) }}">Try again</a>
+    @endunless
 @else
     <form method="post" action="{{ route('practice.attempt', array_filter([$track->slug, $lesson->slug, $variant, 'review' => $reviewMode])) }}">
         @csrf

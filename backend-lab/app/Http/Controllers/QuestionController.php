@@ -66,6 +66,7 @@ class QuestionController extends Controller
     {
         $type = $variant->question->type;
         abort_if($lesson->retired_at !== null || !$type->isChoice(), 404);
+        abort_if($variant->isWithdrawn(), 410);
 
         $options = $variant->options;
         $correct = $options->where('is_correct', true)->modelKeys();

@@ -16,7 +16,19 @@ class QuestionVariant extends Model
     #[Scope]
     protected function forRoutinePractice(Builder $query): void
     {
-        $query->whereNull('question_variants.duplicate_of_variant_id');
+        $query->availableForPractice()->whereNull('question_variants.duplicate_of_variant_id');
+    }
+
+    #[Scope]
+    protected function availableForPractice(Builder $query): void
+    {
+        $query->where(fn (Builder $variants) => $variants->whereNull('question_variants.source_key')
+            ->orWhereNotIn('question_variants.source_key', config('question-practice.withdrawn_variants')));
+    }
+
+    public function isWithdrawn(): bool
+    {
+        return in_array($this->source_key, config('question-practice.withdrawn_variants'), true);
     }
 
     public function displayTitle(): string

@@ -7,7 +7,9 @@
         <p class="small text-body-secondary">{{ $variant->question->type->label() }}</p>
         <p class="preserve">{{ $variant->prompt }}</p>
         @include('practice.material')
-        @if ($variant->question->type->isChoice())
+        @if ($variant->isWithdrawn() && !$attempt)
+            <p class="mb-0">This question has been withdrawn from practice.</p>
+        @elseif ($variant->question->type->isChoice())
             @include('practice.choice')
         @else
             @if (isset($referenceAnswer['code']) || in_array($artifact['language'] ?? '', ['php', 'sql'], true))
