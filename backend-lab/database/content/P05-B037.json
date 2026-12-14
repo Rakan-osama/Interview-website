@@ -71,7 +71,7 @@
     "slug": "multi-tenant-saas-case-5-4",
     "title": "Resume a tenant creation after external storage succeeded but its local response was lost",
     "objective": "Resume a tenant creation after external storage succeeded but its local response was lost.",
-    "level": "Mid-Level",
+    "level": "Senior",
     "disposition": "Rewrite",
     "archived_questions": 30,
     "reference": "https://laravel.com/docs/13.x/queues",

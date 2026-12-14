@@ -4,13 +4,21 @@
 @section('page')
 <article class="reader">
     <p>{{ $lesson->objective }}</p>
-    <form class="mb-3" method="post" action="{{ route('lessons.completion', [$track->slug, $lesson->slug]) }}">
-        @csrf
-        @method('PUT')
-        <input type="hidden" name="completed" value="{{ $completed ? 0 : 1 }}">
-        @if ($completed)<span class="me-2">Completed</span>@endif
-        <x-button>{{ $completed ? 'Undo completion' : 'Mark as Completed' }}</x-button>
-    </form>
+    <div id="lesson-actions" class="d-flex flex-wrap gap-2 mb-3">
+        <form method="post" action="{{ route('lessons.completion', [$track->slug, $lesson->slug]) }}">
+            @csrf
+            @method('PUT')
+            <input type="hidden" name="completed" value="{{ $completed ? 0 : 1 }}">
+            @if ($completed)<span class="me-2">Completed</span>@endif
+            <x-button>{{ $completed ? 'Undo completion' : 'Mark as Completed' }}</x-button>
+        </form>
+        <form method="post" action="{{ route('lessons.bookmark', [$track->slug, $lesson->slug]) }}">
+            @csrf
+            @method('PUT')
+            <input type="hidden" name="bookmarked" value="{{ $bookmarked ? 0 : 1 }}">
+            <button type="submit" class="btn btn-outline-secondary">{{ $bookmarked ? 'Remove review bookmark' : 'Bookmark for review' }}</button>
+        </form>
+    </div>
     <div class="d-flex gap-3 flex-wrap mb-3">
         <a href="#practice">Practice</a><a href="#notes">My notes</a><a href="#references">References</a>
     </div>

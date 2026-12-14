@@ -95,7 +95,7 @@
     "slug": "ddd-bounded-context-translation",
     "title": "Translate events across bounded contexts",
     "objective": "Model fulfillment and billing language separately and enforce billing's invariant.",
-    "level": "Mid-Level",
+    "level": "Senior",
     "reference": "https://martinfowler.com/bliki/BoundedContext.html",
     "explanation": "A bounded context defines where a particular model and language apply. Fulfillment describes whether a parcel shipped. Billing describes capture and ledger state. Translate the warehouse event into an input for a billing operation and protect billing's invariant at the receiving boundary.",
     "question": "Does ParcelShipped directly make an invoice paid?",

@@ -25,6 +25,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/lessons/{lesson:slug}/notes/create', [NoteController::class, 'createForLesson'])->name('lessons.notes.create');
         Route::post('/lessons/{lesson:slug}/notes', 'note')->name('lessons.note');
         Route::put('/lessons/{lesson:slug}/completion', 'completion')->name('lessons.completion');
+        Route::put('/lessons/{lesson:slug}/bookmark', 'bookmark')->name('lessons.bookmark');
     });
     Route::prefix('/tracks/{track:slug}/lessons/{lesson:slug}/practice')
         ->scopeBindings()->controller(QuestionController::class)->group(function () {

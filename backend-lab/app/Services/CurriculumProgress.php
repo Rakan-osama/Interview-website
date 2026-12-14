@@ -1,0 +1,113 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Lesson;
+use App\Models\LessonProgress;
+use App\Models\User;
+use Illuminate\Database\Query\JoinClause;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+
+class CurriculumProgress
+{
+    private const LEVELS = ['Junior', 'Mid-Level', 'Senior'];
+
+    public function for(User $owner): array
+    {
+        $rows = DB::table('lessons')
+            ->join('lesson_groups', 'lesson_groups.id', '=', 'lessons.lesson_group_id')
+            ->join('tracks', 'tracks.id', '=', 'lesson_groups.track_id')
+            ->join('domains', 'domains.id', '=', 'tracks.domain_id')
+            ->leftJoin('lesson_progress as progress', function (JoinClause $join) use ($owner): void {
+                $join->on('progress.lesson_id', '=', 'lessons.id')->where('progress.user_id', $owner->id);
+            })
+            ->whereNull('lessons.retired_at')
+            ->groupBy('domains.id', 'domains.title', 'domains.position', 'tracks.id', 'tracks.slug', 'tracks.title', 'tracks.position', 'lessons.level')
+            ->orderBy('domains.position')->orderBy('domains.id')->orderBy('tracks.position')->orderBy('tracks.id')
+            ->select(['tracks.id as track_id', 'tracks.slug', 'tracks.title', 'domains.id as domain_id', 'domains.title as domain', 'lessons.level'])
+            ->selectRaw('COUNT(*) AS total, COUNT(progress.completed_at) AS completed')
+            ->selectRaw('COUNT(CASE WHEN progress.last_opened_at IS NOT NULL OR progress.completed_at IS NOT NULL THEN 1 END) AS studied')
+            ->get();
+
+        $tracks = $rows->groupBy('track_id')->map(function (Collection $levels): array {
+            $track = $levels->first();
+
+            return [
+                'id' => $track->track_id, 'slug' => $track->slug, 'title' => $track->title,
+                'domain_id' => $track->domain_id, 'domain' => $track->domain,
+            ] + $this->totals($levels);
+        });
+
+        $domains = $rows->groupBy('domain_id')->map(fn (Collection $lessons) => [
+            'title' => $lessons->first()->domain,
+            'tracks' => $tracks->where('domain_id', $lessons->first()->domain_id),
+        ] + $this->totals($lessons));
+
+        return ['overall' => $this->totals($rows), 'domains' => $domains, 'milestones' => $this->milestones($rows->groupBy('level'))];
+    }
+
+    public function studyLinks(User $owner): array
+    {
+        $visit = LessonProgress::with('lesson.group.track')->where('user_id', $owner->id)->whereNotNull('last_opened_at')
+            ->whereHas('lesson', fn ($query) => $query->whereNull('retired_at'))
+            ->orderByDesc('last_opened_at')->orderByDesc('lesson_id')->first();
+        $lesson = $visit?->lesson;
+        $resume = $visit && $visit->completed_at === null
+            ? ['title' => $lesson->title, 'lesson' => $lesson->slug, 'track' => $lesson->group->track->slug]
+            : null;
+
+        $incomplete = Lesson::query()->join('lesson_groups', 'lesson_groups.id', '=', 'lessons.lesson_group_id')
+            ->join('tracks', 'tracks.id', '=', 'lesson_groups.track_id')
+            ->join('domains', 'domains.id', '=', 'tracks.domain_id')
+            ->whereNull('lessons.retired_at')
+            ->whereDoesntHave('progress', fn ($query) => $query->where('user_id', $owner->id)->whereNotNull('completed_at'))
+            ->when($resume, fn ($query) => $query->where('lessons.id', '!=', $lesson->id))
+            ->orderBy('domains.position')->orderBy('domains.id')->orderBy('tracks.position')->orderBy('tracks.id')
+            ->orderBy('lesson_groups.position')->orderBy('lesson_groups.id')->orderBy('lessons.position')->orderBy('lessons.id')
+            ->select(['lessons.title', 'lessons.slug', 'tracks.slug as track_slug']);
+        $next = null;
+        if ($lesson) {
+            $group = $lesson->group;
+            $next = (clone $incomplete)->where('tracks.id', $group->track_id)
+                ->whereRaw('(lesson_groups.position, lesson_groups.id, lessons.position, lessons.id) > (?, ?, ?, ?)',
+                    [$group->position, $group->id, $lesson->position, $lesson->id])->first();
+        }
+        $next ??= $incomplete->first();
+
+        return [
+            'resume' => $resume,
+            'next' => $next ? ['title' => $next->title, 'lesson' => $next->slug, 'track' => $next->track_slug] : null,
+        ];
+    }
+
+    private function milestones(Collection $levels): array
+    {
+        $milestones = [];
+        $priorReached = true;
+        foreach (self::LEVELS as $level) {
+            $coverage = $this->totals($levels->get($level, collect()));
+            $reached = $priorReached && $coverage['total'] > 0 && $coverage['remaining'] === 0;
+            $milestones[$level] = $coverage + ['reached' => $reached];
+            $priorReached = $reached;
+        }
+
+        return $milestones;
+    }
+
+    private function totals(Collection $rows): array
+    {
+        $total = (int) $rows->sum('total');
+        $completed = (int) $rows->sum('completed');
+        $studied = (int) $rows->sum('studied');
+
+        return [
+            'total' => $total,
+            'completed' => $completed,
+            'remaining' => $total - $completed,
+            'unstudied' => $total - $studied,
+            'percent' => $total === 0 ? 0 : intdiv($completed * 100, $total),
+            'status' => $total > 0 && $completed === $total ? 'Completed' : ($studied > 0 ? 'In progress' : 'Not started'),
+        ];
+    }
+}

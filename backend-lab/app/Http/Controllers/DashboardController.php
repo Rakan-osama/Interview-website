@@ -2,21 +2,59 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\TaskStatus;
+use App\Models\Note;
+use App\Models\Task;
+use App\Services\CurriculumProgress;
+use App\Services\CurriculumReview;
+use Illuminate\Contracts\Pagination\Paginator;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, CurriculumProgress $curriculum, CurriculumReview $review): View
     {
         $user = $request->user();
-        $total = DB::table('lessons')->whereNull('retired_at')->count();
-        $completed = DB::table('lesson_progress')->join('lessons', 'lessons.id', '=', 'lesson_progress.lesson_id')
-            ->where('user_id', $user->id)->whereNotNull('completed_at')->whereNull('retired_at')->count();
-        $openTasks = DB::table('tasks')->where('user_id', $user->id)->where('status', '!=', 'done')->whereNull('deleted_at')->count();
-        $notes = DB::table('notes')->where('user_id', $user->id)->whereNull('deleted_at')->count();
+        $coverage = $curriculum->for($user);
+        $study = $curriculum->studyLinks($user);
+        $misses = $review->missedChoices($user);
+        $bookmarks = $review->bookmarks($user);
+        $showRecommendation = $request->boolean('recommend');
+        $recommendation = $showRecommendation ? $this->recommendation($misses, $bookmarks, $study) : null;
+        $openTasks = Task::ownedBy($user)->where('status', '!=', TaskStatus::Done->value)->count();
+        $notes = Note::ownedBy($user)->count();
 
-        return view('dashboard', compact('total', 'completed', 'openTasks', 'notes', 'user'));
+        return view('dashboard', compact(
+            'coverage', 'study', 'misses', 'bookmarks', 'openTasks', 'notes', 'user', 'showRecommendation', 'recommendation'
+        ));
+    }
+
+    private function recommendation(Paginator $misses, Paginator $bookmarks, array $study): ?array
+    {
+        if ($miss = $misses->items()[0] ?? null) {
+            return [
+                'title' => $miss->title,
+                'url' => route('practice.show', [$miss->track_slug, $miss->lesson_slug, $miss->question_variant_id]),
+                'reason' => 'Your latest attempt was incorrect.',
+            ];
+        }
+        if ($bookmark = $bookmarks->items()[0] ?? null) {
+            return [
+                'title' => $bookmark->title,
+                'url' => route('lessons.show', [$bookmark->track_slug, $bookmark->slug]),
+                'reason' => 'You bookmarked this lesson for review.',
+            ];
+        }
+        $lesson = $study['resume'] ?? $study['next'];
+        if (!$lesson) {
+            return null;
+        }
+
+        return [
+            'title' => $lesson['title'],
+            'url' => route('lessons.show', [$lesson['track'], $lesson['lesson']]),
+            'reason' => $study['resume'] ? 'You recently opened this unfinished lesson.' : 'This lesson is next in curriculum order.',
+        ];
     }
 }

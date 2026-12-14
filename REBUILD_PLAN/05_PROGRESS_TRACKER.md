@@ -13,7 +13,7 @@
 | P08 My Notes | VERIFIED | S04 and exit gate | P08.md, 23 tests / 414 assertions, both database copies and Edge | P09 S01 |
 | P09 My Tasks | VERIFIED | S04 and exit gate | P09.md, 26 tests / 503 assertions, both database copies and Edge | P10 S01 |
 | P10 Books | VERIFIED | S04 and exit gate | P10.md, publisher records, 29 tests / 646 assertions, both schemas and Edge | P11 S01 |
-| P11 Dashboard | TODO | — | — | S01 |
+| P11 Dashboard | VERIFIED | S05 and exit gate | P11.md, 34 tests / 721 assertions, both schemas and Edge | P12 S01 |
 | P12 Cleanup and performance | TODO | — | — | S01 |
 | P13 Testing and security | TODO | — | — | S01 |
 | P14 XAMPP deployment | TODO | — | — | S01 |
@@ -443,3 +443,15 @@ Batch ID; source IDs; dispositions; lesson/question counts; references; test evi
 - P10 S03 VERIFIED. Reading status, pages, chapter, dates and derived percent are private and persist through the existing unique owner/book record. Both schemas migrated and reconciled. Laravel passed 28 tests with 608 assertions. S04 IN_PROGRESS.
 
 - P10 S04 and exit gate VERIFIED. Edge verified private plans, contextual reading notes/tasks, filters, page/chapter reload and completion at four widths. Both schemas matched all publisher-backed catalog records and pivots. Laravel passed 29 tests with 646 assertions. Continue P11 S01.
+
+- P11 S01 IN_PROGRESS. The active curriculum holds 522 lessons and no manual progress rows. Published level counts are 32 Junior, 490 Mid-Level and zero Senior. Next action is to implement the joined aggregate and test both the zero state and actual manual progress.
+
+- P11 S01 VERIFIED. Actual MariaDB and the aggregate matched at 522 active lessons, 79 active tracks and zero completions for both owners. Laravel passed 31 tests with 657 assertions. S02 IN_PROGRESS.
+
+- P11 S02 VERIFIED. Cumulative gates use full coverage at each level. Both databases matched 32 Junior, 468 Mid-Level and 22 Senior after the documented level-only audit. Laravel passed 32 tests with 667 assertions. S03 IN_PROGRESS.
+
+- P11 S03 VERIFIED. Dashboard links, domain coverage and completion/undo passed. MariaDB validated distinct resume and next links and rolled back the fixture. Laravel passed 33 tests with 688 assertions. S04 IN_PROGRESS.
+
+- P11 S04 VERIFIED. Unstudied lessons, private bookmarks and current MCQ weaknesses render independently. MariaDB confirmed both owners' latest-miss counts. Laravel passed 34 tests with 713 assertions. S05 IN_PROGRESS.
+
+- P11 S05 and exit gate VERIFIED. Edge covered zero state, manual completion and undo, bookmarks, MCQ review, optional recommendation and confirmed task preview at all four widths. Both schemas passed 19 counts and 41 FK checks. Laravel passed 34 tests with 721 assertions. Continue P12 S01.

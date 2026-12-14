@@ -11,7 +11,7 @@
 - [x] P08: CRUD, search, tags, pinning and contextual notes tested.
 - [x] P09: Board persists and accessible status changes work; no automatic unwanted tasks.
 - [x] P10: Verified catalog and persistent reading progress; no fabricated metadata.
-- [ ] P11: All metrics reconcile with DB; zero-state and completion/undo tested.
+- [x] P11: All metrics reconcile with DB; zero-state and completion/undo tested.
 - [ ] P12: No unnecessary runtime dependencies; measured performance and removal evidence recorded.
 - [ ] P13: All mandatory acceptance tests pass; any optional limitation clearly documented.
 - [ ] P14: Daily usage requires only Apache and MySQL; final acceptance checklist signed off by evidence.

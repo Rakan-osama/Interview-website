@@ -68,7 +68,7 @@
     "slug": "safe-schema-migrations-2",
     "title": "Safe schema migrations",
     "objective": "Plan a column replacement while older instances still read the original column.",
-    "level": "Mid-Level",
+    "level": "Senior",
     "disposition": "Rewrite",
     "archived_questions": 30,
     "reference": "https://www.prisma.io/docs/guides/database/data-migration",

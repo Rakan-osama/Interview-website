@@ -100,7 +100,7 @@
     "slug": "redis-failure-modes",
     "title": "When Redis Hurts: Failure Modes and Monitoring",
     "objective": "Respond to Redis failover for catalog reads and a shared coordination control.",
-    "level": "Mid-Level",
+    "level": "Senior",
     "disposition": "Rewrite",
     "archived_questions": 30,
     "reference": "https://redis.io/docs/latest/operate/oss_and_stack/management/replication/",

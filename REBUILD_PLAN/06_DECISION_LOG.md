@@ -33,3 +33,7 @@ D013. 2026-12-14. P08. Preserve the legacy note document while allowing Markdown
 D014. 2026-12-14. P09. Use an owner-row transaction to serialize valid board position changes while preserving completion timestamps. Suggestions use private progress and require a separate confirmation. Preserve their original lesson identity for deduplication and soft-delete discarded tasks. Evidence in P09.md.
 
 D015. 2026-12-14. P10. Use publisher-listed edition page counts and publisher-backed chapter bookmarks. Derive percent from pages and completion. Store the personal reading plan in the existing owner/book record with an optional status. Link reading notes and tasks through their existing book keys. Evidence in P10.md.
+
+D016. 2026-12-14. P11. Require complete coverage at each populated level and all lower levels for a curriculum milestone. Review existing supported advanced exercises for Senior designation because all published lessons were labeled Junior or Mid-Level. Change only level metadata for selected exercises, with no changes to lesson content, identities or progress. Evidence in P11.md.
+
+D017. 2026-12-14. P11. Count lessons as unstudied until opened or manually completed, and calculate current MCQ weakness from the latest owner attempt. Bookmarks express an independent learner choice. Recommendations are optional and the existing task confirmation route controls task creation. Evidence in P11.md.

@@ -148,7 +148,7 @@
     "slug": "trusted-container-release",
     "title": "Container Publishing: Tags, Digests, SBOMs, Provenance, and Safe Rollout",
     "objective": "Repair a container release that verifies one artifact and deploys whichever image a tag currently points to.",
-    "level": "Mid-Level",
+    "level": "Senior",
     "disposition": "Rewrite",
     "archived_questions": 30,
     "reference": "https://slsa.dev/spec/v1.2/verifying-artifacts",

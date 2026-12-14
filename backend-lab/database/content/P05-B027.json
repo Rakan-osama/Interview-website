@@ -23,7 +23,7 @@
     "slug": "snapshot-visibility-and-long-transactions-2",
     "title": "Snapshot visibility and long transactions",
     "objective": "Explain why a long report sees an old price after a separate transaction succeeds.",
-    "level": "Mid-Level",
+    "level": "Senior",
     "disposition": "Rewrite",
     "archived_questions": 30,
     "reference": "https://www.postgresql.org/docs/current/transaction-iso.html",

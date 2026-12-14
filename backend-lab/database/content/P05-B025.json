@@ -134,7 +134,7 @@
     "source_key": "01M7K34QY22GPY048BP3E700Q2",
     "slug": "semaphore-mutex-and-cancellation-4",
     "title": "Semaphore, mutex and cancellation",
-    "level": "Mid-Level",
+    "level": "Senior",
     "disposition": "Rewrite",
     "archived_questions": 30,
     "objective": "Repair cancellation accounting in a bounded conversion worker pool.",

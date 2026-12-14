@@ -100,7 +100,7 @@
     "slug": "optimistic-versus-pessimistic-locking-8",
     "title": "Optimistic versus pessimistic locking",
     "objective": "Choose a strategy for long human editing and a separate strategy for a short, contested reservation.",
-    "level": "Mid-Level",
+    "level": "Senior",
     "disposition": "Rewrite",
     "archived_questions": 30,
     "reference": "https://laravel.com/docs/13.x/queries#pessimistic-locking",
