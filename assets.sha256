@@ -5,6 +5,7 @@ a5d6387a32ca3baec4d02336b5b3edab50c9dd518355576a011ea3dd9c1d884e  public/assets/
 f55513b7b591cb84a3b87ff0e34ea24d4831d6fedc22e54b911ca64b5b544a15  public/assets/vendor/bootstrap-icons@1.13.1/font/fonts/bootstrap-icons.woff
 6c75710364a1ca5604267716f6d28997b26319fdb078cf11e0b42ab66ff2ea61  public/assets/vendor/bootstrap-icons@1.13.1/font/fonts/bootstrap-icons.woff2
 0fb3e11bd57e896c5a512afd64864d28a37de45d19835016c87ca1ad19ead969  public/assets/vendor/bootstrap-icons@1.13.1/LICENSE
+9d23a177f1e4d07e3acc37c210ffbe4c1c2eb4d55bbe54c16d3e7ad3d04d0401  public/assets/vendor/codemirror@5.65.20/addon/edit/matchbrackets.js
 1b44334e2a04d90f2b473c26847798859039190142e53f72f3b7de0f82696d0e  public/assets/vendor/codemirror@5.65.20/addon/mode/overlay.js
 640dc7401606efa17eb8c3990a81291b083e0cf42d542b10f90bb2fb532f90a1  public/assets/vendor/codemirror@5.65.20/addon/mode/simple.min.js
 18acc2dba2c8c2b12660d1df5c5cef94bdfb09b2d0aedf61376c288029b0ecc0  public/assets/vendor/codemirror@5.65.20/lib/codemirror.min.css

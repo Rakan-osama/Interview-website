@@ -251,3 +251,17 @@ body:has(.code-full[open]) {overflow:hidden}
 .lesson-callout h3 {font-size:15px;margin:0 0 4px}
 .callout-warning {background:#fff7ed;border-color:#fdba74;color:#9a3412}
 .lesson-diagram {display:block;width:100%;max-height:460px;background:white;padding:12px;border-radius:12px}
+
+.code-editor {border-radius:10px;overflow:hidden;background:#0d1117}
+.code-editor .CodeMirror {resize:vertical;min-height:96px;max-height:80vh;border:0;font-size:14px;line-height:1.6}
+.code-editor .CodeMirror-lines {padding-block:12px}
+.code-editor .CodeMirror-matchingbracket {background:#294e47;color:#b8ffd4!important;outline:1px solid #55b291}
+.code-editor .CodeMirror-nonmatchingbracket {color:#ff998f!important;background:#512728}
+.code-editor:focus-within {outline:2px solid #847cff;outline-offset:2px}
+.code-full .CodeMirror {height:calc(92dvh - 150px)!important;max-height:none;resize:none}
+.code-tools button:disabled {opacity:.6}
+.code-tools button:disabled:hover {background:none}
+.code-tools button:enabled:hover {color:white}
+.code-tools:has([role=status]:not(:empty)) {flex-wrap:wrap}
+.code-tools [role=status]:not(:empty) {overflow-wrap:anywhere}
+.code-tools span:empty {display:none}

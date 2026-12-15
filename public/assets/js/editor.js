@@ -12,6 +12,9 @@ function initializeCodeEditor(container) {
     const editor = CodeMirror.fromTextArea(field, {
         mode: field.dataset.code,
         lineNumbers: true,
+        smartIndent: true,
+        matchBrackets: true,
+        theme: 'workspace-code',
         readOnly: field.readOnly,
         indentUnit: 4,
         tabSize: 4,
@@ -19,7 +22,11 @@ function initializeCodeEditor(container) {
         extraKeys: {
             Tab: false,
             'Shift-Tab': false,
-            Esc: instance => instance.getInputField().blur(),
+            Esc: instance => {
+                const dialog = container.closest('dialog');
+                if (dialog) dialog.close();
+                else instance.getInputField().blur();
+            },
         },
     });
 
@@ -42,7 +49,18 @@ function initializeCodeEditor(container) {
         editor.focus();
         status.textContent = 'Original code restored.';
     });
+    const commands = toolbar.querySelectorAll('[data-command]');
+    for (const button of commands) {
+        button.addEventListener('click', () => {
+            editor.execCommand(button.dataset.command);
+            editor.focus();
+        });
+    }
+    new ResizeObserver(() => editor.refresh()).observe(editor.getWrapperElement());
     editor.on('change', () => {
+        editor.save();
+        const history = editor.historySize();
+        for (const button of commands) button.disabled = history[button.dataset.command] === 0;
         reset.disabled = editor.getValue() === initialValue;
         status.textContent = '';
     });

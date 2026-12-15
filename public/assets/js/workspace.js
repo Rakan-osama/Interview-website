@@ -80,11 +80,12 @@ window.addEventListener('pageshow', () => {
 document.addEventListener('click', event => {
     const button = event.target.closest('[data-full]');
     if (!button) return;
-    const panel = button.closest('.snippet,.code-editor');
+    const panel = button.closest('.snippet') || button.closest('.code-editor');
     const active = panel.closest('dialog.code-full');
     if (active) return active.close();
     const modal = document.createElement('dialog');
     modal.setAttribute('aria-label', 'Fullscreen code');
+    modal.addEventListener('cancel', () => modal.close());
     modal.className = 'code-full';
     panel.before(modal);
     modal.append(panel);

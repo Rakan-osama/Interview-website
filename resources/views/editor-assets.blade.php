@@ -6,6 +6,7 @@
     @foreach (['clike', 'xml', 'javascript', 'css', 'htmlmixed', 'php', 'sql', 'yaml', 'shell', 'powershell', 'dockerfile'] as $mode)
         <script defer src="{{ $cm }}/mode/{{ $mode }}/{{ $mode }}.min.js"></script>
     @endforeach
+    <script defer src="{{ $cm }}/addon/edit/matchbrackets.js"></script>
     <script defer src="{{ $cm }}/addon/mode/overlay.js"></script>
     <script defer src="/assets/js/editor.js"></script>
 @endPushOnce

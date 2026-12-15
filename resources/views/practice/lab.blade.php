@@ -69,11 +69,7 @@
     <div>
         <x-card id="editor" class="mb-3">
             @if($php)
-                <x-code-block language="php" :label="$program['title']" :code="$program['code']" />
-                <details class="mt-3">
-                    <summary>Open local scratch editor</summary>
-                    <x-code-editor language="php" label="Scratch copy" :code="$program['code']" :editable="true" />
-                </details>
+                <x-code-block language="php" :scratch="true" :label="$program['title']" :code="$program['code']" />
                 <form method="post" action="{{ route('labs') }}#results" class="mt-3">
                     @csrf
                     <input type="hidden" name="program" value="{{ $selected }}">
@@ -96,14 +92,17 @@
         <x-card id="results">
             <h2>{{ in_array($action ?? '', ['explain','analyze']) ? 'Execution plan' : 'Results' }}</h2>
             @isset($status)
-                <p role="status">{{ $status }}</p>
+                <p class="alert {{ $rows && $status !== 'Fixture failed.' && !str_starts_with($status,'Check') ? 'alert-success' : 'alert-warning' }}" role="status">{{ $status }}</p>
                 @if($rows)
                     <div class="table-responsive" tabindex="0">
                         <table class="table">
-                            <thead><tr>@foreach(array_keys($rows[0]) as $field)<th>{{ $field }}</th>@endforeach</tr></thead>
+                            <thead><tr>@foreach(array_keys($rows[0]) as $field)<th>{{ $field }}</th>@endforeach @if($php)<th>Test</th>@endif</tr></thead>
                             <tbody>
                                 @foreach($rows as $row)
-                                    <tr>@foreach($row as $value)<td class="preserve">{{ $value ?? 'NULL' }}</td>@endforeach</tr>
+                                    <tr>
+                                        @foreach($row as $value)<td class="preserve">{{ $value ?? 'NULL' }}</td>@endforeach
+                                        @if($php)<td>{{ $row['Expected'] === $row['Actual'] ? 'Passed' : 'Failed' }}</td>@endif
+                                    </tr>
                                 @endforeach
                             </tbody>
                         </table>

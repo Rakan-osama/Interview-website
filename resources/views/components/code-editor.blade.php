@@ -2,12 +2,17 @@
 @include('editor-assets')
 <div class="code-editor" data-editor>
     <div data-editor-toolbar hidden>
-        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-            <button type="button" data-editor-copy class="btn btn-sm btn-outline-secondary">Copy code</button>
+        <div class="code-tools flex-wrap">
+            <span class="me-auto">{{ strtoupper(\App\Support\CodeLanguage::name($language,$code)) }}</span>
+            @foreach(['undo'=>'Undo','redo'=>'Redo'] as $command=>$title)
+                <button type="button" data-command="{{ $command }}" disabled>{{ $title }}</button>
+            @endforeach
+            <button type="button" data-editor-copy class="editor-action">Copy code</button>
             @unless($editable)
-                <button type="button" data-editor-edit class="btn btn-sm btn-outline-secondary">Edit code</button>
+                <button type="button" data-editor-edit class="editor-action">Edit code</button>
             @endunless
-            <button type="button" data-editor-reset class="btn btn-sm btn-outline-secondary" disabled>Reset code</button>
+            <button type="button" data-editor-reset class="editor-action" disabled>Reset code</button>
+            <button type="button" data-full aria-pressed="false" aria-label="Fullscreen editor" title="Fullscreen editor"><i class="bi bi-arrows-fullscreen"></i></button>
             <span data-editor-status role="status" class="small"></span>
         </div>
     </div>
