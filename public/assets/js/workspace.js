@@ -40,6 +40,7 @@ document.querySelector('.lesson-layout')?.addEventListener('submit', async event
         }
         section.querySelectorAll('form')[index].querySelector('button').focus({preventScroll:true});
         status().textContent = 'Saved.';
+        notifyWorkspace(section.id === 'notes' ? 'Note saved' : 'Lesson updated');
     } catch {
         button.disabled = false;
         status().textContent = 'Could not confirm the save. Check your input and session.';
@@ -164,3 +165,92 @@ if (lessonLayout) {
     window.addEventListener('scroll',markActive,{passive:true});
     showSection();
 }
+
+const searchDialog = document.querySelector('#global-search');
+if (searchDialog) {
+    const input = searchDialog.querySelector('input');
+    const status = searchDialog.querySelector('[role=status]');
+    const results = searchDialog.querySelector('[data-results]');
+    let handle, controller;
+    let returnFocus;
+    const open = event => {
+        if (document.querySelector('dialog[open]')) return;
+        returnFocus = event?.currentTarget || (document.activeElement === document.body
+            ? document.querySelector('[data-open-search]') : document.activeElement);
+        searchDialog.showModal();
+        input.select();
+    };
+    const clear = () => {
+        clearTimeout(handle);
+        controller?.abort();
+        results.replaceChildren();
+        status.textContent = 'Enter at least two characters.';
+    };
+    document.querySelector('[data-open-search]').addEventListener('click',open);
+    searchDialog.querySelector('button').addEventListener('click', () => searchDialog.close());
+    searchDialog.addEventListener('close', () => {
+        clear();
+        input.value = '';
+        returnFocus?.focus({preventScroll:true});
+    });
+    document.addEventListener('keydown', event => {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+            event.preventDefault();
+            open();
+        }
+    });
+    input.addEventListener('input', () => {
+        clear();
+        const q = input.value.trim();
+        if (q.length < 2) return;
+        status.textContent = 'Searching…';
+        handle = setTimeout(async () => {
+            controller = new AbortController();
+            const signal = controller.signal;
+            try {
+                const response = await fetch('/search?'+new URLSearchParams({q}), {signal,headers:{Accept:'application/json'}});
+                if (!response.ok) throw Error();
+                const groups = await response.json();
+                if (signal.aborted) return;
+                for (const [title,items] of Object.entries(groups)) {
+                    const heading = document.createElement('h3');
+                    heading.textContent = title;
+                    results.append(heading);
+                    for (const item of items) {
+                        const link = document.createElement('a');
+                        link.href = item.url;
+                        link.textContent = item.title;
+                        results.append(link);
+                    }
+                }
+                status.textContent = results.childElementCount ? 'Use ↑ and ↓ to navigate, Enter to open.' : 'No matches. Try another title.';
+            } catch {
+                if (!signal.aborted) status.textContent = 'Unable to search. Check your session and try again.';
+            }
+        },220);
+    });
+    searchDialog.addEventListener('keydown', event => {
+        const links = Array.from(results.querySelectorAll('a'));
+        if (!links.length) return;
+        if (event.key === 'Enter' && event.target === input) {
+            event.preventDefault();
+            links[0].click();
+        }
+        if (['ArrowDown','ArrowUp'].includes(event.key)) {
+            event.preventDefault();
+            const index = links.indexOf(document.activeElement);
+            const next = index < 0 ? (event.key === 'ArrowDown' ? 0 : links.length-1) :
+                (index+(event.key === 'ArrowDown'?1:-1)+links.length)%links.length;
+            links[next].focus();
+        }
+    });
+}
+
+function notifyWorkspace(message) {
+    const notices = document.querySelector('#notifications');
+    notices.textContent = message;
+    clearTimeout(notifyWorkspace.timer);
+    notifyWorkspace.timer = setTimeout(() => notices.replaceChildren(),3500);
+}
+const savedNotice = document.querySelector('.alert-success[role=status],.alert-success[role=alert]');
+if (savedNotice && !savedNotice.closest('#results')) notifyWorkspace(savedNotice.textContent.trim());
