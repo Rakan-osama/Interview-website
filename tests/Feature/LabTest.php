@@ -13,6 +13,23 @@ class LabTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_two_sum_executes_only_the_approved_solution(): void
+    {
+        $this->actingAs(User::factory()->create())->get('/tracks/labs?program=3')
+            ->assertOk()->assertSee('[3,3], 6')->assertSee('[1,2,3], 10');
+        $this->post('/tracks/labs', ['action'=>'php', 'program'=>3, 'code'=>'echo "ignored";'])
+            ->assertOk()->assertSee('Fixture passed.')->assertSee('[0,2]')->assertDontSee('ignored');
+        $this->post('/tracks/labs', ['action'=>'php','program'=>4])->assertSessionHasErrors('program');
+    }
+
+    public function test_exercise_timeout_releases_the_lock(): void
+    {
+        config(['app.lab_timeout' => 0.001]);
+        $this->actingAs(User::factory()->create())->post('/tracks/labs', ['action'=>'php', 'program'=>3])
+            ->assertOk()->assertSee('exceeded the execution time limit');
+        $this->post('/tracks/labs', ['action'=>'transaction'])->assertOk()->assertSee('After rollback');
+    }
+
     public function test_compilation_uses_bound_values_and_rejects_unsupported_syntax(): void
     {
         $parser = new LabQuery();

@@ -24,7 +24,7 @@ Interview practice and labs are available from Learning Tracks. The five intervi
 
 For SQL practice, migrate first. Create the local account backend_lab_reader@127.0.0.1 with a random password, MAX_USER_CONNECTIONS 4 and MAX_STATEMENT_TIME 1. Grant only SELECT on backend_lab.lab_sales. Store the password privately as LAB_READER_PASSWORD. Verify SHOW GRANTS and denial of reads from users and writes to lab_sales. The grammar supports a single SELECT of named columns and limited aggregates, an optional numeric or NULL filter, grouping and ordering. Results are capped at 200 rows and 128 KiB. The reset and rollback examples use fixed application-owned operations.
 
-The PHP runner uses LAB_PHP (default C:/xampp/php/php.exe) with three hash-pinned programs, a 32 MiB memory limit, a five-second wall limit and a 128 KiB output limit. The local runner serializes execution. Editor text is never sent to PHP for execution. Arbitrary code execution requires a separately proven OS isolation boundary.
+The PHP runner uses LAB_PHP (default C:/xampp/php/php.exe) with four hash-pinned programs, a 32 MiB memory limit, a five-second wall limit and a 128 KiB output limit. The local runner serializes execution. Editor text is never sent to PHP for execution. Arbitrary code execution requires a separately proven OS isolation boundary.
 
 Back up the data before publishing. Validate reviewed manifests and their stable source keys. Run php artisan db:seed --class=ReviewedCurriculumSeeder --force for reviewed lessons, CuratedQuestionSeeder for curated variants, and BookCatalogSeeder for books. Reconcile learner records and review the published pages after changes.
 

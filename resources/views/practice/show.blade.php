@@ -22,6 +22,9 @@
         <p class="small text-body-secondary">{{ $variant->question->type->isChoice() ? 'Automatic grading' : 'Self-assessment' }}</p>
         <p class="preserve">{{ $presentation['prompt'] }}</p>
         @include('practice.material')
+        @if($lesson->slug === 'two-sum-with-stable-indices-0' && !$variant->question->type->isChoice())
+            <a class="d-inline-block mb-3" href="{{ route('labs',['program'=>3]) }}">Open Two Sum test cases</a>
+        @endif
         @if(!$variant->isWithdrawn())
             @switch($presentation['format'])
                 @case('System design')

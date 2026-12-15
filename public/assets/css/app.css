@@ -141,3 +141,7 @@ details[open] + .domain-bar {display:none}
 .practice-reader .form-check-input {margin-top:16px}
 .practice-reader .form-check-label {display:block;padding:12px 0;cursor:pointer}
 .practice-reader .form-check-input:checked {background-color:var(--accent);border-color:var(--accent)}
+
+.lab-grid {display:grid;gap:16px;align-items:start;grid-template-columns:minmax(0,1fr)}
+.lab-grid > * {min-width:0}
+@media(min-width:992px){.lab-grid{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}

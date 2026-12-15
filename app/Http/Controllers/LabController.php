@@ -11,9 +11,11 @@ use Symfony\Component\Process\Process;
 
 class LabController extends Controller
 {
-    public function show(): View
+    public function show(Request $request): View
     {
-        return view('practice.lab', ['programs' => $this->programs()]);
+        $request->validate(['program' => 'nullable|integer|between:0,3']);
+
+        return view('practice.lab', ['programs' => $this->programs(), 'selected' => $request->query('program')]);
     }
 
     public function run(Request $request, LabQuery $parser): View
@@ -21,10 +23,11 @@ class LabController extends Controller
         $data = $request->validate([
             'action' => 'required|in:select,explain,analyze,reset,transaction,php',
             'query' => 'nullable|string|max:1024',
-            'program' => 'required_if:action,php|integer|between:0,2',
+            'program' => 'required_if:action,php|integer|between:0,3',
         ]);
         $programs = $this->programs();
         $query = $data['query'] ?? '';
+        $selected = $data['action'] === 'php' ? $data['program'] : null;
         $lock = Cache::lock('practice-lab', 15);
         abort_unless($lock->get(), 429, 'Another exercise is running.');
         $rows = [];
@@ -33,6 +36,7 @@ class LabController extends Controller
             if ($action === 'php') {
                 $program = $programs[$data['program']];
                 $approved = [
+                    'two-sum-with-stable-indices-0' => '2f0f9f0481eae85a33ef48f227bae9350a94de0908c587f97fc9b3b6ebef77e2',
                     'zend-zval-copy' => '9ae12fa41e6604b3f73eee964d24c65f67f4dd8fbba28fd494f5889022490b80',
                     'minimum-coins-dp' => 'b13fef98625890c486891d093558f715c1a6d20355c2bd42d2efee3d402c61f5',
                     'two-pointer-pair' => 'ff1588c6143bd09d0eb353225da6e0c856b3f4e95d0be0ed4b2ba9905e1d4661',
@@ -46,7 +50,7 @@ class LabController extends Controller
                 }
                 $process = new Process([config('app.lab_php'), '-n', '-d', 'memory_limit=32M', '-d', 'max_execution_time=2', $fixture]);
                 $process->setWorkingDirectory(storage_path('framework'));
-                $process->setTimeout(5);
+                $process->setTimeout(min(5, max(0.001, (float) config('app.lab_timeout', 5))));
                 $bytes = 0;
                 $process->mustRun(function ($stream, $chunk) use (&$bytes) {
                     $bytes += strlen($chunk);
@@ -54,8 +58,15 @@ class LabController extends Controller
                         throw new \LengthException();
                     }
                 });
-                $output = trim($process->getOutput());
-                $rows[] = ['Expected' => $program['expected'], 'Actual' => $output];
+                $output = str_replace("\r\n", "\n", trim($process->getOutput()));
+                if (isset($program['cases'])) {
+                    $actual = explode("\n", $output);
+                    foreach ($program['cases'] as $index => [$input, $expected]) {
+                        $rows[] = ['Input' => $input, 'Expected' => $expected, 'Actual' => $actual[$index] ?? 'Missing'];
+                    }
+                } else {
+                    $rows[] = ['Expected' => $program['expected'], 'Actual' => $output];
+                }
                 $status = $output === $program['expected'] ? 'Fixture passed.' : 'Fixture failed.';
             } elseif ($action === 'reset') {
                 DB::transaction(function () {
@@ -92,6 +103,11 @@ class LabController extends Controller
             if (strlen(json_encode($rows, JSON_THROW_ON_ERROR)) > 131072) {
                 throw new \LengthException();
             }
+        } catch (\Symfony\Component\Process\Exception\ProcessTimedOutException) {
+            $status = 'The approved exercise exceeded the execution time limit.';
+        } catch (\LengthException) {
+            $rows = [];
+            $status = 'The result exceeded the output limit.';
         } catch (\InvalidArgumentException) {
             $status = 'Unsupported syntax. Use one SELECT from lab_sales with the listed columns and functions.';
         } catch (\Throwable $exception) {
@@ -105,15 +121,26 @@ class LabController extends Controller
             $lock->release();
         }
 
-        return view('practice.lab', compact('programs', 'query', 'rows', 'status'));
+        return view('practice.lab', compact('programs', 'query', 'rows', 'status', 'selected', 'action'));
     }
 
     private function programs(): array
     {
         $lessons = json_decode(file_get_contents(database_path('content/extension-v1.json')), true, flags: JSON_THROW_ON_ERROR);
 
-        return array_values(array_filter($lessons, fn ($entry) => in_array($entry['slug'], [
+        $programs = array_values(array_filter($lessons, fn ($entry) => in_array($entry['slug'], [
             'zend-zval-copy', 'minimum-coins-dp', 'two-pointer-pair',
         ], true)));
+        $batch = json_decode(file_get_contents(database_path('content/P05-B022.json')), true, flags: JSON_THROW_ON_ERROR);
+        $pair = collect($batch)->firstWhere('slug', 'two-sum-with-stable-indices-0');
+        $pair['cases'] = [
+            ['[2,7,11,15], 9', '[0,1]'], ['[1,2,3], 10', 'null'], ['[3], 6', 'null'],
+            ['[3,3], 6', '[0,1]'], ['[2,2,7,4], 9', '[0,2]'], ['[-2,6,9], 4', '[0,1]'],
+        ];
+        $pair['code'] = str_replace('[[[3], 6]', '[[[2, 7, 11, 15], 9], [[1, 2, 3], 10], [[3], 6]', $pair['code']);
+        $pair['expected'] = implode("\n", array_column($pair['cases'], 1));
+        $programs[] = $pair;
+
+        return $programs;
     }
 }
