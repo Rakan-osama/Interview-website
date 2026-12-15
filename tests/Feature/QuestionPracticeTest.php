@@ -384,6 +384,24 @@ class QuestionPracticeTest extends TestCase
         $this->assertDatabaseCount('draft_answers', 0);
     }
 
+    public function test_mistakes_round_uses_the_owners_latest_grade_and_branches_to_another_family(): void
+    {
+        $learner = User::factory()->create();
+        $lesson = $this->lesson('web', 'requests');
+        $choice = $this->variant($lesson, 'single_choice', 'Choose');
+        $wrong = $this->option($choice, false, 'Incorrect option');
+        $right = $this->option($choice, true, 'Correct option');
+        $written = $this->variant($lesson, 'short_answer', 'Explain');
+        $path = '/tracks/web/lessons/requests/practice/'.$choice;
+        $this->actingAs($learner)->post('/tracks/interview', ['mode'=>'mixed'])->assertSessionHas('round.current', $choice);
+        $this->post($path.'/attempts', ['options'=>[$wrong], 'submission_id'=>session('round.submission')])->assertRedirect();
+        $this->post('/tracks/interview/next', ['variant'=>$choice])->assertSessionHas('round.current', $written);
+        $this->post('/tracks/interview', ['mode'=>'mistakes'])->assertSessionHas('round.current', $choice);
+        $this->post($path.'/attempts', ['options'=>[$right], 'submission_id'=>session('round.submission')])->assertRedirect();
+        $this->post('/tracks/interview', ['mode'=>'mistakes'])->assertSessionMissing('round');
+        $this->assertDatabaseCount('mcq_attempts', 2);
+    }
+
     private function lesson(string $track, string $slug): int
     {
         $base = ['title' => 'Learning', 'position' => 1];

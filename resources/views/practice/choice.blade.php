@@ -18,7 +18,7 @@
     </ul>
     @include('practice.reference')
     @include('practice.alternate-feedback')
-    @unless ($variant->isWithdrawn())
+    @unless ($variant->isWithdrawn() || session('round.current') === $variant->id)
         <a href="{{ route('practice.show', array_filter([$track->slug, $lesson->slug, $variant, 'review' => $reviewMode])) }}">Try again</a>
     @endunless
 @else

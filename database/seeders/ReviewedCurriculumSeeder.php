@@ -38,7 +38,11 @@ class ReviewedCurriculumSeeder extends Seeder
                 unset($article['common_mistake']);
                 $section = $sections[$entry['slug']] ?? null;
                 $article['learning_content'] = json_encode([
-                    'sections' => $section ? [['title' => $section[0], 'paragraphs' => [$section[1]]]] : [],
+                    'sections' => $section ? [[
+                        'title' => $section[0],
+                        'paragraphs' => [$section[1]],
+                        'reference' => $section[2] ?? null,
+                    ]] : [],
                     'definition' => $entry['explanation'],
                     'artifacts' => [[
                         'language' => $entry['language'] ?? 'php', 'label' => 'Worked example', 'purpose' => $entry['objective'],

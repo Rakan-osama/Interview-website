@@ -93,7 +93,7 @@ class InterviewController extends Controller
             $query->orderByRaw('CASE WHEN l.id = ? THEN ? ELSE ? END', [$round['lesson'], $review ? 0 : 1, $review ? 1 : 0])
                 ->orderByRaw('CASE WHEN q.type = ? THEN 1 ELSE 0 END', [$round['type']]);
         }
-        $next = $query->orderByRaw('CASE WHEN last_result = 0 THEN 0 WHEN v.viewed_at IS NULL THEN 1 ELSE 2 END')
+        $next = $query->orderByRaw('CASE WHEN last_result = 0 THEN 0 WHEN v.viewed_at IS NULL AND last_result IS NULL THEN 1 ELSE 2 END')
             ->orderBy('v.viewed_at')->orderBy('question_variants.id')->first();
         if (!$next) {
             $request->session()->forget('round');

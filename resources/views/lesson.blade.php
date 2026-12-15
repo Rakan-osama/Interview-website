@@ -102,6 +102,11 @@
             @foreach ($references as $source)
                 <li><a href="{{ $source['url'] }}" rel="noreferrer">{{ $source['title'] }}</a> {{ $source['applicable_version'] }}</li>
             @endforeach
+            @foreach ($content['sections'] ?? [] as $section)
+                @if(str_starts_with($section['reference'] ?? '', 'https://'))
+                    <li><a href="{{ $section['reference'] }}" rel="noreferrer">{{ $section['title'] }}</a></li>
+                @endif
+            @endforeach
         </ul>
     </section>
     <nav aria-label="Lesson navigation" class="d-flex justify-content-between">

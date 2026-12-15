@@ -1,4 +1,73 @@
 {
+    "ip-routing-and-tcp-connections": [
+        "TCP streams and UDP datagrams",
+        "Send two temperature readings over UDP. A receiver may observe the second datagram first, receive a duplicate or miss one entirely. Include a sensor ID and sequence number to reject stale readings. TCP preserves byte order within a connection, so frame the readings explicitly and decide whether waiting for a retransmission is acceptable.",
+        "https://www.rfc-editor.org/rfc/rfc768.html"
+    ],
+    "warehouse-dimensional-modeling": [
+        "Star schema or snowflake?",
+        "For a sales fact at one row per order line, attach date, product and customer keys. In a star schema the product dimension carries category and department names. A snowflake separates category and department into related tables. Normalizing reduces repeated attributes but adds joins. Verify that a category rollup preserves the total revenue of the fact table.",
+        "https://learn.microsoft.com/en-us/power-bi/guidance/star-schema"
+    ],
+    "warehouse-silver": [
+        "ETL and ELT for a daily order feed",
+        "With ETL, validate currencies and remove private columns before loading a reporting store. With ELT, land the feed in a restricted raw layer and transform it using warehouse compute. ELT makes replay easier when currency rules change. Choose ETL when the target must never receive the private fields. In either pipeline reconcile input rows against accepted and quarantined rows.",
+        "https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/etl"
+    ],
+    "actions-execution-model": [
+        "CI/CD promotion",
+        "For a Laravel release, validate the lockfile, install pinned dependencies and run the tests on each proposed change. Package the passing revision once. Promote the same artifact through staging and production with environment-specific secrets. If the health check fails, stop the rollout and restore the previous artifact only when the database remains compatible.",
+        "https://docs.github.com/en/actions/about-github-actions/understanding-github-actions"
+    ],
+    "dependency-inversion-0": [
+        "Dependency injection and dependency inversion",
+        "Injecting a concrete gateway into a Laravel controller is dependency injection. If the use case still relies on provider-specific responses, it owns the wrong dependency. Define a payment contract around the outcomes checkout needs, then bind that interface to the adapter in a service provider. Test the uncertain outcome with a fake that returns a pending result.",
+        "https://laravel.com/docs/13.x/container"
+    ],
+    "booking-case-1-0": [
+        "Final-seat booking",
+        "Assume 500 contenders for 20 seats in a second. POST /holds → lock event capacity → insert hold(event, owner, expiry) → commit. Count active holds and sold seats against capacity. A unique seat allocation avoids overselling reserved seating. A capacity counter is cheaper for general admission. Expire holds under the same lock and reconcile a late payment before confirming."
+    ],
+    "payments-case-1-0": [
+        "Ambiguous charge response",
+        "At 50 charges/s a 30-second outage leaves up to 1,500 uncertain operations. POST /payments → persist payment(key, amount, state) → provider → signed event inbox. Deduplicate event IDs and reconcile unknown outcomes by provider reference. Polling can fill missing events at the cost of extra traffic. Never generate a fresh charge key to recover an unknown response."
+    ],
+    "ecommerce-checkout-case-1-0": [
+        "Checkout under contention",
+        "At 80 carts/s with three lines, budget 240 stock checks/s before retries. POST /orders → lock SKUs in sorted order → reserve all lines → write order and outbox. A failed reservation rolls back the cart. Keep payment outside locks. If partial fulfillment is allowed, return explicit line states and recalculate totals before charging."
+    ],
+    "last-item-in-stock-1": [
+        "Inventory concurrency",
+        "Assume 200 buyers competing for one unit. POST /reservations → conditional decrement on stock(sku, available) → insert reservation(request_id, sku) in one transaction. One updated row wins. A unique request ID makes retries safe. Compare a per-SKU queue for hot products with lock contention and added wait time."
+    ],
+    "rate-limiting-4": [
+        "Burst budget",
+        "Assume 100 requests per minute per client and 50,000 clients. GET /search → limiter → search service. A token bucket stores tokens and last_refill per client. Refill atomically at 100/60 tokens per second. Return 429 with a retry delay when empty. A fixed window is simpler but allows a double burst at a boundary. Decide which low-risk reads may continue during a limiter outage."
+    ],
+    "secure-uploads-case-1-0": [
+        "Quarantine capacity",
+        "At 20 files/s averaging 5 MB, scanners must sustain 100 MB/s. POST /uploads → private object → scan job → approved download. Bind upload(owner, object_version, verdict) to immutable bytes. A timeout leaves the object quarantined. Synchronous scanning simplifies small files, while asynchronous scanning isolates larger workloads."
+    ],
+    "search-filtering-case-1-0": [
+        "Stable search",
+        "Assume 400 searches/s with 25 results per page. GET /search → permission filter → ordered index on (tenant, created_at, id). Bind the cursor to filters, tenant and the last sort tuple. A stale search index may return deleted IDs. Recheck visibility before returning records. Use a snapshot for consistent exports at the cost of retained state."
+    ],
+    "multi-tenant-saas-case-1-0": [
+        "Partition boundaries",
+        "With 1,000 tenants and 20,000 contacts each, plan for 20 million rows. GET /contacts/{id} → membership check → tenant-scoped lookup. Include tenant in cache and export keys. Test tenant switches on a reused worker. Separate queues per workload class can contain noisy tenants without fragmenting low-volume work."
+    ],
+    "import-export-case-1-0": [
+        "Resumable imports",
+        "At 500 rows/s a million rows require about 33 minutes before retries. POST /imports → immutable file → chunk reader → validated upsert. Keep import(file_hash, checkpoint, status) and unique source row IDs. Commit checkpoint and writes together. Save rejected rows privately. A staging table simplifies whole-file validation but doubles storage during import."
+    ],
+    "approval-workflows-case-1-0": [
+        "Approval invalidation",
+        "Assume 1,200 approvals/hour and a ten-minute review delay. Expect roughly 200 pending at steady load. POST /refunds/{id}/approve → verify independent reviewer → persist approval(refund_id, version, reviewer). Claim execution only if the version matches. Any edit requires fresh approval. An immutable proposal avoids invalidation logic at the cost of extra records."
+    ],
+    "aggregate-correctness-3": [
+        "Reporting grain",
+        "At 50 million sales/month, a full scan for every dashboard refresh repeats work. GET /reports/sales → daily totals(store, date, currency) → dashboard. Aggregate each detail table to sale grain before joining. Rebuild affected days for late refunds and expose a freshness watermark. Raw queries remain useful for low-volume reconciliation."
+    ],
     "php-oop-object-relationships": [
         "Delegation and the Law of Demeter",
         "A checkout reaching through order.customer.address.region couples itself to three layouts. Delegate shippingZone() to the order and let a shipping policy own regional rules. This keeps callers stable as addresses change. A pass-through method for every getter would simply move the coupling."
