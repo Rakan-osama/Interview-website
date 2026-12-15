@@ -3,10 +3,10 @@
 <a class="visually-hidden-focusable skip" href="#workspace">Skip to content</a>
 <aside class="offcanvas-lg offcanvas-start rail" tabindex="-1" id="navigation" aria-label="Workspace menu">
     <div class="d-flex align-items-center justify-content-between px-3 mast">
-        <span class="brand"><i class="bi bi-terminal-fill" aria-hidden="true"></i> Backend Lab</span>
+        <span class="brand"><i class="bi bi-terminal-fill" aria-hidden="true"></i><span>Backend Lab</span></span>
         <button class="btn-close d-lg-none" type="button" data-bs-dismiss="offcanvas" data-bs-target="#navigation" aria-label="Close menu"></button>
     </div>
-    <nav aria-label="Primary" class="d-grid gap-1 p-2">
+    <nav aria-label="Primary" class="rail-links">
         @foreach ([
             ['/', 'grid', 'Dashboard'],
             ['/tracks', 'layers', 'Learning Tracks'],
@@ -14,8 +14,20 @@
             ['/tasks', 'kanban', 'My Tasks'],
             ['/books', 'book', 'Books'],
         ] as [$path, $icon, $label])
-            <a href="{{ $path }}" @if(request()->is(trim($path, '/') ?: '/') || ($path !== '/' && request()->is(trim($path, '/').'/*'))) aria-current="page" @endif>
-                <i class="bi bi-{{ $icon }}" aria-hidden="true"></i>{{ $label }}
+            @if ($section = (['/' => 'Overview', '/tracks' => 'Learn', '/notes' => 'Personal'][$path] ?? null))
+                <div class="rail-label">{{ $section }}</div>
+            @endif
+            <a href="{{ $path }}" title="{{ $label }}" aria-label="{{ $label }}"
+                @if(request()->is(trim($path, '/') ?: '/') || ($path !== '/' && request()->is(trim($path, '/').'/*') && !request()->routeIs('labs*', 'interview*'))) aria-current="page" @endif>
+                <i class="bi bi-{{ $icon }}" aria-hidden="true"></i><span>{{ $label }}</span>
+            </a>
+        @endforeach
+    </nav>
+    <nav aria-label="Practice" class="rail-links">
+        <div class="rail-label">Practice</div>
+        @foreach ([['interview','chat-square-text','Interview Practice'],['labs','terminal','Labs']] as [$route,$icon,$label])
+            <a href="{{ route($route) }}" title="{{ $label }}" aria-label="{{ $label }}" @if(request()->routeIs($route.'*')) aria-current="page" @endif>
+                <i class="bi bi-{{ $icon }}" aria-hidden="true"></i><span>{{ $label }}</span>
             </a>
         @endforeach
     </nav>
@@ -23,10 +35,8 @@
 <div class="surface">
     <header class="bar">
         <button type="button" class="btn d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#navigation" aria-controls="navigation" aria-label="Open menu"><i class="bi bi-list"></i></button>
-        <nav aria-label="Breadcrumb" class="text-truncate">
-            <span class="d-none d-sm-inline">Workspace <i class="bi bi-chevron-right mx-2 small"></i></span>
-            @yield('trail')<span aria-current="page">@yield('title')</span>
-        </nav>
+        <button class="btn d-none d-lg-inline-flex me-2" type="button" data-collapse-rail aria-label="Toggle sidebar" aria-expanded="true" aria-controls="navigation"><i class="bi bi-layout-sidebar-inset"></i></button>
+        <x-breadcrumbs>@yield('trail')<span aria-current="page">@yield('title')</span></x-breadcrumbs>
         <a class="ms-auto btn btn-sm" href="{{ route('profile') }}" aria-label="Profile"><i class="bi bi-person"></i></a>
         <form method="post" action="{{ route('logout') }}">
             @csrf

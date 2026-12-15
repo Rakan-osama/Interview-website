@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="/assets/css/app.css">
     <script defer src="/assets/vendor/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
     @stack('editor')
+    <script defer src="/assets/js/workspace.js"></script>
     @stack('scripts')
 </head>
 <body>
