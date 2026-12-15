@@ -1,0 +1,6 @@
+flowchart TD
+    TX[Commit order and event together] --> Queue[Pending outbox record]
+    Queue --> Relay[Relay event]
+    Relay --> Consumer[Deduplicate by event ID]
+    Consumer --> Ack[Mark delivered]
+    Relay -->|Interrupted| Queue

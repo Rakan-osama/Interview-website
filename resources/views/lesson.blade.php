@@ -47,8 +47,7 @@
         @endforeach
     </x-tabs>
     <section id="learn" data-pane>
-    <section id="concept">
-        <h2>Understanding {{ $lesson->title }}</h2>
+    <x-learning.concept :title="$lesson->title">
         @if ($definition = $content['definition'] ?? $article['explanation'] ?? null)
             <p>{{ $definition }}</p>
         @endif
@@ -61,7 +60,7 @@
                 <ul>@foreach ($section['bullets'] as $bullet)<li>{{ $bullet }}</li>@endforeach</ul>
             @endif
         @endforeach
-    </section>
+    </x-learning.concept>
     @include('lesson-context')
     <section id="references">
         <h2>References</h2>
@@ -83,6 +82,22 @@
             <h2>{{ $lesson->slug === 'encapsulation-and-invariants-3' ? 'After · Guard each operation' : $example['label'] }}</h2>
             @if($example['purpose'] !== $lesson->objective)<p>{{ $example['purpose'] }}</p>@endif
             @php($mode = \App\Support\CodeLanguage::mode($example['language'] ?? null, $example['content']))
+            @php($sql = \App\Support\LessonSql::example($lesson->slug,$example['content'],$example['expectedResult'] ?? ''))
+            @if($sql)
+                <details><summary>SQLite input data and schema</summary>
+                    <x-code-block language="sql" label="Setup" :code="$sql['setup']" />
+                </details>
+                <x-code-block language="sql" label="SQLite query" :scratch="true" :code="$sql['query']" />
+                @if($sql['rows'])
+                    <x-learning.results :columns="$sql['columns']" :rows="$sql['rows']" caption="Expected rows from the supplied data" />
+                @elseif(str_contains($sql['query'],'?'))
+                    <p>Parameters in order · {{ $lesson->slug === 'choose-an-index-from-a-workload-1' ? '7, 15' : '2025-04-10 00:00:00, 2025-04-11 00:00:00' }}</p>
+                @endif
+                @if(str_contains($example['content'],'EXPLAIN QUERY PLAN'))
+                    <x-learning.plan :query="$sql['query']">Check the chosen index and whether the sort needs a temporary tree. The original program below checks the SQLite plan. MariaDB uses EXPLAIN.</x-learning.plan>
+                @endif
+                <details><summary>PHP integration and raw output</summary>
+            @endif
             @if ($mode)
                 <x-code-block :scratch="true" :language="$example['language'] ?? null" :label="$example['label']" :code="$example['content']" />
             @else
@@ -98,6 +113,7 @@
             @if (in_array($mode, ['application/x-httpd-php', 'text/x-php'], true))
                 <x-php-local-instructions />
             @endif
+            @if($sql)</details>@endif
         </x-card>
     @endforeach
     </section>

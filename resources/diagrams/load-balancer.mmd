@@ -1,0 +1,5 @@
+flowchart TD
+    Client --> LB{Ready and serving?}
+    LB -->|No| Retry[No eligible host: unavailable]
+    LB -->|Yes| Pick[Choose least active replica]
+    Pick --> D[Replica D: 5 active]
