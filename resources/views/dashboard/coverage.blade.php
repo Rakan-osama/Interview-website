@@ -3,6 +3,7 @@
     @foreach ($coverage['domains'] as $domain)
         <details class="border-top py-2">
             <summary>{{ $domain['title'] }} <span class="text-body-secondary">{{ $domain['completed'] }} / {{ $domain['total'] }}</span></summary>
+            <x-progress class="mt-2" :percent="$domain['percent']" :label="$domain['title']" />
             <ul class="mt-2 mb-0">
                 @foreach ($domain['tracks'] as $track)
                     <li>
@@ -12,5 +13,6 @@
                 @endforeach
             </ul>
         </details>
+        <x-progress class="domain-bar mb-2" :percent="$domain['percent']" :label="$domain['title']" />
     @endforeach
 </x-card>

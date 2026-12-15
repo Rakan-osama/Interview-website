@@ -110,3 +110,12 @@ h2 {letter-spacing:-.02em}
     .bar .btn {padding-inline:8px}
     .grid-cards {gap:12px}
 }
+
+.study-banner {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;padding:24px;border-radius:var(--radius);background:linear-gradient(105deg,#252456,#4338ca);color:white;overflow-wrap:anywhere}
+.study-banner h2 {font-size:22px}
+.study-banner .btn {background:white;color:#3730a3;border:0;padding:10px 16px}
+.dashboard-stats {grid-template-columns:repeat(4,minmax(0,1fr))}
+.dashboard-stats i {color:var(--focus)}
+.progress-bar {background-color:var(--accent)}
+details[open] + .domain-bar {display:none}
+@media(max-width:1100px){.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}

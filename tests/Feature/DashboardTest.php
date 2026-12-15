@@ -102,7 +102,8 @@ class DashboardTest extends TestCase
         $this->get('/?recommend=1')->assertSee('Next-session recommendation')->assertSee('This lesson is next in curriculum order.');
         $this->assertDatabaseCount('lesson_progress', 0);
         $this->get($path)->assertOk()->assertSee('Mark as Completed');
-        $this->get('/')->assertSee('Resume')->assertSee('First topic')->assertSee('Next topic')->assertSee('0 / 2');
+        $this->get('/')->assertSee('1 visited, unfinished')->assertSee('1 unvisited')
+            ->assertSee('0 assessed by quiz')->assertSee('Recent activity')->assertSee('Resume')->assertSee('First topic')->assertSee('Next topic')->assertSee('0 / 2');
         $this->put($path.'/completion', ['completed' => 1])->assertRedirect($path);
         $this->get('/')->assertDontSee('Resume')->assertSee('Next topic')->assertSee('1 / 2')->assertSee('50% complete');
         $this->put($path.'/completion', ['completed' => 0])->assertRedirect($path);

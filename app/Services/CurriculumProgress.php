@@ -46,6 +46,28 @@ class CurriculumProgress
         return ['overall' => $this->totals($rows), 'domains' => $domains, 'milestones' => $this->milestones($rows->groupBy('level'))];
     }
 
+    public function recent(User $owner): Collection
+    {
+        return DB::table('lesson_progress as p')
+            ->join('lessons as l', 'p.lesson_id', '=', 'l.id')
+            ->join('lesson_groups as g', 'l.lesson_group_id', '=', 'g.id')
+            ->join('tracks as t', 'g.track_id', '=', 't.id')
+            ->where('p.user_id', $owner->id)->whereNull('l.retired_at')
+            ->whereNotNull('p.last_opened_at')->orderByDesc('p.last_opened_at')->orderByDesc('l.id')
+            ->limit(5)->get(['l.title', 'l.slug', 't.slug as track', 'p.completed_at', 'p.last_opened_at']);
+    }
+
+    public function assessed(User $owner): int
+    {
+        return DB::table('mcq_attempts as a')
+            ->join('question_variants as v', 'a.question_variant_id', '=', 'v.id')
+            ->join('questions as q', 'v.question_id', '=', 'q.id')
+            ->join('lessons as l', 'q.lesson_id', '=', 'l.id')
+            ->where('a.user_id', $owner->id)->whereNotNull('a.is_correct')
+            ->whereIn('q.type', ['single_choice', 'multiple_choice'])
+            ->whereNull('l.retired_at')->distinct()->count('l.id');
+    }
+
     public function studyLinks(User $owner): array
     {
         $visit = DB::table('lesson_progress as progress')

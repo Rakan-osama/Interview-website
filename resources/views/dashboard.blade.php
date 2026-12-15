@@ -1,25 +1,37 @@
 @extends('layouts.workspace')
 @section('title', 'Dashboard')
 @section('page')
+<p class="muted text-break">Signed in as {{ $user->name }}</p>
 @php($overall = $coverage['overall'])
-<p class="muted">Signed in as {{ $user->name }}</p>
-<div class="grid-cards mb-3">
+@php($target = $study['resume'] ?? $study['next'])
+@if($target)
+    <section class="study-banner mb-3">
+        <div>
+            <div class="small mb-2"><i class="bi bi-book me-2"></i>{{ $study['resume'] ? 'Continue learning' : 'Up next' }}</div>
+            <h2 class="mb-0">{{ $target['title'] }}</h2>
+        </div>
+        <x-button :href="route('lessons.show', [$target['track'], $target['lesson']])">{{ $study['resume'] ? 'Resume lesson' : 'Start lesson' }} <i class="bi bi-arrow-right ms-2"></i></x-button>
+    </section>
+@endif
+<div class="grid-cards dashboard-stats mb-3">
     @foreach ([['Completed lessons', $overall['completed'].' / '.$overall['total'], 'check2-circle'], ['Lessons remaining', $overall['remaining'], 'layers'], ['Open tasks', $openTasks, 'kanban'], ['Saved notes', $notes, 'journal-text']] as [$label, $value, $icon])
         <x-card>
             <div class="d-flex justify-content-between muted">{{ $label }} <i class="bi bi-{{ $icon }}"></i></div>
-            <div class="metric mt-2">{{ $value }}</div>
+            <a class="metric mt-2 stretched-link text-decoration-none text-body" href="{{ [route('tracks'),route('tracks'),route('tasks'),route('notes')][$loop->index] }}" aria-label="{{ $label }} {{ $value }}">{{ $value }}</a>
         </x-card>
     @endforeach
 </div>
 <x-card class="mb-3">
-    <h2>Continue learning</h2>
+    <h2>Learning progress</h2>
     <div class="progress my-3" role="progressbar" aria-label="Overall lesson completion percentage" aria-valuenow="{{ $overall['percent'] }}" aria-valuemin="0" aria-valuemax="100">
         <div class="progress-bar" style="width: {{ $overall['percent'] }}%"></div>
     </div>
     <p>{{ $overall['percent'] }}% complete</p>
-    @if ($study['resume'])
-        <p>Resume <a href="{{ route('lessons.show', [$study['resume']['track'], $study['resume']['lesson']]) }}">{{ $study['resume']['title'] }}</a></p>
-    @endif
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <x-badge>{{ $overall['remaining'] - $overall['unstudied'] }} visited, unfinished</x-badge>
+        <x-badge>{{ $overall['unstudied'] }} unvisited</x-badge>
+        <x-badge>{{ $assessed }} assessed by quiz</x-badge>
+    </div>
     @if ($study['next'])
         <p>Next incomplete lesson <a href="{{ route('lessons.show', [$study['next']['track'], $study['next']['lesson']]) }}">{{ $study['next']['title'] }}</a></p>
     @elseif ($overall['total'] === 0)
@@ -45,9 +57,27 @@
         </section>
     @endif
 </x-card>
-@if ($coverage['domains']->isNotEmpty())
-    @include('dashboard.coverage')
-@endif
+<div class="row g-3">
+    <div class="col-xl-7">
+        @if ($coverage['domains']->isNotEmpty())
+            @include('dashboard.coverage')
+        @endif
+    </div>
+    <div class="col-xl-5">
+        <x-card class="mb-3">
+            <h2>Recent activity</h2>
+            @forelse($recent as $entry)
+                <div class="border-top py-2">
+                    <a href="{{ route('lessons.show', [$entry->track,$entry->slug]) }}">{{ $entry->title }}</a>
+                    <div class="muted">{{ $entry->completed_at ? 'Completed' : 'In progress' }} · Opened {{ \Illuminate\Support\Carbon::parse($entry->last_opened_at)->diffForHumans() }}</div>
+                </div>
+            @empty
+                <p class="muted mb-0">Lessons you open will appear here.</p>
+            @endforelse
+            <a class="d-block mt-3" href="#review">Review bookmarks and missed questions</a>
+        </x-card>
+    </div>
+</div>
 <x-card class="mb-3">
     <h2>Curriculum milestones</h2>
     <p>Finish every lesson at a level and all preceding levels to reach its milestone. These milestones measure curriculum completion.</p>

@@ -18,6 +18,8 @@ class DashboardController extends Controller
         $user = $request->user();
         $coverage = $curriculum->for($user);
         $study = $curriculum->studyLinks($user);
+        $recent = $curriculum->recent($user);
+        $assessed = $curriculum->assessed($user);
         $misses = $review->missedChoices($user);
         $bookmarks = $review->bookmarks($user);
         $showRecommendation = $request->boolean('recommend');
@@ -26,7 +28,7 @@ class DashboardController extends Controller
         $notes = Note::ownedBy($user)->count();
 
         return view('dashboard', compact(
-            'coverage', 'study', 'misses', 'bookmarks', 'openTasks', 'notes', 'user', 'showRecommendation', 'recommendation'
+            'coverage', 'study', 'recent', 'assessed', 'misses', 'bookmarks', 'openTasks', 'notes', 'user', 'showRecommendation', 'recommendation'
         ));
     }
 
