@@ -141,6 +141,8 @@ class QuestionPracticeTest extends TestCase
             ->assertDontSee('Reason for Correct text')
             ->assertDontSee('Correct option')
             ->assertDontSee('Reference answer');
+        $this->from($path)->post($path.'/attempts', array_replace($input, ['options' => []]))
+            ->assertRedirect($path)->assertSessionHasErrors('options');
         $this->from($path)->post($path.'/attempts', array_replace($input, ['options' => [$foreign]]))
             ->assertRedirect($path)->assertSessionHasErrors('options');
         $this->from($path)->post($path.'/attempts', array_replace($input, ['options' => [$correct, $incorrect]]))
@@ -155,6 +157,7 @@ class QuestionPracticeTest extends TestCase
         $this->assertDatabaseCount('mcq_attempts', 1);
         $this->assertDatabaseHas('mcq_attempts', ['id' => $attemptId, 'user_id' => $learner->id, 'is_correct' => true]);
         $this->assertDatabaseHas('mcq_attempt_question_option', ['mcq_attempt_id' => $attemptId, 'question_option_id' => $correct]);
+        $this->get('/')->assertSee('1 assessed by quiz');
         $this->get($feedback)->assertOk()->assertSee('Correct option')->assertSee('Your selection')->assertSee('Reason for Correct text');
         $this->actingAs($other)->get($feedback)->assertNotFound();
     }
