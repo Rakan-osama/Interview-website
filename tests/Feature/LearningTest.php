@@ -81,6 +81,9 @@ class LearningTest extends TestCase
         $this->assertDatabaseCount('lesson_progress', 1);
         $this->assertSame($date, DB::table('lesson_progress')->value('completed_at'));
         $this->get('/tracks')->assertSee('1 / 2 lessons');
+        $this->put($path.'/completion', ['completed'=>1,'advance'=>1])->assertRedirect('/tracks/logic');
+        $this->put('/tracks/logic/lessons/first/completion', ['completed'=>1,'advance'=>1])->assertRedirect($path);
+        $this->put('/tracks/logic/lessons/first/completion', ['completed'=>0])->assertRedirect();
         $this->post($path.'/notes', ['body' => '<script>private</script>'])->assertRedirect();
         $this->get($path)->assertSee('<script>private</script>')->assertDontSee('<script>private</script>', false);
         $this->actingAs($b)->get($path)->assertDontSee('private')->assertSee('Mark as Completed');

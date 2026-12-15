@@ -44,7 +44,7 @@
         </form>
     </header>
     <div id="workspace" class="workspace" tabindex="-1">
-        <h1 class="mb-3">@yield('title')</h1>
+        @unless(request()->routeIs('lessons.show'))<h1 class="mb-3">@yield('title')</h1>@endunless
         @yield('page')
     </div>
 </div>

@@ -1,18 +1,19 @@
 const railToggle = document.querySelector('[data-collapse-rail]');
 if (railToggle) {
+    const lessonPage = !!document.querySelector('.lesson-layout');
     const setRail = collapsed => {
         document.body.classList.toggle('compact', collapsed);
         railToggle.setAttribute('aria-expanded', String(!collapsed));
     };
-    try { setRail(localStorage.getItem('compactRail') === '1'); } catch {}
+    try { setRail(lessonPage ? localStorage.getItem('lessonRail') !== '0' : localStorage.getItem('compactRail') === '1'); } catch {}
     railToggle.addEventListener('click', () => {
         setRail(!document.body.classList.contains('compact'));
-        try { localStorage.setItem('compactRail', document.body.classList.contains('compact') ? '1' : '0'); } catch {}
+        try { localStorage.setItem(lessonPage ? 'lessonRail' : 'compactRail', document.body.classList.contains('compact') ? '1' : '0'); } catch {}
     });
 }
 
 document.querySelectorAll('[data-panel]').forEach(panel => {
-    const desktop = matchMedia('(min-width:1200px)');
+    const desktop = matchMedia(panel.matches('.outline') ? '(min-width:1200px)' : '(min-width:992px)');
     const sync = () => panel.open = desktop.matches;
     desktop.addEventListener('change', sync);
     sync();
@@ -34,6 +35,9 @@ document.querySelector('.lesson-layout')?.addEventListener('submit', async event
         if (!response.ok || !updated) throw Error();
         const index = Array.from(section.querySelectorAll('form')).indexOf(form);
         section.replaceChildren(...updated.childNodes);
+        if (section.id === 'lesson-actions') {
+            document.querySelector('.track-panel').replaceChildren(...html.querySelector('.track-panel').childNodes);
+        }
         section.querySelectorAll('form')[index].querySelector('button').focus({preventScroll:true});
         status().textContent = 'Saved.';
     } catch {
@@ -95,3 +99,67 @@ document.addEventListener('click', event => {
     button.focus();
     panel.querySelector('.CodeMirror')?.CodeMirror.refresh();
 });
+
+document.addEventListener('click', event => {
+    const button = event.target.closest('[data-edit-copy]');
+    if (!button) return;
+    const snippet = button.closest('.snippet');
+    const scratch = snippet.querySelector('.scratch');
+    const editing = scratch.hidden;
+    scratch.hidden = !editing;
+    snippet.querySelector('pre').hidden = editing;
+    for (const control of snippet.querySelectorAll('[data-copy],[data-expand]')) control.hidden = editing;
+    button.textContent = editing ? 'Original' : 'Edit';
+    button.setAttribute('aria-pressed', String(editing));
+    scratch.querySelector('.CodeMirror')?.CodeMirror.refresh();
+});
+
+const lessonLayout = document.querySelector('.lesson-layout');
+if (lessonLayout) {
+    const focus = lessonLayout.querySelector('[data-focus-mode]');
+    function focusMode(on) {
+        document.body.classList.toggle('reading-focus',on);
+        focus.setAttribute('aria-pressed',String(on));
+        focus.textContent = on ? 'Exit focus' : 'Focus mode';
+    }
+    focus.addEventListener('click', () => focusMode(!document.body.classList.contains('reading-focus')));
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !document.querySelector('dialog[open]')) focusMode(false);
+    });
+    const tabs = lessonLayout.querySelector('.lesson-tabs');
+    const outline = lessonLayout.querySelector('.outline nav');
+    const panes = [...lessonLayout.querySelectorAll('[data-pane]')];
+    let headings = [];
+    function markActive() {
+        const active = headings.filter(h => h.getBoundingClientRect().top <= 132).at(-1) || headings[0];
+        for (const link of outline.children) {
+            if (link.hash === '#'+active?.id) link.setAttribute('aria-current','location');
+            else link.removeAttribute('aria-current');
+        }
+    }
+    function showSection() {
+        const target = document.getElementById(location.hash.slice(1));
+        const pane = target?.closest('[data-pane]') || panes[0];
+        for (const item of panes) item.hidden = item !== pane;
+        for (const tab of tabs.children) {
+            if (tab.hash === '#'+pane.id) tab.setAttribute('aria-current','page');
+            else tab.removeAttribute('aria-current');
+        }
+        headings = [...pane.querySelectorAll('h2,h3')].filter(h => !h.closest('details'));
+        outline.replaceChildren();
+        headings.forEach((heading,index) => {
+            heading.id ||= pane.id+'-heading-'+index;
+            const link = document.createElement('a');
+            link.href = '#'+heading.id;
+            link.textContent = heading.textContent;
+            outline.append(link);
+        });
+        if (target && target !== pane) target.scrollIntoView();
+        else if (target) tabs.scrollIntoView({block:'nearest'});
+        pane.querySelectorAll('.CodeMirror').forEach(el => el.CodeMirror.refresh());
+        markActive();
+    }
+    window.addEventListener('hashchange',showSection);
+    window.addEventListener('scroll',markActive,{passive:true});
+    showSection();
+}

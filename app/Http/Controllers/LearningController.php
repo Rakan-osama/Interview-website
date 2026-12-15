@@ -95,13 +95,20 @@ class LearningController extends Controller
         return view('review', compact('track', 'group', 'lessons'));
     }
 
+    private function navigation(Track $track, int $owner)
+    {
+        return $track->lessons()->whereNull('retired_at')
+            ->leftJoin('lesson_progress as p', fn ($join) => $join->on('p.lesson_id', '=', 'lessons.id')->where('p.user_id', $owner))
+            ->orderBy('lesson_groups.position')->orderBy('lesson_groups.id')
+            ->orderBy('lessons.position')->orderBy('lessons.id')
+            ->get(['lessons.slug', 'lessons.title', 'p.completed_at as finished']);
+    }
+
     public function lesson(Request $request, Track $track, Lesson $lesson): View
     {
         abort_if($lesson->retired_at !== null, 404);
         $owner = $request->user()->id;
-        $navigation = $track->lessons()->whereNull('retired_at')->orderBy('lesson_groups.position')
-            ->orderBy('lesson_groups.id')->orderBy('lessons.position')->orderBy('lessons.id')
-            ->get(['lessons.slug', 'lessons.title']);
+        $navigation = $this->navigation($track, $owner);
         $sequence = $navigation->pluck('slug');
         $index = $sequence->search($lesson->slug, true);
         abort_if($index === false, 404);
@@ -130,7 +137,7 @@ class LearningController extends Controller
         );
         $completed = DB::table('lesson_progress')->where($key)->value('completed_at') !== null;
 
-        return view('lesson', compact('track', 'lesson', 'article', 'content', 'references', 'previous', 'next', 'navigation', 'notes', 'completed', 'savedDraft', 'bookmarked'));
+        return view('lesson', compact('track', 'lesson', 'article', 'content', 'references', 'previous', 'next', 'navigation', 'index', 'notes', 'completed', 'savedDraft', 'bookmarked'));
     }
 
     public function completion(Request $request, Track $track, Lesson $lesson): \Illuminate\Http\RedirectResponse
@@ -149,6 +156,15 @@ class LearningController extends Controller
         } else {
             DB::table('lesson_progress')->where($key)->whereNotNull('completed_at')
                 ->update(['completed_at' => null, 'updated_at' => now()]);
+        }
+
+        if ($request->boolean('advance') && $request->boolean('completed')) {
+            $sequence = $this->navigation($track, $request->user()->id)->pluck('slug');
+            $position = $sequence->search($lesson->slug, true);
+            abort_if($position === false, 404);
+            $next = $sequence->get($position + 1);
+
+            return $next ? to_route('lessons.show', [$track->slug, $next]) : to_route('tracks.show', $track->slug);
         }
 
         return redirect()->route('lessons.show', [$track->slug, $lesson->slug]);

@@ -3,47 +3,52 @@
 @section('trail')<a href="{{ route('tracks.show', $track->slug) }}">{{ $track->title }}</a> / @endsection
 @section('page')
 <div class="lesson-layout">
-    <details class="lesson-panel" data-panel>
-        <summary>In this track</summary>
+    <details class="lesson-panel track-panel" data-panel>
+        <summary>{{ $track->title }}</summary>
+        <div class="small muted mt-2">Lesson {{ $index+1 }} of {{ $navigation->count() }}</div>
+        <x-progress class="my-3" label="Track completion" :percent="intdiv($navigation->whereNotNull('finished')->count()*100,$navigation->count())" />
         <nav aria-label="Track lessons">
             @foreach($navigation as $item)
-                <a href="{{ route('lessons.show', [$track->slug,$item->slug]) }}" @if($item->slug === $lesson->slug) aria-current="page" @endif>{{ $item->title }}</a>
+                <a href="{{ route('lessons.show', [$track->slug,$item->slug]) }}" @if($item->slug === $lesson->slug) aria-current="page" @endif>
+                    @if($item->finished)<i class="bi bi-check-circle" aria-label="Completed"></i>@endif {{ $item->title }}
+                </a>
             @endforeach
         </nav>
     </details>
     <details class="lesson-panel outline" data-panel>
         <summary>On this page</summary>
-        <nav aria-label="Lesson outline">
-            <a href="#concept">Concept</a>
-            @foreach($content['sections'] ?? [] as $section)
-                <a href="#section-{{ $loop->index }}">{{ $section['title'] }}</a>
-            @endforeach
-            @foreach($content['artifacts'] ?? [] as $example)
-                <a href="#example-{{ $loop->index }}">{{ $example['label'] }}</a>
-            @endforeach
-            <a href="#practice">Practice</a><a href="#notes">My notes</a><a href="#references">References</a>
-        </nav>
+        <nav aria-label="Lesson outline"></nav>
     </details>
 <article class="reader">
-    <x-badge>{{ $lesson->level ?? 'Lesson' }}</x-badge>
-    <p>{{ $lesson->objective }}</p>
+    <div class="d-flex align-items-start gap-2 justify-content-between">
+        <h1>{{ $lesson->title }}</h1>
+        <button class="btn btn-outline-secondary text-nowrap" type="button" data-focus-mode aria-pressed="false">Focus mode</button>
+    </div>
+    <p class="muted">{{ $lesson->level }} · {{ $track->title }} · {{ $track->domain->title }}</p>
     <div id="lesson-actions" class="d-flex flex-wrap gap-2 mb-3">
         <form method="post" action="{{ route('lessons.completion', [$track->slug, $lesson->slug]) }}">
             @csrf
             @method('PUT')
             <input type="hidden" name="completed" value="{{ $completed ? 0 : 1 }}">
             @if ($completed)<span class="me-2">Completed</span>@endif
-            <x-button>{{ $completed ? 'Undo completion' : 'Mark as Completed' }}</x-button>
+            <button class="btn btn-sm btn-outline-secondary">{{ $completed ? 'Undo completion' : 'Mark as Completed' }}</button>
         </form>
         <form method="post" action="{{ route('lessons.bookmark', [$track->slug, $lesson->slug]) }}">
             @csrf
             @method('PUT')
             <input type="hidden" name="bookmarked" value="{{ $bookmarked ? 0 : 1 }}">
-            <button type="submit" class="btn btn-outline-secondary">{{ $bookmarked ? 'Remove review bookmark' : 'Bookmark for review' }}</button>
+            <button type="submit" class="btn btn-sm btn-outline-secondary">{{ $bookmarked ? 'Remove review bookmark' : 'Bookmark for review' }}</button>
         </form>
     </div>
     <div role="status" id="lesson-status"></div>
-    <x-card id="concept" class="mb-3">
+    <x-tabs label="Lesson sections" class="lesson-tabs">
+        @foreach(['learn'=>'Learn','examples'=>'Examples','practice'=>'Practice','notes'=>'Notes'] as $key=>$name)
+            @if($key !== 'examples' || !empty($content['artifacts']))<a href="#{{ $key }}">{{ $name }}</a>@endif
+        @endforeach
+    </x-tabs>
+    <section id="learn" data-pane>
+    <section id="concept">
+        <h2>Understanding {{ $lesson->title }}</h2>
         @if ($definition = $content['definition'] ?? $article['explanation'] ?? null)
             <p>{{ $definition }}</p>
         @endif
@@ -56,20 +61,30 @@
                 <ul>@foreach ($section['bullets'] as $bullet)<li>{{ $bullet }}</li>@endforeach</ul>
             @endif
         @endforeach
-    </x-card>
+    </section>
     @include('lesson-context')
+    <section id="references">
+        <h2>References</h2>
+        <ul>
+            @foreach ($references as $source)
+                <li><a href="{{ $source['url'] }}" rel="noreferrer">{{ $source['title'] }}</a> {{ $source['applicable_version'] }}</li>
+            @endforeach
+            @foreach ($content['sections'] ?? [] as $section)
+                @if(str_starts_with($section['reference'] ?? '', 'https://'))
+                    <li><a href="{{ $section['reference'] }}" rel="noreferrer">{{ $section['title'] }}</a></li>
+                @endif
+            @endforeach
+        </ul>
+    </section>
+    </section>
+    <section id="examples" data-pane>
     @foreach ($content['artifacts'] ?? [] as $example)
         <x-card id="example-{{ $loop->index }}" class="mb-3">
             <h2>{{ $lesson->slug === 'encapsulation-and-invariants-3' ? 'After · Guard each operation' : $example['label'] }}</h2>
             @if($example['purpose'] !== $lesson->objective)<p>{{ $example['purpose'] }}</p>@endif
             @php($mode = \App\Support\CodeLanguage::mode($example['language'] ?? null, $example['content']))
             @if ($mode)
-                <x-code-block :language="$example['language'] ?? null" :label="$example['label']" :code="$example['content']" />
-                <details class="mt-2">
-                    <summary>Edit a local copy</summary>
-                    <p class="muted">Edits stay in this tab. Expected output refers to the original.</p>
-                    <x-code-editor :editable="true" :language="$example['language'] ?? null" :label="$example['label']" :code="$example['content']" />
-                </details>
+                <x-code-block :scratch="true" :language="$example['language'] ?? null" :label="$example['label']" :code="$example['content']" />
             @else
                 <p class="preserve">{{ $example['content'] }}</p>
             @endif
@@ -85,7 +100,8 @@
             @endif
         </x-card>
     @endforeach
-    <x-card id="practice" class="mb-3">
+    </section>
+    <x-card data-pane id="practice" class="mb-3">
         <h2>Practice</h2>
         <p>{{ $article['interview_question'] }}</p>
         <label for="attempt" class="form-label">Try an answer (optional, not saved)</label>
@@ -105,7 +121,7 @@
         @endif
         <a class="d-inline-block mt-3" href="{{ route('practice.index', [$track->slug, $lesson->slug]) }}">Browse practice questions</a>
     </x-card>
-    <x-card id="notes" class="mb-3">
+    <x-card data-pane id="notes" class="mb-3">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
             <h2 class="mb-0">My notes</h2>
             <a class="btn btn-sm btn-outline-secondary" href="{{ route('lessons.notes.create', [$track->slug, $lesson->slug]) }}">Add note</a>
@@ -131,22 +147,16 @@
             </ul>
         @endif
     </x-card>
-    <section id="references">
-        <h2>References</h2>
-        <ul>
-            @foreach ($references as $source)
-                <li><a href="{{ $source['url'] }}" rel="noreferrer">{{ $source['title'] }}</a> {{ $source['applicable_version'] }}</li>
-            @endforeach
-            @foreach ($content['sections'] ?? [] as $section)
-                @if(str_starts_with($section['reference'] ?? '', 'https://'))
-                    <li><a href="{{ $section['reference'] }}" rel="noreferrer">{{ $section['title'] }}</a></li>
-                @endif
-            @endforeach
-        </ul>
-    </section>
-    <nav aria-label="Lesson navigation" class="d-flex justify-content-between">
-        @if ($previous)<a href="{{ route('lessons.show', [$track->slug, $previous]) }}">Previous lesson</a>@endif
-        @if ($next)<a class="ms-auto" href="{{ route('lessons.show', [$track->slug, $next]) }}">Next lesson</a>@endif
+
+    <nav aria-label="Lesson navigation" class="lesson-footer">
+        @if ($previous)<a class="btn btn-outline-secondary" href="{{ route('lessons.show', [$track->slug, $previous]) }}">Previous lesson</a>@endif
+        @if ($next)<a href="{{ route('lessons.show', [$track->slug, $next]) }}">Next lesson</a>@endif
+        <form class="ms-auto" method="post" action="{{ route('lessons.completion', [$track->slug, $lesson->slug]) }}">
+            @csrf
+            @method('PUT')
+            <input type="hidden" name="completed" value="1">
+            <x-button name="advance" value="1">{{ $next ? 'Complete & Next' : 'Complete & Return to Track' }}</x-button>
+        </form>
     </nav>
 </article>
 </div>
