@@ -23,6 +23,7 @@ function initializeCodeEditor(container) {
         },
     });
 
+    editor.setSize(null, Math.min(420, Math.max(112, editor.lineCount() * 23 + 24)));
     if (focused) {
         editor.setSelection(editor.posFromIndex(cursor), editor.posFromIndex(selection));
         editor.focus();
@@ -59,6 +60,15 @@ function initializeCodeEditor(container) {
 }
 
 if (typeof CodeMirror !== 'undefined') {
+    CodeMirror.defineMode('blade', config => CodeMirror.overlayMode(CodeMirror.getMode(config, 'text/html'), {
+        token(stream) {
+            if (stream.match(/@\w+/)) return 'keyword';
+            if (stream.match(/\$\w+/)) return 'variable';
+            if (stream.match(/{{|}}|{!!|!!}/)) return 'bracket';
+            stream.next();
+            return null;
+        }
+    }));
     const observer = new IntersectionObserver(entries => {
         for (const entry of entries) {
             if (entry.isIntersecting) {

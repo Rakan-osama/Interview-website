@@ -2,6 +2,7 @@
 @section('title', $note->title)
 @section('trail')<a href="{{ route('notes') }}">My Notes</a> / @endsection
 @section('page')
+@include('snippet-assets')
 <article class="reader">
     <div class="mb-3">@include('notes.metadata')</div>
     <x-card class="mb-3">

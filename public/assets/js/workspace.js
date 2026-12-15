@@ -11,26 +11,6 @@ if (railToggle) {
     });
 }
 
-document.querySelectorAll('[data-snippet]').forEach(block => {
-    const code = block.querySelector('code');
-    block.querySelector('[data-copy]').addEventListener('click', async () => {
-        const status = block.querySelector('[role=status]');
-        try {
-            await navigator.clipboard.writeText(code.textContent);
-            status.textContent = 'Copied';
-        } catch {
-            window.getSelection().selectAllChildren(code);
-            status.textContent = 'Selected. Press Ctrl+C.';
-        }
-    });
-    const expand = block.querySelector('[data-expand]');
-    expand?.addEventListener('click', () => {
-        const open = block.classList.toggle('expanded');
-        expand.setAttribute('aria-expanded', String(open));
-        expand.textContent = open ? 'Collapse' : 'Expand';
-    });
-});
-
 document.querySelectorAll('[data-panel]').forEach(panel => {
     const desktop = matchMedia('(min-width:1200px)');
     const sync = () => panel.open = desktop.matches;
@@ -91,4 +71,27 @@ document.addEventListener('submit', event => {
 window.addEventListener('pageshow', () => {
     document.querySelectorAll('form[aria-busy]').forEach(form => form.removeAttribute('aria-busy'));
     document.querySelectorAll('.pending').forEach(button => button.classList.remove('pending'));
+});
+
+document.addEventListener('click', event => {
+    const button = event.target.closest('[data-full]');
+    if (!button) return;
+    const panel = button.closest('.snippet,.code-editor');
+    const active = panel.closest('dialog.code-full');
+    if (active) return active.close();
+    const modal = document.createElement('dialog');
+    modal.setAttribute('aria-label', 'Fullscreen code');
+    modal.className = 'code-full';
+    panel.before(modal);
+    modal.append(panel);
+    modal.addEventListener('close', () => {
+        modal.replaceWith(panel);
+        button.setAttribute('aria-pressed', 'false');
+        button.focus({preventScroll:true});
+        panel.querySelector('.CodeMirror')?.CodeMirror.refresh();
+    }, {once:true});
+    modal.showModal();
+    button.setAttribute('aria-pressed', 'true');
+    button.focus();
+    panel.querySelector('.CodeMirror')?.CodeMirror.refresh();
 });

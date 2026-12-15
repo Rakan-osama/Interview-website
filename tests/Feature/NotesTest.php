@@ -38,7 +38,7 @@ class NotesTest extends TestCase
         $this->get('/notes?q=90%25&tag=algorithms')->assertOk()->assertSee('No matching notes');
         $this->get('/notes?q=%25')->assertOk()->assertSee('Pinned search note')->assertDontSee('Newest note');
         $this->get($path)->assertOk()->assertSee('<h1>Study</h1>', false)
-            ->assertSee('data-code="text/x-sql"', false)->assertSee('/assets/js/editor.js')
+            ->assertSee('data-code="text/x-sql"', false)->assertSee('/assets/js/snippets.js')->assertDontSee('data-editor-edit')
             ->assertSee($code)->assertDontSee($code, false)->assertDontSee('<script>badMarkup</script>', false)
             ->assertDontSee('href="javascript:', false);
         $this->get($path.'/edit')->assertOk()->assertSee('Pinned search note')->assertSee($code);

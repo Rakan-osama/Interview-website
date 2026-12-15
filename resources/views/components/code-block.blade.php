@@ -1,12 +1,16 @@
-@props(['code', 'label', 'language' => null])
-<div class="snippet" data-snippet>
-    <div class="d-flex gap-2 align-items-center flex-wrap px-3 py-2">
-        <span class="me-auto">{{ $label }}</span>
-        <span role="status"></span>
-        <button class="btn btn-sm btn-outline-light" data-copy type="button">Copy</button>
+@props(['code', 'label', 'language' => null, 'filename' => null, 'scratch' => false])
+@include('snippet-assets')
+@php($syntax = \App\Support\CodeLanguage::name($language,$code))
+<div class="snippet" data-snippet data-language="{{ $syntax }}">
+    <div class="code-tools">
+        <button type="button" data-copy aria-label="Copy code" title="Copy code"><i class="bi bi-copy" aria-hidden="true"></i><span class="visually-hidden">Copy</span></button>
+        <span>{{ strtoupper($syntax) }}</span>
+        <span role="status" class="small"></span>
+        <span class="ms-auto text-truncate">{{ $filename ?? $label }}</span>
         @if(substr_count($code, "\n") >= 18)
-            <button class="btn btn-sm btn-outline-light" data-expand aria-expanded="false" type="button">Expand</button>
+            <button data-expand aria-expanded="false" type="button">Expand</button>
         @endif
+        <button type="button" data-full aria-label="Fullscreen code" title="Fullscreen code" aria-pressed="false"><i class="bi bi-arrows-fullscreen"></i></button>
     </div>
     <pre tabindex="0" aria-label="{{ $label }}"><code data-code="{{ \App\Support\CodeLanguage::mode($language, $code) }}">{{ $code }}</code></pre>
 </div>

@@ -14,7 +14,7 @@ final class NoteCodeRenderer implements NodeRendererInterface
     /** @param FencedCode|IndentedCode $node */
     public function render(Node $node, ChildNodeRendererInterface $childRenderer): string
     {
-        return view('components.code-editor', [
+        return view('components.code-block', [
             'attributes' => new ComponentAttributeBag,
             'label' => 'Note code',
             'language' => $node instanceof FencedCode ? ($node->getInfoWords()[0] ?? 'text') : 'text',
