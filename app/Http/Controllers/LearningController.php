@@ -18,11 +18,17 @@ class LearningController extends Controller
             'q' => 'nullable|string|max:100',
             'level' => 'nullable|in:Junior,Mid-Level,Senior',
             'status' => 'nullable|in:unvisited,visited,completed',
+            'completion' => 'nullable|in:new,started,finished',
+            'domain' => 'nullable|string|max:100',
+            'sort' => 'nullable|in:curriculum,title,progress',
         ]);
         $search = trim($filters['q'] ?? '');
         $level = $filters['level'] ?? '';
         $status = $filters['status'] ?? '';
-        $domains = DB::table('lessons as l')
+        $domain = $filters['domain'] ?? '';
+        $sort = $filters['sort'] ?? 'curriculum';
+        $completion = $filters['completion'] ?? '';
+        $rows = DB::table('lessons as l')
             ->join('lesson_groups as g', 'g.id', '=', 'l.lesson_group_id')
             ->join('tracks as t', 't.id', '=', 'g.track_id')
             ->join('domains as d', 'd.id', '=', 't.domain_id')
@@ -31,9 +37,11 @@ class LearningController extends Controller
             ->whereNull('l.retired_at')
             ->orderBy('d.position')->orderBy('d.id')->orderBy('t.position')->orderBy('t.id')
             ->orderBy('g.position')->orderBy('g.id')->orderBy('l.position')->orderBy('l.id')
-            ->get(['d.title as domain', 't.slug as track', 't.title as name', 't.description',
+            ->get(['d.slug as domain_key', 'd.title as domain', 't.slug as track', 't.title as name', 't.description',
                 'l.slug', 'l.title', 'l.level', 'p.last_opened_at', 'p.completed_at'])
-            ->groupBy('track')->map(function ($lessons) use ($search, $level, $status) {
+            ->groupBy('track');
+        $domains = $rows->map->first()->pluck('domain', 'domain_key');
+        $results = $rows->map(function ($lessons) use ($search, $level, $status) {
                 $track = $lessons->first();
                 $trackMatch = mb_stripos($track->name, $search) !== false;
                 $matches = $lessons->filter(function ($lesson) use ($trackMatch, $search, $level, $status) {
@@ -46,10 +54,26 @@ class LearningController extends Controller
                 $total = $lessons->count();
                 $resume = $matches->where('state', 'visited')->sortByDesc('last_opened_at')->first();
 
-                return compact('track', 'matches', 'completed', 'total', 'resume');
-            })->filter(fn ($row) => $row['matches']->isNotEmpty())->groupBy('track.domain');
+                $progress = $completed / $total;
+                $state = $completed === $total ? 'finished' : ($completed || $lessons->whereNotNull('last_opened_at')->count() ? 'started' : 'new');
+                $target = $resume ?? $matches->whereNull('completed_at')->first() ?? $matches->first();
+                $levels = collect(['Junior', 'Mid-Level', 'Senior'])->intersect($lessons->pluck('level'))->join(' · ');
 
-        return view('tracks', compact('domains', 'search', 'level', 'status'));
+                return compact('track', 'matches', 'completed', 'total', 'progress', 'state', 'target', 'levels');
+            })->filter(fn ($row) => $row['matches']->isNotEmpty()
+                && (!$domain || $row['track']->domain_key === $domain)
+                && (!$completion || $row['state'] === $completion));
+        $results = match ($sort) {
+            'title' => $results->sortBy('track.name', SORT_NATURAL | SORT_FLAG_CASE),
+            'progress' => $results->sortByDesc('progress'),
+            default => $results,
+        };
+        $page = \Illuminate\Pagination\Paginator::resolveCurrentPage();
+        $tracks = (new \Illuminate\Pagination\LengthAwarePaginator(
+            $results->values()->forPage($page, 12), $results->count(), 12, $page, ['path' => route('tracks')]
+        ))->withQueryString();
+
+        return view('tracks', compact('tracks', 'domains', 'domain', 'search', 'level', 'status', 'completion', 'sort'));
     }
 
     public function show(Request $request, Track $track): View

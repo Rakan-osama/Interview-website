@@ -1,0 +1,32 @@
+@props(['row'])
+@php
+    $track = $row['track'];
+    $percent = (int) floor($row['progress'] * 100);
+    $icons = [
+        'sql|database|eloquent|migration|warehouse' => 'database', 'cache|redis' => 'lightning-charge',
+        'security|auth|identity|session' => 'shield-lock', 'network|http|api' => 'globe2',
+        'git|deployment|delivery' => 'git', 'test|quality|correctness' => 'check2-square',
+        'payments|billing|wallet|refund|top-up' => 'credit-card', 'queue|notification|event|messaging' => 'envelope',
+        'architecture|system|design|structure|solid|oop' => 'diagram-3', 'search' => 'search',
+        'booking|scheduling' => 'calendar3', 'storage|upload|import' => 'folder2-open',
+        'scaling|capacity|performance' => 'speedometer2', 'php|artisan|tooling' => 'terminal',
+        'laravel' => 'layers', 'communication|practice' => 'chat-square-text',
+    ];
+    $icon = collect($icons)->first(fn ($value,$pattern) => preg_match('/'.$pattern.'/', $track->track), 'braces');
+    $review = $row['state'] === 'finished';
+    $url = $review ? route('tracks.show',$track->track) : route('lessons.show',[$track->track,$row['target']->slug]);
+@endphp
+<x-card class="track-card" data-domain="{{ $track->domain_key }}" data-track="{{ $track->track }}">
+    <div class="track-domain"><i class="bi bi-{{ $icon }}" aria-hidden="true"></i>{{ $track->domain }}</div>
+    <h2>{{ $track->name }}</h2>
+    <p class="muted">{{ Str::limit($track->description, 122) }}</p>
+    <div class="mt-auto">
+        <div class="small mb-2">{{ $row['levels'] ?: 'Unassigned' }}</div>
+        <div class="d-flex justify-content-between muted"><span>{{ $row['completed'] }} / {{ $row['total'] }} lessons</span><strong>{{ $percent }}%</strong></div>
+        <x-progress class="mt-2 mb-3" :percent="$percent" :label="$track->name" />
+        <a href="{{ $url }}" class="stretched-link fw-semibold text-decoration-none">
+            {{ ['new'=>'Start Learning','started'=>'Continue Learning','finished'=>'Review'][$row['state']] }}
+            <span class="visually-hidden">{{ $track->name }}</span><i class="bi bi-arrow-right float-end" aria-hidden="true"></i>
+        </a>
+    </div>
+</x-card>

@@ -164,3 +164,19 @@ details[open] + .domain-bar {display:none}
 .workspace :where(a,summary) {overflow-wrap:anywhere}
 .form-control::placeholder {color:#59677c}
 @media(max-width:575px){.filter-strip form,.filter-strip form>div,.filter-strip>div{width:100%}}
+
+.workspace:has(.catalog-grid) {max-width:1640px}
+.catalog-grid,.catalog-filters {display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+.catalog-filters {align-items:end;gap:12px}
+.catalog-filters>* {min-width:0}
+.track-domain {display:flex;gap:12px;align-items:center;color:var(--muted);font-size:13px;font-weight:550;margin-bottom:18px}
+.track-domain i {display:grid;place-items:center;width:44px;height:44px;flex:none;background:var(--tint);color:var(--focus);font-size:22px;border-radius:12px}
+[data-domain=data-databases] i,[data-domain=testing-delivery] i {color:#087165;background:#dcf5ee}
+[data-domain=security-privacy] i,[data-domain=production-operations] i {color:#9b4420;background:#fff0dc}
+[data-domain=distributed-scalability] i,[data-domain=professional-practice] i {color:#2058a4;background:#e7f2ff}
+[data-domain=feature-design-architecture] i {color:#923879;background:#fae8f6}
+.track-card h2 {font-size:19px;line-height:1.35}
+.track-card:has(a:focus-visible),.track-card:hover {border-color:var(--accent);box-shadow:0 4px 16px #312f8912}
+@media(min-width:680px){.catalog-grid,.catalog-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.catalog-filters>div:first-child{grid-column:span 2}}
+@media(min-width:1200px){.catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.catalog-filters{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1680px){.catalog-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
