@@ -145,3 +145,22 @@ details[open] + .domain-bar {display:none}
 .lab-grid {display:grid;gap:16px;align-items:start;grid-template-columns:minmax(0,1fr)}
 .lab-grid > * {min-width:0}
 @media(min-width:992px){.lab-grid{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}
+
+.auth {background:radial-gradient(ellipse at 50% 10%,#e7e8ff,transparent 65%),var(--canvas)}
+.auth .panel {width:min(100%,420px);padding:clamp(20px,4vw,36px);box-shadow:0 12px 40px #2225590d}
+.auth .brand {font-size:18px;color:var(--ink)}
+.auth .btn {min-height:44px}
+.form-label,form label:not(.form-check-label) {font-weight:550;font-size:14px}
+.filter-strip {background:white;border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.filter-strip > *, .filter-strip form > *, .workspace form > div {min-width:0}
+.task-column {background:#eef0f7;border:1px solid var(--line);border-radius:12px!important}
+.task-column h2 {padding:8px}
+.task-column .empty {border:1px dashed #b5bfd3;border-radius:8px}
+.empty {border-radius:var(--radius);background:white}
+.pending {opacity:.75;cursor:progress;pointer-events:none}
+.pending::after {content:' …'}
+.btn-primary:focus-visible,.btn-primary:active {background:#3730a3}
+.btn-outline-secondary:hover {background:#465470}
+.workspace :where(a,summary) {overflow-wrap:anywhere}
+.form-control::placeholder {color:#59677c}
+@media(max-width:575px){.filter-strip form,.filter-strip form>div,.filter-strip>div{width:100%}}

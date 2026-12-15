@@ -4,6 +4,8 @@
 @include('account-feedback')
 <div class="grid-cards">
     <x-card>
+        <h2>Account details</h2>
+        <p class="muted">Confirm your password to change your name or email.</p>
         <form method="post" action="/profile">
             @csrf
             @method('PATCH')
@@ -17,6 +19,7 @@
         </form>
     </x-card>
     <x-card>
+        <h2>Security</h2>
         <form method="post" action="/profile/password">
             @csrf
             @method('PUT')

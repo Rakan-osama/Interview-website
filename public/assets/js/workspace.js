@@ -71,3 +71,24 @@ if (roundMode) {
     showFilters();
     roundMode.addEventListener('change', showFilters);
 }
+
+document.addEventListener('submit', event => {
+    if (event.defaultPrevented) return;
+    const form = event.target;
+    const deleting = form.querySelector('[name="_method"][value="DELETE"]');
+    const reset = event.submitter?.matches('[name=action][value=reset]');
+    const clear = form.elements.written_draft?.value.trim() === '';
+    const message = deleting ? 'Permanently delete this item?' :
+        reset ? 'Restore the shared training rows to their initial values?' :
+        clear ? 'Clear the saved draft for this question?' : null;
+    if (message && !window.confirm(message)) {
+        event.preventDefault();
+        return;
+    }
+    form.setAttribute('aria-busy', 'true');
+    event.submitter?.classList.add('pending');
+});
+window.addEventListener('pageshow', () => {
+    document.querySelectorAll('form[aria-busy]').forEach(form => form.removeAttribute('aria-busy'));
+    document.querySelectorAll('.pending').forEach(button => button.classList.remove('pending'));
+});

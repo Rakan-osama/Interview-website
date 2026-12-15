@@ -1,5 +1,7 @@
 @if($errors->any())
-    <div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>
+    <x-alert type="danger">
+        @foreach($errors->all() as $message)<div>{{ $message }}</div>@endforeach
+    </x-alert>
 @endif
 @if(session('status'))
     <div class="alert alert-success" role="status">{{ session('status') }}</div>

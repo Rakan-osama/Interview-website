@@ -4,7 +4,7 @@
 @if (session('note_status'))
     <p role="status" class="alert alert-success">{{ session('note_status') }}</p>
 @endif
-<div class="d-flex flex-wrap gap-3 align-items-end justify-content-between mb-3">
+<div class="filter-strip d-flex flex-wrap gap-3 align-items-end justify-content-between mb-3">
     <form method="get" action="{{ route('notes') }}" class="d-flex flex-wrap align-items-end gap-2">
         <div>
             <label class="form-label" for="note-search">Search notes</label>
@@ -29,7 +29,7 @@
 <div class="grid-cards mb-3">
 @forelse ($notes as $note)
     <x-card>
-        <h2 class="h6 text-break"><a href="{{ route('notes.show', $note) }}">{{ $note->title }}</a></h2>
+        <h2 class="h6 text-break"><i class="bi bi-journal-text me-2" aria-hidden="true"></i><a href="{{ route('notes.show', $note) }}">{{ $note->title }}</a></h2>
         <p class="muted text-break">{{ Str::limit($note->body, 160) }}</p>
         @include('notes.metadata')
     </x-card>

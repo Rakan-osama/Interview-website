@@ -36,6 +36,7 @@ function initializeCodeEditor(container) {
         edit.hidden = true;
     });
     reset.addEventListener('click', () => {
+        if (!confirm('Discard your edits and restore the original code?')) return;
         editor.setValue(initialValue);
         editor.focus();
         status.textContent = 'Original code restored.';

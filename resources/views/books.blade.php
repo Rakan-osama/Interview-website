@@ -1,7 +1,7 @@
 @extends('layouts.workspace')
 @section('title', 'Books')
 @section('page')
-<form method="get" action="{{ route('books') }}" class="d-flex flex-wrap align-items-end gap-2 mb-3">
+<form method="get" action="{{ route('books') }}" class="filter-strip d-flex flex-wrap align-items-end gap-2 mb-3">
     <div>
         <label for="book-skill" class="form-label">Skill</label>
         <select id="book-skill" name="skill" class="form-select">
@@ -41,7 +41,7 @@
         <p class="text-body-secondary small">{{ $book->author }} · {{ $book->edition }}</p>
         @if ($book->summary)<p>{{ $book->summary }}</p>@endif
         <div class="d-flex flex-wrap gap-2 small">
-            <span>{{ $book->level }}</span>
+            <x-badge>{{ $book->level }}</x-badge>
             @foreach ($book->skills as $subject)
                 <a href="{{ route('books', ['skill' => $subject->name]) }}">{{ $subject->name }}</a>
             @endforeach
@@ -49,6 +49,7 @@
         @php($progress = $book->readingProgress->first())
         @if ($progress?->status)
             <p class="small mt-2 mb-0">{{ $progress->status->label() }} · {{ $progress->percent }}%</p>
+            <x-progress class="mt-2" :percent="$progress->percent" :label="$book->title" />
         @endif
     </x-card>
 @empty

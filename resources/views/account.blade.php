@@ -8,9 +8,10 @@
 <div class="auth">
     <form method="post" action="{{ route($action) }}" class="panel">
         @csrf
-        <div class="brand mb-4">Backend Lab</div>
+        <div class="brand mb-4"><i class="bi bi-terminal-fill" aria-hidden="true"></i> Backend Lab</div>
         <h1 class="mb-3">{{ $heading }}</h1>
         @include('account-feedback')
+        @if($mode === 'forgot')<p class="muted">Enter your account email to request a password reset link.</p>@endif
         @if($mode === 'reset')
             <input type="hidden" name="token" value="{{ request()->route('token') }}">
         @endif

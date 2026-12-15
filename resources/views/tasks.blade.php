@@ -34,11 +34,11 @@
     @foreach (\App\Enums\TaskStatus::cases() as $status)
         <section class="col" aria-labelledby="task-column-{{ $status->value }}">
             <div class="task-column h-100 rounded p-2" data-task-column="{{ $status->value }}">
-                <h2 class="h6" id="task-column-{{ $status->value }}">{{ $status->label() }} <span class="muted ms-1">{{ count($tasks[$status->value] ?? []) }}</span></h2>
+                <h2 class="h6" id="task-column-{{ $status->value }}">{{ $status->label() }} <x-badge>{{ count($tasks[$status->value] ?? []) }}</x-badge></h2>
                 @forelse ($tasks[$status->value] ?? [] as $task)
                     @include('tasks.card')
                 @empty
-                    <p class="muted">No tasks</p>
+                    <p class="empty muted">No tasks in this column.</p>
                 @endforelse
             </div>
         </section>
