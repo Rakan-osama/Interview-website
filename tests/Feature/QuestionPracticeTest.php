@@ -12,6 +12,28 @@ class QuestionPracticeTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_practice_formats_use_real_navigation_and_read_only_material(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $lesson = $this->lesson('practice', 'examples');
+        $path = '/tracks/practice/lessons/examples/practice/';
+        foreach (['single_choice','multiple_choice','feature_design','production_incident','artifact_analysis','short_answer'] as $index => $type) {
+            $ids[] = $this->variant($lesson, $type, 'Example '.$index);
+        }
+        foreach ($ids as $index => $id) {
+            DB::table('question_variants')->where('id', $id)->update([
+                'details' => json_encode(['artifact'=>['language'=>'php', 'content'=>'<?php echo 42;']]),
+            ]);
+            $page = $this->get($path.$id)->assertOk()->assertSee('Question '.($index+1).' of 6')
+                ->assertSee('Review lesson')->assertSee('Copy');
+            if ($index < 2) {
+                $page->assertSee('Automatic grading')->assertDontSee('Edit code')->assertDontSee('Reset code');
+            } else {
+                $page->assertSee('Self-assessment')->assertSee('Save draft');
+            }
+        }
+    }
+
     public function test_interview_follow_up_exhaustion_and_deadline(): void
     {
         $lesson = $this->lesson('laravel-routing', 'requests');

@@ -61,3 +61,13 @@ document.querySelector('.lesson-layout')?.addEventListener('submit', async event
         status().textContent = 'Could not confirm the save. Check your input and session.';
     }
 });
+
+const roundMode = document.querySelector('[data-round-field] #mode');
+if (roundMode) {
+    const showFilters = () => {
+        document.querySelector('[data-round-field=track]').hidden = roundMode.value !== 'topic';
+        document.querySelector('[data-round-field=role]').hidden = roundMode.value !== 'role';
+    };
+    showFilters();
+    roundMode.addEventListener('change', showFilters);
+}

@@ -51,14 +51,26 @@ class QuestionController extends Controller
             'viewed_at' => now()->format('Y-m-d H:i:s.u'),
         ]], ['user_id', 'question_variant_id'], ['viewed_at']);
 
+        $sequence = QuestionVariant::forRoutinePractice()
+            ->join('questions as q', 'q.id', '=', 'question_variants.question_id')
+            ->where('q.lesson_id', $lesson->id)
+            ->orderByRaw("CASE WHEN EXISTS (SELECT 1 FROM question_variants c WHERE c.question_id = q.id AND c.source_key LIKE 'curated:%') THEN 0 ELSE 1 END")
+            ->orderBy('q.position')->orderBy('q.id')->orderBy('question_variants.id')
+            ->pluck('question_variants.id');
+        $artifact = $variant->artifact();
+        $presentation = \App\Support\PracticePresentation::for($lesson, $variant, $artifact, $track->slug);
+
         return view('practice.show', [
+            'sequence' => $sequence,
+            'position' => $sequence->search($variant->id, true),
+            'presentation' => $presentation,
             'track' => $track,
             'lesson' => $lesson,
             'variant' => $variant,
             'attempt' => $attempt,
             'options' => $variant->question->type->isChoice() ? $variant->options->shuffle() : collect(),
             'submissionId' => session('round.current') === $variant->id ? session('round.submission') : (string) Str::uuid(),
-            'artifact' => $variant->artifact(),
+            'artifact' => $artifact,
             'referenceAnswer' => !$variant->question->type->isChoice() || $attempt ? $variant->referenceAnswer() : [],
             'alternateFeedback' => !$variant->question->type->isChoice() || $attempt ? $variant->alternateFeedback() : [],
             'reviewMode' => $this->reviewMode($request),

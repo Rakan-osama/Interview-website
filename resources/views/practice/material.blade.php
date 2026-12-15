@@ -1,11 +1,11 @@
-@if (filled($context = data_get($variant->details, 'context')) && is_string($context))
+@if (!$presentation['generic'] && filled($context = data_get($variant->details, 'context')) && is_string($context))
     <p class="preserve">{{ $context }}</p>
 @endif
 @if (filled($artifact['content'] ?? null))
     <section class="mb-3">
         <h2 class="h6">Exercise material</h2>
         @if (\App\Support\CodeLanguage::mode($artifact['language'] ?? null, $artifact['content']))
-            <x-code-editor :language="$artifact['language'] ?? null" label="Exercise material" :code="$artifact['content']" />
+            <x-code-block :language="$artifact['language'] ?? null" label="Exercise material" :code="$artifact['content']" />
         @else
             <p class="preserve">{{ $artifact['content'] }}</p>
         @endif

@@ -15,7 +15,7 @@
 @if (isset($referenceAnswer['code']))
     <div class="mb-3">
         <h3 class="h6 mt-3">Reference code</h3>
-        <x-code-editor :language="$artifact['language'] ?? 'php'" label="Reference code" :code="$referenceAnswer['code']" />
+        <x-code-block :language="$artifact['language'] ?? 'php'" label="Reference code" :code="$referenceAnswer['code']" />
         @if (in_array(\App\Support\CodeLanguage::mode($artifact['language'] ?? 'php', $referenceAnswer['code']), ['application/x-httpd-php', 'text/x-php'], true))
             <x-php-local-instructions />
         @endif
