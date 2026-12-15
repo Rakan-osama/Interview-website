@@ -119,3 +119,18 @@ h2 {letter-spacing:-.02em}
 .progress-bar {background-color:var(--accent)}
 details[open] + .domain-bar {display:none}
 @media(max-width:1100px){.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.lesson-layout {display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.lesson-layout .reader {min-width:0;width:100%;margin-inline:auto}
+.reader p {max-width:76ch}
+.lesson-panel {background:white;border:1px solid var(--line);padding:12px;border-radius:12px;font-size:14px;align-self:start;overflow-wrap:anywhere}
+.lesson-panel summary {font-weight:650}
+.lesson-panel nav a {display:block;text-decoration:none;color:var(--muted);padding:8px;margin-top:4px;border-radius:8px}
+.lesson-panel a:is(:hover,[aria-current]) {background:var(--tint);color:var(--focus)}
+.output-panel {background:#eef8f6;border-left:3px solid #16826c;border-radius:8px;padding:16px;font-family:var(--bs-font-monospace);font-size:14px}
+@media(min-width:1200px){
+    .lesson-layout {grid-template-columns:minmax(172px,1fr) minmax(0,4fr) minmax(148px,1fr)}
+    .lesson-panel {position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+    .outline {grid-column:3;grid-row:1}
+    .lesson-layout article {grid-column:2;grid-row:1}
+}

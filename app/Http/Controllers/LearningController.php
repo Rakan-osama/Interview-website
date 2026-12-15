@@ -75,9 +75,10 @@ class LearningController extends Controller
     {
         abort_if($lesson->retired_at !== null, 404);
         $owner = $request->user()->id;
-        $sequence = $track->lessons()->whereNull('retired_at')->orderBy('lesson_groups.position')
+        $navigation = $track->lessons()->whereNull('retired_at')->orderBy('lesson_groups.position')
             ->orderBy('lesson_groups.id')->orderBy('lessons.position')->orderBy('lessons.id')
-            ->pluck('lessons.slug');
+            ->get(['lessons.slug', 'lessons.title']);
+        $sequence = $navigation->pluck('slug');
         $index = $sequence->search($lesson->slug, true);
         abort_if($index === false, 404);
         $previous = $sequence->get($index - 1);
@@ -105,7 +106,7 @@ class LearningController extends Controller
         );
         $completed = DB::table('lesson_progress')->where($key)->value('completed_at') !== null;
 
-        return view('lesson', compact('track', 'lesson', 'article', 'content', 'references', 'previous', 'next', 'notes', 'completed', 'savedDraft', 'bookmarked'));
+        return view('lesson', compact('track', 'lesson', 'article', 'content', 'references', 'previous', 'next', 'navigation', 'notes', 'completed', 'savedDraft', 'bookmarked'));
     }
 
     public function completion(Request $request, Track $track, Lesson $lesson): \Illuminate\Http\RedirectResponse

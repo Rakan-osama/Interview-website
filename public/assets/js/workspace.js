@@ -30,3 +30,34 @@ document.querySelectorAll('[data-snippet]').forEach(block => {
         expand.textContent = open ? 'Collapse' : 'Expand';
     });
 });
+
+document.querySelectorAll('[data-panel]').forEach(panel => {
+    const desktop = matchMedia('(min-width:1200px)');
+    const sync = () => panel.open = desktop.matches;
+    desktop.addEventListener('change', sync);
+    sync();
+});
+
+document.querySelector('.lesson-layout')?.addEventListener('submit', async event => {
+    const form = event.target;
+    if (!form.matches('#lesson-actions form,#quick-note')) return;
+    event.preventDefault();
+    const section = form.closest('#notes,#lesson-actions');
+    const status = () => section.querySelector('[role=status]') || document.querySelector('#lesson-status');
+    const button = form.querySelector('button');
+    button.disabled = true;
+    status().textContent = 'Saving…';
+    try {
+        const response = await fetch(form.action, { method:'POST', body:new FormData(form), headers:{Accept:'application/json'} });
+        const html = new DOMParser().parseFromString(await response.text(),'text/html');
+        const updated = html.getElementById(section.id);
+        if (!response.ok || !updated) throw Error();
+        const index = Array.from(section.querySelectorAll('form')).indexOf(form);
+        section.replaceChildren(...updated.childNodes);
+        section.querySelectorAll('form')[index].querySelector('button').focus({preventScroll:true});
+        status().textContent = 'Saved.';
+    } catch {
+        button.disabled = false;
+        status().textContent = 'Could not confirm the save. Check your input and session.';
+    }
+});
