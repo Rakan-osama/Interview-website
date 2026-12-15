@@ -58,6 +58,11 @@ class QuestionController extends Controller
             ->orderBy('q.position')->orderBy('q.id')->orderBy('question_variants.id')
             ->pluck('question_variants.id');
         $artifact = $variant->artifact();
+        if (($artifact['language'] ?? null) === 'text') {
+            $artifact['language'] = \App\Support\CodeLanguage::legacyArtifact(
+                $track->slug, $lesson->slug, $variant->source_key, $artifact['kind'] ?? ''
+            );
+        }
         $presentation = \App\Support\PracticePresentation::for($lesson, $variant, $artifact, $track->slug);
 
         return view('practice.show', [

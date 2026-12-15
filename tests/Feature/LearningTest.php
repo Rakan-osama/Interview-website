@@ -11,6 +11,36 @@ class LearningTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_catalog_filters_paginate_tracks_and_keep_full_progress_for_mixed_levels(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+        $domain = DB::table('domains')->insertGetId(['title'=>'Core', 'slug'=>'core', 'position'=>1]);
+        foreach (range(1, 13) as $index) {
+            $slug = sprintf('track-%02d', $index);
+            $base = ['title'=>$slug, 'slug'=>$slug, 'position'=>14-$index];
+            $track = DB::table('tracks')->insertGetId($base + ['domain_id'=>$domain]);
+            $group = DB::table('lesson_groups')->insertGetId($base + ['track_id'=>$track]);
+            foreach (['Junior', 'Senior'] as $level) {
+                $id = DB::table('lessons')->insertGetId([
+                    'slug'=>$slug.'-'.strtolower($level), 'level'=>$level, 'lesson_group_id'=>$group,
+                    'article'=>'{}',
+                ] + $base);
+                if ($index === 3 || ($index === 2 && $level === 'Junior')) {
+                    DB::table('lesson_progress')->insert(['lesson_id'=>$id,'user_id'=>$user->id,'completed_at'=>now()]);
+                }
+            }
+        }
+        $path = '/tracks?domain=core&level=Junior&sort=title';
+        $this->get($path)->assertOk()->assertSeeInOrder(['track-01','track-02','track-03'])
+            ->assertSee('domain=core')->assertSee('page=2')->assertDontSee('track-13')
+            ->assertSee('Junior · Senior')->assertSee('1 / 2 lessons')->assertDontSee('catalog-domain');
+        $this->get($path.'&page=2')->assertSee('track-13')->assertDontSee('track-01');
+        $this->get('/tracks?completion=finished')->assertSee('Review')->assertSee('track-03')->assertDontSee('track-02');
+        $this->get('/tracks?completion=started')->assertSee('Continue Learning')->assertSee('track-02-senior');
+        $this->get('/tracks?sort=progress')->assertSeeInOrder(['track-03','track-02']);
+    }
+
     public function test_worked_code_and_expected_output_are_escaped(): void
     {
         $user = User::factory()->create();

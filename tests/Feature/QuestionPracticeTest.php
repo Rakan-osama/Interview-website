@@ -12,6 +12,25 @@ class QuestionPracticeTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_explicit_legacy_language_maps_untagged_code_without_reclassifying_prose(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $lesson = $this->lesson('problem-solving-with-php-25', 'pair');
+        $variant = $this->variant($lesson, 'artifact_analysis', 'Pair');
+        $path = '/tracks/problem-solving-with-php-25/lessons/pair/practice/'.$variant;
+        foreach (['code', 'case evidence'] as $kind) {
+            DB::table('question_variants')->where('id',$variant)->update([
+                'details'=>json_encode(['artifact'=>['kind'=>$kind, 'language'=>'text', 'content'=>'function pair(array $list) {}']]),
+            ]);
+            $page = $this->get($path)->assertOk();
+            if ($kind === 'code') {
+                $page->assertSee('data-language="php"', false);
+            } else {
+                $page->assertDontSee('data-language="php"', false);
+            }
+        }
+    }
+
     public function test_practice_formats_use_real_navigation_and_read_only_material(): void
     {
         $this->actingAs(User::factory()->create());
