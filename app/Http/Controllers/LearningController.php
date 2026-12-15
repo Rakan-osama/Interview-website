@@ -14,16 +14,42 @@ class LearningController extends Controller
 {
     public function index(Request $request): View
     {
-        $search = trim($request->validate(['q' => 'nullable|string|max:100'])['q'] ?? '');
-        $tracks = Track::with(['domain', 'lessons' => fn ($query) => $query
-            ->select('lessons.id', 'lessons.slug', 'lessons.level')
-            ->whereNull('retired_at')
-            ->with(['progress' => fn ($q) => $q->where('user_id', $request->user()->id)])])
-            ->whereHas('lessons', fn ($q) => $q->whereNull('retired_at'))
-            ->when($search !== '', fn ($query) => $query->where('title', 'like', "%$search%"))
-            ->orderBy('position')->orderBy('id')->paginate(12)->withQueryString();
+        $filters = $request->validate([
+            'q' => 'nullable|string|max:100',
+            'level' => 'nullable|in:Junior,Mid-Level,Senior',
+            'status' => 'nullable|in:unvisited,visited,completed',
+        ]);
+        $search = trim($filters['q'] ?? '');
+        $level = $filters['level'] ?? '';
+        $status = $filters['status'] ?? '';
+        $domains = DB::table('lessons as l')
+            ->join('lesson_groups as g', 'g.id', '=', 'l.lesson_group_id')
+            ->join('tracks as t', 't.id', '=', 'g.track_id')
+            ->join('domains as d', 'd.id', '=', 't.domain_id')
+            ->leftJoin('lesson_progress as p', fn ($join) => $join->on('p.lesson_id', '=', 'l.id')
+                ->where('p.user_id', $request->user()->id))
+            ->whereNull('l.retired_at')
+            ->orderBy('d.position')->orderBy('d.id')->orderBy('t.position')->orderBy('t.id')
+            ->orderBy('g.position')->orderBy('g.id')->orderBy('l.position')->orderBy('l.id')
+            ->get(['d.title as domain', 't.slug as track', 't.title as name', 't.description',
+                'l.slug', 'l.title', 'l.level', 'p.last_opened_at', 'p.completed_at'])
+            ->groupBy('track')->map(function ($lessons) use ($search, $level, $status) {
+                $track = $lessons->first();
+                $trackMatch = mb_stripos($track->name, $search) !== false;
+                $matches = $lessons->filter(function ($lesson) use ($trackMatch, $search, $level, $status) {
+                    $lesson->state = $lesson->completed_at ? 'completed' : ($lesson->last_opened_at ? 'visited' : 'unvisited');
 
-        return view('tracks', compact('tracks', 'search'));
+                    return ($trackMatch || mb_stripos($lesson->title, $search) !== false)
+                        && (!$level || $level === $lesson->level) && (!$status || $status === $lesson->state);
+                });
+                $completed = $lessons->whereNotNull('completed_at')->count();
+                $total = $lessons->count();
+                $resume = $matches->where('state', 'visited')->sortByDesc('last_opened_at')->first();
+
+                return compact('track', 'matches', 'completed', 'total', 'resume');
+            })->filter(fn ($row) => $row['matches']->isNotEmpty())->groupBy('track.domain');
+
+        return view('tracks', compact('domains', 'search', 'level', 'status'));
     }
 
     public function show(Request $request, Track $track): View

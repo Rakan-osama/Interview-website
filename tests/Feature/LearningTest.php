@@ -66,6 +66,12 @@ class LearningTest extends TestCase
         $this->get($path)->assertOk()->assertSee('Previous lesson')->assertDontSee('Next lesson')->assertSee('Mark as Completed');
         $this->assertDatabaseHas('lesson_progress', ['user_id' => $a->id, 'lesson_id' => 2, 'completed_at' => null]);
         $this->get('/tracks')->assertSee('Continue')->assertSee($path);
+        $this->get('/tracks?status=visited')->assertSee($path)->assertDontSee('/tracks/logic/lessons/first');
+        $this->get('/tracks?status=unvisited')->assertDontSee($path)->assertSee('/tracks/logic/lessons/first');
+        $this->get('/tracks?q=missing&status=visited')->assertSee('No matching tracks or lessons');
+        $this->get('/tracks?status=visited&level=Senior')->assertDontSee($path);
+        $this->actingAs($b)->get('/tracks?status=visited')->assertDontSee($path);
+        $this->actingAs($a);
         $this->put($path.'/completion', ['completed' => 1])->assertRedirect($path);
         $date = DB::table('lesson_progress')->value('completed_at');
         $this->assertNotNull($date);

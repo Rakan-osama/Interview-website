@@ -1,33 +1,56 @@
 @extends('layouts.workspace')
 @section('title', 'Learning Tracks')
 @section('page')
-<form class="d-flex flex-wrap gap-2 align-items-end mb-3">
-    <div><x-input name="q" label="Search tracks" type="search" :value="$search" maxlength="100" /></div>
-    <x-button>Search</x-button>
-    <a href="{{ route('interview') }}" class="btn btn-outline-primary">Interview practice</a>
-    <a href="{{ route('labs') }}" class="btn btn-outline-primary">Practice labs</a>
-</form>
-<div class="grid-cards mb-3">
-    @forelse ($tracks as $track)
-        @php
-            $completed = $track->lessons->filter(fn ($l) => $l->progress->first()?->completed_at)->count();
-            $resume = $track->lessons->filter(fn ($l) => $l->progress->first()?->last_opened_at)
-                ->sortByDesc(fn ($l) => $l->progress->first()->last_opened_at)->first();
-            $levels = $track->lessons->pluck('level')->filter()->unique()->join(', ');
-        @endphp
-        <x-card class="track-card">
-            <div class="muted mb-2">{{ $track->domain->title }}</div>
-            <h2>{{ $track->title }}</h2>
-            <p class="muted">{{ $track->description }}</p>
-            <div class="mt-auto muted">Level · {{ $levels ?: 'Unassigned' }}</div>
-            <div class="d-flex align-items-center justify-content-between gap-2 mt-2">
-                <span class="muted">{{ $completed }} / {{ $track->lessons->count() }} lessons</span>
-                <x-button :href="$resume ? route('lessons.show', [$track->slug, $resume->slug]) : route('tracks.show', $track->slug)">{{ $resume ? 'Continue' : 'Open' }}</x-button>
+<x-card class="mb-3">
+    <form class="d-flex flex-wrap gap-3 align-items-end">
+        <div class="flex-grow-1"><x-input name="q" label="Find a track or lesson" type="search" :value="$search" maxlength="100" /></div>
+        @foreach (['level' => ['Junior','Mid-Level','Senior'], 'status' => ['unvisited','visited','completed']] as $field => $choices)
+            <div>
+                <label class="form-label" for="{{ $field }}">{{ ucfirst($field) }}</label>
+                <select class="form-select" name="{{ $field }}" id="{{ $field }}">
+                    <option value="">All {{ $field === 'level' ? 'levels' : 'lessons' }}</option>
+                    @foreach ($choices as $choice)
+                        <option value="{{ $choice }}" @selected($$field === $choice)>{{ ucfirst($choice) }}</option>
+                    @endforeach
+                </select>
             </div>
-        </x-card>
-    @empty
-        <x-empty icon="search" title="No matching tracks"><a href="/tracks">Clear search</a></x-empty>
-    @endforelse
-</div>
-{{ $tracks->links() }}
+        @endforeach
+        <x-button>Search</x-button>
+        <a class="btn btn-outline-secondary" href="{{ route('tracks') }}">Clear filters</a>
+    </form>
+</x-card>
+@php($filtered = $search !== '' || $level || $status)
+@forelse($domains as $domain => $tracks)
+    <x-card class="mb-3">
+        <details class="catalog-domain" @if($filtered || $loop->first) open @endif>
+            <summary class="fw-semibold">{{ $domain }} <x-badge>{{ $tracks->count() }} {{ Str::plural('track',$tracks->count()) }}</x-badge></summary>
+            @foreach ($tracks as $row)
+                @php($track = $row['track'])
+                <details class="catalog-track border-top mt-3 pt-3" @if($search !== '') open @endif>
+                    <summary>
+                        <strong>{{ $track->name }}</strong>
+                        <span class="muted">{{ $row['completed'] }} / {{ $row['total'] }} lessons</span>
+                        <x-progress class="mt-2" :label="$track->name" :percent="intdiv($row['completed']*100,$row['total'])" />
+                    </summary>
+                    <p class="muted mt-3">{{ $track->description }}</p>
+                    <a href="{{ route('tracks.show',$track->track) }}">Open track</a>
+                    @if($row['resume'])
+                        <a class="ms-3" href="{{ route('lessons.show', [$track->track,$row['resume']->slug]) }}">Continue</a>
+                    @endif
+                    <ul class="list-unstyled mt-3 mb-0">
+                        @foreach($row['matches'] as $lesson)
+                            <li class="d-flex flex-wrap gap-2 border-top py-2">
+                                <a class="me-auto" href="{{ route('lessons.show',[$track->track,$lesson->slug]) }}">{{ $lesson->title }}</a>
+                                <span class="muted">{{ $lesson->level }}</span>
+                                <x-badge>{{ ucfirst($lesson->state) }}</x-badge>
+                            </li>
+                        @endforeach
+                    </ul>
+                </details>
+            @endforeach
+        </details>
+    </x-card>
+@empty
+    <x-empty icon="search" title="No matching tracks or lessons"><a href="{{ route('tracks') }}">Clear search</a></x-empty>
+@endforelse
 @endsection
