@@ -1,0 +1,108 @@
+{
+    "source": "01M7K34Q9ZJ93RVE1G515JR908",
+    "intro": "The Single Responsibility Principle groups code around one cohesive responsibility and its reasons to change. Identify who requests changes and which decisions usually change together.",
+    "prerequisite": "Describe what a caller relies on and which reason for change is causing friction. Compare designs by the edits and regression tests each change requires.",
+    "related": [
+        [
+            "openclosed-principle-4",
+            "Open/Closed Principle",
+            "Add a customer discount by supplying a pricing policy while keeping the calculation pipeline stable."
+        ],
+        [
+            "liskov-substitution-2",
+            "Liskov Substitution Principle",
+            "Make a cached repository preserve the read-after-write behavior promised by the storage contract."
+        ],
+        [
+            "interface-segregation-5",
+            "Interface Segregation Principle",
+            "Generate counts through a read-only contract that does not require permission to delete records."
+        ]
+    ],
+    "advanced": {
+        "Which part should a cart preview call?": "It should call the same price calculation as checkout. Payment and receipt operations belong to the successful checkout path."
+    },
+    "ready": [
+        "Separate price calculation from receipt delivery so previews can calculate totals without sending messages.",
+        "Which part should a cart preview call?",
+        "Where should accepted invoice delivery be coordinated?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Separate price calculation from receipt delivery so previews can calculate totals without sending messages.",
+            "label": "Single Responsibility Principle in practice",
+            "walkthrough": [
+                "Pricing needs only quantity and unit price. A preview can reuse this calculation directly.",
+                "Make price preview compute a total without triggering delivery. Verify a confirmed issue sends once, and a failed issue sends zero times. Apply additional boundaries when they remove demonstrated reasons for change."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which concern changes when a different PDF layout is needed?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "php",
+            "content": "$summary = buildInvoice($lines); // writes invoice.pdf and emails the buyer",
+            "walkthrough": [
+                "Formatting can change independently of invoice arithmetic.",
+                "Consider the alternative “Tax arithmetic”. The layout does not determine the tax.",
+                "What should a dry-run invoice operation call? The calculation and preview rendering paths. A dry run can compute and show the invoice without delivery."
+            ],
+            "expectedResult": "Rendering",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What happens if the current buildInvoice is called twice for preview?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Each call invokes the documented delivery behavior.",
+                "Consider the alternative “Both calls are side-effect-free”. Delivery is part of the current call."
+            ],
+            "expectedResult": "It can email the buyer twice",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Where should accepted invoice delivery be coordinated?",
+            "hint": "Make price preview compute a total without triggering delivery. Verify a confirmed issue sends once, and a failed issue sends zero times. Apply additional boundaries when they remove demonstrated reasons for change.",
+            "answer": "In the application workflow after acceptance The workflow decides when an external effect is permitted.",
+            "options": [
+                [
+                    "In the application workflow after acceptance",
+                    true,
+                    "The workflow decides when an external effect is permitted."
+                ],
+                [
+                    "Inside the sum operation",
+                    false,
+                    "Summing amounts should stay independent."
+                ],
+                [
+                    "Whenever a line is read",
+                    false,
+                    "Reading data would then trigger delivery."
+                ]
+            ],
+            "context": "",
+            "evidence": "$summary = buildInvoice($lines); // writes invoice.pdf and emails the buyer",
+            "language": "php"
+        },
+        {
+            "task": "Identify the responsibilities in this renewal service and propose a useful split.",
+            "hint": "Each call invokes the documented delivery behavior.",
+            "answer": "Distinguish pricing policy, renewal orchestration, and message delivery concerns. Put the calculation behind a reusable operation and keep the renewal persistence and sequencing visible. Test a quote without persistence or SMS and check that failed renewals send zero messages.",
+            "context": "renew() computes a loyalty price, creates a renewal record, formats an SMS, and calls the SMS provider. A quote endpoint needs the loyalty price without side effects."
+        }
+    ],
+    "points": [
+        "The methods can serve one responsibility and change with the same business actor.",
+        "The count of methods gives little evidence about cohesion.",
+        "Invoice totals change with pricing policy."
+    ]
+}

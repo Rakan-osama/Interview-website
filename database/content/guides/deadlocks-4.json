@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QDR4TGVVCYB9JM0QJC2",
+    "intro": "A deadlock occurs when transactions wait in a cycle. The database breaks the cycle by aborting one transaction. Diagnose the competing lock order before deciding what to retry.",
+    "prerequisite": "Record rows examined, rows returned and latency for representative parameters. A plan that serves a rare value efficiently may behave differently on a common one.",
+    "previous": [
+        "caching-and-invalidation-2",
+        "Review Caching and invalidation"
+    ],
+    "related": [
+        [
+            "isolation-levels-5",
+            "Isolation levels",
+            "Choose a PostgreSQL read isolation level for two comparisons that must share a snapshot."
+        ],
+        [
+            "postgresql-partial-indexes",
+            "Partial Indexes and Prepared Query Plans",
+            "Choose a compact PostgreSQL index for consistently ordered due work."
+        ],
+        [
+            "sql-indexed-date-ranges-and-query-plans",
+            "Indexed Date Ranges and Query Plans",
+            "Preserve the exact day’s rows while letting SQLite seek through the timestamp index."
+        ]
+    ],
+    "advanced": {
+        "Two transfers touch the same pair of accounts in opposite directions. How can you reduce deadlocks and recover if one occurs?": "In each transaction lock the two accounts by ascending ID before updating balances. Keep the transaction short. Retry the whole aborted transaction with a limit and idempotent effects. Some cycles can still involve other locks.",
+        "Verification": "Use the evidence to propose a change and retry policy. Make every writer acquire both rows in ascending ID order. Keep transactions short. Retry transient deadlock victims at the whole-transaction boundary with bounded attempts, preserving idempotency for external effects."
+    },
+    "ready": [
+        "Explain the two-sided wait and define a consistent order for updating both records.",
+        "Two transfers touch the same pair of accounts in opposite directions. How can you reduce deadlocks and recover if one occurs?",
+        "What unit should a deadlock victim retry?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Explain the two-sided wait and define a consistent order for updating both records.",
+            "label": "Deadlocks in practice",
+            "walkthrough": [
+                "Both write paths acquire row 18 before 42. A victim retry replays the transaction boundary.",
+                "Find the opposite acquisition order in the evidence."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which relationship establishes the deadlock?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "T1 holds item 5 and requests item 9. T2 holds item 9 and requests item 5. T1 is rolled back.",
+            "walkthrough": [
+                "The wait graph contains a cycle.",
+                "Consider the alternative “One transaction waits briefly for an independent writer”. A wait alone is not a cycle.",
+                "Which change removes the shown opposite lock ordering? Acquire items 5 and 9 in ascending order in both code paths. A shared order avoids the cycle shown here."
+            ],
+            "expectedResult": "Both transactions wait on a lock held by the other",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "After T1 is rolled back, can T2 proceed if no other locks block it?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Releasing the victim’s locks breaks the cycle.",
+                "Consider the alternative “No, both must remain blocked indefinitely”. The victim rollback releases locks."
+            ],
+            "expectedResult": "Yes",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What unit should a deadlock victim retry?",
+            "hint": "Find the opposite acquisition order in the evidence.",
+            "answer": "The eligible transaction from its beginning The original transaction was rolled back.",
+            "options": [
+                [
+                    "The eligible transaction from its beginning",
+                    true,
+                    "The original transaction was rolled back."
+                ],
+                [
+                    "Only its final SQL statement",
+                    false,
+                    "Earlier transactional statements did not commit either."
+                ],
+                [
+                    "Every operation for the entire application",
+                    false,
+                    "Only the relevant unit needs replay."
+                ]
+            ],
+            "context": "T1 holds item 5 and requests item 9. T2 holds item 9 and requests item 5. T1 is rolled back."
+        },
+        {
+            "task": "Transaction A locks customer 1 then wants 2. B locks 2 then wants 1. In what order should both take these locks on retry?",
+            "hint": "Releasing the victim’s locks breaks the cycle.",
+            "answer": "They should both lock 1 then 2. Retry deadlock-aborted transactions safely from their boundaries.",
+            "context": "T1 holds item 5 and requests item 9. T2 holds item 9 and requests item 5. T1 is rolled back."
+        }
+    ],
+    "points": [
+        "Inspect database deadlock diagnostics.",
+        "Acquire rows in a consistent order, keep transactions short and use suitable indexes to avoid broad scans.",
+        "Retry the entire transaction with bounded backoff where safe, keep external side effects outside retries or idempotent, and load-test contention."
+    ]
+}

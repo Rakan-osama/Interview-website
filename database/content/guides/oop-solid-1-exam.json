@@ -1,0 +1,118 @@
+{
+    "source": "01M99N0WN2JQYBKNPZS9GJ3G0G",
+    "intro": "Review a subscription service that has several account types, notification channels, and rules for renewal. Explain which object owns each decision and how you would verify its behavior.",
+    "prerequisite": "List the legal states and observable operations before choosing visibility or inheritance. Test what another caller can do through the public contract.",
+    "previous": [
+        "runtime-polymorphism-8",
+        "Review Polymorphism"
+    ],
+    "related": [
+        [
+            "runtime-polymorphism-8",
+            "Polymorphism",
+            "Render a mixed batch through interchangeable formatters without branching on concrete class names."
+        ],
+        [
+            "php-oop-method-overrides",
+            "Inheritance",
+            "Extend the invoice label while retaining the parent formatter’s identifier and padding rules."
+        ],
+        [
+            "what-is-abstraction-0",
+            "Abstraction",
+            "Translate carrier-specific status codes into outcomes that a checkout service can act on."
+        ]
+    ],
+    "advanced": {
+        "A readonly cart property holds a mutable object. Can another object still change the cart total, and how would you protect the amount contract?": "Yes, readonly prevents reassigning the property while leaving the referenced object's own writable state. Store validated scalar amounts or use immutable value objects. Verify that invalid construction fails and that the presenter works through the interface.",
+        "Verification": "Propose a design that protects the subscription and keeps the renewal workflow independent of the SMS provider. Move expiry validation and mutation into a renewal operation on the subscription with private state. Place the provider-specific mapping behind a notification contract, invoked only after a successful renewal. Test rejected renewal with unchanged expiry and zero notifications, and a valid renewal with one notification."
+    },
+    "ready": [
+        "Explain how visibility, immutable state and interface substitution preserve a caller’s contract.",
+        "A readonly cart property holds a mutable object. Can another object still change the cart total, and how would you protect the amount contract?",
+        "What is the first problem with this subtype?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Explain how visibility, immutable state and interface substitution preserve a caller’s contract.",
+            "label": "Object-Oriented Programming Exam in practice",
+            "walkthrough": [
+                "Each answer should connect the design choice to evidence from its scenario.",
+                "A pattern or principle name alone gives the reviewer no evidence about the design."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which change makes the renewal guard apply to every caller?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Subscription has public $expiresAt. Renewal should extend an active subscription and reject negative days.",
+            "walkthrough": [
+                "Restrict direct writes and validate renewal before changing state.",
+                "Consider the alternative “Make expiresAt public and document the rule.”. A caller can still write any date without invoking the guard.",
+                "Which abstraction belongs in the renewal workflow? A notifier given the recipient and the renewal message. The workflow gets a contract for its needed effect, and infrastructure maps provider payloads."
+            ],
+            "expectedResult": "Keep the expiry private and route changes through renew().",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What does this program print?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "php",
+            "content": "interface Notice { public function label(): string; }\nclass Mail implements Notice { public function label(): string { return 'mail'; } }\nclass Text implements Notice { public function label(): string { return 'text'; } }\nforeach ([new Text(), new Mail()] as $notice) echo $notice->label();",
+            "walkthrough": [
+                "Each call uses the implementation on the current object, following array order.",
+                "Consider the alternative “mailtext”. The array invokes Text before Mail."
+            ],
+            "expectedResult": "textmail",
+            "run": "guided"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 13. Explain how visibility, immutable state and interface substitution preserve a caller’s contract.",
+            "code": "<?php\ndeclare(strict_types=1);\n\ninterface PricedItem\n{\n    public function amount(): int;\n}\n\nfinal readonly class CartLine implements PricedItem\n{\n    public function __construct(private int $cents)\n    {\n        if (false /* replace this condition */) {\n            throw new InvalidArgumentException('Negative line amount');\n        }\n    }\n\n    public function amount(): int\n    {\n        return $this->cents;\n    }\n}\n\nfunction label(PricedItem $item): string\n{\n    return sprintf('%d cents', $item->amount());\n}\n\necho label(new CartLine(250)), PHP_EOL;\ntry {\n    new CartLine(-1);\n} catch (InvalidArgumentException $error) {\n    echo $error->getMessage(), PHP_EOL;\n}\n",
+            "expected": "250 cents\nNegative line amount",
+            "hint": "A pattern or principle name alone gives the reviewer no evidence about the design.",
+            "answer": "The original condition is $cents < 0. Each answer should connect the design choice to evidence from its scenario.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\ninterface PricedItem\n{\n    public function amount(): int;\n}\n\nfinal readonly class CartLine implements PricedItem\n{\n    public function __construct(private int $cents)\n    {\n        if ($cents < 0) {\n            throw new InvalidArgumentException('Negative line amount');\n        }\n    }\n\n    public function amount(): int\n    {\n        return $this->cents;\n    }\n}\n\nfunction label(PricedItem $item): string\n{\n    return sprintf('%d cents', $item->amount());\n}\n\necho label(new CartLine(250)), PHP_EOL;\ntry {\n    new CartLine(-1);\n} catch (InvalidArgumentException $error) {\n    echo $error->getMessage(), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "What is the first problem with this subtype?",
+            "hint": "A pattern or principle name alone gives the reviewer no evidence about the design.",
+            "answer": "A legal PHP signature still allows the trial to violate the base promise. Callers can legitimately use the returned value as a positive duration.",
+            "options": [
+                [
+                    "A legal PHP signature still allows the trial to violate the base promise.",
+                    true,
+                    "Callers can legitimately use the returned value as a positive duration."
+                ],
+                [
+                    "Inheritance prevents returning integers.",
+                    false,
+                    "Both methods can return an integer. The behavioral guarantee is the problem."
+                ],
+                [
+                    "The only concern is the class name.",
+                    false,
+                    "The duration meaning is the observable compatibility issue."
+                ]
+            ],
+            "context": "Plan::durationDays() promises a positive integer. TrialPlan extends Plan and returns 0 to mean unlimited."
+        },
+        {
+            "task": "Explain how a shared contract and an implementation choice could simplify the caller. Which behavior would you verify for every type?",
+            "hint": "Each call uses the implementation on the current object, following array order.",
+            "answer": "Define a common operation and explicit result that both paid and trial implementations can honor. Share inheritance only where a real specialization preserves the base contract. Keep independent eligibility variation behind a collaborator where useful. Run shared behavior tests for both eligible and ineligible accounts using the same caller path.",
+            "context": "A paid or trial account can calculate renewal days. Trial users follow a different eligibility rule. The caller currently checks each concrete account class and calls a different method."
+        }
+    ],
+    "points": [
+        "The subscription owns its current plan and expiry.",
+        "A notification contract exposes the operation the caller needs.",
+        "A specialization preserves the base account behavior."
+    ]
+}

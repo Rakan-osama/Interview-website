@@ -1,0 +1,120 @@
+{
+    "source": "01M7K34Q9QNF3WXPE1686P3J9N",
+    "intro": "The Dependency Inversion Principle makes application policy depend on a contract shaped by its needs. Infrastructure implements that contract and can be selected where the application is assembled.",
+    "prerequisite": "Describe what a caller relies on and which reason for change is causing friction. Compare designs by the edits and regression tests each change requires.",
+    "previous": [
+        "interface-segregation-5",
+        "Review Interface Segregation Principle"
+    ],
+    "related": [
+        [
+            "solid-principles-exam",
+            "SOLID Exam",
+            "Complete the cumulative interview exam for this track."
+        ],
+        [
+            "interface-segregation-5",
+            "Interface Segregation Principle",
+            "Generate counts through a read-only contract that does not require permission to delete records."
+        ],
+        [
+            "liskov-substitution-2",
+            "Liskov Substitution Principle",
+            "Make a cached repository preserve the read-after-write behavior promised by the storage contract."
+        ]
+    ],
+    "advanced": {
+        "Why should a gateway timeout be represented separately from a decline?": "A decline establishes a decision. A timeout can leave the result unresolved. Checkout must follow its reconciliation policy and preserve the same operation identity."
+    },
+    "ready": [
+        "Inject a payment contract that distinguishes approval, decline and an unresolved provider response.",
+        "Why should a gateway timeout be represented separately from a decline?",
+        "What behavior belongs in the port contract?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Inject a payment contract that distinguishes approval, decline and an unresolved provider response.",
+            "label": "Dependency Inversion Principle in practice",
+            "walkthrough": [
+                "The fake supplies the real application contract. Checkout can be tested without an HTTP client.",
+                "Use an application-owned contract where a volatile or external dependency crosses a meaningful boundary. A test fake can verify policy outcomes, and an adapter test verifies provider mapping. Treat simple immutable values and stable internal collaborators according to their actual change risk."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which implementation controls the return value?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "php",
+            "content": "function reserve(StockPort $stock, string $sku): bool {\n    return (new AlwaysAvailable())->reserve($sku);\n}",
+            "walkthrough": [
+                "The function constructs that implementation and ignores the injected port.",
+                "Consider the alternative “The caller’s StockPort adapter”. The parameter is unused.",
+                "Where should production select a concrete stock adapter? At composition or application wiring. Wiring selects an implementation while the policy consumes the port."
+            ],
+            "expectedResult": "AlwaysAvailable",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "An injected fake declines, and AlwaysAvailable returns true. What does the shown function return?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It calls the hard-coded adapter.",
+                "Consider the alternative “false”. That is the answer from the unused fake."
+            ],
+            "expectedResult": "true",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 23 so the program produces the target output. Inject a payment contract that distinguishes approval, decline and an unresolved provider response.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nenum Authorization { case Approved; case Declined; case Unresolved; }\ninterface PaymentGateway\n{\n    public function authorize(string $operation, int $amount): Authorization;\n}\nfinal class FixtureGateway implements PaymentGateway\n{\n    public function __construct(private Authorization $result) {}\n    public function authorize(string $operation, int $amount): Authorization { return $this->result; }\n}\nfunction checkoutStatus(PaymentGateway $gateway): string\n{\n    return match ($gateway->authorize('checkout-15', 3200)) {\n        Authorization::Approved => 'authorized',\n        Authorization::Declined => 'declined',\n        Authorization::Unresolved => 'pending verification',\n    };\n}\nforeach (Authorization::cases() as $result) {\n    /* TODO: restore the missing statement */\n}\n",
+            "expected": "authorized\ndeclined\npending verification",
+            "hint": "Use an application-owned contract where a volatile or external dependency crosses a meaningful boundary. A test fake can verify policy outcomes, and an adapter test verifies provider mapping. Treat simple immutable values and stable internal collaborators according to their actual change risk.",
+            "answer": "Restore the statement on line 23 and trace its effect on the result. The fake supplies the real application contract. Checkout can be tested without an HTTP client.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nenum Authorization { case Approved; case Declined; case Unresolved; }\ninterface PaymentGateway\n{\n    public function authorize(string $operation, int $amount): Authorization;\n}\nfinal class FixtureGateway implements PaymentGateway\n{\n    public function __construct(private Authorization $result) {}\n    public function authorize(string $operation, int $amount): Authorization { return $this->result; }\n}\nfunction checkoutStatus(PaymentGateway $gateway): string\n{\n    return match ($gateway->authorize('checkout-15', 3200)) {\n        Authorization::Approved => 'authorized',\n        Authorization::Declined => 'declined',\n        Authorization::Unresolved => 'pending verification',\n    };\n}\nforeach (Authorization::cases() as $result) {\n    echo checkoutStatus(new FixtureGateway($result)), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "What behavior belongs in the port contract?",
+            "hint": "Use an application-owned contract where a volatile or external dependency crosses a meaningful boundary. A test fake can verify policy outcomes, and an adapter test verifies provider mapping. Treat simple immutable values and stable internal collaborators according to their actual change risk.",
+            "answer": "What reservation success or failure means Callers need behavioral guarantees for interchangeable adapters.",
+            "options": [
+                [
+                    "What reservation success or failure means",
+                    true,
+                    "Callers need behavioral guarantees for interchangeable adapters."
+                ],
+                [
+                    "The SQL schema of each adapter",
+                    false,
+                    "That would leak implementation detail."
+                ],
+                [
+                    "The adapter’s private method names",
+                    false,
+                    "Private methods are not part of the dependency contract."
+                ]
+            ],
+            "context": "",
+            "evidence": "function reserve(StockPort $stock, string $sku): bool {\n    return (new AlwaysAvailable())->reserve($sku);\n}",
+            "language": "php"
+        },
+        {
+            "task": "Explain what must change in this order service to invert the dependency.",
+            "hint": "It calls the hard-coded adapter.",
+            "answer": "Define an application charge contract with accepted, declined, and unknown outcomes. Implement vendor-code translation in an adapter, and bind the contract to it outside the order service. Test all three order paths using a fake and verify vendor-code translations with adapter tests.",
+            "context": "A Laravel order service accepts VendorSdk from the container and branches on vendor codes A, D, and T to confirm, decline, or wait."
+        }
+    ],
+    "points": [
+        "It connects an application interface to a concrete adapter where the dependencies are assembled.",
+        "The service still needs to rely on the interface and its behavior.",
+        "Checkout decides what accepted, declined, and unknown mean for the order."
+    ]
+}

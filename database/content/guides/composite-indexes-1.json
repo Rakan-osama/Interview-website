@@ -1,0 +1,110 @@
+{
+    "source": "01M7K34QDE3AFCEG2H08Y5872N",
+    "intro": "A composite index arranges keys in column order. When a query fixes the leading columns with equality, the database can often read the relevant entries in the order of the next column.",
+    "prerequisite": "Record rows examined, rows returned and latency for representative parameters. A plan that serves a rare value efficiently may behave differently on a common one.",
+    "related": [
+        [
+            "caching-and-invalidation-2",
+            "Caching and invalidation",
+            "Remove the cached price after the committed update, while preserving it when an update is declined."
+        ],
+        [
+            "deadlocks-4",
+            "Deadlocks",
+            "Explain the two-sided wait and define a consistent order for updating both records."
+        ],
+        [
+            "isolation-levels-5",
+            "Isolation levels",
+            "Choose a PostgreSQL read isolation level for two comparisons that must share a snapshot."
+        ]
+    ],
+    "advanced": {
+        "Why put tenant and status before creation time in this report index?": "Both filters are equality predicates. The matching index range can then be read in creation-time order. Check the execution plan for index use and sorting, and measure write overhead before retaining the index."
+    },
+    "ready": [
+        "Use a composite SQLite index to filter the tenant and status and return rows ordered by creation time.",
+        "Why put tenant and status before creation time in this report index?",
+        "What trade-off comes with adding an index?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Use a composite SQLite index to filter the tenant and status and return rows ordered by creation time.",
+            "label": "Composite indexes in practice",
+            "walkthrough": [
+                "The initial version scans and sorts. The corrected version uses the composite index and preserves ordered IDs.",
+                "Place the equality keys before the order key in the index."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which index is a sensible candidate for this query?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "sql",
+            "content": "WHERE team_id = ? AND state = ? ORDER BY occurred_at ASC\nBaseline plan: broad scan, then explicit sort.",
+            "walkthrough": [
+                "The equality-constrained prefix can leave matching rows ordered by occurred_at.",
+                "Consider the alternative “(occurred_at) alone”. That can order rows but may scan many outside the team and state filters.",
+                "What evidence should determine whether to keep the index? Representative query plans, rows examined, and workload measurements. Index costs and selectivity depend on the workload and engine."
+            ],
+            "expectedResult": "(team_id, state, occurred_at)",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "If team and state are fixed and matching timestamps are 12 and 8, in what order should results come back?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The query requests ascending time within the selected group.",
+                "Consider the alternative “12 then 8”. That is descending order."
+            ],
+            "expectedResult": "8 then 12",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What trade-off comes with adding an index?",
+            "hint": "Place the equality keys before the order key in the index.",
+            "answer": "Extra storage and maintenance on writes Database writes must maintain index entries.",
+            "options": [
+                [
+                    "Extra storage and maintenance on writes",
+                    true,
+                    "Database writes must maintain index entries."
+                ],
+                [
+                    "The table can no longer have a primary key",
+                    false,
+                    "Multiple indexes can exist."
+                ],
+                [
+                    "Every lookup automatically becomes constant time",
+                    false,
+                    "An index has its own search and maintenance costs."
+                ]
+            ],
+            "context": "",
+            "evidence": "WHERE team_id = ? AND state = ? ORDER BY occurred_at ASC\nBaseline plan: broad scan, then explicit sort.",
+            "language": "sql"
+        },
+        {
+            "task": "The query filters tenant and status and sorts by creation time. What two EXPLAIN observations would support the proposed index?",
+            "hint": "The query requests ascending time within the selected group.",
+            "answer": "Look for an index search that uses tenant and status and confirm that the plan can produce the required order without a separate sort.",
+            "context": "",
+            "evidence": "WHERE team_id = ? AND state = ? ORDER BY occurred_at ASC\nBaseline plan: broad scan, then explicit sort.",
+            "language": "sql"
+        }
+    ],
+    "points": [
+        "Inspect EXPLAIN or EXPLAIN ANALYZE with production-like data.",
+        "Consider (tenant_id, status, created_at) for equality filters followed by ordering.",
+        "Compare examined rows and latency, account for selectivity and alternative queries, and balance read gains against write and storage cost."
+    ]
+}

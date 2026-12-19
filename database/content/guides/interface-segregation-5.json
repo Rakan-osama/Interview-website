@@ -1,0 +1,120 @@
+{
+    "source": "01M7K34QARVW687HJ5H4H35YPB",
+    "intro": "The Interface Segregation Principle gives each kind of caller a contract with the operations it needs. Interfaces follow client roles such as viewing invoices or issuing refunds.",
+    "prerequisite": "Describe what a caller relies on and which reason for change is causing friction. Compare designs by the edits and regression tests each change requires.",
+    "previous": [
+        "liskov-substitution-2",
+        "Review Liskov Substitution Principle"
+    ],
+    "related": [
+        [
+            "dependency-inversion-0",
+            "Dependency Inversion Principle",
+            "Inject a payment contract that distinguishes approval, decline and an unresolved provider response."
+        ],
+        [
+            "solid-principles-exam",
+            "SOLID Exam",
+            "Complete the cumulative interview exam for this track."
+        ],
+        [
+            "liskov-substitution-2",
+            "Liskov Substitution Principle",
+            "Make a cached repository preserve the read-after-write behavior promised by the storage contract."
+        ]
+    ],
+    "advanced": {
+        "What should a count report receive when it uses one operation from a read-write repository?": "Inject a query contract that can return the requested counts and run it using the appropriate read authorization model."
+    },
+    "ready": [
+        "Generate counts through a read-only contract that does not require permission to delete records.",
+        "What should a count report receive when it uses one operation from a read-write repository?",
+        "What risk does a broad type introduce for a reporting fake?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Generate counts through a read-only contract that does not require permission to delete records.",
+            "label": "Interface Segregation Principle in practice",
+            "walkthrough": [
+                "The snapshot fulfills the read role without requiring a refund operation.",
+                "Group operations that serve the same role. Tiny interfaces for every method can add wiring without gaining clarity. A narrow interface limits what code can call. Authorization still needs to be enforced at the actual operation boundary."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which dependency is sufficient for downloadReport?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "php",
+            "content": "function downloadReport(UserAdmin $users): array { return $users->listUsers(); }",
+            "walkthrough": [
+                "The function does not call administration operations.",
+                "Consider the alternative “A role editor only”. It need not supply the list.",
+                "How can an existing full administrator remain usable? Have the admin contract extend the reader or implement both roles. It still meets the narrower requirement."
+            ],
+            "expectedResult": "A reader exposing listUsers",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "PHP receives a reader that does not implement UserAdmin. What happens?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The reader fails the declared argument type.",
+                "Consider the alternative “It calls listUsers successfully”. The current signature rejects the input first."
+            ],
+            "expectedResult": "TypeError at the call boundary",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 15 so the program produces the target output. Generate counts through a read-only contract that does not require permission to delete records.",
+            "code": "<?php\ndeclare(strict_types=1);\n\ninterface ReportCounts\n{\n    public function count(): int;\n}\nfinal class FixtureCounts implements ReportCounts\n{\n    public function __construct(private array $rows) {}\n    public function count(): int { return count($this->rows); }\n}\nfunction summary(ReportCounts $source): string\n{\n    /* TODO: restore the missing statement */\n}\necho summary(new FixtureCounts(['A', 'B'])), PHP_EOL;\necho summary(new FixtureCounts([])), PHP_EOL;\n",
+            "expected": "Inventory rows: 2\nInventory rows: 0",
+            "hint": "Group operations that serve the same role. Tiny interfaces for every method can add wiring without gaining clarity. A narrow interface limits what code can call. Authorization still needs to be enforced at the actual operation boundary.",
+            "answer": "Restore the statement on line 15 and trace its effect on the result. The snapshot fulfills the read role without requiring a refund operation.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\ninterface ReportCounts\n{\n    public function count(): int;\n}\nfinal class FixtureCounts implements ReportCounts\n{\n    public function __construct(private array $rows) {}\n    public function count(): int { return count($this->rows); }\n}\nfunction summary(ReportCounts $source): string\n{\n    return 'Inventory rows: ' . $source->count();\n}\necho summary(new FixtureCounts(['A', 'B'])), PHP_EOL;\necho summary(new FixtureCounts([])), PHP_EOL;\n"
+        },
+        {
+            "task": "What risk does a broad type introduce for a reporting fake?",
+            "hint": "Group operations that serve the same role. Tiny interfaces for every method can add wiring without gaining clarity. A narrow interface limits what code can call. Authorization still needs to be enforced at the actual operation boundary.",
+            "answer": "The fake must provide unrelated method implementations The required surface grows beyond the scenario it models.",
+            "options": [
+                [
+                    "The fake must provide unrelated method implementations",
+                    true,
+                    "The required surface grows beyond the scenario it models."
+                ],
+                [
+                    "PHP forbids fakes for interfaces",
+                    false,
+                    "Tests can implement interfaces."
+                ],
+                [
+                    "The report cannot return an array",
+                    false,
+                    "Return types are separate from dependency capabilities."
+                ]
+            ],
+            "context": "",
+            "evidence": "function downloadReport(UserAdmin $users): array { return $users->listUsers(); }",
+            "language": "php"
+        },
+        {
+            "task": "Propose interfaces for these clients and a small verification test.",
+            "hint": "The reader fails the declared argument type.",
+            "answer": "Give the status page a read-only role and a separate key-rotation role to the job. Have the read-only replica implement only the status contract and allow a full service to implement both. Verify the status page with a fake that has no rotation method and test authorization and rotation separately.",
+            "context": "A public status page calls incidentStatus(). A maintenance job can also rotateKeys(). A read-only replica currently throws if rotateKeys() is called."
+        }
+    ],
+    "points": [
+        "Start with cohesive sets of operations that change together for one client role.",
+        "Split a role when you see independent clients burdened by unrelated operations.",
+        "A reporting page reads invoice totals."
+    ]
+}

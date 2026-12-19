@@ -1,0 +1,110 @@
+{
+    "source": "01M99N0WT03GGJ82ZXZ99JBASP",
+    "intro": "Review an invoice workflow as business rules, providers and requirements evolve. Propose changes with observable behavior and focused regression tests.",
+    "prerequisite": "Describe what a caller relies on and which reason for change is causing friction. Compare designs by the edits and regression tests each change requires.",
+    "previous": [
+        "dependency-inversion-0",
+        "Review Dependency Inversion Principle"
+    ],
+    "related": [
+        [
+            "dependency-inversion-0",
+            "Dependency Inversion Principle",
+            "Inject a payment contract that distinguishes approval, decline and an unresolved provider response."
+        ],
+        [
+            "interface-segregation-5",
+            "Interface Segregation Principle",
+            "Generate counts through a read-only contract that does not require permission to delete records."
+        ],
+        [
+            "liskov-substitution-2",
+            "Liskov Substitution Principle",
+            "Make a cached repository preserve the read-after-write behavior promised by the storage contract."
+        ]
+    ],
+    "advanced": {
+        "A cached adapter unexpectedly returns old data after save, while a report receives mutation methods it never calls. Which changes address each problem?": "Preserve the storage behavior for substitutability. Give the report a smaller read contract for interface segregation. These address separate caller expectations.",
+        "Verification": "Show the contract and dependency direction you would use so the renewal policy can test both a decline and an uncertain response. Define the application-owned charge role and explicit accepted, declined and unknown results. Adapt provider codes in infrastructure and assemble the adapter at the composition boundary. Test policy outcomes using a fake, and test provider mappings separately."
+    },
+    "ready": [
+        "Complete the cumulative interview exam for this track.",
+        "A cached adapter unexpectedly returns old data after save, while a report receives mutation methods it never calls. Which changes address each problem?",
+        "Does it satisfy the contract?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Complete the cumulative interview exam for this track.",
+            "label": "SOLID Exam in practice",
+            "walkthrough": [
+                "Each answer should connect the design choice to evidence from its scenario.",
+                "A pattern or principle name alone gives the reviewer no evidence about the design."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which first change gives the workflow clearer responsibilities?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Invoice::issue currently computes tax, renders a branded template, and decides whether delivery is permitted. Finance changes tax and branding changes templates independently.",
+            "walkthrough": [
+                "Finance and branding can change their respective rules independently, while issue retains sequencing.",
+                "Consider the alternative “Make issue a collection of static methods on one shared utility.”. Static calls leave the independent reasons to change coupled.",
+                "Where should the new rule go? Add and register an eligibility-aware policy using the existing discount contract. The new variation stays behind the extension point, and existing policy paths remain stable."
+            ],
+            "expectedResult": "Keep issue as orchestration and extract tax calculation and template rendering into cohesive collaborators.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which interface design matches the callers?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "InvoiceReaderAndRefunds is used by a read replica and a support tool. The read replica throws for refunds.",
+            "walkthrough": [
+                "Both callers can request only what they use, and the replica can fulfill its complete role.",
+                "Consider the alternative “Implement every operation in one interface and throw for unsupported calls.”. This leaves clients depending on operations their implementation cannot honor."
+            ],
+            "expectedResult": "Give reports an InvoiceReader and give refund operations a separate capability.",
+            "run": "guided"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Does it satisfy the contract?",
+            "hint": "A pattern or principle name alone gives the reviewer no evidence about the design.",
+            "answer": "It violates the immediate visibility guarantee. A caller can read before the queued write runs, even though save returned success.",
+            "options": [
+                [
+                    "It violates the immediate visibility guarantee.",
+                    true,
+                    "A caller can read before the queued write runs, even though save returned success."
+                ],
+                [
+                    "It satisfies the contract because method signatures match.",
+                    false,
+                    "Type compatibility does not supply immediate visibility."
+                ],
+                [
+                    "It satisfies the contract because eventual delivery is guaranteed.",
+                    false,
+                    "Eventual visibility is weaker than the stated same-request promise."
+                ]
+            ],
+            "context": "A Store promises that a successfully saved invoice is visible to the same request. The proposed implementation returns success after queueing a write."
+        },
+        {
+            "task": "Prioritize the changes that address this scenario. Identify two likely regressions and the tests you would write.",
+            "hint": "Both callers can request only what they use, and the replica can fulfill its complete role.",
+            "answer": "Separate pricing and delivery concerns, keep issuance as orchestration, and extend tax through an explicit policy. Use an application-owned authorization role and maintain the separate refund capability. Keep the new gateway out of paths that require a refund contract. Test existing tax and issuance behavior, unsupported refund paths and the new gateway's authorization outcomes.",
+            "context": "One service calculates invoices and sends mail. A new payment gateway only supports authorization. Existing payment clients expect charge-and-refund behavior. Another country needs a new tax policy."
+        }
+    ],
+    "points": [
+        "A cohesive set of decisions with related reasons to change.",
+        "An expected variation added through an explicit boundary.",
+        "Satisfying the caller contract across implementations."
+    ]
+}

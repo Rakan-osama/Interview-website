@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QDHVPGT9H331H3TBXG6",
+    "intro": "Use the database as the authority. In cache-aside, reads fill missing keys and successful writes invalidate affected keys after commit. Decide how much staleness is acceptable and check whether a slow reader can refill an old value.",
+    "prerequisite": "Record rows examined, rows returned and latency for representative parameters. A plan that serves a rare value efficiently may behave differently on a common one.",
+    "previous": [
+        "composite-indexes-1",
+        "Review Composite indexes"
+    ],
+    "related": [
+        [
+            "deadlocks-4",
+            "Deadlocks",
+            "Explain the two-sided wait and define a consistent order for updating both records."
+        ],
+        [
+            "isolation-levels-5",
+            "Isolation levels",
+            "Choose a PostgreSQL read isolation level for two comparisons that must share a snapshot."
+        ],
+        [
+            "postgresql-partial-indexes",
+            "Partial Indexes and Prepared Query Plans",
+            "Choose a compact PostgreSQL index for consistently ordered due work."
+        ]
+    ],
+    "advanced": {
+        "Should an update request evict the cached price before the database transaction commits?": "Evict only after success. On rollback retain the current cached value. A post-commit action reduces one stale-read window but leaves cross-system failure cases. Use TTLs, retryable invalidation or versioned keys where needed."
+    },
+    "ready": [
+        "Remove the cached price after the committed update, while preserving it when an update is declined.",
+        "Should an update request evict the cached price before the database transaction commits?",
+        "What does a bounded TTL provide?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Remove the cached price after the committed update, while preserving it when an update is declined.",
+            "label": "Caching and invalidation in practice",
+            "walkthrough": [
+                "The initial version reads 200 after success. The corrected version reads 250 and repopulates the cache.",
+                "Look immediately after the successful store assignment."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "When should the key be invalidated for the successful change?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Catalogue item K: cached price 400. A database update to 450 commits. A later attempted update to 470 rolls back.",
+            "walkthrough": [
+                "The authoritative new value is then available to cache readers.",
+                "Consider the alternative “Before the transaction decides its outcome”. A refill can read the old value and persist it.",
+                "Which key scope avoids clearing every item? A product key including the necessary catalogue or tenant scope. The invalidation targets the affected visible entry."
+            ],
+            "expectedResult": "After commit",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "After the successful commit and the later rollback, what price should a fresh read show?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The second write never became authoritative.",
+                "Consider the alternative “470”. The later change rolled back."
+            ],
+            "expectedResult": "450",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 6. Remove the cached price after the committed update, while preserving it when an update is declined.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction changePrice(array &$store, array &$cache, string $sku, int $amount, bool $committed): void\n{\n    if (false /* replace this condition */) {\n        return;\n    }\n    $store[$sku] = $amount;\n    unset($cache[$sku]);\n}\n\nfunction readPrice(array $store, array &$cache, string $sku): int\n{\n    return $cache[$sku] ??= $store[$sku];\n}\n\n$store = ['pen' => 200, 'pad' => 100];\n$cache = $store;\nchangePrice($store, $cache, 'pen', 250, false);\necho 'After rollback: ', $cache['pen'], PHP_EOL;\nchangePrice($store, $cache, 'pen', 250, true);\necho isset($cache['pen']) ? 'Cached' : 'Evicted', PHP_EOL;\necho 'After refill: ', readPrice($store, $cache, 'pen'), PHP_EOL;\necho 'Other key: ', $cache['pad'], PHP_EOL;\n",
+            "expected": "After rollback: 200\nEvicted\nAfter refill: 250\nOther key: 100",
+            "hint": "Look immediately after the successful store assignment.",
+            "answer": "The original condition is !$committed. The initial version reads 200 after success. The corrected version reads 250 and repopulates the cache.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction changePrice(array &$store, array &$cache, string $sku, int $amount, bool $committed): void\n{\n    if (!$committed) {\n        return;\n    }\n    $store[$sku] = $amount;\n    unset($cache[$sku]);\n}\n\nfunction readPrice(array $store, array &$cache, string $sku): int\n{\n    return $cache[$sku] ??= $store[$sku];\n}\n\n$store = ['pen' => 200, 'pad' => 100];\n$cache = $store;\nchangePrice($store, $cache, 'pen', 250, false);\necho 'After rollback: ', $cache['pen'], PHP_EOL;\nchangePrice($store, $cache, 'pen', 250, true);\necho isset($cache['pen']) ? 'Cached' : 'Evicted', PHP_EOL;\necho 'After refill: ', readPrice($store, $cache, 'pen'), PHP_EOL;\necho 'Other key: ', $cache['pad'], PHP_EOL;\n"
+        },
+        {
+            "task": "What does a bounded TTL provide?",
+            "hint": "Look immediately after the successful store assignment.",
+            "answer": "A limit on the lifetime of a stale entry in simple cases It is a backstop when direct invalidation is delayed or missed.",
+            "options": [
+                [
+                    "A limit on the lifetime of a stale entry in simple cases",
+                    true,
+                    "It is a backstop when direct invalidation is delayed or missed."
+                ],
+                [
+                    "A guarantee that every read immediately sees a commit",
+                    false,
+                    "An entry may remain present until invalidation or expiry."
+                ],
+                [
+                    "Automatic transaction rollback",
+                    false,
+                    "TTL does not affect database state."
+                ]
+            ],
+            "context": "Catalogue item K: cached price 400. A database update to 450 commits. A later attempted update to 470 rolls back."
+        },
+        {
+            "task": "An item’s cached price is 100. An update to 120 first rolls back and then commits on retry. What should each transaction do to that item’s cache entry?",
+            "hint": "The second write never became authoritative.",
+            "answer": "The rollback preserves the cached value. The successful commit invalidates the corresponding entry so a later read can load 120.",
+            "context": "Catalogue item K: cached price 400. A database update to 450 commits. A later attempted update to 470 rolls back."
+        }
+    ],
+    "points": [
+        "Use cache-aside for catalog reads with scoped keys and TTL.",
+        "Invalidate or version keys after a committed price change.",
+        "Re-read authoritative pricing during checkout and store the accepted price on order lines."
+    ]
+}

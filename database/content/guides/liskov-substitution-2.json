@@ -1,0 +1,112 @@
+{
+    "source": "01M7K34QA695JGNPCQ78RGFY3G",
+    "intro": "The Liskov Substitution Principle requires every implementation of a type to be usable wherever callers rely on that type's contract. Compatibility includes accepted inputs, promised results, and observable effects.",
+    "prerequisite": "Describe what a caller relies on and which reason for change is causing friction. Compare designs by the edits and regression tests each change requires.",
+    "previous": [
+        "openclosed-principle-4",
+        "Review Open/Closed Principle"
+    ],
+    "related": [
+        [
+            "interface-segregation-5",
+            "Interface Segregation Principle",
+            "Generate counts through a read-only contract that does not require permission to delete records."
+        ],
+        [
+            "dependency-inversion-0",
+            "Dependency Inversion Principle",
+            "Inject a payment contract that distinguishes approval, decline and an unresolved provider response."
+        ],
+        [
+            "solid-principles-exam",
+            "SOLID Exam",
+            "Complete the cumulative interview exam for this track."
+        ]
+    ],
+    "advanced": {
+        "Why can a cached adapter violate substitution even with matching signatures?": "Returning an older value immediately after a successful save breaks the caller's behavioral expectation. Update the corresponding cache entry consistently or force the affected read to use current storage."
+    },
+    "ready": [
+        "Make a cached repository preserve the read-after-write behavior promised by the storage contract.",
+        "Why can a cached adapter violate substitution even with matching signatures?",
+        "Which fact should be documented for save?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Make a cached repository preserve the read-after-write behavior promised by the storage contract.",
+            "label": "Liskov Substitution Principle in practice",
+            "walkthrough": [
+                "The wrapper clears its cached read after the successful write, preserving the original caller promise.",
+                "Run the same test suite against all implementations. Cover valid boundaries, documented failures, and effect ordering. If a caller already handles an allowed unknown outcome, an implementation can return it under the same documented conditions."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What makes PreviewStore an unsafe substitution?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "php",
+            "content": "interface CartStore { public function save(Cart $cart): void; }\nfinal class PreviewStore implements CartStore {\n    public function save(Cart $cart): void { throw new LogicException('Read only'); }\n}",
+            "walkthrough": [
+                "Type compatibility does not establish the write guarantee.",
+                "Consider the alternative “The method returns void”. The contract may express effects without a return value.",
+                "How should a genuinely read-only adapter be presented to callers? Through a separate read-only contract. Callers can then depend on the operations the adapter supports."
+            ],
+            "expectedResult": "It refuses a write that the public contract promises",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What does a caller observe when it uses the shown PreviewStore?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The subtype explicitly throws.",
+                "Consider the alternative “A persisted cart with no return value”. The body performs no save."
+            ],
+            "expectedResult": "LogicException on save",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which fact should be documented for save?",
+            "hint": "Run the same test suite against all implementations. Cover valid boundaries, documented failures, and effect ordering. If a caller already handles an allowed unknown outcome, an implementation can return it under the same documented conditions.",
+            "answer": "When a saved cart becomes observable Callers need to know the promised persistence or visibility.",
+            "options": [
+                [
+                    "When a saved cart becomes observable",
+                    true,
+                    "Callers need to know the promised persistence or visibility."
+                ],
+                [
+                    "The concrete storage adapter’s private fields",
+                    false,
+                    "The guarantee should hold independently of private storage."
+                ],
+                [
+                    "The name of each controller variable",
+                    false,
+                    "Local variable names do not define persistence."
+                ]
+            ],
+            "context": "",
+            "evidence": "interface CartStore { public function save(Cart $cart): void; }\nfinal class PreviewStore implements CartStore {\n    public function save(Cart $cart): void { throw new LogicException('Read only'); }\n}",
+            "language": "php"
+        },
+        {
+            "task": "Review the proposed replacement and write one common contract test.",
+            "hint": "The subtype explicitly throws.",
+            "answer": "Identify the stronger precondition on valid empty descriptions. Allow the input or introduce a different contract and update callers that explicitly accept the restriction. Run the same test against both stores and assert that saving and reading a description-free report succeeds.",
+            "context": "ReportStore::save accepts reports with an empty optional description. The new adapter rejects those reports. Both implementations declare the same PHP signature."
+        }
+    ],
+    "points": [
+        "An allowed failure type can be valid.",
+        "A surprise exception for a valid input breaks callers that were promised success.",
+        "A writable repository promises that a successful store can be read according to its documented consistency model."
+    ]
+}

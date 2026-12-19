@@ -1,0 +1,120 @@
+{
+    "source": "01M7K34QANXHRE68ZS08X02PYZ",
+    "intro": "The Open/Closed Principle keeps tested behavior stable while allowing expected variations to be added through a deliberate extension point.",
+    "prerequisite": "Describe what a caller relies on and which reason for change is causing friction. Compare designs by the edits and regression tests each change requires.",
+    "previous": [
+        "single-responsibility-1",
+        "Review Single Responsibility Principle"
+    ],
+    "related": [
+        [
+            "liskov-substitution-2",
+            "Liskov Substitution Principle",
+            "Make a cached repository preserve the read-after-write behavior promised by the storage contract."
+        ],
+        [
+            "interface-segregation-5",
+            "Interface Segregation Principle",
+            "Generate counts through a read-only contract that does not require permission to delete records."
+        ],
+        [
+            "dependency-inversion-0",
+            "Dependency Inversion Principle",
+            "Inject a payment contract that distinguishes approval, decline and an unresolved provider response."
+        ]
+    ],
+    "advanced": {
+        "How can a customer-tier discount be added while keeping the price pipeline unchanged?": "Supply a new policy implementing the existing contract and test its boundary values. Keep the selection rule in the calling configuration or use case."
+    },
+    "ready": [
+        "Add a customer discount by supplying a pricing policy while keeping the calculation pipeline stable.",
+        "How can a customer-tier discount be added while keeping the price pipeline unchanged?",
+        "When is keeping a small switch reasonable?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Add a customer discount by supplying a pricing policy while keeping the calculation pipeline stable.",
+            "label": "Open/Closed Principle in practice",
+            "walkthrough": [
+                "Adding a policy leaves the price operation stable. Each rule can be exercised with the same subtotal.",
+                "Two simple, fixed cases can fit a clear conditional. When adding a policy repeatedly changes several flows or risks existing behavior, introduce an extension point. Keep tests for old policies and add a contract test for the new one."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "How can a new regional rate be added without editing this function?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "php",
+            "content": "function shippingFee(Order $order, callable $rate): int { return 500; }",
+            "walkthrough": [
+                "The variation is delegated to the selected policy.",
+                "Consider the alternative “Add a new if for every region”. That requires repeated edits to a stable caller.",
+                "Where should a fee floor shared by every rate be enforced? At a common application boundary around the chosen rate. The invariant is applied consistently across strategies."
+            ],
+            "expectedResult": "Apply the injected rate to the order",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "The selected rate returns 900. What does the shown function return?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The injected callable is unused.",
+                "Consider the alternative “900”. The shown function never invokes it."
+            ],
+            "expectedResult": "500",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 13 so the program produces the target output. Add a customer discount by supplying a pricing policy while keeping the calculation pipeline stable.",
+            "code": "<?php\ndeclare(strict_types=1);\n\ninterface DiscountPolicy\n{\n    public function discount(int $subtotal): int;\n}\nfinal class FixedDiscount implements DiscountPolicy\n{\n    public function __construct(private int $amount) {}\n    public function discount(int $subtotal): int\n    {\n        /* TODO: restore the missing statement */\n    }\n}\nfunction total(int $subtotal, DiscountPolicy $policy): int\n{\n    return $subtotal - $policy->discount($subtotal);\n}\necho total(1200, new FixedDiscount(250)), PHP_EOL;\necho total(100, new FixedDiscount(250)), PHP_EOL;\n",
+            "expected": "950\n0",
+            "hint": "Two simple, fixed cases can fit a clear conditional. When adding a policy repeatedly changes several flows or risks existing behavior, introduce an extension point. Keep tests for old policies and add a contract test for the new one.",
+            "answer": "Restore the statement on line 13 and trace its effect on the result. Adding a policy leaves the price operation stable. Each rule can be exercised with the same subtotal.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\ninterface DiscountPolicy\n{\n    public function discount(int $subtotal): int;\n}\nfinal class FixedDiscount implements DiscountPolicy\n{\n    public function __construct(private int $amount) {}\n    public function discount(int $subtotal): int\n    {\n        return min($subtotal, $this->amount);\n    }\n}\nfunction total(int $subtotal, DiscountPolicy $policy): int\n{\n    return $subtotal - $policy->discount($subtotal);\n}\necho total(1200, new FixedDiscount(250)), PHP_EOL;\necho total(100, new FixedDiscount(250)), PHP_EOL;\n"
+        },
+        {
+            "task": "When is keeping a small switch reasonable?",
+            "hint": "Two simple, fixed cases can fit a clear conditional. When adding a policy repeatedly changes several flows or risks existing behavior, introduce an extension point. Keep tests for old policies and add a contract test for the new one.",
+            "answer": "When the choices are stable and extra extension machinery adds no value The abstraction is useful when a genuine variation point exists.",
+            "options": [
+                [
+                    "When the choices are stable and extra extension machinery adds no value",
+                    true,
+                    "The abstraction is useful when a genuine variation point exists."
+                ],
+                [
+                    "Whenever a new provider is added weekly",
+                    false,
+                    "Frequent editing is a sign a strategy may help."
+                ],
+                [
+                    "Only when it switches on numeric values",
+                    false,
+                    "The input representation is not the deciding factor."
+                ]
+            ],
+            "context": "",
+            "evidence": "function shippingFee(Order $order, callable $rate): int { return 500; }",
+            "language": "php"
+        },
+        {
+            "task": "Prepare this pricing flow for a new campaign without changing existing price rules.",
+            "hint": "The injected callable is unused.",
+            "answer": "Expose one discount operation with the context needed to check eligibility. Add and register the student policy at the selection boundary and preserve the existing checkout contract. Test verified and unverified student accounts and rerun the standard and partner price tests.",
+            "context": "A checkout handles standard and partner prices. A new student campaign must apply only to verified accounts. Assume policy selection happens before checkout."
+        }
+    ],
+    "points": [
+        "Make it explicit in configuration or the entry point that assembles the application.",
+        "Keep selection details out of the business operation.",
+        "A checkout stays responsible for applying a selected discount."
+    ]
+}
