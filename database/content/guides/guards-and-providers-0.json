@@ -1,0 +1,88 @@
+{
+  "source": "01M7K34QK73E5VA024S61E15GR",
+  "intro": "A signed-in employee can still be the wrong person to edit a support request. Trace how Laravel finds an identity and where it checks permission.",
+  "prerequisite": "Understand route middleware, sessions and the authenticated user.",
+  "points": [
+    "A guard supplies an identity for the current request using its configured mechanism. A browser session and a personal access token have different lifetimes.",
+    "A user provider retrieves an authenticatable record from storage and can validate credentials. The guard selects the appropriate provider where required.",
+    "Middleware chooses the intended authentication flow. Authentication failure stops the request before the controller changes anything.",
+    "Authorization evaluates the action against the actor and the actual resource. Include tenant scope and permissions even when the user has already signed in."
+  ],
+  "examples": [
+    {
+      "id": "main",
+      "label": "Separate the browser from the integration",
+      "purpose": "Map each client to its authentication mechanism and then to the same resource policy.",
+      "walkthrough": [
+        "Browser requests use the session established during login. An independent integration presents a revocable credential.",
+        "Resolve the actor before checking whether this actor can modify this particular company’s request."
+      ],
+      "run": "guided"
+    },
+    {
+      "id": "route",
+      "label": "Protect a web route",
+      "purpose": "Assume a bound Ticket model and a registered update policy in a Laravel web route file.",
+      "language": "php",
+      "content": "<?php\nRoute::patch('/tickets/{ticket}', UpdateTicket::class)\n    ->middleware(['auth:web', 'can:update,ticket']);",
+      "expectedResult": "An authenticated employee without permission receives a forbidden response.",
+      "walkthrough": [
+        "The web guard resolves the current session user.",
+        "The authorization middleware passes the bound ticket to the policy before permitting the update."
+      ],
+      "trap": "Selecting a named guard does not grant an administrative role.",
+      "run": "guided"
+    },
+    {
+      "id": "policy",
+      "label": "Test a tenant boundary",
+      "purpose": "Model the decision with plain PHP. Both users are authenticated and hold the same permission.",
+      "language": "php",
+      "content": "<?php\nfunction allowed(int $actorTenant, int $ticketTenant, bool $canEdit): bool {\n    return $actorTenant === $ticketTenant && $canEdit;\n}\nforeach ([7, 8] as $tenant) {\n    echo allowed($tenant, 7, true) ? \"allow\\n\" : \"deny\\n\";\n}",
+      "expectedResult": "allow\ndeny",
+      "walkthrough": [
+        "Tenant 7 owns the ticket and the user has the edit permission.",
+        "Changing only the actor tenant flips the decision. In Laravel, read membership and ownership from authoritative records."
+      ],
+      "run": "php"
+    }
+  ],
+  "advanced": {
+    "Test both entry points": "Send unauthenticated, authorized and cross-company requests through web and JSON routes. Verify denied updates leave the database unchanged.",
+    "Revocation": "Test the next request after logout or token revocation. Session state and token validity are separate mechanisms, so cover each explicitly."
+  },
+  "related": [
+    [
+      "login-and-session-fixation-1",
+      "Session lifecycle",
+      "Understand login and session regeneration."
+    ],
+    [
+      "sanctum-choices-0",
+      "Sanctum",
+      "Compare browser and independent API clients."
+    ]
+  ],
+  "checks": [
+    {
+      "task": "Repair the condition so a permission alone cannot authorize a different tenant.",
+      "hint": "Require both conditions.",
+      "answer": "Both membership and permission must hold.",
+      "code": "<?php\n$canEdit = true;\n$tenant = 8;\necho $canEdit ? \"allow\" : \"deny\";",
+      "expected": "deny",
+      "solution": "<?php\n$canEdit = true;\n$tenant = 8;\necho ($canEdit && $tenant === 7) ? \"allow\" : \"deny\";",
+      "language": "php"
+    },
+    {
+      "task": "A valid integration token identifies an employee outside the ticket company. What should happen?",
+      "hint": "Check resource scope after identifying the user.",
+      "answer": "Deny the update through the policy and verify no ticket state changed.",
+      "language": "php"
+    }
+  ],
+  "ready": [
+    "I can separate guards, providers and policies.",
+    "I can trace a request through middleware.",
+    "I can test a valid identity with insufficient permission."
+  ]
+}

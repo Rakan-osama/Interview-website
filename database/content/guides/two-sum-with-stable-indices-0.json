@@ -1,0 +1,89 @@
+{
+  "source": "01M7K34QTGMR602TP5Y1Z6GX8Q",
+  "intro": "Two numbers can have the right sum but the wrong identity. Return two distinct original indices, choosing the earliest available partner when more than one matches.",
+  "prerequisite": "Use zero-based list offsets and integer keys in a PHP array.",
+  "points": [
+    "Write the contract first. A missing pair returns null. A single 3 cannot satisfy a target of 6.",
+    "For each number x, calculate the complement target − x. Search only positions already visited.",
+    "A map needs one entry per distinct earlier value. Preserve its earliest index when another copy arrives.",
+    "The first match finishes at the earliest possible right endpoint. A different tie-break rule may require scanning the entire list."
+  ],
+  "examples": [
+    {
+      "id": "main",
+      "label": "Match earlier indices",
+      "purpose": "Compare singleton, duplicate, repeated-partner and multiple-solution cases.",
+      "walkthrough": [
+        "The first value has no partner yet. Insert it after checking, so it cannot match itself.",
+        "A later 3 finds the earlier 3. When multiple previous values match, retaining the first index keeps the result stable."
+      ],
+      "run": "php"
+    },
+    {
+      "id": "prices",
+      "label": "Match two line items",
+      "purpose": "Find the first pair of prices totaling 10.",
+      "language": "php",
+      "content": "<?php\n$prices = [4, 4, 6, 9];\n$seen = [];\nforeach ($prices as $i => $price) {\n    $need = 10 - $price;\n    if (isset($seen[$need])) {\n        echo $seen[$need], \",\", $i;\n        break;\n    }\n    $seen[$price] ??= $i;\n}",
+      "expectedResult": "0,2",
+      "walkthrough": [
+        "The second 4 leaves the stored index at zero.",
+        "At index 2 the complement is 4, so the original pair is 0 and 2."
+      ],
+      "trap": "Overwriting the earlier index would produce 1 and 2.",
+      "run": "php"
+    },
+    {
+      "id": "refund",
+      "label": "Find a refund and charge that cancel",
+      "purpose": "Identify two different ledger entries with net value zero.",
+      "language": "php",
+      "content": "<?php\n$amounts = [0, 70, -70];\nforeach ($amounts as $i => $a) {\n    for ($j = $i + 1; $j < count($amounts); ++$j) {\n        if ($a + $amounts[$j] === 0) {\n            echo \"$i,$j\";\n            return;\n        }\n    }\n}",
+      "expectedResult": "1,2",
+      "walkthrough": [
+        "Starting at i + 1 excludes a single zero matching itself.",
+        "The debit and refund cancel. This reference implementation tries each pair once and needs no lookup set."
+      ],
+      "trap": "The nested search prioritizes the smallest left index. Compare tie-breaking policies before using it as an oracle.",
+      "run": "php"
+    }
+  ],
+  "advanced": {
+    "Ordering and space": "Sorting allows a two-pointer search, but values must carry original indices. The sort costs O(n log n) on typical comparison sorts. The map uses expected linear time and linear extra space.",
+    "Testing the contract": "Include negatives, zeros, one element, duplicate partners and multiple valid pairs. Verify the indices are distinct before checking their sum."
+  },
+  "related": [
+    [
+      "two-pointer-pair",
+      "Two pointers",
+      "Use structure already present in sorted inputs."
+    ],
+    [
+      "count-subarrays-with-a-target-sum-6",
+      "Subarray sums",
+      "Apply complement lookup to prefix totals."
+    ]
+  ],
+  "checks": [
+    {
+      "task": "Repair the insertion so the first offset survives.",
+      "hint": "Assign only for missing keys.",
+      "answer": "The null coalescing assignment preserves index zero.",
+      "code": "<?php\n$seen = [];\nforeach ([4,4] as $i=>$n) $seen[$n] = $i;\necho $seen[4];",
+      "expected": "0",
+      "solution": "<?php\n$seen = [];\nforeach ([4,4] as $i=>$n) $seen[$n] ??= $i;\necho $seen[4];",
+      "language": "php"
+    },
+    {
+      "task": "What should [0] and [0,0] return for target zero?",
+      "hint": "A pair needs two positions.",
+      "answer": "The singleton returns null. The second list returns [0,1] because the first zero is already indexed.",
+      "language": "php"
+    }
+  ],
+  "ready": [
+    "I can explain the lookup-before-insert rule.",
+    "I can test the tie-break with repeated partners.",
+    "I can compare the map and sorted approaches."
+  ]
+}

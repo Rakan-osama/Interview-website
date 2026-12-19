@@ -1,0 +1,88 @@
+{
+  "source": "01M9369N6NCH4QQMR3FD8S8NV2",
+  "intro": "An order commit and a message delivery can fail independently. Persist the intention to publish alongside the order, then make retries safe.",
+  "prerequisite": "Know what a database commit guarantees and how a consumer acknowledges a message.",
+  "points": [
+    "Commit the business change and pending outbox row in one local transaction. A rollback removes both.",
+    "Assign a stable event ID at creation. A delivery attempt can have its own trace ID but must retain the event ID.",
+    "Let a relay send committed rows. Mark delivery after acceptance. A lost acknowledgment leaves a row pending even if the consumer already acted.",
+    "At the recipient, record the event identity and local effect atomically. For remote side effects use a supported idempotency contract and reconciliation."
+  ],
+  "examples": [
+    {
+      "id": "main",
+      "label": "Recover from a lost acknowledgment",
+      "purpose": "Trace the source and recipient states in the existing SQLite demonstration.",
+      "walkthrough": [
+        "The receiving side writes a receipt. An interruption prevents the sender from marking the event delivered.",
+        "Retry with the original event ID. The receiver recognizes its existing receipt. The sender can clear the pending row without creating a second receipt."
+      ],
+      "run": "guided"
+    },
+    {
+      "id": "attempt",
+      "label": "Compare delivery and event identities",
+      "purpose": "Deliver the same event twice with different attempt numbers.",
+      "language": "php",
+      "content": "<?php\n$receipts = [];\nforeach ([['E9',1], ['E9',2], ['E10',1]] as [$event,$attempt]) {\n    $receipts[$event] ??= $attempt;\n}\necho json_encode($receipts);",
+      "expectedResult": "{\"E9\":1,\"E10\":1}",
+      "walkthrough": [
+        "The first E9 creates a receipt. Its retry preserves the original value.",
+        "E10 is a separate event and must be accepted. Use durable storage for this identity map in production."
+      ],
+      "trap": "An in-memory map is lost on restart.",
+      "run": "php"
+    },
+    {
+      "id": "backlog",
+      "label": "Detect a stalled relay",
+      "purpose": "One pending event is 90 seconds old and another is only two seconds old.",
+      "language": "php",
+      "content": "<?php\n$now = 100;\n$events = [[10,false], [15,true], [98,false]];\n$ages = [];\nforeach ($events as [$created,$sent]) {\n    if (!$sent) $ages[] = $now - $created;\n}\necho max($ages ?: [0]);",
+      "expectedResult": "90",
+      "walkthrough": [
+        "Ignore delivered rows before calculating age.",
+        "The oldest pending event exposes a delay that an average can hide. Alert against the delivery objective."
+      ],
+      "run": "php"
+    }
+  ],
+  "advanced": {
+    "Competing relays": "Claim work transactionally with recoverable leases. An expired lease can cause duplicate sends, so keep the receiver’s unique event constraint.",
+    "Recovery rehearsal": "Interrupt after source commit, after receipt creation and after acknowledgment. Reconcile delivered rows with business effects and review poison events separately."
+  },
+  "related": [
+    [
+      "consumer-crash-before-acknowledgment-0",
+      "Consumer recovery",
+      "Make redelivery safe after consumer failure."
+    ],
+    [
+      "ordering-and-entity-partition-keys-2",
+      "Ordering",
+      "Keep dependent events in sequence."
+    ]
+  ],
+  "checks": [
+    {
+      "task": "Correct the deduplication key so a retry creates one effect.",
+      "hint": "Which value remains stable?",
+      "answer": "Use the original event ID as the unique key.",
+      "code": "<?php\n$seen = [];\nforeach ([1,2] as $attempt) $seen[\"E9-$attempt\"] = true;\necho count($seen);",
+      "expected": "1",
+      "solution": "<?php\n$seen = [];\nforeach ([1,2] as $attempt) $seen[\"E9\"] = true;\necho count($seen);",
+      "language": "php"
+    },
+    {
+      "task": "The customer received a receipt, yet the row is pending. Is it safe to discard the row?",
+      "hint": "Think about what the sender knows.",
+      "answer": "The sender lacks a durable acknowledgment. Replay the stable ID or reconcile the outcome with the recipient, then record success.",
+      "language": "php"
+    }
+  ],
+  "ready": [
+    "I can identify the atomic write boundary.",
+    "I can trace the lost acknowledgment window.",
+    "I can verify both pending rows and actual effects after recovery."
+  ]
+}

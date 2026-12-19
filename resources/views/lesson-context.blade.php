@@ -9,7 +9,6 @@
         </section>
         @break
     @case('encapsulation-and-invariants-3')
-        @if(isset($content['guide'])) @break @endif
         <p>Stock cannot fall below zero. A private field still permits invalid writes through an unrestricted public setter.</p>
         <x-learning.comparison language="php" filename="Inventory.php"
             :before="'final class Stock {

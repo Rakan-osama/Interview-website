@@ -147,7 +147,8 @@ if (lessonLayout) {
             if (tab.hash === '#'+pane.id) tab.setAttribute('aria-current','page');
             else tab.removeAttribute('aria-current');
         }
-        headings = [...pane.querySelectorAll('h2,h3')].filter(h => !h.closest('details'));
+        headings = [...pane.querySelectorAll(pane.querySelector('.guide-overview') ? 'h2' : 'h2,h3')]
+            .filter(h => !h.closest('details'));
         outline.replaceChildren();
         headings.forEach((heading,index) => {
             heading.id ||= pane.id+'-heading-'+index;

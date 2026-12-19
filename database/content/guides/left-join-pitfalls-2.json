@@ -1,0 +1,103 @@
+{
+  "source": "01M7K34QQ3TAF1MCMGK3G3DE4G",
+  "intro": "A report can silently drop customers even when it uses LEFT JOIN. Decide which entities must survive before deciding which child rows qualify.",
+  "prerequisite": "Read a SELECT, a foreign key and a WHERE predicate.",
+  "points": [
+    "Start with the reporting grain. One row per team differs from one row per matching member.",
+    "ON defines matches for each team. Zero matches yield one result with NULL child fields. Two matches produce two rows.",
+    "WHERE keeps only true predicates after the join. A comparison against a NULL child value is unknown and fails the filter.",
+    "Count a non-null right-side key for matched children. COUNT(*) also counts the preserved placeholder row."
+  ],
+  "examples": [
+    {
+      "id": "main",
+      "label": "Keep teams without active members",
+      "purpose": "Follow the supplied SQLite fixture through matching and projection.",
+      "walkthrough": [
+        "Team 1 matches active member 10. Team 2 has a member, but that row fails the activity test in ON.",
+        "Teams 2 and 3 both receive NULL for the member ID. The final result still has three teams."
+      ],
+      "run": "guided"
+    },
+    {
+      "id": "invoice",
+      "label": "Count paid invoices, including zero",
+      "purpose": "Customer 1 has two paid invoices. Customer 2 has one unpaid invoice. Customer 3 has none.",
+      "language": "sql",
+      "content": "SELECT c.id, COUNT(i.id) AS paid_count\nFROM customers AS c\nLEFT JOIN invoices AS i\n  ON i.customer_id = c.id AND i.state = 'paid'\nGROUP BY c.id\nORDER BY c.id;",
+      "expectedResult": "1 → 2\n2 → 0\n3 → 0",
+      "walkthrough": [
+        "Match paid records before grouping. Customer 2 now has no qualifying invoice, just like customer 3.",
+        "COUNT(i.id) ignores both NULL placeholders. Grouping returns one result per customer."
+      ],
+      "trap": "Adding OR i.id IS NULL in WHERE still loses the unpaid-only customer.",
+      "run": "guided"
+    },
+    {
+      "id": "missing",
+      "label": "Find products with no shipments",
+      "purpose": "Product 10 shipped twice and product 11 never shipped.",
+      "language": "sql",
+      "content": "SELECT p.id\nFROM products AS p\nLEFT JOIN shipments AS s ON s.product_id = p.id\nWHERE s.id IS NULL;",
+      "expectedResult": "11",
+      "walkthrough": [
+        "The join emits two matched rows for product 10 and one placeholder for product 11.",
+        "Testing the non-nullable shipment ID keeps only the placeholder. NOT EXISTS is another way to express this absence."
+      ],
+      "trap": "Testing a nullable shipment note would also select real shipments with missing notes.",
+      "run": "guided"
+    },
+    {
+      "id": "counts",
+      "label": "Verify NULL counting in MariaDB",
+      "purpose": "Use the four existing lab sales. Store 2 has one NULL amount and one amount of 100.",
+      "language": "sql",
+      "content": "SELECT store_id, COUNT(*), COUNT(cents)\nFROM lab_sales\nGROUP BY store_id\nORDER BY store_id",
+      "expectedResult": "[[1,2,2],[2,2,1]]",
+      "walkthrough": [
+        "Store 1 has two amounts. Both count expressions return two.",
+        "Store 2 has two rows but one non-null amount. The same distinction matters after an outer join."
+      ],
+      "trap": null,
+      "run": "sql"
+    }
+  ],
+  "advanced": {
+    "Multiple child collections": "Joining two invoices and three payments independently to the same customer creates six combinations. Aggregate each child relation first to avoid multiplying totals.",
+    "Plans and portability": "Check a composite index starting with the matching foreign key and examine selectivity on the qualifying column. Compare actual row counts on representative data. SQLite and MariaDB can choose different access paths."
+  },
+  "related": [
+    [
+      "sql-null-and-join-cardinality-4",
+      "NULL and cardinality",
+      "Trace one-to-many join sizes."
+    ],
+    [
+      "aggregate-correctness-3",
+      "Aggregate correctness",
+      "Prevent overcounting across collections."
+    ]
+  ],
+  "checks": [
+    {
+      "task": "Fix the report to count known amounts per store, including zero.",
+      "hint": "Change the argument to COUNT.",
+      "answer": "COUNT(cents) skips unknown amounts.",
+      "code": "SELECT store_id, COUNT(*) FROM lab_sales GROUP BY store_id ORDER BY store_id",
+      "expected": "[[1,2],[2,1]]",
+      "solution": "SELECT store_id, COUNT(cents) FROM lab_sales GROUP BY store_id ORDER BY store_id",
+      "language": "sql"
+    },
+    {
+      "task": "What happens if a team has two inactive members and the active predicate is moved to WHERE?",
+      "hint": "First decide whether the join found any matches.",
+      "answer": "Two rows match the team key, so no placeholder is created. WHERE rejects both and the team disappears.",
+      "language": "php"
+    }
+  ],
+  "ready": [
+    "I can distinguish match eligibility from final filtering.",
+    "I can trace missing, inactive-only and multiple qualifying children.",
+    "I can explain when to use COUNT(child.id)."
+  ]
+}

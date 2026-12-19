@@ -1,0 +1,88 @@
+{
+  "source": "01M7K34QAGWZ6FP03YCR4GCTZ9",
+  "intro": "An invariant is a promise that holds after construction and after every public operation. A rejected reservation must preserve the last valid stock level.",
+  "prerequisite": "Read a constructor, a private property and an exception handler.",
+  "points": [
+    "List valid starting states. A warehouse can have zero stock but cannot begin with a negative count.",
+    "Expose a named operation such as reserve. A generic setter forces each caller to rediscover the rules.",
+    "Check all preconditions before writing. Rejected operations must leave every dependent property unchanged.",
+    "Return immutable snapshots where possible. A public getter for a mutable internal object can still leak control."
+  ],
+  "examples": [
+    {
+      "id": "main",
+      "label": "Reserve stock and protect an order",
+      "purpose": "Trace two objects whose state can only change through guarded operations.",
+      "walkthrough": [
+        "The stock check rejects an invalid quantity before subtraction. Compare the two inventory values after the valid reservation.",
+        "A paid order has already left its open state. A second payment fails before changing that status."
+      ],
+      "run": "php"
+    },
+    {
+      "id": "credit",
+      "label": "Protect a credit limit",
+      "purpose": "A failed debit should leave the full balance available for a smaller purchase.",
+      "language": "php",
+      "content": "<?php\nfinal class Wallet {\n    private int $balance = 500;\n    public function debit(int $cents): bool {\n        if ($cents < 1 || $cents > $this->balance) return false;\n        $this->balance -= $cents;\n        return true;\n    }\n}\n$w = new Wallet();\nforeach ([600, 500, 1] as $n) {\n    echo $w->debit($n) ? \"paid\\n\" : \"denied\\n\";\n}",
+      "expectedResult": "denied\npaid\ndenied",
+      "walkthrough": [
+        "The first check fails before subtraction, so all 500 cents remain.",
+        "Spending the exact balance is valid. The next debit fails even though its amount is positive."
+      ],
+      "trap": "Two separate PHP objects can still hold the same starting balance.",
+      "run": "php"
+    },
+    {
+      "id": "dates",
+      "label": "Reject an invalid date range",
+      "purpose": "Validate the relationship between two fields during construction.",
+      "language": "php",
+      "content": "<?php\nfinal readonly class Window {\n    public function __construct(public int $start, public int $end) {\n        if ($end <= $start) throw new DomainException(\"Empty window\");\n    }\n}\ntry {\n    new Window(9, 9);\n} catch (DomainException $e) {\n    echo $e->getMessage();\n}",
+      "expectedResult": "Empty window",
+      "walkthrough": [
+        "For a half-open period the end must be strictly later than the start.",
+        "Construction fails before a caller can retain an invalid interval. Readonly integer properties preserve the relation afterwards."
+      ],
+      "run": "php"
+    }
+  ],
+  "advanced": {
+    "Concurrent reservations": "Place the availability condition and decrement in a single database update. Check affected rows and handle a zero-row result without shipping. Use a transaction for associated records.",
+    "Choosing the boundary": "Value objects suit immutable combinations such as intervals. An entity is appropriate when identity persists across multiple valid state transitions."
+  },
+  "related": [
+    [
+      "what-is-abstraction-0",
+      "Abstraction",
+      "Separate a public contract from its implementation."
+    ],
+    [
+      "php-oop-method-overrides",
+      "Overrides",
+      "Preserve promises when changing behavior."
+    ]
+  ],
+  "checks": [
+    {
+      "task": "Repair the condition so a negative reservation cannot increase stock.",
+      "hint": "Reject nonpositive quantities as well as excess quantities.",
+      "answer": "A valid reservation needs a positive integer no greater than available stock.",
+      "code": "<?php\n$stock = 5;\nforeach ([-1, 2] as $n) {\n    if ($n <= $stock) $stock -= $n;\n}\necho $stock;",
+      "expected": "3",
+      "solution": "<?php\n$stock = 5;\nforeach ([-1, 2] as $n) {\n    if ($n > 0 && $n <= $stock) $stock -= $n;\n}\necho $stock;",
+      "language": "php"
+    },
+    {
+      "task": "Two workers each reserve the last item. Why can both local checks succeed?",
+      "hint": "Identify which state is shared.",
+      "answer": "Each instance can see stock of one before the other commits. Use a conditional decrement in shared storage and verify one winner.",
+      "language": "php"
+    }
+  ],
+  "ready": [
+    "I can name the invariant before implementing the class.",
+    "I can test the exact limit and a rejected transition.",
+    "I can distinguish local state protection from concurrency control."
+  ]
+}

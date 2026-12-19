@@ -1,0 +1,88 @@
+{
+  "source": "01M7RMFK8N7GB4639JVN5KWBTK",
+  "intro": "A load balancer chooses where to send a new request. Selecting the quietest machine first can route users to a replica that cannot serve them.",
+  "prerequisite": "Trace one HTTP request from a client to a replica.",
+  "points": [
+    "Layer 4 routing works with connections. Layer 7 routing can use request information such as the HTTP path.",
+    "Separate liveness from readiness. A running process may still be warming its cache or waiting for essential dependencies.",
+    "Filter by readiness and drain state before comparing load. Keep accepted requests alive during a controlled drain.",
+    "Pick a policy that matches the workload. Round robin distributes turns. Least requests accounts for ongoing work but misses differences in cost."
+  ],
+  "examples": [
+    {
+      "id": "main",
+      "label": "Select from eligible replicas",
+      "purpose": "Compare a mixed fleet with a fleet that has no available target.",
+      "walkthrough": [
+        "A low request count cannot override an unhealthy or draining state. Only eligible replicas enter the ranking.",
+        "D has fewer active requests than C. The second fixture has no candidate, so it returns an explicit unavailable result."
+      ],
+      "run": "php"
+    },
+    {
+      "id": "capacity",
+      "label": "Compare unequal capacities",
+      "purpose": "Two pools report different concurrency limits. Compare utilization instead of raw counts.",
+      "language": "php",
+      "content": "<?php\n$load = ['small' => [4,5], 'large' => [9,20]];\n$ratios = array_map(fn($p) => $p[0] / $p[1], $load);\nasort($ratios);\necho array_key_first($ratios);",
+      "expectedResult": "large",
+      "walkthrough": [
+        "The small replica is at 80% while the large one is at 45%.",
+        "Choosing the lower ratio leaves more relative headroom if requests have comparable cost."
+      ],
+      "trap": "A concurrency limit is only useful when it reflects real service capacity.",
+      "run": "php"
+    },
+    {
+      "id": "drain",
+      "label": "Perform a rolling deployment",
+      "purpose": "A has two requests in progress and B is ready to receive traffic.",
+      "language": "php",
+      "content": "<?php\n$active = ['A'=>2, 'B'=>1];\nforeach ([2,1,0] as $remaining) {\n    $active['A'] = $remaining;\n    echo $active['A'] === 0 ? \"stop A\\n\" : \"send new work to B\\n\";\n}",
+      "expectedResult": "send new work to B\nsend new work to B\nstop A",
+      "walkthrough": [
+        "Disable new admissions to A before waiting for active work.",
+        "After the final request finishes, A can stop. Real drains also need deadlines and a policy for long-lived connections."
+      ],
+      "run": "php"
+    }
+  ],
+  "advanced": {
+    "When all replicas fail": "Fail promptly with a controlled unavailable response. Bound retries and avoid multiplying requests across layers.",
+    "Operational evidence": "Compare per-replica latency, inflight requests, readiness transitions and errors during rollout. Low average CPU can hide a saturated downstream pool."
+  },
+  "related": [
+    [
+      "autoscaling-signals",
+      "Autoscaling",
+      "Decide when to add capacity."
+    ],
+    [
+      "timeouts-retries-circuit-breakers",
+      "Retry budgets",
+      "Limit the cost of a failed route."
+    ]
+  ],
+  "checks": [
+    {
+      "task": "Filter draining replicas before choosing a destination.",
+      "hint": "Both conditions must hold.",
+      "answer": "A is ready but draining. B alone accepts new work.",
+      "code": "<?php\nforeach (['A'=>[true,true],'B'=>[true,false]] as $id=>[$ready,$drain]) {\n    if ($ready) echo $id;\n}",
+      "expected": "B",
+      "solution": "<?php\nforeach (['A'=>[true,true],'B'=>[true,false]] as $id=>[$ready,$drain]) {\n    if ($ready && !$drain) echo $id;\n}",
+      "language": "php"
+    },
+    {
+      "task": "What if every healthy replica is draining?",
+      "hint": "Separate old requests from new requests.",
+      "answer": "Complete existing work according to the drain deadline. Reject new work with a controlled unavailable response until a replica accepts traffic.",
+      "language": "php"
+    }
+  ],
+  "ready": [
+    "I can distinguish readiness from liveness.",
+    "I can justify a balancing policy with numbers.",
+    "I can describe a safe drain and an empty pool."
+  ]
+}
