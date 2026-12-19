@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFKEJ6TBAVEW7CT3MWK7P",
+    "intro": "Dependencies, build actions, base images, and registry paths supply code to a release. Pin what you intend to run, inspect the dependency graph, and verify the deployed digest and its provenance at the pipeline boundary.",
+    "prerequisite": "Describe the asset, trust boundary and required protection. Add a negative test showing that an unauthorized outcome is prevented and observable.",
+    "previous": [
+        "security-misconfiguration",
+        "Review A02 Security Misconfiguration"
+    ],
+    "related": [
+        [
+            "cryptographic-failures",
+            "A04 Cryptographic Failures",
+            "Choose the protection and key lifecycle for three stored values."
+        ],
+        [
+            "injection",
+            "A05 Injection: SQL, Command, Template and LDAP",
+            "Specify safe search for a normal product name with punctuation."
+        ],
+        [
+            "insecure-design",
+            "A06 Insecure Design and Business Logic Abuse",
+            "Review gift-credit issuance when a retry uses a new network request ID."
+        ]
+    ],
+    "advanced": {
+        "Why can a production rebuild differ even when staging tested the same source commit?": "A mutable image tag or action tag may resolve to different content, and build-time downloads may also vary. Testing and promoting the same immutable digest closes that release gap.",
+        "Verification": "List inputs to pin and checks to apply on update. Pin the relevant lockfiles, actions, base images and deploy artifacts. Review version changes, advisory and transitive information, and verify actual provenance for the deployed digest."
+    },
+    "ready": [
+        "Review a build with a floating base image and an unreviewed dependency change.",
+        "Why can a production rebuild differ even when staging tested the same source commit?",
+        "Which artifact should be used for a rollback?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Review a build with a floating base image and an unreviewed dependency change.",
+            "label": "A03 Software Supply Chain Failures in practice",
+            "walkthrough": [
+                "Known immutable inputs make source/build relationships traceable. Production uses the exact trusted artifact tested in staging.",
+                "A Git commit is only one part of a build’s input graph."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What should the release gate compare?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A release package is rebuilt using a workflow action’s mutable version label. An attestation exists for the validated CI artifact but production is about to deploy a different digest.",
+            "walkthrough": [
+                "This binds checks to the actual artifact being deployed.",
+                "Consider the alternative “Only equality of user-facing version labels”. Labels can refer to different content.",
+                "What does a dependency lockfile contribute? A recorded dependency resolution that can be reviewed and reproduced under supported tools. It records versions beyond direct declarations."
+            ],
+            "expectedResult": "The candidate digest and its expected trusted build provenance",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test exercises the artifact trust gate?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The gate has to enforce the claim.",
+                "Consider the alternative “Only run one test for the approved artifact”. It does not test refusal."
+            ],
+            "expectedResult": "Offer a candidate whose digest or build identity does not match the expected policy and verify refusal",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which artifact should be used for a rollback?",
+            "hint": "A Git commit is only one part of a build’s input graph.",
+            "answer": "An independently retained approved immutable digest It restores known tested content.",
+            "options": [
+                [
+                    "An independently retained approved immutable digest",
+                    true,
+                    "It restores known tested content."
+                ],
+                [
+                    "A new rebuild from an old floating label",
+                    false,
+                    "Supporting inputs can have changed."
+                ],
+                [
+                    "Any digest with the same tag text",
+                    false,
+                    "The tag may not identify the approved object."
+                ]
+            ],
+            "context": "A release package is rebuilt using a workflow action’s mutable version label. An attestation exists for the validated CI artifact but production is about to deploy a different digest."
+        },
+        {
+            "task": "The release points to an image tagged latest. Which image reference can CI pin to identify the exact reviewed bytes?",
+            "hint": "The gate has to enforce the claim.",
+            "answer": "Pin the approved immutable image digest and verify it under the release policy.",
+            "context": "A release package is rebuilt using a workflow action’s mutable version label. An attestation exists for the validated CI artifact but production is about to deploy a different digest."
+        }
+    ],
+    "points": [
+        "Known immutable inputs make source/build relationships traceable.",
+        "Production uses the exact trusted artifact tested in staging.",
+        "Identify material inputs that can change without source edits."
+    ]
+}

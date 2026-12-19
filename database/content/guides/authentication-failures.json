@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFKG9M507NJ4PWRS5X8E5",
+    "intro": "Authentication security covers sign-in, session maintenance, authenticator changes, and recovery. Give each path appropriate proof and limits. Safe feedback and rate controls can reduce abuse without making normal recovery impossible.",
+    "prerequisite": "Describe the asset, trust boundary and required protection. Add a negative test showing that an unauthorized outcome is prevented and observable.",
+    "previous": [
+        "insecure-design",
+        "Review A06 Insecure Design and Business Logic Abuse"
+    ],
+    "related": [
+        [
+            "integrity-failures",
+            "A08 Software or Data Integrity Failures",
+            "Reject an artifact when its purported approval refers to different bytes."
+        ],
+        [
+            "logging-alerting-failures",
+            "A09 Security Logging and Alerting Failures",
+            "Repair authorization monitoring that sees errors but reaches no operator."
+        ],
+        [
+            "exceptional-conditions",
+            "A10 Mishandling of Exceptional Conditions",
+            "Make an unavailable access verifier deny the protected operation."
+        ]
+    ],
+    "advanced": {
+        "What should the system grant immediately after a privileged user supplies their email address?": "Allow initiation of the recovery process. Grant privileged access only after the recovery proof and credential transition succeed.",
+        "Verification": "Outline assurance and session behavior before and after recovery. Keep the account unprivileged until required identity proof is verified, then replace the factor under policy, revoke or renew applicable sessions, and record safe notifications and audit."
+    },
+    "ready": [
+        "Review a change that lets recovery immediately grant access to a privileged account.",
+        "What should the system grant immediately after a privileged user supplies their email address?",
+        "Why bound repeated attempts?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Review a change that lets recovery immediately grant access to a privileged account.",
+            "label": "A07 Authentication Failures in practice",
+            "walkthrough": [
+                "A request to recover supplies no privileged session. Only verified approved recovery can change the authenticator and apply session controls.",
+                "The assurance of every path to the same privileges matters."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which event should authorize replacing the factor?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A support workflow can reset a staff authentication factor. Product policy requires a verified recovery process and ending previously authenticated admin sessions after replacement.",
+            "walkthrough": [
+                "Initiation does not supply the required proof.",
+                "Consider the alternative “The fact that an account recovery email was requested”. The address alone does not establish control or policy compliance.",
+                "What should happen to prior admin sessions after approved replacement? Revoke them as required by the stated policy. Credential lifecycle changes must update accepted sessions."
+            ],
+            "expectedResult": "Completion of the independently verified recovery process",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What verifies the actual privilege boundary?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It tests whether privilege depends on completed proof.",
+                "Consider the alternative “Only inspect the UI label for the current stage”. Text can disagree with authorization."
+            ],
+            "expectedResult": "Try a protected request in recovery-pending state and after approved completion",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why bound repeated attempts?",
+            "hint": "The assurance of every path to the same privileges matters.",
+            "answer": "Limit automated pressure on authentication and recovery while providing safe feedback Defense includes both verification and abuse controls.",
+            "options": [
+                [
+                    "Limit automated pressure on authentication and recovery while providing safe feedback",
+                    true,
+                    "Defense includes both verification and abuse controls."
+                ],
+                [
+                    "A rate limit replaces required proof",
+                    false,
+                    "It does not establish account ownership."
+                ],
+                [
+                    "A limit makes audit events irrelevant",
+                    false,
+                    "Safe auditing still helps detect issues."
+                ]
+            ],
+            "context": "A support workflow can reset a staff authentication factor. Product policy requires a verified recovery process and ending previously authenticated admin sessions after replacement."
+        },
+        {
+            "task": "An administrator requests recovery but has completed only the first identity check. What access should the session get?",
+            "hint": "It tests whether privilege depends on completed proof.",
+            "answer": "Grant only the recovery workflow access until the full privileged recovery policy is satisfied.",
+            "context": "A support workflow can reset a staff authentication factor. Product policy requires a verified recovery process and ending previously authenticated admin sessions after replacement."
+        }
+    ],
+    "points": [
+        "A request to recover supplies no privileged session.",
+        "Only verified approved recovery can change the authenticator and apply session controls.",
+        "Separate recovery initiation from verified completion."
+    ]
+}

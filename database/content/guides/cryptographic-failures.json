@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFKF0NBY12SWJ8GZDZ8SZ",
+    "intro": "Match a cryptographic primitive to the protection the product needs. Use established password verification, authenticated encryption for recoverable confidential data, and correctly managed keys for cryptographic operations.",
+    "prerequisite": "Describe the asset, trust boundary and required protection. Add a negative test showing that an unauthorized outcome is prevented and observable.",
+    "previous": [
+        "supply-chain-failures",
+        "Review A03 Software Supply Chain Failures"
+    ],
+    "related": [
+        [
+            "injection",
+            "A05 Injection: SQL, Command, Template and LDAP",
+            "Specify safe search for a normal product name with punctuation."
+        ],
+        [
+            "insecure-design",
+            "A06 Insecure Design and Business Logic Abuse",
+            "Review gift-credit issuance when a retry uses a new network request ID."
+        ],
+        [
+            "authentication-failures",
+            "A07 Authentication Failures",
+            "Review a change that lets recovery immediately grant access to a privileged account."
+        ]
+    ],
+    "advanced": {
+        "How can invoices written before key rotation remain readable?": "Keep a key identifier with each encrypted record. Decrypt using the corresponding authorized key and write new values with the active key. Retire old keys only once data and required backups have a verified recovery path.",
+        "Verification": "Draft encryption and rotation rules for the invoices. Choose authenticated encryption and managed purpose-scoped keys, record the key version, update new writes, verify old reads, and re-encrypt or retire old keys under approved lifecycle policy."
+    },
+    "ready": [
+        "Choose the protection and key lifecycle for three stored values.",
+        "How can invoices written before key rotation remain readable?",
+        "Which risk remains when old keys are retained for reads?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose the protection and key lifecycle for three stored values.",
+            "label": "A04 Cryptographic Failures in practice",
+            "walkthrough": [
+                "Use password hashing, authenticated encryption with managed key versions, and digital signatures for publisher-authenticated public content.",
+                "A one-way verifier cannot serve a recoverable-data requirement, and signing does not hide a value."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "How should the reader select its approved decryption key?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A company must keep old confidential invoices readable after routine rotation. New writes should switch immediately to the new key version. An older ciphertext row carries its original key version.",
+            "walkthrough": [
+                "This lets legitimate old records remain readable during migration.",
+                "Consider the alternative “Always attempt only the latest key regardless of record version”. The old ciphertext was encrypted with a different key.",
+                "What primitive fits a recoverable confidential invoice field? Authenticated encryption using an approved library and key lifecycle. It protects confidentiality and integrity while allowing authorized recovery."
+            ],
+            "expectedResult": "Resolve the stored key version through a trusted key-management policy",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which check shows the rotation actually took effect?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It verifies rollout and backwards compatibility.",
+                "Consider the alternative “Check only a configuration file says rotated”. Running workers might hold prior settings."
+            ],
+            "expectedResult": "Confirm new writes use the new version and approved reads still handle old fixtures",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which risk remains when old keys are retained for reads?",
+            "hint": "A one-way verifier cannot serve a recoverable-data requirement, and signing does not hide a value.",
+            "answer": "Their scope and lifetime still need protection and a documented retirement policy Retained keys remain capable of accessing historical records.",
+            "options": [
+                [
+                    "Their scope and lifetime still need protection and a documented retirement policy",
+                    true,
+                    "Retained keys remain capable of accessing historical records."
+                ],
+                [
+                    "They should be copied into diagnostic logs to show they are active",
+                    false,
+                    "That exposes the key material."
+                ],
+                [
+                    "Read support makes access controls unnecessary",
+                    false,
+                    "Decryption still requires authorization."
+                ]
+            ],
+            "context": "A company must keep old confidential invoices readable after routine rotation. New writes should switch immediately to the new key version. An older ciphertext row carries its original key version."
+        },
+        {
+            "task": "A login password and a report note both need at-rest protection. Which remains recoverable by the application?",
+            "hint": "It verifies rollout and backwards compatibility.",
+            "answer": "The report note can use managed authenticated encryption if reads are required. Store only an appropriate password hash for the password.",
+            "context": "A company must keep old confidential invoices readable after routine rotation. New writes should switch immediately to the new key version. An older ciphertext row carries its original key version."
+        }
+    ],
+    "points": [
+        "Use password hashing, authenticated encryption with managed key versions, and digital signatures for publisher-authenticated public content.",
+        "Pick the protection for each asset and define who can use its secrets.",
+        "Plan how to detect and read older ciphertext during rotation."
+    ]
+}

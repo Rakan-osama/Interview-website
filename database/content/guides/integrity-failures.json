@@ -1,0 +1,118 @@
+{
+    "source": "01M7RMFKGNQZW1J6HTVNCRX5J0",
+    "intro": "An artifact digest identifies bytes. The verifier also needs trusted evidence about which digest was approved and how it was produced. A syntactically valid receipt must match the artifact and approved provenance before admission.",
+    "prerequisite": "Describe the asset, trust boundary and required protection. Add a negative test showing that an unauthorized outcome is prevented and observable.",
+    "previous": [
+        "authentication-failures",
+        "Review A07 Authentication Failures"
+    ],
+    "related": [
+        [
+            "logging-alerting-failures",
+            "A09 Security Logging and Alerting Failures",
+            "Repair authorization monitoring that sees errors but reaches no operator."
+        ],
+        [
+            "exceptional-conditions",
+            "A10 Mishandling of Exceptional Conditions",
+            "Make an unavailable access verifier deny the protected operation."
+        ],
+        [
+            "browser-and-server-boundaries",
+            "XSS, CSRF, CORS, CSP and SSRF Together",
+            "Choose the required controls for a browser dashboard and a server-side partner lookup."
+        ]
+    ],
+    "advanced": {
+        "Is a valid attestation sufficient if it names a different artifact digest?": "The candidate must match the attested digest. A policy-verified proof for other bytes cannot approve this artifact."
+    },
+    "ready": [
+        "Reject an artifact when its purported approval refers to different bytes.",
+        "Is a valid attestation sufficient if it names a different artifact digest?",
+        "What differs between integrity and functionality?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Reject an artifact when its purported approval refers to different bytes.",
+            "label": "A08 Software or Data Integrity Failures in practice",
+            "walkthrough": [
+                "The initial version accepts a valid proof belonging to another artifact. The corrected version requires the verified proof and the matching artifact digest.",
+                "The verifier result and the artifact-to-proof binding are separate conditions."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Can the verified evidence for d1 authorize d2?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A deployment has trusted verification policy for approved build identity and an attestation containing digest d1. The registry tag now points to digest d2.",
+            "walkthrough": [
+                "Provenance for one artifact cannot authorize different bytes.",
+                "Consider the alternative “Yes if both share the same mutable tag”. A tag is not a content identity.",
+                "What must also be checked about provenance? The expected issuer and build identity or policy conditions. A digest match alone does not establish an authorized build."
+            ],
+            "expectedResult": "No, match the immutable subject digest before admission",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which negative fixture checks the exact binding?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Proof authenticity remains valid while subject mismatch is exercised.",
+                "Consider the alternative “Only supply malformed proof text”. That tests parsing rather than subject matching."
+            ],
+            "expectedResult": "Supply valid trusted proof for a different digest and verify admission denies it",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 6 so the program produces the target output. Reject an artifact when its purported approval refers to different bytes.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction acceptsArtifact(bool $verifiedProof, string $approvedDigest, string $candidate): bool\n{\n    /* TODO: restore the missing statement */\n}\n$approved = 'approved package fixture';\n$digest = hash('sha256', $approved);\nforeach ([[true, $approved], [true, $approved . ' changed'], [false, $approved]] as [$verified, $package]) {\n    echo acceptsArtifact($verified, $digest, $package) ? 'accept' : 'reject', PHP_EOL;\n}\n",
+            "expected": "accept\nreject\nreject",
+            "hint": "The verifier result and the artifact-to-proof binding are separate conditions.",
+            "answer": "Restore the statement on line 6 and trace its effect on the result. The initial version accepts a valid proof belonging to another artifact. The corrected version requires the verified proof and the matching artifact digest.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction acceptsArtifact(bool $verifiedProof, string $approvedDigest, string $candidate): bool\n{\n    return $verifiedProof && hash_equals($approvedDigest, hash('sha256', $candidate));\n}\n$approved = 'approved package fixture';\n$digest = hash('sha256', $approved);\nforeach ([[true, $approved], [true, $approved . ' changed'], [false, $approved]] as [$verified, $package]) {\n    echo acceptsArtifact($verified, $digest, $package) ? 'accept' : 'reject', PHP_EOL;\n}\n"
+        },
+        {
+            "task": "What differs between integrity and functionality?",
+            "hint": "The verifier result and the artifact-to-proof binding are separate conditions.",
+            "answer": "Integrity verifies the relevant bytes/authority; tests establish behavior under covered cases Both can be required independently.",
+            "options": [
+                [
+                    "Integrity verifies the relevant bytes/authority; tests establish behavior under covered cases",
+                    true,
+                    "Both can be required independently."
+                ],
+                [
+                    "An attestation makes all functional tests pass",
+                    false,
+                    "Behavior is separate."
+                ],
+                [
+                    "Passing tests prove provenance by themselves",
+                    false,
+                    "They do not identify origin."
+                ]
+            ],
+            "context": "A deployment has trusted verification policy for approved build identity and an attestation containing digest d1. The registry tag now points to digest d2."
+        },
+        {
+            "task": "An approval references digest A but the candidate artifact has digest B. Should release continue?",
+            "hint": "Proof authenticity remains valid while subject mismatch is exercised.",
+            "answer": "Reject the release and require verified approval for its actual digest.",
+            "context": "A deployment has trusted verification policy for approved build identity and an attestation containing digest d1. The registry tag now points to digest d2."
+        }
+    ],
+    "points": [
+        "Run matching and unrelated synthetic digests against a verified attestation result.",
+        "Require equality between the expected and observed digest after the mock verification step.",
+        "The candidate must match the attested digest."
+    ]
+}

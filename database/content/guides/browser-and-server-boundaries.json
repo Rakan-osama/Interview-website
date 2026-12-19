@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFKHW6KX0CY32XSVR561D",
+    "intro": "Browser CORS policy governs cross-origin response access. Application security decides request intent, authority, and durable effects. Server-initiated fetches have their own outbound destination and resource controls.",
+    "prerequisite": "Describe the asset, trust boundary and required protection. Add a negative test showing that an unauthorized outcome is prevented and observable.",
+    "previous": [
+        "exceptional-conditions",
+        "Review A10 Mishandling of Exceptional Conditions"
+    ],
+    "related": [
+        [
+            "exceptional-conditions",
+            "A10 Mishandling of Exceptional Conditions",
+            "Make an unavailable access verifier deny the protected operation."
+        ],
+        [
+            "logging-alerting-failures",
+            "A09 Security Logging and Alerting Failures",
+            "Repair authorization monitoring that sees errors but reaches no operator."
+        ],
+        [
+            "integrity-failures",
+            "A08 Software or Data Integrity Failures",
+            "Reject an artifact when its purported approval refers to different bytes."
+        ]
+    ],
+    "advanced": {
+        "Does allowing the dashboard origin decide whether a user can change account settings or whether the server can fetch a partner URL?": "The mutation still needs CSRF and account authorization checks. Server egress has its own destination policy.",
+        "Verification": "Describe one rule per boundary for this dashboard. Enforce approved browser response access using CORS, account mutation intent and authority using application checks, and known outbound origins through trusted server configuration and egress policy."
+    },
+    "ready": [
+        "Choose the required controls for a browser dashboard and a server-side partner lookup.",
+        "Does allowing the dashboard origin decide whether a user can change account settings or whether the server can fetch a partner URL?",
+        "Does browser CORS limit where the backend itself may fetch?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose the required controls for a browser dashboard and a server-side partner lookup.",
+            "label": "XSS, CSRF, CORS, CSP and SSRF Together in practice",
+            "walkthrough": [
+                "The browser receives only allowed cross-origin responses. Mutations enforce intent and ownership. Server fetches reach only approved destinations under bounds.",
+                "A single origin-header rule cannot enforce three different trust decisions."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which control governs cross-origin response visibility to UI script?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A same-site web UI uses cookies and calls a separate backend origin. It updates preferences and can ask the backend to fetch a configured supplier snapshot. Both flows need independent tests.",
+            "walkthrough": [
+                "It describes permitted reading of cross-origin responses.",
+                "Consider the alternative “The supplier egress allowlist”. That governs backend network calls.",
+                "Which check directly applies to settings mutation intent? The supported CSRF rule alongside authentication and object authorization. The authenticated session alone does not prove the action was initiated as intended."
+            ],
+            "expectedResult": "CORS configuration evaluated by the browser",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which pair of tests isolates state and outbound effect?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Each protects a separate observable effect.",
+                "Consider the alternative “Only compare response headers for two success cases”. It omits failed effects."
+            ],
+            "expectedResult": "Reject an invalid mutation without writes and reject an unapproved synthetic outbound target without calling the fake",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Does browser CORS limit where the backend itself may fetch?",
+            "hint": "A single origin-header rule cannot enforce three different trust decisions.",
+            "answer": "No, apply the backend’s outbound policy separately The server is responsible for its actual network requests.",
+            "options": [
+                [
+                    "No, apply the backend’s outbound policy separately",
+                    true,
+                    "The server is responsible for its actual network requests."
+                ],
+                [
+                    "Yes, the configured frontend origin is the only reachable provider",
+                    false,
+                    "These are different trust contexts."
+                ],
+                [
+                    "Yes, if the frontend uses a secure cookie",
+                    false,
+                    "Cookie protection does not implement server egress controls."
+                ]
+            ],
+            "context": "A same-site web UI uses cookies and calls a separate backend origin. It updates preferences and can ask the backend to fetch a configured supplier snapshot. Both flows need independent tests."
+        },
+        {
+            "task": "A report lookup allows only its registered partner host. The client supplies a different URL. What should happen before any request is sent?",
+            "hint": "Each protects a separate observable effect.",
+            "answer": "Reject the destination. Validate outbound destinations using the applicable allowlist and egress rules.",
+            "context": "A same-site web UI uses cookies and calls a separate backend origin. It updates preferences and can ask the backend to fetch a configured supplier snapshot. Both flows need independent tests."
+        }
+    ],
+    "points": [
+        "The browser receives only allowed cross-origin responses.",
+        "Mutations enforce intent and ownership.",
+        "Server fetches reach only approved destinations under bounds."
+    ]
+}

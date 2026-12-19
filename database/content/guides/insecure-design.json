@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFKFTJ1TBK2BD6136ZW8Z",
+    "intro": "A design can violate a business invariant even when its inputs are valid. Express permission, capacity, sequence, and one-time effects as rules the system must enforce, then verify representative interleavings and failures.",
+    "prerequisite": "Describe the asset, trust boundary and required protection. Add a negative test showing that an unauthorized outcome is prevented and observable.",
+    "previous": [
+        "injection",
+        "Review A05 Injection: SQL, Command, Template and LDAP"
+    ],
+    "related": [
+        [
+            "authentication-failures",
+            "A07 Authentication Failures",
+            "Review a change that lets recovery immediately grant access to a privileged account."
+        ],
+        [
+            "integrity-failures",
+            "A08 Software or Data Integrity Failures",
+            "Reject an artifact when its purported approval refers to different bytes."
+        ],
+        [
+            "logging-alerting-failures",
+            "A09 Security Logging and Alerting Failures",
+            "Repair authorization monitoring that sees errors but reaches no operator."
+        ]
+    ],
+    "advanced": {
+        "Which uniqueness key protects the welcome credit when two sessions submit different request IDs?": "Use the account and applicable offer or campaign identity. The database should commit the claim and the credit together.",
+        "Verification": "Propose the shared design rule for a one-time benefit. Apply actor and eligibility checks, then insert under a unique business effect identity and commit related work atomically. Repeated calls resolve the existing result."
+    },
+    "ready": [
+        "Review gift-credit issuance when a retry uses a new network request ID.",
+        "Which uniqueness key protects the welcome credit when two sessions submit different request IDs?",
+        "Which two experiments distinguish correctness and over-restriction?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Review gift-credit issuance when a retry uses a new network request ID.",
+            "label": "A06 Insecure Design and Business Logic Abuse in practice",
+            "walkthrough": [
+                "One welcome credit can post per eligible account across sessions, retries, and device changes.",
+                "Think in terms of how many credits the account may have, independent of what a UI lets a customer click."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What is the actual business identity of the effect?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An authenticated store account may receive a one-time introductory benefit. A browser-only control blocks a second click but the backend checks unique HTTP request IDs only.",
+            "walkthrough": [
+                "Each eligible account may receive its logical benefit once.",
+                "Consider the alternative “The current request ID by itself”. Separately valid requests can use different IDs.",
+                "Where should the rule be enforced? At the durable business write boundary used by all clients. It sees concurrent requests and guards the eventual effect."
+            ],
+            "expectedResult": "Account plus the particular one-time benefit program",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What evidence belongs in the release criteria?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It verifies user-visible effects.",
+                "Consider the alternative “That the UI button color changed”. Presentation does not establish authority."
+            ],
+            "expectedResult": "Exact final credits and authorized decision under concurrency and retry",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which two experiments distinguish correctness and over-restriction?",
+            "hint": "Think in terms of how many credits the account may have, independent of what a UI lets a customer click.",
+            "answer": "Permit distinct eligible accounts, but run simultaneous claims within one account The key must be scoped correctly and enforced.",
+            "options": [
+                [
+                    "Permit distinct eligible accounts, but run simultaneous claims within one account",
+                    true,
+                    "The key must be scoped correctly and enforced."
+                ],
+                [
+                    "Try the same rejected malformed request twice",
+                    false,
+                    "It cannot exercise valid concurrent effects."
+                ],
+                [
+                    "Disable the benefit and verify everyone is rejected",
+                    false,
+                    "The legitimate outcome must remain available."
+                ]
+            ],
+            "context": "An authenticated store account may receive a one-time introductory benefit. A browser-only control blocks a second click but the backend checks unique HTTP request IDs only."
+        },
+        {
+            "task": "The same approved gift is retried with a new transport request ID. Which identity prevents a second gift issuance?",
+            "hint": "It verifies user-visible effects.",
+            "answer": "Use the durable gift operation or approval ID with a uniqueness rule.",
+            "context": "An authenticated store account may receive a one-time introductory benefit. A browser-only control blocks a second click but the backend checks unique HTTP request IDs only."
+        }
+    ],
+    "points": [
+        "One welcome credit can post per eligible account across sessions, retries, and device changes.",
+        "Write the rule at the business identity level.",
+        "Enforce it in a shared durable write boundary."
+    ]
+}

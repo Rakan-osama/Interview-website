@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFKE5X54P4G9EXKG3Y2P8",
+    "intro": "Safe code can be exposed by unsafe deployment settings. Keep production defaults deliberate, verify each environment’s effective configuration, and exercise customer-visible behavior after deployment.",
+    "prerequisite": "Describe the asset, trust boundary and required protection. Add a negative test showing that an unauthorized outcome is prevented and observable.",
+    "previous": [
+        "broken-access-control",
+        "Review A01 Broken Access Control"
+    ],
+    "related": [
+        [
+            "supply-chain-failures",
+            "A03 Software Supply Chain Failures",
+            "Review a build with a floating base image and an unreviewed dependency change."
+        ],
+        [
+            "cryptographic-failures",
+            "A04 Cryptographic Failures",
+            "Choose the protection and key lifecycle for three stored values."
+        ],
+        [
+            "injection",
+            "A05 Injection: SQL, Command, Template and LDAP",
+            "Specify safe search for a normal product name with punctuation."
+        ]
+    ],
+    "advanced": {
+        "What evidence confirms the deployment uses safe settings?": "Check effective production debug configuration, verify the error response through HTTP, and use permission checks for approved and out-of-scope worker operations.",
+        "Verification": "Draft runtime rules and acceptance evidence. Specify production-safe error handling, required least-privilege roles, and environment validation. Verify effective configuration and controlled outcomes through the deployed entry point."
+    },
+    "ready": [
+        "Review a release configuration with debug output and overly broad service permissions.",
+        "What evidence confirms the deployment uses safe settings?",
+        "What should least privilege apply to?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Review a release configuration with debug output and overly broad service permissions.",
+            "label": "A02 Security Misconfiguration in practice",
+            "walkthrough": [
+                "Production uses safe error rendering and scoped worker rights. Operations can still correlate an incident from protected logs.",
+                "Compare the running deployment’s actual behavior against its environment contract."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What can explain different security behavior from one image?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A preview and a production instance use the same image. Preview is allowed detailed errors behind a restricted environment. Production should show a generic response and safe internal logs.",
+            "walkthrough": [
+                "Build identity does not fix every deployment setting.",
+                "Consider the alternative “Identical image bytes necessarily guarantee identical exposed runtime state”. External configuration can change execution.",
+                "Which proof detects leaked public diagnostics? Trigger a controlled production-like request failure and examine the actual response. It crosses the deployed presentation boundary."
+            ],
+            "expectedResult": "Environment configuration and runtime permissions can differ",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What is a useful public error body?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It supports users and operators without exposing stack details.",
+                "Consider the alternative “A full trace and unfiltered request settings”. They may reveal internal implementation or secrets."
+            ],
+            "expectedResult": "A generic response with an optional safe correlation ID",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should least privilege apply to?",
+            "hint": "Compare the running deployment’s actual behavior against its environment contract.",
+            "answer": "The worker’s actual operations and resource scope Its access should match the job’s requirements.",
+            "options": [
+                [
+                    "The worker’s actual operations and resource scope",
+                    true,
+                    "Its access should match the job’s requirements."
+                ],
+                [
+                    "The service’s entire cloud role if some files are private",
+                    false,
+                    "Private data still needs scoped IAM."
+                ],
+                [
+                    "Only the displayed bucket name",
+                    false,
+                    "A name does not configure permissions."
+                ]
+            ],
+            "context": "A preview and a production instance use the same image. Preview is allowed detailed errors behind a restricted environment. Production should show a generic response and safe internal logs."
+        },
+        {
+            "task": "A production request hits an unexpected exception. Which details should the response include?",
+            "hint": "It supports users and operators without exposing stack details.",
+            "answer": "Return a generic error and a correlation ID if supported. Keep sensitive diagnostic details in restricted logs.",
+            "context": "A preview and a production instance use the same image. Preview is allowed detailed errors behind a restricted environment. Production should show a generic response and safe internal logs."
+        }
+    ],
+    "points": [
+        "Production uses safe error rendering and scoped worker rights.",
+        "Operations can still correlate an incident from protected logs.",
+        "Propose minimal environment and role changes."
+    ]
+}

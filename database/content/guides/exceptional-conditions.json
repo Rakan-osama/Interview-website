@@ -1,0 +1,118 @@
+{
+    "source": "01M7RMFKHG4J2YCAH36V49BK1Z",
+    "intro": "An exceptional condition must produce a defined state and release owned resources. For security decisions, an unavailable authority should fail safely under policy. Preserve an observable failure so an operator can distinguish outage from a valid denial.",
+    "prerequisite": "Describe the asset, trust boundary and required protection. Add a negative test showing that an unauthorized outcome is prevented and observable.",
+    "previous": [
+        "logging-alerting-failures",
+        "Review A09 Security Logging and Alerting Failures"
+    ],
+    "related": [
+        [
+            "browser-and-server-boundaries",
+            "XSS, CSRF, CORS, CSP and SSRF Together",
+            "Choose the required controls for a browser dashboard and a server-side partner lookup."
+        ],
+        [
+            "logging-alerting-failures",
+            "A09 Security Logging and Alerting Failures",
+            "Repair authorization monitoring that sees errors but reaches no operator."
+        ],
+        [
+            "integrity-failures",
+            "A08 Software or Data Integrity Failures",
+            "Reject an artifact when its purported approval refers to different bytes."
+        ]
+    ],
+    "advanced": {
+        "What is the distinction between a false result and a temporary verifier outage?": "Both prevent the protected action. An explicit denial and an unavailable decision can produce different responses and operator telemetry."
+    },
+    "ready": [
+        "Make an unavailable access verifier deny the protected operation.",
+        "What is the distinction between a false result and a temporary verifier outage?",
+        "What should happen if work acquired a temporary scoped resource before failure?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Make an unavailable access verifier deny the protected operation.",
+            "label": "A10 Mishandling of Exceptional Conditions in practice",
+            "walkthrough": [
+                "The initial version treats a verifier outage as permission. The corrected version returns unavailable while preserving both ordinary outcomes.",
+                "Use a distinct result to keep operational visibility while denying the protected effect."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What outcome fits the timeout?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A privileged export checks current role information from a required authority. That authority times out. The policy requires current proof and distinguishes denial from temporary dependency outage.",
+            "walkthrough": [
+                "No valid current authority is available.",
+                "Consider the alternative “Proceed using a broad default grant”. That would approve work with no evidence.",
+                "Which observation helps distinguish outage from a deliberate denial? A reviewed dependency outcome category and correlation ID. Diagnostics should show the difference safely."
+            ],
+            "expectedResult": "Fail the protected operation safely and report temporary unavailability",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test challenges partial effects?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It covers the boundary between transient and durable effects.",
+                "Consider the alternative “Only use a known permission denial before any work”. That never reaches the exceptional path."
+            ],
+            "expectedResult": "Force failure after acquisition but before commit and verify no published export plus appropriate cleanup",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 9 so the program produces the target output. Make an unavailable access verifier deny the protected operation.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nclass VerifierUnavailable extends RuntimeException {}\n\nfunction accessDecision(callable $verify): string\n{\n    try {\n        /* TODO: restore the missing statement */\n    } catch (VerifierUnavailable) {\n        return 'unavailable';\n    }\n}\n$checks = [fn () => true, fn () => false, fn () => throw new VerifierUnavailable('fixture')];\nforeach ($checks as $check) {\n    $decision = accessDecision($check);\n    echo $decision, ': ', $decision === 'allow' ? 'execute' : 'skip', PHP_EOL;\n}\n",
+            "expected": "allow: execute\ndeny: skip\nunavailable: skip",
+            "hint": "Use a distinct result to keep operational visibility while denying the protected effect.",
+            "answer": "Restore the statement on line 9 and trace its effect on the result. The initial version treats a verifier outage as permission. The corrected version returns unavailable while preserving both ordinary outcomes.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nclass VerifierUnavailable extends RuntimeException {}\n\nfunction accessDecision(callable $verify): string\n{\n    try {\n        return $verify() === true ? 'allow' : 'deny';\n    } catch (VerifierUnavailable) {\n        return 'unavailable';\n    }\n}\n$checks = [fn () => true, fn () => false, fn () => throw new VerifierUnavailable('fixture')];\nforeach ($checks as $check) {\n    $decision = accessDecision($check);\n    echo $decision, ': ', $decision === 'allow' ? 'execute' : 'skip', PHP_EOL;\n}\n"
+        },
+        {
+            "task": "What should happen if work acquired a temporary scoped resource before failure?",
+            "hint": "Use a distinct result to keep operational visibility while denying the protected effect.",
+            "answer": "Clean it up under the documented lifecycle and preserve the failure Cleanup and diagnostics both matter.",
+            "options": [
+                [
+                    "Clean it up under the documented lifecycle and preserve the failure",
+                    true,
+                    "Cleanup and diagnostics both matter."
+                ],
+                [
+                    "Leave it active until a successful request reuses it",
+                    false,
+                    "That can expose or leak owned resources."
+                ],
+                [
+                    "Mark the operation successful after cleanup",
+                    false,
+                    "Cleanup does not establish the requested effect."
+                ]
+            ],
+            "context": "A privileged export checks current role information from a required authority. That authority times out. The policy requires current proof and distinguishes denial from temporary dependency outage."
+        },
+        {
+            "task": "The authorization verifier times out before returning a decision. May the refund transition run?",
+            "hint": "It covers the boundary between transient and durable effects.",
+            "answer": "No. Block the protected transition and return the documented verification-unavailable outcome.",
+            "context": "A privileged export checks current role information from a required authority. That authority times out. The policy requires current proof and distinguishes denial from temporary dependency outage."
+        }
+    ],
+    "points": [
+        "Run valid allow, valid deny and a verifier exception.",
+        "Return the explicit unavailable outcome on exception.",
+        "Both prevent the protected action."
+    ]
+}

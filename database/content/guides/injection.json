@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFKFC1DMDMYZW4S5NX065",
+    "intro": "Injection defense preserves the boundary between instructions and data. Bind values for SQL. Use explicit approved mapping for query structure and structured non-shell APIs for process arguments. A single escaping function does not cover every interpreter.",
+    "prerequisite": "Describe the asset, trust boundary and required protection. Add a negative test showing that an unauthorized outcome is prevented and observable.",
+    "previous": [
+        "cryptographic-failures",
+        "Review A04 Cryptographic Failures"
+    ],
+    "related": [
+        [
+            "insecure-design",
+            "A06 Insecure Design and Business Logic Abuse",
+            "Review gift-credit issuance when a retry uses a new network request ID."
+        ],
+        [
+            "authentication-failures",
+            "A07 Authentication Failures",
+            "Review a change that lets recovery immediately grant access to a privileged account."
+        ],
+        [
+            "integrity-failures",
+            "A08 Software or Data Integrity Failures",
+            "Reject an artifact when its purported approval refers to different bytes."
+        ]
+    ],
+    "advanced": {
+        "Can a placeholder parameter replace an entire ORDER BY clause?": "Use a fixed application mapping for supported sort clauses. Bind the display name as a scalar value in the WHERE condition.",
+        "Verification": "The search endpoint accepts sort=price or sort=name. A caller submits sort=description. Should the query builder use that column? Reject the unsupported sort or apply the documented default. Build ORDER BY only from the server-owned map of allowed columns."
+    },
+    "ready": [
+        "Specify safe search for a normal product name with punctuation.",
+        "Can a placeholder parameter replace an entire ORDER BY clause?",
+        "What should a separate image-conversion operation prefer?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Specify safe search for a normal product name with punctuation.",
+            "label": "A05 Injection: SQL, Command, Template and LDAP in practice",
+            "walkthrough": [
+                "A normal apostrophe-containing name matches literally under both accepted sort choices. Unsupported choices are rejected by the contract.",
+                "Bound values and fixed structure are complementary controls at this boundary."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What should a normal search string use?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A reporting API supports two documented column orders and an exact search value. The database driver supports data parameters. The team wants to allow free-form field or order strings through a parameter.",
+            "walkthrough": [
+                "The driver treats it as data.",
+                "Consider the alternative “A substituted identifier in the ORDER BY clause”. That is unrelated to the search value.",
+                "How should the two allowed order modes work? Select matching fixed query clauses through a server-owned allowlist. Value binding does not supply arbitrary SQL structure."
+            ],
+            "expectedResult": "A prepared statement value binding",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which regression tests the business contract in this search?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The tests cover route behavior without making inputs executable.",
+                "Consider the alternative “Only verify SELECT statements compile with no records”. That misses value semantics and field policy."
+            ],
+            "expectedResult": "Test literal punctuation, supported orders, and server rejection of an unsupported option",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should a separate image-conversion operation prefer?",
+            "hint": "Bound values and fixed structure are complementary controls at this boundary.",
+            "answer": "A typed image library or fixed program and structured validated arguments Those options avoid building interpreter text with ordinary data.",
+            "options": [
+                [
+                    "A typed image library or fixed program and structured validated arguments",
+                    true,
+                    "Those options avoid building interpreter text with ordinary data."
+                ],
+                [
+                    "Reuse SQL quoting for conversion arguments",
+                    false,
+                    "Interpreter boundaries need their own handling."
+                ],
+                [
+                    "Approve arbitrary executable flags based on a filename suffix",
+                    false,
+                    "The scope of allowed operations remains unchecked."
+                ]
+            ],
+            "context": "A reporting API supports two documented column orders and an exact search value. The database driver supports data parameters. The team wants to allow free-form field or order strings through a parameter."
+        },
+        {
+            "task": "Search must match the normal product name Baker's Tray. How should the name reach the SQL query?",
+            "hint": "The tests cover route behavior without making inputs executable.",
+            "answer": "Pass it as the value of a bound parameter while keeping SQL structure fixed.",
+            "context": "A reporting API supports two documented column orders and an exact search value. The database driver supports data parameters. The team wants to allow free-form field or order strings through a parameter."
+        }
+    ],
+    "points": [
+        "A normal apostrophe-containing name matches literally under both accepted sort choices.",
+        "Unsupported choices are rejected by the contract.",
+        "Keep the display string in the bound `:name` data parameter."
+    ]
+}

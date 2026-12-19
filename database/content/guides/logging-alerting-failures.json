@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFKH3AMMW4GQKEH5RE775",
+    "intro": "Security events need enough context and operational routing to trigger a response. Avoid credentials and raw sensitive payloads. Alert on meaningful patterns, verify receipt, and attach an owner and a next action.",
+    "prerequisite": "Describe the asset, trust boundary and required protection. Add a negative test showing that an unauthorized outcome is prevented and observable.",
+    "previous": [
+        "integrity-failures",
+        "Review A08 Software or Data Integrity Failures"
+    ],
+    "related": [
+        [
+            "exceptional-conditions",
+            "A10 Mishandling of Exceptional Conditions",
+            "Make an unavailable access verifier deny the protected operation."
+        ],
+        [
+            "browser-and-server-boundaries",
+            "XSS, CSRF, CORS, CSP and SSRF Together",
+            "Choose the required controls for a browser dashboard and a server-side partner lookup."
+        ],
+        [
+            "integrity-failures",
+            "A08 Software or Data Integrity Failures",
+            "Reject an artifact when its purported approval refers to different bytes."
+        ]
+    ],
+    "advanced": {
+        "What should a security operator receive during a burst of repeated export denials?": "Give the operator the relevant rate, time window, identifier scope, action and correlation references under controlled access. The alert should describe the first investigation step and avoid raw credentials.",
+        "Verification": "Specify a safe event and identify one alert threshold. Record time, scope, action, result and safe correlation. Define a scoped rate or pattern with owner and response steps, and validate its routing."
+    },
+    "ready": [
+        "Repair authorization monitoring that sees errors but reaches no operator.",
+        "What should a security operator receive during a burst of repeated export denials?",
+        "Which data is normally inappropriate in general logs?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Repair authorization monitoring that sees errors but reaches no operator.",
+            "label": "A09 Security Logging and Alerting Failures in practice",
+            "walkthrough": [
+                "Unusual denied actions reach the assigned responder with enough safe context for triage. Raw authorization material is excluded.",
+                "Logging an event and independently verifying alert delivery answer different questions."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which field helps make that distinction?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A fraud review sees a spike in rejected approvals. Logs contain a request ID and status only. The product needs to distinguish permission denials from temporary upstream failure.",
+            "walkthrough": [
+                "Operators can identify different classes of rejected work.",
+                "Consider the alternative “The entire credential material”. It exposes secrets and does not define failure category.",
+                "What must be proven about alerting? A representative event reaches the owner with the intended threshold and context. Log ingestion alone does not guarantee response routing."
+            ],
+            "expectedResult": "A reviewed categorized failure reason with action and outcome",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should the runbook link?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The alert needs an actionable response.",
+                "Consider the alternative “Only the full source repository tree”. It does not specify the next action."
+            ],
+            "expectedResult": "Signals, expected owner, triage steps and tested escalation",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which data is normally inappropriate in general logs?",
+            "hint": "Logging an event and independently verifying alert delivery answer different questions.",
+            "answer": "Raw session, reset, or Authorization credentials They may grant authority if disclosed.",
+            "options": [
+                [
+                    "Raw session, reset, or Authorization credentials",
+                    true,
+                    "They may grant authority if disclosed."
+                ],
+                [
+                    "A safe request correlation identity",
+                    false,
+                    "It can support investigation."
+                ],
+                [
+                    "A categorical result code",
+                    false,
+                    "It can assist detection without exposing credentials."
+                ]
+            ],
+            "context": "A fraud review sees a spike in rejected approvals. Logs contain a request ID and status only. The product needs to distinguish permission denials from temporary upstream failure."
+        },
+        {
+            "task": "A test event exceeds the configured authorization-denial threshold. What side effect proves the alert reaches operations?",
+            "hint": "The alert needs an actionable response.",
+            "answer": "The configured on-call route receives and can acknowledge the alert.",
+            "context": "A fraud review sees a spike in rejected approvals. Logs contain a request ID and status only. The product needs to distinguish permission denials from temporary upstream failure."
+        }
+    ],
+    "points": [
+        "Unusual denied actions reach the assigned responder with enough safe context for triage.",
+        "Raw authorization material is excluded.",
+        "Choose safe action, outcome and correlation fields."
+    ]
+}
