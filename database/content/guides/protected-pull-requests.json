@@ -1,0 +1,111 @@
+{
+    "source": "01M80FTQGHDAACK4A6F9ZFY35J",
+    "intro": "A pull request collects evidence for a particular change. Branch protection enforces the conditions server-side. When two approved changes interact, the integration candidate also needs testing.",
+    "prerequisite": "Trace a reviewed revision into a uniquely identifiable artifact. Verify which checks ran and how a deployment can return to a known good artifact.",
+    "previous": [
+        "git-objects-history",
+        "Review Git Objects, Staging, and Recoverable History"
+    ],
+    "related": [
+        [
+            "container-image-model",
+            "Images, Containers, Layers, and Build Context",
+            "Keep private and unnecessary fixtures out of a build and predict what survives container replacement."
+        ],
+        [
+            "multistage-build-cache",
+            "Production Multi-stage Dockerfiles and Build Cache",
+            "Repair a PHP image build that reinstalls dependencies on every source edit and ships build tools."
+        ],
+        [
+            "container-runtime-safety",
+            "Container Runtime Security, Configuration, Signals, and Health",
+            "Preserve the report job’s required writes while removing broad container privileges."
+        ]
+    ],
+    "advanced": {
+        "How do tests cover two individually passing pull requests that interact badly?": "Test the merge candidate including earlier queued changes and require the check before final merge. If the combination fails, investigate or remove the offending candidate under the documented process.",
+        "Verification": "Write a policy that prevents PR 15 from merging until it passes on the new schema. Require successful data-contract on the current integration candidate plus approval and restrict direct writes. Configure the queue-triggered workflow and keep the required check name consistent."
+    },
+    "ready": [
+        "Close the gap between tests on a PR and tests on the code that reaches main.",
+        "How do tests cover two individually passing pull requests that interact badly?",
+        "Which rule closes the bypass for ordinary direct pushes?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Close the gap between tests on a PR and tests on the code that reaches main.",
+            "label": "Branch Protection and Pull Request Workflows in practice",
+            "walkthrough": [
+                "Integration is blocked when B fails against the updated base, even though its original checks passed.",
+                "Think about the content being certified by each successful check."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which success would justify integrating PR 15 under a fresh-check rule?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "The new schema from PR 14 merges first. PR 15 passed data-contract on the old base. The new merge queue has no check result on its merge group.",
+            "walkthrough": [
+                "That is the schema the integrated change uses.",
+                "Consider the alternative “A rerun passes for the original old-base SHA.”. It still exercises the old schema.",
+                "Which workflow event starts checks for the GitHub merge group? merge_group. The queue has its own test candidate and event."
+            ],
+            "expectedResult": "data-contract passes for the integration candidate containing PR 14.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "When is dismissing stale approval useful?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The prior review applied to different content.",
+                "Consider the alternative “Every time an unchanged CI job is rerun.”. A rerun alone need not change the diff."
+            ],
+            "expectedResult": "After the reviewed diff changes.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which rule closes the bypass for ordinary direct pushes?",
+            "hint": "Think about the content being certified by each successful check.",
+            "answer": "Require a PR for protected branch updates and restrict bypass. The server enforces the path for updates.",
+            "options": [
+                [
+                    "Require a PR for protected branch updates and restrict bypass.",
+                    true,
+                    "The server enforces the path for updates."
+                ],
+                [
+                    "Require PRs in a CONTRIBUTING file.",
+                    false,
+                    "That communicates policy but does not enforce it."
+                ],
+                [
+                    "Apply a PR label after the tests finish.",
+                    false,
+                    "A direct push has no PR label."
+                ]
+            ],
+            "context": "The new schema from PR 14 merges first. PR 15 passed data-contract on the old base. The new merge queue has no check result on its merge group."
+        },
+        {
+            "task": "A pull request passed against yesterday’s main. Today main changes a shared API. Which commit must pass the required check before merging?",
+            "hint": "The prior review applied to different content.",
+            "answer": "The current merge candidate combining the pull request with the new main must pass. A check on the earlier candidate does not evaluate today’s integration.",
+            "context": "The new schema from PR 14 merges first. PR 15 passed data-contract on the old base. The new merge queue has no check result on its merge group."
+        }
+    ],
+    "points": [
+        "A pull-request workflow turns integration into a controlled change-management process: required reviews, status checks, limited write authority, and an auditable merge decision protect the main branch without blocking small, frequent delivery.",
+        "Branch protection is a server-enforced policy on reference updates.",
+        "Pull requests provide the review context around a proposed commit range, while required checks prove that the exact head commit satisfied automated quality gates before merge."
+    ]
+}

@@ -1,0 +1,111 @@
+{
+    "source": "01M80FTQHT0KP7MX7FD29E0S78",
+    "intro": "An image is a set of immutable layers and configuration. A container adds a writable layer that is usually discarded on replacement. The build context is the set of files the builder can access for instructions such as COPY.",
+    "prerequisite": "Trace a reviewed revision into a uniquely identifiable artifact. Verify which checks ran and how a deployment can return to a known good artifact.",
+    "previous": [
+        "protected-pull-requests",
+        "Review Branch Protection and Pull Request Workflows"
+    ],
+    "related": [
+        [
+            "multistage-build-cache",
+            "Production Multi-stage Dockerfiles and Build Cache",
+            "Repair a PHP image build that reinstalls dependencies on every source edit and ships build tools."
+        ],
+        [
+            "container-runtime-safety",
+            "Container Runtime Security, Configuration, Signals, and Health",
+            "Preserve the report job’s required writes while removing broad container privileges."
+        ],
+        [
+            "compose-service-topology",
+            "Docker Compose Networks, Volumes, and Service Dependencies",
+            "Fix the app database address and handle both initial boot and a later database restart."
+        ]
+    ],
+    "advanced": {
+        "Can a later delete operation guarantee removal of a private file copied in an earlier image layer?": "An earlier layer can still contain those bytes. Keep private files out of the context and image layers. Supply required credentials through approved build secret mechanisms.",
+        "Verification": "Explain why a shell listing inside D1 is incomplete evidence about the dummy key. The merged filesystem hides deleted files. Inspect the saved image layers. Rebuild with context exclusions and verify the fixture never enters any layer."
+    },
+    "ready": [
+        "Keep private and unnecessary fixtures out of a build and predict what survives container replacement.",
+        "Can a later delete operation guarantee removal of a private file copied in an earlier image layer?",
+        "Which fixture is likely lost when the container gets replaced?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Keep private and unnecessary fixtures out of a build and predict what survives container replacement.",
+            "label": "Images, Containers, Layers, and Build Context in practice",
+            "walkthrough": [
+                "The earlier COPY can retain the dummy .env in a layer. The corrected build never copies it. A named volume or external store retains reports across container replacement.",
+                "A removal changes the final view. Earlier layers can still contain the original bytes."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which image reference will identify D1 tomorrow?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Image repo:preview points to digest D1 today and D2 tomorrow. D1 copies a dummy local-key.txt and removes it later. The container writes /queue/items without a mount.",
+            "walkthrough": [
+                "The digest identifies the content.",
+                "Consider the alternative “repo:preview with an always-pull policy.”. That can intentionally resolve to D2.",
+                "Where could the dummy local-key.txt still exist after RUN rm? In the earlier layer created by COPY. Deleting it later leaves earlier layer content."
+            ],
+            "expectedResult": "repo@sha256 with the complete D1 digest.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which change keeps a local test fixture out of the build context?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The builder receives the filtered set.",
+                "Consider the alternative “Delete the fixture in the last RUN.”. It enters the context before that instruction."
+            ],
+            "expectedResult": "Exclude it through .dockerignore at the context root.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which fixture is likely lost when the container gets replaced?",
+            "hint": "A removal changes the final view. Earlier layers can still contain the original bytes.",
+            "answer": "Items written to its unmounted /queue/items directory. The replacement has a fresh writable layer.",
+            "options": [
+                [
+                    "Items written to its unmounted /queue/items directory.",
+                    true,
+                    "The replacement has a fresh writable layer."
+                ],
+                [
+                    "The base image filesystem.",
+                    false,
+                    "The image can be reused."
+                ],
+                [
+                    "An unrelated named volume attached elsewhere.",
+                    false,
+                    "A named volume has its own lifecycle."
+                ]
+            ],
+            "context": "Image repo:preview points to digest D1 today and D2 tomorrow. D1 copies a dummy local-key.txt and removes it later. The container writes /queue/items without a mount."
+        },
+        {
+            "task": "Write a test file to the mounted /queue/items path, replace the container, and start another from the same image. What should remain?",
+            "hint": "The builder receives the filtered set.",
+            "answer": "The file should remain on the mounted persistent volume. The replacement container’s writable layer can be new.",
+            "context": "Image repo:preview points to digest D1 today and D2 tomorrow. D1 copies a dummy local-key.txt and removes it later. The container writes /queue/items without a mount."
+        }
+    ],
+    "points": [
+        "An image is an immutable filesystem and metadata package assembled from reusable layers; a container is a runtime process with an isolated view of that image plus writable state.",
+        "Build context controls what the builder can read.",
+        "Docker executes Dockerfile instructions to produce content-addressed layers and configuration."
+    ]
+}

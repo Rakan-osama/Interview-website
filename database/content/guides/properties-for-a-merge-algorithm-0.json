@@ -1,0 +1,114 @@
+{
+    "source": "01M7K34R1B3DPDDT058V4ZNA03",
+    "intro": "A property describes behavior over a family of inputs. Sorted output is one property of merge; preserving input multiplicity is another. A useful property suite checks both, including empty lists and duplicate values.",
+    "prerequisite": "Connect each release risk to a specific check, the evidence it produces and the action to take if the check fails.",
+    "related": [
+        [
+            "test-doubles-at-the-right-boundary-1",
+            "Test doubles at the right boundary",
+            "Test receipt handling with a deterministic external mail provider while observing actual local persistence."
+        ],
+        [
+            "reproducible-release-artifact-2",
+            "Reproducible release artifact",
+            "Investigate a production image that differs from the image tested in staging."
+        ],
+        [
+            "schema-evolution-during-rollout-3",
+            "Schema evolution during rollout",
+            "Plan a rolling change from full name to structured name fields."
+        ]
+    ],
+    "advanced": {
+        "What does a sortedness-only test miss for [1,2,2] merged with [2,3]?": "It misses lost copies of two. Compare the result's frequency map to the combined input's map as well as checking order. Add cases for gains, losses, ties and empty input."
+    },
+    "ready": [
+        "Find a missing property in a merge test that accepts duplicate loss.",
+        "What does a sortedness-only test miss for [1,2,2] merged with [2,3]?",
+        "Which input generator stresses multiplicity?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Find a missing property in a merge test that accepts duplicate loss.",
+            "label": "Properties for a merge algorithm in practice",
+            "walkthrough": [
+                "The initial version says the deduplicated result is valid because it is sorted. The repaired property detects missing occurrences.",
+                "Count each input value rather than only comparing the set of value names."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which additional property kills this defect?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A merge function combines two sorted integer lists while keeping all entries. A proposed property checks that output is sorted. A faulty implementation emits sorted distinct values only.",
+            "walkthrough": [
+                "Distinct-only output drops occurrence counts.",
+                "Consider the alternative “Output has no values less than the smallest input”. Deduplication can satisfy that.",
+                "Why preserve both properties? A shuffled correct multiset and a sorted wrong multiset should both fail. Each property detects a different defect."
+            ],
+            "expectedResult": "Output has the combined frequency of every input value",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What is the value of shrinking a failing case?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The relevant violation can become clearer.",
+                "Consider the alternative “It guarantees all large cases now pass”. The defect remains until fixed."
+            ],
+            "expectedResult": "It finds a smaller counterexample that is easier to inspect",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 8 so the program produces the target output. Find a missing property in a merge test that accepts duplicate loss.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction validMerge(array $left, array $right, array $result): bool\n{\n    $sorted = $result;\n    sort($sorted, SORT_NUMERIC);\n    /* TODO: restore the missing statement */\n    $resultCounts = array_count_values($result);\n    ksort($inputCounts);\n    ksort($resultCounts);\n\n    return $sorted === $result && $inputCounts === $resultCounts;\n}\n\nforeach ([[1,2,3], [1,2,2,2,3], [1,2,2,3,2]] as $candidate) {\n    echo validMerge([1,2,2], [2,3], $candidate) ? 'Accepted' : 'Rejected', PHP_EOL;\n}\n",
+            "expected": "Rejected\nAccepted\nRejected",
+            "hint": "Count each input value rather than only comparing the set of value names.",
+            "answer": "Restore the statement on line 8 and trace its effect on the result. The initial version says the deduplicated result is valid because it is sorted. The repaired property detects missing occurrences.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction validMerge(array $left, array $right, array $result): bool\n{\n    $sorted = $result;\n    sort($sorted, SORT_NUMERIC);\n    $inputCounts = array_count_values([...$left, ...$right]);\n    $resultCounts = array_count_values($result);\n    ksort($inputCounts);\n    ksort($resultCounts);\n\n    return $sorted === $result && $inputCounts === $resultCounts;\n}\n\nforeach ([[1,2,3], [1,2,2,2,3], [1,2,2,3,2]] as $candidate) {\n    echo validMerge([1,2,2], [2,3], $candidate) ? 'Accepted' : 'Rejected', PHP_EOL;\n}\n"
+        },
+        {
+            "task": "Which input generator stresses multiplicity?",
+            "hint": "Count each input value rather than only comparing the set of value names.",
+            "answer": "Generate sorted lists from a small value range with repeated values Collisions and duplicates occur often.",
+            "options": [
+                [
+                    "Generate sorted lists from a small value range with repeated values",
+                    true,
+                    "Collisions and duplicates occur often."
+                ],
+                [
+                    "Always generate values from disjoint ranges",
+                    false,
+                    "That misses shared duplicates."
+                ],
+                [
+                    "Generate only empty lists",
+                    false,
+                    "It tests one boundary only."
+                ]
+            ],
+            "context": "A merge function combines two sorted integer lists while keeping all entries. A proposed property checks that output is sorted. A faulty implementation emits sorted distinct values only."
+        },
+        {
+            "task": "A merge receives [1, 2] and [2, 3]. What exact output catches an implementation that returns only distinct values?",
+            "hint": "The relevant violation can become clearer.",
+            "answer": "Expect [1, 2, 2, 3]. Both occurrences of 2 must be preserved.",
+            "context": "A merge function combines two sorted integer lists while keeping all entries. A proposed property checks that output is sorted. A faulty implementation emits sorted distinct values only."
+        }
+    ],
+    "points": [
+        "Assert sorted output, preserved combined multiset and length, empty-list identity and input-contract handling.",
+        "Use generated bounded cases with reproducible seeds and a simple independent reference where useful.",
+        "Include duplicates and negative values; properties complement examples and reasoning but are not a formal proof."
+    ]
+}

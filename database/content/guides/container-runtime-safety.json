@@ -1,0 +1,111 @@
+{
+    "source": "01M80FTQKPJAGGWPDTKFGG27YK",
+    "intro": "An image can run with narrowly scoped permissions. Start by identifying what the process must read and write. A report tool may only need a temporary scratch directory, and its durable result can go to object storage.",
+    "prerequisite": "Trace a reviewed revision into a uniquely identifiable artifact. Verify which checks ran and how a deployment can return to a known good artifact.",
+    "previous": [
+        "multistage-build-cache",
+        "Review Production Multi-stage Dockerfiles and Build Cache"
+    ],
+    "related": [
+        [
+            "compose-service-topology",
+            "Docker Compose Networks, Volumes, and Service Dependencies",
+            "Fix the app database address and handle both initial boot and a later database restart."
+        ],
+        [
+            "delivery-strategies",
+            "CI, Continuous Delivery, and Continuous Deployment",
+            "Use a failing cohort to stop an unsafe rollout and preserve a route back to the old application."
+        ],
+        [
+            "actions-execution-model",
+            "GitHub Actions Events, Jobs, Dependencies, Matrix, and Concurrency",
+            "Fix a build and test workflow that assumes job order and shared files."
+        ]
+    ],
+    "advanced": {
+        "Which writes should remain available after hardening the report worker?": "Allow the configured scratch directory and output storage. Validate permissions under the actual runtime identity and test shutdown against a job mid-execution.",
+        "Verification": "Diagnose EROFS and propose the narrow permission change. EROFS reflects a write to a read-only mount. Keep the root filesystem read-only. Add narrowly scoped scratch space, keep templates read-only, and verify the runtime user can write to scratch."
+    },
+    "ready": [
+        "Preserve the report job’s required writes while removing broad container privileges.",
+        "Which writes should remain available after hardening the report worker?",
+        "What must be checked when migrating to UID 10001?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Preserve the report job’s required writes while removing broad container privileges.",
+            "label": "The original case",
+            "walkthrough": [
+                "The job runs as UID 10001 and can write temporary files under /tmp. The input mount and application filesystem reject writes.",
+                "Prepare runtime paths so the intended UID has the access it needs."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which change fixes the observed EROFS with the smallest write scope?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A worker reads /templates and writes /tmp/job. A trial sets read_only: true and UID 10001. It now fails with EROFS on /tmp/job.",
+            "walkthrough": [
+                "The worker needs ephemeral writes only there.",
+                "Consider the alternative “Disable read_only for the entire root filesystem.”. This grants a broader write scope than required.",
+                "Which choice protects the mounted templates from accidental edits? Declare the templates mount read-only. The mount has its own write policy."
+            ],
+            "expectedResult": "Mount a writable tmpfs at /tmp.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "When is tmpfs unsuitable for the resulting document?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "tmpfs contents are temporary.",
+                "Consider the alternative “When the worker writes it before the job finishes.”. Temporary writes are the intended use."
+            ],
+            "expectedResult": "When the document must survive replacement and has no durable copy.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What must be checked when migrating to UID 10001?",
+            "hint": "Prepare runtime paths so the intended UID has the access it needs.",
+            "answer": "Access to input plus write access to explicitly allowed paths. The new identity needs the job’s required permissions.",
+            "options": [
+                [
+                    "Access to input plus write access to explicitly allowed paths.",
+                    true,
+                    "The new identity needs the job’s required permissions."
+                ],
+                [
+                    "Only whether the image tag resolves.",
+                    false,
+                    "Pulling an image does not test process access."
+                ],
+                [
+                    "Only whether the host user also has UID 10001.",
+                    false,
+                    "Effective mount and file permissions are the actual requirements."
+                ]
+            ],
+            "context": "A worker reads /templates and writes /tmp/job. A trial sets read_only: true and UID 10001. It now fails with EROFS on /tmp/job."
+        },
+        {
+            "task": "The report worker should write to /reports but run with a read-only root. What should happen when it writes to /reports and to /tmp without a separate writable mount?",
+            "hint": "tmpfs contents are temporary.",
+            "answer": "The report write succeeds through its configured writable mount. The write to the read-only root fails.",
+            "context": "A worker reads /templates and writes /tmp/job. A trial sets read_only: true and UID 10001. It now fails with EROFS on /tmp/job."
+        }
+    ],
+    "points": [
+        "A production container should run one supervised concern as a non-root user, receive configuration and secrets at runtime, handle termination signals predictably, expose meaningful health checks, and keep its filesystem and Linux capabilities minimal.",
+        "Container isolation shares the host kernel; it is not a virtual-machine security boundary.",
+        "Runtime controls limit identity, capabilities, filesystem writes, resources, and secret exposure."
+    ]
+}

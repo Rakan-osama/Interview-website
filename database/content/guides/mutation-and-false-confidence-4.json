@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34R1PCZ974A1YPVGZ1D1N",
+    "intro": "Line coverage shows that code ran. Mutation testing changes behavior in a small way and reruns tests to see whether assertions detect the change. A surviving mutation can expose missing boundaries or a weak oracle.",
+    "prerequisite": "Connect each release risk to a specific check, the evidence it produces and the action to take if the check fails.",
+    "previous": [
+        "schema-evolution-during-rollout-3",
+        "Review Schema evolution during rollout"
+    ],
+    "related": [
+        [
+            "schema-evolution-during-rollout-3",
+            "Schema evolution during rollout",
+            "Plan a rolling change from full name to structured name fields."
+        ],
+        [
+            "reproducible-release-artifact-2",
+            "Reproducible release artifact",
+            "Investigate a production image that differs from the image tested in staging."
+        ],
+        [
+            "test-doubles-at-the-right-boundary-1",
+            "Test doubles at the right boundary",
+            "Test receipt handling with a deterministic external mail provider while observing actual local persistence."
+        ]
+    ],
+    "advanced": {
+        "Why do scores 20 and 75 fail to detect a change from >= 60 to > 60?": "Both implementations return the same results for those scores. Test 60 as an accepted score and retain the neighboring checks. A passing test on the original implementation cannot prove the mutation was detected."
+    },
+    "ready": [
+        "Strengthen a test suite that cannot distinguish `>=` from `>`.",
+        "Why do scores 20 and 75 fail to detect a change from >= 60 to > 60?",
+        "What does a killed mutation establish?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Strengthen a test suite that cannot distinguish `>=` from `>`.",
+            "label": "Mutation and false confidence in practice",
+            "walkthrough": [
+                "The initial version accepts both policies. The corrected version accepts the original and kills the strict-comparison mutation.",
+                "Inputs well below and above a threshold can execute the line without distinguishing equality behavior."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which extra example distinguishes the correct expression?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An upload limit accepts up to and including 5 MiB. Tests assert that 1 MiB passes and 8 MiB fails. A mutation changes `<=` to `<`.",
+            "walkthrough": [
+                "The original and the strict mutant disagree on equality.",
+                "Consider the alternative “Exactly 8 MiB fails”. Both reject that size.",
+                "Why can the mutation survive with full line coverage? The exercised inputs produce identical results for both expressions. Coverage tracks executed lines, not assertion sensitivity."
+            ],
+            "expectedResult": "Exactly 5 MiB must pass",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "How should an equivalent mutation be handled?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A semantically equivalent change need not have a distinguishing input.",
+                "Consider the alternative “Always write brittle internal assertions to make it fail”. That can couple tests to irrelevant details."
+            ],
+            "expectedResult": "Determine whether it can change observable behavior under the contract",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 10. Strengthen a test suite that cannot distinguish `>=` from `>`.",
+            "code": "<?php\ndeclare(strict_types=1);\n\n$inclusive = static fn (int $score): bool => $score >= 60;\n$strict = static fn (int $score): bool => $score > 60;\n\nfunction fitsContract(callable $rule): bool\n{\n    foreach ([59 => false, 60 => true, 61 => true] as $score => $expected) {\n        if (false /* replace this condition */) {\n            return false;\n        }\n    }\n\n    return true;\n}\n\necho json_encode([fitsContract($inclusive), fitsContract($strict)], JSON_THROW_ON_ERROR), PHP_EOL;\n",
+            "expected": "[true,false]",
+            "hint": "Inputs well below and above a threshold can execute the line without distinguishing equality behavior.",
+            "answer": "The original condition is $rule($score) !== $expected. The initial version accepts both policies. The corrected version accepts the original and kills the strict-comparison mutation.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\n$inclusive = static fn (int $score): bool => $score >= 60;\n$strict = static fn (int $score): bool => $score > 60;\n\nfunction fitsContract(callable $rule): bool\n{\n    foreach ([59 => false, 60 => true, 61 => true] as $score => $expected) {\n        if ($rule($score) !== $expected) {\n            return false;\n        }\n    }\n\n    return true;\n}\n\necho json_encode([fitsContract($inclusive), fitsContract($strict)], JSON_THROW_ON_ERROR), PHP_EOL;\n"
+        },
+        {
+            "task": "What does a killed mutation establish?",
+            "hint": "Inputs well below and above a threshold can execute the line without distinguishing equality behavior.",
+            "answer": "The suite can detect that particular behavior change A targeted behavior was asserted.",
+            "options": [
+                [
+                    "The suite can detect that particular behavior change",
+                    true,
+                    "A targeted behavior was asserted."
+                ],
+                [
+                    "Every possible defect is now detectable",
+                    false,
+                    "A finite set of mutations does not prove all behavior."
+                ],
+                [
+                    "The tests cannot have false positives",
+                    false,
+                    "A mutation score alone does not validate all oracles."
+                ]
+            ],
+            "context": "An upload limit accepts up to and including 5 MiB. Tests assert that 1 MiB passes and 8 MiB fails. A mutation changes `<=` to `<`."
+        },
+        {
+            "task": "The payment rule accepts 100 or more. Which input proves changing >= to > would be caught?",
+            "hint": "A semantically equivalent change need not have a distinguishing input.",
+            "answer": "Use exactly 100 and expect acceptance. The mutated comparison rejects that value.",
+            "context": "An upload limit accepts up to and including 5 MiB. Tests assert that 1 MiB passes and 8 MiB fails. A mutation changes `<=` to `<`."
+        }
+    ],
+    "points": [
+        "Add independent denied-actor/resource cases that assert both response and absence of mutation/leakage.",
+        "Check mocks and fixtures actually exercise authorization.",
+        "Use targeted mutation testing or a known defect to validate test strength, then keep coverage as a signal rather than a correctness certificate."
+    ]
+}

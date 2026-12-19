@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R1ETVY0FXA0A21PCEE8",
+    "intro": "A stub supplies a controlled result. A spy records what was called. A fake implements behavior suitable for tests. Choose the double around a boundary with needed control and verify real integrations separately where the fake cannot provide evidence.",
+    "prerequisite": "Connect each release risk to a specific check, the evidence it produces and the action to take if the check fails.",
+    "previous": [
+        "properties-for-a-merge-algorithm-0",
+        "Review Properties for a merge algorithm"
+    ],
+    "related": [
+        [
+            "reproducible-release-artifact-2",
+            "Reproducible release artifact",
+            "Investigate a production image that differs from the image tested in staging."
+        ],
+        [
+            "schema-evolution-during-rollout-3",
+            "Schema evolution during rollout",
+            "Plan a rolling change from full name to structured name fields."
+        ],
+        [
+            "mutation-and-false-confidence-4",
+            "Mutation and false confidence",
+            "Strengthen a test suite that cannot distinguish `>=` from `>`."
+        ]
+    ],
+    "advanced": {
+        "Which dependency should you replace to test both receipt storage and an unavailable mail provider?": "Keep a disposable real database and fake the provider. Assert the saved receipt and recorded send attempt for both outcomes. A separate provider-contract test can exercise actual delivery without weakening local assertions.",
+        "Verification": "Allocate claims to the feature test and provider verification. Verify local persistence and application outcome through the real flow with a controlled provider double. Use separate contract or sandbox verification for provider compatibility."
+    },
+    "ready": [
+        "Test receipt handling with a deterministic external mail provider while observing actual local persistence.",
+        "Which dependency should you replace to test both receipt storage and an unavailable mail provider?",
+        "What separate test checks provider agreement?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Test receipt handling with a deterministic external mail provider while observing actual local persistence.",
+            "label": "Test doubles at the right boundary in practice",
+            "walkthrough": [
+                "The test checks the real resulting receipt and records the intended provider call without depending on network behavior.",
+                "If the claim is about persisted data, replacing the entire repository can hide that behavior."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which boundary should stay real to verify durable attempt state?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A billing service must persist an attempt and send a request to a gateway. A test mocks the controller, repository, and gateway, then checks only a successful status.",
+            "walkthrough": [
+                "A configured repository mock cannot establish a committed row.",
+                "Consider the alternative “Only the gateway simulator”. Gateway results do not test local persistence.",
+                "What double helps verify outgoing gateway data? A recording spy or a fake with request capture. It makes calls and arguments observable."
+            ],
+            "expectedResult": "The application persistence path",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which assertion is most stable across a refactor?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "These are observable contracts.",
+                "Consider the alternative “Every private helper runs in the same order”. Internal sequencing can change while keeping behavior."
+            ],
+            "expectedResult": "The stored outcome and required outward request remain correct",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What separate test checks provider agreement?",
+            "hint": "If the claim is about persisted data, replacing the entire repository can hide that behavior.",
+            "answer": "A sandbox or provider contract verification with representative inputs The local double can drift from the actual provider contract.",
+            "options": [
+                [
+                    "A sandbox or provider contract verification with representative inputs",
+                    true,
+                    "The local double can drift from the actual provider contract."
+                ],
+                [
+                    "Repeat the mocked test under a different filename",
+                    false,
+                    "Its modeled behavior did not change."
+                ],
+                [
+                    "Assert internal helper call counts",
+                    false,
+                    "Those do not verify the upstream integration."
+                ]
+            ],
+            "context": "A billing service must persist an attempt and send a request to a gateway. A test mocks the controller, repository, and gateway, then checks only a successful status."
+        },
+        {
+            "task": "An invoice is committed but the fake mail provider returns 503 on the first send. What should storage and delivery each report?",
+            "hint": "These are observable contracts.",
+            "answer": "The invoice remains committed. The receipt delivery stays retryable or records a temporary failure under its delivery policy.",
+            "context": "A billing service must persist an attempt and send a request to a gateway. A test mocks the controller, repository, and gateway, then checks only a successful status."
+        }
+    ],
+    "points": [
+        "Exercise the real checkout action, replace the external gateway boundary and assert business state, request identity and error handling.",
+        "Add failure, duplicate and authorization cases, and keep separate adapter contract/sandbox checks.",
+        "Do not mistake mocked return values or dispatch assertions for end-to-end provider correctness."
+    ]
+}

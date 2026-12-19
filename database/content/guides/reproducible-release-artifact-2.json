@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R1G0EJ4Z51B40GFM08Z",
+    "intro": "A reproducible build can produce bit-identical artifacts from the same source, instructions, and relevant environment. Artifact promotion is a separate guarantee: deploy the artifact already tested, identified by digest.",
+    "prerequisite": "Connect each release risk to a specific check, the evidence it produces and the action to take if the check fails.",
+    "previous": [
+        "test-doubles-at-the-right-boundary-1",
+        "Review Test doubles at the right boundary"
+    ],
+    "related": [
+        [
+            "schema-evolution-during-rollout-3",
+            "Schema evolution during rollout",
+            "Plan a rolling change from full name to structured name fields."
+        ],
+        [
+            "mutation-and-false-confidence-4",
+            "Mutation and false confidence",
+            "Strengthen a test suite that cannot distinguish `>=` from `>`."
+        ],
+        [
+            "test-doubles-at-the-right-boundary-1",
+            "Test doubles at the right boundary",
+            "Test receipt handling with a deterministic external mail provider while observing actual local persistence."
+        ]
+    ],
+    "advanced": {
+        "What should you compare when production and staging both show v1.4?": "Compare the immutable artifact digests and build provenance. Deploy the tested digest to production and retain the previous known-good artifact for rollback. Pin base and dependency inputs before later builds.",
+        "Verification": "Describe a build, verify, and deploy pipeline for immutable artifacts. Build in a controlled CI environment, test and attest the resulting digest, and promote the same bytes to each environment without rebuilding. Keep previous verified digests for rollback."
+    },
+    "ready": [
+        "Investigate a production image that differs from the image tested in staging.",
+        "What should you compare when production and staging both show v1.4?",
+        "What does an artifact attestation help establish?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Investigate a production image that differs from the image tested in staging.",
+            "label": "Reproducible release artifact in practice",
+            "walkthrough": [
+                "Production runs the tested digest. An independent rebuild test checks whether pinned inputs and deterministic outputs reproduce it.",
+                "The commit and display version do not prove two artifacts contain the same bytes."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What guarantees deployment uses the tested artifact?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A frontend bundle is built from a commit in CI, then rebuilt in production from the same commit. A package was resolved from a floating dependency version on the second build.",
+            "walkthrough": [
+                "The bytes are pinned across environments.",
+                "Consider the alternative “Rebuild from the same branch name”. The branch and resolved inputs can change.",
+                "What change improves repeatable independent builds? Pin dependencies and relevant inputs and remove sources of nondeterministic output. Independent builders must use matching material inputs and processes."
+            ],
+            "expectedResult": "Promote the verified immutable digest from CI",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which rollback check is strongest?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It recovers the actual known artifact.",
+                "Consider the alternative “Rebuild on the rollback branch using current floating inputs”. The rebuilt bytes may differ."
+            ],
+            "expectedResult": "Deploy a previously verified retained digest and verify runtime identity",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What does an artifact attestation help establish?",
+            "hint": "The commit and display version do not prove two artifacts contain the same bytes.",
+            "answer": "Verifiable claims about how the artifact was produced It provides provenance under the verification policy.",
+            "options": [
+                [
+                    "Verifiable claims about how the artifact was produced",
+                    true,
+                    "It provides provenance under the verification policy."
+                ],
+                [
+                    "That all functional tests always pass",
+                    false,
+                    "Attestation and functional correctness are different evidence."
+                ],
+                [
+                    "That any later rebuild automatically has the same bytes",
+                    false,
+                    "Reproducibility requires a separate comparison."
+                ]
+            ],
+            "context": "A frontend bundle is built from a commit in CI, then rebuilt in production from the same commit. A package was resolved from a floating dependency version on the second build."
+        },
+        {
+            "task": "Two clean builds from the same pinned source and inputs produce digests A and B. What does A ≠ B demonstrate?",
+            "hint": "It recovers the actual known artifact.",
+            "answer": "The builds did not produce identical artifact bytes. Promote the artifact actually tested and investigate which build input or output varies.",
+            "context": "A frontend bundle is built from a commit in CI, then rebuilt in production from the same commit. A package was resolved from a floating dependency version on the second build."
+        }
+    ],
+    "points": [
+        "Build from a reviewed commit and locked dependency graph, run checks once on the resulting artifact and promote the same identity.",
+        "Verify platform compatibility, separate secrets/config and record provenance.",
+        "Use staged rollout and health signals; unreviewed dependency resolution per node can produce inconsistent releases."
+    ]
+}

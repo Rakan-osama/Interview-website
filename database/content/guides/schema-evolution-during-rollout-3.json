@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R1K0PEYV87GPCA4V4X1",
+    "intro": "An expand-and-contract rollout preserves compatibility while clients move between old and new representations. Decide how mixed versions write, when data is complete enough to switch reads, and when removal becomes irreversible for an older release.",
+    "prerequisite": "Connect each release risk to a specific check, the evidence it produces and the action to take if the check fails.",
+    "previous": [
+        "reproducible-release-artifact-2",
+        "Review Reproducible release artifact"
+    ],
+    "related": [
+        [
+            "mutation-and-false-confidence-4",
+            "Mutation and false confidence",
+            "Strengthen a test suite that cannot distinguish `>=` from `>`."
+        ],
+        [
+            "reproducible-release-artifact-2",
+            "Reproducible release artifact",
+            "Investigate a production image that differs from the image tested in staging."
+        ],
+        [
+            "test-doubles-at-the-right-boundary-1",
+            "Test doubles at the right boundary",
+            "Test receipt handling with a deterministic external mail provider while observing actual local persistence."
+        ]
+    ],
+    "advanced": {
+        "How can v2 introduce structured names while v1 workers still write full_name?": "Keep full_name and add nullable components. Coordinate mixed-version writes with an explicit authority and resynchronization strategy. Backfill only confidently known components. Confirm old records and workers remain supported before removing the legacy field.",
+        "Verification": "Outline a migration strategy with an exception path. Expand without removing existing fields, synchronize or preserve legacy writes, backfill safely with explicit exceptions, verify both representations, switch readers, and remove the legacy field after the rollback window."
+    },
+    "ready": [
+        "Plan a rolling change from full name to structured name fields.",
+        "How can v2 introduce structured names while v1 workers still write full_name?",
+        "Which condition belongs before switching all reads?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Plan a rolling change from full name to structured name fields.",
+            "label": "Schema evolution during rollout in practice",
+            "walkthrough": [
+                "The expanded schema preserves original data, old and new clients can coexist with defined behavior, and uncertain names follow a visible exception path.",
+                "Do not infer that backfill can always convert a field with enough accuracy for customer data."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What is the safer first schema stage?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A product moves from a single status_label to a code. Unknown legacy labels cannot be reliably mapped. Old workers still write labels during updates.",
+            "walkthrough": [
+                "Mixed old and new versions still operate.",
+                "Consider the alternative “Drop the existing column before rolling out v2”. Old workers would fail.",
+                "How should ambiguous historical values be handled? Preserve source data and follow an explicit fallback or remediation policy. The migration cannot assume meanings it does not know."
+            ],
+            "expectedResult": "Add the code while preserving the label expected by deployed versions",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "When can cleanup remove the old label?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Removing it changes compatibility with old versions.",
+                "Consider the alternative “As soon as one v2 process starts”. Other deployed processes can remain."
+            ],
+            "expectedResult": "After no live or approved rollback path still needs it",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which condition belongs before switching all reads?",
+            "hint": "Do not infer that backfill can always convert a field with enough accuracy for customer data.",
+            "answer": "Verify data coverage and fallback behavior for converted and unconverted records The read contract must hold for both classes.",
+            "options": [
+                [
+                    "Verify data coverage and fallback behavior for converted and unconverted records",
+                    true,
+                    "The read contract must hold for both classes."
+                ],
+                [
+                    "Only check that the new migration file exists",
+                    false,
+                    "That does not establish correct data."
+                ],
+                [
+                    "Check one new code value in a fresh empty instance",
+                    false,
+                    "It misses historical data and old writers."
+                ]
+            ],
+            "context": "A product moves from a single status_label to a code. Unknown legacy labels cannot be reliably mapped. Old workers still write labels during updates."
+        },
+        {
+            "task": "After adding structured name fields, a new version updates the record. What should the old version still be able to read during rollout?",
+            "hint": "Removing it changes compatibility with old versions.",
+            "answer": "It should still read the supported full-name representation. Keep old and new representations compatible throughout the mixed rollout.",
+            "context": "A product moves from a single status_label to a code. Unknown legacy labels cannot be reliably mapped. Old workers still write labels during updates."
+        }
+    ],
+    "points": [
+        "Add a compatible schema first, deploy code tolerant of old/new data, backfill in bounded idempotent batches and verify completeness.",
+        "Enforce constraints and remove old paths only after compatibility windows close.",
+        "Assess DDL locks, queued payloads and rollback/forward recovery before release."
+    ]
+}

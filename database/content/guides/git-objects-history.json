@@ -1,0 +1,107 @@
+{
+    "source": "01M80FTQDPKQZPH4S4DK93Y4C8",
+    "intro": "A commit points to a tree that describes a snapshot. Trees map file names to blobs and subtrees. The index holds the version you plan to commit, so editing a file after staging can leave two versions of it in play.",
+    "prerequisite": "Trace a reviewed revision into a uniquely identifiable artifact. Verify which checks ran and how a deployment can return to a known good artifact.",
+    "related": [
+        [
+            "protected-pull-requests",
+            "Branch Protection and Pull Request Workflows",
+            "Close the gap between tests on a PR and tests on the code that reaches main."
+        ],
+        [
+            "container-image-model",
+            "Images, Containers, Layers, and Build Context",
+            "Keep private and unnecessary fixtures out of a build and predict what survives container replacement."
+        ],
+        [
+            "multistage-build-cache",
+            "Production Multi-stage Dockerfiles and Build Cache",
+            "Repair a PHP image build that reinstalls dependencies on every source edit and ships build tools."
+        ]
+    ],
+    "advanced": {
+        "How can a team correct an unwanted ordinary commit on main while preserving published history?": "Prepare a revert on a new branch from current main, run the required review and checks, then merge it. If the branch reference itself was lost or rewritten, locate the previously published tip and agree on recovery before moving references.",
+        "Verification": "A shared branch contains one bad commit. Which Git operation should you use to undo just that change while preserving later history? Use git revert on the bad commit. It appends a compensating commit without replacing published history."
+    },
+    "ready": [
+        "Read the working tree and index, then undo a published change while preserving shared history.",
+        "How can a team correct an unwanted ordinary commit on main while preserving published history?",
+        "Which operation best reverses the published rounding change while keeping C?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Read the working tree and index, then undo a published change while preserving shared history.",
+            "label": "Git Objects, Staging, and Recoverable History in practice",
+            "walkthrough": [
+                "The staged snapshot contains timeout=5. Reverting B creates a new commit after C and retains C’s logging change if the changes are independent.",
+                "Read the first status column as the index and the second as the working tree."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which precision would a plain git commit record from this index?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A--B--C on main. B changes tax rounding and C adds a log statement. Local config.php is staged at precision=2 and edited afterward to precision=3.",
+            "walkthrough": [
+                "Commit uses the staged copy.",
+                "Consider the alternative “3”. The later edit is unstaged.",
+                "Where does Git associate config.php with its stored content? A tree entry points to a blob. The entry includes the file path component and object ID."
+            ],
+            "expectedResult": "2",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should you expect from a successful revert of the independent B?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The revert appends a commit.",
+                "Consider the alternative “C moves to a reflog-only entry.”. C remains in reachable history."
+            ],
+            "expectedResult": "C remains an ancestor of the new tip.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which operation best reverses the published rounding change while keeping C?",
+            "hint": "Read the first status column as the index and the second as the working tree.",
+            "answer": "Revert B from current main. A new commit records the inverse of B.",
+            "options": [
+                [
+                    "Revert B from current main.",
+                    true,
+                    "A new commit records the inverse of B."
+                ],
+                [
+                    "Reset main to A and push.",
+                    false,
+                    "That moves away from C and may be rejected."
+                ],
+                [
+                    "Revert C from main.",
+                    false,
+                    "That removes the logging change."
+                ]
+            ],
+            "context": "A--B--C on main. B changes tax rounding and C adds a log statement. Local config.php is staged at precision=2 and edited afterward to precision=3."
+        },
+        {
+            "task": "Name one Git history check and one behavior check that show a bad shared commit was reverted safely.",
+            "hint": "The revert appends a commit.",
+            "answer": "Confirm the original commit and its revert both remain in history. Re-run a targeted test for the behavior the original commit broke.",
+            "context": "A--B--C on main. B changes tax rounding and C adds a log statement. Local config.php is staged at precision=2 and edited afterward to precision=3."
+        }
+    ],
+    "points": [
+        "Git records immutable snapshots as content-addressed objects.",
+        "The staging index selects the next snapshot, branch names point to commits, and reflogs preserve recent reference movement so most local mistakes remain recoverable.",
+        "A commit stores metadata plus a pointer to a tree; trees reference blobs and other trees."
+    ]
+}

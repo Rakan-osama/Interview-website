@@ -1,0 +1,111 @@
+{
+    "source": "01M80FTQJVMNFSYQHYSPBEBHHT",
+    "intro": "Docker reuses cached instruction results when their inputs match. Composer’s locked dependency list changes less often than application source. Copy the lockfile first so a small PHP edit can preserve the dependency layer.",
+    "prerequisite": "Trace a reviewed revision into a uniquely identifiable artifact. Verify which checks ran and how a deployment can return to a known good artifact.",
+    "previous": [
+        "container-image-model",
+        "Review Images, Containers, Layers, and Build Context"
+    ],
+    "related": [
+        [
+            "container-runtime-safety",
+            "Container Runtime Security, Configuration, Signals, and Health",
+            "Preserve the report job’s required writes while removing broad container privileges."
+        ],
+        [
+            "compose-service-topology",
+            "Docker Compose Networks, Volumes, and Service Dependencies",
+            "Fix the app database address and handle both initial boot and a later database restart."
+        ],
+        [
+            "delivery-strategies",
+            "CI, Continuous Delivery, and Continuous Deployment",
+            "Use a failing cohort to stop an unsafe rollout and preserve a route back to the old application."
+        ]
+    ],
+    "advanced": {
+        "How do you avoid reinstalling dependencies on each source edit while keeping the final image lean?": "Separate manifest-dependent installs from source-dependent steps. Copy only runtime artifacts to the final stage and verify them by starting that exact image in CI.",
+        "Verification": "Describe the smallest stage split that keeps build tools out of runtime. Build vendor and autoload files in a builder with matching platform requirements. Copy the application, generated dependencies and runtime assets into a smaller PHP stage."
+    },
+    "ready": [
+        "Repair a PHP image build that reinstalls dependencies on every source edit and ships build tools.",
+        "How do you avoid reinstalling dependencies on each source edit while keeping the final image lean?",
+        "What must happen after installing with --no-autoloader?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Repair a PHP image build that reinstalls dependencies on every source edit and ships build tools.",
+            "label": "Production Multi-stage Dockerfiles and Build Cache in practice",
+            "walkthrough": [
+                "A source-only edit reuses dependency installation. A lockfile edit rebuilds it. The final stage contains the app and installed dependencies.",
+                "If Composer scripts need source, run them once the relevant source is present."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which step can reuse its cache after the Price.php edit?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Builder copies composer.json and composer.lock, installs with --no-autoloader, then copies src/. A second build edits only src/Price.php. The runtime has no intl extension.",
+            "walkthrough": [
+                "Its instruction and inputs are unchanged.",
+                "Consider the alternative “The COPY of src/.”. Price.php is part of its inputs.",
+                "Which change should invalidate the dependency layer? Updating composer.lock for a package upgrade. The layer depends on the lockfile bytes."
+            ],
+            "expectedResult": "The dependency install before source is copied.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What evidence catches the missing intl extension before rollout?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Builder success alone leaves this runtime gap.",
+                "Consider the alternative “A cached composer install in the builder.”. The builder can have a different extension set."
+            ],
+            "expectedResult": "A platform requirement check and application smoke test in the final image.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What must happen after installing with --no-autoloader?",
+            "hint": "If Composer scripts need source, run them once the relevant source is present.",
+            "answer": "Generate autoload files when the app sources are present. Runtime needs the autoloader, and class maps may need source.",
+            "options": [
+                [
+                    "Generate autoload files when the app sources are present.",
+                    true,
+                    "Runtime needs the autoloader, and class maps may need source."
+                ],
+                [
+                    "Copy vendor and assume the files exist.",
+                    false,
+                    "The install explicitly skipped generation."
+                ],
+                [
+                    "Install Composer on every running container.",
+                    false,
+                    "Runtime can use generated files from the builder."
+                ]
+            ],
+            "context": "Builder copies composer.json and composer.lock, installs with --no-autoloader, then copies src/. A second build edits only src/Price.php. The runtime has no intl extension."
+        },
+        {
+            "task": "Change one application source file while leaving the dependency lockfile unchanged. Which build output shows correct cache ordering?",
+            "hint": "Builder success alone leaves this runtime gap.",
+            "answer": "The dependency install layer should be a cache hit, while a later source-copy or build step reruns.",
+            "context": "Builder copies composer.json and composer.lock, installs with --no-autoloader, then copies src/. A second build edits only src/Price.php. The runtime has no intl extension."
+        }
+    ],
+    "points": [
+        "Multi-stage builds separate compilation from runtime, copying only required artifacts into a smaller final image.",
+        "Effective caching depends on stable inputs, deterministic dependency locks, BuildKit cache mounts, and an instruction order aligned with change frequency.",
+        "Each named stage has its own base and layer graph."
+    ]
+}
