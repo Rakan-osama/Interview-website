@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFK99E2SRGKP25KQJER9A",
+    "intro": "Database capacity can improve by removing work, making necessary work cheaper, adding read capacity, or partitioning writes. A read replica can relieve stale-tolerant queries but does not directly increase primary write throughput.",
+    "prerequisite": "Measure saturation, errors and tail latency at the same traffic level. Check the downstream bottleneck before adding replicas to an upstream tier.",
+    "previous": [
+        "autoscaling-signals",
+        "Review Autoscaling Signals, Cold Starts and Stability"
+    ],
+    "related": [
+        [
+            "queues-backpressure",
+            "Queues, Backpressure and Load Leveling",
+            "Enforce a bounded queue that rejects new work at capacity."
+        ],
+        [
+            "timeouts-retries-circuit-breakers",
+            "Timeouts, Retry Budgets and Circuit Breakers",
+            "Review a checkout call chain that keeps retrying an unavailable optional dependency."
+        ],
+        [
+            "cdn-edge-object-storage",
+            "CDN, Edge Caching and Object Storage",
+            "Design delivery for versioned public images and private invoice exports."
+        ]
+    ],
+    "advanced": {
+        "What should be tested before shifting historical reports to a read replica?": "Inspect the full-scan plan and test the missing index under representative load. Measure throughput, lag and checkout latency after each change.",
+        "Verification": "Propose the first two actions and a clear freshness rule. Fix the measurable report plan and verify impact under representative load. Route eligible historical reads to replicas with lag monitoring, while booking reads use a source that can observe the required write."
+    },
+    "ready": [
+        "Choose the next database scaling change across read and write paths.",
+        "What should be tested before shifting historical reports to a read replica?",
+        "What constraint remains after moving stale-tolerant reads?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose the next database scaling change across read and write paths.",
+            "label": "Database Scaling: Indexes, Replicas and Partitioning in practice",
+            "walkthrough": [
+                "A validated report index can remove work. Historical reports may also use a sufficiently current replica. Checkout freshness and primary write limits remain separate.",
+                "Moving a query changes where it runs. First check whether it can do less work."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which traffic is the safer first candidate for a lagging replica?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A database serves report scans and synchronous booking writes. An asynchronously replicated reader is available. Booking confirmation needs to immediately show the newly committed booking.",
+            "walkthrough": [
+                "They can reduce primary reads without breaking immediate visibility.",
+                "Consider the alternative “Every request immediately after a booking write”. A lagging replica can omit the new booking.",
+                "What evidence supports fixing the report query first? Representative execution plans showing excessive reads or scans. It identifies avoidable work before adding infrastructure."
+            ],
+            "expectedResult": "Historical reads whose freshness requirements tolerate measured lag",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "When is sharding worth considering?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Cross-shard transactions, migrations, and routing carry costs.",
+                "Consider the alternative “As the default response to one unindexed query”. The targeted query change may be substantially simpler."
+            ],
+            "expectedResult": "When measured scale limits and a workable data partition justify added operational complexity",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What constraint remains after moving stale-tolerant reads?",
+            "hint": "Moving a query changes where it runs. First check whether it can do less work.",
+            "answer": "The primary’s own write and coordination capacity Replica routing changes read pressure and does not automatically multiply writable capacity.",
+            "options": [
+                [
+                    "The primary’s own write and coordination capacity",
+                    true,
+                    "Replica routing changes read pressure and does not automatically multiply writable capacity."
+                ],
+                [
+                    "Every report must now block writes",
+                    false,
+                    "Replica isolation can reduce shared work."
+                ],
+                [
+                    "All write semantics become eventually consistent by definition",
+                    false,
+                    "The original write path can remain authoritative."
+                ]
+            ],
+            "context": "A database serves report scans and synchronous booking writes. An asynchronously replicated reader is available. Booking confirmation needs to immediately show the newly committed booking."
+        },
+        {
+            "task": "A profile write goes to the primary and the immediate GET reads from a lagging replica. Where should that GET go to guarantee the new version?",
+            "hint": "Cross-shard transactions, migrations, and routing carry costs.",
+            "answer": "Read from the primary or use a mechanism that verifies the chosen replica has replayed the write.",
+            "context": "A database serves report scans and synchronous booking writes. An asynchronously replicated reader is available. Booking confirmation needs to immediately show the newly committed booking."
+        }
+    ],
+    "points": [
+        "A validated report index can remove work.",
+        "Historical reports may also use a sufficiently current replica.",
+        "Checkout freshness and primary write limits remain separate."
+    ]
+}

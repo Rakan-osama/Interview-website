@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFK92A6Y7HMXJ56SD8NQ8",
+    "intro": "Scale on a metric that reflects the work the service needs to finish. CPU can help for compute workloads. Queue lag or oldest item age can reveal delayed I/O-heavy jobs even when workers show low CPU.",
+    "prerequisite": "Measure saturation, errors and tail latency at the same traffic level. Check the downstream bottleneck before adding replicas to an upstream tier.",
+    "previous": [
+        "flash-sale-overload",
+        "Review Real Problem: Flash Sale and Overload Control"
+    ],
+    "related": [
+        [
+            "database-scaling",
+            "Database Scaling: Indexes, Replicas and Partitioning",
+            "Choose the next database scaling change across read and write paths."
+        ],
+        [
+            "queues-backpressure",
+            "Queues, Backpressure and Load Leveling",
+            "Enforce a bounded queue that rejects new work at capacity."
+        ],
+        [
+            "timeouts-retries-circuit-breakers",
+            "Timeouts, Retry Budgets and Circuit Breakers",
+            "Review a checkout call chain that keeps retrying an unavailable optional dependency."
+        ]
+    ],
+    "advanced": {
+        "What guard keeps a scale-up from violating the provider's 120-call cap?": "Enforce a fleet-wide limit or allocate quota centrally. Compare oldest job age and completion rate before and after adding workers, and stop when provider capacity saturates.",
+        "Verification": "Define scaling triggers and safety caps. Scale on age or work per ready worker with stabilization, enforce provider concurrency and rate ceilings, and avoid admitting more than the system can complete by its deadline."
+    },
+    "ready": [
+        "Choose a scaling signal and guardrails for a queue worker fleet.",
+        "What guard keeps a scale-up from violating the provider's 120-call cap?",
+        "Why add scale-down stabilization?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose a scaling signal and guardrails for a queue worker fleet.",
+            "label": "Autoscaling Signals, Cold Starts and Stability in practice",
+            "walkthrough": [
+                "Backlog rises about 80 jobs/s before other effects. Age and throughput are relevant signals, while scale-up cannot blindly exceed the dependency budget.",
+                "A low CPU percentage does not imply spare capacity in every dependency or account for service latency."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which metric best detects the user-visible delay here?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A worker fleet waits on external reports. CPU remains 15%, backlog grows, and provider quotas limit parallel calls. Workers take a minute to start.",
+            "walkthrough": [
+                "It reflects the waiting work, even though CPU is low.",
+                "Consider the alternative “CPU utilization as the only trigger”. Most time is spent waiting elsewhere.",
+                "What limits useful additional workers? The provider budget and the actual concurrency each worker uses. New workers may throttle rather than raise useful throughput."
+            ],
+            "expectedResult": "Oldest queued age with arrival and completion rates",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test checks whether startup lag matters?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It shows delay between demand and available capacity.",
+                "Consider the alternative “Add capacity one day before every test”. This misses reaction time."
+            ],
+            "expectedResult": "Use a rapid burst and observe age before and after new workers become ready",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why add scale-down stabilization?",
+            "hint": "A low CPU percentage does not imply spare capacity in every dependency or account for service latency.",
+            "answer": "It avoids removing capacity in response to a short dip during recovery Metrics and startup effects can vary between samples.",
+            "options": [
+                [
+                    "It avoids removing capacity in response to a short dip during recovery",
+                    true,
+                    "Metrics and startup effects can vary between samples."
+                ],
+                [
+                    "It makes dependency throttling disappear instantly",
+                    false,
+                    "External capacity remains bounded."
+                ],
+                [
+                    "It guarantees no job can fail during termination",
+                    false,
+                    "Graceful shutdown and retries are separate."
+                ]
+            ],
+            "context": "A worker fleet waits on external reports. CPU remains 15%, backlog grows, and provider quotas limit parallel calls. Workers take a minute to start."
+        },
+        {
+            "task": "CPU is 30%, but the oldest runnable job waited 90 seconds against a 30-second queue objective. What scaling signal detects this directly?",
+            "hint": "It shows delay between demand and available capacity.",
+            "answer": "The age of the oldest runnable job. Pair it with resource limits so scaling cannot overwhelm the dependency.",
+            "context": "A worker fleet waits on external reports. CPU remains 15%, backlog grows, and provider quotas limit parallel calls. Workers take a minute to start."
+        }
+    ],
+    "points": [
+        "Backlog rises about 80 jobs/s before other effects.",
+        "Age and throughput are relevant signals, while scale-up cannot blindly exceed the dependency budget.",
+        "Calculate backlog growth from arrivals and completions."
+    ]
+}

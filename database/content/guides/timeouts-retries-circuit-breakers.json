@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFK9T08XDKN6CMA8TH1B8",
+    "intro": "A timeout bounds one wait, retry chooses whether to attempt again, and a circuit breaker temporarily blocks calls to a failing dependency. Use the remaining caller deadline and separate failures that are safe to retry from permanent or uncertain writes.",
+    "prerequisite": "Measure saturation, errors and tail latency at the same traffic level. Check the downstream bottleneck before adding replicas to an upstream tier.",
+    "previous": [
+        "queues-backpressure",
+        "Review Queues, Backpressure and Load Leveling"
+    ],
+    "related": [
+        [
+            "cdn-edge-object-storage",
+            "CDN, Edge Caching and Object Storage",
+            "Design delivery for versioned public images and private invoice exports."
+        ],
+        [
+            "multi-region-capacity",
+            "Multi-region, Failover and Capacity Planning",
+            "Evaluate whether the remaining region can serve a failover at peak load."
+        ],
+        [
+            "queues-backpressure",
+            "Queues, Backpressure and Load Leveling",
+            "Enforce a bounded queue that rejects new work at capacity."
+        ]
+    ],
+    "advanced": {
+        "What changes first when an optional dependency repeatedly times out?": "Return checkout without recommendations and remove repeated attempts across layers. If retries later make sense, cap them by the remaining request budget and eligible failures.",
+        "Verification": "Outline a combined timeout, retry and breaker policy. Set an overall budget, allow eligible retries from one layer with remaining time and safe identities, open on sustained failure per policy, then use limited probes before returning to normal."
+    },
+    "ready": [
+        "Review a checkout call chain that keeps retrying an unavailable optional dependency.",
+        "What changes first when an optional dependency repeatedly times out?",
+        "Which inputs should a retry decision consider?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Review a checkout call chain that keeps retrying an unavailable optional dependency.",
+            "label": "Timeouts, Retry Budgets and Circuit Breakers in practice",
+            "walkthrough": [
+                "Optional work falls back within the caller deadline. The breaker can limit calls while failure is sustained and probe when the documented recovery conditions permit.",
+                "A timeout can finish a single attempt and still leave the overall operation over budget if repeated."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What behavior fits an open breaker and optional enrichment?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A product route has 350 ms remaining. Its optional enrichment dependency is repeatedly timing out. Each call could consume 300 ms and the breaker is open.",
+            "walkthrough": [
+                "The breaker intentionally suppresses failing work.",
+                "Consider the alternative “Always wait for one full downstream timeout”. That adds avoidable latency while open.",
+                "What does a half-open probe do? Allow a limited test of dependency recovery. It provides evidence without restoring full traffic immediately."
+            ],
+            "expectedResult": "Skip ordinary downstream calls and serve the approved fallback promptly",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which observation indicates fallback preserved usefulness?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Useful operation remains successful.",
+                "Consider the alternative “The provider call count rose despite sustained failures”. That can indicate pressure, not recovery."
+            ],
+            "expectedResult": "Correct core response arrives within its target while optional output follows degraded policy",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which inputs should a retry decision consider?",
+            "hint": "A timeout can finish a single attempt and still leave the overall operation over budget if repeated.",
+            "answer": "Operation safety, failure type, elapsed work and remaining deadline Retries can multiply cost and effects.",
+            "options": [
+                [
+                    "Operation safety, failure type, elapsed work and remaining deadline",
+                    true,
+                    "Retries can multiply cost and effects."
+                ],
+                [
+                    "One global maximum attempt count only",
+                    false,
+                    "That omits per-operation risk and total time."
+                ],
+                [
+                    "Any failure if the breaker recently closed",
+                    false,
+                    "Permanent failures and unsafe writes still require different behavior."
+                ]
+            ],
+            "context": "A product route has 350 ms remaining. Its optional enrichment dependency is repeatedly timing out. Each call could consume 300 ms and the breaker is open."
+        },
+        {
+            "task": "Checkout has 200 ms left. An optional recommendation service has already timed out. What response behavior preserves checkout?",
+            "hint": "Useful operation remains successful.",
+            "answer": "Skip further calls when the remaining budget cannot support them and return checkout without recommendations.",
+            "context": "A product route has 350 ms remaining. Its optional enrichment dependency is repeatedly timing out. Each call could consume 300 ms and the breaker is open."
+        }
+    ],
+    "points": [
+        "Optional work falls back within the caller deadline.",
+        "The breaker can limit calls while failure is sustained and probe when the documented recovery conditions permit.",
+        "Return checkout without recommendations and remove repeated attempts across layers."
+    ]
+}

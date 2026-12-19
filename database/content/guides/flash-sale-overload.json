@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFK8VV81S3NT911D0BMN0",
+    "intro": "When demand exceeds capacity, admitting every request can make all work slower. Shed or defer noncritical demand early, preserve capacity for already accepted work, and continue to enforce inventory rules under concurrency.",
+    "prerequisite": "Measure saturation, errors and tail latency at the same traffic level. Check the downstream bottleneck before adding replicas to an upstream tier.",
+    "previous": [
+        "load-balancer",
+        "Review Applying a Load Balancer: L4, L7 and Health Checks"
+    ],
+    "related": [
+        [
+            "autoscaling-signals",
+            "Autoscaling Signals, Cold Starts and Stability",
+            "Choose a scaling signal and guardrails for a queue worker fleet."
+        ],
+        [
+            "database-scaling",
+            "Database Scaling: Indexes, Replicas and Partitioning",
+            "Choose the next database scaling change across read and write paths."
+        ],
+        [
+            "queues-backpressure",
+            "Queues, Backpressure and Load Leveling",
+            "Enforce a bounded queue that rejects new work at capacity."
+        ]
+    ],
+    "advanced": {
+        "Will accepting all 1,400 requests per second into a queue sustain a peak served at 300 commits per second?": "The backlog would grow by roughly 1,100 requests each second until the spike ends or the queue is full. Bound admission, shed excess demand and measure successful commits and wait time.",
+        "Verification": "Propose admission, degradation, and inventory rules. Admit bounded orders based on safe downstream capacity, return explicit overload feedback, defer optional work and continue atomic allocations for accepted orders."
+    },
+    "ready": [
+        "Protect checkout from a flash-sale burst that would overload database writes.",
+        "Will accepting all 1,400 requests per second into a queue sustain a peak served at 300 commits per second?",
+        "What should happen to rejected demand?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Protect checkout from a flash-sale burst that would overload database writes.",
+            "label": "Real Problem: Flash Sale and Overload Control in practice",
+            "walkthrough": [
+                "Useful checkout completions stay bounded to safe capacity, excess demand gets explicit feedback, and optional work cannot starve stock writes.",
+                "Requirements for data correctness do not loosen when optional features degrade."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which choice protects committed throughput?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An event burst doubles incoming orders for three minutes. Most timeouts are caused by long waits for the DB pool. The store can rate-limit admission and temporarily omit optional personalization.",
+            "walkthrough": [
+                "Early control prevents excess queued work from consuming critical resources.",
+                "Consider the alternative “Allow every request to occupy a DB connection until timeout”. Queueing and contention can overwhelm useful work.",
+                "What is an appropriate degradation? Omit optional personalization while preserving checkout and inventory guards. The critical user outcome remains correct."
+            ],
+            "expectedResult": "Bound admission near the point that predicts safe DB load",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which metric pair exposes an overload policy that masks failures?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It considers useful work and unmet demand together.",
+                "Consider the alternative “Only the p50 of completed requests”. Fast completed work can hide rejected and timed-out users."
+            ],
+            "expectedResult": "Correct on-time completions and rejected or timed-out offered traffic",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should happen to rejected demand?",
+            "hint": "Requirements for data correctness do not loosen when optional features degrade.",
+            "answer": "Return the documented overload or waiting response with suitable retry behavior The client can distinguish admission failure from committed results.",
+            "options": [
+                [
+                    "Return the documented overload or waiting response with suitable retry behavior",
+                    true,
+                    "The client can distinguish admission failure from committed results."
+                ],
+                [
+                    "Put every rejected request on an unbounded queue",
+                    false,
+                    "The burst can create unbounded delay and retry pressure."
+                ],
+                [
+                    "Silently mark it as completed",
+                    false,
+                    "The order was never accepted."
+                ]
+            ],
+            "context": "An event burst doubles incoming orders for three minutes. Most timeouts are caused by long waits for the DB pool. The store can rate-limit admission and temporarily omit optional personalization."
+        },
+        {
+            "task": "The database sustains 200 checkout writes per second. Requests arrive at 400 per second and checkout has no provisioned queue. What should admission control do?",
+            "hint": "It considers useful work and unmet demand together.",
+            "answer": "Cap admitted checkout writes at or below tested capacity and shed excess work with a retry policy the clients support.",
+            "context": "An event burst doubles incoming orders for three minutes. Most timeouts are caused by long waits for the DB pool. The store can rate-limit admission and temporarily omit optional personalization."
+        }
+    ],
+    "points": [
+        "Useful checkout completions stay bounded to safe capacity, excess demand gets explicit feedback, and optional work cannot starve stock writes.",
+        "State where demand must be limited before it reaches the bottleneck.",
+        "Choose a response for work that cannot be admitted in time."
+    ]
+}

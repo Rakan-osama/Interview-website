@@ -1,0 +1,107 @@
+{
+    "source": "01M7RMFK8923JTGK9N73SJ9KVC",
+    "intro": "Add capacity where work is actually waiting. Break down request time, useful throughput and saturation before changing replica counts. More callers can make an already exhausted dependency slower.",
+    "prerequisite": "Measure saturation, errors and tail latency at the same traffic level. Check the downstream bottleneck before adding replicas to an upstream tier.",
+    "related": [
+        [
+            "vertical-horizontal-stateless",
+            "Vertical vs Horizontal Scaling and Stateless Services",
+            "Scale a checkout API whose session and upload files live on one node."
+        ],
+        [
+            "load-balancer",
+            "Applying a Load Balancer: L4, L7 and Health Checks",
+            "Filter unavailable and draining replicas out of new-request selection."
+        ],
+        [
+            "flash-sale-overload",
+            "Real Problem: Flash Sale and Overload Control",
+            "Protect checkout from a flash-sale burst that would overload database writes."
+        ]
+    ],
+    "advanced": {
+        "Would another application replica address 520 ms of database pool wait when app CPU is 32%?": "Investigate connection usage and database capacity first. More replicas could raise concurrent database demand and increase wait. Evaluate completed throughput and tail latency under the same offered load.",
+        "Verification": "Propose the first investigation with evidence. Inspect SQL plans and connection holds for the affected endpoint, and compare app and DB resource profiles before changing app capacity. Confirm any fix at the same demand."
+    },
+    "ready": [
+        "Choose a scaling experiment from a slow report endpoint’s telemetry.",
+        "Would another application replica address 520 ms of database pool wait when app CPU is 32%?",
+        "Why separate pool wait from query time?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose a scaling experiment from a slow report endpoint’s telemetry.",
+            "label": "Workload, SLO and Bottleneck Before Scaling in practice",
+            "walkthrough": [
+                "Pool wait is the dominant observed delay. Measure DB saturation and connection hold time before choosing a larger pool, less connection time, or a database change.",
+                "A saturated pool can reflect either a low pool limit or a downstream system struggling with existing work."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which evidence makes app replicas a poor first change?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A read endpoint has 25% app CPU, 96% DB CPU, and growing SQL time as replicas increase. Client traffic is unchanged.",
+            "walkthrough": [
+                "More app concurrency can amplify the limiting work.",
+                "Consider the alternative “Application CPU is below 100%, so throughput cannot be increased at all”. Other resources could be improved.",
+                "Which test evaluates an index or query change fairly? Replay equivalent load and compare queries, tail latency, goodput and DB costs. The single controlled change makes effects interpretable."
+            ],
+            "expectedResult": "Database saturation and rising SQL time under unchanged demand",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which signal confirms a change helped users?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It measures the promised outcome and capacity together.",
+                "Consider the alternative “More requests enter without observing completion”. That can grow backlog."
+            ],
+            "expectedResult": "More correct on-time completions at equal offered load",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why separate pool wait from query time?",
+            "hint": "A saturated pool can reflect either a low pool limit or a downstream system struggling with existing work.",
+            "answer": "They distinguish waiting for a connection from work running on one Their remedies and constraints can differ.",
+            "options": [
+                [
+                    "They distinguish waiting for a connection from work running on one",
+                    true,
+                    "Their remedies and constraints can differ."
+                ],
+                [
+                    "They should always be numerically equal",
+                    false,
+                    "They are separate intervals."
+                ],
+                [
+                    "Only pool wait matters regardless of SQL behavior",
+                    false,
+                    "Slow queries can cause pool pressure."
+                ]
+            ],
+            "context": "A read endpoint has 25% app CPU, 96% DB CPU, and growing SQL time as replicas increase. Client traffic is unchanged."
+        },
+        {
+            "task": "Report p95 rose while application CPU stayed flat and DB connection waiting grew. What metric should you recheck during a DB-pool experiment?",
+            "hint": "It measures the promised outcome and capacity together.",
+            "answer": "Recheck connection wait time and request p95. Confirm the database can safely handle any proposed connection increase.",
+            "context": "A read endpoint has 25% app CPU, 96% DB CPU, and growing SQL time as replicas increase. Client traffic is unchanged."
+        }
+    ],
+    "points": [
+        "Pool wait is the dominant observed delay.",
+        "Measure DB saturation and connection hold time before choosing a larger pool, less connection time, or a database change.",
+        "Identify the measured queueing stage."
+    ]
+}

@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFKADYK73VZQZ8SGC69GA",
+    "intro": "A regional failover needs both reachable capacity and a safe data policy. Surviving regions must absorb transferred demand without overwhelming dependencies, while write authority follows the agreed consistency and recovery rules.",
+    "prerequisite": "Measure saturation, errors and tail latency at the same traffic level. Check the downstream bottleneck before adding replicas to an upstream tier.",
+    "previous": [
+        "cdn-edge-object-storage",
+        "Review CDN, Edge Caching and Object Storage"
+    ],
+    "related": [
+        [
+            "cdn-edge-object-storage",
+            "CDN, Edge Caching and Object Storage",
+            "Design delivery for versioned public images and private invoice exports."
+        ],
+        [
+            "timeouts-retries-circuit-breakers",
+            "Timeouts, Retry Budgets and Circuit Breakers",
+            "Review a checkout call chain that keeps retrying an unavailable optional dependency."
+        ],
+        [
+            "queues-backpressure",
+            "Queues, Backpressure and Load Leveling",
+            "Enforce a bounded queue that rejects new work at capacity."
+        ]
+    ],
+    "advanced": {
+        "How much peak traffic exceeds the remaining region's validated capacity?": "250 requests/s. Use admission priorities or reserved capacity, and keep affected writes pending until authority and data recovery conditions are met.",
+        "Verification": "Describe a credible regional outage plan. Calculate safe capacity for surviving regions, reserve or shed work to meet critical goals, and rehearse routing and write authority changes under a known workload. Verify recovery and rollback."
+    },
+    "ready": [
+        "Evaluate whether the remaining region can serve a failover at peak load.",
+        "How much peak traffic exceeds the remaining region's validated capacity?",
+        "What should precede strongly consistent write promotion?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Evaluate whether the remaining region can serve a failover at peak load.",
+            "label": "Multi-region, Failover and Capacity Planning in practice",
+            "walkthrough": [
+                "Remaining capacity is short by 250 requests/s at tested rates. Plan additional validated headroom or deliberate degradation, and verify write promotion and recovery separately.",
+                "Route traffic only after checking both capacity and ownership of durable writes."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "How much aggregate safe capacity is missing after one region fails?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Three regions each receive 300 requests/s. Any one can fail. The two survivors can each handle 430 at the required service level. Traffic can be divided evenly.",
+            "walkthrough": [
+                "Demand remains 900 while the survivors provide 860.",
+                "Consider the alternative “0 requests/s”. The surviving regions cannot fully absorb 900.",
+                "What must a failover rehearsal simulate beyond router health? The transferred peak demand and affected shared dependencies. A reachable region may still saturate after receiving traffic."
+            ],
+            "expectedResult": "40 requests/s",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which measure verifies remaining capacity is enough?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It validates the user outcome and health together.",
+                "Consider the alternative “The surviving replica count did not change”. An unchanged count says nothing about enough headroom."
+            ],
+            "expectedResult": "Good throughput, tail latency, and saturation all meet targets under failed-region load",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should precede strongly consistent write promotion?",
+            "hint": "Route traffic only after checking both capacity and ownership of durable writes.",
+            "answer": "Establish exclusive authority and verify applicable replication/recovery state Reachability alone does not prevent conflicting writes or acknowledged loss.",
+            "options": [
+                [
+                    "Establish exclusive authority and verify applicable replication/recovery state",
+                    true,
+                    "Reachability alone does not prevent conflicting writes or acknowledged loss."
+                ],
+                [
+                    "Accept writes in every reachable region first and reconcile after testing",
+                    false,
+                    "This can violate the stated consistency requirement."
+                ],
+                [
+                    "Reset historical replication markers",
+                    false,
+                    "That removes evidence used to assess recovery."
+                ]
+            ],
+            "context": "Three regions each receive 300 requests/s. Any one can fail. The two survivors can each handle 430 at the required service level. Traffic can be divided evenly."
+        },
+        {
+            "task": "One surviving region is tested at 1,400 requests per second. Peak failover would send it 1,650. How much traffic exceeds capacity?",
+            "hint": "It validates the user outcome and health together.",
+            "answer": "250 requests per second. Add capacity or shed at least that load under the measured conditions.",
+            "context": "Three regions each receive 300 requests/s. Any one can fail. The two survivors can each handle 430 at the required service level. Traffic can be divided evenly."
+        }
+    ],
+    "points": [
+        "Remaining capacity is short by 250 requests/s at tested rates.",
+        "Plan additional validated headroom or deliberate degradation, and verify write promotion and recovery separately.",
+        "Calculate the remaining region’s deficit if it receives all traffic."
+    ]
+}

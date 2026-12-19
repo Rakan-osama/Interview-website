@@ -1,0 +1,119 @@
+{
+    "source": "01M94CACSYBZNYN2FHS0S0MR4J",
+    "intro": "Logical clocks express ordering without assuming synchronized wall clocks. Lamport clocks respect causal order, but a smaller timestamp does not prove causality; vector clocks can distinguish some concurrent histories.",
+    "prerequisite": "Trace a message through persistence, delivery, handling and acknowledgment. Check duplicate, delayed and reordered delivery against the business invariant.",
+    "previous": [
+        "transactional-outbox-recovery-and-replay",
+        "Review Transactional Outbox Recovery and Replay"
+    ],
+    "related": [
+        [
+            "transactional-outbox-recovery-and-replay",
+            "Transactional Outbox Recovery and Replay",
+            "Recover from an interrupted relay while applying a shipment notification only once."
+        ],
+        [
+            "network-partition-and-availability-4",
+            "Network partition and availability",
+            "Choose an outage policy for shared seat allocation and a public schedule view."
+        ],
+        [
+            "saga-compensation-failure-3",
+            "Saga compensation failure",
+            "Plan recovery after a reservation release fails during checkout compensation."
+        ]
+    ],
+    "advanced": {
+        "Does e2 at time four necessarily depend on e1 at time three?": "No. The events may be independent. A receive event after e1 must advance its local clock beyond the message's timestamp. A total ordering used for deterministic tie-breaking is different from proven causal ordering.",
+        "Verification": "Does timestamp order prove that the first event influenced the second? State the valid implication. The numeric order alone does not prove causality. Lamport clocks preserve happened-before ordering, but their comparison does not establish its converse."
+    },
+    "ready": [
+        "Explain and verify Logical Clocks and Event Ordering using the supplied trace.",
+        "Does e2 at time four necessarily depend on e1 at time three?",
+        "How should two independent offline writes be classified when neither observes the other?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Explain and verify Logical Clocks and Event Ordering using the supplied trace.",
+            "label": "Logical Clocks and Event Ordering in practice",
+            "walkthrough": [
+                "The receive event at B follows e1 and receives time 6. The numbers 3 and 4 alone do not establish whether e1 caused e2; a total tie-break order is different from a causal proof.",
+                "Wall-clock timestamps can be skewed, and Lamport order implies neither equal elapsed duration nor the converse of happens-before."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which scalar counter advances on local events and incorporates received timestamps?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Independent nodes emit timestamps 5 and 9. There is no message or other known causal path between those events.",
+            "walkthrough": [
+                "A scalar counter advanced locally and on message receipt.",
+                "Consider the alternative “causality”. An event can influence another through local order and messages.",
+                "What relation holds when sending a message must precede its receipt? causality. An event can influence another through local order and messages."
+            ],
+            "expectedResult": "Lamport clock",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which clock can expose incomparable histories using one counter per participant?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Per-participant counters retaining additional causal information.",
+                "Consider the alternative “Lamport clock”. A scalar counter advanced locally and on message receipt."
+            ],
+            "expectedResult": "vector clock",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 6 so the program produces the target output. Explain and verify Logical Clocks and Event Ordering using the supplied trace.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction receive(int $local, int $message): int\n{\n    /* TODO: restore the missing statement */\n}\n\necho receive(5, 3), PHP_EOL;\necho receive(2, 7), PHP_EOL;\n",
+            "expected": "6\n8",
+            "hint": "Wall-clock timestamps can be skewed, and Lamport order implies neither equal elapsed duration nor the converse of happens-before.",
+            "answer": "Restore the statement on line 6 and trace its effect on the result. The receive event at B follows e1 and receives time 6. The numbers 3 and 4 alone do not establish whether e1 caused e2; a total tie-break order is different from a causal proof.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction receive(int $local, int $message): int\n{\n    return max($local, $message) + 1;\n}\n\necho receive(5, 3), PHP_EOL;\necho receive(2, 7), PHP_EOL;\n"
+        },
+        {
+            "task": "How should two independent offline writes be classified when neither observes the other?",
+            "hint": "Wall-clock timestamps can be skewed, and Lamport order implies neither equal elapsed duration nor the converse of happens-before.",
+            "answer": "concurrency Neither event causally precedes the other.",
+            "options": [
+                [
+                    "concurrency",
+                    true,
+                    "Neither event causally precedes the other."
+                ],
+                [
+                    "vector clock",
+                    false,
+                    "Per-participant counters retaining additional causal information."
+                ],
+                [
+                    "Lamport clock",
+                    false,
+                    "A scalar counter advanced locally and on message receipt."
+                ]
+            ],
+            "context": "Independent nodes emit timestamps 5 and 9. There is no message or other known causal path between those events."
+        },
+        {
+            "task": "A receiver at Lamport time 9 gets a message stamped 5. What timestamp does it assign to receipt?",
+            "hint": "Per-participant counters retaining additional causal information.",
+            "answer": "The receive event gets 10. Take the maximum of local and incoming times and increment once for receipt.",
+            "context": "Independent nodes emit timestamps 5 and 9. There is no message or other known causal path between those events."
+        }
+    ],
+    "points": [
+        "The receive event at B follows e1 and receives time 6.",
+        "The numbers 3 and 4 alone do not establish whether e1 caused e2; a total tie-break order is different from a causal proof.",
+        "Wall-clock timestamps can be skewed, and Lamport order implies neither equal elapsed duration nor the converse of happens-before."
+    ]
+}

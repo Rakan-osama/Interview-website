@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFKA3D98V6BMY1N3GDPK8",
+    "intro": "Object storage holds named bytes; a CDN can serve eligible cached representations closer to users. Configure cache identity and freshness based on what changes the response. Keep private personalized delivery under an explicit authorization and caching policy.",
+    "prerequisite": "Measure saturation, errors and tail latency at the same traffic level. Check the downstream bottleneck before adding replicas to an upstream tier.",
+    "previous": [
+        "timeouts-retries-circuit-breakers",
+        "Review Timeouts, Retry Budgets and Circuit Breakers"
+    ],
+    "related": [
+        [
+            "multi-region-capacity",
+            "Multi-region, Failover and Capacity Planning",
+            "Evaluate whether the remaining region can serve a failover at peak load."
+        ],
+        [
+            "timeouts-retries-circuit-breakers",
+            "Timeouts, Retry Budgets and Circuit Breakers",
+            "Review a checkout call chain that keeps retrying an unavailable optional dependency."
+        ],
+        [
+            "queues-backpressure",
+            "Queues, Backpressure and Load Leveling",
+            "Enforce a bounded queue that rejects new work at capacity."
+        ]
+    ],
+    "advanced": {
+        "Can a path-only public cache protect an invoice after an authorized user downloads it?": "The delivery path needs an access check before serving a cached object. Authorize the request through an appropriate CDN or application boundary and block direct access to the private origin.",
+        "Verification": "Design separate delivery paths for public assets and private exports. Use immutable versioned URLs and shared caching for identical public bytes. Keep private bytes in restricted storage and enforce current authorization with appropriate cache directives."
+    },
+    "ready": [
+        "Design delivery for versioned public images and private invoice exports.",
+        "Can a path-only public cache protect an invoice after an authorized user downloads it?",
+        "What should verification inspect for account summaries?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Design delivery for versioned public images and private invoice exports.",
+            "label": "CDN, Edge Caching and Object Storage in practice",
+            "walkthrough": [
+                "Public versioned assets can be reused at the edge. Private exports stay behind scoped authorization and a policy preventing inappropriate shared reuse.",
+                "A warm cache cannot depend on a private value that the cache key and serving policy do not capture."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which content naturally fits a widely shared cached representation?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A website moves product thumbnails and a signed-in account summary to the same CDN. The summary differs by account but shares one URL.",
+            "walkthrough": [
+                "The request identity represents the same response.",
+                "Consider the alternative “Personalized summaries under a path-only shared cache”. Multiple account results would collide.",
+                "How does a content-hashed filename help deployments? New bytes can be served under a new identity while old references remain stable. Cache freshness need not depend on a mutable filename for new versions."
+            ],
+            "expectedResult": "Versioned public thumbnails whose bytes are the same for all viewers",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which result shows CDN caching reduced origin load?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It shows answer reuse at the intended boundary.",
+                "Consider the alternative “Fewer distinct users in the test”. Reduced offered load is a confounder."
+            ],
+            "expectedResult": "Higher edge hit rates paired with fewer origin reads under comparable traffic",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should verification inspect for account summaries?",
+            "hint": "A warm cache cannot depend on a private value that the cache key and serving policy do not capture.",
+            "answer": "Shared-cache policy, scoped access and responses for distinct accounts Header presence and actual reuse both matter.",
+            "options": [
+                [
+                    "Shared-cache policy, scoped access and responses for distinct accounts",
+                    true,
+                    "Header presence and actual reuse both matter."
+                ],
+                [
+                    "Only performance of the public homepage",
+                    false,
+                    "This does not exercise private data."
+                ],
+                [
+                    "Only the origin object filenames",
+                    false,
+                    "They do not establish cache isolation."
+                ]
+            ],
+            "context": "A website moves product thumbnails and a signed-in account summary to the same CDN. The summary differs by account but shares one URL."
+        },
+        {
+            "task": "A CDN caches versioned catalog images. The same app serves tenant-private invoices by signed URL. Which resource can share a public CDN cache key?",
+            "hint": "It shows answer reuse at the intended boundary.",
+            "answer": "The public versioned images. Private invoice access must preserve authorization even if bytes are delivered through a CDN.",
+            "context": "A website moves product thumbnails and a signed-in account summary to the same CDN. The summary differs by account but shares one URL."
+        }
+    ],
+    "points": [
+        "Public versioned assets can be reused at the edge.",
+        "Private exports stay behind scoped authorization and a policy preventing inappropriate shared reuse.",
+        "Identify which representation can safely share an edge cache entry."
+    ]
+}

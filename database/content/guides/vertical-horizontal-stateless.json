@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFK8FWWJ9C955HMVDDSEN",
+    "intro": "Vertical scaling adds resources to each instance. Horizontal scaling adds instances. An interchangeable web tier can recover required user state from a shared or otherwise authoritative location, so any healthy replica can handle the next request.",
+    "prerequisite": "Measure saturation, errors and tail latency at the same traffic level. Check the downstream bottleneck before adding replicas to an upstream tier.",
+    "previous": [
+        "measure-before-scaling",
+        "Review Workload, SLO and Bottleneck Before Scaling"
+    ],
+    "related": [
+        [
+            "load-balancer",
+            "Applying a Load Balancer: L4, L7 and Health Checks",
+            "Filter unavailable and draining replicas out of new-request selection."
+        ],
+        [
+            "flash-sale-overload",
+            "Real Problem: Flash Sale and Overload Control",
+            "Protect checkout from a flash-sale burst that would overload database writes."
+        ],
+        [
+            "autoscaling-signals",
+            "Autoscaling Signals, Cold Starts and Stability",
+            "Choose a scaling signal and guardrails for a queue worker fleet."
+        ]
+    ],
+    "advanced": {
+        "Can sticky sessions preserve a login through loss of its original replica?": "A surviving replica needs shared durable session state. Affinity can steer traffic while the original node is available. It cannot recover a session that existed only on the failed node.",
+        "Verification": "Write the steps for horizontal scaling without relying on sticky sessions. Inventory per-process state, move required state to shared or durable stores, coordinate resource limits across replicas, and verify state recovery across replica replacement."
+    },
+    "ready": [
+        "Scale a checkout API whose session and upload files live on one node.",
+        "Can sticky sessions preserve a login through loss of its original replica?",
+        "When could vertical scaling be a practical choice?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Scale a checkout API whose session and upload files live on one node.",
+            "label": "Vertical vs Horizontal Scaling and Stateless Services in practice",
+            "walkthrough": [
+                "The next replica can resume the supported workflow using shared state. Replica additions preserve the database budget and survive node failure.",
+                "Sticky routing can hide a local-state dependency until an instance disappears."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What is the new worst-case worker connection demand?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A catalog app increases workers from 3 to 9 per cluster. Each has a local cart store and opens up to 12 database sessions. The database allows 80 app connections.",
+            "walkthrough": [
+                "9 × 12 can exceed the 80-connection limit.",
+                "Consider the alternative “36 connections”. That was the three-worker capacity.",
+                "What must happen to the local cart if replica loss is supported? Use shared authoritative or otherwise recoverable cart state. The next replica must have enough state to continue."
+            ],
+            "expectedResult": "108 connections",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test reveals stateful routing risk?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Loss of affinity is enforced.",
+                "Consider the alternative “Run every step through A after provisioning B”. It never changes state ownership."
+            ],
+            "expectedResult": "Create state at replica A, stop A, and send the next user action elsewhere",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "When could vertical scaling be a practical choice?",
+            "hint": "Sticky routing can hide a local-state dependency until an instance disappears.",
+            "answer": "A single-node workload can use more CPU or RAM and its availability obligations still hold It may relieve a genuine resource limit with fewer immediate changes.",
+            "options": [
+                [
+                    "A single-node workload can use more CPU or RAM and its availability obligations still hold",
+                    true,
+                    "It may relieve a genuine resource limit with fewer immediate changes."
+                ],
+                [
+                    "Shared-state failure always disappears on larger nodes",
+                    false,
+                    "A larger node can still fail."
+                ],
+                [
+                    "It automatically reduces each query’s required logical work",
+                    false,
+                    "More hardware and query optimization solve different problems."
+                ]
+            ],
+            "context": "A catalog app increases workers from 3 to 9 per cluster. Each has a local cart store and opens up to 12 database sessions. The database allows 80 app connections."
+        },
+        {
+            "task": "A second checkout replica can serve requests, but sessions and uploaded documents live on the first replica. Which two resources must become reachable from both replicas?",
+            "hint": "Loss of affinity is enforced.",
+            "answer": "Use a shared session store and shared durable object storage or an equivalent shared file service.",
+            "context": "A catalog app increases workers from 3 to 9 per cluster. Each has a local cart store and opens up to 12 database sessions. The database allows 80 app connections."
+        }
+    ],
+    "points": [
+        "The next replica can resume the supported workflow using shared state.",
+        "Replica additions preserve the database budget and survive node failure.",
+        "Trace a session and export across a replica change."
+    ]
+}

@@ -1,0 +1,118 @@
+{
+    "source": "01M7RMFK9JFA0M6NPR661V7W3F",
+    "intro": "A queue separates acceptance from execution. If arrivals exceed completions for an extended time, queue depth and wait grow. Bound admission before overload persists and report whether work was actually accepted.",
+    "prerequisite": "Measure saturation, errors and tail latency at the same traffic level. Check the downstream bottleneck before adding replicas to an upstream tier.",
+    "previous": [
+        "database-scaling",
+        "Review Database Scaling: Indexes, Replicas and Partitioning"
+    ],
+    "related": [
+        [
+            "timeouts-retries-circuit-breakers",
+            "Timeouts, Retry Budgets and Circuit Breakers",
+            "Review a checkout call chain that keeps retrying an unavailable optional dependency."
+        ],
+        [
+            "cdn-edge-object-storage",
+            "CDN, Edge Caching and Object Storage",
+            "Design delivery for versioned public images and private invoice exports."
+        ],
+        [
+            "multi-region-capacity",
+            "Multi-region, Failover and Capacity Planning",
+            "Evaluate whether the remaining region can serve a failover at peak load."
+        ]
+    ],
+    "advanced": {
+        "What should admission do when two waiting jobs already fill a two-slot queue?": "Reject the third until a waiting job leaves the queue. Retrying clients should follow a bounded retry budget or use the service's prescribed retry timing."
+    },
+    "ready": [
+        "Enforce a bounded queue that rejects new work at capacity.",
+        "What should admission do when two waiting jobs already fill a two-slot queue?",
+        "What should be atomic across several producers?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Enforce a bounded queue that rejects new work at capacity.",
+            "label": "Queues, Backpressure and Load Leveling in practice",
+            "walkthrough": [
+                "The initial version accepts three jobs into the two-job queue. The corrected version rejects the third until processing frees space.",
+                "A queue at exactly the limit has no free slots."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What is approximate backlog increase over that minute?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An import queue accepts 250 jobs/s but completes only 200 jobs/s for a sustained minute. Most new jobs will miss a promised completion deadline if accepted unchecked.",
+            "walkthrough": [
+                "Net 50 jobs per second for 60 seconds gives 3,000.",
+                "Consider the alternative “12,000 jobs”. That is total completions in the interval.",
+                "Which response applies effective backpressure? Bound admission and offer the documented retry or defer outcome before overloading the queue. It keeps newly accepted work within the service policy."
+            ],
+            "expectedResult": "3,000 jobs",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which metric adds information beyond backlog depth?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The same count can represent healthy or stuck work.",
+                "Consider the alternative “Only the byte length of the average message”. It does not measure delay."
+            ],
+            "expectedResult": "Oldest queued age",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 6. Enforce a bounded queue that rejects new work at capacity.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction admit(array &$pending, string $job, int $capacity): bool\n{\n    if (false /* replace this condition */) {\n        return false;\n    }\n    $pending[] = $job;\n    return true;\n}\n$pending = [];\n$decisions = [admit($pending, 'one', 2), admit($pending, 'two', 2), admit($pending, 'three', 2)];\necho json_encode([$decisions, $pending]), PHP_EOL;\n$started = array_shift($pending);\n$admitted = admit($pending, 'four', 2);\necho json_encode([$started, $admitted, $pending]), PHP_EOL;\n",
+            "expected": "[[true,true,false],[\"one\",\"two\"]]\n[\"one\",true,[\"two\",\"four\"]]",
+            "hint": "A queue at exactly the limit has no free slots.",
+            "answer": "The original condition is count($pending) >= $capacity. The initial version accepts three jobs into the two-job queue. The corrected version rejects the third until processing frees space.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction admit(array &$pending, string $job, int $capacity): bool\n{\n    if (count($pending) >= $capacity) {\n        return false;\n    }\n    $pending[] = $job;\n    return true;\n}\n$pending = [];\n$decisions = [admit($pending, 'one', 2), admit($pending, 'two', 2), admit($pending, 'three', 2)];\necho json_encode([$decisions, $pending]), PHP_EOL;\n$started = array_shift($pending);\n$admitted = admit($pending, 'four', 2);\necho json_encode([$started, $admitted, $pending]), PHP_EOL;\n"
+        },
+        {
+            "task": "What should be atomic across several producers?",
+            "hint": "A queue at exactly the limit has no free slots.",
+            "answer": "Checking admission capacity and recording accepted work A separate count check can race and overfill the queue.",
+            "options": [
+                [
+                    "Checking admission capacity and recording accepted work",
+                    true,
+                    "A separate count check can race and overfill the queue."
+                ],
+                [
+                    "Every consumer updating its own dashboard log",
+                    false,
+                    "Logs do not coordinate acceptance."
+                ],
+                [
+                    "The browser calculating expected finish time",
+                    false,
+                    "The browser does not own queue state."
+                ]
+            ],
+            "context": "An import queue accepts 250 jobs/s but completes only 200 jobs/s for a sustained minute. Most new jobs will miss a promised completion deadline if accepted unchecked."
+        },
+        {
+            "task": "A bounded queue has 100 items and no consumer frees space before another enqueue. What should enqueue report?",
+            "hint": "The same count can represent healthy or stuck work.",
+            "answer": "Report overload or rejection and leave the existing 100 accepted items intact.",
+            "context": "An import queue accepts 250 jobs/s but completes only 200 jobs/s for a sustained minute. Most new jobs will miss a promised completion deadline if accepted unchecked."
+        }
+    ],
+    "points": [
+        "Fill a queue of two jobs and submit a third.",
+        "Reject further admission when depth equals capacity.",
+        "Reject the third until a waiting job leaves the queue."
+    ]
+}
