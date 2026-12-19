@@ -12,6 +12,27 @@ class QuestionPracticeTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_php_checks_use_highlighted_code_on_both_practice_views(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $lesson = $this->lesson('php', 'strict');
+        $id = $this->variant($lesson, 'artifact_analysis', 'Repair');
+        $checks = 'function checkCase(bool $passes): void { echo $passes ? "PASS" : "<FAIL>"; }';
+        DB::table('question_variants')->where('id', $id)->update([
+            'details' => json_encode(['artifact'=>[
+                'kind'=>'php-practice', 'language'=>'php', 'content'=>'<?php echo 1;',
+                'checks'=>$checks, 'expected'=>'One result',
+            ]]),
+        ]);
+        foreach (['sheet', $id] as $page) {
+            $this->get('/tracks/php/lessons/strict/practice/'.$page)->assertOk()
+                ->assertSee('Checks.php')
+                ->assertSee('<code data-code="text/x-php">'.e($checks).'</code>', false)
+                ->assertDontSee('<FAIL>', false)
+                ->assertSee('<p class="preserve">One result</p>', false);
+        }
+    }
+
     public function test_inline_sheet_protects_solutions_and_restores_only_the_owners_work(): void
     {
         $owner = User::factory()->create();

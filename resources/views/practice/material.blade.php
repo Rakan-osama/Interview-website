@@ -18,7 +18,11 @@
         @foreach ($sections as $key => $heading)
             @if (filled($artifact[$key] ?? null))
                 <h3 class="h6 mt-3">{{ $heading }}</h3>
-                <p class="preserve">{{ $artifact[$key] }}</p>
+                @if ($key === 'checks' && ($artifact['kind'] ?? null) === 'php-practice')
+                    <x-code-block language="php" :label="$heading" filename="Checks.php" :code="$artifact[$key]" />
+                @else
+                    <p class="preserve">{{ $artifact[$key] }}</p>
+                @endif
             @endif
         @endforeach
     </section>
