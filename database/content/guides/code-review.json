@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFKWNF4KHX83GFF5AK5G2",
+    "intro": "An effective review checks behavior, failure handling, and verification before style. Give the author a concrete reproduction and explain whether the result blocks release.",
+    "prerequisite": "State which decision is being made, who owns the outcome and what evidence will be collected after rollout. Agree on a recovery path before release.",
+    "previous": [
+        "architecture-decisions",
+        "Review Architecture Decision Records and Trade-offs"
+    ],
+    "related": [
+        [
+            "refactoring-legacy",
+            "Safe Refactoring of Legacy Code",
+            "Restore a legacy rounding boundary while extracting a fee helper."
+        ],
+        [
+            "safe-deployment",
+            "Safe Deployments, Feature Flags and Database Migrations",
+            "Decide whether to continue a canary for a new report endpoint."
+        ],
+        [
+            "incident-response",
+            "Incident Response and Blameless Postmortems",
+            "Plan the immediate response when a release affects password-reset delivery."
+        ]
+    ],
+    "advanced": {
+        "Which test exposes the remaining risk in a check-then-insert patch?": "Submit simultaneous requests for the same workspace and normalized email through independent transactions and verify at most one active invitation survives.",
+        "Verification": "Write a review comment naming the failure and smallest mitigation. Concurrent valid claims can reserve more than the shared balance because both read the old amount. Move the check and reservation into one guarded write or transaction and add an overlapping-request regression."
+    },
+    "ready": [
+        "Review a concurrent update patch that adds a check but leaves a race.",
+        "Which test exposes the remaining risk in a check-then-insert patch?",
+        "Which test setup matches the reported defect?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Review a concurrent update patch that adds a check but leaves a race.",
+            "label": "Code Review That Improves the System in practice",
+            "walkthrough": [
+                "The review calls out the durable duplicate risk and asks for a shared guard. The existing single-request test does not prove concurrent behavior.",
+                "Compare what the current test actually proves with the user-facing promise."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which concern is highest priority?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A merge request adds refunds by checking the remaining amount from a read, then writing later. Another user can reserve against the same capture concurrently. The author includes formatting improvements and one happy-path test.",
+            "walkthrough": [
+                "It violates a concrete financial invariant.",
+                "Consider the alternative “The local variable could use a more explicit name”. That does not address the behavior failure.",
+                "What should an actionable comment include? The failing interleaving, expected invariant, and a focused verification. The author can reproduce and repair it."
+            ],
+            "expectedResult": "Two refunds can each pass the stale budget read and then exceed available money",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What does a safe review result require beyond merging?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A merge status is not behavioral proof.",
+                "Consider the alternative “Only the author acknowledges the comment”. Agreement does not demonstrate repair."
+            ],
+            "expectedResult": "Evidence the scoped behavior and failure mode were verified",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which test setup matches the reported defect?",
+            "hint": "Compare what the current test actually proves with the user-facing promise.",
+            "answer": "Two independent valid claims with one shared budget and deliberately overlapping progress Both can observe the same old state.",
+            "options": [
+                [
+                    "Two independent valid claims with one shared budget and deliberately overlapping progress",
+                    true,
+                    "Both can observe the same old state."
+                ],
+                [
+                    "Two repeated sequential reads with no writes",
+                    false,
+                    "No mutation competes."
+                ],
+                [
+                    "Only one invalid request that never reaches storage",
+                    false,
+                    "The guard is not exercised."
+                ]
+            ],
+            "context": "A merge request adds refunds by checking the remaining amount from a read, then writing later. Another user can reserve against the same capture concurrently. The author includes formatting improvements and one happy-path test."
+        },
+        {
+            "task": "Two transactions each request the final item. What two persisted outcomes should a concurrency test assert?",
+            "hint": "A merge status is not behavioral proof.",
+            "answer": "Exactly one reservation succeeds and stock ends at zero. An atomic conditional write or a correctly scoped lock enforces that outcome.",
+            "context": "A merge request adds refunds by checking the remaining amount from a read, then writing later. Another user can reserve against the same capture concurrently. The author includes formatting improvements and one happy-path test."
+        }
+    ],
+    "points": [
+        "The review calls out the durable duplicate risk and asks for a shared guard.",
+        "The existing single-request test does not prove concurrent behavior.",
+        "Explain the interleaving that can produce duplicate invitations."
+    ]
+}

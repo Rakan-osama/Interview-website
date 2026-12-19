@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFKX6YWGNZ446CE1VV6DA",
+    "intro": "A safe deployment limits exposure, watches customer outcomes, and has a verified way to stop or recover. Old and new code can run together, so schema, messages and configuration must remain compatible across the rollout window.",
+    "prerequisite": "State which decision is being made, who owns the outcome and what evidence will be collected after rollout. Agree on a recovery path before release.",
+    "previous": [
+        "refactoring-legacy",
+        "Review Safe Refactoring of Legacy Code"
+    ],
+    "related": [
+        [
+            "incident-response",
+            "Incident Response and Blameless Postmortems",
+            "Plan the immediate response when a release affects password-reset delivery."
+        ],
+        [
+            "performance-profiling",
+            "Performance Profiling and Experiment Design",
+            "Choose a target for optimization from an observed report timeline."
+        ],
+        [
+            "cost-engineering",
+            "Cost Engineering and Capacity Economics",
+            "Compare two export worker configurations with different completion counts."
+        ]
+    ],
+    "advanced": {
+        "The canary has 1.6% errors in two windows and similar p95 latency. Should deployment continue?": "Stop the canary under the agreed 1% error threshold. Shift traffic back and confirm errors return toward baseline before diagnosing the candidate.",
+        "Verification": "Write canary admission and final progression criteria. Identify eligible cohort and baseline, state thresholds for meaningful outcomes, pause when a threshold fails, and verify compatibility and recovery before promoting."
+    },
+    "ready": [
+        "Decide whether to continue a canary for a new report endpoint.",
+        "The canary has 1.6% errors in two windows and similar p95 latency. Should deployment continue?",
+        "Which signals should verify recovery?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Decide whether to continue a canary for a new report endpoint.",
+            "label": "Safe Deployments, Feature Flags and Database Migrations in practice",
+            "walkthrough": [
+                "Pause or roll back the canary according to the error rule. Confirm recovery with route and cohort signals and review the bad window.",
+                "One healthy metric does not override a failed release condition."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What is the correct basis for a release stop?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A v2 release receives 2% of mobile traffic. Its report completion rates fall only on that platform. The total service looks fine, and roll-back restores a prior artifact compatible with the expanded schema.",
+            "walkthrough": [
+                "Aggregate data can hide the smaller affected group.",
+                "Consider the alternative “Only total service uptime”. Uptime does not measure report completion.",
+                "What helps rollback keep its data contract? Keep the older artifact compatible with the currently expanded schema. The old code should continue to serve after it returns."
+            ],
+            "expectedResult": "The affected canary cohort and its predefined user-facing threshold",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should be true before another attempt?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Evidence should address the failure rather than hide it.",
+                "Consider the alternative “Increase cohort size to average out the error”. That can amplify the affected exposure."
+            ],
+            "expectedResult": "A focused fix is validated and the next rollout retains the same useful stop rules",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which signals should verify recovery?",
+            "hint": "One healthy metric does not override a failed release condition.",
+            "answer": "Cohort-level completion and errors plus actual revision rollback Configuration alone does not prove customer outcomes.",
+            "options": [
+                [
+                    "Cohort-level completion and errors plus actual revision rollback",
+                    true,
+                    "Configuration alone does not prove customer outcomes."
+                ],
+                [
+                    "Only the canary percentage is set to zero in a UI",
+                    false,
+                    "Propagation and observed results still matter."
+                ],
+                [
+                    "Only absence of new deploy logs",
+                    false,
+                    "Silence does not establish resolution."
+                ]
+            ],
+            "context": "A v2 release receives 2% of mobile traffic. Its report completion rates fall only on that platform. The total service looks fine, and roll-back restores a prior artifact compatible with the expanded schema."
+        },
+        {
+            "task": "The canary produces a 2% error rate for ten minutes. Its rollback threshold is 1% for five minutes. What decision follows?",
+            "hint": "Evidence should address the failure rather than hide it.",
+            "answer": "Stop the rollout and roll back or disable the canary according to the runbook.",
+            "context": "A v2 release receives 2% of mobile traffic. Its report completion rates fall only on that platform. The total service looks fine, and roll-back restores a prior artifact compatible with the expanded schema."
+        }
+    ],
+    "points": [
+        "Pause or roll back the canary according to the error rule.",
+        "Confirm recovery with route and cohort signals and review the bad window.",
+        "Compare canary results with the predefined rule."
+    ]
+}

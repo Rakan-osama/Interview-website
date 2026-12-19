@@ -1,0 +1,119 @@
+{
+    "source": "01M7K34R2Y2QNK5Z2EPPAXG71J",
+    "intro": "Review feedback should help the author decide what to change. Explain the behavior at risk, give an example, and distinguish release-blocking issues from optional cleanup. Prefer consequences you can reproduce.",
+    "prerequisite": "Separate observed facts from estimates and recommendations. State the cost of being wrong and what new evidence would change the decision.",
+    "previous": [
+        "write-an-actionable-adr-0",
+        "Review Write an actionable ADR"
+    ],
+    "related": [
+        [
+            "incident-communication-without-blame-2",
+            "Incident communication without blame",
+            "Replace a blame-heavy incident draft with a factual status update."
+        ],
+        [
+            "evidence-versus-completion-badges-3",
+            "Evidence versus completion badges",
+            "Review a “complete” issue where the feature has not yet demonstrated its cross-device contract."
+        ],
+        [
+            "engineering-under-a-risky-deadline-4",
+            "Engineering under a risky deadline",
+            "Write an explicit release recommendation for an untested duplicate-payment path."
+        ]
+    ],
+    "advanced": {
+        "What should the reviewer say about min(request, original_payment) after a prior refund?": "Block on the amount calculation and show that original 100 minus refund 70 leaves only 30 for a new request of 50. Require a test and the appropriate transactional guard. Mark the naming issue as optional.",
+        "Verification": "Write the blocking feedback as you would send it to a colleague. Two eligible discounts of 12 currently give 24 off, exceeding the 20-unit order cap. Please apply the cap to the combined amount and add cases at and beyond the cap."
+    },
+    "ready": [
+        "Write a prioritized review for a return calculation with one amount defect and one naming concern.",
+        "What should the reviewer say about min(request, original_payment) after a prior refund?",
+        "Which extra case should accompany an over-cap test?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Write a prioritized review for a return calculation with one amount defect and one naming concern.",
+            "label": "Code review with clear priorities in practice",
+            "walkthrough": [
+                "The review identifies a 20-unit over-refund and asks for an outstanding-balance check. Naming feedback is visibly optional.",
+                "A reviewer can show the constraint failure in one numerical example."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which feedback should block release?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A team reviews a discount patch. An order’s maximum combined discount is 20 units, but two eligible 12-unit discounts yield 24. Another comment asks to rename `itemInfo` to `lineItem`. The release is tomorrow.",
+            "walkthrough": [
+                "It breaks the user-visible pricing contract.",
+                "Consider the alternative “Only the local variable naming suggestion”. It does not repair the shown business error.",
+                "What makes the blocking comment actionable? Name the expected cap, actual result, and a test that distinguishes them. The author can reproduce and verify the issue."
+            ],
+            "expectedResult": "The cap violation with a reproducible input and incorrect outcome",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What is an appropriate result for optional feedback?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The author understands the suggestion and priority.",
+                "Consider the alternative “Raise its severity to force a rename before correctness work”. That distracts from the release-blocking contract."
+            ],
+            "expectedResult": "Label it optional and explain its readability value",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 6 so the program produces the target output. Write a prioritized review for a return calculation with one amount defect and one naming concern.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction refundable(int $requested, int $captured, int $alreadyRefunded): int\n{\n    /* TODO: restore the missing statement */\n}\n\necho refundable(50, 100, 70), PHP_EOL;\necho refundable(10, 100, 100), PHP_EOL;\n",
+            "expected": "30\n0",
+            "hint": "A reviewer can show the constraint failure in one numerical example.",
+            "answer": "Restore the statement on line 6 and trace its effect on the result. The review identifies a 20-unit over-refund and asks for an outstanding-balance check. Naming feedback is visibly optional.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction refundable(int $requested, int $captured, int $alreadyRefunded): int\n{\n    return min(max(0, $requested), max(0, $captured - $alreadyRefunded));\n}\n\necho refundable(50, 100, 70), PHP_EOL;\necho refundable(10, 100, 100), PHP_EOL;\n"
+        },
+        {
+            "task": "Which extra case should accompany an over-cap test?",
+            "hint": "A reviewer can show the constraint failure in one numerical example.",
+            "answer": "A result exactly at the permitted cap This shows the fix preserves valid boundary behavior.",
+            "options": [
+                [
+                    "A result exactly at the permitted cap",
+                    true,
+                    "This shows the fix preserves valid boundary behavior."
+                ],
+                [
+                    "Only another over-cap case with the same numbers",
+                    false,
+                    "It provides little independent boundary evidence."
+                ],
+                [
+                    "Only the exact variable-name change",
+                    false,
+                    "Naming does not exercise discounts."
+                ]
+            ],
+            "context": "A team reviews a discount patch. An order’s maximum combined discount is 20 units, but two eligible 12-unit discounts yield 24. Another comment asks to rename `itemInfo` to `lineItem`. The release is tomorrow."
+        },
+        {
+            "task": "One change doubles the refund amount. The second gives a variable an unclear name. Which should block merge and why?",
+            "hint": "The author understands the suggestion and priority.",
+            "answer": "Block on the incorrect refund amount because it changes a financial effect. The naming concern can be recorded separately.",
+            "context": "A team reviews a discount patch. An order’s maximum combined discount is 20 units, but two eligible 12-unit discounts yield 24. Another comment asks to rename `itemInfo` to `lineItem`. The release is tomorrow."
+        }
+    ],
+    "points": [
+        "Assess the concrete race, transaction/idempotency behavior, constraints, tests and rollout compatibility as blockers where necessary.",
+        "Label optional style suggestions distinctly, request minimal evidence and avoid unrelated rewrites.",
+        "Explain the user impact of each concern and review the final behavior, not conversational history."
+    ]
+}

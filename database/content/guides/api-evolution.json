@@ -1,0 +1,114 @@
+{
+    "source": "01M7RMFKW50WJXMBJR9A1NYQZH",
+    "intro": "API compatibility includes response shape and meaning. If an existing client expects integer minor units, a richer money object under that same key can break it. Add a compatible field or introduce a deliberate new version and test both contracts.",
+    "prerequisite": "State which decision is being made, who owns the outcome and what evidence will be collected after rollout. Agree on a recovery path before release.",
+    "related": [
+        [
+            "architecture-decisions",
+            "Architecture Decision Records and Trade-offs",
+            "Write a decision record about introducing an asynchronous export worker."
+        ],
+        [
+            "code-review",
+            "Code Review That Improves the System",
+            "Review a concurrent update patch that adds a check but leaves a race."
+        ],
+        [
+            "refactoring-legacy",
+            "Safe Refactoring of Legacy Code",
+            "Restore a legacy rounding boundary while extracting a fee helper."
+        ]
+    ],
+    "advanced": {
+        "What does a supported older client receive when the new invoice money field ships?": "It still receives the original numeric total. A new client can read the currency and minor amount from the added representation."
+    },
+    "ready": [
+        "Add a money representation without breaking a supported invoice client.",
+        "What does a supported older client receive when the new invoice money field ships?",
+        "When should an incompatible removal occur?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Add a money representation without breaking a supported invoice client.",
+            "label": "API Evolution and Backward Compatibility in practice",
+            "walkthrough": [
+                "The initial version makes `total` an object, so the legacy reader returns null. The corrected version preserves the old representation while adding the new one.",
+                "Changing the type in place is different from extending a response under a new field."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which change is likely compatible for tolerant clients?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A shipment API’s `status` is a known string in current clients. A new consumer needs status details and a reason. Existing connected clients may update slowly.",
+            "walkthrough": [
+                "Current consumers can keep using the original contract.",
+                "Consider the alternative “Replace status with an object in the same version”. Old clients expect a string.",
+                "What must be verified for client implementations that reject unknown fields? Their actual deserialization or version-negotiation behavior. Additive changes do not guarantee compatibility with every strict client."
+            ],
+            "expectedResult": "Add a detail field while preserving status type and semantics",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test proves both old and new behavior?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It validates actual consumed expectations.",
+                "Consider the alternative “Only inspect one sample response manually”. It does not prove compatibility across clients."
+            ],
+            "expectedResult": "Run representative legacy and new consumer contract fixtures against the deployment candidate",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 6 so the program produces the target output. Add a money representation without breaking a supported invoice client.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction invoice(int $minor, string $currency): array\n{\n    /* TODO: restore the missing statement */\n}\nfunction legacyTotal(array $response): int\n{\n    return $response['total'];\n}\n$result = invoice(1290, 'EUR');\necho legacyTotal($result), PHP_EOL;\necho json_encode($result['money']), PHP_EOL;\n",
+            "expected": "1290\n{\"minor\":1290,\"currency\":\"EUR\"}",
+            "hint": "Changing the type in place is different from extending a response under a new field.",
+            "answer": "Restore the statement on line 6 and trace its effect on the result. The initial version makes `total` an object, so the legacy reader returns null. The corrected version preserves the old representation while adding the new one.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction invoice(int $minor, string $currency): array\n{\n    return ['total' => $minor, 'money' => ['minor' => $minor, 'currency' => $currency]];\n}\nfunction legacyTotal(array $response): int\n{\n    return $response['total'];\n}\n$result = invoice(1290, 'EUR');\necho legacyTotal($result), PHP_EOL;\necho json_encode($result['money']), PHP_EOL;\n"
+        },
+        {
+            "task": "When should an incompatible removal occur?",
+            "hint": "Changing the type in place is different from extending a response under a new field.",
+            "answer": "After an explicit versioning or deprecation process and evidence of supported client migration Deploy timing must honor the published contract.",
+            "options": [
+                [
+                    "After an explicit versioning or deprecation process and evidence of supported client migration",
+                    true,
+                    "Deploy timing must honor the published contract."
+                ],
+                [
+                    "As soon as the replacement field appears",
+                    false,
+                    "Older clients may still depend on the old one."
+                ],
+                [
+                    "When the consumer with the loudest feature request adopts it",
+                    false,
+                    "Other supported consumers may remain."
+                ]
+            ],
+            "context": "A shipment API’s `status` is a known string in current clients. A new consumer needs status details and a reason. Existing connected clients may update slowly."
+        },
+        {
+            "task": "Version one returns amount as a number. A new client needs amount in minor units plus currency. Which field shape must an existing version-one contract test still see?",
+            "hint": "It validates actual consumed expectations.",
+            "answer": "The numeric amount field remains the same. Introduce the new representation additively or in a new version.",
+            "context": "A shipment API’s `status` is a known string in current clients. A new consumer needs status details and a reason. Existing connected clients may update slowly."
+        }
+    ],
+    "points": [
+        "It still receives the original numeric total.",
+        "A new client can read the currency and minor amount from the added representation.",
+        "Changing the type in place is different from extending a response under a new field."
+    ]
+}

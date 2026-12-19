@@ -1,0 +1,118 @@
+{
+    "source": "01M7RMFKWY89ZKQXXJE8ZKXEQJ",
+    "intro": "A behavior-preserving refactor needs evidence about what supported users already rely on. Characterization tests capture those outcomes before you extract, rename, or replace logic. Handle intentional behavior changes as separately approved changes.",
+    "prerequisite": "State which decision is being made, who owns the outcome and what evidence will be collected after rollout. Agree on a recovery path before release.",
+    "previous": [
+        "code-review",
+        "Review Code Review That Improves the System"
+    ],
+    "related": [
+        [
+            "safe-deployment",
+            "Safe Deployments, Feature Flags and Database Migrations",
+            "Decide whether to continue a canary for a new report endpoint."
+        ],
+        [
+            "incident-response",
+            "Incident Response and Blameless Postmortems",
+            "Plan the immediate response when a release affects password-reset delivery."
+        ],
+        [
+            "performance-profiling",
+            "Performance Profiling and Experiment Design",
+            "Choose a target for optimization from an observed report timeline."
+        ]
+    ],
+    "advanced": {
+        "Why test 5,000 explicitly?": "The existing rule includes the threshold. A strict greater-than comparison would charge a fee at that exact subtotal."
+    },
+    "ready": [
+        "Restore a legacy rounding boundary while extracting a fee helper.",
+        "Why test 5,000 explicitly?",
+        "Which small refactor preserves the stated policy?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Restore a legacy rounding boundary while extracting a fee helper.",
+            "label": "Safe Refactoring of Legacy Code in practice",
+            "walkthrough": [
+                "The initial version charges 500 cents at the threshold. The corrected version restores free shipping without changing other routes.",
+                "The helper’s new comparison is stricter than the behavior being preserved."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which existing behavior should be explicitly characterized?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An old invoicing module accepts zero quantity in a draft but rejects zero at submission. A refactor extracts one validation helper and requires positive quantity for both routes.",
+            "walkthrough": [
+                "Different lifecycle stages can promise different outcomes.",
+                "Consider the alternative “Only the accepted final submission response”. This test misses the draft regression.",
+                "What is the risk of combining the refactor and policy change? It becomes harder to distinguish intentional behavior changes from accidental ones. Each change needs independent evidence and review."
+            ],
+            "expectedResult": "Draft and submission rules separately, including the zero boundary",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What does a characterization test assert?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The refactor can be compared against current expectations.",
+                "Consider the alternative “That every legacy implementation choice is ideal”. Known behavior may be intentionally changed later."
+            ],
+            "expectedResult": "A known externally visible current outcome used as a preservation baseline",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 6 so the program produces the target output. Restore a legacy rounding boundary while extracting a fee helper.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction qualifiesForFreeShipping(int $subtotal): bool\n{\n    /* TODO: restore the missing statement */\n}\nfunction shippingFee(int $subtotal): int\n{\n    return qualifiesForFreeShipping($subtotal) ? 0 : 500;\n}\nforeach ([4999, 5000, 5001] as $subtotal) {\n    echo $subtotal, ' ', shippingFee($subtotal), PHP_EOL;\n}\n",
+            "expected": "4999 500\n5000 0\n5001 0",
+            "hint": "The helper’s new comparison is stricter than the behavior being preserved.",
+            "answer": "Restore the statement on line 6 and trace its effect on the result. The initial version charges 500 cents at the threshold. The corrected version restores free shipping without changing other routes.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction qualifiesForFreeShipping(int $subtotal): bool\n{\n    return $subtotal >= 5000;\n}\nfunction shippingFee(int $subtotal): int\n{\n    return qualifiesForFreeShipping($subtotal) ? 0 : 500;\n}\nforeach ([4999, 5000, 5001] as $subtotal) {\n    echo $subtotal, ' ', shippingFee($subtotal), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "Which small refactor preserves the stated policy?",
+            "hint": "The helper’s new comparison is stricter than the behavior being preserved.",
+            "answer": "Extract shared mechanics while keeping the lifecycle-specific guard explicit Readability can improve while behaviors stay distinct.",
+            "options": [
+                [
+                    "Extract shared mechanics while keeping the lifecycle-specific guard explicit",
+                    true,
+                    "Readability can improve while behaviors stay distinct."
+                ],
+                [
+                    "Use the stricter rule everywhere and update tests to match",
+                    false,
+                    "That changes the current draft contract."
+                ],
+                [
+                    "Retain the old private function only and skip route tests",
+                    false,
+                    "The public paths still need verification."
+                ]
+            ],
+            "context": "An old invoicing module accepts zero quantity in a draft but rejects zero at submission. A refactor extracts one validation helper and requires positive quantity for both routes."
+        },
+        {
+            "task": "The current half-up fee rounds 2.5 cents to 3 cents. Which assertion protects compatibility while extracting the helper?",
+            "hint": "The refactor can be compared against current expectations.",
+            "answer": "Assert that this boundary input returns 3 cents through the public calculation.",
+            "context": "An old invoicing module accepts zero quantity in a draft but rejects zero at submission. A refactor extracts one validation helper and requires positive quantity for both routes."
+        }
+    ],
+    "points": [
+        "Check an order exactly at the free-shipping threshold.",
+        "Preserve the legacy inclusive cutoff in the extracted helper.",
+        "The existing rule includes the threshold."
+    ]
+}

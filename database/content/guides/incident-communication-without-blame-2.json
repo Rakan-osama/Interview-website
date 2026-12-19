@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R30E0MTDCFPASVQ5V4N",
+    "intro": "An incident update separates confirmed impact, current mitigation, what remains unknown, and the next update time. Postmortems explain the conditions that let a failure happen and assign preventative actions without blaming individuals.",
+    "prerequisite": "Separate observed facts from estimates and recommendations. State the cost of being wrong and what new evidence would change the decision.",
+    "previous": [
+        "code-review-with-clear-priorities-1",
+        "Review Code review with clear priorities"
+    ],
+    "related": [
+        [
+            "evidence-versus-completion-badges-3",
+            "Evidence versus completion badges",
+            "Review a “complete” issue where the feature has not yet demonstrated its cross-device contract."
+        ],
+        [
+            "engineering-under-a-risky-deadline-4",
+            "Engineering under a risky deadline",
+            "Write an explicit release recommendation for an untested duplicate-payment path."
+        ],
+        [
+            "code-review-with-clear-priorities-1",
+            "Code review with clear priorities",
+            "Write a prioritized review for a return calculation with one amount defect and one naming concern."
+        ]
+    ],
+    "advanced": {
+        "How should you rewrite 'the rollback fixed everything' when queue recovery is unconfirmed?": "State that rollback started and observed error rate fell. Say the backlog has not yet been verified and name the next check. Attribute evidence to the system and timeline rather than a person.",
+        "Verification": "Write an update for support staff during the rollback. State the affected payment cohort, note the rollback and recovered errors, state that 40 pending records are under reconciliation, and give the time for the next update."
+    },
+    "ready": [
+        "Replace a blame-heavy incident draft with a factual status update.",
+        "How should you rewrite 'the rollback fixed everything' when queue recovery is unconfirmed?",
+        "Which follow-up is actionable?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Replace a blame-heavy incident draft with a factual status update.",
+            "label": "Incident communication without blame in practice",
+            "walkthrough": [
+                "Readers know the affected region, the reduced failure rate, the recovery uncertainty, and when further evidence will be shared.",
+                "A change in one metric indicates improvement. Establish backlog and user outcomes separately before declaring full recovery."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What should the status say now?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A payment capability is rolled back. Errors fall to baseline, but 40 pending customer records still need reconciliation. The most recent status update is 30 minutes old.",
+            "walkthrough": [
+                "It reports known recovery and unresolved impact separately.",
+                "Consider the alternative “Everything is repaired because one error metric is normal”. Pending records remain affected.",
+                "What belongs in a factual incident timeline? Observed events, impact measurements, decisions, and timestamps. The timeline supports analysis without adding unverified attributions."
+            ],
+            "expectedResult": "Errors have recovered, record reconciliation is still in progress, and a next update is scheduled",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which evidence should close the customer-impact portion?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "This checks what remained open after the rollback.",
+                "Consider the alternative “Only confirm the flag remains off”. A disabled flag does not settle pending work."
+            ],
+            "expectedResult": "Reconcile the 40 pending records and verify correct customer-visible outcomes",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which follow-up is actionable?",
+            "hint": "A change in one metric indicates improvement. Establish backlog and user outcomes separately before declaring full recovery.",
+            "answer": "Add a replay consistency test with an owner and expected business result The team can complete and verify it.",
+            "options": [
+                [
+                    "Add a replay consistency test with an owner and expected business result",
+                    true,
+                    "The team can complete and verify it."
+                ],
+                [
+                    "Try to be more careful",
+                    false,
+                    "It gives no executable system improvement."
+                ],
+                [
+                    "Rewrite the whole service without scope or success criteria",
+                    false,
+                    "The action is too vague to verify."
+                ]
+            ],
+            "context": "A payment capability is rolled back. Errors fall to baseline, but 40 pending customer records still need reconciliation. The most recent status update is 30 minutes old."
+        },
+        {
+            "task": "The team suspects a retry duplicated invoices. Name one follow-up test that detects that failure before the next release.",
+            "hint": "This checks what remained open after the rollback.",
+            "answer": "Deliver the same invoice event twice and assert exactly one invoice is persisted for the logical payment.",
+            "context": "A payment capability is rolled back. Errors fall to baseline, but 40 pending customer records still need reconciliation. The most recent status update is 30 minutes old."
+        }
+    ],
+    "points": [
+        "Report confirmed scope, user impact, mitigation, owner and next update without exposing secrets or claiming an unverified root cause.",
+        "Preserve evidence and reconcile affected data safely.",
+        "Follow with a blameless causal analysis, detection gaps, regression evidence and owned preventive actions with measurable completion criteria."
+    ]
+}

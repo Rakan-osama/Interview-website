@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R33ARY4YJ5EHZP3TPW7",
+    "intro": "Completion status tells you a step was marked done. Evidence connects a claim to a specific observation or reproducible result. A release should have evidence for each critical outcome and a named owner for gaps.",
+    "prerequisite": "Separate observed facts from estimates and recommendations. State the cost of being wrong and what new evidence would change the decision.",
+    "previous": [
+        "incident-communication-without-blame-2",
+        "Review Incident communication without blame"
+    ],
+    "related": [
+        [
+            "engineering-under-a-risky-deadline-4",
+            "Engineering under a risky deadline",
+            "Write an explicit release recommendation for an untested duplicate-payment path."
+        ],
+        [
+            "incident-communication-without-blame-2",
+            "Incident communication without blame",
+            "Replace a blame-heavy incident draft with a factual status update."
+        ],
+        [
+            "code-review-with-clear-priorities-1",
+            "Code review with clear priorities",
+            "Write a prioritized review for a return calculation with one amount defect and one naming concern."
+        ]
+    ],
+    "advanced": {
+        "What evidence is missing before accepting cross-device persistence?": "Save on one device and load on another after establishing a fresh session for the same account. Verify stored data and test that another account cannot read it. Record fixture identity and build digest.",
+        "Verification": "Write a concise evidence entry for the retry claim. Include the release identity and test fixture, specify a fault after commit and retry with the same key, and record the same returned receipt and one persisted effect."
+    },
+    "ready": [
+        "Review a “complete” issue where the feature has not yet demonstrated its cross-device contract.",
+        "What evidence is missing before accepting cross-device persistence?",
+        "What should happen if the timeout could not be exercised?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Review a “complete” issue where the feature has not yet demonstrated its cross-device contract.",
+            "label": "Evidence versus completion badges in practice",
+            "walkthrough": [
+                "A second device sees the saved setting for the same account, another account remains unaffected, and evidence identifies the test and release.",
+                "Match the evidence’s scope and timing to the claim rather than to the ticket state."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which evidence best tests the claim?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A job is marked complete after a retry feature ships. The release brief claims “a timeout never creates duplicate receipts.” Evidence consists of one successful first attempt and a merged PR.",
+            "walkthrough": [
+                "It exercises the ambiguous failure and persisted invariant.",
+                "Consider the alternative “A screenshot of the merged PR”. Merge state does not establish runtime behavior.",
+                "How should the evidence identify its scope? Record the release identity, fixture, environment, and injected failure boundary. Other readers can reproduce the exact verified claim."
+            ],
+            "expectedResult": "A timeout after commit followed by retry with verification of one receipt",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Why check actual persisted effects?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A status code alone does not prove deduplication.",
+                "Consider the alternative “Persisted outcomes contradict any helpful response”. Server state and response can both be correct."
+            ],
+            "expectedResult": "A retry can report success while creating a second receipt",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should happen if the timeout could not be exercised?",
+            "hint": "Match the evidence’s scope and timing to the claim rather than to the ticket state.",
+            "answer": "Mark the claim as unverified and name a concrete remaining check and owner Status can distinguish implementation from evidence.",
+            "options": [
+                [
+                    "Mark the claim as unverified and name a concrete remaining check and owner",
+                    true,
+                    "Status can distinguish implementation from evidence."
+                ],
+                [
+                    "Assume merged code proves the guarantee",
+                    false,
+                    "Review alone does not demonstrate the runtime effect."
+                ],
+                [
+                    "Change the claim to “all retry checks passed” without explaining scope",
+                    false,
+                    "That obscures the missing condition."
+                ]
+            ],
+            "context": "A job is marked complete after a retry feature ships. The release brief claims “a timeout never creates duplicate receipts.” Evidence consists of one successful first attempt and a merged PR."
+        },
+        {
+            "task": "The desktop test passed and the mobile test has not run. What should your completion update say in one sentence?",
+            "hint": "A status code alone does not prove deduplication.",
+            "answer": "Desktop behavior is verified and mobile verification is still pending.",
+            "context": "A job is marked complete after a retry feature ships. The release brief claims “a timeout never creates duplicate receipts.” Evidence consists of one successful first attempt and a merged PR."
+        }
+    ],
+    "points": [
+        "Require demonstrated outcomes: design artifacts, working tests, failure investigation, measured trade-offs and a reviewed end-to-end project.",
+        "Use questions to expose gaps, record independent evidence and revisit weak areas.",
+        "Self-assessed completion and keyword scores do not prove production engineering ability or replace peer review and experience."
+    ]
+}

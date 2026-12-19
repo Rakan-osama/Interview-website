@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R36E97N7R10V2AB1TSP",
+    "intro": "A deadline sets a constraint but does not remove known risks. Identify the failure modes and consequences, narrow the release to what can be verified, and make rollback and decision authority concrete.",
+    "prerequisite": "Separate observed facts from estimates and recommendations. State the cost of being wrong and what new evidence would change the decision.",
+    "previous": [
+        "evidence-versus-completion-badges-3",
+        "Review Evidence versus completion badges"
+    ],
+    "related": [
+        [
+            "evidence-versus-completion-badges-3",
+            "Evidence versus completion badges",
+            "Review a “complete” issue where the feature has not yet demonstrated its cross-device contract."
+        ],
+        [
+            "incident-communication-without-blame-2",
+            "Incident communication without blame",
+            "Replace a blame-heavy incident draft with a factual status update."
+        ],
+        [
+            "code-review-with-clear-priorities-1",
+            "Code review with clear priorities",
+            "Write a prioritized review for a return calculation with one amount defect and one naming concern."
+        ]
+    ],
+    "advanced": {
+        "How can the team retain the launch date without accepting duplicate-charge risk?": "Release quotes through the independent flag if their gate is met. Hold charges until retries after provider timeout preserve one logical payment. Rehearse against synthetic or sandbox data, and verify operational reconciliation.",
+        "Verification": "Draft a decision note with the scope you would release and hold. Recommend releasing the verified preview independently. State the exact retry risk for confirmation, name the required test and owner, and keep confirmation gated pending evidence and a rollback plan."
+    },
+    "ready": [
+        "Write an explicit release recommendation for an untested duplicate-payment path.",
+        "How can the team retain the launch date without accepting duplicate-charge risk?",
+        "What should a small canary have before traffic starts?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Write an explicit release recommendation for an untested duplicate-payment path.",
+            "label": "Engineering under a risky deadline in practice",
+            "walkthrough": [
+                "Ship only the verified quote scope if its dependencies are clear. Keep the risky charge path gated until idempotency and ambiguous retry behavior are verified.",
+                "The release can be scoped without pretending the untested effect is safe."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which release recommendation addresses both value and known risk?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A scheduled release adds address preview and automated confirmation. Preview has complete evidence. Confirmation can create duplicate customer commitments after a queue retry and can be flagged separately.",
+            "walkthrough": [
+                "It respects the deadline without releasing the known failure mode.",
+                "Consider the alternative “Release both because preview passed”. Preview evidence does not cover confirmation effects.",
+                "Which test should precede enabling confirmation? Replay the same logical work after a commit-before-acknowledgment fault and inspect durable effects. It targets the reported duplicate risk."
+            ],
+            "expectedResult": "Ship the tested preview if separable and keep confirmation gated until the retry path is verified",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Who should know about the reduced scope?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Delivery expectations and risk acceptance must be explicit.",
+                "Consider the alternative “Only the implementation author”. The decision affects product and operational readers."
+            ],
+            "expectedResult": "Stakeholders and the designated release decision owner",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should a small canary have before traffic starts?",
+            "hint": "The release can be scoped without pretending the untested effect is safe.",
+            "answer": "An owned rollback action and explicit stop signals for duplicate effects or critical failure Monitoring can influence rollout only with a defined decision path.",
+            "options": [
+                [
+                    "An owned rollback action and explicit stop signals for duplicate effects or critical failure",
+                    true,
+                    "Monitoring can influence rollout only with a defined decision path."
+                ],
+                [
+                    "Only a low percentage with no observation plan",
+                    false,
+                    "Reducing scope alone does not decide when to stop."
+                ],
+                [
+                    "A post-release report date but no mitigation mechanism",
+                    false,
+                    "Detection without timely response can prolong harm."
+                ]
+            ],
+            "context": "A scheduled release adds address preview and automated confirmation. Preview has complete evidence. Confirmation can create duplicate customer commitments after a queue retry and can be flagged separately."
+        },
+        {
+            "task": "A duplicate-payment path is untested. Which one regression result would justify considering a canary?",
+            "hint": "Delivery expectations and risk acceptance must be explicit.",
+            "answer": "A repeated request with the same payment identity produces one durable charge under a controlled timeout or retry fixture.",
+            "context": "A scheduled release adds address preview and automated confirmation. Preview has complete evidence. Confirmation can create duplicate customer commitments after a queue retry and can be flagged separately."
+        }
+    ],
+    "points": [
+        "State the user outcome, confirmed risk and uncertainty, then compare a narrower safe slice, staged rollout, delay or reversible alternative.",
+        "Define stop conditions, ownership and verification, involve the appropriate decision maker and avoid irreversible actions without adequate evidence.",
+        "Document the accepted trade-off and monitoring/recovery plan."
+    ]
+}

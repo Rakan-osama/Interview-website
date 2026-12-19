@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFKWD3M9ERTJ6EW576J2N",
+    "intro": "An architecture decision record preserves the reasons for a choice under a particular context. Record alternatives, measured evidence, accepted trade-offs, and a condition for revisiting the decision.",
+    "prerequisite": "State which decision is being made, who owns the outcome and what evidence will be collected after rollout. Agree on a recovery path before release.",
+    "previous": [
+        "api-evolution",
+        "Review API Evolution and Backward Compatibility"
+    ],
+    "related": [
+        [
+            "code-review",
+            "Code Review That Improves the System",
+            "Review a concurrent update patch that adds a check but leaves a race."
+        ],
+        [
+            "refactoring-legacy",
+            "Safe Refactoring of Legacy Code",
+            "Restore a legacy rounding boundary while extracting a fee helper."
+        ],
+        [
+            "safe-deployment",
+            "Safe Deployments, Feature Flags and Database Migrations",
+            "Decide whether to continue a canary for a new report endpoint."
+        ]
+    ],
+    "advanced": {
+        "What belongs in a decision record for the export change?": "Include measured latencies, the gateway limit, the user waiting flow, workload routing, durable status and the evaluation criteria for completion time and failures.",
+        "Verification": "Write a concise record of the broker decision under a realistic constraint. State workload and replay goal, results and approved decision, on-call implications and cost, and owned verification/revisit criteria."
+    },
+    "ready": [
+        "Write a decision record about introducing an asynchronous export worker.",
+        "What belongs in a decision record for the export change?",
+        "What is a measurable revisit trigger?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Write a decision record about introducing an asynchronous export worker.",
+            "label": "Architecture Decision Records and Trade-offs in practice",
+            "walkthrough": [
+                "The record justifies a scoped async path for large exports with explicit completion and pending policies. Small/export variants and constraints are documented.",
+                "The decisive evidence is the large request’s lifetime relative to the gateway limit, while total completion can be longer in a waiting flow."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which context belongs in the record?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A team plans to move order events to a new broker. Most current needs are met. The new broker improves replay under a representative drill but requires a new on-call skill.",
+            "walkthrough": [
+                "The outcome depends on context rather than a product name.",
+                "Consider the alternative “Only the headline choice and team preference”. It omits trade-offs.",
+                "Which cost must appear alongside replay benefit? Operational complexity and ownership. The chosen system must be supported after release."
+            ],
+            "expectedResult": "Existing and expected workload, replay requirements, measured results and operating constraints",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should a later reviewer be able to reproduce?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "They can see whether reasoning still applies.",
+                "Consider the alternative “Every internal edit the same engineer made”. This is outside a focused decision record."
+            ],
+            "expectedResult": "The relevant alternative comparison and its decisive conditions",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What is a measurable revisit trigger?",
+            "hint": "The decisive evidence is the large request’s lifetime relative to the gateway limit, while total completion can be longer in a waiting flow.",
+            "answer": "Replay duration exceeds an agreed threshold under sustained required workload The trigger changes a choice assumption.",
+            "options": [
+                [
+                    "Replay duration exceeds an agreed threshold under sustained required workload",
+                    true,
+                    "The trigger changes a choice assumption."
+                ],
+                [
+                    "Someone wants to try another tool",
+                    false,
+                    "Preference alone does not falsify the decision."
+                ],
+                [
+                    "Any provider release under any condition",
+                    false,
+                    "It may not affect the relevant requirement."
+                ]
+            ],
+            "context": "A team plans to move order events to a new broker. Most current needs are met. The new broker improves replay under a representative drill but requires a new on-call skill."
+        },
+        {
+            "task": "An API accepts a 30-second export as a background job. What response can callers use immediately to poll for completion?",
+            "hint": "They can see whether reasoning still applies.",
+            "answer": "Return an acceptance response with a job identifier or status URL. A completed download can be linked when ready.",
+            "context": "A team plans to move order events to a new broker. Most current needs are met. The new broker improves replay under a representative drill but requires a new on-call skill."
+        }
+    ],
+    "points": [
+        "The record justifies a scoped async path for large exports with explicit completion and pending policies.",
+        "Small/export variants and constraints are documented.",
+        "Separate the timing requirement from the implementation preference."
+    ]
+}

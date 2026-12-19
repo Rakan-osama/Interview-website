@@ -1,0 +1,107 @@
+{
+    "source": "01M7K34R2V2E8W4Z47CQNASBST",
+    "intro": "An actionable architecture decision record tells a later reader what was chosen, which constraint mattered, what consequences the team accepts, and when it should review the choice. A prototype result needs enough context to interpret it.",
+    "prerequisite": "Separate observed facts from estimates and recommendations. State the cost of being wrong and what new evidence would change the decision.",
+    "related": [
+        [
+            "code-review-with-clear-priorities-1",
+            "Code review with clear priorities",
+            "Write a prioritized review for a return calculation with one amount defect and one naming concern."
+        ],
+        [
+            "incident-communication-without-blame-2",
+            "Incident communication without blame",
+            "Replace a blame-heavy incident draft with a factual status update."
+        ],
+        [
+            "evidence-versus-completion-badges-3",
+            "Evidence versus completion badges",
+            "Review a “complete” issue where the feature has not yet demonstrated its cross-device contract."
+        ]
+    ],
+    "advanced": {
+        "How should the ADR justify keeping status in SQL when Redis was faster in a trial?": "Explain that 18 ms SQL p95 meets the 50 ms target, that durable status must survive worker restart, and that operating Redis carries a support cost. Set a revisit condition on observed query load or latency.",
+        "Verification": "Draft four short ADR fields for this broker decision. Include the workload and replay requirement, the choice, alternatives and measured consequences, and an owned review trigger. Make the uncertainty in prototype evidence explicit."
+    },
+    "ready": [
+        "Replace a “use Redis because it is fast” note with a decision a reviewer can act on.",
+        "How should the ADR justify keeping status in SQL when Redis was faster in a trial?",
+        "Which revisit trigger is measurable?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Replace a “use Redis because it is fast” note with a decision a reviewer can act on.",
+            "label": "Write an actionable ADR in practice",
+            "walkthrough": [
+                "The record contains a defensible choice, the measured alternatives, known consequences, and a trigger for review.",
+                "Both latency measurements meet the target. Use the rest of the decision context."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which missing evidence should influence the choice?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An ADR proposes a new message broker because an isolated prototype reduced median job latency from 100 to 90 ms. Both options meet a 200 ms median target. A separate requirement needs reliable replay and the new broker needs an on-call owner.",
+            "walkthrough": [
+                "Both options meet the shown constraint; other obligations can distinguish them.",
+                "Consider the alternative “Repeat the median test alone on a faster laptop”. That leaves replay and ownership untested.",
+                "What should the decision record say about the existing broker? How it compares on required criteria and why it was retained or rejected. Future readers need the trade-off."
+            ],
+            "expectedResult": "Replay behavior and operating ownership alongside representative latency",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Why name the decision owner?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The choice has continuing consequences.",
+                "Consider the alternative “It removes the need to document trade-offs”. Ownership alone does not explain the decision."
+            ],
+            "expectedResult": "Responsibility for follow-up evidence and future review is explicit",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which revisit trigger is measurable?",
+            "hint": "Both latency measurements meet the target. Use the rest of the decision context.",
+            "answer": "Required replay volume exceeds the verified operating limit for two reporting periods The trigger links an observed threshold with a decision assumption.",
+            "options": [
+                [
+                    "Required replay volume exceeds the verified operating limit for two reporting periods",
+                    true,
+                    "The trigger links an observed threshold with a decision assumption."
+                ],
+                [
+                    "Consider changing whenever a new version exists",
+                    false,
+                    "Version availability does not establish a failed assumption."
+                ],
+                [
+                    "Review when another team adopts the product",
+                    false,
+                    "Adoption is indirect unless its effect on constraints is named."
+                ]
+            ],
+            "context": "An ADR proposes a new message broker because an isolated prototype reduced median job latency from 100 to 90 ms. Both options meet a 200 ms median target. A separate requirement needs reliable replay and the new broker needs an on-call owner."
+        },
+        {
+            "task": "The proposal claims Redis reduces report latency. What two measurements should you compare at the same load?",
+            "hint": "The choice has continuing consequences.",
+            "answer": "Compare report p95 latency and cache correctness or freshness at the same workload. A faster stale report may violate the user contract.",
+            "context": "An ADR proposes a new message broker because an isolated prototype reduced median job latency from 100 to 90 ms. Both options meet a 200 ms median target. A separate requirement needs reliable replay and the new broker needs an on-call owner."
+        }
+    ],
+    "points": [
+        "Record the problem, constraints, viable alternatives, decision and consequences, plus validation evidence and measurable revisit triggers.",
+        "Explain data ownership and operational trade-offs, identify uncertainty and preserve the decision context.",
+        "Keep it concise and update/supersede deliberately when assumptions change."
+    ]
+}
