@@ -3,5 +3,5 @@
     @foreach(['highlight','dockerfile','powershell'] as $script)
         <script defer src="{{ $highlight }}/{{ $script }}.min.js"></script>
     @endforeach
-    <script defer src="/assets/js/snippets.js"></script>
+    <script defer src="/assets/js/snippets.js?v={{ filemtime(public_path('assets/js/snippets.js')) }}"></script>
 @endPushOnce

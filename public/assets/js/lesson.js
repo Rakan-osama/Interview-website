@@ -67,10 +67,13 @@
         if (!response.ok) throw Error(data.message || 'Query unavailable.');
         return {output:JSON.stringify(data.rows)};
     }
-    document.addEventListener('practice-loaded', event => initializeRunners(event.target));
+    const sheet = document.querySelector('#practice[data-sheet]');
+    if (sheet) new MutationObserver(() => initializeRunners(sheet)).observe(sheet, {childList:true});
     initializeRunners(document);
     function initializeRunners(root) {
     for (const box of root.querySelectorAll('[data-runner]')) {
+        if (box.dataset.runnerReady) continue;
+        box.dataset.runnerReady = 'true';
         const start = box.querySelector('[data-run]');
         const stop = box.querySelector('[data-stop]');
         const field = box.querySelector('textarea[data-code]');

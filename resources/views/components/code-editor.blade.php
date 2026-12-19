@@ -1,6 +1,6 @@
 @props(['language' => 'php', 'label', 'code' => '', 'editable' => false])
 @include('editor-assets')
-<div class="code-editor" data-editor>
+<div class="code-editor" data-editor data-language="{{ \App\Support\CodeLanguage::name($language, $code) }}">
     <div data-editor-toolbar hidden>
         <div class="code-tools flex-wrap">
             <span class="me-auto">{{ strtoupper(\App\Support\CodeLanguage::name($language,$code)) }}</span>
@@ -16,6 +16,6 @@
             <span data-editor-status role="status" class="small"></span>
         </div>
     </div>
-    <textarea {{ $attributes->class('form-control') }} aria-label="{{ $label }}" rows="6" @readonly(!$editable)
+    <textarea {{ $attributes->class('form-control') }} aria-label="{{ $label }}" rows="6" spellcheck="false" autocapitalize="off" @readonly(!$editable)
               data-code="{{ \App\Support\CodeLanguage::mode($language, $code) ?? 'text/plain' }}">{{ "\n".$code }}</textarea>
 </div>

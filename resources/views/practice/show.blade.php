@@ -21,7 +21,8 @@
     <x-card class="mb-3">
         <p class="small text-body-secondary">{{ $variant->question->type->isChoice() ? 'Automatic grading' : 'Self-assessment' }}</p>
         <p class="preserve">{{ $presentation['prompt'] }}</p>
-        @include('practice.material')
+        @php($coding = $card['type'] === 'Coding' && !$variant->isWithdrawn())
+        @include('practice.material', ['inline'=>$coding, 'kind'=>$card['type'], 'starter'=>$card['starter']])
         @if($lesson->slug === 'two-sum-with-stable-indices-0' && !$variant->question->type->isChoice())
             <a class="d-inline-block mb-3" href="{{ route('labs',['program'=>3]) }}">Open Two Sum test cases</a>
         @endif
@@ -48,6 +49,16 @@
             @if (!$variant->isWithdrawn() || $attempt)
                 @include('practice.choice')
             @endif
+        @elseif($coding)
+            @include('snippet-assets')
+            @include('practice.assets')
+            <div data-single-practice class="sheet-question" data-kind="Coding">
+                @include('practice.response', [
+                    'kind'=>'Coding', 'starter'=>$card['starter'], 'language'=>$card['artifact']['language'],
+                    'body'=>$draft, 'id'=>$variant->id,
+                    'respond'=>route('practice.respond',[$track->slug,$lesson->slug,$variant->id]),
+                ])
+            </div>
         @else
             @unless ($variant->isWithdrawn())
                 @include('practice.written-draft')

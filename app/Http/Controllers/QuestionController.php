@@ -66,6 +66,10 @@ class QuestionController extends Controller
         $presentation = \App\Support\PracticePresentation::for($lesson, $variant, $artifact, $track->slug);
 
         return view('practice.show', [
+            'card' => \App\Support\PracticePresentation::card($track, $lesson, $variant),
+            'submitted' => DB::table('question_variant_drafts')->where([
+                'user_id'=>$request->user()->id, 'question_variant_id'=>$variant->id,
+            ])->value('submitted_answer'),
             'sequence' => $sequence,
             'position' => $sequence->search($variant->id, true),
             'presentation' => $presentation,

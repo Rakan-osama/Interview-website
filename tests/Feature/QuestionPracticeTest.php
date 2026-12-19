@@ -27,6 +27,8 @@ class QuestionPracticeTest extends TestCase
         foreach (['sheet', $id] as $page) {
             $this->get('/tracks/php/lessons/strict/practice/'.$page)->assertOk()
                 ->assertSee('Checks.php')
+                ->assertSee('data-runner="php"',false)->assertSee('Run Code')
+                ->assertSee('Submit Answer')->assertDontSee('Reference answer')
                 ->assertSee('<code data-code="text/x-php">'.e($checks).'</code>', false)
                 ->assertDontSee('<FAIL>', false)
                 ->assertSee('<p class="preserve">One result</p>', false);

@@ -8,5 +8,5 @@
     @endforeach
     <script defer src="{{ $cm }}/addon/edit/matchbrackets.js"></script>
     <script defer src="{{ $cm }}/addon/mode/overlay.js"></script>
-    <script defer src="/assets/js/editor.js"></script>
+    <script defer src="/assets/js/editor.js?v={{ filemtime(public_path('assets/js/editor.js')) }}"></script>
 @endPushOnce

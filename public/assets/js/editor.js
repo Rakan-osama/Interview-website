@@ -1,4 +1,5 @@
 function initializeCodeEditor(container) {
+    if (container.querySelector('.CodeMirror')) return;
     const field = container.querySelector('textarea[data-code]');
     const toolbar = container.querySelector('[data-editor-toolbar]');
     const copy = container.querySelector('[data-editor-copy]');
@@ -96,8 +97,13 @@ if (typeof CodeMirror !== 'undefined') {
             }
         }
     });
-    document.querySelectorAll('[data-editor]').forEach(container => observer.observe(container));
-    document.addEventListener('practice-loaded', event => {
-        event.target.querySelectorAll('[data-editor]').forEach(container => observer.observe(container));
-    });
+    function attachEditors(root) {
+        for (const container of root.querySelectorAll('[data-editor]')) {
+            if (container.closest('.sheet-question')) initializeCodeEditor(container);
+            else observer.observe(container);
+        }
+    }
+    attachEditors(document);
+    const sheet = document.querySelector('#practice[data-sheet]');
+    if (sheet) new MutationObserver(() => attachEditors(sheet)).observe(sheet, {childList:true});
 }

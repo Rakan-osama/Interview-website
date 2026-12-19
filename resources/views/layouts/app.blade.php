@@ -7,10 +7,10 @@
     <title>@yield('title') · Backend Lab</title>
     <link rel="stylesheet" href="/assets/vendor/bootstrap@5.3.8/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="/assets/vendor/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="/assets/css/app.css">
+    <link rel="stylesheet" href="/assets/css/app.css?v={{ filemtime(public_path('assets/css/app.css')) }}">
     <script defer src="/assets/vendor/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
     @stack('editor')
-    <script defer src="/assets/js/workspace.js"></script>
+    <script defer src="/assets/js/workspace.js?v={{ filemtime(public_path('assets/js/workspace.js')) }}"></script>
     @stack('scripts')
 </head>
 <body>

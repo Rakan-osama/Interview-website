@@ -6,7 +6,6 @@ use App\Models\Lesson;
 use App\Models\McqAttempt;
 use App\Models\QuestionVariant;
 use App\Models\Track;
-use App\Support\CodeLanguage;
 use App\Support\PracticePresentation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,38 +13,6 @@ use Illuminate\Support\Str;
 
 class InlinePracticeController extends Controller
 {
-    private function card(Track $track, Lesson $lesson, ?QuestionVariant $variant): array
-    {
-        if (!$variant) {
-            return ['id'=>'lesson', 'type'=>'Thinking', 'variant'=>null, 'artifact'=>[],
-                'starter'=>'', 'prompt'=>$lesson->article['interview_question'], 'generic'=>false];
-        }
-        $artifact = $variant->artifact();
-        $source = $artifact['content'] ?? '';
-        if (($artifact['language'] ?? 'text') === 'text') {
-            $artifact['language'] = CodeLanguage::legacyArtifact($track->slug, $lesson->slug,
-                $variant->source_key, $artifact['kind'] ?? '');
-        }
-        if ($artifact['language'] === 'php' && !preg_match('/<\?php|\$\w+|[;{}]|function\s+\w+\s*\(/', $source)) {
-            $artifact['language'] = 'text';
-        }
-        $presentation = PracticePresentation::for($lesson, $variant, $artifact, $track->slug);
-        $implementation = ($artifact['kind'] ?? '') === 'php-practice'
-            || $presentation['format'] === 'Implementation'
-            || preg_match('/^(implement|write (a |the )?(php|sql|function|query)|complete the function|repair the code)\b/i', $presentation['prompt']);
-        $type = $variant->question->type->isChoice() ? 'MCQ' : ($implementation ? 'Coding' : 'Thinking');
-        $starter = $type === 'Coding' && CodeLanguage::mode($artifact['language'], $source) ? $source : '';
-        if ($type==='Coding' && $artifact['language']==='text') {
-            $artifact['language'] = preg_match('/\b(sql|query)\b/i',$presentation['prompt']) ? 'sql' : 'php';
-        }
-        if ($starter && $artifact['language'] === 'php' && !str_contains($starter, '<?')) {
-            $starter = "<?php\n".$starter;
-        }
-
-        return compact('variant','artifact','type','starter') + ['id'=>$variant->id,
-            'prompt'=>$presentation['prompt'], 'generic'=>$presentation['generic']];
-    }
-
     public function index(Request $request, Track $track, Lesson $lesson)
     {
         abort_if($lesson->retired_at, 404);
@@ -59,10 +26,10 @@ class InlinePracticeController extends Controller
         $latest = McqAttempt::where('user_id',$owner)->whereIn('question_variant_id',$ids)
             ->selectRaw('MAX(id)')->groupBy('question_variant_id');
         $attempts = McqAttempt::with('selectedOptions')->whereIn('id',$latest)->get()->keyBy('question_variant_id');
-        $cards = $variants->map(fn ($v) => $this->card($track,$lesson,$v));
+        $cards = $variants->map(fn ($v) => PracticePresentation::card($track,$lesson,$v));
         $prompt = $lesson->article['interview_question'] ?? '';
         if (filled($prompt) && !$cards->contains(fn ($c) => Str::lower(trim($c['prompt'])) === Str::lower(trim($prompt)))) {
-            $cards->push($this->card($track,$lesson,null));
+            $cards->push(PracticePresentation::card($track,$lesson,null));
         }
         $lessonDraft = $lesson->drafts()->where('user_id',$owner)->first();
 
@@ -87,7 +54,7 @@ class InlinePracticeController extends Controller
             return response()->noContent();
         }
         abort_if($variant?->question->type->isChoice(),404);
-        $card = $this->card($track,$lesson,$variant);
+        $card = PracticePresentation::card($track,$lesson,$variant);
         $body = $request->validate(['written_draft'=>'required|string|max:20000'])['written_draft'];
         $submit = $action === 'submit';
         if ($submit && $card['type'] === 'Coding') {

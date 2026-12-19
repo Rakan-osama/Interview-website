@@ -1,9 +1,11 @@
 (() => {
-    const sheet = document.querySelector('#practice[data-sheet]');
+    const sheet = document.querySelector('#practice[data-sheet], [data-single-practice]');
     if (!sheet) return;
+    const single = sheet.hasAttribute('data-single-practice');
     let loaded = false;
     const cards = () => [...sheet.querySelectorAll('.sheet-question')];
     function update() {
+        if (single) return;
         const list = cards();
         const counts = {Correct:0,'Needs review':0,Answered:0,Unanswered:0};
         let drafts = 0;
@@ -54,7 +56,6 @@
             }
         });
         for (const card of cards()) observer.observe(card);
-        sheet.dispatchEvent(new CustomEvent('practice-loaded',{bubbles:true}));
         sheet.dispatchEvent(new CustomEvent('practice-outline',{bubbles:true}));
         update();
     }
@@ -149,6 +150,8 @@
             delete form.dataset.busy;
         }
     });
-    window.addEventListener('hashchange',load);
-    load();
+    if (!single) {
+        window.addEventListener('hashchange',load);
+        load();
+    }
 })();
