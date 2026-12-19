@@ -6,3 +6,4 @@ Keep the existing lesson identities, article data, question bank and user record
 
 - P00 verified at 9dec929. The private recovery folder deep-9dec929 contains a verified complete Git bundle, the database dump with lesson inserts, source inventory, checksums, local configuration, private application storage and unrelated edits. The 531 active source keys match the 531 reviewed originals. The baseline has one artifact per lesson and no walkthroughs.
 - Next implement the content contract, publication checks and legacy fallback.
+- P01 passed 4 tests and 80 assertions for repeat publication, stable source identity, original practice code, output escaping and legacy navigation. Next add the Learn view.

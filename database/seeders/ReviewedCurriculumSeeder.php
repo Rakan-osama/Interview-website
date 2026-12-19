@@ -37,7 +37,7 @@ class ReviewedCurriculumSeeder extends Seeder
                 $article['model_answer'] = $entry['answer'];
                 unset($article['common_mistake']);
                 $section = $sections[$entry['slug']] ?? null;
-                $article['learning_content'] = json_encode([
+                $content = [
                     'sections' => $section ? [[
                         'title' => $section[0],
                         'paragraphs' => [$section[1]],
@@ -48,7 +48,11 @@ class ReviewedCurriculumSeeder extends Seeder
                         'language' => $entry['language'] ?? 'php', 'label' => 'Worked example', 'purpose' => $entry['objective'],
                         'content' => $entry['code'], 'walkthrough' => [], 'expectedResult' => $entry['expected'],
                     ]],
-                ], JSON_THROW_ON_ERROR);
+                ];
+                $article['learning_content'] = json_encode(
+                    \App\Support\LessonGuide::publish($entry['slug'], $entry['source_key'], $content),
+                    JSON_THROW_ON_ERROR
+                );
                 $article['reviewed_reference'] = $entry['reference'];
                 $article['reviewed_batch'] = $batchId;
                 $query->update([

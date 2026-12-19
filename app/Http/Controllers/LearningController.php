@@ -112,6 +112,7 @@ class LearningController extends Controller
         $next = $sequence->get($index + 1);
         $article = $lesson->article;
         $content = json_decode($article['learning_content'] ?? '{}', true, flags: JSON_THROW_ON_ERROR);
+        $content = \App\Support\LessonGuide::publish($lesson->slug, $lesson->source_key, $content);
         $catalog = json_decode(file_get_contents(database_path('content/references.json')), true, flags: JSON_THROW_ON_ERROR);
         $references = array_intersect_key($catalog['sources'], array_flip($catalog['links'][$lesson->source_key] ?? []));
         if (isset($article['reviewed_reference'])) {
