@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34REEGJE5S8PCNE2KF7NQ",
+    "intro": "Purpose determines which notification rule applies. Marketing, purchase receipts, and required security alerts can have separate consent and channel policies. Apply the policy on the server using a trusted purpose and current preferences.",
+    "prerequisite": "Separate the notification intent from each delivery attempt. Check current recipient preferences before delivery and preserve provider evidence for reconciliation.",
+    "previous": [
+        "notifications-case-4-3",
+        "Review Evaluate a delivery guarantee given an email provider without documented deduplication"
+    ],
+    "related": [
+        [
+            "notifications-case-4-3",
+            "Evaluate a delivery guarantee given an email provider without documented deduplication",
+            ""
+        ],
+        [
+            "notifications-case-3-2",
+            "Retry only explicitly transient provider outcomes in a deterministic model",
+            ""
+        ],
+        [
+            "notifications-case-2-1",
+            "Read an acceptance, delayed delivery, and complaint timeline",
+            ""
+        ]
+    ],
+    "advanced": {
+        "A campaign was queued before a customer unsubscribed. What does the worker do when it reaches the job?": "Read the current promotional preference before dispatch and record a suppression outcome. Keep minimal category and decision information in operational logs.",
+        "Verification": "Describe the place where purpose and consent are decided. Set a trusted purpose in domain code, resolve current category/channel preferences where the product requires, apply independent security policies, and audit safe delivery or suppression outcomes."
+    },
+    "ready": [
+        "Resolve preference decisions for campaigns, receipts and account security alerts.",
+        "A campaign was queued before a customer unsubscribed. What does the worker do when it reaches the job?",
+        "Which log record is appropriate for suppression?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Resolve preference decisions for campaigns, receipts and account security alerts.",
+            "label": "The original case",
+            "walkthrough": [
+                "Promotional email is suppressed. The qualifying receipt and security alert follow their specified separate paths and record only safe outcomes.",
+                "A single global marketing preference cannot determine all necessary event categories."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What should a promotional SMS check at send time?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A product has SMS marketing opt-out, email receipt opt-in, and an independently defined security challenge flow. Jobs can wait long enough for preferences to change.",
+            "walkthrough": [
+                "The queued decision can become stale and channels have different settings.",
+                "Consider the alternative “The user’s email receipt preference”. It belongs to another category and channel.",
+                "What governs the security challenge? Its separate verified product and credential-delivery rule. It cannot be treated as marketing merely because it uses a channel."
+            ],
+            "expectedResult": "The current purpose-specific SMS preference and applicable policy",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test detects using a snapshot from enqueue?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The current policy should be applied when required.",
+                "Consider the alternative “Submit a receipt with the same preferences throughout”. It does not exercise the changed state window."
+            ],
+            "expectedResult": "Queue a campaign job, change the consent setting, then run the same job",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which log record is appropriate for suppression?",
+            "hint": "A single global marketing preference cannot determine all necessary event categories.",
+            "answer": "A safe intent ID, purpose, channel, and categorized reason It preserves reviewable behavior without storing message secrets.",
+            "options": [
+                [
+                    "A safe intent ID, purpose, channel, and categorized reason",
+                    true,
+                    "It preserves reviewable behavior without storing message secrets."
+                ],
+                [
+                    "A copy of the entire provider payload",
+                    false,
+                    "It may include unnecessary personal or secret data."
+                ],
+                [
+                    "The most recent verified challenge code",
+                    false,
+                    "The log has no need for credential material."
+                ]
+            ],
+            "context": "A product has SMS marketing opt-out, email receipt opt-in, and an independently defined security challenge flow. Jobs can wait long enough for preferences to change."
+        },
+        {
+            "task": "A customer opted out of marketing and buys a product. Should that preference by itself suppress the purchase receipt?",
+            "hint": "The current policy should be applied when required.",
+            "answer": "No. Apply the separate transactional email policy for receipts.",
+            "context": "A product has SMS marketing opt-out, email receipt opt-in, and an independently defined security challenge flow. Jobs can wait long enough for preferences to change."
+        }
+    ],
+    "points": [
+        "Classify notification purpose explicitly.",
+        "Apply per-category channel preferences.",
+        "Keep security policy distinct."
+    ]
+}

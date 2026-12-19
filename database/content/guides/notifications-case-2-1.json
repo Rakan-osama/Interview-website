@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34RE48GXCK18CJD0ZZ831",
+    "intro": "Provider acceptance means the provider took responsibility for processing the send request. A delivery event usually says the recipient’s mail server accepted it. Neither proves the recipient read it. Bounce and complaint feedback are separate verified outcomes.",
+    "prerequisite": "Separate the notification intent from each delivery attempt. Check current recipient preferences before delivery and preserve provider evidence for reconciliation.",
+    "previous": [
+        "notifications-case-1-0",
+        "Review Repair a confirmation flow in two distinct failure windows"
+    ],
+    "related": [
+        [
+            "notifications-case-3-2",
+            "Retry only explicitly transient provider outcomes in a deterministic model",
+            ""
+        ],
+        [
+            "notifications-case-4-3",
+            "Evaluate a delivery guarantee given an email provider without documented deduplication",
+            ""
+        ],
+        [
+            "notifications-case-5-4",
+            "Resolve preference decisions for campaigns, receipts and account security alerts",
+            ""
+        ]
+    ],
+    "advanced": {
+        "A delivery event arrives after a complaint because a consumer was delayed. Should delivery undo suppression?": "Keep both records. Evaluate suppression using complaint policy and its own evidence. The delivery event says the receiving server accepted the message and gives no basis to clear the complaint.",
+        "Verification": "Describe an event model that supports accepted, delivered and bounced. Track the original message and verified provider events separately. Derive status under explicit rules, deduplicate outcome effects, and report exactly what each stage establishes."
+    },
+    "ready": [
+        "Read an acceptance, delayed delivery, and complaint timeline.",
+        "A delivery event arrives after a complaint because a consumer was delayed. Should delivery undo suppression?",
+        "How should the duplicate bounce be handled?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Read an acceptance, delayed delivery, and complaint timeline.",
+            "label": "The original case",
+            "walkthrough": [
+                "Track accepted and delivered independently, record the complaint once, and apply the defined future suppression rule. Missing early feedback does not trigger a blind resend.",
+                "The absence of a callback is not a verified provider failure."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What does the initial acceptance establish?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "The provider accepted a message request and returned message ID P17. No delivery callback has arrived yet. A later verified bounce for P17 then arrives twice.",
+            "walkthrough": [
+                "Recipient delivery is not yet confirmed.",
+                "Consider the alternative “The message definitely reached an inbox”. A later bounce can show it did not reach the receiving server.",
+                "What should missing feedback alone trigger? The documented waiting, lookup, or reconciliation policy. Unknown feedback does not justify a fresh send automatically."
+            ],
+            "expectedResult": "The provider accepted the processing request",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What may a delivery callback still leave unknown?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Recipient server acceptance is not personal receipt evidence.",
+                "Consider the alternative “Whether the callback mentions a message identity”. The stated provider can report P17."
+            ],
+            "expectedResult": "Whether a particular person actually opened or read the message",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "How should the duplicate bounce be handled?",
+            "hint": "The absence of a callback is not a verified provider failure.",
+            "answer": "Record its logical effect once after verification Transport replay should not duplicate suppression or counters.",
+            "options": [
+                [
+                    "Record its logical effect once after verification",
+                    true,
+                    "Transport replay should not duplicate suppression or counters."
+                ],
+                [
+                    "Reset message state to accepted again on each replay",
+                    false,
+                    "It discards the verified later outcome."
+                ],
+                [
+                    "Create a different message ID to store the bounce",
+                    false,
+                    "The bounce belongs to P17."
+                ]
+            ],
+            "context": "The provider accepted a message request and returned message ID P17. No delivery callback has arrived yet. A later verified bounce for P17 then arrives twice."
+        },
+        {
+            "task": "The provider accepted a message and later recorded a complaint. What latest status should support see?",
+            "hint": "Recipient server acceptance is not personal receipt evidence.",
+            "answer": "Show the complaint, with the earlier acceptance preserved in the timeline.",
+            "context": "The provider accepted a message request and returned message ID P17. No delivery callback has arrived yet. A later verified bounce for P17 then arrives twice."
+        }
+    ],
+    "points": [
+        "Accepted and delivered are different stages.",
+        "Track later bounce or complaint evidence.",
+        "Handle verified callbacks idempotently."
+    ]
+}

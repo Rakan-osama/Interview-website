@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R46X6VJHP0KXJR291R4",
+    "intro": "Rescheduling changes an old allocation and a target allocation together. Check authority and target capacity before releasing the current place. When both resources live in one database, a single transaction can perform the swap.",
+    "prerequisite": "Keep the seat or capacity identity stable across holds and payments. Draw a timeline of expiry, reassignment and late payment before deciding who owns capacity.",
+    "previous": [
+        "booking-case-3-2",
+        "Review Allow adjacent appointments while rejecting real overlaps"
+    ],
+    "related": [
+        [
+            "booking-case-5-4",
+            "Build a recovery checklist from a status snapshot",
+            ""
+        ],
+        [
+            "booking-case-3-2",
+            "Allow adjacent appointments while rejecting real overlaps",
+            ""
+        ],
+        [
+            "booking-case-2-1",
+            "Resolve a captured payment after the original allocation was reassigned",
+            ""
+        ]
+    ],
+    "advanced": {
+        "How do you move a booking without losing the original when two requests move in opposite directions?": "Lock both sessions by stable ID order, validate the target and move within one transaction. Roll back on failure. With a price change, use a tracked intermediate state and make release conditional on successful completion.",
+        "Verification": "Outline a move transaction preserving the original on failure. Authorize, lock both resource guards in stable order, recheck state and target capacity, and perform the switch in the same transaction. Discard the whole change when its guarded requirements fail."
+    },
+    "ready": [
+        "Plan one safe move when another operation wants to swap in the opposite direction.",
+        "How do you move a booking without losing the original when two requests move in opposite directions?",
+        "When can both allocation updates commit atomically in the stated design?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Plan one safe move when another operation wants to swap in the opposite direction.",
+            "label": "The original case",
+            "walkthrough": [
+                "A and B share one lock order. Successful moves adjust both allocations consistently; a failed target check leaves the original intact.",
+                "Lock order should be consistent for all callers even when the source and target are reversed."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Choosing an approach",
+            "purpose": "In which order should both transactions acquire guards if the convention is ascending room ID?",
+            "language": "text",
+            "content": "A customer wants to move from room 50 to room 20. Another move may lock them in reverse order. Losing the original reservation on an unavailable target is forbidden.",
+            "walkthrough": [
+                "The common order avoids the opposite-lock pattern.",
+                "Consider the alternative “Always lock the source before the target”. Reversed moves would lock the resources in different order.",
+                "When should current target capacity be checked? Under shared guards in the move transaction. The target can change between an early check and the write."
+            ],
+            "expectedResult": "20 then 50",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which check verifies target failure preserves the old booking?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It tests rollback and original ownership.",
+                "Consider the alternative “Assert that a move to an empty target succeeds once”. It does not test the failure requirement."
+            ],
+            "expectedResult": "Make the target unavailable during the attempted move and inspect both allocations afterward",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "When can both allocation updates commit atomically in the stated design?",
+            "hint": "Lock order should be consistent for all callers even when the source and target are reversed.",
+            "answer": "They are covered by one local transaction against their shared database Their state can be committed or rolled back together.",
+            "options": [
+                [
+                    "They are covered by one local transaction against their shared database",
+                    true,
+                    "Their state can be committed or rolled back together."
+                ],
+                [
+                    "The external payment provider is called from a database callback",
+                    false,
+                    "That does not make the provider part of the DB transaction."
+                ],
+                [
+                    "Each resource is independently committed and then compared",
+                    false,
+                    "A partial move can become visible."
+                ]
+            ],
+            "context": "A customer wants to move from room 50 to room 20. Another move may lock them in reverse order. Losing the original reservation on an unavailable target is forbidden."
+        },
+        {
+            "task": "One swap wants slots 8 then 3 and another wants 3 then 8. In what order should both transactions lock them?",
+            "hint": "It tests rollback and original ownership.",
+            "answer": "Lock slot 3 then slot 8 in both transactions.",
+            "context": "A customer wants to move from room 50 to room 20. Another move may lock them in reverse order. Losing the original reservation on an unavailable target is forbidden."
+        }
+    ],
+    "points": [
+        "Authorize and validate target availability.",
+        "Acquire old and new resource guards in stable order.",
+        "Swap allocation atomically when local."
+    ]
+}

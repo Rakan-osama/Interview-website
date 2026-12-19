@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34R42THQQRE8DNPAFDBRS",
+    "intro": "Half-open intervals include their start and exclude their end. Two positive-duration appointments overlap only when each starts before the other ends. This lets a second appointment start exactly when the first ends.",
+    "prerequisite": "Keep the seat or capacity identity stable across holds and payments. Draw a timeline of expiry, reassignment and late payment before deciding who owns capacity.",
+    "previous": [
+        "booking-case-2-1",
+        "Review Resolve a captured payment after the original allocation was reassigned"
+    ],
+    "related": [
+        [
+            "booking-case-4-3",
+            "Plan one safe move when another operation wants to swap in the opposite direction",
+            ""
+        ],
+        [
+            "booking-case-5-4",
+            "Build a recovery checklist from a status snapshot",
+            ""
+        ],
+        [
+            "booking-case-2-1",
+            "Resolve a captured payment after the original allocation was reassigned",
+            ""
+        ]
+    ],
+    "advanced": {
+        "How can 10:00?10:30 and 10:30?11:00 share a room without overlapping?": "The first booking excludes its end. Two half-open ranges overlap only when both starts are strictly before the other's end. Reject zero-length and reversed reservations in this contract."
+    },
+    "ready": [
+        "Allow adjacent appointments while rejecting real overlaps.",
+        "How can 10:00?10:30 and 10:30?11:00 share a room without overlapping?",
+        "What must be decided for a local time repeated during daylight-saving fallback?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Allow adjacent appointments while rejecting real overlaps.",
+            "label": "The original case",
+            "walkthrough": [
+                "The initial version flags adjacent appointments as a conflict. The corrected version accepts the boundary and still detects overlap.",
+                "For [start,end), equality of one start with the other end is the no-overlap boundary."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Can [09:00,09:30) and [09:30,10:00) coexist?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A clinic books rooms on half-open intervals, comparing normalized instants. Two clinicians can attempt overlapping intervals when no appointments yet exist for the room.",
+            "walkthrough": [
+                "The second starts exactly when the first stops occupying the room.",
+                "Consider the alternative “No, because their textual boundaries share 09:30”. The end is exclusive.",
+                "What database design can enforce overlapping-range rejection directly in PostgreSQL? An exclusion rule combining room identity and range overlap for eligible rows. It checks the actual conflict between concurrent writes."
+            ],
+            "expectedResult": "Yes, the first excludes the shared endpoint",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which concurrency fixture catches a check with no shared guard?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Neither prior read finds a conflicting row.",
+                "Consider the alternative “Two adjacent requests run sequentially”. They are permitted and do not contend on the same interval."
+            ],
+            "expectedResult": "Two simultaneous overlapping requests into an initially empty room schedule",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 6. Allow adjacent appointments while rejecting real overlaps.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction overlaps(array $first, array $second): bool\n{\n    if (false /* replace this condition */) {\n        throw new InvalidArgumentException('End must follow start');\n    }\n\n    return $first[0] < $second[1] && $second[0] < $first[1];\n}\n\nforeach ([[630,660], [629,660], [570,600], [600,630], [630,630]] as $other) {\n    try {\n        echo overlaps([600,630], $other) ? 'Conflict' : 'Available', PHP_EOL;\n    } catch (InvalidArgumentException $error) {\n        echo $error->getMessage(), PHP_EOL;\n    }\n}\n",
+            "expected": "Available\nConflict\nAvailable\nConflict\nEnd must follow start",
+            "hint": "For [start,end), equality of one start with the other end is the no-overlap boundary.",
+            "answer": "The original condition is $first[0] >= $first[1] || $second[0] >= $second[1]. The initial version flags adjacent appointments as a conflict. The corrected version accepts the boundary and still detects overlap.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction overlaps(array $first, array $second): bool\n{\n    if ($first[0] >= $first[1] || $second[0] >= $second[1]) {\n        throw new InvalidArgumentException('End must follow start');\n    }\n\n    return $first[0] < $second[1] && $second[0] < $first[1];\n}\n\nforeach ([[630,660], [629,660], [570,600], [600,630], [630,630]] as $other) {\n    try {\n        echo overlaps([600,630], $other) ? 'Conflict' : 'Available', PHP_EOL;\n    } catch (InvalidArgumentException $error) {\n        echo $error->getMessage(), PHP_EOL;\n    }\n}\n"
+        },
+        {
+            "task": "What must be decided for a local time repeated during daylight-saving fallback?",
+            "hint": "For [start,end), equality of one start with the other end is the no-overlap boundary.",
+            "answer": "How the input resolves to one of the possible instants Comparisons require an unambiguous target instant.",
+            "options": [
+                [
+                    "How the input resolves to one of the possible instants",
+                    true,
+                    "Comparisons require an unambiguous target instant."
+                ],
+                [
+                    "Assume every repeated local time is the same instant",
+                    false,
+                    "The two occurrences can have different offsets."
+                ],
+                [
+                    "Use displayed time strings as the shared concurrency guard",
+                    false,
+                    "Display strings do not protect storage mutations."
+                ]
+            ],
+            "context": "A clinic books rooms on half-open intervals, comparing normalized instants. Two clinicians can attempt overlapping intervals when no appointments yet exist for the room."
+        },
+        {
+            "task": "An appointment ends at 11:00 and another begins at 11:00. With half-open intervals, is this an overlap?",
+            "hint": "Neither prior read finds a conflicting row.",
+            "answer": "No. The end is excluded from the first interval.",
+            "context": "A clinic books rooms on half-open intervals, comparing normalized instants. Two clinicians can attempt overlapping intervals when no appointments yet exist for the room."
+        }
+    ],
+    "points": [
+        "Use half-open intervals and explicit timezone policy.",
+        "Enforce overlap at a shared resource boundary.",
+        "Choose exclusion constraint or stable lock model."
+    ]
+}

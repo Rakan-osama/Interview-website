@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34RE72XB96ZZZ99Z7DH7R",
+    "intro": "A retry policy classifies outcomes. Temporary throttling may merit bounded backoff, while a definitive invalid recipient does not. Apply the deadline, provider rules, per-recipient suppression and a shared rate budget.",
+    "prerequisite": "Separate the notification intent from each delivery attempt. Check current recipient preferences before delivery and preserve provider evidence for reconciliation.",
+    "previous": [
+        "notifications-case-2-1",
+        "Review Read an acceptance, delayed delivery, and complaint timeline"
+    ],
+    "related": [
+        [
+            "notifications-case-4-3",
+            "Evaluate a delivery guarantee given an email provider without documented deduplication",
+            ""
+        ],
+        [
+            "notifications-case-5-4",
+            "Resolve preference decisions for campaigns, receipts and account security alerts",
+            ""
+        ],
+        [
+            "notifications-case-2-1",
+            "Read an acceptance, delayed delivery, and complaint timeline",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Why does an observed timeout take a separate path?": "The provider might have accepted the message before the caller lost the response. Reconcile using available evidence and apply an explicit policy for the duplicate versus missed-send risk."
+    },
+    "ready": [
+        "Retry only explicitly transient provider outcomes in a deterministic model.",
+        "Why does an observed timeout take a separate path?",
+        "Why use jitter along with backoff?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Retry only explicitly transient provider outcomes in a deterministic model.",
+            "label": "The original case",
+            "walkthrough": [
+                "The initial version retries invalid recipients and unknown outcomes. The corrected version retries throttled and unavailable results only while attempts remain.",
+                "An unknown result needs reconciliation, which is a different path from an ordinary retry in this fixture."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which outcome fits a standard bounded retry?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A sender receives temporary throttling, permanent invalid recipient, and uncertain timeout after submit in different jobs. The service can query delivery state for existing message IDs.",
+            "walkthrough": [
+                "It can clear after a suitable wait.",
+                "Consider the alternative “Permanent invalid recipient for the identical address”. Repeating the same destination cannot repair that failure.",
+                "What should an uncertain post-submit timeout do? Use the documented lookup or same-identity recovery rules. It may already represent an accepted message."
+            ],
+            "expectedResult": "Temporary throttling when the deadline and provider rules permit",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which condition should stop regular attempts even for throttling?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Retry work must remain bounded.",
+                "Consider the alternative “The server has just recorded an initial throttling result”. Such a result can be eligible under policy."
+            ],
+            "expectedResult": "The configured attempt or elapsed budget is exhausted",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 6. Retry only explicitly transient provider outcomes in a deterministic model.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction decision(string $outcome, int $attempt): string\n{\n    if (false /* replace this condition */) {\n        return 'reconcile';\n    }\n    $retryable = ['throttled', 'confirmed-temporary-rejection'];\n    return $attempt < 3 && in_array($outcome, $retryable, true) ? 'retry' : 'stop';\n}\nforeach ([['throttled', 1], ['confirmed-temporary-rejection', 2], ['throttled', 3], ['invalid-recipient', 1], ['accepted', 1], ['unknown', 3]] as [$outcome, $attempt]) {\n    echo decision($outcome, $attempt), PHP_EOL;\n}\n",
+            "expected": "retry\nretry\nstop\nstop\nstop\nreconcile",
+            "hint": "An unknown result needs reconciliation, which is a different path from an ordinary retry in this fixture.",
+            "answer": "The original condition is $outcome === 'unknown'. The initial version retries invalid recipients and unknown outcomes. The corrected version retries throttled and unavailable results only while attempts remain.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction decision(string $outcome, int $attempt): string\n{\n    if ($outcome === 'unknown') {\n        return 'reconcile';\n    }\n    $retryable = ['throttled', 'confirmed-temporary-rejection'];\n    return $attempt < 3 && in_array($outcome, $retryable, true) ? 'retry' : 'stop';\n}\nforeach ([['throttled', 1], ['confirmed-temporary-rejection', 2], ['throttled', 3], ['invalid-recipient', 1], ['accepted', 1], ['unknown', 3]] as [$outcome, $attempt]) {\n    echo decision($outcome, $attempt), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "Why use jitter along with backoff?",
+            "hint": "An unknown result needs reconciliation, which is a different path from an ordinary retry in this fixture.",
+            "answer": "To spread retries across workers after a correlated failure Delays without variation can align retry traffic.",
+            "options": [
+                [
+                    "To spread retries across workers after a correlated failure",
+                    true,
+                    "Delays without variation can align retry traffic."
+                ],
+                [
+                    "To ensure no retry needs request bounds",
+                    false,
+                    "Deadline and attempt caps still apply."
+                ],
+                [
+                    "To turn permanent responses into temporary ones",
+                    false,
+                    "Classification stays independent."
+                ]
+            ],
+            "context": "A sender receives temporary throttling, permanent invalid recipient, and uncertain timeout after submit in different jobs. The service can query delivery state for existing message IDs."
+        },
+        {
+            "task": "Provider results label timeout as transient and invalid address as permanent. Which result should the retry scheduler enqueue?",
+            "hint": "Retry work must remain bounded.",
+            "answer": "The timeout only, subject to the configured retry limits.",
+            "context": "A sender receives temporary throttling, permanent invalid recipient, and uncertain timeout after submit in different jobs. The service can query delivery state for existing message IDs."
+        }
+    ],
+    "points": [
+        "Classify transient and permanent errors.",
+        "Use bounded backoff and jitter.",
+        "Apply suppression and rate budgets."
+    ]
+}

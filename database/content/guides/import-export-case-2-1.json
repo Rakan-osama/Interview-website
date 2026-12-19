@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34RFBS783BSW4GAQ2S51X",
+    "intro": "A chunk may commit but lose its acknowledgment. Record stable import and row identities and the relevant domain uniqueness. Update durable progress consistently with effects so a retry can safely distinguish completed and pending rows.",
+    "prerequisite": "Choose a bounded chunk and a durable checkpoint. Interrupt processing on each side of a commit and verify that resuming does not double-apply rows.",
+    "previous": [
+        "import-export-case-1-0",
+        "Review Stream quoted CSV fields instead of splitting each line on commas"
+    ],
+    "related": [
+        [
+            "import-export-case-3-2",
+            "Report accurate cancellation after 300 rows have already been published",
+            ""
+        ],
+        [
+            "import-export-case-4-3",
+            "Design a catalog refresh that never exposes halfway imported records",
+            ""
+        ],
+        [
+            "import-export-case-5-4",
+            "Design an expiring tenant export with an agreed data snapshot",
+            ""
+        ]
+    ],
+    "advanced": {
+        "The retry sees a completed chunk with 80 accepted and 20 rejected. What should it add to the counters?": "Zero. Derive counts from the persisted results or update them in the original atomic commit. The retry should acknowledge the completed identity.",
+        "Verification": "Describe row uniqueness and checkpoint consistency together. Use immutable source identity plus row coordinate, add appropriate domain guards, and persist effects together with the row result and progress. Acknowledgment follows durable proof."
+    },
+    "ready": [
+        "Recover an import chunk after its worker crashes just after committing.",
+        "The retry sees a completed chunk with 80 accepted and 20 rejected. What should it add to the counters?",
+        "Which identity is unsuitable as the sole stable row key?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Recover an import chunk after its worker crashes just after committing.",
+            "label": "The original case",
+            "walkthrough": [
+                "Replay finds the recorded accepted and rejected results. Durable progress and the business effects stay consistent and no customer update is repeated logically.",
+                "A queue acknowledgment and a database commit belong to different boundaries."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What query helps resolve replay safely?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A batch importer commits 20 approved product updates, then disappears before acknowledging queue delivery. The retry sees the same immutable file and chunk range.",
+            "walkthrough": [
+                "They can show which effects already committed.",
+                "Consider the alternative “Read only the current worker’s temporary progress pointer”. It may have been lost in the crash.",
+                "What happens if progress advances before business writes commit? A retry may skip rows whose effects never landed. Progress and effects no longer agree."
+            ],
+            "expectedResult": "Read durable outcomes for the same import and source row identities",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "How should known row validation failures appear after replay?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Failed validation is part of durable import evidence.",
+                "Consider the alternative “Silently mark each retried row accepted”. That misstates validation."
+            ],
+            "expectedResult": "Return their same recorded outcomes without reapplying other rows",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which identity is unsuitable as the sole stable row key?",
+            "hint": "A queue acknowledgment and a database commit belong to different boundaries.",
+            "answer": "A new random ID generated on every retry It cannot connect the same source row across attempts.",
+            "options": [
+                [
+                    "A new random ID generated on every retry",
+                    true,
+                    "It cannot connect the same source row across attempts."
+                ],
+                [
+                    "The immutable import identity and stable source row number",
+                    false,
+                    "This identifies a record in the same immutable input."
+                ],
+                [
+                    "The documented canonical external business key for the target",
+                    false,
+                    "It can support deduplicated domain updates."
+                ]
+            ],
+            "context": "A batch importer commits 20 approved product updates, then disappears before acknowledging queue delivery. The retry sees the same immutable file and chunk range."
+        },
+        {
+            "task": "A worker commits chunk 3 and crashes before acknowledging it. On redelivery, what must happen to rows from chunk 3?",
+            "hint": "Failed validation is part of durable import evidence.",
+            "answer": "Recognize the committed chunk with durable progress or idempotent writes and avoid applying those rows twice.",
+            "context": "A batch importer commits 20 approved product updates, then disappears before acknowledging queue delivery. The retry sees the same immutable file and chunk range."
+        }
+    ],
+    "points": [
+        "Assign stable source and business identities.",
+        "Enforce row and domain uniqueness.",
+        "Commit effects with consistent progress."
+    ]
+}

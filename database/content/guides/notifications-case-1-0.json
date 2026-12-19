@@ -1,0 +1,107 @@
+{
+    "source": "01M7K34RE1JN3T3DVGY99D27J4",
+    "intro": "Send an order confirmation only for a committed order. A transactional outbox stores order and intended notification in the same commit, so a rollback leaves neither and a crash after commit leaves work the worker can recover.",
+    "prerequisite": "Separate the notification intent from each delivery attempt. Check current recipient preferences before delivery and preserve provider evidence for reconciliation.",
+    "related": [
+        [
+            "notifications-case-2-1",
+            "Read an acceptance, delayed delivery, and complaint timeline",
+            ""
+        ],
+        [
+            "notifications-case-3-2",
+            "Retry only explicitly transient provider outcomes in a deterministic model",
+            ""
+        ],
+        [
+            "notifications-case-4-3",
+            "Evaluate a delivery guarantee given an email provider without documented deduplication",
+            ""
+        ]
+    ],
+    "advanced": {
+        "What happens if the request dies immediately after committing the order?": "An independently scheduled worker can still find the committed intent. Make its key identify the business action, such as order confirmation for a specific order and recipient.",
+        "Verification": "Explain why each proposed placement fails and give a durable timeline. Sending inside can notify a rollback; calling from transient memory afterward can lose a committed notification. Write the outbox together with the order, then deliver asynchronously from committed state."
+    },
+    "ready": [
+        "Repair a confirmation flow in two distinct failure windows.",
+        "What happens if the request dies immediately after committing the order?",
+        "Which values identify the logical confirmation?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Repair a confirmation flow in two distinct failure windows.",
+            "label": "The original case",
+            "walkthrough": [
+                "Rolled-back orders have no committed intent. Committed orders have a recoverable intent even if their request process exits.",
+                "Moving a transient call after commit solves ordering but does not make the remaining action durable."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which failure affects the first design?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A ticket request writes ticket state, then calls a mail provider before committing. The ticket insert is rolled back after provider acceptance. Another design dispatches a job after commit from memory only.",
+            "walkthrough": [
+                "The provider effect is outside the local transaction.",
+                "Consider the alternative “The email necessarily rolls back with the ticket”. The provider already accepted it independently.",
+                "Which failure affects the second design? A process crash can lose in-memory work after the ticket commits. Durable intent has not been recorded."
+            ],
+            "expectedResult": "A customer can receive confirmation for a rolled-back ticket",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "When should provider work run?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It does not hold business locks through provider latency.",
+                "Consider the alternative “Before durable order state exists”. The intent might describe a failed request."
+            ],
+            "expectedResult": "Outside the order transaction, from recoverable committed intent",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which values identify the logical confirmation?",
+            "hint": "Moving a transient call after commit solves ordering but does not make the remaining action durable.",
+            "answer": "The ticket event, recipient, and delivery channel These distinguish valid separate notifications from retries.",
+            "options": [
+                [
+                    "The ticket event, recipient, and delivery channel",
+                    true,
+                    "These distinguish valid separate notifications from retries."
+                ],
+                [
+                    "The worker’s start timestamp alone",
+                    false,
+                    "It changes across attempts."
+                ],
+                [
+                    "Only the email template name",
+                    false,
+                    "Many different tickets need the same template."
+                ]
+            ],
+            "context": "A ticket request writes ticket state, then calls a mail provider before committing. The ticket insert is rolled back after provider acceptance. Another design dispatches a job after commit from memory only."
+        },
+        {
+            "task": "A registration transaction commits, then the process dies before queuing the confirmation. Which record written in the transaction would let a worker recover it?",
+            "hint": "It does not hold business locks through provider latency.",
+            "answer": "A durable outbox event or equivalent confirmation intent linked to the registration.",
+            "context": "A ticket request writes ticket state, then calls a mail provider before committing. The ticket insert is rolled back after provider acceptance. Another design dispatches a job after commit from memory only."
+        }
+    ],
+    "points": [
+        "Commit domain state and durable outbox together.",
+        "Do not send under the transaction lock.",
+        "Create one semantic notification intent."
+    ]
+}

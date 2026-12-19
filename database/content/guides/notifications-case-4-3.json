@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34REB3RZWBVQ318T4YEBQ",
+    "intro": "Local uniqueness can ensure one logical send intent while a provider still sees multiple attempts. An accepted send can be followed by a lost response. An external exactly-once claim needs matching provider guarantees and a specified scope.",
+    "prerequisite": "Separate the notification intent from each delivery attempt. Check current recipient preferences before delivery and preserve provider evidence for reconciliation.",
+    "previous": [
+        "notifications-case-3-2",
+        "Review Retry only explicitly transient provider outcomes in a deterministic model"
+    ],
+    "related": [
+        [
+            "notifications-case-5-4",
+            "Resolve preference decisions for campaigns, receipts and account security alerts",
+            ""
+        ],
+        [
+            "notifications-case-3-2",
+            "Retry only explicitly transient provider outcomes in a deterministic model",
+            ""
+        ],
+        [
+            "notifications-case-2-1",
+            "Read an acceptance, delayed delivery, and complaint timeline",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Operations wants immediate retries and a guarantee against duplicate receipts. Which provider capability would make the two compatible?": "A documented idempotency contract with replay covering the same operation and key across the retry window could protect the provider submission. Any delivery guarantee downstream would require separate evidence.",
+        "Verification": "Explain the delivery claim you can make given the provider contract. One durable local intent can be enforced. External email cannot be claimed exactly once after ambiguous outcomes without suitable provider guarantees. Document the selected recovery policy and limitations."
+    },
+    "ready": [
+        "Evaluate a delivery guarantee given an email provider without documented deduplication.",
+        "Operations wants immediate retries and a guarantee against duplicate receipts. Which provider capability would make the two compatible?",
+        "What would improve recoverability if available?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Evaluate a delivery guarantee given an email provider without documented deduplication.",
+            "label": "The original case",
+            "walkthrough": [
+                "The service guarantees one local logical intent. External send remains uncertain after the lost response, and any retry policy must account for possible duplicate or missed delivery.",
+                "Specify the boundary and evidence before promising exactly once."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What exactly does the local key protect?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A single local reminder operation is protected by a unique key. Its provider receives a request but the worker loses the connection before any result. The provider has no documented deduplication for this API.",
+            "walkthrough": [
+                "It does not constrain arbitrary external provider work.",
+                "Consider the alternative “The recipient will read exactly one reminder”. Neither local state nor provider acceptance establishes reading.",
+                "What dilemma exists after the timeout? Retry could duplicate an accepted send; stopping could omit a send that never occurred. The result is missing and the provider offers no resolution mechanism in this scenario."
+            ],
+            "expectedResult": "Creation of one logical reminder intent in local storage",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should the product record about a missing response?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It gives downstream work and operators accurate state.",
+                "Consider the alternative “Definitely sent or definitely failed without evidence”. Either can be incorrect."
+            ],
+            "expectedResult": "The unresolved outcome and the approved next action",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What would improve recoverability if available?",
+            "hint": "Specify the boundary and evidence before promising exactly once.",
+            "answer": "Provider support for a documented stable dedupe key or result query It helps observe or constrain external effects.",
+            "options": [
+                [
+                    "Provider support for a documented stable dedupe key or result query",
+                    true,
+                    "It helps observe or constrain external effects."
+                ],
+                [
+                    "A larger number of local unique indexes",
+                    false,
+                    "Local storage cannot independently enforce remote behavior."
+                ],
+                [
+                    "An immediate retry with varied message contents",
+                    false,
+                    "It may create further distinct external operations."
+                ]
+            ],
+            "context": "A single local reminder operation is protected by a unique key. Its provider receives a request but the worker loses the connection before any result. The provider has no documented deduplication for this API."
+        },
+        {
+            "task": "An email request times out after the provider may have accepted it. The provider has no deduplication guarantee. Can retry promise exactly one email?",
+            "hint": "It gives downstream work and operators accurate state.",
+            "answer": "No. The uncertain outcome can lead to duplicate delivery if the request is retried.",
+            "context": "A single local reminder operation is protected by a unique key. Its provider receives a request but the worker loses the connection before any result. The provider has no documented deduplication for this API."
+        }
+    ],
+    "points": [
+        "A timeout can hide a completed send.",
+        "Local uniqueness does not control provider behavior.",
+        "Use provider dedupe or query guarantees when available."
+    ]
+}

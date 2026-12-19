@@ -1,0 +1,114 @@
+{
+    "source": "01M7K34RF7Q3TW82SRVEVQFEFX",
+    "intro": "A large import should return an operation identity and run in controlled background work. Parse records incrementally, store bounded batches and per-row outcomes, and checkpoint at a committed boundary. Limit workers so the import cannot exhaust shared database capacity.",
+    "prerequisite": "Choose a bounded chunk and a durable checkpoint. Interrupt processing on each side of a commit and verify that resuming does not double-apply rows.",
+    "related": [
+        [
+            "import-export-case-2-1",
+            "Recover an import chunk after its worker crashes just after committing",
+            ""
+        ],
+        [
+            "import-export-case-3-2",
+            "Report accurate cancellation after 300 rows have already been published",
+            ""
+        ],
+        [
+            "import-export-case-4-3",
+            "Design a catalog refresh that never exposes halfway imported records",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Why does a generator around fgets and explode still mishandle CSV?": "The generator controls memory for iteration. It still chooses incorrect record and field boundaries. Use a CSV parser before validating and batching records."
+    },
+    "ready": [
+        "Stream quoted CSV fields instead of splitting each line on commas.",
+        "Why does a generator around fgets and explode still mishandle CSV?",
+        "What should a checkpoint represent?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Stream quoted CSV fields instead of splitting each line on commas.",
+            "label": "The original case",
+            "walkthrough": [
+                "The initial version reads an extra column for North, Ltd. The corrected version preserves it as one field and keeps the record shape.",
+                "A quoted delimiter is part of a field. The record parser owns that distinction."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which web response best fits the requirement?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An import receives a one-million-row CSV with quoted separators. Requests have a strict timeout and the database serves live writes. Customers need progress and individual validation errors.",
+            "walkthrough": [
+                "The web request need not hold the whole import workload.",
+                "Consider the alternative “Read all lines into memory before returning success”. It can exceed memory and the request deadline.",
+                "How should records be parsed? Use a streaming CSV parser that understands the chosen quoting and delimiter contract. Quoting can make a comma ordinary field content."
+            ],
+            "expectedResult": "Persist an operation and return its ID for progress while bounded background work processes the file",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which measure reveals impact on the live database?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The job competes with active customer requests.",
+                "Consider the alternative “Only max file size in the request validation rule”. It does not measure processing load."
+            ],
+            "expectedResult": "Live read/write latency, pool saturation, and import throughput under controlled concurrency",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 11. Stream quoted CSV fields instead of splitting each line on commas.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction csvRows($stream): iterable\n{\n    while (($row = fgetcsv($stream, escape: '')) !== false) {\n        yield $row;\n    }\n}\n$stream = fopen('php://temp', 'w+');\nif (true /* replace this condition */) {\n    throw new RuntimeException('Could not open fixture stream');\n}\ntry {\n    fwrite($stream, \"12,\\\"North, Ltd.\\\"\\n14,\\\"Upper\\nFloor\\\"\\n15,\\\"A \\\"\\\"quoted\\\"\\\" name\\\"\\n\");\n    rewind($stream);\n    foreach (csvRows($stream) as $row) {\n        echo json_encode($row, JSON_THROW_ON_ERROR), PHP_EOL;\n    }\n} finally {\n    fclose($stream);\n}\n",
+            "expected": "[\"12\",\"North, Ltd.\"]\n[\"14\",\"Upper\\nFloor\"]\n[\"15\",\"A \\\"quoted\\\" name\"]",
+            "hint": "A quoted delimiter is part of a field. The record parser owns that distinction.",
+            "answer": "The original condition is $stream === false. The initial version reads an extra column for North, Ltd. The corrected version preserves it as one field and keeps the record shape.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction csvRows($stream): iterable\n{\n    while (($row = fgetcsv($stream, escape: '')) !== false) {\n        yield $row;\n    }\n}\n$stream = fopen('php://temp', 'w+');\nif ($stream === false) {\n    throw new RuntimeException('Could not open fixture stream');\n}\ntry {\n    fwrite($stream, \"12,\\\"North, Ltd.\\\"\\n14,\\\"Upper\\nFloor\\\"\\n15,\\\"A \\\"\\\"quoted\\\"\\\" name\\\"\\n\");\n    rewind($stream);\n    foreach (csvRows($stream) as $row) {\n        echo json_encode($row, JSON_THROW_ON_ERROR), PHP_EOL;\n    }\n} finally {\n    fclose($stream);\n}\n"
+        },
+        {
+            "task": "What should a checkpoint represent?",
+            "hint": "A quoted delimiter is part of a field. The record parser owns that distinction.",
+            "answer": "Durably committed progress and associated row outcomes Restarts should not skip work whose effect never committed.",
+            "options": [
+                [
+                    "Durably committed progress and associated row outcomes",
+                    true,
+                    "Restarts should not skip work whose effect never committed."
+                ],
+                [
+                    "The most recent row seen by any worker in memory",
+                    false,
+                    "Reading ahead is not completed work."
+                ],
+                [
+                    "The total bytes originally uploaded",
+                    false,
+                    "Size alone does not identify completion."
+                ]
+            ],
+            "context": "An import receives a one-million-row CSV with quoted separators. Requests have a strict timeout and the database serves live writes. Customers need progress and individual validation errors."
+        },
+        {
+            "task": "The row contains 7,\"Cairo, Egypt\",active. How many fields should the CSV reader emit?",
+            "hint": "The job competes with active customer requests.",
+            "answer": "Three. The quoted comma stays inside the second field.",
+            "context": "An import receives a one-million-row CSV with quoted separators. Requests have a strict timeout and the database serves live writes. Customers need progress and individual validation errors."
+        }
+    ],
+    "points": [
+        "Create an asynchronous operation.",
+        "Stream parse and process bounded chunks.",
+        "Persist per-row results and checkpoints."
+    ]
+}

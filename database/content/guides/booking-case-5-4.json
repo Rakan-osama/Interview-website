@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R49H4940GJKN9CANZQ6",
+    "intro": "Booking recovery covers distinct stale states. An old unpaid hold needs guarded expiry. A captured payment without allocation needs reconciliation. An old pending refund needs status verification and an explicit owner.",
+    "prerequisite": "Keep the seat or capacity identity stable across holds and payments. Draw a timeline of expiry, reassignment and late payment before deciding who owns capacity.",
+    "previous": [
+        "booking-case-4-3",
+        "Review Plan one safe move when another operation wants to swap in the opposite direction"
+    ],
+    "related": [
+        [
+            "booking-case-4-3",
+            "Plan one safe move when another operation wants to swap in the opposite direction",
+            ""
+        ],
+        [
+            "booking-case-3-2",
+            "Allow adjacent appointments while rejecting real overlaps",
+            ""
+        ],
+        [
+            "booking-case-2-1",
+            "Resolve a captured payment after the original allocation was reassigned",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Which items can be cleaned up directly and which require provider reconciliation?": "Expire the overdue hold under an atomic state check. Route the verified capture with no allocation through the approved resolution policy. Check the existing refund at the provider before retrying. Assign unresolved cases to an operator.",
+        "Verification": "Write a short runbook entry for the three states. Expire stale holds through the booking guard, route paid-unallocated records to the resolution policy, look up existing refund identities, and escalate unresolved records with safe audit evidence."
+    },
+    "ready": [
+        "Build a recovery checklist from a status snapshot.",
+        "Which items can be cleaned up directly and which require provider reconciliation?",
+        "How should a stuck refund be investigated?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Build a recovery checklist from a status snapshot.",
+            "label": "Build a recovery checklist from a status snapshot in practice",
+            "walkthrough": [
+                "A expires through the allocation guard, B enters one payment-resolution path, and C is checked against the provider under its original identity.",
+                "The age measure is useful only when it distinguishes states with different permitted actions."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What improves the alert’s usefulness?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A booking service has aged unpaid holds, paid-unallocated bookings, and refunds waiting for a provider result. Its alert currently only reports total rows older than five minutes.",
+            "walkthrough": [
+                "Different states have different expected lifetimes and recovery paths.",
+                "Consider the alternative “One combined count for every expired and confirmed record”. It can hide which condition requires action.",
+                "What should expire an unpaid hold? A guarded transition against the same authoritative state as normal booking changes. A worker can race with payment or customer actions."
+            ],
+            "expectedResult": "State-specific counts and oldest age with an owner and action for each",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which audit outcome proves the recovery job worked?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The audit must verify actual state and consequences.",
+                "Consider the alternative “The recovery job appeared in the scheduler output”. It may have run without resolving anything."
+            ],
+            "expectedResult": "Known final state and exactly one intended effect for the same operation",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "How should a stuck refund be investigated?",
+            "hint": "The age measure is useful only when it distinguishes states with different permitted actions.",
+            "answer": "Check the provider’s result for the original stable refund operation An uncertain result can already have been accepted.",
+            "options": [
+                [
+                    "Check the provider’s result for the original stable refund operation",
+                    true,
+                    "An uncertain result can already have been accepted."
+                ],
+                [
+                    "Always issue a new refund identity",
+                    false,
+                    "It risks a second financial effect."
+                ],
+                [
+                    "Assume timeout means denied and close the case",
+                    false,
+                    "The actual outcome is still unknown."
+                ]
+            ],
+            "context": "A booking service has aged unpaid holds, paid-unallocated bookings, and refunds waiting for a provider result. Its alert currently only reports total rows older than five minutes."
+        },
+        {
+            "task": "A booking is awaiting payment, its hold expired, and the provider reports captured. What needs reconciliation first?",
+            "hint": "The audit must verify actual state and consequences.",
+            "answer": "Reconcile the captured payment with the now-expired allocation before confirming or refunding.",
+            "context": "A booking service has aged unpaid holds, paid-unallocated bookings, and refunds waiting for a provider result. Its alert currently only reports total rows older than five minutes."
+        }
+    ],
+    "points": [
+        "Track held and paid-unallocated age.",
+        "Expire holds through the same guard.",
+        "Reconcile unresolved payment operations."
+    ]
+}
