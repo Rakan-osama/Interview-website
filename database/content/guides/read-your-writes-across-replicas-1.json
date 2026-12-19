@@ -1,0 +1,119 @@
+{
+    "source": "01M7K34R08BX1B9DCF9J3NAGGE",
+    "intro": "Read-your-writes means the same session can see its own completed update. A replica can lag behind the primary. Route the relevant read to a sufficiently current source or use a causal position when the system supports it.",
+    "prerequisite": "Trace a message through persistence, delivery, handling and acknowledgment. Check duplicate, delayed and reordered delivery against the business invariant.",
+    "previous": [
+        "consumer-crash-before-acknowledgment-0",
+        "Review Consumer crash before acknowledgment"
+    ],
+    "related": [
+        [
+            "ordering-and-entity-partition-keys-2",
+            "Ordering and entity partition keys",
+            "Choose a partition key and processing contract for shipment status updates."
+        ],
+        [
+            "saga-compensation-failure-3",
+            "Saga compensation failure",
+            "Plan recovery after a reservation release fails during checkout compensation."
+        ],
+        [
+            "network-partition-and-availability-4",
+            "Network partition and availability",
+            "Choose an outage policy for shared seat allocation and a public schedule view."
+        ]
+    ],
+    "advanced": {
+        "How can the same user see their new name without moving unrelated reads permanently to the primary?": "Carry a required revision from the committed operation. Read a known caught-up replica, or use the primary until it catches up. Keep the freshness scope explicit across requests and test lag and catch-up.",
+        "Verification": "Propose selective read routing and a fallback. Record the needed position or flag after the successful write. Route the immediately dependent read to a current source; if waiting at a replica exceeds the deadline, use a bounded primary fallback or an explicit failure."
+    },
+    "ready": [
+        "Fix a profile page that shows an old name just after a successful write.",
+        "How can the same user see their new name without moving unrelated reads permanently to the primary?",
+        "What does healthy replica connectivity fail to establish?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Fix a profile page that shows an old name just after a successful write.",
+            "label": "Read-your-writes across replicas in practice",
+            "walkthrough": [
+                "The writing session sees revision 71 or later under the read-your-writes policy; unrelated users may continue to read permitted replicas.",
+                "Identify the minimum acceptable revision for the individual session, not just overall replica health."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What minimum behavior must the session observe?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A user saves a delivery address and immediately confirms it on a page served from read replicas. Some replicas can lag. The requirement applies to the same session after saving.",
+            "walkthrough": [
+                "The check is scoped to the session’s completed write.",
+                "Consider the alternative “Observe every other user’s concurrent writes instantly”. That is a stronger global requirement.",
+                "Which targeted serving strategy can enforce it? Route the affected read to the primary or a verified sufficiently current replica. The selected source must contain at least the written version."
+            ],
+            "expectedResult": "Read its own saved update or a later compatible state",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test distinguishes the requirement from luck?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "This deliberately exercises the stale window.",
+                "Consider the alternative “Sleep until replicas catch up before every test”. It hides the problem."
+            ],
+            "expectedResult": "Hold replication behind the committed position and read immediately from the same session",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 15 so the program produces the target output. Fix a profile page that shows an old name just after a successful write.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction displayName(array $primary, array $replica, ?int $required): string\n{\n    return $required !== null && $replica['revision'] < $required\n        ? $primary['name']\n        : $replica['name'];\n}\n\n$writer = ['revision' => 71, 'name' => 'Rana'];\n$reader = ['revision' => 69, 'name' => 'Rania'];\necho displayName($writer, $reader, 71), PHP_EOL;\necho displayName($writer, $reader, null), PHP_EOL;\n/* TODO: restore the missing statement */\n",
+            "expected": "Rana\nRania\nRana",
+            "hint": "Identify the minimum acceptable revision for the individual session, not just overall replica health.",
+            "answer": "Restore the statement on line 15 and trace its effect on the result. The writing session sees revision 71 or later under the read-your-writes policy; unrelated users may continue to read permitted replicas.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction displayName(array $primary, array $replica, ?int $required): string\n{\n    return $required !== null && $replica['revision'] < $required\n        ? $primary['name']\n        : $replica['name'];\n}\n\n$writer = ['revision' => 71, 'name' => 'Rana'];\n$reader = ['revision' => 69, 'name' => 'Rania'];\necho displayName($writer, $reader, 71), PHP_EOL;\necho displayName($writer, $reader, null), PHP_EOL;\necho displayName($writer, $writer, 71), PHP_EOL;\n"
+        },
+        {
+            "task": "What does healthy replica connectivity fail to establish?",
+            "hint": "Identify the minimum acceptable revision for the individual session, not just overall replica health.",
+            "answer": "That the replica has applied this particular write Connected replicas can still lag.",
+            "options": [
+                [
+                    "That the replica has applied this particular write",
+                    true,
+                    "Connected replicas can still lag."
+                ],
+                [
+                    "That the primary owns this operation",
+                    false,
+                    "Application routing independently defines this."
+                ],
+                [
+                    "That a GET response can exist",
+                    false,
+                    "Reachability is distinct from read freshness."
+                ]
+            ],
+            "context": "A user saves a delivery address and immediately confirms it on a page served from read replicas. Some replicas can lag. The requirement applies to the same session after saving."
+        },
+        {
+            "task": "Immediately after changing one profile, what should tests observe for that profile and for an unrelated stale-tolerant read?",
+            "hint": "This deliberately exercises the stale window.",
+            "answer": "The changed profile observes the committed value. The unrelated read may still use the replica under its own consistency policy.",
+            "context": "A user saves a delivery address and immediately confirms it on a page served from read replicas. Some replicas can lag. The requirement applies to the same session after saving."
+        }
+    ],
+    "points": [
+        "Define required read-after-write behavior and route critical reads to a sufficiently up-to-date authoritative path, or use an explicit consistency token/session policy supported by the system.",
+        "Monitor lag and test subsequent requests and failover.",
+        "Document tolerated staleness elsewhere; same-request stickiness is not a universal guarantee."
+    ]
+}

@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QYH661GDKSZDHVY234V",
+    "intro": "TCP exposes bytes in order, but read chunks do not align with application messages. Framing defines where each message ends. A delimiter reader must preserve incomplete bytes until a later chunk completes them.",
+    "prerequisite": "Follow the exchange at each protocol layer. Identify what each acknowledgment proves and what still requires application-level confirmation.",
+    "previous": [
+        "tls-verification-and-credentials-3",
+        "Review TLS verification and credentials"
+    ],
+    "related": [
+        [
+            "ip-routing-and-tcp-connections",
+            "Separate IP routing from TCP reliability",
+            "Trace connection setup and explain the resulting ordered byte stream."
+        ],
+        [
+            "tls-verification-and-credentials-3",
+            "TLS verification and credentials",
+            "Handle a certificate mismatch during a service hostname migration."
+        ],
+        [
+            "forwarded-headers-trust-2",
+            "Forwarded headers trust",
+            "Design correct scheme and client information for an app behind a designated edge proxy."
+        ]
+    ],
+    "advanced": {
+        "If one read ends in the middle of a status record, what should the decoder do?": "Emit only complete delimited messages. Preserve the unfinished suffix for the next chunk, and enforce a limit and EOF policy. A single transport read can contain partial or multiple records."
+    },
+    "ready": [
+        "Decode LF-delimited status messages across synthetic input chunks.",
+        "If one read ends in the middle of a status record, what should the decoder do?",
+        "How should it handle a frame that grows beyond the documented size without a separator?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Decode LF-delimited status messages across synthetic input chunks.",
+            "label": "Message framing and protocol contracts in practice",
+            "walkthrough": [
+                "The initial version loses the prefix `hel`. The corrected version produces `hello` and `ok`, then retains `par` until a later chunk completes `partial`.",
+                "After splitting, the final piece is the remainder. An empty remainder is valid after a delimiter."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What should the reader emit after the first chunk?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A local test feeds an LF-delimited protocol byte chunks `one\\ntw`, then `o\\nthree\\n`. Each complete message is dispatched separately.",
+            "walkthrough": [
+                "The second message has not ended.",
+                "Consider the alternative “one and tw”. tw is an incomplete suffix.",
+                "What should the second chunk emit? two and three. The suffix joins the new bytes to form two completed lines."
+            ],
+            "expectedResult": "Only one, while retaining tw",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test best exercises coalescing?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The decoder must emit both in order.",
+                "Consider the alternative “Use only one character with no delimiter”. That exercises a partial frame only."
+            ],
+            "expectedResult": "Supply two complete delimited messages in a single chunk",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 9. Decode LF-delimited status messages across synthetic input chunks.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction readFrames(string &$buffer, string $chunk): array\n{\n    $parts = explode(\"\\n\", $buffer.$chunk);\n    $tail = array_pop($parts);\n    foreach ([...$parts, $tail] as $part) {\n        if (true /* replace this condition */) {\n            throw new LengthException('Frame exceeds limit');\n        }\n    }\n    $buffer = $tail;\n\n    return $parts;\n}\n\n$buffer = '';\nforeach (['hel', \"lo\\nok\\npar\", \"tial\\n\"] as $chunk) {\n    echo json_encode([readFrames($buffer, $chunk), $buffer], JSON_THROW_ON_ERROR), PHP_EOL;\n}\n",
+            "expected": "[[],\"hel\"]\n[[\"hello\",\"ok\"],\"par\"]\n[[\"partial\"],\"\"]",
+            "hint": "After splitting, the final piece is the remainder. An empty remainder is valid after a delimiter.",
+            "answer": "The original condition is strlen($part) > 16. The initial version loses the prefix `hel`. The corrected version produces `hello` and `ok`, then retains `par` until a later chunk completes `partial`.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction readFrames(string &$buffer, string $chunk): array\n{\n    $parts = explode(\"\\n\", $buffer.$chunk);\n    $tail = array_pop($parts);\n    foreach ([...$parts, $tail] as $part) {\n        if (strlen($part) > 16) {\n            throw new LengthException('Frame exceeds limit');\n        }\n    }\n    $buffer = $tail;\n\n    return $parts;\n}\n\n$buffer = '';\nforeach (['hel', \"lo\\nok\\npar\", \"tial\\n\"] as $chunk) {\n    echo json_encode([readFrames($buffer, $chunk), $buffer], JSON_THROW_ON_ERROR), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "How should it handle a frame that grows beyond the documented size without a separator?",
+            "hint": "After splitting, the final piece is the remainder. An empty remainder is valid after a delimiter.",
+            "answer": "Apply the agreed maximum buffer and close or report a framing error A bounded buffer limits resource growth.",
+            "options": [
+                [
+                    "Apply the agreed maximum buffer and close or report a framing error",
+                    true,
+                    "A bounded buffer limits resource growth."
+                ],
+                [
+                    "Keep all bytes indefinitely",
+                    false,
+                    "The buffer can grow without bound."
+                ],
+                [
+                    "Treat each network read as a complete message",
+                    false,
+                    "Reads are not application frames."
+                ]
+            ],
+            "context": "A local test feeds an LF-delimited protocol byte chunks `one\\ntw`, then `o\\nthree\\n`. Each complete message is dispatched separately."
+        },
+        {
+            "task": "The decoder receives \"rea\" and then \"dy\\nnext\". What message is emitted and what remains buffered?",
+            "hint": "The decoder must emit both in order.",
+            "answer": "Emit ready after LF and keep next buffered until a subsequent delimiter arrives.",
+            "context": "A local test feeds an LF-delimited protocol byte chunks `one\\ntw`, then `o\\nthree\\n`. Each complete message is dispatched separately."
+        }
+    ],
+    "points": [
+        "Define framing using a validated length prefix or delimiter/format, buffer bounded partial data and parse multiple complete messages per read.",
+        "Handle EOF, malformed lengths and timeouts, protect against oversized input and test fragmented/coalesced reads.",
+        "TCP byte order does not preserve write-call boundaries as messages."
+    ]
+}

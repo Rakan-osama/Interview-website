@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QYCEKMKDPM60MDHV1A3",
+    "intro": "Forwarded headers describe information relayed by a proxy. Treat these values as trusted only when they come through configured trusted infrastructure that overwrites or handles the fields according to policy.",
+    "prerequisite": "Follow the exchange at each protocol layer. Identify what each acknowledgment proves and what still requires application-level confirmation.",
+    "previous": [
+        "dns-cutover-and-old-connections-1",
+        "Review DNS cutover and old connections"
+    ],
+    "related": [
+        [
+            "tls-verification-and-credentials-3",
+            "TLS verification and credentials",
+            "Handle a certificate mismatch during a service hostname migration."
+        ],
+        [
+            "message-framing-and-protocol-contracts-4",
+            "Message framing and protocol contracts",
+            "Decode LF-delimited status messages across synthetic input chunks."
+        ],
+        [
+            "ip-routing-and-tcp-connections",
+            "Separate IP routing from TCP reliability",
+            "Trace connection setup and explain the resulting ordered byte stream."
+        ]
+    ],
+    "advanced": {
+        "How can an app create HTTPS redirect URLs when TLS terminates at its proxy?": "Configure the trusted proxy and recognized forwarding headers. Verify that the proxy writes canonical values and that requests outside the trusted boundary cannot supply accepted forwarding metadata. Keep permission checks independent of client address assertions.",
+        "Verification": "Specify the reverse proxy and application trust boundaries. The edge sets canonical metadata and the application trusts only configured peer paths and required fields. Restrict ingress, check externally visible URL scheme, and avoid treating forwarded client address as identity."
+    },
+    "ready": [
+        "Design correct scheme and client information for an app behind a designated edge proxy.",
+        "How can an app create HTTPS redirect URLs when TLS terminates at its proxy?",
+        "What does the app’s direct peer address represent behind the proxy?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Design correct scheme and client information for an app behind a designated edge proxy.",
+            "label": "Forwarded headers trust in practice",
+            "walkthrough": [
+                "The app generates HTTPS redirects for legitimate forwarded traffic and does not treat untrusted forwarding fields as authoritative.",
+                "The value of a header is separate from the authority of the immediate peer that delivered it."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "When should forwarding metadata determine the public scheme?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A web app sees internal HTTP connections from a configured reverse proxy and must generate public HTTPS links. Some internal requests can also reach the app directly for health checks.",
+            "walkthrough": [
+                "The app has an expected authority for these fields.",
+                "Consider the alternative “Whenever the header is present”. Presence does not establish trust.",
+                "How should the edge handle the canonical forwarded scheme value? Set it from known connection information according to its proxy policy. The app depends on an authoritative description of public transport."
+            ],
+            "expectedResult": "When the request comes through the configured trusted proxy path",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which regression tests both scheme correctness and trust filtering?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The policy should differ by peer trust.",
+                "Consider the alternative “Only open the site on one desktop browser”. It may never exercise the direct path."
+            ],
+            "expectedResult": "Compare an edge-forwarded HTTPS request with a synthetic direct untrusted request",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What does the app’s direct peer address represent behind the proxy?",
+            "hint": "The value of a header is separate from the authority of the immediate peer that delivered it.",
+            "answer": "The immediate proxy connection, with client context available only through the trusted policy Direct connection metadata observes the nearest network peer.",
+            "options": [
+                [
+                    "The immediate proxy connection, with client context available only through the trusted policy",
+                    true,
+                    "Direct connection metadata observes the nearest network peer."
+                ],
+                [
+                    "Always the browser’s public address",
+                    false,
+                    "The proxy is the immediate peer in this topology."
+                ],
+                [
+                    "Always the database address",
+                    false,
+                    "Database connections are unrelated to the inbound HTTP request."
+                ]
+            ],
+            "context": "A web app sees internal HTTP connections from a configured reverse proxy and must generate public HTTPS links. Some internal requests can also reach the app directly for health checks."
+        },
+        {
+            "task": "A request bypasses the designated edge and includes forwarded scheme and address headers. Should the app trust those values?",
+            "hint": "The policy should differ by peer trust.",
+            "answer": "No. Apply forwarding headers only when the connection comes from the configured trusted proxy.",
+            "context": "A web app sees internal HTTP connections from a configured reverse proxy and must generate public HTTPS links. Some internal requests can also reach the app directly for health checks."
+        }
+    ],
+    "points": [
+        "Trust forwarding headers only from configured known proxies and define sanitization at the edge.",
+        "Use the verified client address/scheme, account for proxy chains and test spoofed headers.",
+        "Combine source limits with actor/account limits where appropriate; CORS and TLS do not fix this trust mistake."
+    ]
+}

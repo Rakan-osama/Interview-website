@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QY90JEGF3F5JMN1722V",
+    "intro": "DNS TTL controls how long a cached DNS answer may be reused. A connection that already exists can continue reaching the old address independently, so plan DNS cache transition and connection draining separately.",
+    "prerequisite": "Follow the exchange at each protocol layer. Identify what each acknowledgment proves and what still requires application-level confirmation.",
+    "previous": [
+        "reliable-transport-is-not-exactly-once-0",
+        "Review Reliable transport is not exactly-once"
+    ],
+    "related": [
+        [
+            "forwarded-headers-trust-2",
+            "Forwarded headers trust",
+            "Design correct scheme and client information for an app behind a designated edge proxy."
+        ],
+        [
+            "tls-verification-and-credentials-3",
+            "TLS verification and credentials",
+            "Handle a certificate mismatch during a service hostname migration."
+        ],
+        [
+            "message-framing-and-protocol-contracts-4",
+            "Message framing and protocol contracts",
+            "Decode LF-delimited status messages across synthetic input chunks."
+        ]
+    ],
+    "advanced": {
+        "Why might the old origin still receive traffic after the address change?": "Clients can use previously cached address records and already opened connections. Lower the TTL ahead of cutover and wait through the old cache window. Drain the old origin only when observed traffic and correctness checks support it.",
+        "Verification": "Plan a safe cutover with overlap. Reduce TTL early, prepare the new origin, change DNS, and keep old capacity while observing cache aging and older connections. Drain according to policy and retain a tested rollback."
+    },
+    "ready": [
+        "Read a cutover timeline where old server traffic remains after DNS changes.",
+        "Why might the old origin still receive traffic after the address change?",
+        "When should the team lower TTL to reduce an upcoming cutover window?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Read a cutover timeline where old server traffic remains after DNS changes.",
+            "label": "DNS cutover and old connections in practice",
+            "walkthrough": [
+                "Previously cached answers need time to age out, and existing connections may persist independently. Observe both before removing old capacity.",
+                "A new DNS setting does not rewrite a resolver’s cached expiry or a connection’s destination."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Until when can a normally cached answer remain valid under that TTL?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An origin record changes at 14:00. A resolver obtained the old record at 13:55 with 1,800 seconds TTL, and a client has an open connection to the old origin.",
+            "walkthrough": [
+                "Thirty minutes after 13:55 is 14:25.",
+                "Consider the alternative “14:00 exactly”. The authoritative change does not reset an existing cached lifetime.",
+                "What can happen to the already-open connection after re-resolution starts returning the new address? It can keep carrying traffic to the old origin until closed or drained. The existing connection has its own peer."
+            ],
+            "expectedResult": "14:25",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which observation supports removing the old origin?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It checks both sources of continued use.",
+                "Consider the alternative “Only an authoritative DNS query shows the new answer”. That does not check caches or open connections."
+            ],
+            "expectedResult": "Resolver checks plus measured old-origin traffic and session drain satisfy the cutoff",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "When should the team lower TTL to reduce an upcoming cutover window?",
+            "hint": "A new DNS setting does not rewrite a resolver’s cached expiry or a connection’s destination.",
+            "answer": "Before the change, with enough time for earlier higher-TTL answers to expire Already cached answers retain their original validity.",
+            "options": [
+                [
+                    "Before the change, with enough time for earlier higher-TTL answers to expire",
+                    true,
+                    "Already cached answers retain their original validity."
+                ],
+                [
+                    "Only immediately after turning off the old server",
+                    false,
+                    "Clients can still use old answers."
+                ],
+                [
+                    "Never, because TTL has no relationship to cache reuse",
+                    false,
+                    "TTL governs normal cached answer lifetime."
+                ]
+            ],
+            "context": "An origin record changes at 14:00. A resolver obtained the old record at 13:55 with 1,800 seconds TTL, and a client has an open connection to the old origin."
+        },
+        {
+            "task": "A resolver cached the old address just before cutover with a five-minute TTL. Where may it send requests two minutes later?",
+            "hint": "It checks both sources of continued use.",
+            "answer": "It may still send them to the old address until its cached answer expires.",
+            "context": "An origin record changes at 14:00. A resolver obtained the old record at 13:55 with 1,800 seconds TTL, and a client has an open connection to the old origin."
+        }
+    ],
+    "points": [
+        "Account for cached records, resolver behavior and long-lived connections.",
+        "Plan overlap, compatible state and connection draining, validate health on both destinations and monitor traffic during transition.",
+        "Lowering TTL ahead can help some caches but is not an immediate universal invalidation mechanism."
+    ]
+}

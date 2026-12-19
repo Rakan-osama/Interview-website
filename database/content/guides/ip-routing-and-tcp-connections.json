@@ -1,0 +1,90 @@
+{
+    "source": "supplemental:ip-routing-and-tcp-connections",
+    "intro": "IP chooses a path toward the peer while TCP maintains an ordered stream between endpoints.",
+    "prerequisite": "Follow the exchange at each protocol layer. Identify what each acknowledgment proves and what still requires application-level confirmation.",
+    "previous": [
+        "message-framing-and-protocol-contracts-4",
+        "Review Message framing and protocol contracts"
+    ],
+    "related": [
+        [
+            "message-framing-and-protocol-contracts-4",
+            "Message framing and protocol contracts",
+            "Decode LF-delimited status messages across synthetic input chunks."
+        ],
+        [
+            "tls-verification-and-credentials-3",
+            "TLS verification and credentials",
+            "Handle a certificate mismatch during a service hostname migration."
+        ],
+        [
+            "forwarded-headers-trust-2",
+            "Forwarded headers trust",
+            "Design correct scheme and client information for an app behind a designated edge proxy."
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "Use an operation ID and a status lookup to resolve uncertainty."
+    },
+    "ready": [
+        "Trace connection setup and explain the resulting ordered byte stream.",
+        "Does a TCP acknowledgment prove the application committed an order?",
+        "Does each TCP segment contain one complete HTTP message?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Trace connection setup and explain the resulting ordered byte stream.",
+            "label": "Separate IP routing from TCP reliability in practice",
+            "walkthrough": [
+                "IP forwards packets toward addresses.",
+                "TCP endpoints establish a connection through SYN, SYN-ACK and ACK and provide an ordered byte stream with retransmission and flow control.",
+                "An application can see multiple messages in a single read or one message split across reads."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "Opening a connection",
+            "purpose": "A browser connects to a listening server.",
+            "language": "text",
+            "content": "The endpoints synchronize sequence information.",
+            "expectedResult": "The connection can carry application bytes.",
+            "walkthrough": [
+                "SYN, SYN-ACK and ACK establish transport state.",
+                "The endpoints synchronize sequence information."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "Lost response",
+            "purpose": "The client receives no HTTP response after submitting an order.",
+            "language": "text",
+            "content": "Transport delivery and application commit are separate events.",
+            "expectedResult": "The order outcome is uncertain.",
+            "walkthrough": [
+                "A response can disappear after the order commits.",
+                "Does each TCP segment contain one complete HTTP message? No. The receiver parses message boundaries within a byte stream."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "Does each TCP segment contain one complete HTTP message?",
+            "hint": "Use an operation ID and a status lookup to resolve uncertainty.",
+            "answer": "No. The receiver parses message boundaries within a byte stream."
+        },
+        {
+            "task": "Does a TCP acknowledgment prove the application committed an order?",
+            "hint": "The endpoints synchronize sequence information.",
+            "answer": "The acknowledgment reports received transport data. The application needs separate evidence of its business result."
+        }
+    ],
+    "points": [
+        "The endpoints synchronize sequence information.",
+        "Transport delivery and application commit are separate events.",
+        "Follow the exchange at each protocol layer. Identify what each acknowledgment proves and what still requires application-level confirmation."
+    ]
+}

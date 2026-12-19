@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R0BCDZQCMMQNY8018RW",
+    "intro": "Partitioned brokers typically preserve record order within one partition and allow independent partitions to progress in parallel. Key related records by the entity whose ordering matters, and still verify correct consumer processing under retries.",
+    "prerequisite": "Trace a message through persistence, delivery, handling and acknowledgment. Check duplicate, delayed and reordered delivery against the business invariant.",
+    "previous": [
+        "read-your-writes-across-replicas-1",
+        "Review Read-your-writes across replicas"
+    ],
+    "related": [
+        [
+            "saga-compensation-failure-3",
+            "Saga compensation failure",
+            "Plan recovery after a reservation release fails during checkout compensation."
+        ],
+        [
+            "network-partition-and-availability-4",
+            "Network partition and availability",
+            "Choose an outage policy for shared seat allocation and a public schedule view."
+        ],
+        [
+            "transactional-outbox-recovery-and-replay",
+            "Transactional Outbox Recovery and Replay",
+            "Recover from an interrupted relay while applying a shipment notification only once."
+        ]
+    ],
+    "advanced": {
+        "What partition key preserves the needed order without serializing every shipment?": "Use shipment ID. Check version and deduplication in the consumer. If messages carry deltas, do not apply later changes across a gap without a recovery rule. Monitor hot partitions separately.",
+        "Verification": "Describe an ordering contract from event creation through storage. Assign entity revisions at the authoritative owner, route events by entity key, process with defined order and duplicate handling, and apply monotonic version or gap rules suited to the event type."
+    },
+    "ready": [
+        "Choose a partition key and processing contract for shipment status updates.",
+        "What partition key preserves the needed order without serializing every shipment?",
+        "What if revision 5 already applied and a full-state revision 4 is redelivered?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose a partition key and processing contract for shipment status updates.",
+            "label": "Ordering and entity partition keys in practice",
+            "walkthrough": [
+                "One shipment’s records share a partition under the stated routing configuration. Other shipments can advance independently, and revision checks protect persisted state from stale processing.",
+                "A broker’s append order covers one log. It does not by itself enforce the business event’s version or processing order."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What partition key fits that requirement?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A billing stream has multiple partitions and processes account revisions. Revisions for one account need ordered application, while distinct accounts can progress independently.",
+            "walkthrough": [
+                "Related revisions have the same routing key.",
+                "Consider the alternative “A random ID for every event”. Related events can reach different partitions.",
+                "Which ordering scope does a partitioned log provide? Order within a particular partition. Independent partitions can advance separately."
+            ],
+            "expectedResult": "Stable account ID",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which operational symptom shows uneven partition load?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Hot keys can monopolize one subset of capacity.",
+                "Consider the alternative “All topics have different human-readable names”. Names do not show traffic distribution."
+            ],
+            "expectedResult": "One partition’s lag grows while others stay low",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What if revision 5 already applied and a full-state revision 4 is redelivered?",
+            "hint": "A broker’s append order covers one log. It does not by itself enforce the business event’s version or processing order.",
+            "answer": "Follow the stale-revision policy and preserve revision 5 Applying the old payload would regress state.",
+            "options": [
+                [
+                    "Follow the stale-revision policy and preserve revision 5",
+                    true,
+                    "Applying the old payload would regress state."
+                ],
+                [
+                    "Overwrite the current state because a retry arrived later",
+                    false,
+                    "Arrival time does not make that revision current."
+                ],
+                [
+                    "Discard all future events for the account",
+                    false,
+                    "Only the stale revision needs the specified handling."
+                ]
+            ],
+            "context": "A billing stream has multiple partitions and processes account revisions. Revisions for one account need ordered application, while distinct accounts can progress independently."
+        },
+        {
+            "task": "Shipment S1 emits packed then delivered, while S2 emits shipped. Which ordering assertion matters across those three deliveries?",
+            "hint": "Hot keys can monopolize one subset of capacity.",
+            "answer": "Assert S1’s packed event is applied before its delivered event. Do not impose a global order relative to S2.",
+            "context": "A billing stream has multiple partitions and processes account revisions. Revisions for one account need ordered application, while distinct accounts can progress independently."
+        }
+    ],
+    "points": [
+        "Partition by a stable order/aggregate key where the broker supports scoped ordering.",
+        "Carry event identity and version/sequence, validate allowed state transitions atomically and handle duplicates/gaps explicitly.",
+        "Define replay and hot-key behavior; dequeue order does not guarantee completion order with arbitrary parallel workers."
+    ]
+}

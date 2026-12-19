@@ -1,0 +1,106 @@
+{
+    "source": "01M7K34R055BH56YGZV083RCN2",
+    "intro": "A broker can redeliver a message when a consumer commits work but crashes before acknowledging delivery. Store a processed identity alongside the business effect so the next attempt can detect the earlier commit.",
+    "prerequisite": "Trace a message through persistence, delivery, handling and acknowledgment. Check duplicate, delayed and reordered delivery against the business invariant.",
+    "related": [
+        [
+            "read-your-writes-across-replicas-1",
+            "Read-your-writes across replicas",
+            "Fix a profile page that shows an old name just after a successful write."
+        ],
+        [
+            "ordering-and-entity-partition-keys-2",
+            "Ordering and entity partition keys",
+            "Choose a partition key and processing contract for shipment status updates."
+        ],
+        [
+            "saga-compensation-failure-3",
+            "Saga compensation failure",
+            "Plan recovery after a reservation release fails during checkout compensation."
+        ]
+    ],
+    "advanced": {
+        "Why should the receipt and balance update share a transaction?": "If only the receipt commits, the retry can skip a missing credit. If only the credit commits, the retry can apply it twice. Persist both together and acknowledge after commit."
+    },
+    "ready": [
+        "Repair a deterministic consumer model that credits the same event twice.",
+        "Why should the receipt and balance update share a transaction?",
+        "Which evidence tests the exact crash window?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Repair a deterministic consumer model that credits the same event twice.",
+            "label": "Consumer crash before acknowledgment in practice",
+            "walkthrough": [
+                "The initial version credits 15 units twice for event e-7. The corrected version applies one credit for e-7 and another for the distinct event e-8.",
+                "The same amount can represent distinct credits. Use event identity as the deduplication key."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which result should a valid retry produce?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A notification consumer writes a receipt, commits it, and crashes before acknowledging. The broker delivers the same message to another consumer.",
+            "walkthrough": [
+                "The original commit already applied the business effect.",
+                "Consider the alternative “Drop all later receipts for the customer”. Other receipts may be distinct events.",
+                "Why persist processed identity with the business effect? The second consumer can see a consistent durable outcome. An in-memory flag or separate commit can leave a gap."
+            ],
+            "expectedResult": "Recognize the existing receipt and acknowledge without creating a new copy",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What changes if sending an external email is the effect?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A local SQL record cannot atomically commit with an arbitrary provider call.",
+                "Consider the alternative “The broker’s ordering makes every external effect atomic”. Ordering alone does not bridge the transaction boundary."
+            ],
+            "expectedResult": "The external provider needs a suitable idempotency or reconciliation strategy",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which evidence tests the exact crash window?",
+            "hint": "The same amount can represent distinct credits. Use event identity as the deduplication key.",
+            "answer": "Force failure after the application commit and before acknowledgment, then redeliver It reproduces the uncertainty that causes duplicate attempts.",
+            "options": [
+                [
+                    "Force failure after the application commit and before acknowledgment, then redeliver",
+                    true,
+                    "It reproduces the uncertainty that causes duplicate attempts."
+                ],
+                [
+                    "Check only successful delivery acknowledgment",
+                    false,
+                    "There is no redelivery in that case."
+                ],
+                [
+                    "Crash before the consumer ever sees the message",
+                    false,
+                    "That has no previously committed effect."
+                ]
+            ],
+            "context": "A notification consumer writes a receipt, commits it, and crashes before acknowledging. The broker delivers the same message to another consumer."
+        },
+        {
+            "task": "A crash occurs after crediting event E7 and before the message is acknowledged. What effect should replaying E7 have on the account balance?",
+            "hint": "A local SQL record cannot atomically commit with an arbitrary provider call.",
+            "answer": "Replay should leave the balance at its already credited value. The consumer must recognize the same event ID.",
+            "context": "A notification consumer writes a receipt, commits it, and crashes before acknowledging. The broker delivers the same message to another consumer."
+        }
+    ],
+    "points": [
+        "Expect redelivery and deduplicate with durable operation identity and atomic local state.",
+        "Use provider idempotency or reconciliation for external effects, and record pending/final outcomes.",
+        "Define retry and quarantine policy and test the crash window; broker delivery guarantees alone do not ensure exactly-once external execution."
+    ]
+}

@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R0HZP90FRDJCRDGN6WR",
+    "intro": "A network partition can prevent peers from coordinating while both regions still serve clients. For a strongly consistent write, a side that cannot establish enough authority may have to reject or defer it. Other operations may safely serve explicitly stale or provisional results.",
+    "prerequisite": "Trace a message through persistence, delivery, handling and acknowledgment. Check duplicate, delayed and reordered delivery against the business invariant.",
+    "previous": [
+        "saga-compensation-failure-3",
+        "Review Saga compensation failure"
+    ],
+    "related": [
+        [
+            "transactional-outbox-recovery-and-replay",
+            "Transactional Outbox Recovery and Replay",
+            "Recover from an interrupted relay while applying a shipment notification only once."
+        ],
+        [
+            "logical-clocks",
+            "Logical Clocks and Event Ordering",
+            "Explain and verify Logical Clocks and Event Ordering using the supplied trace."
+        ],
+        [
+            "saga-compensation-failure-3",
+            "Saga compensation failure",
+            "Plan recovery after a reservation release fails during checkout compensation."
+        ]
+    ],
+    "advanced": {
+        "How should the two regions respond to a seat allocation and to a schedule read during the partition?": "Allow the authoritative side to confirm under its normal rule. Reject or defer writes where authority is unavailable. Serve schedules within the stated freshness budget and report stale or unavailable data beyond it.",
+        "Verification": "Describe different partition behavior for reads and writes. Serve catalog views only within their agreed staleness bounds. Confirm transfers only with the required authority. Return an explicit provisional or unavailable outcome elsewhere."
+    },
+    "ready": [
+        "Choose an outage policy for shared seat allocation and a public schedule view.",
+        "How should the two regions respond to a seat allocation and to a schedule read during the partition?",
+        "What evidence would show split-brain harm?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose an outage policy for shared seat allocation and a public schedule view.",
+            "label": "Network partition and availability in practice",
+            "walkthrough": [
+                "The authorized side may confirm under the coordination policy. The isolated side declines or offers a clearly provisional request. Both may serve schedule data only within the accepted freshness policy.",
+                "Apply trade-offs per operation. A cached schedule and a globally unique confirmation have different guarantees."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What should the minority do for a strict transfer confirmation?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Two warehouse regions are partitioned. Catalog reads can be stale for two minutes. A transfer cannot reserve the same shared unit twice. Only the majority side may currently confirm a reservation.",
+            "walkthrough": [
+                "It cannot meet the stated coordination rule.",
+                "Consider the alternative “Confirm locally and rely on a later merge for a strict guarantee”. Both sides could confirm the same unit before merging.",
+                "Which response can still be offered safely under the stated policy? A cached catalog result within its allowed freshness window. This use case tolerates bounded staleness."
+            ],
+            "expectedResult": "Decline or defer without claiming confirmation",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What needs verification after restoration?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Recovery includes business state and reliable routing.",
+                "Consider the alternative “Only the deployment ID remained unchanged”. That says nothing about restored write authority."
+            ],
+            "expectedResult": "Authority is consistent again and provisional work resolves without duplicate effects",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What evidence would show split-brain harm?",
+            "hint": "Apply trade-offs per operation. A cached schedule and a globally unique confirmation have different guarantees.",
+            "answer": "Two conflicting committed confirmations for the same unit The invariant was violated across the partition.",
+            "options": [
+                [
+                    "Two conflicting committed confirmations for the same unit",
+                    true,
+                    "The invariant was violated across the partition."
+                ],
+                [
+                    "The servers have different names",
+                    false,
+                    "Naming does not establish conflicts."
+                ],
+                [
+                    "A public read displays a clearly allowed stale status",
+                    false,
+                    "That is permitted under its own contract."
+                ]
+            ],
+            "context": "Two warehouse regions are partitioned. Catalog reads can be stale for two minutes. A transfer cannot reserve the same shared unit twice. Only the majority side may currently confirm a reservation."
+        },
+        {
+            "task": "Two isolated nodes cannot coordinate the last seat. What invariant should the drill check after connectivity returns?",
+            "hint": "Recovery includes business state and reliable routing.",
+            "answer": "At most one authoritative active reservation exists for the seat. A node lacking the required agreement cannot safely allocate it.",
+            "context": "Two warehouse regions are partitioned. Catalog reads can be stale for two minutes. A transfer cannot reserve the same shared unit twice. Only the majority side may currently confirm a reservation."
+        }
+    ],
+    "points": [
+        "State the consistency guarantee and partition model per operation.",
+        "A preference may accept conflict-resolved eventual updates, while a financial invariant may reject or defer writes without sufficient coordination.",
+        "Explain availability loss, conflict resolution and recovery behavior, and test user-visible outcomes rather than assigning one label to the entire application."
+    ]
+}

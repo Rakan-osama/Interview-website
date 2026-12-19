@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R0EB8EV1M5PGNPHFPKB",
+    "intro": "A saga coordinates local transactions across services. Compensation is another business operation and can also fail. Persist progress and retry intent, and give unresolved states a clear escalation path.",
+    "prerequisite": "Trace a message through persistence, delivery, handling and acknowledgment. Check duplicate, delayed and reordered delivery against the business invariant.",
+    "previous": [
+        "ordering-and-entity-partition-keys-2",
+        "Review Ordering and entity partition keys"
+    ],
+    "related": [
+        [
+            "network-partition-and-availability-4",
+            "Network partition and availability",
+            "Choose an outage policy for shared seat allocation and a public schedule view."
+        ],
+        [
+            "transactional-outbox-recovery-and-replay",
+            "Transactional Outbox Recovery and Replay",
+            "Recover from an interrupted relay while applying a shipment notification only once."
+        ],
+        [
+            "logical-clocks",
+            "Logical Clocks and Event Ordering",
+            "Explain and verify Logical Clocks and Event Ordering using the supplied trace."
+        ]
+    ],
+    "advanced": {
+        "Can checkout report full compensation after the reservation-release request times out?": "Keep the workflow in a pending recovery state. Query or safely retry the existing release under the provider's contract, and escalate unresolved cases with enough history to reconcile. A compensation failure is an operational state with its own policy.",
+        "Verification": "Describe a state machine for failed reservation compensation. Record failed payment and pending release, reuse the release identity on retry, confirm final release or move to reconciliation, and expose a clear workflow outcome throughout."
+    },
+    "ready": [
+        "Plan recovery after a reservation release fails during checkout compensation.",
+        "Can checkout report full compensation after the reservation-release request times out?",
+        "How should continually unresolved compensation be handled?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Plan recovery after a reservation release fails during checkout compensation.",
+            "label": "Saga compensation failure in practice",
+            "walkthrough": [
+                "The workflow shows an explicit unresolved compensation state until release is confirmed or routed to reconciliation. It never reports checkout success for the failed workflow.",
+                "Describe what has definitely happened separately from what remains ambiguous."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What state should the orchestrator persist?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A hotel flow reserves a room, then fails to charge. Its compensation attempt times out, and operators cannot yet tell whether the room was released.",
+            "walkthrough": [
+                "The system retains recovery information without claiming success.",
+                "Consider the alternative “All steps rolled back automatically”. The room reservation was an independent committed step.",
+                "What should a repeatable release request use? The same reservation and compensation identity. It lets the owner find or safely repeat the same operation."
+            ],
+            "expectedResult": "Compensation pending or uncertain with its release identity",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test catches false success after a compensation timeout?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It tests both durable and user-visible outcomes.",
+                "Consider the alternative “Only inspect that payment logging ran”. It does not verify the overall state."
+            ],
+            "expectedResult": "Assert persisted workflow remains unresolved and the user sees the expected failure state",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "How should continually unresolved compensation be handled?",
+            "hint": "Describe what has definitely happened separately from what remains ambiguous.",
+            "answer": "Use bounded retries plus an explicit reconciliation or escalation workflow The failure must remain visible until its effect is settled.",
+            "options": [
+                [
+                    "Use bounded retries plus an explicit reconciliation or escalation workflow",
+                    true,
+                    "The failure must remain visible until its effect is settled."
+                ],
+                [
+                    "Hide the problem once a retry is scheduled",
+                    false,
+                    "The business state is still unresolved."
+                ],
+                [
+                    "Mark every similar reservation paid",
+                    false,
+                    "That violates the intended payment outcome."
+                ]
+            ],
+            "context": "A hotel flow reserves a room, then fails to charge. Its compensation attempt times out, and operators cannot yet tell whether the room was released."
+        },
+        {
+            "task": "A reservation release succeeds but its acknowledgment is lost. What should retrying the same compensation do to stock?",
+            "hint": "It tests both durable and user-visible outcomes.",
+            "answer": "Stock should remain at the already released quantity. The second attempt must recognize the same compensation identity.",
+            "context": "A hotel flow reserves a room, then fails to charge. Its compensation attempt times out, and operators cannot yet tell whether the room was released."
+        }
+    ],
+    "points": [
+        "Persist workflow/step identities and payment, inventory and compensation outcomes separately.",
+        "Treat refund timeout as unknown, reconcile with the same idempotency identity and retry only safe transient failures.",
+        "Escalate aged unresolved states, retain an audit trail and test duplicated compensation as well as irreversible actions."
+    ]
+}
