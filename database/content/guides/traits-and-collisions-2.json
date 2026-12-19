@@ -1,0 +1,122 @@
+{
+    "source": "01M7K34QHG0HZKD3Y6229ZDDMR",
+    "intro": "Two traits can supply the same method. Choose explicitly which implementation keeps the public name and alias the other only if callers need it.",
+    "prerequisite": "Check the active PHP version, execution context and loaded extensions before drawing conclusions from a local experiment. CLI and web workers can start with different settings.",
+    "previous": [
+        "psr-4-autoloading-1",
+        "Review PSR-4 autoloading"
+    ],
+    "related": [
+        [
+            "opcache-and-processes-4",
+            "OPcache and processes",
+            "Determine which process is still using the previous release."
+        ],
+        [
+            "static-analysis-5",
+            "Static analysis",
+            "Make the missing-record branch agree with a nullable integer return contract."
+        ],
+        [
+            "php-runtime-fibers",
+            "Fibers, suspension and worker lifetimes",
+            ""
+        ]
+    ],
+    "advanced": {
+        "How can Job expose workflow behavior as label and debug behavior as debugLabel?": "Select WorkflowLabel::label insteadof DebugLabel and alias DebugLabel::label as debugLabel. Test both names. Revisit trait reuse if several shared aliases make the class contract hard to read."
+    },
+    "ready": [
+        "Give workflow control the stable label while exposing a separate debugLabel method.",
+        "How can Job expose workflow behavior as label and debug behavior as debugLabel?",
+        "What besides method names is important to review before using a trait?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Give workflow control the stable label while exposing a separate debugLabel method.",
+            "label": "Traits and collisions in practice",
+            "walkthrough": [
+                "The initial version prints debug, workflow. The corrected version prints workflow, debug.",
+                "Read the trait named on the left of insteadof."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which implementation is selected for encode?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "php",
+            "content": "use JsonExport, CsvExport {\n    JsonExport::encode insteadof CsvExport;\n    CsvExport::encode as encodeCsv;\n}",
+            "walkthrough": [
+                "It is named before insteadof.",
+                "Consider the alternative “CsvExport”. Its method is made available through encodeCsv.",
+                "Does the alias alone settle an unresolved conflict at encode? No, an alias adds a name while insteadof chooses the original. Both traits would still offer the original name."
+            ],
+            "expectedResult": "JsonExport",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which method does an export call using encodeCsv reach?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "That is the implementation at the aliased name.",
+                "Consider the alternative “JsonExport’s encode”. It occupies the original name."
+            ],
+            "expectedResult": "CsvExport’s encode",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 22 so the program produces the target output. Give workflow control the stable label while exposing a separate debugLabel method.",
+            "code": "<?php\ndeclare(strict_types=1);\n\ntrait WorkflowLabel\n{\n    public function label(): string { return 'workflow'; }\n}\n\ntrait DebugLabel\n{\n    public function label(): string { return 'debug'; }\n}\n\nfinal class Job\n{\n    use WorkflowLabel, DebugLabel {\n        WorkflowLabel::label insteadof DebugLabel;\n        DebugLabel::label as debugLabel;\n    }\n}\n\n/* TODO: restore the missing statement */\necho $job->label(), PHP_EOL;\necho $job->debugLabel(), PHP_EOL;\n",
+            "expected": "workflow\ndebug",
+            "hint": "Read the trait named on the left of insteadof.",
+            "answer": "Restore the statement on line 22 and trace its effect on the result. The initial version prints debug, workflow. The corrected version prints workflow, debug.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\ntrait WorkflowLabel\n{\n    public function label(): string { return 'workflow'; }\n}\n\ntrait DebugLabel\n{\n    public function label(): string { return 'debug'; }\n}\n\nfinal class Job\n{\n    use WorkflowLabel, DebugLabel {\n        WorkflowLabel::label insteadof DebugLabel;\n        DebugLabel::label as debugLabel;\n    }\n}\n\n$job = new Job();\necho $job->label(), PHP_EOL;\necho $job->debugLabel(), PHP_EOL;\n"
+        },
+        {
+            "task": "What besides method names is important to review before using a trait?",
+            "hint": "Read the trait named on the left of insteadof.",
+            "answer": "Required state, methods and lifecycle assumptions The class must satisfy the trait’s dependencies.",
+            "options": [
+                [
+                    "Required state, methods and lifecycle assumptions",
+                    true,
+                    "The class must satisfy the trait’s dependencies."
+                ],
+                [
+                    "Only the filename extension",
+                    false,
+                    "That says nothing about behavior."
+                ],
+                [
+                    "The number of namespaces in unrelated packages",
+                    false,
+                    "That is unrelated to composition."
+                ]
+            ],
+            "context": "",
+            "evidence": "use JsonExport, CsvExport {\n    JsonExport::encode insteadof CsvExport;\n    CsvExport::encode as encodeCsv;\n}",
+            "language": "php"
+        },
+        {
+            "task": "Workflow comparisons depend on label() returning queued. The team also needs a detailed diagnostic label. Which method returns queued after the change?",
+            "hint": "That is the implementation at the aliased name.",
+            "answer": "Keep label() returning queued. Put variable diagnostics in debugLabel().",
+            "context": "",
+            "evidence": "use JsonExport, CsvExport {\n    JsonExport::encode insteadof CsvExport;\n    CsvExport::encode as encodeCsv;\n}",
+            "language": "php"
+        }
+    ],
+    "points": [
+        "Resolve conflicting methods with insteadof and optionally alias with as.",
+        "Review required state and hooks.",
+        "Prefer injecting a LoggerInterface when logging is a replaceable dependency; traits do not establish a consumer-facing type contract and should not hide complex dependencies."
+    ]
+}

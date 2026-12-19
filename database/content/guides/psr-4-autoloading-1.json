@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QHD1M8B3BHDRJV8FFKB",
+    "intro": "PSR-4 maps a namespace prefix to a base directory. The namespace suffix and class name determine the remaining path, including case.",
+    "prerequisite": "Check the active PHP version, execution context and loaded extensions before drawing conclusions from a local experiment. CLI and web workers can start with different settings.",
+    "previous": [
+        "composer-and-lockfiles-0",
+        "Review Composer and lockfiles"
+    ],
+    "related": [
+        [
+            "traits-and-collisions-2",
+            "Traits and collisions",
+            "Give workflow control the stable label while exposing a separate debugLabel method."
+        ],
+        [
+            "opcache-and-processes-4",
+            "OPcache and processes",
+            "Determine which process is still using the previous release."
+        ],
+        [
+            "static-analysis-5",
+            "Static analysis",
+            "Make the missing-record branch agree with a nullable integer return contract."
+        ]
+    ],
+    "advanced": {
+        "Where should App\\Billing\\Reports\\MonthlyReport live when App\\Billing\\ maps to src/Billing/?": "Use src/Billing/Reports/MonthlyReport.php and match the declared namespace and class case. Rename through a temporary filename if the development filesystem ignores case, then test autoloading on the target platform.",
+        "Verification": "Explain a safe release fix and why an autoload refresh alone is insufficient. Fix the tracked path to match the mapping and declared namespace, then rebuild the autoload metadata and deploy the corrected source. A refresh cannot repair a mismatched source path."
+    },
+    "ready": [
+        "Use the mapping to predict the deployed path and fix the mismatched class filename.",
+        "Where should App\\Billing\\Reports\\MonthlyReport live when App\\Billing\\ maps to src/Billing/?",
+        "What should you verify before regenerating the autoloader?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Use the mapping to predict the deployed path and fix the mismatched class filename.",
+            "label": "PSR-4 autoloading in practice",
+            "walkthrough": [
+                "Composer can locate src/Billing/Reports/MonthlyReport.php on Linux.",
+                "Compute the expected path starting at the mapped directory."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What path follows the mapping?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Mapping: Domain\\ → src/\nRequested: Domain\\Sales\\OrderSummary\nDeployed: src/sales/OrderSummary.php",
+            "walkthrough": [
+                "The namespace suffix becomes Sales and the class gives the filename.",
+                "Consider the alternative “src/Domain/Sales/OrderSummary.php”. Domain is the prefix already represented by src.",
+                "What explains a dev-only pass? The development filesystem may ignore case while the deployment filesystem distinguishes it. PSR-4 names and path segments need exact case."
+            ],
+            "expectedResult": "src/Sales/OrderSummary.php",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "With a case-sensitive filesystem and only the shown path, what happens?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The expected Sales directory is absent with that case.",
+                "Consider the alternative “Composer silently corrects the directory spelling”. No such correction is part of the mapping."
+            ],
+            "expectedResult": "The request cannot resolve the expected path through that PSR-4 mapping",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should you verify before regenerating the autoloader?",
+            "hint": "Compute the expected path starting at the mapped directory.",
+            "answer": "The tracked source path and declared class really conform A regenerated map cannot create a missing or wrongly named file.",
+            "options": [
+                [
+                    "The tracked source path and declared class really conform",
+                    true,
+                    "A regenerated map cannot create a missing or wrongly named file."
+                ],
+                [
+                    "Only the current branch name",
+                    false,
+                    "It does not prove which path is deployed."
+                ],
+                [
+                    "Only that vendor/autoload.php exists",
+                    false,
+                    "That file alone does not confirm the class location."
+                ]
+            ],
+            "context": "Mapping: Domain\\ → src/\nRequested: Domain\\Sales\\OrderSummary\nDeployed: src/sales/OrderSummary.php"
+        },
+        {
+            "task": "Composer maps App\\\\ to src/. What exact case-sensitive path should hold App\\\\Report\\\\ExportJob?",
+            "hint": "The expected Sales directory is absent with that case.",
+            "answer": "src/Report/ExportJob.php. The directory and filename case must match the class name.",
+            "context": "Mapping: Domain\\ → src/\nRequested: Domain\\Sales\\OrderSummary\nDeployed: src/sales/OrderSummary.php"
+        }
+    ],
+    "points": [
+        "Check namespace, Composer PSR-4 mapping, file path and exact filename case.",
+        "Regenerate the autoloader after correcting source and verify the class is deployed.",
+        "Test on a case-sensitive CI environment and inspect platform requirements; do not patch vendor or add ad-hoc require statements everywhere."
+    ]
+}

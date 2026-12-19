@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QHPJBJM7CFBFZFXK2NF",
+    "intro": "OPcache stores compiled PHP instructions. A queue worker can separately hold an already-booted application in memory. Diagnose each runtime when two processes report different build versions.",
+    "prerequisite": "Check the active PHP version, execution context and loaded extensions before drawing conclusions from a local experiment. CLI and web workers can start with different settings.",
+    "previous": [
+        "traits-and-collisions-2",
+        "Review Traits and collisions"
+    ],
+    "related": [
+        [
+            "static-analysis-5",
+            "Static analysis",
+            "Make the missing-record branch agree with a nullable integer return contract."
+        ],
+        [
+            "php-runtime-fibers",
+            "Fibers, suspension and worker lifetimes",
+            ""
+        ],
+        [
+            "xdebug-breakpoints-and-profiling",
+            "Choose Xdebug debugging or profiling",
+            "Use a breakpoint for state inspection and a triggered profile for call costs."
+        ]
+    ],
+    "advanced": {
+        "HTTP reports release r42 and a worker started before deployment still reports r41. Which process needs attention?": "Drain or gracefully restart the old worker through its supervisor and verify it loads the intended release. Investigate OPcache validation and deployment paths if fresh processes also see old code. Avoid changing unrelated database or cache settings without evidence.",
+        "Verification": "Build a deployment checklist for both web and queue execution. Deploy one immutable release, apply documented runtime refresh and worker restart steps, and verify release identity and representative behavior on both paths. Monitor error rates and queue age."
+    },
+    "ready": [
+        "Determine which process is still using the previous release.",
+        "HTTP reports release r42 and a worker started before deployment still reports r41. Which process needs attention?",
+        "How should work in progress be handled during a restart?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Determine which process is still using the previous release.",
+            "label": "OPcache and processes in practice",
+            "walkthrough": [
+                "A new job reports r42 after old workers finish and restart.",
+                "Compare process age and build fingerprints before changing caches."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which evidence points to the affected runtime?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A deployment changes a formatter. HTTP health reports new code; a long-running invoice worker still outputs the prior format.",
+            "walkthrough": [
+                "The two process lifecycles can differ.",
+                "Consider the alternative “All database rows are stale”. The symptom is code behavior, not necessarily data.",
+                "What does OPcache primarily retain? Compiled PHP bytecode. It optimizes code loading and not arbitrary query results."
+            ],
+            "expectedResult": "The worker reports older behavior while HTTP reports the new release",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "A newly booted worker reports the current fingerprint. What remains to verify?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The fingerprint is useful but should be backed by a functional check.",
+                "Consider the alternative “That OPcache cached the job’s SQL rows”. That is not what OPcache does."
+            ],
+            "expectedResult": "A representative job emits the expected new behavior",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "How should work in progress be handled during a restart?",
+            "hint": "Compare process age and build fingerprints before changing caches.",
+            "answer": "Use the runtime’s documented graceful restart behavior Workers can finish or safely retry work under the queue contract.",
+            "options": [
+                [
+                    "Use the runtime’s documented graceful restart behavior",
+                    true,
+                    "Workers can finish or safely retry work under the queue contract."
+                ],
+                [
+                    "Clear the queued jobs first",
+                    false,
+                    "That risks losing work."
+                ],
+                [
+                    "Keep old and new workers indefinitely without compatibility checks",
+                    false,
+                    "Mixed behavior can be unsafe during a rollout."
+                ]
+            ],
+            "context": "A deployment changes a formatter. HTTP health reports new code; a long-running invoice worker still outputs the prior format."
+        },
+        {
+            "task": "Web requests use the new release, but a daemon started before deployment still executes the old job code. Which process should the rollout restart or recycle?",
+            "hint": "The fingerprint is useful but should be backed by a functional check.",
+            "answer": "Recycle the long-running worker through its normal graceful restart so it reloads the new release.",
+            "context": "A deployment changes a formatter. HTTP health reports new code; a long-running invoice worker still outputs the prior format."
+        }
+    ],
+    "points": [
+        "OPcache avoids recompilation but does not cache query results.",
+        "Configure release-aware cache invalidation/reload for PHP-FPM, restart queue workers gracefully and use the documented reload procedure for long-lived HTTP workers.",
+        "Keep shared business state outside process memory and verify a release identifier after deployment."
+    ]
+}

@@ -1,0 +1,107 @@
+{
+    "source": "01M7K34QHA6TSREAXZA3RSR6ZF",
+    "intro": "Composer constraints describe allowed versions. The lockfile records the versions that were actually resolved. Repeatable deployment needs the tested resolution.",
+    "prerequisite": "Check the active PHP version, execution context and loaded extensions before drawing conclusions from a local experiment. CLI and web workers can start with different settings.",
+    "related": [
+        [
+            "psr-4-autoloading-1",
+            "PSR-4 autoloading",
+            "Use the mapping to predict the deployed path and fix the mismatched class filename."
+        ],
+        [
+            "traits-and-collisions-2",
+            "Traits and collisions",
+            "Give workflow control the stable label while exposing a separate debugLabel method."
+        ],
+        [
+            "opcache-and-processes-4",
+            "OPcache and processes",
+            "Determine which process is still using the previous release."
+        ]
+    ],
+    "advanced": {
+        "A new package release satisfies composer.json, but CI approved the locked version. What should the deployment run?": "Commit the lockfile and deploy with composer install, using the appropriate production flags such as --no-dev. Use update as an explicit maintenance change, run the suite, and inspect and commit the resulting lockfile. Verify the target's platform requirements.",
+        "Verification": "Sketch the update-to-release handoff. Resolve deliberately in development, review the lockfile and package changes, run tests and dependency checks, then build releases using the approved lockfile."
+    },
+    "ready": [
+        "Choose a build command that reproduces the dependency graph tested in CI.",
+        "A new package release satisfies composer.json, but CI approved the locked version. What should the deployment run?",
+        "Where should a move to 3.3.0 happen?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose a build command that reproduces the dependency graph tested in CI.",
+            "label": "Composer and lockfiles in practice",
+            "walkthrough": [
+                "The release installs 2.4.1 from the tested lockfile.",
+                "Separate dependency selection from installing an already selected graph."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which artifact identifies what CI actually tested?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An application permits ^3.0, tests passed with 3.2.1 recorded in its lockfile, and 3.3.0 is now available.",
+            "walkthrough": [
+                "It records the resolved package graph.",
+                "Consider the alternative “composer.json alone”. The range can allow several resolutions.",
+                "Which operation should a normal release use? composer install with the tested lockfile. The build should install the selected dependency graph."
+            ],
+            "expectedResult": "The committed composer.lock",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which version should a clean install use given this lockfile?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It is the selected compatible version.",
+                "Consider the alternative “Always 3.3.0”. Install honors a valid lockfile."
+            ],
+            "expectedResult": "3.2.1",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Where should a move to 3.3.0 happen?",
+            "hint": "Separate dependency selection from installing an already selected graph.",
+            "answer": "In an explicit update reviewed and verified in CI The new graph and behavior can be checked before deployment.",
+            "options": [
+                [
+                    "In an explicit update reviewed and verified in CI",
+                    true,
+                    "The new graph and behavior can be checked before deployment."
+                ],
+                [
+                    "Halfway through a production rollout",
+                    false,
+                    "Instances could disagree on deployed dependencies."
+                ],
+                [
+                    "In a manually edited vendor file",
+                    false,
+                    "That bypasses the reproducible build."
+                ]
+            ],
+            "context": "An application permits ^3.0, tests passed with 3.2.1 recorded in its lockfile, and 3.3.0 is now available."
+        },
+        {
+            "task": "The repository commits composer.lock. Which production install command uses those pinned dependencies and excludes development packages?",
+            "hint": "It is the selected compatible version.",
+            "answer": "Run composer install --no-dev against the committed lockfile.",
+            "context": "An application permits ^3.0, tests passed with 3.2.1 recorded in its lockfile, and 3.3.0 is now available."
+        }
+    ],
+    "points": [
+        "Commit the application lockfile and deploy with composer install using the locked graph and appropriate production flags.",
+        "Run updates deliberately in development/CI, review the diff and security audit, then test.",
+        "Validate PHP/extensions and avoid running dependency resolution as an unreviewed production release step."
+    ]
+}

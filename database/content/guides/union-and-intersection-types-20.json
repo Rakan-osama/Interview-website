@@ -1,0 +1,122 @@
+{
+    "source": "01M7K34Q8XSC64X6FENYDNX8CD",
+    "intro": "A union accepts either capability. An intersection requires both. A function that counts and traverses an object must require both operations or choose an implementation that uses fewer capabilities.",
+    "prerequisite": "Follow a value from its external representation to its PHP type and then to its business meaning. Verify missing, null, empty and zero inputs separately.",
+    "previous": [
+        "iterables-and-type-contracts-19",
+        "Review Iterables and type contracts"
+    ],
+    "related": [
+        [
+            "php-pcre-match-results",
+            "Validate a reference with PHP PCRE",
+            "Separate match, no-match and engine errors."
+        ],
+        [
+            "php-function-and-closure-scope",
+            "Read PHP lexical scope",
+            "Compare function parameters, closure capture by value and capture by reference."
+        ],
+        [
+            "php-attributes-reflection",
+            "Read a PHP attribute using reflection",
+            "Read declared metadata and decide how the application interprets it."
+        ]
+    ],
+    "advanced": {
+        "Which parameter type permits an array or an object you can both count and iterate?": "Declare array|(Traversable&Countable). A union with Traversable and Countable as separate alternatives would admit objects with only one required capability. Consider a single-pass iterable implementation if a precomputed count is unnecessary."
+    },
+    "ready": [
+        "Accept arrays and objects that are both Traversable and Countable.",
+        "Which parameter type permits an array or an object you can both count and iterate?",
+        "If the implementation no longer needs the count, which narrower capability requirement fits?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Accept arrays and objects that are both Traversable and Countable.",
+            "label": "Union and intersection types in practice",
+            "walkthrough": [
+                "The initial version prints 3: for a count-only object. The corrected version shows TypeError at the call boundary.",
+                "Put Traversable and Countable together with & inside parentheses, retaining array as an alternative."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which kind of object can pass the signature but fail count?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "php",
+            "content": "// The report accepts arrays or objects it can both count and traverse.\nfunction titleFor(array | Traversable | Countable $rows): string\n{\n    return count($rows).' rows available';\n}",
+            "walkthrough": [
+                "The union admits either type even though count needs Countable.",
+                "Consider the alternative “Any array with string keys”. PHP can count associative arrays.",
+                "Which signature expresses the whole requirement? array | (Traversable & Countable). Arrays are accepted independently, while objects need both interfaces."
+            ],
+            "expectedResult": "A Traversable object that is not Countable",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "An ArrayIterator contains three rows. What does the shown function return?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "ArrayIterator supports count and the code formats that result.",
+                "Consider the alternative “TypeError because ArrayIterator is not an array”. It implements interfaces accepted by the signature."
+            ],
+            "expectedResult": "\"3 rows available\"",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 10 so the program produces the target output. Accept arrays and objects that are both Traversable and Countable.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction headline(array|(Traversable&Countable) $items): string\n{\n    $names = [];\n    foreach ($items as $item) {\n        $names[] = $item;\n    }\n    /* TODO: restore the missing statement */\n}\n\nfinal class PageCount implements Countable\n{\n    public function count(): int\n    {\n        return 3;\n    }\n}\n\necho headline(['First', 'Second']), PHP_EOL;\necho headline(new ArrayIterator(['Third'])), PHP_EOL;\ntry {\n    headline(new PageCount());\n} catch (TypeError) {\n    echo 'Count-only object rejected', PHP_EOL;\n}\n",
+            "expected": "2: First, Second\n1: Third\nCount-only object rejected",
+            "hint": "Put Traversable and Countable together with & inside parentheses, retaining array as an alternative.",
+            "answer": "Restore the statement on line 10 and trace its effect on the result. The initial version prints 3: for a count-only object. The corrected version shows TypeError at the call boundary.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction headline(array|(Traversable&Countable) $items): string\n{\n    $names = [];\n    foreach ($items as $item) {\n        $names[] = $item;\n    }\n    return count($items).': '.implode(', ', $names);\n}\n\nfinal class PageCount implements Countable\n{\n    public function count(): int\n    {\n        return 3;\n    }\n}\n\necho headline(['First', 'Second']), PHP_EOL;\necho headline(new ArrayIterator(['Third'])), PHP_EOL;\ntry {\n    headline(new PageCount());\n} catch (TypeError) {\n    echo 'Count-only object rejected', PHP_EOL;\n}\n"
+        },
+        {
+            "task": "If the implementation no longer needs the count, which narrower capability requirement fits?",
+            "hint": "Put Traversable and Countable together with & inside parentheses, retaining array as an alternative.",
+            "answer": "iterable The function only needs traversal, which arrays and Traversable objects provide.",
+            "options": [
+                [
+                    "iterable",
+                    true,
+                    "The function only needs traversal, which arrays and Traversable objects provide."
+                ],
+                [
+                    "Countable",
+                    false,
+                    "Counting gives no promise of traversal."
+                ],
+                [
+                    "Traversable & Countable",
+                    false,
+                    "It would still require unused counting and reject arrays."
+                ]
+            ],
+            "context": "",
+            "evidence": "// The report accepts arrays or objects it can both count and traverse.\nfunction titleFor(array | Traversable | Countable $rows): string\n{\n    return count($rows).' rows available';\n}",
+            "language": "php"
+        },
+        {
+            "task": "Should the report accept an array, a Countable-only object, and an object implementing both Traversable and Countable?",
+            "hint": "ArrayIterator supports count and the code formats that result.",
+            "answer": "Accept the array and the object implementing both interfaces. Reject the Countable-only object because it cannot satisfy the iteration requirement.",
+            "context": "",
+            "evidence": "// The report accepts arrays or objects it can both count and traverse.\nfunction titleFor(array | Traversable | Countable $rows): string\n{\n    return count($rows).' rows available';\n}",
+            "language": "php"
+        }
+    ],
+    "points": [
+        "Foo|Bar accepts either type; Foo&Bar requires the relevant object contracts simultaneously;?Foo means Foo|null.",
+        "Choose the narrowest truthful contract, validate array shapes separately and distinguish missing from null at input boundaries.",
+        "Test valid alternatives and invalid/null cases rather than defaulting everything to mixed."
+    ]
+}

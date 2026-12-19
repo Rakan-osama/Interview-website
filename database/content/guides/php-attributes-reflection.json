@@ -1,0 +1,98 @@
+{
+    "source": "supplemental:php-attributes-reflection",
+    "intro": "Metadata and the code that interprets it have separate responsibilities.",
+    "prerequisite": "Follow a value from its external representation to its PHP type and then to its business meaning. Verify missing, null, empty and zero inputs separately.",
+    "previous": [
+        "php-function-and-closure-scope",
+        "Review Read PHP lexical scope"
+    ],
+    "related": [
+        [
+            "php-cycle-collection",
+            "Observe PHP cycle collection",
+            "Distinguish ordinary reference lifetime from unreachable objects in a cycle."
+        ],
+        [
+            "php-function-and-closure-scope",
+            "Read PHP lexical scope",
+            "Compare function parameters, closure capture by value and capture by reference."
+        ],
+        [
+            "php-pcre-match-results",
+            "Validate a reference with PHP PCRE",
+            "Separate match, no-match and engine errors."
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "Cache stable discovery results and refresh them when deploying changed declarations."
+    },
+    "ready": [
+        "Read declared metadata and decide how the application interprets it.",
+        "Does attaching a category attribute automatically classify a report at runtime?",
+        "Why can a declared attribute have no visible effect?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Read declared metadata and decide how the application interprets it.",
+            "label": "Read a PHP attribute using reflection in practice",
+            "walkthrough": [
+                "An attribute provides structured metadata on a declaration.",
+                "Reflection can inspect metadata and instantiate its attribute class.",
+                "The application or framework must implement the behavior associated with the metadata."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "Report registry",
+            "purpose": "A report carries the category finance.",
+            "language": "text",
+            "content": "Inspect attributes on the correct declaration.",
+            "expectedResult": "The registry can place it under finance.",
+            "walkthrough": [
+                "Read the argument or instantiate the attribute before using the value.",
+                "Inspect attributes on the correct declaration."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "Missing metadata",
+            "purpose": "A newly added report lacks the category.",
+            "language": "text",
+            "content": "Define a missing-value policy.",
+            "expectedResult": "Reject registration or assign a documented default.",
+            "walkthrough": [
+                "Check the attribute list before reading its first entry.",
+                "Complete line 11 so the program produces the target output. Read declared metadata and decide how the application interprets it. Restore the statement on line 11 and trace its effect on the result. An attribute provides structured metadata on a declaration."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 11 so the program produces the target output. Read declared metadata and decide how the application interprets it.",
+            "code": "<?php\ndeclare(strict_types=1);\n\n#[Attribute(Attribute::TARGET_CLASS)]\nfinal class Category\n{\n    public function __construct(public readonly string $label) {}\n}\n#[Category('finance')]\nfinal class DailyReport {}\n/* TODO: restore the missing statement */\necho $metadata[0]->newInstance()->label, PHP_EOL;\n",
+            "expected": "finance",
+            "hint": "Reflection can inspect metadata and instantiate its attribute class.",
+            "answer": "Restore the statement on line 11 and trace its effect on the result. An attribute provides structured metadata on a declaration.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\n#[Attribute(Attribute::TARGET_CLASS)]\nfinal class Category\n{\n    public function __construct(public readonly string $label) {}\n}\n#[Category('finance')]\nfinal class DailyReport {}\n$metadata = (new ReflectionClass(DailyReport::class))->getAttributes(Category::class);\necho $metadata[0]->newInstance()->label, PHP_EOL;\n"
+        },
+        {
+            "task": "Why can a declared attribute have no visible effect?",
+            "hint": "Cache stable discovery results and refresh them when deploying changed declarations.",
+            "answer": "No consumer has discovered and applied its metadata."
+        },
+        {
+            "task": "Does attaching a category attribute automatically classify a report at runtime?",
+            "hint": "Inspect attributes on the correct declaration.",
+            "answer": "The consumer has to read and apply it. Reflection provides the category metadata to that consumer."
+        }
+    ],
+    "points": [
+        "Inspect attributes on the correct declaration.",
+        "Define a missing-value policy.",
+        "Follow a value from its external representation to its PHP type and then to its business meaning. Verify missing, null, empty and zero inputs separately."
+    ]
+}

@@ -1,0 +1,98 @@
+{
+    "source": "supplemental:php-function-and-closure-scope",
+    "intro": "A closure can retain values even after the surrounding function returns.",
+    "prerequisite": "Follow a value from its external representation to its PHP type and then to its business meaning. Verify missing, null, empty and zero inputs separately.",
+    "previous": [
+        "php-pcre-match-results",
+        "Review Validate a reference with PHP PCRE"
+    ],
+    "related": [
+        [
+            "php-attributes-reflection",
+            "Read a PHP attribute using reflection",
+            "Read declared metadata and decide how the application interprets it."
+        ],
+        [
+            "php-cycle-collection",
+            "Observe PHP cycle collection",
+            "Distinguish ordinary reference lifetime from unreachable objects in a cycle."
+        ],
+        [
+            "php-pcre-match-results",
+            "Validate a reference with PHP PCRE",
+            "Separate match, no-match and engine errors."
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "Pass frequently changing rules explicitly when hidden shared state makes testing difficult."
+    },
+    "ready": [
+        "Compare function parameters, closure capture by value and capture by reference.",
+        "What values do closures capture when the outer rate later changes?",
+        "An arrow function captures rate 2 and the outer rate changes to 4. What does it return for 5 times the rate?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Compare function parameters, closure capture by value and capture by reference.",
+            "label": "Read PHP lexical scope in practice",
+            "walkthrough": [
+                "Ordinary PHP functions have a local scope.",
+                "Pass a value as a parameter when a calculation depends on it.",
+                "Closures can capture a surrounding variable by value at creation or by reference if observing and sharing changes is intentional."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "Snapshot",
+            "purpose": "A fee of 3 is captured by value and the outer fee later becomes 7.",
+            "language": "text",
+            "content": "Value capture uses the value at creation.",
+            "expectedResult": "An input of 10 plus the captured fee returns 13.",
+            "walkthrough": [
+                "The later assignment changes the outer variable only.",
+                "Value capture uses the value at creation."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "Shared state",
+            "purpose": "A counter closure captures its counter by reference.",
+            "language": "text",
+            "content": "Reference capture shares the variable.",
+            "expectedResult": "Two increments starting from zero leave two.",
+            "walkthrough": [
+                "Each call writes back to the same counter.",
+                "Complete line 9 so the program produces the target output. Compare function parameters, closure capture by value and capture by reference. Restore the statement on line 9 and trace its effect on the result. Ordinary PHP functions have a local scope."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 9 so the program produces the target output. Compare function parameters, closure capture by value and capture by reference.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction describe(int $rate): int { return $rate; }\n$rate = 5;\n$snapshot = function () use ($rate): int { return $rate; };\n$live = function () use (&$rate): int { return $rate; };\n$rate = 9;\n/* TODO: restore the missing statement */\n",
+            "expected": "9 5 9",
+            "hint": "Pass a value as a parameter when a calculation depends on it.",
+            "answer": "Restore the statement on line 9 and trace its effect on the result. Ordinary PHP functions have a local scope.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction describe(int $rate): int { return $rate; }\n$rate = 5;\n$snapshot = function () use ($rate): int { return $rate; };\n$live = function () use (&$rate): int { return $rate; };\n$rate = 9;\necho describe($rate), ' ', $snapshot(), ' ', $live(), PHP_EOL;\n"
+        },
+        {
+            "task": "An arrow function captures rate 2 and the outer rate changes to 4. What does it return for 5 times the rate?",
+            "hint": "Pass frequently changing rules explicitly when hidden shared state makes testing difficult.",
+            "answer": "It returns 10 because the captured scalar remains 2."
+        },
+        {
+            "task": "What values do closures capture when the outer rate later changes?",
+            "hint": "Value capture uses the value at creation.",
+            "answer": "Capture by value retains the original scalar. Capture by reference observes the current value of the shared variable."
+        }
+    ],
+    "points": [
+        "Value capture uses the value at creation.",
+        "Reference capture shares the variable.",
+        "Follow a value from its external representation to its PHP type and then to its business meaning. Verify missing, null, empty and zero inputs separately."
+    ]
+}

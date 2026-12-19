@@ -1,0 +1,122 @@
+{
+    "source": "01M7K34Q8QZXEBFQW9C2RHGBEC",
+    "intro": "iterable promises that a value can be used in foreach. It does not promise a count, random access, or a second pass. A documented iterable function should work with a generator as well as an array.",
+    "prerequisite": "Follow a value from its external representation to its PHP type and then to its business meaning. Verify missing, null, empty and zero inputs separately.",
+    "previous": [
+        "sessions-and-password-hashes-18",
+        "Review Sessions and password hashes"
+    ],
+    "related": [
+        [
+            "union-and-intersection-types-20",
+            "Union and intersection types",
+            "Accept arrays and objects that are both Traversable and Countable."
+        ],
+        [
+            "php-pcre-match-results",
+            "Validate a reference with PHP PCRE",
+            "Separate match, no-match and engine errors."
+        ],
+        [
+            "php-function-and-closure-scope",
+            "Read PHP lexical scope",
+            "Compare function parameters, closure capture by value and capture by reference."
+        ]
+    ],
+    "advanced": {
+        "Can you call count() on any iterable before processing it?": "Only if it also satisfies the countable contract. A generator may expose one pass with no cheap total count. Accumulate counts during iteration, and validate element types separately when accepting external data."
+    },
+    "ready": [
+        "Summarize amounts in a single pass over any iterable of integers.",
+        "Can you call count() on any iterable before processing it?",
+        "Where should the shape of each row be guaranteed?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Summarize amounts in a single pass over any iterable of integers.",
+            "label": "Iterables and type contracts in practice",
+            "walkthrough": [
+                "The initial version shows a TypeError. The corrected version prints {\"count\":2,\"total\":35}.",
+                "Compute the count as you traverse so counting does not require a separate operation."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which operation exceeds the declared iterable contract?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "php",
+            "content": "// $rows may come from an array or a generator that reads a file.\nfunction checkBatch(iterable $rows): int {\n    if (count($rows) === 0) { return 0; }\n    $valid = 0;\n    foreach ($rows as $row) { if ($row['valid']) { $valid++; } }\n    return $valid;\n}",
+            "walkthrough": [
+                "A generator supports foreach without implementing Countable.",
+                "Consider the alternative “Looping with foreach”. Traversal is the capability promised by iterable.",
+                "What should determine whether there were any valid rows? The final value of the counter after one traversal. An empty iterable simply leaves the counter at zero."
+            ],
+            "expectedResult": "Calling count on the input",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What happens if the shown code receives a Generator?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "count cannot count the Generator object.",
+                "Consider the alternative “It returns zero for any generator”. The generator is rejected by count rather than measured as empty."
+            ],
+            "expectedResult": "TypeError before validation",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 9. Summarize amounts in a single pass over any iterable of integers.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction summarize(iterable $amounts): array\n{\n    $count = 0;\n    $total = 0;\n    foreach ($amounts as $amount) {\n        if (false /* replace this condition */) {\n            throw new InvalidArgumentException('Amounts must be integers');\n        }\n        $count++;\n        $total += $amount;\n    }\n    return ['count' => $count, 'total' => $total];\n}\n\nfunction invoices(): Generator\n{\n    yield 15;\n    yield 20;\n}\n\nforeach ([invoices(), [], ['15']] as $input) {\n    try {\n        echo json_encode(summarize($input), JSON_THROW_ON_ERROR), PHP_EOL;\n    } catch (InvalidArgumentException $error) {\n        echo $error->getMessage(), PHP_EOL;\n    }\n}\n",
+            "expected": "{\"count\":2,\"total\":35}\n{\"count\":0,\"total\":0}\nAmounts must be integers",
+            "hint": "Compute the count as you traverse so counting does not require a separate operation.",
+            "answer": "The original condition is !is_int($amount). The initial version shows a TypeError. The corrected version prints {\"count\":2,\"total\":35}.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction summarize(iterable $amounts): array\n{\n    $count = 0;\n    $total = 0;\n    foreach ($amounts as $amount) {\n        if (!is_int($amount)) {\n            throw new InvalidArgumentException('Amounts must be integers');\n        }\n        $count++;\n        $total += $amount;\n    }\n    return ['count' => $count, 'total' => $total];\n}\n\nfunction invoices(): Generator\n{\n    yield 15;\n    yield 20;\n}\n\nforeach ([invoices(), [], ['15']] as $input) {\n    try {\n        echo json_encode(summarize($input), JSON_THROW_ON_ERROR), PHP_EOL;\n    } catch (InvalidArgumentException $error) {\n        echo $error->getMessage(), PHP_EOL;\n    }\n}\n"
+        },
+        {
+            "task": "Where should the shape of each row be guaranteed?",
+            "hint": "Compute the count as you traverse so counting does not require a separate operation.",
+            "answer": "At the producer boundary or through explicit validation The iterable hint says nothing about the elements.",
+            "options": [
+                [
+                    "At the producer boundary or through explicit validation",
+                    true,
+                    "The iterable hint says nothing about the elements."
+                ],
+                [
+                    "By declaring strict_types in the consumer alone",
+                    false,
+                    "Strict typing does not enforce nested iterable element shape."
+                ],
+                [
+                    "By checking count before the loop",
+                    false,
+                    "Length gives no evidence about row fields."
+                ]
+            ],
+            "context": "",
+            "evidence": "// $rows may come from an array or a generator that reads a file.\nfunction checkBatch(iterable $rows): int {\n    if (count($rows) === 0) { return 0; }\n    $valid = 0;\n    foreach ($rows as $row) { if ($row['valid']) { $valid++; } }\n    return $valid;\n}",
+            "language": "php"
+        },
+        {
+            "task": "A generator yields 4, then 6, incrementing a counter before each yield. What count, sum, and counter value should a one-pass summary produce?",
+            "hint": "count cannot count the Generator object.",
+            "answer": "Expect count 2, sum 10, and exactly two yield observations.",
+            "context": "",
+            "evidence": "// $rows may come from an array or a generator that reads a file.\nfunction checkBatch(iterable $rows): int {\n    if (count($rows) === 0) { return 0; }\n    $valid = 0;\n    foreach ($rows as $row) { if ($row['valid']) { $valid++; } }\n    return $valid;\n}",
+            "language": "php"
+        }
+    ],
+    "points": [
+        "Accept arrays and Traversable implementations.",
+        "Process in one pass unless the contract explicitly guarantees replayability.",
+        "Do not assume count works on any iterable; use Countable only when appropriate. iterable promises that a value can be used in foreach."
+    ]
+}

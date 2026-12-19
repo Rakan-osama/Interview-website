@@ -1,0 +1,98 @@
+{
+    "source": "supplemental:php-pcre-match-results",
+    "intro": "A validator has three outcomes. Separate an invalid reference from a pattern failure.",
+    "prerequisite": "Follow a value from its external representation to its PHP type and then to its business meaning. Verify missing, null, empty and zero inputs separately.",
+    "previous": [
+        "union-and-intersection-types-20",
+        "Review Union and intersection types"
+    ],
+    "related": [
+        [
+            "php-function-and-closure-scope",
+            "Read PHP lexical scope",
+            "Compare function parameters, closure capture by value and capture by reference."
+        ],
+        [
+            "php-attributes-reflection",
+            "Read a PHP attribute using reflection",
+            "Read declared metadata and decide how the application interprets it."
+        ],
+        [
+            "php-cycle-collection",
+            "Observe PHP cycle collection",
+            "Distinguish ordinary reference lifetime from unreachable objects in a cycle."
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "Compare the result strictly with false before interpreting zero as a rejected value."
+    },
+    "ready": [
+        "Separate match, no-match and engine errors.",
+        "What does a falsey check lose?",
+        "A malformed pattern returns false. Should the user edit the invoice key?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Separate match, no-match and engine errors.",
+            "label": "Validate a reference with PHP PCRE in practice",
+            "walkthrough": [
+                "Use a fixed pattern and anchor the complete string for a reference format.",
+                "Specify an ASCII alphabet when the contract uses ASCII. preg_match returns 1 for a match, 0 for a non-match, and false on error.",
+                "In UTF-8 mode malformed UTF-8 can cause an error."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "Invoice key",
+            "purpose": "INV-012 has exactly three digits after the prefix.",
+            "language": "text",
+            "content": "Anchor both ends and choose the allowed alphabet.",
+            "expectedResult": "Match returns 1.",
+            "walkthrough": [
+                "The prefix consumes four characters and the three digits exhaust the input.",
+                "Anchor both ends and choose the allowed alphabet."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "Trailing text",
+            "purpose": "INV-012x shares a valid prefix.",
+            "language": "text",
+            "content": "Reject partial matches for a complete identifier.",
+            "expectedResult": "Match returns 0.",
+            "walkthrough": [
+                "The extra x prevents the end anchor from matching.",
+                "Restore the missing condition on line 6. Separate match, no-match and engine errors. The original condition is strlen($value) > 8. It treats 0 and false alike, hiding the difference between a non-match and a pattern or encoding failure."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 6. Separate match, no-match and engine errors.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction referenceStatus(string $value): string\n{\n    if (true /* replace this condition */) {\n        return 'invalid';\n    }\n    return match (preg_match('/\\A[A-Z]{3}-[0-9]{4}\\z/u', $value)) {\n        1 => 'valid',\n        0 => 'invalid',\n        false => 'regex error',\n    };\n}\nforeach (['POA-1240', \"POA-1240\\n\", 'POA-124x', \"\\xff\"] as $value) {\n    echo referenceStatus($value), PHP_EOL;\n}\n",
+            "expected": "valid\ninvalid\ninvalid\nregex error",
+            "hint": "Use a fixed pattern and anchor the complete string for a reference format. Specify an ASCII alphabet when the contract uses ASCII. preg_match returns 1 for a match, 0 for a non-match, and false on error. In UTF-8 mode malformed UTF-8 can cause an error. Bound input length before evaluation.",
+            "answer": "The original condition is strlen($value) > 8. It treats 0 and false alike, hiding the difference between a non-match and a pattern or encoding failure.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction referenceStatus(string $value): string\n{\n    if (strlen($value) > 8) {\n        return 'invalid';\n    }\n    return match (preg_match('/\\A[A-Z]{3}-[0-9]{4}\\z/u', $value)) {\n        1 => 'valid',\n        0 => 'invalid',\n        false => 'regex error',\n    };\n}\nforeach (['POA-1240', \"POA-1240\\n\", 'POA-124x', \"\\xff\"] as $value) {\n    echo referenceStatus($value), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "A malformed pattern returns false. Should the user edit the invoice key?",
+            "hint": "Compare the result strictly with false before interpreting zero as a rejected value.",
+            "answer": "Fix the validator and report a processing error. Retrying the same key cannot repair the pattern."
+        },
+        {
+            "task": "What does a falsey check lose?",
+            "hint": "Anchor both ends and choose the allowed alphabet.",
+            "answer": "It treats 0 and false alike, hiding the difference between a non-match and a pattern or encoding failure."
+        }
+    ],
+    "points": [
+        "Anchor both ends and choose the allowed alphabet.",
+        "Reject partial matches for a complete identifier.",
+        "Follow a value from its external representation to its PHP type and then to its business meaning. Verify missing, null, empty and zero inputs separately."
+    ]
+}

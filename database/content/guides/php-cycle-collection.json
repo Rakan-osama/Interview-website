@@ -1,0 +1,98 @@
+{
+    "source": "supplemental:php-cycle-collection",
+    "intro": "Objects can remain mutually referenced after the application loses its last path to them.",
+    "prerequisite": "Follow a value from its external representation to its PHP type and then to its business meaning. Verify missing, null, empty and zero inputs separately.",
+    "previous": [
+        "php-attributes-reflection",
+        "Review Read a PHP attribute using reflection"
+    ],
+    "related": [
+        [
+            "php-attributes-reflection",
+            "Read a PHP attribute using reflection",
+            "Read declared metadata and decide how the application interprets it."
+        ],
+        [
+            "php-function-and-closure-scope",
+            "Read PHP lexical scope",
+            "Compare function parameters, closure capture by value and capture by reference."
+        ],
+        [
+            "php-pcre-match-results",
+            "Validate a reference with PHP PCRE",
+            "Separate match, no-match and engine errors."
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "A reachable global cache is live data even when the application no longer needs it."
+    },
+    "ready": [
+        "Distinguish ordinary reference lifetime from unreachable objects in a cycle.",
+        "Why might dropping local variables fail to release two linked objects immediately?",
+        "Would collecting cycles free objects still referenced by a singleton?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Distinguish ordinary reference lifetime from unreachable objects in a cycle.",
+            "label": "Observe PHP cycle collection in practice",
+            "walkthrough": [
+                "Unreferenced values can usually be released through reference counting.",
+                "Objects in a cycle can continue referencing each other after application code loses their last outside owner.",
+                "PHP's cycle collector can reclaim that unreachable cycle."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "Simple object",
+            "purpose": "One local variable is the only reference to an object.",
+            "language": "text",
+            "content": "Reference counting handles ordinary lifetimes.",
+            "expectedResult": "Dropping the variable can release the object.",
+            "walkthrough": [
+                "No peer keeps a reference to it.",
+                "Reference counting handles ordinary lifetimes."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "Linked objects",
+            "purpose": "Two nodes point to each other and all external references disappear.",
+            "language": "text",
+            "content": "Cycle collection handles unreachable groups.",
+            "expectedResult": "Both nodes become eligible for cyclic collection.",
+            "walkthrough": [
+                "Internal references keep their counts above zero until the cycle is detected.",
+                "Complete line 6 so the program produces the target output. Distinguish ordinary reference lifetime from unreachable objects in a cycle. Restore the statement on line 6 and trace its effect on the result. Unreferenced values can usually be released through reference counting."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 6 so the program produces the target output. Distinguish ordinary reference lifetime from unreachable objects in a cycle.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfinal class Node { public ?Node $next = null; }\ngc_enable();\n/* TODO: restore the missing statement */\n$b = new Node();\n$a->next = $b;\n$b->next = $a;\n$observer = WeakReference::create($a);\nunset($a, $b);\necho $observer->get() !== null ? 'before collection' : 'already released', PHP_EOL;\ngc_collect_cycles();\necho $observer->get() === null ? 'released' : 'still reachable', PHP_EOL;\n",
+            "expected": "before collection\nreleased",
+            "hint": "Objects in a cycle can continue referencing each other after application code loses their last outside owner.",
+            "answer": "Restore the statement on line 6 and trace its effect on the result. Unreferenced values can usually be released through reference counting.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfinal class Node { public ?Node $next = null; }\ngc_enable();\n$a = new Node();\n$b = new Node();\n$a->next = $b;\n$b->next = $a;\n$observer = WeakReference::create($a);\nunset($a, $b);\necho $observer->get() !== null ? 'before collection' : 'already released', PHP_EOL;\ngc_collect_cycles();\necho $observer->get() === null ? 'released' : 'still reachable', PHP_EOL;\n"
+        },
+        {
+            "task": "Would collecting cycles free objects still referenced by a singleton?",
+            "hint": "A reachable global cache is live data even when the application no longer needs it.",
+            "answer": "No. Remove the retained reference or bound the cache first."
+        },
+        {
+            "task": "Why might dropping local variables fail to release two linked objects immediately?",
+            "hint": "Reference counting handles ordinary lifetimes.",
+            "answer": "They still hold references to each other. After outside references disappear, a collection pass can identify the cycle as unreachable."
+        }
+    ],
+    "points": [
+        "Reference counting handles ordinary lifetimes.",
+        "Cycle collection handles unreachable groups.",
+        "Follow a value from its external representation to its PHP type and then to its business meaning. Verify missing, null, empty and zero inputs separately."
+    ]
+}
