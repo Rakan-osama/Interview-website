@@ -1,0 +1,107 @@
+{
+    "source": "01M7K34R4DQV138S936YB4PTG9",
+    "intro": "A timeout is an observation about the response. The provider can accept a payment before the response is lost. Preserve the existing operation and resolve payment state through the provider’s documented lookup or safe replay mechanism.",
+    "prerequisite": "Track payment intent, provider attempt and verified outcome separately. Preserve correlation through timeouts and reconcile uncertain results before retrying.",
+    "related": [
+        [
+            "payments-case-2-1",
+            "Design the payment webhook boundary for a multi-account shop",
+            ""
+        ],
+        [
+            "payments-case-3-2",
+            "Prevent two distinct payment events from creating two dispatch requests",
+            ""
+        ],
+        [
+            "payments-case-4-3",
+            "Interpret a payment history without treating one stage as proof of the next",
+            ""
+        ]
+    ],
+    "advanced": {
+        "What should another Pay click do after the first request timed out?": "Look up the original attempt and return its pending or confirmed result. Reconcile using the provider reference. Retry the same request only within the documented key policy.",
+        "Verification": "Describe what happens from the timeout through a second click. Keep the saved operation pending. Match the repeated payload, query or safely replay using the existing provider reference, then publish a verified outcome once."
+    },
+    "ready": [
+        "Recover an uncertain payment without initiating another charge.",
+        "What should another Pay click do after the first request timed out?",
+        "What if the provider’s idempotency window has elapsed and the result is unknown?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Recover an uncertain payment without initiating another charge.",
+            "label": "The original case",
+            "walkthrough": [
+                "The existing payment stays pending until verified. A repeat click resolves the same operation and cannot authorize a second logical charge.",
+                "A missing HTTP response does not imply the provider rejected the charge."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which local transition fits the timeout?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A provider creates a payment, but a read timeout leaves the client without a response. The local attempt and provider key are persisted. Minutes later the same user submits the identical request.",
+            "walkthrough": [
+                "The missing response does not establish a charge state.",
+                "Consider the alternative “Set definitively declined and allow a new charge”. The original may already have succeeded.",
+                "Which action best uses the preserved record? Resolve the existing operation using its provider identity and compatible replay rules. Actual outcome can be confirmed without creating a new logical operation."
+            ],
+            "expectedResult": "Keep payment outcome unknown while reconciliation runs",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test distinguishes payment creation from response handling?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "This isolates the ambiguous after-acceptance window.",
+                "Consider the alternative “Return the same gateway 400 before every attempt”. A known rejection exercises a different path."
+            ],
+            "expectedResult": "Make a fake accept the request, then lose its response and reconcile the original operation",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What if the provider’s idempotency window has elapsed and the result is unknown?",
+            "hint": "A missing HTTP response does not imply the provider rejected the charge.",
+            "answer": "Use provider lookup or reconciliation under the policy before issuing a fresh charge An old key may no longer prevent another effect.",
+            "options": [
+                [
+                    "Use provider lookup or reconciliation under the policy before issuing a fresh charge",
+                    true,
+                    "An old key may no longer prevent another effect."
+                ],
+                [
+                    "Assume the provider retains every key forever",
+                    false,
+                    "Retention is provider-specific and can be bounded."
+                ],
+                [
+                    "Close the operation as failed solely because time passed",
+                    false,
+                    "Time alone is not payment evidence."
+                ]
+            ],
+            "context": "A provider creates a payment, but a read timeout leaves the client without a response. The local attempt and provider key are persisted. Minutes later the same user submits the identical request."
+        },
+        {
+            "task": "A charge request timed out after sending. Which value should the recovery worker use to query or retry the original operation?",
+            "hint": "This isolates the ambiguous after-acceptance window.",
+            "answer": "Use the existing payment intent or original provider idempotency key.",
+            "context": "A provider creates a payment, but a read timeout leaves the client without a response. The local attempt and provider key are persisted. Minutes later the same user submits the identical request."
+        }
+    ],
+    "points": [
+        "Keep outcome unknown instead of failed.",
+        "Reuse the persisted operation and provider key.",
+        "Query or reconcile using stable references."
+    ]
+}

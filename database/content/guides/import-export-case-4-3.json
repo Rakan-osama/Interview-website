@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34RFM1R7Y0HE9PWTDTM23",
+    "intro": "Atomic visibility means readers see one complete validated generation. The data can be processed in batches in private staging. After checks pass, publish through a short transaction or version switch that replaces the active generation.",
+    "prerequisite": "Choose a bounded chunk and a durable checkpoint. Interrupt processing on each side of a commit and verify that resuming does not double-apply rows.",
+    "previous": [
+        "import-export-case-3-2",
+        "Review Report accurate cancellation after 300 rows have already been published"
+    ],
+    "related": [
+        [
+            "import-export-case-5-4",
+            "Design an expiring tenant export with an agreed data snapshot",
+            ""
+        ],
+        [
+            "import-export-case-3-2",
+            "Report accurate cancellation after 300 rows have already been published",
+            ""
+        ],
+        [
+            "import-export-case-2-1",
+            "Recover an import chunk after its worker crashes just after committing",
+            ""
+        ]
+    ],
+    "advanced": {
+        "When a late chunk in G13 fails validation, what can customers read?": "They continue reading G12 because G13 never passed the publication gate. Preserve generation-specific failure details so the job can be repaired or retried.",
+        "Verification": "Write the staging, validation, publish, and rollback sequence. Create a new staged generation, load it in bounded chunks and validate it, then switch the active generation atomically. Keep the previous known-good generation through its rollback window."
+    },
+    "ready": [
+        "Design a catalog refresh that never exposes halfway imported records.",
+        "When a late chunk in G13 fails validation, what can customers read?",
+        "Why retain the previous generation after switch?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Design a catalog refresh that never exposes halfway imported records.",
+            "label": "The original case",
+            "walkthrough": [
+                "Before publication all readers still see G12. A complete valid G13 becomes visible only through an approved atomic switch.",
+                "Long-running parsing and validating do not have to hold production locks for the whole operation."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What boundary naturally controls public visibility?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A product catalog replacement builds several batches offline. Web users should see either the prior complete catalog or the replacement. A rollback must remain available for 24 hours.",
+            "walkthrough": [
+                "Private staging can proceed before the version becomes eligible.",
+                "Consider the alternative “Let readers select the highest staged generation ID before validation”. They may receive an incomplete draft.",
+                "What happens when the last staged chunk fails validation? Keep the previous published version and report the failed staging result. An incomplete generation is not eligible for release."
+            ],
+            "expectedResult": "A short atomic switch of the approved active generation",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What check is strongest around the actual publish operation?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It tests public visibility at the right boundary.",
+                "Consider the alternative “Only inspect staging row counts after successful loading”. That does not check reader behavior."
+            ],
+            "expectedResult": "Observe concurrent readers before, during, and after switching and confirm complete allowed generations",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why retain the previous generation after switch?",
+            "hint": "Long-running parsing and validating do not have to hold production locks for the whole operation.",
+            "answer": "It supports rollback while the agreed window is open Rollback needs known complete prior data.",
+            "options": [
+                [
+                    "It supports rollback while the agreed window is open",
+                    true,
+                    "Rollback needs known complete prior data."
+                ],
+                [
+                    "It should be appended to public results together with the new version",
+                    false,
+                    "The contract allows one generation at a time."
+                ],
+                [
+                    "It lets active readers use all versions without checking a version",
+                    false,
+                    "Readers still require one coherent intent."
+                ]
+            ],
+            "context": "A product catalog replacement builds several batches offline. Web users should see either the prior complete catalog or the replacement. A rollback must remain available for 24 hours."
+        },
+        {
+            "task": "The replacement catalog has loaded only 80% of expected records. Which catalog should customer queries still see?",
+            "hint": "It tests public visibility at the right boundary.",
+            "answer": "The existing validated catalog. Switch the active version only after the replacement completes and passes validation.",
+            "context": "A product catalog replacement builds several batches offline. Web users should see either the prior complete catalog or the replacement. A rollback must remain available for 24 hours."
+        }
+    ],
+    "points": [
+        "Define atomic visibility separately from processing.",
+        "Load and validate into staging.",
+        "Design controlled publish or cutover."
+    ]
+}

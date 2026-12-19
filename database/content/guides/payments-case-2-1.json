@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R4H8GJG901G5RV5ESKW",
+    "intro": "Webhook authenticity and business validity are separate checks. Verify the provider’s signature over the required original bytes, then validate the expected account, reference, currency, and amount. Record accepted delivery durably before acknowledging it.",
+    "prerequisite": "Track payment intent, provider attempt and verified outcome separately. Preserve correlation through timeouts and reconcile uncertain results before retrying.",
+    "previous": [
+        "payments-case-1-0",
+        "Review Recover an uncertain payment without initiating another charge"
+    ],
+    "related": [
+        [
+            "payments-case-3-2",
+            "Prevent two distinct payment events from creating two dispatch requests",
+            ""
+        ],
+        [
+            "payments-case-4-3",
+            "Interpret a payment history without treating one stage as proof of the next",
+            ""
+        ],
+        [
+            "payments-case-5-4",
+            "Define outcomes for identical and conflicting reuses of a payment request key",
+            ""
+        ]
+    ],
+    "advanced": {
+        "What needs checking after signature verification?": "Match the expected merchant, provider payment identity, amount, currency and state. Deduplicate account-scoped delivery IDs and reconcile stale outcomes before updating the order.",
+        "Verification": "Write the receive and process sequence for verified payment events. Verify original bytes and account, durably capture the event, and acknowledge according to provider protocol. The worker validates matching business facts and atomically records the effect and processing outcome under replay guards."
+    },
+    "ready": [
+        "Design the payment webhook boundary for a multi-account shop.",
+        "What needs checking after signature verification?",
+        "What must exist before acknowledging accepted delivery for asynchronous processing?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Design the payment webhook boundary for a multi-account shop.",
+            "label": "The original case",
+            "walkthrough": [
+                "Only verified, scoped events can affect the matching payment. Accepted delivery is durable before acknowledgment and repeated effects are prevented.",
+                "Signature success does not prove this event matches what your customer agreed to pay."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Should this event fulfill the order?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A verified provider event arrives for order 43. It belongs to the right merchant but reports USD where the local attempt requires EUR. The HTTP handler uses a durable inbox.",
+            "walkthrough": [
+                "Authenticity does not validate the order amount or currency.",
+                "Consider the alternative “Yes. Verification means all supplied business facts are acceptable”. The provider can validly sign events that do not match this order.",
+                "Why keep the original bytes for signature validation? The provider’s signature is defined over those bytes. Re-encoding equivalent JSON can change signed input."
+            ],
+            "expectedResult": "No. Record the mismatch according to policy and preserve the order’s unresolved state",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should a worker commit together on successful fulfillment?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "This closes gaps around worker crashes when using one store.",
+                "Consider the alternative “Processed state first and the effect in a later unprotected write”. A crash can skip the effect permanently."
+            ],
+            "expectedResult": "The relevant state/effect and inbox processing state",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What must exist before acknowledging accepted delivery for asynchronous processing?",
+            "hint": "Signature success does not prove this event matches what your customer agreed to pay.",
+            "answer": "A durable inbox record for the event Acknowledgment should follow durable capture.",
+            "options": [
+                [
+                    "A durable inbox record for the event",
+                    true,
+                    "Acknowledgment should follow durable capture."
+                ],
+                [
+                    "A transient in-memory job without recovery",
+                    false,
+                    "A process failure can lose it after acknowledgment."
+                ],
+                [
+                    "A synchronous fulfillment result for every event",
+                    false,
+                    "An inbox worker can apply effects after capture."
+                ]
+            ],
+            "context": "A verified provider event arrives for order 43. It belongs to the right merchant but reports USD where the local attempt requires EUR. The HTTP handler uses a durable inbox."
+        },
+        {
+            "task": "A verified payment event names account A, but the stored payment belongs to account B. Should the worker change payment B?",
+            "hint": "This closes gaps around worker crashes when using one store.",
+            "answer": "No. Require the provider account and local payment ownership to agree before applying the event.",
+            "context": "A verified provider event arrives for order 43. It belongs to the right merchant but reports USD where the local attempt requires EUR. The HTTP handler uses a durable inbox."
+        }
+    ],
+    "points": [
+        "Verify raw-body signature and provider account.",
+        "Validate business amount, currency and reference.",
+        "Persist a durable unique inbox record before acknowledgment."
+    ]
+}

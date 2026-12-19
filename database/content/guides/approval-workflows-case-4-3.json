@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34RG9D66KZ0V69AFYGCQW",
+    "intro": "A useful audit trail links who proposed and reviewed an action to the exact version, policy, decision, and eventual effect. Keep evidence references access-controlled and preserve later corrections as linked records.",
+    "prerequisite": "Identify the proposer, decision maker, affected resource and resulting state. Keep corrections linked to the original decision so the history remains explainable.",
+    "previous": [
+        "approval-workflows-case-3-2",
+        "Review Report payout status accurately after the bank request times out"
+    ],
+    "related": [
+        [
+            "approval-workflows-case-5-4",
+            "Review a high-value approval that currently relies on hiding a button from the maker",
+            ""
+        ],
+        [
+            "approval-workflows-case-3-2",
+            "Report payout status accurately after the bank request times out",
+            ""
+        ],
+        [
+            "approval-workflows-case-2-1",
+            "Prevent overlapping approval requests from creating duplicate execution work",
+            ""
+        ]
+    ],
+    "advanced": {
+        "How would you reconstruct why J42 happened?": "Follow the journal reference back to adjustment A90 revision 2 and the checker decision under policy P7, then inspect the linked reason and evidence under authorization. Record correction C2 as another event.",
+        "Verification": "Write the audit fields that answer “who approved this exact action and why”. Include actor identities, tenant or subject, immutable version and fingerprint, policy revision, time, reason and protected evidence reference. Link resulting effects and later corrections."
+    },
+    "ready": [
+        "Reconstruct an adjustment from a weak audit entry reading only “approved”.",
+        "How would you reconstruct why J42 happened?",
+        "How should sensitive supporting evidence be handled?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Reconstruct an adjustment from a weak audit entry reading only “approved”.",
+            "label": "The original case",
+            "walkthrough": [
+                "A reviewer can reconstruct the exact reviewed and executed operation, who acted, and what changed afterward without exposing unnecessary private data.",
+                "Audit should answer what was authorized, by whom, and what actually happened next."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which record links permission to the actual EUR 300 change?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An auditor asks why a balance change of EUR 300 was posted. The workflow contains an older approved EUR 30 proposal, a newer adjustment version, and provider execution evidence. Current state alone reads completed.",
+            "walkthrough": [
+                "It establishes what was reviewed and then applied.",
+                "Consider the alternative “The current completed badge alone”. That omits authorization contents and history.",
+                "Why retain policy version? The acceptance criteria may change after the decision. Later reviewers need the rules used at that time."
+            ],
+            "expectedResult": "The approved immutable subject version linked to the execution record",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should a correction do to the original event trail?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The history includes both the original decision and later repair.",
+                "Consider the alternative “Rewrite the first approved amount to match the correction”. That destroys what was actually reviewed."
+            ],
+            "expectedResult": "Append a linked correction and keep the original evidence",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "How should sensitive supporting evidence be handled?",
+            "hint": "Audit should answer what was authorized, by whom, and what actually happened next.",
+            "answer": "Link a protected evidence reference accessible under scoped policy Useful audit can avoid unnecessary payload copies.",
+            "options": [
+                [
+                    "Link a protected evidence reference accessible under scoped policy",
+                    true,
+                    "Useful audit can avoid unnecessary payload copies."
+                ],
+                [
+                    "Copy every piece into unrestricted operational logs",
+                    false,
+                    "That creates an exposure path."
+                ],
+                [
+                    "Drop all correlation for evidence once the action succeeds",
+                    false,
+                    "Future review then cannot reconstruct the basis."
+                ]
+            ],
+            "context": "An auditor asks why a balance change of EUR 300 was posted. The workflow contains an older approved EUR 30 proposal, a newer adjustment version, and provider execution evidence. Current state alone reads completed."
+        },
+        {
+            "task": "The audit entry reads approved and two versions of the adjustment exist. What identifiers must be added to tell which version was approved and by whom?",
+            "hint": "The history includes both the original decision and later repair.",
+            "answer": "Record the exact adjustment revision and the approving actor, along with the action and timestamp.",
+            "context": "An auditor asks why a balance change of EUR 300 was posted. The workflow contains an older approved EUR 30 proposal, a newer adjustment version, and provider execution evidence. Current state alone reads completed."
+        }
+    ],
+    "points": [
+        "Maker and checker identities.",
+        "Exact subject payload and policy versions.",
+        "Decision reasons and protected evidence references."
+    ]
+}

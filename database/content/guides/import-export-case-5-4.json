@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34RFR28EERY2RKF47D6BG",
+    "intro": "A secure export needs explicit data scope, time semantics, artifact lifetime, and serving policy. A spreadsheet may interpret a text cell as a formula, so choose an export format or target-specific text handling appropriate for user-controlled strings.",
+    "prerequisite": "Choose a bounded chunk and a durable checkpoint. Interrupt processing on each side of a commit and verify that resuming does not double-apply rows.",
+    "previous": [
+        "import-export-case-4-3",
+        "Review Design a catalog refresh that never exposes halfway imported records"
+    ],
+    "related": [
+        [
+            "import-export-case-4-3",
+            "Design a catalog refresh that never exposes halfway imported records",
+            ""
+        ],
+        [
+            "import-export-case-3-2",
+            "Report accurate cancellation after 300 rows have already been published",
+            ""
+        ],
+        [
+            "import-export-case-2-1",
+            "Recover an import chunk after its worker crashes just after committing",
+            ""
+        ]
+    ],
+    "advanced": {
+        "What happens if a label changes while a snapshot export is waiting for a worker?": "The worker uses the recorded version or captured values. A subsequent request must still pass tenant and export access checks before it receives a temporary link.",
+        "Verification": "Write the security and consistency boundaries for export. Authorize creation and retrieval, use an explicitly scoped data version and approved fields, produce a private expiring artifact, encode untrusted strings under a verified reader policy, and keep errors free of unnecessary source data."
+    },
+    "ready": [
+        "Design an expiring tenant export with an agreed data snapshot.",
+        "What happens if a label changes while a snapshot export is waiting for a worker?",
+        "Why is quoting a value as an ordinary CSV field alone insufficient for the spreadsheet contract?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Design an expiring tenant export with an agreed data snapshot.",
+            "label": "The original case",
+            "walkthrough": [
+                "Authorized users receive the intended approved snapshot from a private expiring artifact. Untrusted labels cannot silently acquire spreadsheet behavior under the supported policy.",
+                "Decide what each cell is meant to represent and which data revision the report promises."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which source should the worker use?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A weekly export promises an immutable Monday snapshot. Workers may run on Wednesday. Customer display names are exported into a spreadsheet, and retrieval requires current tenant permission.",
+            "walkthrough": [
+                "The worker’s execution date should not redefine report contents.",
+                "Consider the alternative “The latest editable table without timestamp contract”. It could contain Wednesday changes.",
+                "What is required when a user attempts download? Check current scoped permission and expiry under the stated policy. Authorization at generation alone is stale by retrieval."
+            ],
+            "expectedResult": "The authorized historical version or materialized Monday snapshot",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which evidence checks retention and error handling?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "This verifies both artifact lifecycle and data boundaries.",
+                "Consider the alternative “Only test that a valid output can be opened once”. Valid retrieval does not exercise expiry or errors."
+            ],
+            "expectedResult": "Observe expiry and scoped cleanup, then inspect error paths for approved minimal diagnostics",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why is quoting a value as an ordinary CSV field alone insufficient for the spreadsheet contract?",
+            "hint": "Decide what each cell is meant to represent and which data revision the report promises.",
+            "answer": "CSV quoting defines data syntax but may not control how an application interprets opened cells Application semantics need an explicit defensive policy.",
+            "options": [
+                [
+                    "CSV quoting defines data syntax but may not control how an application interprets opened cells",
+                    true,
+                    "Application semantics need an explicit defensive policy."
+                ],
+                [
+                    "Quoting all values gives each cell a reliable spreadsheet text type",
+                    false,
+                    "CSV does not encode a dedicated typed-cell schema."
+                ],
+                [
+                    "Quoted cells cannot contain legitimate punctuation",
+                    false,
+                    "Quoted content can preserve punctuation."
+                ]
+            ],
+            "context": "A weekly export promises an immutable Monday snapshot. Workers may run on Wednesday. Customer display names are exported into a spreadsheet, and retrieval requires current tenant permission."
+        },
+        {
+            "task": "A tenant export is ready but its download link has expired. What should a retry do?",
+            "hint": "This verifies both artifact lifecycle and data boundaries.",
+            "answer": "Require current tenant authorization before issuing a new short-lived link to the approved snapshot.",
+            "context": "A weekly export promises an immutable Monday snapshot. Workers may run on Wednesday. Customer display names are exported into a spreadsheet, and retrieval requires current tenant permission."
+        }
+    ],
+    "points": [
+        "Authorized tenant-scoped query and download.",
+        "Explicit snapshot or live-data semantics.",
+        "Private expiring artifacts and retention."
+    ]
+}

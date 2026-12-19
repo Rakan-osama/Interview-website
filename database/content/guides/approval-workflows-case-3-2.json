@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34RG54ZZSQTT4HE11B7PG",
+    "intro": "Approval permits an operation to attempt execution. Submission, uncertain response, and confirmed settlement are separate states. Keep the original provider operation identity until an authoritative result establishes completion.",
+    "prerequisite": "Identify the proposer, decision maker, affected resource and resulting state. Keep corrections linked to the original decision so the history remains explainable.",
+    "previous": [
+        "approval-workflows-case-2-1",
+        "Review Prevent overlapping approval requests from creating duplicate execution work"
+    ],
+    "related": [
+        [
+            "approval-workflows-case-4-3",
+            "Reconstruct an adjustment from a weak audit entry reading only “approved”",
+            ""
+        ],
+        [
+            "approval-workflows-case-5-4",
+            "Review a high-value approval that currently relies on hiding a button from the maker",
+            ""
+        ],
+        [
+            "approval-workflows-case-2-1",
+            "Prevent overlapping approval requests from creating duplicate execution work",
+            ""
+        ]
+    ],
+    "advanced": {
+        "What status should support see when P-52 times out?": "Show approved with execution pending verification. Update the payment status when verified provider evidence confirms the outcome.",
+        "Verification": "Write the key states the dashboard should represent. Distinguish approved, submitted, uncertain, confirmed succeeded/settled, and verified failure where applicable. Show expected next action and link to the same operation identity."
+    },
+    "ready": [
+        "Report payout status accurately after the bank request times out.",
+        "What status should support see when P-52 times out?",
+        "Which operation should reconciliation look up?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Report payout status accurately after the bank request times out.",
+            "label": "The original case",
+            "walkthrough": [
+                "The dashboard distinguishes approved from submitted and unknown. It shows completed only after authoritative payout evidence.",
+                "An approved action is eligible work. It is not confirmation of a separate provider action."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What may the app assert before sending?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A support payout has full approval, but the provider request returns a timeout. Statements are available later and no confirmation currently exists.",
+            "walkthrough": [
+                "Approval supplies authority, not external movement.",
+                "Consider the alternative “Funds have settled”. There is no provider execution yet.",
+                "What should the app show after the timeout? An unresolved execution outcome to reconcile. Provider processing may or may not have occurred."
+            ],
+            "expectedResult": "Execution is approved under the applicable policy",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What change justifies displayed completed state?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The outcome must be authoritative and matched.",
+                "Consider the alternative “A new approval for the original version”. That still concerns authorization."
+            ],
+            "expectedResult": "Verified provider evidence for the expected operation and amount",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which operation should reconciliation look up?",
+            "hint": "An approved action is eligible work. It is not confirmation of a separate provider action.",
+            "answer": "The original persisted payout reference A new key would address a different action.",
+            "options": [
+                [
+                    "The original persisted payout reference",
+                    true,
+                    "A new key would address a different action."
+                ],
+                [
+                    "A newly created provider payout with the same amount",
+                    false,
+                    "This can pay twice."
+                ],
+                [
+                    "Any payout associated with the same approver",
+                    false,
+                    "That association is not operation identity."
+                ]
+            ],
+            "context": "A support payout has full approval, but the provider request returns a timeout. Statements are available later and no confirmation currently exists."
+        },
+        {
+            "task": "A bank transfer request timed out with no authoritative response. Should the user see failed or pending?",
+            "hint": "The outcome must be authoritative and matched.",
+            "answer": "Keep it pending or explicitly unknown while reconciling the original transfer reference.",
+            "context": "A support payout has full approval, but the provider request returns a timeout. Statements are available later and no confirmation currently exists."
+        }
+    ],
+    "points": [
+        "Approval only grants permission to execute.",
+        "Track execution and provider evidence separately.",
+        "Represent unknown external outcomes."
+    ]
+}

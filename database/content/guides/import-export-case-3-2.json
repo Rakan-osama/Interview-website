@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34RFG46CADY0KZXX2Z95T",
+    "intro": "Cancellation stops work at a defined boundary. An earlier committed chunk remains durable. Undoing it requires a separate compensation policy that accounts for later edits and records who changed each row.",
+    "prerequisite": "Choose a bounded chunk and a durable checkpoint. Interrupt processing on each side of a commit and verify that resuming does not double-apply rows.",
+    "previous": [
+        "import-export-case-2-1",
+        "Review Recover an import chunk after its worker crashes just after committing"
+    ],
+    "related": [
+        [
+            "import-export-case-4-3",
+            "Design a catalog refresh that never exposes halfway imported records",
+            ""
+        ],
+        [
+            "import-export-case-5-4",
+            "Design an expiring tenant export with an agreed data snapshot",
+            ""
+        ],
+        [
+            "import-export-case-2-1",
+            "Recover an import chunk after its worker crashes just after committing",
+            ""
+        ]
+    ],
+    "advanced": {
+        "How do you handle a row someone edited after the import?": "Record an undo conflict and leave the newer edit in place. An operator can review the previous value, the imported value, and the subsequent change.",
+        "Verification": "Describe the cancellation and optional compensation contracts separately. Cancellation prevents further eligible chunks and accurately reports partial commits. Compensation evaluates attributable effects under an explicit policy, detects post-import changes, and applies authorized corrections."
+    },
+    "ready": [
+        "Report accurate cancellation after 300 rows have already been published.",
+        "How do you handle a row someone edited after the import?",
+        "What should the cancellation result report?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Report accurate cancellation after 300 rows have already been published.",
+            "label": "The original case",
+            "walkthrough": [
+                "Future work stops at the agreed checkpoint. Already committed effects remain unless separately compensated; an independently edited row receives the stated conflict treatment.",
+                "Cancellation and reversing prior writes are distinct user actions with distinct guarantees."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What does cancellation establish by itself?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A customer cancels a catalog import after two chunks commit. Some imported items have since been edited in the main application. A later request asks to undo the cancelled import.",
+            "walkthrough": [
+                "Earlier commits remain durable until compensated.",
+                "Consider the alternative “Every earlier commit is automatically rolled back”. Commit cannot be reversed by a local cancellation flag.",
+                "Which row can be especially risky to revert blindly? A row updated by a separate actor after the import. Reversal could erase legitimate subsequent changes."
+            ],
+            "expectedResult": "Future work stops according to the specified processing boundary",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which evidence permits selective undo?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It lets the system detect a later conflicting edit.",
+                "Consider the alternative “Only the current operator name”. It does not identify what was changed."
+            ],
+            "expectedResult": "Stable source and target provenance plus the applied version or previous value",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should the cancellation result report?",
+            "hint": "Cancellation and reversing prior writes are distinct user actions with distinct guarantees.",
+            "answer": "Committed, rejected, and unprocessed counts as applicable The user needs the actual partial outcome.",
+            "options": [
+                [
+                    "Committed, rejected, and unprocessed counts as applicable",
+                    true,
+                    "The user needs the actual partial outcome."
+                ],
+                [
+                    "One blanket success for all planned rows",
+                    false,
+                    "Many rows were not processed."
+                ],
+                [
+                    "Only the upload byte size",
+                    false,
+                    "Size does not report changed records."
+                ]
+            ],
+            "context": "A customer cancels a catalog import after two chunks commit. Some imported items have since been edited in the main application. A later request asks to undo the cancelled import."
+        },
+        {
+            "task": "An import has published 300 rows when canceled. What should its summary report?",
+            "hint": "It lets the system detect a later conflicting edit.",
+            "answer": "Canceled with 300 rows already published, unless the workflow explicitly reverses those writes.",
+            "context": "A customer cancels a catalog import after two chunks commit. Some imported items have since been edited in the main application. A later request asks to undo the cancelled import."
+        }
+    ],
+    "points": [
+        "Cancellation stops future work at a boundary.",
+        "Committed effects remain unless compensated.",
+        "Define provenance and undo conflict policy."
+    ]
+}

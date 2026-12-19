@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34RG133T9DM7VV91EYRPR",
+    "intro": "A vote records a reviewer decision. The execution intent represents one operation that may become eligible when quorum is met. Guard exactly one transition and durable effect even if two eligible decisions arrive together.",
+    "prerequisite": "Identify the proposer, decision maker, affected resource and resulting state. Keep corrections linked to the original decision so the history remains explainable.",
+    "previous": [
+        "approval-workflows-case-1-0",
+        "Review Reject a refund if its approved amount changed before execution"
+    ],
+    "related": [
+        [
+            "approval-workflows-case-3-2",
+            "Report payout status accurately after the bank request times out",
+            ""
+        ],
+        [
+            "approval-workflows-case-4-3",
+            "Reconstruct an adjustment from a weak audit entry reading only “approved”",
+            ""
+        ],
+        [
+            "approval-workflows-case-5-4",
+            "Review a high-value approval that currently relies on hiding a button from the maker",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Two reviewers reach quorum at the same time. What ensures only one execution is scheduled?": "Serialize the transition and store a unique intent key in the same transaction. The second transaction observes the completed transition instead of scheduling again.",
+        "Verification": "Explain how the approval and execution records work together. Record distinct authorized decisions under the requested version, evaluate quorum under a guarded transition, and commit one execution record with a semantic effect key. Execute committed work replay-safely."
+    },
+    "ready": [
+        "Prevent overlapping approval requests from creating duplicate execution work.",
+        "Two reviewers reach quorum at the same time. What ensures only one execution is scheduled?",
+        "Why count distinct eligible reviewers?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Prevent overlapping approval requests from creating duplicate execution work.",
+            "label": "The original case",
+            "walkthrough": [
+                "Both eligible votes follow vote policy, but a single execution intent and one subsequent business effect are recorded.",
+                "The identity of a decision and the identity of the executable action have different scopes."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which additional identity needs uniqueness?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A purchase release needs two approvals. One already exists. Two eligible additional reviewers submit overlapping decisions, and both handlers find the request eligible to release.",
+            "walkthrough": [
+                "Distinct decisions may lead to the same release.",
+                "Consider the alternative “Only the unique reviewer decision ID”. Those independent decisions can both be legitimate.",
+                "Which write should be coordinated with the guarded state transition? A durable release intent or outbox effect. A crash after transition must not lose required work."
+            ],
+            "expectedResult": "The release effect for this approved request version",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test targets the race most directly?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Both observed decisions compete for one transition.",
+                "Consider the alternative “Complete approvals sequentially with no threshold overlap”. It may miss the interleaving."
+            ],
+            "expectedResult": "Force simultaneous valid approvals around the quorum threshold and count actual release effects",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why count distinct eligible reviewers?",
+            "hint": "The identity of a decision and the identity of the executable action have different scopes.",
+            "answer": "The policy requires independent judgments, not repeated votes from one actor A replay must not add to quorum.",
+            "options": [
+                [
+                    "The policy requires independent judgments, not repeated votes from one actor",
+                    true,
+                    "A replay must not add to quorum."
+                ],
+                [
+                    "It removes the need for execution deduplication",
+                    false,
+                    "Quorum and one-time effect enforcement are separate."
+                ],
+                [
+                    "The role model decides no vote authorization is needed",
+                    false,
+                    "Each reviewer still must be authorized."
+                ]
+            ],
+            "context": "A purchase release needs two approvals. One already exists. Two eligible additional reviewers submit overlapping decisions, and both handlers find the request eligible to release."
+        },
+        {
+            "task": "Two reviewers approve the same adjustment concurrently and it becomes eligible once. How many logical execution requests should be committed?",
+            "hint": "Both observed decisions compete for one transition.",
+            "answer": "Exactly one. Guard the transition and give the execution record a unique operation identity.",
+            "context": "A purchase release needs two approvals. One already exists. Two eligible additional reviewers submit overlapping decisions, and both handlers find the request eligible to release."
+        }
+    ],
+    "points": [
+        "Separate decisions from execution intent.",
+        "Guard quorum and allowed transitions.",
+        "Enforce unique semantic execution identity."
+    ]
+}

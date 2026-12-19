@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34RGCMXMHD3FMBWND670Q",
+    "intro": "Maker-checker requires server-side separation and eligibility. At decision time, check current roles, tenant and amount scope, requested version, current state, and expiry. A disabled button can explain the rule but does not enforce it.",
+    "prerequisite": "Identify the proposer, decision maker, affected resource and resulting state. Keep corrections linked to the original decision so the history remains explainable.",
+    "previous": [
+        "approval-workflows-case-4-3",
+        "Review Reconstruct an adjustment from a weak audit entry reading only “approved”"
+    ],
+    "related": [
+        [
+            "approval-workflows-case-4-3",
+            "Reconstruct an adjustment from a weak audit entry reading only “approved”",
+            ""
+        ],
+        [
+            "approval-workflows-case-3-2",
+            "Report payout status accurately after the bank request times out",
+            ""
+        ],
+        [
+            "approval-workflows-case-2-1",
+            "Prevent overlapping approval requests from creating duplicate execution work",
+            ""
+        ]
+    ],
+    "advanced": {
+        "How would you verify maker-checker policy for a high-value request?": "Test the shared operation through both entry points with the maker, a reviewer from another tenant, an eligible reviewer after expiry, and an eligible independent reviewer before expiry.",
+        "Verification": "Write a server-side decision gate in plain language. Authenticate, locate the scoped request, verify independent reviewer eligibility and amount limits, validate current version/state/expiry, and apply one guarded decision with safe audit."
+    },
+    "ready": [
+        "Review a high-value approval that currently relies on hiding a button from the maker.",
+        "How would you verify maker-checker policy for a high-value request?",
+        "What should happen when two valid checkers act at once?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Review a high-value approval that currently relies on hiding a button from the maker.",
+            "label": "The original case",
+            "walkthrough": [
+                "Only an eligible distinct reviewer can apply a live decision, and concurrent use cannot exceed the workflow’s allowed effects.",
+                "The interface may express a policy, but every route must reach the authoritative enforcement boundary."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Why does the maker lack permission even if the UI can send a request?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A maker belongs to the reviewer role in another tenant and creates an adjustment in tenant A. The UI hides approve. A valid different reviewer in tenant A requests approval exactly at the cutoff, when the review is expired.",
+            "walkthrough": [
+                "A UI control cannot supply server authorization.",
+                "Consider the alternative “Their reviewer role in another tenant applies automatically”. Role scope must match the actual resource.",
+                "What is the outcome for the otherwise valid reviewer exactly at expiry? Deny the expired decision under the specified boundary. Eligibility does not override current lifecycle guards."
+            ],
+            "expectedResult": "Server-side separation and object-scoped reviewer policy are mandatory",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test best proves the UI is not the sole control?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It exercises actual server authority.",
+                "Consider the alternative “Verify the button is hidden for the maker”. That checks presentation only."
+            ],
+            "expectedResult": "Call the underlying endpoint as an authenticated but ineligible maker and inspect denied effects",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should happen when two valid checkers act at once?",
+            "hint": "The interface may express a policy, but every route must reach the authoritative enforcement boundary.",
+            "answer": "Apply the guarded transition and one-time effect rules to durable state Concurrent requests still need coherent allowed outcomes.",
+            "options": [
+                [
+                    "Apply the guarded transition and one-time effect rules to durable state",
+                    true,
+                    "Concurrent requests still need coherent allowed outcomes."
+                ],
+                [
+                    "Treat a browser confirmation as serialized ordering",
+                    false,
+                    "Multiple clients can act independently."
+                ],
+                [
+                    "Skip state checks for trusted users",
+                    false,
+                    "Privileged callers can still race."
+                ]
+            ],
+            "context": "A maker belongs to the reviewer role in another tenant and creates an adjustment in tenant A. The UI hides approve. A valid different reviewer in tenant A requests approval exactly at the cutoff, when the review is expired."
+        },
+        {
+            "task": "The maker submits their own high-value approval request directly to the endpoint. What must the endpoint do?",
+            "hint": "It exercises actual server authority.",
+            "answer": "Reject it using the recorded maker identity and approval policy. The UI is insufficient.",
+            "context": "A maker belongs to the reviewer role in another tenant and creates an adjustment in tenant A. The UI hides approve. A valid different reviewer in tenant A requests approval exactly at the cutoff, when the review is expired."
+        }
+    ],
+    "points": [
+        "Enforce eligibility on the server.",
+        "Apply role, amount and separation rules.",
+        "Check transition state and expiry."
+    ]
+}

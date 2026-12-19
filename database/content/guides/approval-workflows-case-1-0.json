@@ -1,0 +1,114 @@
+{
+    "source": "01M7K34RFXCETZN68K9SDE0K5Z",
+    "intro": "Approval authorizes an exact submitted operation. Freeze its parameters or assign immutable versions. The executor verifies its current request matches the approved version and business fields before producing an effect.",
+    "prerequisite": "Identify the proposer, decision maker, affected resource and resulting state. Keep corrections linked to the original decision so the history remains explainable.",
+    "related": [
+        [
+            "approval-workflows-case-2-1",
+            "Prevent overlapping approval requests from creating duplicate execution work",
+            ""
+        ],
+        [
+            "approval-workflows-case-3-2",
+            "Report payout status accurately after the bank request times out",
+            ""
+        ],
+        [
+            "approval-workflows-case-4-3",
+            "Reconstruct an adjustment from a weak audit entry reading only “approved”",
+            ""
+        ]
+    ],
+    "advanced": {
+        "The refund still has ID 21 but the amount changed after approval. Can it be executed under the existing review?": "Reject execution for the changed terms and send the new revision through approval. An ID alone identifies the workflow item."
+    },
+    "ready": [
+        "Reject a refund if its approved amount changed before execution.",
+        "The refund still has ID 21 but the amount changed after approval. Can it be executed under the existing review?",
+        "Which effect fits the changed request?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Reject a refund if its approved amount changed before execution.",
+            "label": "The original case",
+            "walkthrough": [
+                "The initial version accepts any payload with the same request ID. The corrected version only accepts the exact approved version and fields.",
+                "The approval key must describe which operation was approved and what it would do."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Why can the existing approval not authorize v4?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A reviewer approves update R17 v3 to refund USD 70 on order 11. Before execution the maker edits the request into v4 on order 12 with the same amount.",
+            "walkthrough": [
+                "Equal amounts alone do not preserve authorization.",
+                "Consider the alternative “It applies because the request ID is still R17”. A request identity can have different proposed versions.",
+                "Which persistence choice supports exact comparison? Retain an immutable approved payload version or its canonical fingerprint. The executor has a stable reference to reviewed facts."
+            ],
+            "expectedResult": "It is bound to the reviewed version and order, both of which changed",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which additional test checks same version with divergent payload?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Version and bound payload checks defend different assumptions.",
+                "Consider the alternative “Verify one identical replay after successful execution only”. That does not address field mismatch."
+            ],
+            "expectedResult": "Submit a mismatched protected field with the same version number and verify the execution guard denies it",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 7. Reject a refund if its approved amount changed before execution.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction matchesApproval(array $approval, array $refund): bool\n{\n    foreach (['id', 'version', 'amount', 'currency', 'order'] as $field) {\n        if (false /* replace this condition */) {\n            return false;\n        }\n    }\n    return true;\n}\n$approved = ['id' => 21, 'version' => 1, 'amount' => 2500, 'currency' => 'EUR', 'order' => 701];\n$changed = array_replace($approved, ['version' => 2, 'amount' => 12500]);\n$wrongCurrency = array_replace($approved, ['currency' => 'USD']);\necho json_encode([matchesApproval($approved, $approved), matchesApproval($approved, $changed), matchesApproval($approved, $wrongCurrency)]), PHP_EOL;\n",
+            "expected": "[true,false,false]",
+            "hint": "The approval key must describe which operation was approved and what it would do.",
+            "answer": "The original condition is $approval[$field] !== $refund[$field]. The initial version accepts any payload with the same request ID. The corrected version only accepts the exact approved version and fields.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction matchesApproval(array $approval, array $refund): bool\n{\n    foreach (['id', 'version', 'amount', 'currency', 'order'] as $field) {\n        if ($approval[$field] !== $refund[$field]) {\n            return false;\n        }\n    }\n    return true;\n}\n$approved = ['id' => 21, 'version' => 1, 'amount' => 2500, 'currency' => 'EUR', 'order' => 701];\n$changed = array_replace($approved, ['version' => 2, 'amount' => 12500]);\n$wrongCurrency = array_replace($approved, ['currency' => 'USD']);\necho json_encode([matchesApproval($approved, $approved), matchesApproval($approved, $changed), matchesApproval($approved, $wrongCurrency)]), PHP_EOL;\n"
+        },
+        {
+            "task": "Which effect fits the changed request?",
+            "hint": "The approval key must describe which operation was approved and what it would do.",
+            "answer": "Require new review under policy before execution New business parameters need fresh authorization.",
+            "options": [
+                [
+                    "Require new review under policy before execution",
+                    true,
+                    "New business parameters need fresh authorization."
+                ],
+                [
+                    "Execute then request retroactive approval automatically",
+                    false,
+                    "The unapproved effect would already exist."
+                ],
+                [
+                    "Replace the recorded old fingerprint with the new one",
+                    false,
+                    "That falsely changes what the reviewer approved."
+                ]
+            ],
+            "context": "A reviewer approves update R17 v3 to refund USD 70 on order 11. Before execution the maker edits the request into v4 on order 12 with the same amount."
+        },
+        {
+            "task": "The approval was recorded for 200 cents. Execution now reads 300 cents. Should it proceed?",
+            "hint": "Version and bound payload checks defend different assumptions.",
+            "answer": "Reject execution and require approval against the new amount.",
+            "context": "A reviewer approves update R17 v3 to refund USD 70 on order 11. Before execution the maker edits the request into v4 on order 12 with the same amount."
+        }
+    ],
+    "points": [
+        "Freeze or version the submitted payload.",
+        "Bind decisions to fingerprint and version.",
+        "Reject execution with mismatched approved version."
+    ]
+}
