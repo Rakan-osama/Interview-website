@@ -1,0 +1,110 @@
+{
+    "source": "01M7K34QED2KK4YENCJTFBY01Q",
+    "intro": "I would enforce the available-funds invariant at the authoritative write, with an atomic guarded update or a locking read and reservation in one database transaction. Then I would verify two competing connections produce at most one winning withdrawal.",
+    "prerequisite": "Draw the two competing transactions on separate timelines. Mark the first durable decision and what a retry observes if the response disappears.",
+    "previous": [
+        "duplicate-webhooks-0",
+        "Review Duplicate webhooks"
+    ],
+    "related": [
+        [
+            "payment-timeouts-2",
+            "Payment timeouts",
+            "Choose a recovery decision that avoids assuming an unknown payment failed."
+        ],
+        [
+            "refund-workflow-3",
+            "Refund workflow",
+            "Keep posted plus pending refunds within the captured amount."
+        ],
+        [
+            "out-of-order-events-4",
+            "Out-of-order events",
+            "Maintain the last applied provider version and ignore a stale state message."
+        ]
+    ],
+    "advanced": {
+        "How can two workers race for one unit without both succeeding?": "Use a single update conditioned on available >= units and check affected rows. In production, test concurrent connections against the actual engine, including transient failures and retry behavior."
+    },
+    "ready": [
+        "Let a conditional stock decrement decide who can reserve the item.",
+        "How can two workers race for one unit without both succeeding?",
+        "Where should the reservation record be created?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Let a conditional stock decrement decide who can reserve the item.",
+            "label": "Last item in stock in practice",
+            "walkthrough": [
+                "The initial version accepts both attempts and stock reaches -1. The corrected version accepts the first and leaves stock at zero.",
+                "Make the availability test part of the UPDATE predicate."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which operation protects the stock invariant?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Two checkouts read quantity 1. Each wants 1. Checkout A reaches the authoritative write before B.",
+            "walkthrough": [
+                "The predicate evaluates against the row being updated.",
+                "Consider the alternative “The earlier stock read alone”. Both callers can see the same old value.",
+                "What should B infer from zero affected rows for this known item? The stock claim did not succeed. The update predicate failed at write time."
+            ],
+            "expectedResult": "An atomic conditional decrement",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "After A and B each request 1, what result preserves the invariant?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Only the first request can claim the available stock.",
+                "Consider the alternative “Both accept and available is -1”. That oversells the item."
+            ],
+            "expectedResult": "A accepts, B rejects, available is zero",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Where should the reservation record be created?",
+            "hint": "Make the availability test part of the UPDATE predicate.",
+            "answer": "In the same transaction as the successful stock claim That prevents a committed deduction without a corresponding reservation.",
+            "options": [
+                [
+                    "In the same transaction as the successful stock claim",
+                    true,
+                    "That prevents a committed deduction without a corresponding reservation."
+                ],
+                [
+                    "Before checking stock in a separate committed transaction",
+                    false,
+                    "That could leave an invalid reservation."
+                ],
+                [
+                    "Only inside the confirmation email",
+                    false,
+                    "Email does not establish durable state."
+                ]
+            ],
+            "context": "Two checkouts read quantity 1. Each wants 1. Checkout A reaches the authoritative write before B."
+        },
+        {
+            "task": "Two conditional decrements run against the last available unit. What result distinguishes the successful reservation?",
+            "hint": "Only the first request can claim the available stock.",
+            "answer": "Exactly one updates a row. The other receives zero affected rows and cannot reserve.",
+            "context": "Two checkouts read quantity 1. Each wants 1. Checkout A reaches the authoritative write before B."
+        }
+    ],
+    "points": [
+        "Use DB::transaction and lockForUpdate, read stock, reject insufficient quantity, then decrement and create the reservation.",
+        "Alternatively use an atomic conditional UPDATE where stock >= quantity and check affected rows.",
+        "Keep external payment calls outside the lock, retry deadlocks safely and test concurrent requests."
+    ]
+}

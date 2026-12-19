@@ -1,0 +1,90 @@
+{
+    "source": "supplemental:end-to-end-browser-checkout",
+    "intro": "A browser journey verifies that multiple layers agree on one observable result.",
+    "prerequisite": "Write the smallest fixture that distinguishes correct behavior from a plausible defect. Deliberately change the rule and confirm that the intended assertion catches it.",
+    "previous": [
+        "tdd-red-green-refactor",
+        "Review Drive a threshold with a failing test"
+    ],
+    "related": [
+        [
+            "tdd-red-green-refactor",
+            "Drive a threshold with a failing test",
+            "Observe a targeted failure, fix it and verify a refactor preserves behavior."
+        ],
+        [
+            "pest-boundary-dataset",
+            "Express a rule with a Pest dataset",
+            "Exercise three named cases using a strict expectation."
+        ],
+        [
+            "phpunit-boundary-assertions",
+            "Exercise fee boundaries with PHPUnit",
+            "Use strict assertions below, at and above the waiver threshold."
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "Use controlled dependencies and keep large input matrices in lower-level tests."
+    },
+    "ready": [
+        "Observe a user-facing checkout outcome through the browser and verify persistence.",
+        "Which behavior can a browser checkout test verify that a unit test cannot?",
+        "Why is a success banner insufficient evidence?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Observe a user-facing checkout outcome through the browser and verify persistence.",
+            "label": "Design a focused browser end-to-end test in practice",
+            "walkthrough": [
+                "An end-to-end browser check crosses routing, rendering, interactions and a realistic persistence boundary.",
+                "Create deterministic user and cart data in a disposable environment and use a controlled payment integration.",
+                "Wait for observable conditions rather than fixed sleeps."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "Successful purchase",
+            "purpose": "A customer submits an available item.",
+            "language": "text",
+            "content": "Verify the user outcome and its durable effect.",
+            "expectedResult": "One confirmation references one order.",
+            "walkthrough": [
+                "Reloading the confirmation should show the same identity.",
+                "Verify the user outcome and its durable effect."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "Rejected checkout",
+            "purpose": "The last item sells before submission.",
+            "language": "text",
+            "content": "Exercise the real error path.",
+            "expectedResult": "Show an availability error without an extra order.",
+            "walkthrough": [
+                "Verify the disabled and retry states as well as visible text.",
+                "Why is a success banner insufficient evidence? It may appear before persistence. Verify a durable order and absence of duplicate effects."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why is a success banner insufficient evidence?",
+            "hint": "Use controlled dependencies and keep large input matrices in lower-level tests.",
+            "answer": "It may appear before persistence. Verify a durable order and absence of duplicate effects."
+        },
+        {
+            "task": "Which behavior can a browser checkout test verify that a unit test cannot?",
+            "hint": "Verify the user outcome and its durable effect.",
+            "answer": "It can establish that a signed-in user can activate the rendered controls and see a confirmed result backed by application state."
+        }
+    ],
+    "points": [
+        "Verify the user outcome and its durable effect.",
+        "Exercise the real error path.",
+        "Write the smallest fixture that distinguishes correct behavior from a plausible defect. Deliberately change the rule and confirm that the intended assertion catches it."
+    ]
+}

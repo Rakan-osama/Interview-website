@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QEQ8WM4WCD6Z575NPYE",
+    "intro": "A delivery timestamp and a business state version answer different questions. Receiving a message later does not make it a newer decision.",
+    "prerequisite": "Draw the two competing transactions on separate timelines. Mark the first durable decision and what a retry observes if the response disappears.",
+    "previous": [
+        "refund-workflow-3",
+        "Review Refund workflow"
+    ],
+    "related": [
+        [
+            "reservation-expiry-5",
+            "Reservation expiry",
+            "Decide how to handle a verified late payment when its old stock allocation has been released."
+        ],
+        [
+            "idempotency-key-scope-6",
+            "Idempotency key scope",
+            "Scope one logical create operation to its actor and replay only the same submitted quantity."
+        ],
+        [
+            "ledger-consistency-7",
+            "Ledger consistency",
+            "Keep both charge and refund entries and derive their net amount."
+        ]
+    ],
+    "advanced": {
+        "A pending snapshot arrives after captured. How can the application avoid rolling the state backward?": "Under a monotonic snapshot contract reject duplicate and lower versions. Otherwise reconcile from the provider's current object and enforce domain transitions. Compare and persist versions atomically when multiple workers can apply events."
+    },
+    "ready": [
+        "Maintain the last applied provider version and ignore a stale state message.",
+        "A pending snapshot arrives after captured. How can the application avoid rolling the state backward?",
+        "Where should concurrency protection live?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Maintain the last applied provider version and ignore a stale state message.",
+            "label": "Out-of-order events in practice",
+            "walkthrough": [
+                "The initial version ends in pending. The corrected version stays captured at version 4.",
+                "Compare the incoming provider version before applying the event."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which field tells which provider state is newer here?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A sandbox provider supplies reliable per-payment revisions. Event revision 12 says captured, then revision 11 says authorized.",
+            "walkthrough": [
+                "Delivery order can differ from authoritative order.",
+                "Consider the alternative “The order in which handlers finish”. Worker timing is not a version guarantee.",
+                "What should happen when no trustworthy order is available? Check allowed transitions and reconcile ambiguous cases through the authoritative provider. Guessing from delivery order can corrupt state."
+            ],
+            "expectedResult": "The documented per-payment revision",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which state should be displayed after revisions 12, 11, then duplicate 12?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The second message is stale and the last is already applied.",
+                "Consider the alternative “Authorized at revision 11”. That would regress the newer decision."
+            ],
+            "expectedResult": "Captured at revision 12",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 6 so the program produces the target output. Maintain the last applied provider version and ignore a stale state message.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction applySnapshot(array $current, array $incoming): array\n{\n    /* TODO: restore the missing statement */\n}\n\n$snapshot = ['version' => 1, 'state' => 'pending'];\nforeach ([['version' => 4, 'state' => 'captured'], ['version' => 3, 'state' => 'pending'], ['version' => 4, 'state' => 'captured']] as $incoming) {\n    $snapshot = applySnapshot($snapshot, $incoming);\n    echo $snapshot['version'], ': ', $snapshot['state'], PHP_EOL;\n}\n",
+            "expected": "4: captured\n4: captured\n4: captured",
+            "hint": "Compare the incoming provider version before applying the event.",
+            "answer": "Restore the statement on line 6 and trace its effect on the result. The initial version ends in pending. The corrected version stays captured at version 4.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction applySnapshot(array $current, array $incoming): array\n{\n    return $incoming['version'] > $current['version'] ? $incoming : $current;\n}\n\n$snapshot = ['version' => 1, 'state' => 'pending'];\nforeach ([['version' => 4, 'state' => 'captured'], ['version' => 3, 'state' => 'pending'], ['version' => 4, 'state' => 'captured']] as $incoming) {\n    $snapshot = applySnapshot($snapshot, $incoming);\n    echo $snapshot['version'], ': ', $snapshot['state'], PHP_EOL;\n}\n"
+        },
+        {
+            "task": "Where should concurrency protection live?",
+            "hint": "Compare the incoming provider version before applying the event.",
+            "answer": "In an atomic conditional update or a locked transactional state transition Independent reads and writes can lose the accepted decision.",
+            "options": [
+                [
+                    "In an atomic conditional update or a locked transactional state transition",
+                    true,
+                    "Independent reads and writes can lose the accepted decision."
+                ],
+                [
+                    "In the handler’s call stack only",
+                    false,
+                    "Other workers do not share that call stack."
+                ],
+                [
+                    "Only in a customer email",
+                    false,
+                    "That does not protect stored state."
+                ]
+            ],
+            "context": "A sandbox provider supplies reliable per-payment revisions. Event revision 12 says captured, then revision 11 says authorized."
+        },
+        {
+            "task": "Version 12 is already applied. Version 11 arrives after it. What should the stored version be after processing?",
+            "hint": "The second message is stale and the last is already applied.",
+            "answer": "12. Ignore the stale message.",
+            "context": "A sandbox provider supplies reliable per-payment revisions. Event revision 12 says captured, then revision 11 says authorized."
+        }
+    ],
+    "points": [
+        "Verify and deduplicate events, apply allowed monotonic state transitions or provider sequence/version rules, and consult the provider when state is ambiguous.",
+        "Keep an event audit trail, update atomically and test out-of-order delivery; a late failure must not blindly overwrite a confirmed capture.",
+        "Under a monotonic snapshot contract reject duplicate and lower versions."
+    ]
+}

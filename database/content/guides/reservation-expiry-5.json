@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QETSBXN0122WK2HVK7Z",
+    "intro": "A payment can succeed after a reservation expires. The payment and the inventory promise need separate state, then a policy that reconciles them.",
+    "prerequisite": "Draw the two competing transactions on separate timelines. Mark the first durable decision and what a retry observes if the response disappears.",
+    "previous": [
+        "out-of-order-events-4",
+        "Review Out-of-order events"
+    ],
+    "related": [
+        [
+            "idempotency-key-scope-6",
+            "Idempotency key scope",
+            "Scope one logical create operation to its actor and replay only the same submitted quantity."
+        ],
+        [
+            "ledger-consistency-7",
+            "Ledger consistency",
+            "Keep both charge and refund entries and derive their net amount."
+        ],
+        [
+            "out-of-order-events-4",
+            "Out-of-order events",
+            "Maintain the last applied provider version and ignore a stale state message."
+        ]
+    ],
+    "advanced": {
+        "A late payment is confirmed after another buyer reserves the unit. What is the next decision?": "Keep the current allocation intact. Check whether a fresh reservation succeeds under the normal inventory rule. If it cannot, route the payment to the documented compensation or customer-resolution flow, with an idempotent action and an audit record.",
+        "Verification": "Describe expiry and confirmation transitions that can run concurrently. Use conditional transitions over the current reservation version or state. Expiry releases only a held allocation. Confirmation either consumes a valid hold or follows late-payment handling. Preserve payment independently of reservation state."
+    },
+    "ready": [
+        "Decide how to handle a verified late payment when its old stock allocation has been released.",
+        "A late payment is confirmed after another buyer reserves the unit. What is the next decision?",
+        "Why use a unique resolution operation?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Decide how to handle a verified late payment when its old stock allocation has been released.",
+            "label": "Reservation expiry in practice",
+            "walkthrough": [
+                "No fulfillment is promised against the expired allocation. The confirmed payment is reconciled to a recorded resolution.",
+                "Check which facts are authoritative for stock and for payment."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What state should the old hold have when the payment arrives?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A concert seat hold expires at 12:00, then the seat is sold to another customer. The original customer’s confirmed payment arrives at 12:01.",
+            "walkthrough": [
+                "A payment fact does not by itself recreate inventory.",
+                "Consider the alternative “Automatically confirmed”. The seat is already allocated elsewhere.",
+                "What is an appropriate resolution when no replacement is available? Start the documented refund or review workflow. The system has a confirmed payment without fulfillable inventory."
+            ],
+            "expectedResult": "Expired unless a fresh allocation succeeds under policy",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "How many current seat allocations should be counted in the stated case?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Only the second customer currently owns the seat allocation.",
+                "Consider the alternative “Two”. The expired hold is no longer an allocation."
+            ],
+            "expectedResult": "One",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why use a unique resolution operation?",
+            "hint": "Check which facts are authoritative for stock and for payment.",
+            "answer": "Repeated events must not create several refunds or reviews The operation identity persists across deliveries.",
+            "options": [
+                [
+                    "Repeated events must not create several refunds or reviews",
+                    true,
+                    "The operation identity persists across deliveries."
+                ],
+                [
+                    "The timestamp always changes after expiry",
+                    false,
+                    "Clock changes do not establish one logical resolution."
+                ],
+                [
+                    "It removes the need to coordinate stock",
+                    false,
+                    "Allocation still needs atomic enforcement."
+                ]
+            ],
+            "context": "A concert seat hold expires at 12:00, then the seat is sold to another customer. The original customer’s confirmed payment arrives at 12:01."
+        },
+        {
+            "task": "A verified late payment arrives after the allocation was transferred to a different buyer. Should it take back the unit?",
+            "hint": "Only the second customer currently owns the seat allocation.",
+            "answer": "No. Preserve the current allocation and apply the explicit refund or reconciliation policy.",
+            "context": "A concert seat hold expires at 12:00, then the seat is sold to another customer. The original customer’s confirmed payment arrives at 12:01."
+        }
+    ],
+    "points": [
+        "Use explicit reservation and payment states with conditional atomic transitions.",
+        "On late success, re-reserve stock if policy allows and availability is confirmed; otherwise refund or escalate.",
+        "Make expiry and success handlers idempotent, record every decision and test their concurrent execution."
+    ]
+}

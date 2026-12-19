@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QEMT9CJSGEA68Z1SVVN",
+    "intro": "A pending refund uses part of the amount still available for refunds. Reserve that amount before starting an external refund operation.",
+    "prerequisite": "Draw the two competing transactions on separate timelines. Mark the first durable decision and what a retry observes if the response disappears.",
+    "previous": [
+        "payment-timeouts-2",
+        "Review Payment timeouts"
+    ],
+    "related": [
+        [
+            "out-of-order-events-4",
+            "Out-of-order events",
+            "Maintain the last applied provider version and ignore a stale state message."
+        ],
+        [
+            "reservation-expiry-5",
+            "Reservation expiry",
+            "Decide how to handle a verified late payment when its old stock allocation has been released."
+        ],
+        [
+            "idempotency-key-scope-6",
+            "Idempotency key scope",
+            "Scope one logical create operation to its actor and replay only the same submitted quantity."
+        ]
+    ],
+    "advanced": {
+        "A payment has 1,000 captured, 300 posted refunds and 500 pending refunds. How much is still available to reserve?": "The remaining amount is 200. Reserve it atomically with the refund intent. Release capacity only after a verified terminal failure and deduplicate provider confirmations."
+    },
+    "ready": [
+        "Keep posted plus pending refunds within the captured amount.",
+        "A payment has 1,000 captured, 300 posted refunds and 500 pending refunds. How much is still available to reserve?",
+        "What should happen while the provider outcome is unknown?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Keep posted plus pending refunds within the captured amount.",
+            "label": "Refund workflow in practice",
+            "walkthrough": [
+                "The initial version admits the new 400 request. The corrected version rejects it because only 200 remains.",
+                "Find the money already reserved for refunds that have not settled."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What amount remains available for a new refund?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A charge captured 2,000 cents. It has one posted refund of 500 and one pending refund reservation of 900.",
+            "walkthrough": [
+                "Both posted and reserved amounts consume the available amount.",
+                "Consider the alternative “1,500 cents”. That ignores the pending reservation.",
+                "When should the reservation occur? Before submitting the external refund, as a durable local decision. Competing requests must see the reservation."
+            ],
+            "expectedResult": "600 cents",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "A new request asks for 601. What does the policy decide?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It exceeds the unreserved amount by one cent.",
+                "Consider the alternative “Accept it because each individual refund is below 2,000”. The total budget is the invariant."
+            ],
+            "expectedResult": "Reject it",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 7. Keep posted plus pending refunds within the captured amount.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction reserveRefund(int $captured, int $posted, int &$pending, int $amount): bool\n{\n    $remaining = $captured - $posted - $pending;\n    if (false /* replace this condition */) {\n        return false;\n    }\n    $pending += $amount;\n\n    return true;\n}\n\n$pending = 500;\nforeach ([400, 200, 1] as $amount) {\n    echo reserveRefund(1000, 300, $pending, $amount) ? 'Reserved' : 'Rejected', PHP_EOL;\n}\necho 'Pending: ', $pending, PHP_EOL;\n",
+            "expected": "Rejected\nReserved\nRejected\nPending: 700",
+            "hint": "Find the money already reserved for refunds that have not settled.",
+            "answer": "The original condition is $amount <= 0 || $amount > $remaining. The initial version admits the new 400 request. The corrected version rejects it because only 200 remains.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction reserveRefund(int $captured, int $posted, int &$pending, int $amount): bool\n{\n    $remaining = $captured - $posted - $pending;\n    if ($amount <= 0 || $amount > $remaining) {\n        return false;\n    }\n    $pending += $amount;\n\n    return true;\n}\n\n$pending = 500;\nforeach ([400, 200, 1] as $amount) {\n    echo reserveRefund(1000, 300, $pending, $amount) ? 'Reserved' : 'Rejected', PHP_EOL;\n}\necho 'Pending: ', $pending, PHP_EOL;\n"
+        },
+        {
+            "task": "What should happen while the provider outcome is unknown?",
+            "hint": "Find the money already reserved for refunds that have not settled.",
+            "answer": "Keep the reservation and reconcile Releasing it early could permit another refund for the same money.",
+            "options": [
+                [
+                    "Keep the reservation and reconcile",
+                    true,
+                    "Releasing it early could permit another refund for the same money."
+                ],
+                [
+                    "Restore all available funds at once",
+                    false,
+                    "An unresolved refund may later succeed."
+                ],
+                [
+                    "Assume the provider confirmed it",
+                    false,
+                    "The outcome is not yet established."
+                ]
+            ],
+            "context": "A charge captured 2,000 cents. It has one posted refund of 500 and one pending refund reservation of 900."
+        },
+        {
+            "task": "A charge captured 100. A posted refund is 30 and an approved pending refund is 50. What is the most a new request may reserve?",
+            "hint": "It exceeds the unreserved amount by one cent.",
+            "answer": "20. Both posted and pending refunds consume the refundable amount.",
+            "context": "A charge captured 2,000 cents. It has one posted refund of 500 and one pending refund reservation of 900."
+        }
+    ],
+    "points": [
+        "Authorize the operation and compute refundable balance from trusted ledger data.",
+        "Atomically reserve the amount, persist a unique refund key and call the provider idempotently.",
+        "Model pending/succeeded/failed states, reconcile ambiguous results and prevent total refunds exceeding the captured amount under concurrency."
+    ]
+}

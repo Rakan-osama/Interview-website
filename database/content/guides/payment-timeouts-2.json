@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QEGYS780T4JBYJH6FJ8",
+    "intro": "A timeout means the response is unknown. Keep the original operation and funds reservation, reconcile against reliable provider evidence, and apply each terminal transition once.",
+    "prerequisite": "Draw the two competing transactions on separate timelines. Mark the first durable decision and what a retry observes if the response disappears.",
+    "previous": [
+        "last-item-in-stock-1",
+        "Review Last item in stock"
+    ],
+    "related": [
+        [
+            "refund-workflow-3",
+            "Refund workflow",
+            "Keep posted plus pending refunds within the captured amount."
+        ],
+        [
+            "out-of-order-events-4",
+            "Out-of-order events",
+            "Maintain the last applied provider version and ignore a stale state message."
+        ],
+        [
+            "reservation-expiry-5",
+            "Reservation expiry",
+            "Decide how to handle a verified late payment when its old stock allocation has been released."
+        ]
+    ],
+    "advanced": {
+        "A charge call times out. Should the service create a new payment attempt with a new provider key?": "Keep the operation pending reconciliation. Retrieve authoritative status where possible. Repeat the original operation only within the provider's documented idempotency rules, using the same key and parameters. Release fulfillment after verified success.",
+        "Verification": "Propose a state machine for request, timeout, and late confirmation. Persist the operation identity before sending. Record ambiguous outcomes as pending, reconcile through the documented provider path, and transition only once to a confirmed result when evidence arrives."
+    },
+    "ready": [
+        "Choose a recovery decision that avoids assuming an unknown payment failed.",
+        "A charge call times out. Should the service create a new payment attempt with a new provider key?",
+        "What if provider key guarantees no longer cover a retry?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose a recovery decision that avoids assuming an unknown payment failed.",
+            "label": "Payment timeouts in practice",
+            "walkthrough": [
+                "The order stays pending until a confirmed result is available.",
+                "Distinguish transport failure from an authoritative payment decision."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What does this timeout establish?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A refund request times out after being sent. The refund ID is not in the response because no response arrived; the original operation key was saved.",
+            "walkthrough": [
+                "Network failure does not establish provider state.",
+                "Consider the alternative “The refund definitely failed”. The provider could have completed it.",
+                "Which identity belongs to a retry of the same logical refund? The already persisted operation identity. Stable identity lets the provider recognize the same operation within its policy."
+            ],
+            "expectedResult": "The result is unknown to the caller",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "The provider confirms the original refund succeeded. What should the customer record show?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The pending result can now be resolved against the original operation.",
+                "Consider the alternative “A new refund pending”. A second operation is unnecessary."
+            ],
+            "expectedResult": "The confirmed refund once",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What if provider key guarantees no longer cover a retry?",
+            "hint": "Distinguish transport failure from an authoritative payment decision.",
+            "answer": "Reconcile the existing operation before allowing another A blind independent request may apply a second effect.",
+            "options": [
+                [
+                    "Reconcile the existing operation before allowing another",
+                    true,
+                    "A blind independent request may apply a second effect."
+                ],
+                [
+                    "Retry indefinitely with new identities",
+                    false,
+                    "That can create independent effects."
+                ],
+                [
+                    "Mark the refund successful immediately",
+                    false,
+                    "No authoritative result supports that decision."
+                ]
+            ],
+            "context": "A refund request times out after being sent. The refund ID is not in the response because no response arrived; the original operation key was saved."
+        },
+        {
+            "task": "A payment attempt times out. Should the application create a fresh charge before looking up the original?",
+            "hint": "The pending result can now be resolved against the original operation.",
+            "answer": "No. Query or safely retry the original operation before deciding what to do next.",
+            "context": "A refund request times out after being sent. The refund ID is not in the response because no response arrived; the original operation key was saved."
+        }
+    ],
+    "points": [
+        "Treat the result as unknown.",
+        "Retry with the same provider idempotency key for the logical payment, within the provider guarantee, and persist that key.",
+        "Reconcile via provider status and verified webhooks."
+    ]
+}

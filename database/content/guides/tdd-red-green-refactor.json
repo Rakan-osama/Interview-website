@@ -1,0 +1,98 @@
+{
+    "source": "supplemental:tdd-red-green-refactor",
+    "intro": "A failing test provides evidence that the new behavior is missing.",
+    "prerequisite": "Write the smallest fixture that distinguishes correct behavior from a plausible defect. Deliberately change the rule and confirm that the intended assertion catches it.",
+    "previous": [
+        "pest-boundary-dataset",
+        "Review Express a rule with a Pest dataset"
+    ],
+    "related": [
+        [
+            "end-to-end-browser-checkout",
+            "Design a focused browser end-to-end test",
+            "Observe a user-facing checkout outcome through the browser and verify persistence."
+        ],
+        [
+            "pest-boundary-dataset",
+            "Express a rule with a Pest dataset",
+            "Exercise three named cases using a strict expectation."
+        ],
+        [
+            "phpunit-boundary-assertions",
+            "Exercise fee boundaries with PHPUnit",
+            "Use strict assertions below, at and above the waiver threshold."
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "Keep behavior changes and structural cleanup separately reviewable."
+    },
+    "ready": [
+        "Observe a targeted failure, fix it and verify a refactor preserves behavior.",
+        "Why verify the red stage before editing the rule?",
+        "A new test passes immediately. Is the new behavior proven missing?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Observe a targeted failure, fix it and verify a refactor preserves behavior.",
+            "label": "Drive a threshold with a failing test in practice",
+            "walkthrough": [
+                "Begin with a test expressing the missing behavior and observe it failing for the intended reason.",
+                "Fix the observed mismatch and then refactor under the same checks.",
+                "This fixture compares the three states using the same boundary cases."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "Red stage",
+            "purpose": "A boundary test fails because the fixture cannot load.",
+            "language": "text",
+            "content": "Confirm that the failure expresses the missing rule.",
+            "expectedResult": "Repair the fixture first.",
+            "walkthrough": [
+                "A setup exception gives no evidence about the business behavior.",
+                "Confirm that the failure expresses the missing rule."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "Refactor stage",
+            "purpose": "All pricing boundary tests pass after the rule is added.",
+            "language": "text",
+            "content": "Preserve observable behavior while simplifying implementation.",
+            "expectedResult": "Extract a named eligibility condition.",
+            "walkthrough": [
+                "Rerun the same tests to detect an accidental behavior change.",
+                "Complete line 4 so the program produces the target output. Observe a targeted failure, fix it and verify a refactor preserves behavior. Restore the statement on line 4 and trace its effect on the result. Begin with a test expressing the missing behavior and observe it failing for the intended reason."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 4 so the program produces the target output. Observe a targeted failure, fix it and verify a refactor preserves behavior.",
+            "code": "<?php\ndeclare(strict_types=1);\n\n/* TODO: restore the missing statement */\n$fixed = fn (int $subtotal): int => $subtotal >= 5000 ? 0 : 500;\n$qualifies = fn (int $subtotal): bool => $subtotal >= 5000;\n$refactored = fn (int $subtotal): int => $qualifies($subtotal) ? 0 : 500;\n$cases = [4999 => 500, 5000 => 0, 5001 => 0];\nforeach (['red' => $before, 'green' => $fixed, 'refactor' => $refactored] as $stage => $calculate) {\n    $failures = 0;\n    foreach ($cases as $subtotal => $expected) {\n        $failures += (int) ($calculate($subtotal) !== $expected);\n    }\n    echo $stage, ': ', $failures, PHP_EOL;\n}\n",
+            "expected": "red: 1\ngreen: 0\nrefactor: 0",
+            "hint": "Fix the observed mismatch and then refactor under the same checks.",
+            "answer": "Restore the statement on line 4 and trace its effect on the result. Begin with a test expressing the missing behavior and observe it failing for the intended reason.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\n$before = fn (int $subtotal): int => $subtotal > 5000 ? 0 : 500;\n$fixed = fn (int $subtotal): int => $subtotal >= 5000 ? 0 : 500;\n$qualifies = fn (int $subtotal): bool => $subtotal >= 5000;\n$refactored = fn (int $subtotal): int => $qualifies($subtotal) ? 0 : 500;\n$cases = [4999 => 500, 5000 => 0, 5001 => 0];\nforeach (['red' => $before, 'green' => $fixed, 'refactor' => $refactored] as $stage => $calculate) {\n    $failures = 0;\n    foreach ($cases as $subtotal => $expected) {\n        $failures += (int) ($calculate($subtotal) !== $expected);\n    }\n    echo $stage, ': ', $failures, PHP_EOL;\n}\n"
+        },
+        {
+            "task": "A new test passes immediately. Is the new behavior proven missing?",
+            "hint": "Keep behavior changes and structural cleanup separately reviewable.",
+            "answer": "No. Inspect whether the behavior already exists or whether the assertion misses the intended path."
+        },
+        {
+            "task": "Why verify the red stage before editing the rule?",
+            "hint": "Confirm that the failure expresses the missing rule.",
+            "answer": "It establishes that the assertion can observe the defect the change is intended to fix."
+        }
+    ],
+    "points": [
+        "Confirm that the failure expresses the missing rule.",
+        "Preserve observable behavior while simplifying implementation.",
+        "Write the smallest fixture that distinguishes correct behavior from a plausible defect. Deliberately change the rule and confirm that the intended assertion catches it."
+    ]
+}

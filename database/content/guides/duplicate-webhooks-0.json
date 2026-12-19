@@ -1,0 +1,106 @@
+{
+    "source": "01M7K34QEADKJEG4YPGDQS1RH1",
+    "intro": "A webhook can arrive more than once. Acknowledging a retry and applying its business effect are separate decisions.",
+    "prerequisite": "Draw the two competing transactions on separate timelines. Mark the first durable decision and what a retry observes if the response disappears.",
+    "related": [
+        [
+            "last-item-in-stock-1",
+            "Last item in stock",
+            "Let a conditional stock decrement decide who can reserve the item."
+        ],
+        [
+            "payment-timeouts-2",
+            "Payment timeouts",
+            "Choose a recovery decision that avoids assuming an unknown payment failed."
+        ],
+        [
+            "refund-workflow-3",
+            "Refund workflow",
+            "Keep posted plus pending refunds within the captured amount."
+        ]
+    ],
+    "advanced": {
+        "What prevents a retried webhook from generating a second invoice action?": "Use a unique provider account and event identity and commit the receipt and durable action together. Handle different event IDs describing the same business change with a separate domain invariant when needed. Verify the provider signature before this logic."
+    },
+    "ready": [
+        "Record one invoice action per verified delivery identity.",
+        "What prevents a retried webhook from generating a second invoice action?",
+        "How should benign redelivery be handled after successful processing?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Record one invoice action per verified delivery identity.",
+            "label": "Duplicate webhooks in practice",
+            "walkthrough": [
+                "The initial version records two actions for one event. The corrected version records one.",
+                "Check whether the event identity has already been handled."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What should guarantee one recorded effect across workers?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A verified event E31 reaches two workers. Both need to add a paid receipt. One worker commits before its response is delivered.",
+            "walkthrough": [
+                "A unique database constraint coordinates workers.",
+                "Consider the alternative “A PHP array in each worker”. The workers do not share that memory.",
+                "Why couple the receipt and the effect durably? A crash between independent writes could leave an event marked done without applying the effect. One transaction or a durable workflow closes that gap."
+            ],
+            "expectedResult": "An atomic durable claim using an event identity",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "Two deliveries of E31 and one of E32 are valid and each represents a distinct operation except the retry. How many effects are expected?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The retry shares an identity; the separate event is processed.",
+                "Consider the alternative “One”. E32 is a separate valid operation."
+            ],
+            "expectedResult": "Two",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "How should benign redelivery be handled after successful processing?",
+            "hint": "Check whether the event identity has already been handled.",
+            "answer": "Acknowledge it without adding another paid receipt The receipt already represents this event.",
+            "options": [
+                [
+                    "Acknowledge it without adding another paid receipt",
+                    true,
+                    "The receipt already represents this event."
+                ],
+                [
+                    "Reject all future events from the provider",
+                    false,
+                    "Unrelated events still need processing."
+                ],
+                [
+                    "Undo the original receipt",
+                    false,
+                    "Retrying does not change the payment outcome."
+                ]
+            ],
+            "context": "A verified event E31 reaches two workers. Both need to add a paid receipt. One worker commits before its response is delivered."
+        },
+        {
+            "task": "The worker receives the same verified invoice event ID twice. How many invoice actions should be persisted?",
+            "hint": "The retry shares an identity; the separate event is processed.",
+            "answer": "One action. Enforce uniqueness by provider scope and delivery identity.",
+            "context": "A verified event E31 reaches two workers. Both need to add a paid receipt. One worker commits before its response is delivered."
+        }
+    ],
+    "points": [
+        "Verify the signature against the raw payload.",
+        "Record the provider event ID with a unique constraint and handle the duplicate conflict.",
+        "Atomically transition payment state and write an outbox record in a transaction."
+    ]
+}

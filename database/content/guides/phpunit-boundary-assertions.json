@@ -1,0 +1,90 @@
+{
+    "source": "supplemental:phpunit-boundary-assertions",
+    "intro": "A good assertion detects the smallest change that would violate the business rule.",
+    "prerequisite": "Write the smallest fixture that distinguishes correct behavior from a plausible defect. Deliberately change the rule and confirm that the intended assertion catches it.",
+    "previous": [
+        "consumer-driven-api-contract-testing",
+        "Review Consumer-driven API contract testing"
+    ],
+    "related": [
+        [
+            "pest-boundary-dataset",
+            "Express a rule with a Pest dataset",
+            "Exercise three named cases using a strict expectation."
+        ],
+        [
+            "tdd-red-green-refactor",
+            "Drive a threshold with a failing test",
+            "Observe a targeted failure, fix it and verify a refactor preserves behavior."
+        ],
+        [
+            "end-to-end-browser-checkout",
+            "Design a focused browser end-to-end test",
+            "Observe a user-facing checkout outcome through the browser and verify persistence."
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "Use an exact integer assertion when monetary values are defined in cents."
+    },
+    "ready": [
+        "Use strict assertions below, at and above the waiver threshold.",
+        "Which inputs expose changing an inclusive threshold to strict greater-than?",
+        "Would testing only 5,001 reveal an exclusive comparison?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Use strict assertions below, at and above the waiver threshold.",
+            "label": "Exercise fee boundaries with PHPUnit in practice",
+            "walkthrough": [
+                "A unit test names an observable expectation and records values close to meaningful boundaries.",
+                "Strict PHPUnit assertions protect both type and amount for money represented in integer minor units.",
+                "The script uses PHPUnit assertions directly."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "Exact waiver",
+            "purpose": "A fee is waived from 5,000 cents inclusive.",
+            "language": "text",
+            "content": "Use the first accepted value.",
+            "expectedResult": "A subtotal of 5,000 owes zero.",
+            "walkthrough": [
+                "A strict greater-than check would wrongly retain the fee.",
+                "Use the first accepted value."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "One cent below",
+            "purpose": "The service charges 500 cents below the waiver.",
+            "language": "text",
+            "content": "Use the last rejected value.",
+            "expectedResult": "A subtotal of 4,999 owes 500.",
+            "walkthrough": [
+                "This catches a waiver applied one cent too early.",
+                "Would testing only 5,001 reveal an exclusive comparison? No. Both comparisons waive that fee. Include 5,000 and 4,999."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "Would testing only 5,001 reveal an exclusive comparison?",
+            "hint": "Use an exact integer assertion when monetary values are defined in cents.",
+            "answer": "No. Both comparisons waive that fee. Include 5,000 and 4,999."
+        },
+        {
+            "task": "Which inputs expose changing an inclusive threshold to strict greater-than?",
+            "hint": "Use the first accepted value.",
+            "answer": "Use an input below, exactly at and above the threshold. Only the exact boundary differentiates these comparisons."
+        }
+    ],
+    "points": [
+        "Use the first accepted value.",
+        "Use the last rejected value.",
+        "Write the smallest fixture that distinguishes correct behavior from a plausible defect. Deliberately change the rule and confirm that the intended assertion catches it."
+    ]
+}

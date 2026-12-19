@@ -1,0 +1,90 @@
+{
+    "source": "supplemental:pest-boundary-dataset",
+    "intro": "Named dataset rows turn a pricing contract into independently reported test cases.",
+    "prerequisite": "Write the smallest fixture that distinguishes correct behavior from a plausible defect. Deliberately change the rule and confirm that the intended assertion catches it.",
+    "previous": [
+        "phpunit-boundary-assertions",
+        "Review Exercise fee boundaries with PHPUnit"
+    ],
+    "related": [
+        [
+            "tdd-red-green-refactor",
+            "Drive a threshold with a failing test",
+            "Observe a targeted failure, fix it and verify a refactor preserves behavior."
+        ],
+        [
+            "end-to-end-browser-checkout",
+            "Design a focused browser end-to-end test",
+            "Observe a user-facing checkout outcome through the browser and verify persistence."
+        ],
+        [
+            "phpunit-boundary-assertions",
+            "Exercise fee boundaries with PHPUnit",
+            "Use strict assertions below, at and above the waiver threshold."
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "Construct fresh mutable objects for each case to avoid order dependence."
+    },
+    "ready": [
+        "Exercise three named cases using a strict expectation.",
+        "Why use named inputs below, at and above a threshold?",
+        "Why avoid computing expected output with the production helper?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Exercise three named cases using a strict expectation.",
+            "label": "Express a rule with a Pest dataset in practice",
+            "walkthrough": [
+                "Pest's test function describes behavior, and a dataset supplies explicit case inputs.",
+                "Named cases locate a regression quickly.",
+                "Keep production logic in the application and use the test as a caller."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "Entry threshold",
+            "purpose": "A purchase reaches the exact free-shipping threshold.",
+            "language": "text",
+            "content": "Give the equality case its own name.",
+            "expectedResult": "The fee is zero.",
+            "walkthrough": [
+                "A failure named at threshold points directly to inclusivity.",
+                "Give the equality case its own name."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "Changing the fee",
+            "purpose": "The below-threshold fee rises from 500 to 600.",
+            "language": "text",
+            "content": "Separate expected outputs from the implementation calculation.",
+            "expectedResult": "Only below-threshold expectations should change.",
+            "walkthrough": [
+                "Changing all rows would hide a wider regression.",
+                "Why avoid computing expected output with the production helper? The same defect could produce both values and let the test pass."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why avoid computing expected output with the production helper?",
+            "hint": "Construct fresh mutable objects for each case to avoid order dependence.",
+            "answer": "The same defect could produce both values and let the test pass."
+        },
+        {
+            "task": "Why use named inputs below, at and above a threshold?",
+            "hint": "Give the equality case its own name.",
+            "answer": "The boundary case distinguishes inclusivity and the neighboring cases bound the expected behavior."
+        }
+    ],
+    "points": [
+        "Give the equality case its own name.",
+        "Separate expected outputs from the implementation calculation.",
+        "Write the smallest fixture that distinguishes correct behavior from a plausible defect. Deliberately change the rule and confirm that the intended assertion catches it."
+    ]
+}
