@@ -1,0 +1,111 @@
+{
+    "source": "01M8WEC3MVNGJ61Q9A42J6QC3Z",
+    "intro": "A Form Request places normalization, authorization, and validation at the HTTP boundary. Code using validated() sees the field contract you declare. A database constraint remains the authority for concurrent uniqueness.",
+    "prerequisite": "Define accepted input shape and allowed keys at every level. Test a valid record alongside a missing field, a wrong type and a boundary value.",
+    "previous": [
+        "accessible-forms-and-validation-feedback",
+        "Review Accessible forms and validation feedback"
+    ],
+    "related": [
+        [
+            "accessible-forms-and-validation-feedback",
+            "Accessible forms and validation feedback",
+            "Associate an explicit label and actionable validation message with an invalid email field."
+        ],
+        [
+            "custom-validation-rules-0",
+            "Custom validation rules",
+            "Apply a one-day minimum gap to a request date range without rejecting the exact minimum."
+        ],
+        [
+            "unique-validation-on-update-2",
+            "Unique validation on update",
+            "Choose the correct update rule for an unchanged account email and a conflict with another record."
+        ]
+    ],
+    "advanced": {
+        "What changes are required before accepting a purchase payload with a raw reference, zero quantity and a client-supplied unit cost?": "Normalize the reference, reject zero quantity and reject the unexpected unit cost key. Require a positive quantity and assign the authoritative price during order creation.",
+        "Verification": "Draft rules and authorization for the product update. Explain how you handle unchanged and duplicate slugs. Authorize the route-bound product in the workspace. Normalize and validate slug, scope uniqueness to the workspace, and ignore only the bound product on its update. Back the validator with a composite unique constraint and translate its expected conflict."
+    },
+    "ready": [
+        "Validate a nested purchase payload and protect per-account reference uniqueness when requests overlap.",
+        "What changes are required before accepting a purchase payload with a raw reference, zero quantity and a client-supplied unit cost?",
+        "Which response is normally produced for invalid fields on a JSON request?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Validate a nested purchase payload and protect per-account reference uniqueness when requests overlap.",
+            "label": "Laravel Request Validation Exam in practice",
+            "walkthrough": [
+                "Quantity zero and unexpected line fields fail validation. Two valid simultaneous requests for one account cannot create duplicate references.",
+                "A validator observes one moment in time. The database also needs a unique constraint with the correct account scope."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What object should identify the row excluded in the update uniqueness rule?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A PUT endpoint lets a workspace edit a product’s slug. It currently does ignore(request('product_id')) and permits attributes without an allowed-key rule. Existing slugs are unique per workspace.",
+            "walkthrough": [
+                "A client-controlled ignore value does not establish which row is edited.",
+                "Consider the alternative “Any product ID posted in the payload.”. The client may supply an unrelated row.",
+                "Which layer must prevent two simultaneous updates claiming the same workspace slug? A unique database constraint on workspace_id and the normalized slug. The writes must be arbitrated where the durable state is updated."
+            ],
+            "expectedResult": "The trusted route-bound product already authorized for this workspace.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "How do you keep extra nested attribute keys out of validated input?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Constrain both structure and values.",
+                "Consider the alternative “Only mark the parent key as sometimes.”. That controls presence and does not enumerate child keys."
+            ],
+            "expectedResult": "Constrain the array keys and apply rules to its allowed children.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which response is normally produced for invalid fields on a JSON request?",
+            "hint": "A validator observes one moment in time. The database also needs a unique constraint with the correct account scope.",
+            "answer": "Unprocessable Content with field error details. Laravel sends a 422 validation response when JSON is expected.",
+            "options": [
+                [
+                    "Unprocessable Content with field error details.",
+                    true,
+                    "Laravel sends a 422 validation response when JSON is expected."
+                ],
+                [
+                    "A successful 200 with the original form data.",
+                    false,
+                    "That hides rejected input."
+                ],
+                [
+                    "A 404 for every validation failure.",
+                    false,
+                    "A bad field and missing resource are different outcomes."
+                ]
+            ],
+            "context": "A PUT endpoint lets a workspace edit a product’s slug. It currently does ignore(request('product_id')) and permits attributes without an allowed-key rule. Existing slugs are unique per workspace."
+        },
+        {
+            "task": "Specify test data that exercises both the validation and persistence guarantees.",
+            "hint": "Constrain both structure and values.",
+            "answer": "Update a product to its own slug, attempt an existing sibling slug, and try the same value in another workspace. Race two in-workspace updates and verify the durable data still meets uniqueness.",
+            "context": "A PUT endpoint lets a workspace edit a product’s slug. It currently does ignore(request('product_id')) and permits attributes without an allowed-key rule. Existing slugs are unique per workspace."
+        }
+    ],
+    "points": [
+        "An HTTP input object that runs authorization and validation before the action proceeds.",
+        "Converting inputs to a consistent representation before checking rules.",
+        "The nested input fields explicitly admitted by the request contract."
+    ]
+}

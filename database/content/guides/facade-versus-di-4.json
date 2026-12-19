@@ -1,0 +1,114 @@
+{
+    "source": "01M7K34QC82HB8AD6J3XNFMG8W",
+    "intro": "A Laravel facade provides a static-looking name for an object resolved through the container. Constructor injection exposes a service’s dependency at the place where the service is wired.",
+    "prerequisite": "Distinguish construction from lifetime. Determine whether a resolved dependency can safely outlive the request that first used it.",
+    "previous": [
+        "service-container-resolution-1",
+        "Review Service container resolution"
+    ],
+    "related": [
+        [
+            "scoped-state-in-workers-5",
+            "Scoped state in workers",
+            "Give each worker lifecycle a fresh context while keeping one instance within that lifecycle."
+        ],
+        [
+            "laravel-service-container-exam",
+            "Laravel Service Container Exam",
+            "Resolve an interface and stop request context from persisting across jobs in the same worker."
+        ],
+        [
+            "service-container-resolution-1",
+            "Service container resolution",
+            "Resolve a report service through its ReportSource contract."
+        ]
+    ],
+    "advanced": {
+        "Why does a report configured with Brackets still produce uppercase if render calls a facade?": "The facade resolves the default bound service. Use the injected instance inside render so constructor configuration controls behavior."
+    },
+    "ready": [
+        "Make the formatter supplied to the report service control its output.",
+        "Why does a report configured with Brackets still produce uppercase if render calls a facade?",
+        "When is a facade call testable?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Make the formatter supplied to the report service control its output.",
+            "label": "Facade versus DI in practice",
+            "walkthrough": [
+                "Before correction, the result is NOTE. After correction, the result is [note].",
+                "Follow the two distinct formatter references and use the one supplied by the caller."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which dependency does the body actually use?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "php",
+            "content": "public function run(Notifier $notifier): void { Alerts::send(\"Ready\"); }",
+            "walkthrough": [
+                "The injected parameter is ignored.",
+                "Consider the alternative “The notifier argument”. No method is called on that variable.",
+                "What makes the notifier explicit in this service? Call $notifier->send with the message. This uses the dependency the caller can see and supply."
+            ],
+            "expectedResult": "The object behind the Alerts facade",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "A caller injects a recorder but leaves the facade unchanged. Which records the shown call?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The implementation sends through Alerts.",
+                "Consider the alternative “The injected recorder”. The argument is never used."
+            ],
+            "expectedResult": "The facade-backed notifier",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "When is a facade call testable?",
+            "hint": "Follow the two distinct formatter references and use the one supplied by the caller.",
+            "answer": "When the framework test controls the facade binding Laravel can replace the underlying object when the facade is resolved.",
+            "options": [
+                [
+                    "When the framework test controls the facade binding",
+                    true,
+                    "Laravel can replace the underlying object when the facade is resolved."
+                ],
+                [
+                    "Only by contacting the external service",
+                    false,
+                    "The framework can supply a test implementation."
+                ],
+                [
+                    "Only if every method is a pure function",
+                    false,
+                    "The facade may proxy an effectful mock."
+                ]
+            ],
+            "context": "",
+            "evidence": "public function run(Notifier $notifier): void { Alerts::send(\"Ready\"); }",
+            "language": "php"
+        },
+        {
+            "task": "A recording formatter returns \"fixture report\". Which response and call assertion show the service stopped bypassing the injected formatter?",
+            "hint": "The implementation sends through Alerts.",
+            "answer": "Assert the service returns \"fixture report\" and calls the recording formatter once with the expected report input.",
+            "context": "",
+            "evidence": "public function run(Notifier $notifier): void { Alerts::send(\"Ready\"); }",
+            "language": "php"
+        }
+    ],
+    "points": [
+        "A Facade proxies calls to an underlying container-resolved instance, so it can support framework mocking/swapping unlike a normal static method.",
+        "Constructor injection makes dependencies explicit and portable.",
+        "Choose based on context, avoid hidden service location everywhere and test the service behavior rather than the facade syntax."
+    ]
+}

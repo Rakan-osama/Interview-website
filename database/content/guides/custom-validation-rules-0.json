@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QSX1N64DEX8YQZGYYHT",
+    "intro": "Use a custom rule when a domain validation condition deserves one name and reusable implementation. Keep basic shape checks in the request and use existing validated data for cross-field comparisons. Report failure on the field the user can correct.",
+    "prerequisite": "Define accepted input shape and allowed keys at every level. Test a valid record alongside a missing field, a wrong type and a boundary value.",
+    "previous": [
+        "unique-validation-on-update-2",
+        "Review Unique validation on update"
+    ],
+    "related": [
+        [
+            "accessible-forms-and-validation-feedback",
+            "Accessible forms and validation feedback",
+            "Associate an explicit label and actionable validation message with an invalid email field."
+        ],
+        [
+            "laravel-validation-exam",
+            "Laravel Request Validation Exam",
+            "Validate a nested purchase payload and protect per-account reference uniqueness when requests overlap."
+        ],
+        [
+            "unique-validation-on-update-2",
+            "Unique validation on update",
+            "Choose the correct update rule for an unchanged account email and a conflict with another record."
+        ]
+    ],
+    "advanced": {
+        "Should an end exactly one day after the start pass?": "Yes. Compare it with start plus one day using greater than or equal for this rule."
+    },
+    "ready": [
+        "Apply a one-day minimum gap to a request date range without rejecting the exact minimum.",
+        "Should an end exactly one day after the start pass?",
+        "Where should actionable interval feedback appear?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Apply a one-day minimum gap to a request date range without rejecting the exact minimum.",
+            "label": "Custom validation rules in practice",
+            "walkthrough": [
+                "The initial version allows same-day input. The correction rejects it and still allows an exact one-day interval.",
+                "Work with the earliest allowed date, which is one day after the start."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which responsibility belongs in a named reusable rule or policy?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Two booking forms share a policy requiring departure at least 48 hours after arrival. Input dates might be absent, malformed, or valid timestamps.",
+            "walkthrough": [
+                "This is the shared business condition.",
+                "Consider the alternative “Attach backend routes to form buttons”. Routing is unrelated to the interval.",
+                "How should malformed timestamps be handled? Validate shape before making an interval comparison. The domain comparison assumes defined instants."
+            ],
+            "expectedResult": "Compare normalized arrival and departure against the minimum interval",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which input detects accidental strict inequality at the minimum?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It should pass an “at least” condition.",
+                "Consider the alternative “A 72-hour interval”. Both comparisons can accept it."
+            ],
+            "expectedResult": "Exactly 48 hours apart",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 6 so the program produces the target output. Apply a one-day minimum gap to a request date range without rejecting the exact minimum.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction validEnd(DateTimeImmutable $start, DateTimeImmutable $end): bool\n{\n    /* TODO: restore the missing statement */\n}\n$start = new DateTimeImmutable('2025-03-10T00:00:00Z');\nforeach (['-1 day', '+0 days', '+1 day', '+3 days'] as $offset) {\n    echo validEnd($start, $start->modify($offset)) ? 'valid' : 'invalid', PHP_EOL;\n}\n",
+            "expected": "invalid\ninvalid\nvalid\nvalid",
+            "hint": "Work with the earliest allowed date, which is one day after the start.",
+            "answer": "Restore the statement on line 6 and trace its effect on the result. The initial version allows same-day input. The correction rejects it and still allows an exact one-day interval.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction validEnd(DateTimeImmutable $start, DateTimeImmutable $end): bool\n{\n    return $end >= $start->modify('+1 day');\n}\n$start = new DateTimeImmutable('2025-03-10T00:00:00Z');\nforeach (['-1 day', '+0 days', '+1 day', '+3 days'] as $offset) {\n    echo validEnd($start, $start->modify($offset)) ? 'valid' : 'invalid', PHP_EOL;\n}\n"
+        },
+        {
+            "task": "Where should actionable interval feedback appear?",
+            "hint": "Work with the earliest allowed date, which is one day after the start.",
+            "answer": "On the departure field that must satisfy the interval It tells the caller what to adjust.",
+            "options": [
+                [
+                    "On the departure field that must satisfy the interval",
+                    true,
+                    "It tells the caller what to adjust."
+                ],
+                [
+                    "Only in a server log",
+                    false,
+                    "The caller would lack feedback."
+                ],
+                [
+                    "On an unrelated form field",
+                    false,
+                    "That points to the wrong input."
+                ]
+            ],
+            "context": "Two booking forms share a policy requiring departure at least 48 hours after arrival. Input dates might be absent, malformed, or valid timestamps."
+        },
+        {
+            "task": "The request rule requires at least one day between the dates. Which result should a test expect at exactly one day?",
+            "hint": "It should pass an “at least” condition.",
+            "answer": "Accept the exact boundary. Add a case just below one day to catch an accidental inclusive rejection.",
+            "context": "Two booking forms share a policy requiring departure at least 48 hours after arrival. Input dates might be absent, malformed, or valid timestamps."
+        }
+    ],
+    "points": [
+        "Use a custom rule or validator for deterministic format/checksum rules with explicit country context.",
+        "Put external verification behind an adapter with timeouts and a defined pending/failure policy, potentially async.",
+        "Test malformed IDs, provider outage and locale messages without performing live calls in unit tests."
+    ]
+}

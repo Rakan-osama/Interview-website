@@ -1,0 +1,119 @@
+{
+    "source": "01M7K34QJ1S8M4DXMVBY1R1ERD",
+    "intro": "A FormRequest separates rule checks about the submitted fields from policy checks about the actor. A valid amount cannot confer permission, and permission cannot make an invalid amount valid.",
+    "prerequisite": "Define accepted input shape and allowed keys at every level. Test a valid record alongside a missing field, a wrong type and a boundary value.",
+    "previous": [
+        "request-normalization-5",
+        "Review Request normalization"
+    ],
+    "related": [
+        [
+            "nested-validation-3",
+            "Nested validation",
+            "Accept one to three rows containing a valid product ID and positive quantity."
+        ],
+        [
+            "unique-validation-on-update-2",
+            "Unique validation on update",
+            "Choose the correct update rule for an unchanged account email and a conflict with another record."
+        ],
+        [
+            "custom-validation-rules-0",
+            "Custom validation rules",
+            "Apply a one-day minimum gap to a request date range without rejecting the exact minimum."
+        ]
+    ],
+    "advanced": {
+        "What happens when an authenticated caller is forbidden and also sends invalid data?": "The authorization failure stops the request. When the caller is authorized but the input is invalid, return the validation errors and leave the action unexecuted.",
+        "Verification": "Classify the four combinations of permission and validation without running the action for a rejected request. Authorized but invalid becomes validation error; denied requests remain forbidden."
+    },
+    "ready": [
+        "Classify the four combinations of permission and validation without running the action for a rejected request.",
+        "What happens when an authenticated caller is forbidden and also sends invalid data?",
+        "Which data should the action receive?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Classify the four combinations of permission and validation without running the action for a rejected request.",
+            "label": "FormRequest rules and authorization in practice",
+            "walkthrough": [
+                "Authorized but invalid becomes validation error; denied requests remain forbidden.",
+                "Find the missing decision after the policy guard."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Where should the title shape requirement live?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A publish action uses a FormRequest. The title must be a nonempty string, and publish access depends on the resolved document and current actor.",
+            "walkthrough": [
+                "It concerns the submitted data shape.",
+                "Consider the alternative “Only in the publish permissions”. Permissions do not validate field contents.",
+                "What should authorize evaluate? Whether the current actor can publish the resolved document. That is the permission check for the precise resource."
+            ],
+            "expectedResult": "In rules or a dedicated input validator",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "The actor is permitted but sends a blank title. Which outcome fits?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The actor passes permission but fails the input contract.",
+                "Consider the alternative “Publication because the actor has access”. Permission does not bypass rules."
+            ],
+            "expectedResult": "A validation failure without publication",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 6. Classify the four combinations of permission and validation without running the action for a rejected request.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction decision(bool $allowed, bool $validInput): string\n{\n    if (false /* replace this condition */) {\n        return 'forbidden';\n    }\n    return $validInput ? 'execute' : 'validation_failed';\n}\nforeach ([[false, false], [false, true], [true, false], [true, true]] as [$allowed, $valid]) {\n    echo decision($allowed, $valid), PHP_EOL;\n}\n",
+            "expected": "forbidden\nforbidden\nvalidation_failed\nexecute",
+            "hint": "Find the missing decision after the policy guard.",
+            "answer": "The original condition is !$allowed. Authorized but invalid becomes validation error; denied requests remain forbidden.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction decision(bool $allowed, bool $validInput): string\n{\n    if (!$allowed) {\n        return 'forbidden';\n    }\n    return $validInput ? 'execute' : 'validation_failed';\n}\nforeach ([[false, false], [false, true], [true, false], [true, true]] as [$allowed, $valid]) {\n    echo decision($allowed, $valid), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "Which data should the action receive?",
+            "hint": "Find the missing decision after the policy guard.",
+            "answer": "An explicit validated payload plus trusted context The mapping protects the action boundary from unintended inputs.",
+            "options": [
+                [
+                    "An explicit validated payload plus trusted context",
+                    true,
+                    "The mapping protects the action boundary from unintended inputs."
+                ],
+                [
+                    "All raw submitted fields",
+                    false,
+                    "Unexpected fields would reach business logic."
+                ],
+                [
+                    "Only the boolean authorization result",
+                    false,
+                    "The action still needs the validated title."
+                ]
+            ],
+            "context": "A publish action uses a FormRequest. The title must be a nonempty string, and publish access depends on the resolved document and current actor."
+        },
+        {
+            "task": "Send a well-formed payload from a user the Form Request denies. What status and database assertion should the test use?",
+            "hint": "The actor passes permission but fails the input contract.",
+            "answer": "Expect the authorization failure response, normally 403, and assert the target row is unchanged.",
+            "context": "A publish action uses a FormRequest. The title must be a nonempty string, and publish access depends on the resolved document and current actor."
+        }
+    ],
+    "points": [
+        "Use FormRequest rules for input shape and authorize/policies for caller permissions.",
+        "Build a validated DTO or explicit payload.",
+        "Enforce inventory/pricing invariants inside the application/domain action with transactional protection, and test both HTTP failures and direct action calls."
+    ]
+}

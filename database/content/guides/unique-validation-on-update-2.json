@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QJ4GV4PFQJV6ECZGEDT",
+    "intro": "Uniqueness during an update must distinguish keeping your own value from taking a value that belongs to another active record. Application validation improves feedback, and a matching database constraint handles races.",
+    "prerequisite": "Define accepted input shape and allowed keys at every level. Test a valid record alongside a missing field, a wrong type and a boundary value.",
+    "previous": [
+        "nested-validation-3",
+        "Review Nested validation"
+    ],
+    "related": [
+        [
+            "custom-validation-rules-0",
+            "Custom validation rules",
+            "Apply a one-day minimum gap to a request date range without rejecting the exact minimum."
+        ],
+        [
+            "accessible-forms-and-validation-feedback",
+            "Accessible forms and validation feedback",
+            "Associate an explicit label and actionable validation message with an invalid email field."
+        ],
+        [
+            "laravel-validation-exam",
+            "Laravel Request Validation Exam",
+            "Validate a nested purchase payload and protect per-account reference uniqueness when requests overlap."
+        ]
+    ],
+    "advanced": {
+        "How do you allow account 42 to retain its email and reject an email held by account 57?": "Authorize account 42 and exclude that model from its own validation query. Use the appropriate uniqueness scope and handle unique-constraint errors for concurrent updates.",
+        "Verification": "A project edits its own slug without changing it. Which record should the organization-scoped uniqueness rule exclude? Exclude the trusted route-bound project being updated. Keep the organization filter and do not take the ignored ID from the body."
+    },
+    "ready": [
+        "Choose the correct update rule for an unchanged account email and a conflict with another record.",
+        "How do you allow account 42 to retain its email and reject an email held by account 57?",
+        "Why keep conflict handling at write time?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose the correct update rule for an unchanged account email and a conflict with another record.",
+            "label": "Unique validation on update in practice",
+            "walkthrough": [
+                "The unchanged value is allowed. The value owned by account 57 remains a conflict.",
+                "Exclude the row being updated, using the already bound model."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What row should be ignored when validating the update?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A team updates project slugs. Slugs are unique per organization, and the project is bound and authorized. One caller keeps its own slug; two others race for a new slug.",
+            "walkthrough": [
+                "Its unchanged value should not conflict with its own row.",
+                "Consider the alternative “Every row in its organization”. That would disable the intended scoped uniqueness check.",
+                "What must match the organization-scoped validator? The database constraint for the same scope and value. The database handles concurrent writes even if two validations pass."
+            ],
+            "expectedResult": "Only the trusted bound project itself",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "The project keeps its current slug and no other row owns it. What should validation do?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The project itself is excluded from the conflict check.",
+                "Consider the alternative “Reject as a duplicate of itself”. That is the update-specific defect."
+            ],
+            "expectedResult": "Pass",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why keep conflict handling at write time?",
+            "hint": "Exclude the row being updated, using the already bound model.",
+            "answer": "Another transaction can act after validation A pre-check does not reserve the value.",
+            "options": [
+                [
+                    "Another transaction can act after validation",
+                    true,
+                    "A pre-check does not reserve the value."
+                ],
+                [
+                    "The database always repeats the application validator verbatim",
+                    false,
+                    "The actual constraint outcome is independent."
+                ],
+                [
+                    "The write no longer uses the resolved organization",
+                    false,
+                    "It still must use trusted scope."
+                ]
+            ],
+            "context": "A team updates project slugs. Slugs are unique per organization, and the project is bound and authorized. One caller keeps its own slug; two others race for a new slug."
+        },
+        {
+            "task": "Two projects in one organization both attempt slug sprint-7 after validation passes. What durable result should the test assert?",
+            "hint": "The project itself is excluded from the conflict check.",
+            "answer": "Exactly one project obtains sprint-7. A database uniqueness constraint prevents the competing write.",
+            "context": "A team updates project slugs. Slugs are unique per organization, and the project is bound and authorized. One caller keeps its own slug; two others race for a new slug."
+        }
+    ],
+    "points": [
+        "Authorize the update and pass the trusted bound user/model to Rule::unique(...)->ignore(...).",
+        "Scope uniqueness if the domain requires it and retain a matching database unique constraint.",
+        "Handle constraint conflicts and test an attacker-supplied ID plus simultaneous updates."
+    ]
+}

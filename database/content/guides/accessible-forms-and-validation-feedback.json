@@ -1,0 +1,119 @@
+{
+    "source": "01M8W3M5W02A2945J56RDVZD3Y",
+    "intro": "Accessible validation helps users identify a field, understand what went wrong, and fix it without relying on color or placeholder text.",
+    "prerequisite": "Define accepted input shape and allowed keys at every level. Test a valid record alongside a missing field, a wrong type and a boundary value.",
+    "previous": [
+        "custom-validation-rules-0",
+        "Review Custom validation rules"
+    ],
+    "related": [
+        [
+            "laravel-validation-exam",
+            "Laravel Request Validation Exam",
+            "Validate a nested purchase payload and protect per-account reference uniqueness when requests overlap."
+        ],
+        [
+            "custom-validation-rules-0",
+            "Custom validation rules",
+            "Apply a one-day minimum gap to a request date range without rejecting the exact minimum."
+        ],
+        [
+            "unique-validation-on-update-2",
+            "Unique validation on update",
+            "Choose the correct update rule for an unchanged account email and a conflict with another record."
+        ]
+    ],
+    "advanced": {
+        "Which relationships should a test check when the email field is invalid?": "Confirm the label points to the input ID and the error text is connected through aria-describedby. Verify the invalid state programmatically and inspect keyboard and assistive technology behavior on the final page.",
+        "Verification": "Associate an explicit label and actionable validation message with an invalid email field. Fixed markup names the email field and associates its error. Structural checks pass, with keyboard and assistive-technology checks documented separately."
+    },
+    "ready": [
+        "Associate an explicit label and actionable validation message with an invalid email field.",
+        "Which relationships should a test check when the email field is invalid?",
+        "Which keyboard check should be performed?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Associate an explicit label and actionable validation message with an invalid email field.",
+            "label": "Accessible forms and validation feedback in practice",
+            "walkthrough": [
+                "The corrected version markup names the email field and associates its error. Structural checks pass, with keyboard and assistive-technology checks documented separately.",
+                "Relying on placeholders or color for both field names and validation failures leaves users without persistent, actionable information."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which change gives the field a stable visible and programmatic name?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A shipping form shows an error next to postalCode. The field currently has only a placeholder, and an error below it has the id postal-error.",
+            "walkthrough": [
+                "The associated label remains available while typing.",
+                "Consider the alternative “A different placeholder color”. The placeholder is not a persistent label.",
+                "How can the inline error be associated with the field? Reference postal-error from aria-describedby on the invalid field. The identifier ties the message text to that input."
+            ],
+            "expectedResult": "A visible label whose for targets the input ID",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "The input error is corrected and revalidated. What should the rendered state do?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Programmatic state should describe the new result.",
+                "Consider the alternative “Keep aria-invalid true forever”. That misrepresents the corrected value."
+            ],
+            "expectedResult": "Clear the invalid state and stop referencing a stale error",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 16 so the program produces the target output. Associate an explicit label and actionable validation message with an invalid email field.",
+            "code": "<?php\ndeclare(strict_types=1);\n\n$html = <<<'HTML'\n<!doctype html>\n<html lang=\"en\">\n<title>Contact settings</title>\n<form>\n<label for=\"email\">Email address</label>\n<input id=\"email\" name=\"email\" type=\"email\" aria-invalid=\"true\" aria-describedby=\"email-error\">\n<p id=\"email-error\">Enter an email address such as name@example.test.</p>\n<button>Save</button>\n</form>\n</html>\nHTML;\n/* TODO: restore the missing statement */\n$document->loadHTML($html);\n$xpath = new DOMXPath($document);\necho trim($xpath->evaluate('string(//label[@for=\"email\"])')), PHP_EOL;\necho $xpath->evaluate('string(//input[@id=\"email\"]/@aria-invalid)'), PHP_EOL;\n$errorId = $xpath->evaluate('string(//input[@id=\"email\"]/@aria-describedby)');\necho trim($document->getElementById($errorId)->textContent), PHP_EOL;\n",
+            "expected": "Email address\ntrue\nEnter an email address such as name@example.test.",
+            "hint": "Relying on placeholders or color for both field names and validation failures leaves users without persistent, actionable information.",
+            "answer": "Restore the statement on line 16 and trace its effect on the result. The corrected version markup names the email field and associates its error. Structural checks pass, with keyboard and assistive-technology checks documented separately.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\n$html = <<<'HTML'\n<!doctype html>\n<html lang=\"en\">\n<title>Contact settings</title>\n<form>\n<label for=\"email\">Email address</label>\n<input id=\"email\" name=\"email\" type=\"email\" aria-invalid=\"true\" aria-describedby=\"email-error\">\n<p id=\"email-error\">Enter an email address such as name@example.test.</p>\n<button>Save</button>\n</form>\n</html>\nHTML;\n$document = new DOMDocument();\n$document->loadHTML($html);\n$xpath = new DOMXPath($document);\necho trim($xpath->evaluate('string(//label[@for=\"email\"])')), PHP_EOL;\necho $xpath->evaluate('string(//input[@id=\"email\"]/@aria-invalid)'), PHP_EOL;\n$errorId = $xpath->evaluate('string(//input[@id=\"email\"]/@aria-describedby)');\necho trim($document->getElementById($errorId)->textContent), PHP_EOL;\n"
+        },
+        {
+            "task": "Which keyboard check should be performed?",
+            "hint": "Relying on placeholders or color for both field names and validation failures leaves users without persistent, actionable information.",
+            "answer": "Tab to the field and the action and verify the focus is visible and order makes sense Keyboard users need to find and correct the field.",
+            "options": [
+                [
+                    "Tab to the field and the action and verify the focus is visible and order makes sense",
+                    true,
+                    "Keyboard users need to find and correct the field."
+                ],
+                [
+                    "Only click the field with the mouse",
+                    false,
+                    "That does not exercise keyboard navigation."
+                ],
+                [
+                    "Remove the button from tab order",
+                    false,
+                    "Users should be able to reach the action."
+                ]
+            ],
+            "context": "A shipping form shows an error next to postalCode. The field currently has only a placeholder, and an error below it has the id postal-error."
+        },
+        {
+            "task": "After submitting an invalid email, which relationship should the DOM test verify between the field and the error message?",
+            "hint": "Programmatic state should describe the new result.",
+            "answer": "The email input references the error element’s ID through aria-describedby. Verify the field also indicates its invalid state where the implementation uses aria-invalid.",
+            "context": "A shipping form shows an error next to postalCode. The field currently has only a placeholder, and an error below it has the id postal-error."
+        }
+    ],
+    "points": [
+        "Give the field a persistent visible label whose for attribute matches the input identifier.",
+        "Keep actionable error text next to the control and use aria-describedby to associate it when the field is invalid.",
+        "Set the invalid state while the error applies and clear it when the error is resolved."
+    ]
+}

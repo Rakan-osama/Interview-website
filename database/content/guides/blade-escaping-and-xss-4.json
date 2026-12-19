@@ -1,0 +1,97 @@
+{
+    "source": "01M7K34QN23PB8JM84JT2A98TQ",
+    "intro": "Blade’s escaped interpolation renders dynamic values as text in ordinary HTML text contexts. Raw HTML rendering preserves markup and belongs to a path that intentionally accepts and sanitizes rich content. URL and script contexts need their own APIs and validation.",
+    "prerequisite": "Identify the output context of each dynamic value. Check escaping, empty states and error rendering with the actual view data.",
+    "related": [
+        [
+            "laravel-blade-exam",
+            "Laravel Blade Exam",
+            "Repair a reusable project badge so its user-entered text always renders as text."
+        ]
+    ],
+    "advanced": {
+        "What Blade expression renders Research & Development <Group> as plain text?": "Use the escaped expression. In rendered HTML the characters are encoded and the DOM text matches the original value.",
+        "Verification": "Design separate interfaces for the ticket heading and announcement body. Render the heading through ordinary escaped interpolation. Pass the announcement through the feature’s supported allowlist sanitizer and reserve the rich renderer for approved output."
+    },
+    "ready": [
+        "Review a greeting template that promises to display a name exactly as text.",
+        "What Blade expression renders Research & Development <Group> as plain text?",
+        "Which test distinguishes correct text rendering from deletion?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Review a greeting template that promises to display a name exactly as text.",
+            "label": "Blade escaping and XSS in practice",
+            "walkthrough": [
+                "The whole name displays as text, including ampersand and angle brackets.",
+                "Inspect the rendered text as well as the source representation used to produce it."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What rendering behavior matches the ticket heading?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A ticket heading is plain text, while an announcement body supports an allowlisted subset of rich formatting. Both currently use one generic “render HTML” helper.",
+            "walkthrough": [
+                "The heading contract can include punctuation that must remain text.",
+                "Consider the alternative “Raw markup interpolation with no separate content policy”. That lets formatting semantics replace literal text.",
+                "Where does the rich-content allowlist belong? At a clearly defined sanitization boundary for that feature. The feature must decide what markup an approved rich value may contain."
+            ],
+            "expectedResult": "Escaped text interpolation",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should a separate template use to embed structured data in JavaScript?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "JavaScript has different syntax and encoding requirements from plain HTML text.",
+                "Consider the alternative “Copy the heading’s HTML text output directly”. Text escaping alone does not serialize a JavaScript value."
+            ],
+            "expectedResult": "The framework’s JavaScript serialization helper",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which test distinguishes correct text rendering from deletion?",
+            "hint": "Inspect the rendered text as well as the source representation used to produce it.",
+            "answer": "Assert the rendered text still contains the original ampersand and angle brackets Preserving data is part of the behavior.",
+            "options": [
+                [
+                    "Assert the rendered text still contains the original ampersand and angle brackets",
+                    true,
+                    "Preserving data is part of the behavior."
+                ],
+                [
+                    "Only assert the heading element exists",
+                    false,
+                    "Its contents could still be incomplete."
+                ],
+                [
+                    "Only check output length is smaller than the input",
+                    false,
+                    "Shorter output does not establish correct rendering."
+                ]
+            ],
+            "context": "A ticket heading is plain text, while an announcement body supports an allowlisted subset of rich formatting. Both currently use one generic “render HTML” helper."
+        },
+        {
+            "task": "The supplied display name contains \"<b>Ada</b>\". What should the browser display in an escaped Blade text context?",
+            "hint": "JavaScript has different syntax and encoding requirements from plain HTML text.",
+            "answer": "It should display the literal characters <b>Ada</b> as text, with no newly created bold element.",
+            "context": "A ticket heading is plain text, while an announcement body supports an allowlisted subset of rich formatting. Both currently use one generic “render HTML” helper."
+        }
+    ],
+    "points": [
+        "Use escaped Blade output for untrusted text.",
+        "Raw directives bypass escaping and require trusted/sanitized HTML with a narrowly defined policy.",
+        "Use appropriate JSON/script serialization rather than concatenation, and test stored/reflected payloads; CSP helps defense in depth but does not replace encoding."
+    ]
+}

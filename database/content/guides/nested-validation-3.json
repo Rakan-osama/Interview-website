@@ -1,0 +1,110 @@
+{
+    "source": "01M7K34QJ78S66GD8XG68038WV",
+    "intro": "Validate both a list and each record inside it. Being an array is only the outer shape; the application also needs bounded lengths, allowed fields, and valid element values.",
+    "prerequisite": "Define accepted input shape and allowed keys at every level. Test a valid record alongside a missing field, a wrong type and a boundary value.",
+    "previous": [
+        "formrequest-rules-and-authorization-1",
+        "Review FormRequest rules and authorization"
+    ],
+    "related": [
+        [
+            "unique-validation-on-update-2",
+            "Unique validation on update",
+            "Choose the correct update rule for an unchanged account email and a conflict with another record."
+        ],
+        [
+            "custom-validation-rules-0",
+            "Custom validation rules",
+            "Apply a one-day minimum gap to a request date range without rejecting the exact minimum."
+        ],
+        [
+            "accessible-forms-and-validation-feedback",
+            "Accessible forms and validation feedback",
+            "Associate an explicit label and actionable validation message with an invalid email field."
+        ]
+    ],
+    "advanced": {
+        "Why does checking that items is a nonempty array leave the order invalid?": "Each row still needs only the allowed fields, a valid product identifier and a positive quantity. Use wildcard validation and resolve authorized products separately."
+    },
+    "ready": [
+        "Accept one to three rows containing a valid product ID and positive quantity.",
+        "Why does checking that items is a nonempty array leave the order invalid?",
+        "What should decide whether duplicate product rows are combined?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Accept one to three rows containing a valid product ID and positive quantity.",
+            "label": "Nested validation in practice",
+            "walkthrough": [
+                "The initial version accepts the zero quantity. The corrected version rejects it.",
+                "Add rules for items.* and the values beneath each item."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What must be checked in addition to requiring items to be an array?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A batch restock request takes 1–3 rows. Each row must have product_id and positive quantity. The application accepts only those columns.",
+            "walkthrough": [
+                "An outer shape check says little about each element.",
+                "Consider the alternative “Only the top-level request size in bytes”. Small requests can still contain invalid rows.",
+                "Where is a maximum of three rows enforced? On the list itself. The count bound is independent of each row’s validity."
+            ],
+            "expectedResult": "Every row’s allowed keys and individual field values",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "There are two rows, but the second quantity is zero. What should the batch validator return?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The list size passes, but an element rule fails.",
+                "Consider the alternative “Success because the first row is valid”. Every submitted row must satisfy the contract."
+            ],
+            "expectedResult": "A validation failure identifying the second row’s quantity",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should decide whether duplicate product rows are combined?",
+            "hint": "Add rules for items.* and the values beneath each item.",
+            "answer": "An explicit domain policy and test Duplicate semantics affect the resulting operation.",
+            "options": [
+                [
+                    "An explicit domain policy and test",
+                    true,
+                    "Duplicate semantics affect the resulting operation."
+                ],
+                [
+                    "The array index order by chance",
+                    false,
+                    "That does not define a stable policy."
+                ],
+                [
+                    "The shape rule alone",
+                    false,
+                    "Valid duplicates can still need a business decision."
+                ]
+            ],
+            "context": "A batch restock request takes 1–3 rows. Each row must have product_id and positive quantity. The application accepts only those columns."
+        },
+        {
+            "task": "A restock request contains two items. The second has quantity 0. Which exact field should the JSON validation response flag?",
+            "hint": "The list size passes, but an element rule fails.",
+            "answer": "Expect an error for items.1.quantity. The first item’s valid quantity and the valid outer list should not hide the second item’s invalid value.",
+            "context": "A batch restock request takes 1–3 rows. Each row must have product_id and positive quantity. The application accepts only those columns."
+        }
+    ],
+    "points": [
+        "Validate array shape, size and allowed keys; validate each product ID and positive quantity, and handle duplicates according to policy.",
+        "Use validated data with an explicit field mapping, compute prices server-side and reject or ignore unknown fields consistently.",
+        "Test nested authorization and oversized arrays."
+    ]
+}

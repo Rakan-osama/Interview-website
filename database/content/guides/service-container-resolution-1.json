@@ -1,0 +1,110 @@
+{
+    "source": "01M7K34QBXANQEB096YKCG8DG5",
+    "intro": "A container can construct concrete classes from their constructor signatures. An interface still needs a binding that tells the container which implementation to use.",
+    "prerequisite": "Distinguish construction from lifetime. Determine whether a resolved dependency can safely outlive the request that first used it.",
+    "related": [
+        [
+            "facade-versus-di-4",
+            "Facade versus DI",
+            "Make the formatter supplied to the report service control its output."
+        ],
+        [
+            "scoped-state-in-workers-5",
+            "Scoped state in workers",
+            "Give each worker lifecycle a fresh context while keeping one instance within that lifecycle."
+        ],
+        [
+            "laravel-service-container-exam",
+            "Laravel Service Container Exam",
+            "Resolve an interface and stop request context from persisting across jobs in the same worker."
+        ]
+    ],
+    "advanced": {
+        "Why can the container find ReportService yet fail to create it?": "It can inspect the service constructor, but cannot choose an implementation for ReportSource until a binding provides one."
+    },
+    "ready": [
+        "Resolve a report service through its ReportSource contract.",
+        "Why can the container find ReportService yet fail to create it?",
+        "How would a unit test avoid writing to disk?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Resolve a report service through its ReportSource contract.",
+            "label": "Service container resolution in practice",
+            "walkthrough": [
+                "The initial version reports an unbound source; fixed returns the memory report.",
+                "Register the contract to implementation binding before calling make."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What does the container need when it reaches ExportStorage?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "php",
+            "content": "final class ExportController { public function __construct(private ExportStorage $storage) {} } // ExportStorage is an interface",
+            "walkthrough": [
+                "The PHP interface cannot be constructed by reflection.",
+                "Consider the alternative “Only a public interface name”. Knowing the name does not identify an adapter.",
+                "Where should the application register the binding? At application composition, such as a service provider. The consumer can remain focused on export behavior."
+            ],
+            "expectedResult": "A binding to a concrete implementation or factory",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Without a binding, what happens while resolving this controller?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The container cannot instantiate ExportStorage.",
+                "Consider the alternative “The controller receives null automatically”. The declaration requires a non-null interface."
+            ],
+            "expectedResult": "Dependency resolution fails",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "How would a unit test avoid writing to disk?",
+            "hint": "Register the contract to implementation binding before calling make.",
+            "answer": "Inject a fake implementing ExportStorage The fake satisfies the contract and keeps side effects under test control.",
+            "options": [
+                [
+                    "Inject a fake implementing ExportStorage",
+                    true,
+                    "The fake satisfies the contract and keeps side effects under test control."
+                ],
+                [
+                    "Make every write to the real storage provider",
+                    false,
+                    "That turns the test into an infrastructure dependency."
+                ],
+                [
+                    "Remove the constructor requirement",
+                    false,
+                    "The export still needs an observable destination."
+                ]
+            ],
+            "context": "",
+            "evidence": "final class ExportController { public function __construct(private ExportStorage $storage) {} } // ExportStorage is an interface",
+            "language": "php"
+        },
+        {
+            "task": "A test binds FakeReportSource to ReportSource before resolving ReportService. What assertion proves the injection worked?",
+            "hint": "The container cannot instantiate ExportStorage.",
+            "answer": "Assert ReportService produces the result from the fake. A separate service test can pass the fake directly to separate container wiring from service logic.",
+            "context": "",
+            "evidence": "final class ExportController { public function __construct(private ExportStorage $storage) {} } // ExportStorage is an interface",
+            "language": "php"
+        }
+    ],
+    "points": [
+        "Concrete classes can often be auto-resolved through reflection when their dependencies are resolvable.",
+        "An interface needs an explicit binding in a provider.",
+        "Use bind for transient resolution, singleton for shared lifetime, or scoped for a request/job lifecycle when appropriate."
+    ]
+}
