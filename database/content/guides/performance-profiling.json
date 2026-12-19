@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFKXVQWFHK9R037PRVC8W",
+    "intro": "A useful profile explains where time, memory, or contention goes for an actual workload. A timing result alone cannot identify a bottleneck. Reproduce first, measure each plausible stage, and compare the same work after a small change.",
+    "prerequisite": "State which decision is being made, who owns the outcome and what evidence will be collected after rollout. Agree on a recovery path before release.",
+    "previous": [
+        "incident-response",
+        "Review Incident Response and Blameless Postmortems"
+    ],
+    "related": [
+        [
+            "cost-engineering",
+            "Cost Engineering and Capacity Economics",
+            "Compare two export worker configurations with different completion counts."
+        ],
+        [
+            "technical-debt",
+            "Technical Debt and Maintainability",
+            "Explain and verify Technical Debt and Maintainability using the supplied trace."
+        ],
+        [
+            "incident-response",
+            "Incident Response and Blameless Postmortems",
+            "Plan the immediate response when a release affects password-reset delivery."
+        ]
+    ],
+    "advanced": {
+        "What can you infer from the repeated timezone allocation in the profile?": "It is a specific candidate to test in the conversion path. Measure the result on multiple export sizes and locales and verify formatting remains correct.",
+        "Verification": "Propose an experiment that distinguishes external wait from application CPU. Measure both across controlled load, capture per-stage spans and CPU samples, change one suspected dependency or workload variable, then compare useful throughput and p95."
+    },
+    "ready": [
+        "Choose a target for optimization from an observed report timeline.",
+        "What can you infer from the repeated timezone allocation in the profile?",
+        "What must remain constant for a fair before/after check?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose a target for optimization from an observed report timeline.",
+            "label": "Performance Profiling and Experiment Design in practice",
+            "walkthrough": [
+                "Repeated formatting is a supported hypothesis. Confirm via controlled before/after profiles and representative load before claiming a general improvement.",
+                "Profilers can reveal repeated work. Measure how much that work matters under the real workload."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which stage is the first likely latency target?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An endpoint’s p95 is 700 ms. A trace shows 500 ms waiting on a rate-limited dependency. A flame graph shows one parser is the hottest application function but uses only 25 ms CPU.",
+            "walkthrough": [
+                "It dominates the observed elapsed interval.",
+                "Consider the alternative “The hottest local function solely because it tops the CPU graph”. Local heat can still be small compared with elapsed wait.",
+                "What evidence could still justify parser work? A separate demonstrated CPU cost or throughput limit under representative concurrency. Latency and compute efficiency can have different bottlenecks."
+            ],
+            "expectedResult": "The dependency wait shown in representative traces",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which evidence is stronger than a single average?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It exposes tails and potential changes in workload or error rate.",
+                "Consider the alternative “An isolated single fastest sample”. It can hide ordinary and slow behavior."
+            ],
+            "expectedResult": "A distribution of useful request outcomes with timing and resource context",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What must remain constant for a fair before/after check?",
+            "hint": "Profilers can reveal repeated work. Measure how much that work matters under the real workload.",
+            "answer": "Comparable requests, relevant resources, and cache and load conditions Those can otherwise explain the observed delta.",
+            "options": [
+                [
+                    "Comparable requests, relevant resources, and cache and load conditions",
+                    true,
+                    "Those can otherwise explain the observed delta."
+                ],
+                [
+                    "Only the commit display name",
+                    false,
+                    "It does not describe the execution conditions."
+                ],
+                [
+                    "Only the order of rows in a dashboard",
+                    false,
+                    "That does not isolate cost."
+                ]
+            ],
+            "context": "An endpoint’s p95 is 700 ms. A trace shows 500 ms waiting on a rate-limited dependency. A flame graph shows one parser is the hottest application function but uses only 25 ms CPU."
+        },
+        {
+            "task": "A report spends 760 ms in a database query and 40 ms rendering. Which component should the next profiling experiment isolate?",
+            "hint": "It exposes tails and potential changes in workload or error rate.",
+            "answer": "Profile the database query, including its plan and rows processed. It dominates the measured path.",
+            "context": "An endpoint’s p95 is 700 ms. A trace shows 500 ms waiting on a rate-limited dependency. A flame graph shows one parser is the hottest application function but uses only 25 ms CPU."
+        }
+    ],
+    "points": [
+        "Repeated formatting is a supported hypothesis.",
+        "Confirm via controlled before/after profiles and representative load before claiming a general improvement.",
+        "Distinguish measured wall time from CPU and overlapping intervals."
+    ]
+}

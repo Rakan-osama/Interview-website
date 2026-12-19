@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFKY8K5ABW4XC1CBV1X8K",
+    "intro": "Track cost per useful outcome alongside total spend. Total cost can rise when demand grows even as each completed job becomes cheaper. Choose a denominator customers value, and keep quality and reliability constraints visible.",
+    "prerequisite": "State which decision is being made, who owns the outcome and what evidence will be collected after rollout. Agree on a recovery path before release.",
+    "previous": [
+        "performance-profiling",
+        "Review Performance Profiling and Experiment Design"
+    ],
+    "related": [
+        [
+            "technical-debt",
+            "Technical Debt and Maintainability",
+            "Explain and verify Technical Debt and Maintainability using the supplied trace."
+        ],
+        [
+            "performance-profiling",
+            "Performance Profiling and Experiment Design",
+            "Choose a target for optimization from an observed report timeline."
+        ],
+        [
+            "incident-response",
+            "Incident Response and Blameless Postmortems",
+            "Plan the immediate response when a release affects password-reset delivery."
+        ]
+    ],
+    "advanced": {
+        "Which run had the lower unit cost?": "B costs 150 / 10,000 = 0.015 per export. A costs 120 / 6,000 = 0.020. B had lower unit cost and higher total spending under the observed demand.",
+        "Verification": "State the denominator and compare cost and quality. Use valid delivered reports meeting the service contract. Include attributable direct and shared work including retries. Compare costs per useful report and confirm the service targets at each tested load."
+    },
+    "ready": [
+        "Compare two export worker configurations with different completion counts.",
+        "Which run had the lower unit cost?",
+        "Why avoid counting failed attempts as useful output?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Compare two export worker configurations with different completion counts.",
+            "label": "Cost Engineering and Capacity Economics in practice",
+            "walkthrough": [
+                "Cost per valid export is 0.020 for A and 0.015 for B, a 25% lower unit cost. B costs more overall in this run. The future workload shapes the decision.",
+                "Put the units in the calculation before comparing ratios."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What is the unit cost of B?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Release A costs 90 credits for 3,000 accepted reports. Release B costs 108 credits for 4,500 accepted reports. Both meet latency and accuracy targets under that workload.",
+            "walkthrough": [
+                "108 divided by 4,500 is 0.024.",
+                "Consider the alternative “0.036 credits per accepted report”. This divides B cost by A’s count.",
+                "How does B compare with A on this measurement? B has 20% lower unit cost, alongside higher total spend. A is 0.030, B is 0.024, with different volume."
+            ],
+            "expectedResult": "0.024 credits per accepted report",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What else must be checked before switching?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A cheaper unit at one workload can hide unacceptable trade-offs elsewhere.",
+                "Consider the alternative “Only the provider’s billed total without service measurements”. The output and service policy matter."
+            ],
+            "expectedResult": "Representative traffic levels, quality targets and cost allocation",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why avoid counting failed attempts as useful output?",
+            "hint": "Put the units in the calculation before comparing ratios.",
+            "answer": "Retries consume resources without necessarily providing another successful report The denominator should represent delivered value.",
+            "options": [
+                [
+                    "Retries consume resources without necessarily providing another successful report",
+                    true,
+                    "The denominator should represent delivered value."
+                ],
+                [
+                    "Failure never has any infrastructure cost",
+                    false,
+                    "Failures can contribute to numerator costs."
+                ],
+                [
+                    "Cost should use only raw HTTP request counts",
+                    false,
+                    "Requests can differ widely in usefulness and outcomes."
+                ]
+            ],
+            "context": "Release A costs 90 credits for 3,000 accepted reports. Release B costs 108 credits for 4,500 accepted reports. Both meet latency and accuracy targets under that workload."
+        },
+        {
+            "task": "Configuration A costs 12 dollars per hour and completes 600 jobs. B costs 18 dollars and completes 1,200. Which costs less per completed job?",
+            "hint": "A cheaper unit at one workload can hide unacceptable trade-offs elsewhere.",
+            "answer": "B costs 1.5 cents per job versus 2 cents for A.",
+            "context": "Release A costs 90 credits for 3,000 accepted reports. Release B costs 108 credits for 4,500 accepted reports. Both meet latency and accuracy targets under that workload."
+        }
+    ],
+    "points": [
+        "Cost per valid export is 0.020 for A and 0.015 for B, a 25% lower unit cost.",
+        "B costs more overall in this run.",
+        "The future workload shapes the decision."
+    ]
+}

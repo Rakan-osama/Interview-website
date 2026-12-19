@@ -1,0 +1,111 @@
+{
+    "source": "01M94CAEYBT59JWA73QG9K6VHX",
+    "intro": "Technical debt describes a design compromise whose future change cost must be managed. Distinguish a deliberate trade-off from a correctness defect, record its consequences and use observed change friction to prioritize repayment.",
+    "prerequisite": "State which decision is being made, who owns the outcome and what evidence will be collected after rollout. Agree on a recovery path before release.",
+    "previous": [
+        "cost-engineering",
+        "Review Cost Engineering and Capacity Economics"
+    ],
+    "related": [
+        [
+            "cost-engineering",
+            "Cost Engineering and Capacity Economics",
+            "Compare two export worker configurations with different completion counts."
+        ],
+        [
+            "performance-profiling",
+            "Performance Profiling and Experiment Design",
+            "Choose a target for optimization from an observed report timeline."
+        ],
+        [
+            "incident-response",
+            "Incident Response and Blameless Postmortems",
+            "Plan the immediate response when a release affects password-reset delivery."
+        ]
+    ],
+    "advanced": {
+        "What gives the team evidence to prioritize this cleanup?": "A provider change required three updates and produced a missed behavior change. Measure recurrence and repair cost, then test a shared contract across all three features.",
+        "Verification": "How would you sequence the cleanup and fee change to preserve reviewability? Separate the behavior change from the refactor. Capture the current fee examples, agree on the new rounding requirement and verify each step independently."
+    },
+    "ready": [
+        "Explain and verify Technical Debt and Maintainability using the supplied trace.",
+        "What gives the team evidence to prioritize this cleanup?",
+        "Which quality improves if a change needs fewer coordinated edits across modules?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Explain and verify Technical Debt and Maintainability using the supplied trace.",
+            "label": "Technical Debt and Maintainability in practice",
+            "walkthrough": [
+                "Centralize the stable provider translation behind its owner and characterize current outcomes before changing callers. Measure reduced divergence and review future provider changes through one boundary.",
+                "Do not label every disliked style as debt or perform a broad rewrite without behavior-preserving evidence."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What cost accumulates when a shortcut makes every future invoice change harder?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A proposed cleanup changes fee rounding and class names in the same patch. No tests capture the existing rounding contract.",
+            "walkthrough": [
+                "A compromise carrying an identified future change cost.",
+                "Consider the alternative “characterization test”. Records current observable behavior before restructuring.",
+                "What protects current behavior before changing an undocumented calculation? characterization test. Records current observable behavior before restructuring."
+            ],
+            "expectedResult": "debt",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which explicit condition can make removal of a temporary adapter mandatory?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Evidence that the compromise now costs more than fixing it.",
+                "Consider the alternative “debt”. A compromise carrying an identified future change cost."
+            ],
+            "expectedResult": "repayment trigger",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which quality improves if a change needs fewer coordinated edits across modules?",
+            "hint": "Do not label every disliked style as debt or perform a broad rewrite without behavior-preserving evidence.",
+            "answer": "maintainability The effort and risk of understanding and changing behavior.",
+            "options": [
+                [
+                    "maintainability",
+                    true,
+                    "The effort and risk of understanding and changing behavior."
+                ],
+                [
+                    "repayment trigger",
+                    false,
+                    "Evidence that the compromise now costs more than fixing it."
+                ],
+                [
+                    "debt",
+                    false,
+                    "A compromise carrying an identified future change cost."
+                ]
+            ],
+            "context": "A proposed cleanup changes fee rounding and class names in the same patch. No tests capture the existing rounding contract."
+        },
+        {
+            "task": "Two line items each generate a half-cent fee. With half-up rounding, does rounding each item match rounding the total?",
+            "hint": "Evidence that the compromise now costs more than fixing it.",
+            "answer": "The per-item sum is two cents. Rounding the combined fee yields one cent. Rounding discards fractional information before addition in the first policy.",
+            "context": "A proposed cleanup changes fee rounding and class names in the same patch. No tests capture the existing rounding contract."
+        }
+    ],
+    "points": [
+        "Centralize the stable provider translation behind its owner and characterize current outcomes before changing callers.",
+        "Measure reduced divergence and review future provider changes through one boundary.",
+        "Do not label every disliked style as debt or perform a broad rewrite without behavior-preserving evidence."
+    ]
+}

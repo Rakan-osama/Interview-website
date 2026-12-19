@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFKXHPMY1FGCBPGSAGAGR",
+    "intro": "Incident response prioritizes reducing current harm and verifying recovery, while a later investigation explains contributing conditions. Give decisions an owner and report confirmed impact, uncertain work and the next update time.",
+    "prerequisite": "State which decision is being made, who owns the outcome and what evidence will be collected after rollout. Agree on a recovery path before release.",
+    "previous": [
+        "safe-deployment",
+        "Review Safe Deployments, Feature Flags and Database Migrations"
+    ],
+    "related": [
+        [
+            "performance-profiling",
+            "Performance Profiling and Experiment Design",
+            "Choose a target for optimization from an observed report timeline."
+        ],
+        [
+            "cost-engineering",
+            "Cost Engineering and Capacity Economics",
+            "Compare two export worker configurations with different completion counts."
+        ],
+        [
+            "technical-debt",
+            "Technical Debt and Maintainability",
+            "Explain and verify Technical Debt and Maintainability using the supplied trace."
+        ]
+    ],
+    "advanced": {
+        "Why should the incident commander avoid treating all timed-out messages as failed sends?": "Some sends may have been accepted before the caller lost the response. Keep the operation references, reconcile feedback, and apply the established reset and retry rules before issuing additional messages.",
+        "Verification": "Draft a concise incident update and the next concrete decision. State scope and impact, note the targeted fallback, indicate recovery validation and unresolved work, and give the responsible role and next update time."
+    },
+    "ready": [
+        "Plan the immediate response when a release affects password-reset delivery.",
+        "Why should the incident commander avoid treating all timed-out messages as failed sends?",
+        "Which signal verifies mitigation?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Plan the immediate response when a release affects password-reset delivery.",
+            "label": "Incident Response and Blameless Postmortems in practice",
+            "walkthrough": [
+                "Route affected new requests to the known-good adapter, verify user outcomes, and reconcile uncertain old attempts without claiming either failure or success prematurely.",
+                "Separately track mitigating new traffic and completing previously affected operations."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which immediate action best reduces active impact?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A new exporter fails for one large customer cohort. The team can disable the new engine only for that cohort. Some outstanding jobs have unknown outputs.",
+            "walkthrough": [
+                "The change is bounded and reversible.",
+                "Consider the alternative “Wait for a complete root-cause proof before mitigating”. Known harm continues while evidence is collected.",
+                "What should an incident update say about unknown jobs? Their outcomes remain under reconciliation with a defined next update. The team can report exact limits of evidence."
+            ],
+            "expectedResult": "Disable the new engine for affected customers and verify the known route",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which follow-up could prevent the export failure from recurring?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It can be delivered and verified.",
+                "Consider the alternative “A request that everyone be more attentive”. It does not change the system or verify improvement."
+            ],
+            "expectedResult": "An owned reproduction and safeguard with an observable acceptance criterion",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which signal verifies mitigation?",
+            "hint": "Separately track mitigating new traffic and completing previously affected operations.",
+            "answer": "Affected customer successes return toward baseline under real traffic This measures user experience.",
+            "options": [
+                [
+                    "Affected customer successes return toward baseline under real traffic",
+                    true,
+                    "This measures user experience."
+                ],
+                [
+                    "Only an operator toggled the flag",
+                    false,
+                    "The resulting behavior still needs verification."
+                ],
+                [
+                    "Only the incident’s ticket status changed",
+                    false,
+                    "That is not a recovery measurement."
+                ]
+            ],
+            "context": "A new exporter fails for one large customer cohort. The team can disable the new engine only for that cohort. Some outstanding jobs have unknown outputs."
+        },
+        {
+            "task": "A release stops password-reset email from being queued and rollback is ready. What first action reduces the impact?",
+            "hint": "It can be delivered and verified.",
+            "answer": "Roll back or disable the failing release path, then verify a new reset request reaches the queue.",
+            "context": "A new exporter fails for one large customer cohort. The team can disable the new engine only for that cohort. Some outstanding jobs have unknown outputs."
+        }
+    ],
+    "points": [
+        "Route affected new requests to the known-good adapter, verify user outcomes, and reconcile uncertain old attempts without claiming either failure or success prematurely.",
+        "Limit ongoing impact with a reversible action.",
+        "Preserve a safe method of reconciling unknown sends."
+    ]
+}
