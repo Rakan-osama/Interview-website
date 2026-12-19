@@ -1,0 +1,119 @@
+{
+    "source": "01M7K34QXFHPRXH7110FJQSFQT",
+    "intro": "An optimization must preserve the stated result. Establish an independent behavioral oracle first, especially for cases that a changed algorithm handles differently. Then measure cost against the preserved behavior.",
+    "prerequisite": "Separate the claim from its assumptions. Look for a counterexample, then check the units and plausible upper and lower bounds of the result.",
+    "previous": [
+        "probability-versus-guarantee-3",
+        "Review Probability versus guarantee"
+    ],
+    "related": [
+        [
+            "probability-versus-guarantee-3",
+            "Probability versus guarantee",
+            "Separate two release statements that use fundamentally different evidence."
+        ],
+        [
+            "capacity-estimate-with-units-2",
+            "Capacity estimate with units",
+            "Estimate raw event storage and peak ingest for a seven-day retention policy."
+        ],
+        [
+            "set-identity-and-uniqueness-1",
+            "Set identity and uniqueness",
+            "Specify the identity key for invoice numbers that may recur across organizations."
+        ]
+    ],
+    "advanced": {
+        "How should you evaluate a faster invoice filter that keeps the last copy of a reference?": "Use a regression with repeated IDs and distinct payloads, then keep the earliest row and source order. Compare performance after equivalence is established for required inputs.",
+        "Verification": "Write the required behavioral oracle before benchmarking. Use a known initial row, commit a new balance, and require the next read to reflect that value under the stated contract. Check unaffected and denied cases as applicable."
+    },
+    "ready": [
+        "Review a faster invoice filter that changes which duplicate reference is returned.",
+        "How should you evaluate a faster invoice filter that keeps the last copy of a reference?",
+        "What should be the source for expected results?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Review a faster invoice filter that changes which duplicate reference is returned.",
+            "label": "Correctness before optimization in practice",
+            "walkthrough": [
+                "The candidate violates the first-row contract. A first-write map can preserve semantics while keeping the faster membership path.",
+                "Equal counts and key order can still conceal changed payloads."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What must the team establish before accepting faster reads?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A report exporter replaces a scan with a cache of account balances. Benchmarks use accounts with no recent changes. In reality the contract requires the current balance after every committed update.",
+            "walkthrough": [
+                "Timing gains cannot change which value the feature promises.",
+                "Consider the alternative “Only the median response time improves”. A faster stale result can still fail.",
+                "Which workload is missing from the benchmark? Reads immediately following committed balance updates. It exercises the promise most at risk."
+            ],
+            "expectedResult": "The cache returns the current committed value under the intended consistency policy",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "When is it useful to compare multiple workload distributions?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The trade-off can vary with the data distribution.",
+                "Consider the alternative “Only after deciding the cache must win”. The measurement should inform the decision."
+            ],
+            "expectedResult": "After confirming correctness, to estimate benefits with realistic hit and write patterns",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 11 so the program produces the target output. Review a faster invoice filter that changes which duplicate reference is returned.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction firstInvoices(array $rows): array\n{\n    $byReference = [];\n    foreach ($rows as $row) {\n        $byReference[$row['reference']] ??= $row;\n    }\n\n    /* TODO: restore the missing statement */\n}\n\n$rows = [\n    ['reference' => 'A', 'label' => 'original'],\n    ['reference' => 'B', 'label' => 'next'],\n    ['reference' => 'A', 'label' => 'duplicate'],\n];\necho json_encode(array_column(firstInvoices($rows), 'label'), JSON_THROW_ON_ERROR), PHP_EOL;\n",
+            "expected": "[\"original\",\"next\"]",
+            "hint": "Equal counts and key order can still conceal changed payloads.",
+            "answer": "Restore the statement on line 11 and trace its effect on the result. The candidate violates the first-row contract. A first-write map can preserve semantics while keeping the faster membership path.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction firstInvoices(array $rows): array\n{\n    $byReference = [];\n    foreach ($rows as $row) {\n        $byReference[$row['reference']] ??= $row;\n    }\n\n    return array_values($byReference);\n}\n\n$rows = [\n    ['reference' => 'A', 'label' => 'original'],\n    ['reference' => 'B', 'label' => 'next'],\n    ['reference' => 'A', 'label' => 'duplicate'],\n];\necho json_encode(array_column(firstInvoices($rows), 'label'), JSON_THROW_ON_ERROR), PHP_EOL;\n"
+        },
+        {
+            "task": "What should be the source for expected results?",
+            "hint": "Equal counts and key order can still conceal changed payloads.",
+            "answer": "A known committed balance or an independent direct-read reference It verifies underlying business truth.",
+            "options": [
+                [
+                    "A known committed balance or an independent direct-read reference",
+                    true,
+                    "It verifies underlying business truth."
+                ],
+                [
+                    "A second call to the same cached read path",
+                    false,
+                    "Both reads can repeat the same stale result."
+                ],
+                [
+                    "The largest balance in the fixture",
+                    false,
+                    "That does not identify the intended record."
+                ]
+            ],
+            "context": "A report exporter replaces a scan with a cache of account balances. Benchmarks use accounts with no recent changes. In reality the contract requires the current balance after every committed update."
+        },
+        {
+            "task": "Two invoices share reference R1. The public contract returns the newest. What test fixture exposes a faster lookup that returns the oldest?",
+            "hint": "The trade-off can vary with the data distribution.",
+            "answer": "Give both invoices reference R1, distinct IDs and ordered timestamps. Assert the returned ID belongs to the newest invoice.",
+            "context": "A report exporter replaces a scan with a cache of account balances. Benchmarks use accounts with no recent changes. In reality the contract requires the current balance after every committed update."
+        }
+    ],
+    "points": [
+        "Inspect the invalid assumption and define the input contract.",
+        "Differential-test against the simple reference on bounded generated cases, include negative/edge inputs and identify the broken invariant.",
+        "Repair or replace the algorithm, prove its reasoning, then measure complexity and practical resource use."
+    ]
+}

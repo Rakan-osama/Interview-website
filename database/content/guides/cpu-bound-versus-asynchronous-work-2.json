@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QXSS7PSACHMG4BDD5V2",
+    "intro": "A CPU-bound operation spends most time computing. An I/O-bound operation spends much of its time waiting. Asynchronous I/O can overlap waiting, while parallel CPU work needs available execution capacity and bounded concurrency.",
+    "prerequisite": "Distinguish shared resources from private state. Trace which operation can block, which resource it holds while waiting and what lets another operation proceed.",
+    "previous": [
+        "containers-vms-and-resource-limits-1",
+        "Review Containers, VMs and resource limits"
+    ],
+    "related": [
+        [
+            "memory-pressure-during-import-3",
+            "Memory pressure during import",
+            "Write an import in bounded batches and flush the final partial batch."
+        ],
+        [
+            "semaphore-mutex-and-cancellation-4",
+            "Semaphore, mutex and cancellation",
+            "Repair cancellation accounting in a bounded conversion worker pool."
+        ],
+        [
+            "processes-threads",
+            "Processes, Threads and Context Switching",
+            "Explain why a larger runnable pool can raise scheduling overhead without increasing throughput."
+        ]
+    ],
+    "advanced": {
+        "Would a single async loop speed up CPU-heavy encoding in the same way as remote status checks?": "A CPU-heavy callback can occupy the event-loop thread. Use bounded worker processes or appropriate parallel execution. Overlap remote waits within the provider's concurrency ceiling and verify latency, retries and queue depth.",
+        "Verification": "Map both tasks to an implementation strategy and name one bottleneck for each. Use bounded parallel workers for thumbnail CPU work and concurrent nonblocking I/O for metadata, capped by provider capacity. Measure CPU contention and provider wait separately."
+    },
+    "ready": [
+        "Choose execution strategies for image encoding and remote status checks.",
+        "Would a single async loop speed up CPU-heavy encoding in the same way as remote status checks?",
+        "Why does wrapping a thumbnail calculation in a promise not automatically speed it up?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose execution strategies for image encoding and remote status checks.",
+            "label": "CPU-bound versus asynchronous work in practice",
+            "walkthrough": [
+                "CPU-heavy encoding can use parallel workers within measured CPU capacity. Status checks can overlap network waiting within the provider and deadline bounds.",
+                "A promise or async wrapper does not reduce the amount of computation."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which workload is primarily CPU-bound?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A PHP service spends 75 ms computing each thumbnail and almost no time waiting. Another endpoint waits on an external metadata call for 400 ms but uses 4 ms CPU.",
+            "walkthrough": [
+                "Most elapsed work is computation.",
+                "Consider the alternative “Metadata retrieval”. Most time is waiting on external I/O.",
+                "What can asynchronous metadata retrieval improve? It can overlap waiting for separate calls under a concurrency bound. The worker can make use of periods that would otherwise be idle."
+            ],
+            "expectedResult": "Thumbnail calculation",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which policy prevents too many concurrent metadata requests?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Only a controlled number remain in flight.",
+                "Consider the alternative “An unbounded retry loop on every failure”. That can grow offered load."
+            ],
+            "expectedResult": "A bounded concurrency limit and explicit behavior on saturation",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why does wrapping a thumbnail calculation in a promise not automatically speed it up?",
+            "hint": "A promise or async wrapper does not reduce the amount of computation.",
+            "answer": "The same CPU work still runs without additional CPU parallelism Async control flow alone does not reduce computation.",
+            "options": [
+                [
+                    "The same CPU work still runs without additional CPU parallelism",
+                    true,
+                    "Async control flow alone does not reduce computation."
+                ],
+                [
+                    "Promises can never carry results",
+                    false,
+                    "They are a valid result abstraction."
+                ],
+                [
+                    "It prevents all long calculations from completing",
+                    false,
+                    "The difference is where computation executes."
+                ]
+            ],
+            "context": "A PHP service spends 75 ms computing each thumbnail and almost no time waiting. Another endpoint waits on an external metadata call for 400 ms but uses 4 ms CPU."
+        },
+        {
+            "task": "One task encodes images continuously. Another mostly waits for a remote status endpoint. Which task is a candidate for bounded I/O concurrency?",
+            "hint": "Only a controlled number remain in flight.",
+            "answer": "The remote status requests. Image encoding is CPU-bound and needs separate capacity planning.",
+            "context": "A PHP service spends 75 ms computing each thumbnail and almost no time waiting. Another endpoint waits on an external metadata call for 400 ms but uses 4 ms CPU."
+        }
+    ],
+    "points": [
+        "Async I/O hides waiting; CPU transformation still needs compute.",
+        "A queue can return a pending resource quickly, process work with bounded workers and expose status/results.",
+        "Measure CPU/memory, set quotas and cancellation semantics, and scale compute only with evidence; do not label enqueue latency as job completion latency."
+    ]
+}

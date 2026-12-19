@@ -1,0 +1,114 @@
+{
+    "source": "01M7K34QX34CSZW486RJSGFVZ8",
+    "intro": "A loop proof needs an invariant, a decreasing measure, and an exit argument. In lower-bound search, values strictly left of `low` are too small, while actual indices at or beyond `high` already qualify. Setting `high = mid` preserves a qualifying candidate.",
+    "prerequisite": "Separate the claim from its assumptions. Look for a counterexample, then check the units and plausible upper and lower bounds of the result.",
+    "related": [
+        [
+            "set-identity-and-uniqueness-1",
+            "Set identity and uniqueness",
+            "Specify the identity key for invoice numbers that may recur across organizations."
+        ],
+        [
+            "capacity-estimate-with-units-2",
+            "Capacity estimate with units",
+            "Estimate raw event storage and peak ingest for a seven-day retention policy."
+        ],
+        [
+            "probability-versus-guarantee-3",
+            "Probability versus guarantee",
+            "Separate two release statements that use fundamentally different evidence."
+        ]
+    ],
+    "advanced": {
+        "Why does high = mid - 1 break lower bound in a half-open search?": "It can turn the sentinel boundary into an index whose value is still too small and skip the earliest qualifying midpoint. Narrow to high = mid when the midpoint qualifies. Compare the implementation with an independent linear oracle."
+    },
+    "ready": [
+        "Repair a binary search that throws away its earliest qualifying midpoint.",
+        "Why does high = mid - 1 break lower bound in a half-open search?",
+        "What proves termination?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Repair a binary search that throws away its earliest qualifying midpoint.",
+            "label": "Prove lower-bound search in practice",
+            "walkthrough": [
+                "The initial version skips the first qualifying index. The repair agrees with the independent scan and returns the length for an absent upper result.",
+                "A qualifying midpoint may itself be the answer even after the search interval narrows."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What is known below low?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A binary search over sorted scores uses bounds low and high, initially 0 and length. It must return the first score at least the target.",
+            "walkthrough": [
+                "They were proved unable to satisfy the predicate.",
+                "Consider the alternative “All those entries are at least target”. Qualifying entries belong on the other side.",
+                "Why does high = mid preserve correctness if the midpoint qualifies? The midpoint remains an upper boundary that can still be the answer. Any first qualifying index must be no greater than mid."
+            ],
+            "expectedResult": "All those entries are strictly below target",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Does matching a small set of examples prove correctness for every valid input?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Both kinds of evidence answer different questions.",
+                "Consider the alternative “Yes, any ten examples prove the general property”. Uncovered cases may still fail."
+            ],
+            "expectedResult": "Examples test implementations; the invariant argument covers the stated input domain",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 10. Repair a binary search that throws away its earliest qualifying midpoint.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction lowerBound(array $values, int $target): int\n{\n    $low = 0;\n    $high = count($values);\n    while ($low < $high) {\n        $mid = $low + intdiv($high - $low, 2);\n        if (false /* replace this condition */) {\n            $low = $mid + 1;\n        } else {\n            $high = $mid;\n        }\n    }\n\n    return $low;\n}\n\n$checked = 0;\nforeach ([[], [1], [1, 3, 3, 7], [2, 4, 5, 8, 8]] as $values) {\n    for ($target = 0; $target <= 9; $target++) {\n        $expected = 0;\n        while ($expected < count($values) && $values[$expected] < $target) {\n            $expected++;\n        }\n        if (lowerBound($values, $target) !== $expected) {\n            throw new LogicException('Lower bound disagrees with linear oracle');\n        }\n        $checked++;\n    }\n}\necho 'Oracle comparisons: ', $checked, PHP_EOL;\necho lowerBound([1, 3, 7], 3), PHP_EOL;\n",
+            "expected": "Oracle comparisons: 40\n1",
+            "hint": "A qualifying midpoint may itself be the answer even after the search interval narrows.",
+            "answer": "The original condition is $values[$mid] < $target. The initial version skips the first qualifying index. The repair agrees with the independent scan and returns the length for an absent upper result.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction lowerBound(array $values, int $target): int\n{\n    $low = 0;\n    $high = count($values);\n    while ($low < $high) {\n        $mid = $low + intdiv($high - $low, 2);\n        if ($values[$mid] < $target) {\n            $low = $mid + 1;\n        } else {\n            $high = $mid;\n        }\n    }\n\n    return $low;\n}\n\n$checked = 0;\nforeach ([[], [1], [1, 3, 3, 7], [2, 4, 5, 8, 8]] as $values) {\n    for ($target = 0; $target <= 9; $target++) {\n        $expected = 0;\n        while ($expected < count($values) && $values[$expected] < $target) {\n            $expected++;\n        }\n        if (lowerBound($values, $target) !== $expected) {\n            throw new LogicException('Lower bound disagrees with linear oracle');\n        }\n        $checked++;\n    }\n}\necho 'Oracle comparisons: ', $checked, PHP_EOL;\necho lowerBound([1, 3, 7], 3), PHP_EOL;\n"
+        },
+        {
+            "task": "What proves termination?",
+            "hint": "A qualifying midpoint may itself be the answer even after the search interval narrows.",
+            "answer": "The nonnegative width high−low strictly decreases each loop iteration Both updates shrink the remaining uncertainty.",
+            "options": [
+                [
+                    "The nonnegative width high−low strictly decreases each loop iteration",
+                    true,
+                    "Both updates shrink the remaining uncertainty."
+                ],
+                [
+                    "The midpoint is always one",
+                    false,
+                    "Its value varies."
+                ],
+                [
+                    "The input has no duplicates",
+                    false,
+                    "The loop can terminate with duplicates."
+                ]
+            ],
+            "context": "A binary search over sorted scores uses bounds low and high, initially 0 and length. It must return the first score at least the target."
+        },
+        {
+            "task": "Find the first value >= 4 in [2, 4, 4, 8]. What zero-based index should the regression expect?",
+            "hint": "Both kinds of evidence answer different questions.",
+            "answer": "Expect 1, the earliest satisfying position. Index 2 would find a match while violating the first-match contract.",
+            "context": "A binary search over sorted scores uses bounds low and high, initially 0 and length. It must return the first score at least the target."
+        }
+    ],
+    "points": [
+        "Assume a sorted dense list.",
+        "Maintain that values before low are below target and values at/after high qualify.",
+        "Shrink high-low each iteration with the appropriate mid branch."
+    ]
+}

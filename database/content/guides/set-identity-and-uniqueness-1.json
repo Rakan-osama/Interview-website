@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QX6DAKXJGXR6KP7Z7RX",
+    "intro": "Uniqueness applies to an identity rule. A reference can be globally unique, scoped to an account, or treated differently by state. Encode the agreed identity at the storage boundary where concurrent writes can be checked consistently.",
+    "prerequisite": "Separate the claim from its assumptions. Look for a counterexample, then check the units and plausible upper and lower bounds of the result.",
+    "previous": [
+        "prove-lower-bound-search-0",
+        "Review Prove lower-bound search"
+    ],
+    "related": [
+        [
+            "capacity-estimate-with-units-2",
+            "Capacity estimate with units",
+            "Estimate raw event storage and peak ingest for a seven-day retention policy."
+        ],
+        [
+            "probability-versus-guarantee-3",
+            "Probability versus guarantee",
+            "Separate two release statements that use fundamentally different evidence."
+        ],
+        [
+            "correctness-before-optimization-4",
+            "Correctness before optimization",
+            "Review a faster invoice filter that changes which duplicate reference is returned."
+        ]
+    ],
+    "advanced": {
+        "How do you let two organizations issue INV-10 while rejecting a duplicate within one organization?": "Use a unique key on organization ID and invoice number. Handle a constraint violation in every write path. Agree on normalization and collation before applying the constraint to existing data.",
+        "Verification": "Write the ticket identity invariant and enforce it across entry points. A workspace may have at most one ticket per normalized key. Apply one normalization rule to inputs, enforce composite uniqueness in storage, and handle rejections in each client workflow."
+    },
+    "ready": [
+        "Specify the identity key for invoice numbers that may recur across organizations.",
+        "How do you let two organizations issue INV-10 while rejecting a duplicate within one organization?",
+        "Why describe normalization explicitly?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Specify the identity key for invoice numbers that may recur across organizations.",
+            "label": "Set identity and uniqueness in practice",
+            "walkthrough": [
+                "A composite identity allows the same number in different organizations and forbids two matching identities in one organization.",
+                "List records that look similar but the business considers distinct."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What database uniqueness expresses this rule?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A ticket key is unique within a workspace. `PROJ-7` is permitted once in each workspace, and imported strings are normalized according to a fixed policy.",
+            "walkthrough": [
+                "Both dimensions identify the item.",
+                "Consider the alternative “Unique on normalized ticket key alone”. It would reject legitimate matches across workspaces.",
+                "What bug can an application precheck miss? Two workers observe no existing record and both then insert. The read and mutation can race."
+            ],
+            "expectedResult": "Unique on workspace ID and normalized ticket key",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which two tests together demonstrate scope and uniqueness?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Their outcomes prove the rule is neither too broad nor too narrow.",
+                "Consider the alternative “Use only different keys in one workspace”. That never attempts a collision."
+            ],
+            "expectedResult": "Allow the same key in two workspaces; reject a repeated normalized key within one",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why describe normalization explicitly?",
+            "hint": "List records that look similar but the business considers distinct.",
+            "answer": "It determines which input forms are considered the same identity Different policies can merge or separate variants.",
+            "options": [
+                [
+                    "It determines which input forms are considered the same identity",
+                    true,
+                    "Different policies can merge or separate variants."
+                ],
+                [
+                    "Normalization only changes interface colors",
+                    false,
+                    "It changes the key data used in comparison."
+                ],
+                [
+                    "The database should infer business intent from examples alone",
+                    false,
+                    "Explicit rules are needed."
+                ]
+            ],
+            "context": "A ticket key is unique within a workspace. `PROJ-7` is permitted once in each workspace, and imported strings are normalized according to a fixed policy."
+        },
+        {
+            "task": "Organizations 1 and 2 each have invoice number 17. Which compound identity distinguishes their records?",
+            "hint": "Their outcomes prove the rule is neither too broad nor too narrow.",
+            "answer": "Use organization ID together with invoice number. Number 17 alone is ambiguous.",
+            "context": "A ticket key is unique within a workspace. `PROJ-7` is permitted once in each workspace, and imported strings are normalized according to a fixed policy."
+        }
+    ],
+    "points": [
+        "Define identity with source/tenant scope and an explicit representation/canonicalization policy.",
+        "Preserve distinct identifiers where required and avoid implicit key coercion.",
+        "Use a set only after specifying equality, test collisions and malformed input, and use durable uniqueness when multiple processes write shared data."
+    ]
+}

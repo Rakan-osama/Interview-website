@@ -1,0 +1,107 @@
+{
+    "source": "01M7K34QXK7FPWPRCWW22EHW4N",
+    "intro": "A worker helps only when something can run concurrently. At saturation, adding workers may raise queueing and contention without increasing throughput. Compare saturated resources with completed work and tail latency.",
+    "prerequisite": "Distinguish shared resources from private state. Trace which operation can block, which resource it holds while waiting and what lets another operation proceed.",
+    "related": [
+        [
+            "containers-vms-and-resource-limits-1",
+            "Containers, VMs and resource limits",
+            "Diagnose a container exit and a separate CPU slowdown in a document service."
+        ],
+        [
+            "cpu-bound-versus-asynchronous-work-2",
+            "CPU-bound versus asynchronous work",
+            "Choose execution strategies for image encoding and remote status checks."
+        ],
+        [
+            "memory-pressure-during-import-3",
+            "Memory pressure during import",
+            "Write an import in bounded batches and flush the final partial batch."
+        ]
+    ],
+    "advanced": {
+        "Which worker count should the team try first on the four-vCPU conversion host?": "Four is the best measured starting point. It yields 33 jobs per second and p95 wait of 110 ms. Eight adds one job per second while wait climbs to 280 ms. Test burst behavior and resource headroom before fixing the limit.",
+        "Verification": "Describe a worker ramp and a stopping criterion. Use fixed representative offered load and step worker count while measuring good throughput, tail latency, backlog, CPU, and downstream limits. Stop increasing when useful throughput flattens or the service objective degrades."
+    },
+    "ready": [
+        "Use a measured worker-count ramp to choose a starting configuration.",
+        "Which worker count should the team try first on the four-vCPU conversion host?",
+        "What should a burst check capture?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Use a measured worker-count ramp to choose a starting configuration.",
+            "label": "Worker count and saturation in practice",
+            "walkthrough": [
+                "Four workers are a reasonable starting point. Eight add little throughput and substantially increase tail queue wait.",
+                "Compare useful work completed with both queue delay and resource use."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What likely limits useful added concurrency?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Worker counts 4 and 12 produce 45 and 46 orders/s respectively. At 12, the DB connection pool is full and queue p95 triples.",
+            "walkthrough": [
+                "The pool is saturated while throughput barely moves.",
+                "Consider the alternative “The number of HTTP routes in the service”. There is no supporting evidence.",
+                "Which configuration is a reasonable measured starting point? Four workers, if the stated throughput target and workload are met. It has nearly the same throughput with better tail latency."
+            ],
+            "expectedResult": "The database connection capacity or downstream bottleneck",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What can make scaling up workers effective in a different setup?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Concurrency can use idle resources when it does not overload another stage.",
+                "Consider the alternative “Setting a larger worker count in documentation”. No runtime condition changes."
+            ],
+            "expectedResult": "Measured spare capacity and independently parallelizable work",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should a burst check capture?",
+            "hint": "Compare useful work completed with both queue delay and resource use.",
+            "answer": "Queue age and recovery time, as well as completion rate and resource usage A stable mean can hide a growing backlog or slow recovery.",
+            "options": [
+                [
+                    "Queue age and recovery time, as well as completion rate and resource usage",
+                    true,
+                    "A stable mean can hide a growing backlog or slow recovery."
+                ],
+                [
+                    "Only whether every worker process exists",
+                    false,
+                    "Process existence does not establish throughput."
+                ],
+                [
+                    "Only one sampled CPU value after idle",
+                    false,
+                    "It omits peak behavior."
+                ]
+            ],
+            "context": "Worker counts 4 and 12 produce 45 and 46 orders/s respectively. At 12, the DB connection pool is full and queue p95 triples."
+        },
+        {
+            "task": "Four workers finish 80 jobs per minute at p95 140 ms. Eight finish 84 at p95 310 ms. The latency target is 200 ms. Which setting qualifies?",
+            "hint": "Concurrency can use idle resources when it does not overload another stage.",
+            "answer": "Four workers meet the supplied latency target. Eight are over the limit.",
+            "context": "Worker counts 4 and 12 produce 45 and 46 orders/s respectively. At 12, the DB connection pool is full and queue p95 triples."
+        }
+    ],
+    "points": [
+        "Classify CPU versus I/O work and measure CPU runnable tasks, memory, database connections, lock waits and downstream limits.",
+        "Reduce or bound concurrency, profile the saturated resource and load-test alternatives.",
+        "More workers do not imply more useful parallelism and can amplify contention."
+    ]
+}

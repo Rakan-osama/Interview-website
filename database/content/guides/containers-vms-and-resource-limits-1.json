@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QXPXKXEWAFEDDNQX6Z2",
+    "intro": "Containers commonly share a host kernel while resource controls constrain their processes. A virtual machine runs its own guest kernel. CPU and memory limits are operating constraints that affect performance and restart behavior even when the host has spare resources.",
+    "prerequisite": "Distinguish shared resources from private state. Trace which operation can block, which resource it holds while waiting and what lets another operation proceed.",
+    "previous": [
+        "worker-count-and-saturation-0",
+        "Review Worker count and saturation"
+    ],
+    "related": [
+        [
+            "cpu-bound-versus-asynchronous-work-2",
+            "CPU-bound versus asynchronous work",
+            "Choose execution strategies for image encoding and remote status checks."
+        ],
+        [
+            "memory-pressure-during-import-3",
+            "Memory pressure during import",
+            "Write an import in bounded batches and flush the final partial batch."
+        ],
+        [
+            "semaphore-mutex-and-cancellation-4",
+            "Semaphore, mutex and cancellation",
+            "Repair cancellation accounting in a bounded conversion worker pool."
+        ]
+    ],
+    "advanced": {
+        "How do you distinguish an OOM termination from a CPU-bound slowdown?": "Inspect termination reasons and memory usage for the first. Inspect throttled duration and CPU limits for the second. Rehearse changes to workload and resource settings separately so the evidence is attributable.",
+        "Verification": "Explain why free host resources do not rule out container resource pressure. Container CPU and memory enforcement applies to the configured workload, separately from unused node capacity. Use throttling and termination evidence to tell the mechanisms apart."
+    },
+    "ready": [
+        "Diagnose a container exit and a separate CPU slowdown in a document service.",
+        "How do you distinguish an OOM termination from a CPU-bound slowdown?",
+        "What commonly distinguishes a VM from a container?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Diagnose a container exit and a separate CPU slowdown in a document service.",
+            "label": "Containers, VMs and resource limits in practice",
+            "walkthrough": [
+                "The configured memory limit can trigger termination even with spare host capacity. CPU quota can explain a slowdown even without a memory breach.",
+                "Inspect the workload’s own limits and observed enforcement rather than assuming the whole node is available to it."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which signal supports a CPU quota explanation for the first worker?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A worker is capped at one CPU despite a host with eight available CPUs. Under load it runs slowly without restarting. Another worker exceeds its memory limit and restarts.",
+            "walkthrough": [
+                "The worker is limited despite nominal host capacity.",
+                "Consider the alternative “A larger label is printed in startup output”. That provides no resource evidence.",
+                "Which evidence most directly supports the other worker exceeding memory limits? The workload reports OOMKilled near its memory limit. It ties termination to the relevant resource boundary."
+            ],
+            "expectedResult": "CPU throttling increases during the slow requests",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which decision is supported after making memory bounded?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Allocation can be changed based on measured behavior.",
+                "Consider the alternative “Always remove all limits after one successful run”. This ignores shared-host resource constraints."
+            ],
+            "expectedResult": "Re-evaluate limits with a representative workload and required headroom",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What commonly distinguishes a VM from a container?",
+            "hint": "Inspect the workload’s own limits and observed enforcement rather than assuming the whole node is available to it.",
+            "answer": "A VM includes a guest kernel while containers commonly use the host kernel Their isolation and operating models differ.",
+            "options": [
+                [
+                    "A VM includes a guest kernel while containers commonly use the host kernel",
+                    true,
+                    "Their isolation and operating models differ."
+                ],
+                [
+                    "Container memory is always unlimited",
+                    false,
+                    "Container limits can be configured."
+                ],
+                [
+                    "A VM cannot run PHP",
+                    false,
+                    "Both environments can run application runtimes."
+                ]
+            ],
+            "context": "A worker is capped at one CPU despite a host with eight available CPUs. Under load it runs slowly without restarting. Another worker exceeds its memory limit and restarts."
+        },
+        {
+            "task": "A container was OOMKilled. A different container stayed up while CPU throttling rose. Which resource should you inspect first for each?",
+            "hint": "Allocation can be changed based on measured behavior.",
+            "answer": "Inspect memory working set and limits for the killed container. Inspect CPU quota and throttling for the live slowdown.",
+            "context": "A worker is capped at one CPU despite a host with eight available CPUs. Under load it runs slowly without restarting. Another worker exceeds its memory limit and restarts."
+        }
+    ],
+    "points": [
+        "Containers commonly share the host kernel while isolating processes; VMs run a guest kernel.",
+        "Inspect cgroup/runtime memory limits and actual process usage for OOM termination.",
+        "Bound concurrency and payloads, minimize privileges and keep durable state in deliberate volumes or external stores."
+    ]
+}

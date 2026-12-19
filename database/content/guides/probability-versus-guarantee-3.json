@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QXCNRRZ1E0D67QD995J",
+    "intro": "A probability or percentile describes observed or modeled frequency. It permits exceptions. A guarantee states behavior that must hold under an explicit scope, such as preventing duplicate committed reservations even when submissions overlap.",
+    "prerequisite": "Separate the claim from its assumptions. Look for a counterexample, then check the units and plausible upper and lower bounds of the result.",
+    "previous": [
+        "capacity-estimate-with-units-2",
+        "Review Capacity estimate with units"
+    ],
+    "related": [
+        [
+            "correctness-before-optimization-4",
+            "Correctness before optimization",
+            "Review a faster invoice filter that changes which duplicate reference is returned."
+        ],
+        [
+            "capacity-estimate-with-units-2",
+            "Capacity estimate with units",
+            "Estimate raw event storage and peak ingest for a seven-day retention policy."
+        ],
+        [
+            "set-identity-and-uniqueness-1",
+            "Set identity and uniqueness",
+            "Specify the identity key for invoice numbers that may recur across organizations."
+        ]
+    ],
+    "advanced": {
+        "Does observing no duplicates across 10,000 requests establish exactly one confirmed reservation per seat?": "It supports the tested interleavings. Enforce the invariant with an appropriate database constraint and transaction and test concurrent writers on the actual engine. Measure the separate availability objective over its agreed period.",
+        "Verification": "Explain the distinction using the two release criteria. Use measured late-delivery frequency for the operational target. Enforce the merchant-scoped reference rule on every relevant built-in storage write and reason about concurrency there."
+    },
+    "ready": [
+        "Separate two release statements that use fundamentally different evidence.",
+        "Does observing no duplicates across 10,000 requests establish exactly one confirmed reservation per seat?",
+        "Which action provides stronger identity enforcement?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Separate two release statements that use fundamentally different evidence.",
+            "label": "Probability versus guarantee in practice",
+            "walkthrough": [
+                "The rate is assessed over eligible observations. The invariant needs a mechanism that enforces it within scope plus tests for risky interleavings.",
+                "State what a successful sample establishes and what the storage mechanism must enforce."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which statement is a rate objective?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A service allows 0.1% late deliveries in a measurement window. It also requires every committed payment reference to be unique within its merchant.",
+            "walkthrough": [
+                "The metric permits a defined fraction that misses the threshold.",
+                "Consider the alternative “A committed reference is unique within its merchant”. That describes an invariant, not a fraction.",
+                "Does a run of 100,000 requests without duplicates alone establish uniqueness? No, it supports confidence but does not cover all possible write interleavings. The mechanism must enforce the guarantee at the authoritative boundary."
+            ],
+            "expectedResult": "At most 0.1% of eligible deliveries may be late",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What evidence is specific to the latency-rate objective?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "These let the team calculate the specified fraction.",
+                "Consider the alternative “A uniqueness exception in one payment”. That tests a different property."
+            ],
+            "expectedResult": "Eligible totals and late counts over the defined interval",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which action provides stronger identity enforcement?",
+            "hint": "State what a successful sample establishes and what the storage mechanism must enforce.",
+            "answer": "Use a unique storage constraint on merchant and reference All relevant writes reach the same check.",
+            "options": [
+                [
+                    "Use a unique storage constraint on merchant and reference",
+                    true,
+                    "All relevant writes reach the same check."
+                ],
+                [
+                    "Increase the sample size only",
+                    false,
+                    "Larger samples are still observations."
+                ],
+                [
+                    "Log the reference after a successful write",
+                    false,
+                    "Logging does not constrain concurrent commits."
+                ]
+            ],
+            "context": "A service allows 0.1% late deliveries in a measurement window. It also requires every committed payment reference to be unique within its merchant."
+        },
+        {
+            "task": "A build passed unit tests. What evidence would separately support the claim that real production users completed the new flow?",
+            "hint": "These let the team calculate the specified fraction.",
+            "answer": "Observe a production completion metric or equivalent workflow outcome tied to the new flow. Unit tests do not measure live usage.",
+            "context": "A service allows 0.1% late deliveries in a measurement window. It also requires every committed payment reference to be unique within its merchant."
+        }
+    ],
+    "points": [
+        "Evaluate collision probability under generation and volume assumptions, including implementation faults and retries.",
+        "Keep a matching uniqueness constraint or collision handling when identity correctness matters.",
+        "Distinguish accidental identifier collision from duplicate business requests; probabilistic rarity does not eliminate idempotency requirements."
+    ]
+}

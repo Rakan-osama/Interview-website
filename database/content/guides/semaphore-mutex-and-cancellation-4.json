@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QY22GPY048BP3E700Q2",
+    "intro": "A mutex grants exclusive access to a critical section. A semaphore allows up to a fixed number of operations concurrently. A cancelled operation releases only a permit it actually acquired, and every successful acquisition needs one release.",
+    "prerequisite": "Distinguish shared resources from private state. Trace which operation can block, which resource it holds while waiting and what lets another operation proceed.",
+    "previous": [
+        "memory-pressure-during-import-3",
+        "Review Memory pressure during import"
+    ],
+    "related": [
+        [
+            "processes-threads",
+            "Processes, Threads and Context Switching",
+            "Explain why a larger runnable pool can raise scheduling overhead without increasing throughput."
+        ],
+        [
+            "virtual-memory",
+            "Stack, Heap and Virtual Memory",
+            "Distinguish a file mapping, resident pages and values retained by application code."
+        ],
+        [
+            "file-descriptors",
+            "File Descriptors and Blocking I/O",
+            "Explain descriptor exhaustion and verify cleanup on return and exception."
+        ]
+    ],
+    "advanced": {
+        "What cleanup should run for cancellation before versus after acquiring a conversion slot?": "Release once if acquisition succeeded, including when processing is interrupted. A waiting operation that never acquired leaves the count unchanged. Hold the result mutex only during its shared update.",
+        "Verification": "Describe the ownership rule for waiting, acquired, and transferred work. A successful acquisition creates responsibility to release once when the protected activity ends. A cancelled waiter owns nothing. If ownership is transferred, record the transfer so only the new owner releases."
+    },
+    "ready": [
+        "Repair cancellation accounting in a bounded conversion worker pool.",
+        "What cleanup should run for cancellation before versus after acquiring a conversion slot?",
+        "Which primitive fits one mutation of a shared result list?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Repair cancellation accounting in a bounded conversion worker pool.",
+            "label": "Semaphore, mutex and cancellation in practice",
+            "walkthrough": [
+                "A releases one acquired permit after cleanup. B releases none. Admission never allows more than three active operations.",
+                "Cleanup needs to know whether acquisition succeeded before trying to release."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What invariant did cleanup violate?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An integration allows at most two simultaneous calls. A waiting task is cancelled and cleanup increments the permit count as though it had acquired. Three active calls are later observed.",
+            "walkthrough": [
+                "Releasing adds available capacity without reducing actual active work.",
+                "Consider the alternative “Cancellation should always call the provider”. A cancelled waiter has no reason to make a call.",
+                "Which primitive expresses at most two active calls? A semaphore with two permits. Two successful acquisitions can coexist."
+            ],
+            "expectedResult": "It released a permit that the task never acquired",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test detects a double release after a failure path?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Any inflated capacity becomes visible in the next batch.",
+                "Consider the alternative “Run only one successful call”. It never exercises failure cleanup or competition."
+            ],
+            "expectedResult": "Force an error after acquisition, then admit competing tasks and assert the original maximum",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which primitive fits one mutation of a shared result list?",
+            "hint": "Cleanup needs to know whether acquisition succeeded before trying to release.",
+            "answer": "A mutex scoped to that list’s critical section Mutations need exclusive access.",
+            "options": [
+                [
+                    "A mutex scoped to that list’s critical section",
+                    true,
+                    "Mutations need exclusive access."
+                ],
+                [
+                    "A semaphore with ten permits",
+                    false,
+                    "Many writers could still enter together."
+                ],
+                [
+                    "The cancellation flag without synchronization",
+                    false,
+                    "A cancellation flag does not protect a shared list."
+                ]
+            ],
+            "context": "An integration allows at most two simultaneous calls. A waiting task is cancelled and cleanup increments the permit count as though it had acquired. Three active calls are later observed."
+        },
+        {
+            "task": "A pool has two occupied slots. One job is canceled and exits. What should happen to a third queued job?",
+            "hint": "Any inflated capacity becomes visible in the next batch.",
+            "answer": "It should start when the canceled job releases its slot. The final slot count must stay within the configured limit.",
+            "context": "An integration allows at most two simultaneous calls. A waiting task is cancelled and cleanup increments the permit count as though it had acquired. Three active calls are later observed."
+        }
+    ],
+    "points": [
+        "Use a bounded concurrency mechanism for provider calls, a mutex only for appropriate shared local critical state, and a shared coordinator when multiple processes must coordinate.",
+        "Apply a deadline and explicit partial-failure policy.",
+        "Cancellation stops or abandons local work but cannot guarantee reversal of a request already processed remotely."
+    ]
+}

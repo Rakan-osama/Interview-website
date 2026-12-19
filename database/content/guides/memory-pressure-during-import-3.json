@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QXXN772450ZH6K6XS9G",
+    "intro": "A generator can produce one record at a time. The consumer must keep memory bounded too. Accumulating every transformed row recreates the same growth as eagerly loading the input.",
+    "prerequisite": "Distinguish shared resources from private state. Trace which operation can block, which resource it holds while waiting and what lets another operation proceed.",
+    "previous": [
+        "cpu-bound-versus-asynchronous-work-2",
+        "Review CPU-bound versus asynchronous work"
+    ],
+    "related": [
+        [
+            "semaphore-mutex-and-cancellation-4",
+            "Semaphore, mutex and cancellation",
+            "Repair cancellation accounting in a bounded conversion worker pool."
+        ],
+        [
+            "processes-threads",
+            "Processes, Threads and Context Switching",
+            "Explain why a larger runnable pool can raise scheduling overhead without increasing throughput."
+        ],
+        [
+            "virtual-memory",
+            "Stack, Heap and Virtual Memory",
+            "Distinguish a file mapping, resident pages and values retained by application code."
+        ]
+    ],
+    "advanced": {
+        "Why does reading through a generator still exhaust memory when code appends every row to one array?": "The consumer materializes the entire stream. Write full batches and clear them, then write any final remainder. Audit input buffering and writer behavior as well."
+    },
+    "ready": [
+        "Write an import in bounded batches and flush the final partial batch.",
+        "Why does reading through a generator still exhaust memory when code appends every row to one array?",
+        "Which case catches a forgotten final flush?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Write an import in bounded batches and flush the final partial batch.",
+            "label": "Memory pressure during import in practice",
+            "walkthrough": [
+                "The initial version writes ten rows in one batch. The corrected version writes batches of 3, 3, 3, and 1.",
+                "Clear the buffer only after handing its content to the writer, and flush any remainder after iteration."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What defeats bounded memory in this design?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An import reads one line at a time but appends every normalized record to a single array before saving. It exceeds the worker memory limit on large files.",
+            "walkthrough": [
+                "Streaming input does not bound a growing output buffer.",
+                "Consider the alternative “The file is read one line at a time”. Incremental reads avoid holding all source rows.",
+                "What repair keeps storage batches useful? Write bounded chunks and release each chunk after an accepted write. The program holds only the current chunk for output."
+            ],
+            "expectedResult": "The consumer retains a normalized copy of every record",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which separate guarantee is needed if a batch can fail after a prior batch commits?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Bounded memory does not establish transaction or retry semantics.",
+                "Consider the alternative “Double the batch size without considering failures”. Size does not define recovery."
+            ],
+            "expectedResult": "Define resume or rollback behavior and prevent duplicate persisted effects",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 6. Write an import in bounded batches and flush the final partial batch.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction importRows(iterable $rows, int $size, callable $write): void\n{\n    if (true /* replace this condition */) {\n        throw new InvalidArgumentException('Positive batch size required');\n    }\n    $batch = [];\n    foreach ($rows as $row) {\n        $batch[] = $row;\n        if (count($batch) === $size) {\n            $write($batch);\n            $batch = [];\n        }\n    }\n    if ($batch !== []) {\n        $write($batch);\n    }\n}\n\nforeach ([10, 0] as $count) {\n    $rows = (static function () use ($count): iterable {\n        for ($id = 1; $id <= $count; $id++) {\n            yield $id;\n        }\n    })();\n    $written = [];\n    importRows($rows, 3, static function (array $batch) use (&$written): void {\n        $written[] = count($batch);\n    });\n    echo json_encode($written, JSON_THROW_ON_ERROR), PHP_EOL;\n}\n",
+            "expected": "[3,3,3,1]\n[]",
+            "hint": "Clear the buffer only after handing its content to the writer, and flush any remainder after iteration.",
+            "answer": "The original condition is $size < 1. The initial version writes ten rows in one batch. The corrected version writes batches of 3, 3, 3, and 1.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction importRows(iterable $rows, int $size, callable $write): void\n{\n    if ($size < 1) {\n        throw new InvalidArgumentException('Positive batch size required');\n    }\n    $batch = [];\n    foreach ($rows as $row) {\n        $batch[] = $row;\n        if (count($batch) === $size) {\n            $write($batch);\n            $batch = [];\n        }\n    }\n    if ($batch !== []) {\n        $write($batch);\n    }\n}\n\nforeach ([10, 0] as $count) {\n    $rows = (static function () use ($count): iterable {\n        for ($id = 1; $id <= $count; $id++) {\n            yield $id;\n        }\n    })();\n    $written = [];\n    importRows($rows, 3, static function (array $batch) use (&$written): void {\n        $written[] = count($batch);\n    });\n    echo json_encode($written, JSON_THROW_ON_ERROR), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "Which case catches a forgotten final flush?",
+            "hint": "Clear the buffer only after handing its content to the writer, and flush any remainder after iteration.",
+            "answer": "A file with a record count that is not divisible by batch size A residual partial batch must be written.",
+            "options": [
+                [
+                    "A file with a record count that is not divisible by batch size",
+                    true,
+                    "A residual partial batch must be written."
+                ],
+                [
+                    "Only an exact multiple of batch size",
+                    false,
+                    "There is no residual buffer."
+                ],
+                [
+                    "Only a file containing no data rows",
+                    false,
+                    "The correct result is no insert."
+                ]
+            ],
+            "context": "An import reads one line at a time but appends every normalized record to a single array before saving. It exceeds the worker memory limit on large files."
+        },
+        {
+            "task": "An import batches 101 rows in chunks of 50. What write batch sizes should its regression test assert?",
+            "hint": "Bounded memory does not establish transaction or retry semantics.",
+            "answer": "50, 50, and 1. End-of-input must flush the remainder.",
+            "context": "An import reads one line at a time but appends every normalized record to a single array before saving. It exceeds the worker memory limit on large files."
+        }
+    ],
+    "points": [
+        "Inspect retained arrays, error buffers, ORM identity/relationship state, caches and large batches.",
+        "Measure peak RSS per batch, bound retained state and persist checkpoints.",
+        "Release unnecessary references and test long runs and restart recovery."
+    ]
+}

@@ -1,0 +1,119 @@
+{
+    "source": "01M7K34QX955P9QZNP6THZRSWA",
+    "intro": "Capacity estimates become easier to check when units are written down. Multiply rate by bytes per event to get throughput. Multiply by retention duration to estimate stored bytes, then account for overhead and the busiest operating conditions.",
+    "prerequisite": "Separate the claim from its assumptions. Look for a counterexample, then check the units and plausible upper and lower bounds of the result.",
+    "previous": [
+        "set-identity-and-uniqueness-1",
+        "Review Set identity and uniqueness"
+    ],
+    "related": [
+        [
+            "probability-versus-guarantee-3",
+            "Probability versus guarantee",
+            "Separate two release statements that use fundamentally different evidence."
+        ],
+        [
+            "correctness-before-optimization-4",
+            "Correctness before optimization",
+            "Review a faster invoice filter that changes which duplicate reference is returned."
+        ],
+        [
+            "set-identity-and-uniqueness-1",
+            "Set identity and uniqueness",
+            "Specify the identity key for invoice numbers that may recur across organizations."
+        ]
+    ],
+    "advanced": {
+        "What raw storage and peak payload throughput follow from 250 average events per second, 1,000 peak and 400 bytes per event?": "Seven days contain 604,800 seconds. Average traffic produces 151.2 million events and 60.48 GB of raw payload. Peak ingest is 400,000 bytes per second before protocol or storage overhead.",
+        "Verification": "Derive throughput and retention estimates with units. Multiply events per second by bytes per event, then by retention seconds for raw bytes. Evaluate replication, overhead, compression, and headroom separately."
+    },
+    "ready": [
+        "Estimate raw event storage and peak ingest for a seven-day retention policy.",
+        "What raw storage and peak payload throughput follow from 250 average events per second, 1,000 peak and 400 bytes per event?",
+        "How should the estimate use a 10× peak that lasts for short bursts?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Estimate raw event storage and peak ingest for a seven-day retention policy.",
+            "label": "Capacity estimate with units in practice",
+            "walkthrough": [
+                "Average is 100,000 bytes/second, peak is 400,000 bytes/second, and raw seven-day storage is 60.48 GB in decimal units.",
+                "Track seconds and bytes explicitly and separate a rate from a stored quantity."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What is the average raw throughput?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A service writes 100 events/second on average. Each event is 500 decimal bytes. Keep 24 hours of data before considering metadata and replication.",
+            "walkthrough": [
+                "Multiply event rate by bytes per event.",
+                "Consider the alternative “5,000 bytes/second”. That is low by a factor of ten.",
+                "What is one day of raw storage? 4.32 GB. 50,000 times 86,400 gives 4.32 billion bytes."
+            ],
+            "expectedResult": "50,000 bytes/second",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What data would refine an initial storage estimate?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "These determine the stored bytes rather than just payload bytes.",
+                "Consider the alternative “Number of test methods only”. It does not affect storage."
+            ],
+            "expectedResult": "Actual encoded event sizes, retention, and measured storage overhead",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 9 so the program produces the target output. Estimate raw event storage and peak ingest for a seven-day retention policy.",
+            "code": "<?php\ndeclare(strict_types=1);\n\n$seconds = 7 * 86400;\n$events = 250 * $seconds;\n$bytes = $events * 400;\necho 'Events: ', $events, PHP_EOL;\necho 'Bytes: ', $bytes, PHP_EOL;\n/* TODO: restore the missing statement */\n",
+            "expected": "Events: 151200000\nBytes: 60480000000\nPeak bytes per second: 400000",
+            "hint": "Track seconds and bytes explicitly and separate a rate from a stored quantity.",
+            "answer": "Restore the statement on line 9 and trace its effect on the result. Average is 100,000 bytes/second, peak is 400,000 bytes/second, and raw seven-day storage is 60.48 GB in decimal units.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\n$seconds = 7 * 86400;\n$events = 250 * $seconds;\n$bytes = $events * 400;\necho 'Events: ', $events, PHP_EOL;\necho 'Bytes: ', $bytes, PHP_EOL;\necho 'Peak bytes per second: ', 1000 * 400, PHP_EOL;\n"
+        },
+        {
+            "task": "How should the estimate use a 10× peak that lasts for short bursts?",
+            "hint": "Track seconds and bytes explicitly and separate a rate from a stored quantity.",
+            "answer": "Size ingest paths and buffering against measured burst duration and throughput Surviving a burst depends on service capacity and queue recovery.",
+            "options": [
+                [
+                    "Size ingest paths and buffering against measured burst duration and throughput",
+                    true,
+                    "Surviving a burst depends on service capacity and queue recovery."
+                ],
+                [
+                    "Multiply the full day of raw storage by 10 without an arrival profile",
+                    false,
+                    "That assumes peak for the entire day."
+                ],
+                [
+                    "Ignore peak because daily average is known",
+                    false,
+                    "Average may hide time-local overload."
+                ]
+            ],
+            "context": "A service writes 100 events/second on average. Each event is 500 decimal bytes. Keep 24 hours of data before considering metadata and replication."
+        },
+        {
+            "task": "A service stores 100 events per second for seven days. Ignoring overhead and compression, how many events are retained?",
+            "hint": "These determine the stored bytes rather than just payload bytes.",
+            "answer": "Retain 60,480,000 events: 100 × 60 × 60 × 24 × 7. Multiply by bytes per event to estimate raw storage.",
+            "context": "A service writes 100 events/second on average. Each event is 500 decimal bytes. Keep 24 hours of data before considering metadata and replication."
+        }
+    ],
+    "points": [
+        "Raw payload is 80×86400×1.5 KB = 10.368 GB/day using decimal units.",
+        "Add indexes, metadata, replication, compression and retention assumptions.",
+        "Model peak versus average rate and validate with representative data measurements."
+    ]
+}
