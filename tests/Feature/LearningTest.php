@@ -11,6 +11,31 @@ class LearningTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_inline_learning_keeps_the_practice_and_completion_controls_independent(): void
+    {
+        $guide = json_decode(file_get_contents(database_path('content/guides/complexity-analysis-0.json')), true);
+        $base = ['title'=>'Complexity analysis', 'position'=>1, 'slug'=>'complexity-analysis-0'];
+        $domain = DB::table('domains')->insertGetId($base);
+        $track = DB::table('tracks')->insertGetId(['domain_id'=>$domain] + $base);
+        $group = DB::table('lesson_groups')->insertGetId(['track_id'=>$track] + $base);
+        DB::table('lessons')->insert($base + [
+            'lesson_group_id'=>$group, 'source_key'=>$guide['source'],
+            'article'=>json_encode([
+                'interview_question'=>'What grows?', 'model_answer'=>'The number of comparisons.',
+                'learning_content'=>json_encode(['definition'=>'Count comparisons.', 'artifacts'=>[[
+                    'content'=>'<?php echo 10;', 'expectedResult'=>'10', 'language'=>'php',
+                ]]]),
+            ]),
+        ]);
+        $path = '/tracks/complexity-analysis-0/lessons/complexity-analysis-0';
+        $this->actingAs(User::factory()->create())->get($path)->assertOk()
+            ->assertSeeInOrder(['What you’ll learn','Core ideas','Example 1 of 6','Example 6 of 6',
+                'Try it yourself','Explained solution','Ready for practice?','Browse practice questions'])
+            ->assertSee('data-runner="php"',false)->assertSee('href="#case-scan"',false);
+        $this->put($path.'/completion', ['completed'=>1])->assertRedirect($path);
+        $this->assertNotNull(DB::table('lesson_progress')->value('completed_at'));
+    }
+
     public function test_catalog_filters_group_all_tracks_and_keep_full_progress_for_mixed_levels(): void
     {
         $user = User::factory()->create();

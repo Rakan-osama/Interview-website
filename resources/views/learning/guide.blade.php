@@ -60,9 +60,7 @@
         <li><a href="{{ route('lessons.show',[$track->slug,$slug]) }}">{{ $title }}</a> · {{ $why }}</li>
     @endforeach</ul>
 </section>
-@if(view()->exists('learning.checks'))
-    @include('learning.checks')
-@endif
+@include('learning.checks')
 <section class="concept-panel">
     <h2 id="ready">Ready for practice?</h2>
     <p class="muted">Check what you can explain without looking back. These checks are optional and reset on reload.</p>

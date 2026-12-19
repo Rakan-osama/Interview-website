@@ -1,6 +1,31 @@
 (() => {
     let assets;
     let running;
+    for (const button of document.querySelectorAll('[data-check]')) {
+        const box = button.closest('.quick-check');
+        const message = box.querySelector('[data-feedback-message]');
+        const solution = box.querySelector('[data-solution]');
+        button.hidden = false;
+        box.addEventListener('input', () => {
+            message.textContent = '';
+            solution.open = false;
+        });
+        button.onclick = () => {
+            const selected = box.querySelector(':checked');
+            const field = box.querySelector('[data-answer]');
+            if (selected) {
+                message.textContent = (selected.value === 'yes' ? 'Correct. ' : 'Try again. ') + selected.dataset.feedback;
+            } else if (!field?.value.trim()) {
+                message.textContent = 'Try an answer or open the hint first.';
+            } else if (field.dataset.answer) {
+                message.textContent = field.value.trim().replace(/(\d),(?=\d{3}\b)/g,'$1') === field.dataset.answer
+                    ? 'Correct. Review the reasoning below.' : 'Try again. Check the input sizes in the hint.';
+            } else {
+                solution.open = true;
+                message.textContent = 'Compare your reasoning with the solution. Revise your answer to try again.';
+            }
+        };
+    }
     const folder = '/assets/vendor/php-wasm@3.1.54/';
     async function load(name, type) {
         const response = await fetch(folder + name, {credentials:'omit'});
