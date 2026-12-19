@@ -1,0 +1,111 @@
+{
+    "source": "01M94CADFA92J6HH69Q72QGGSR",
+    "intro": "Validation asks whether the proposed behavior solves the stakeholder's need. Verification asks whether the implementation meets its stated specification. Acceptance examples connect the two but cannot repair an incorrect requirement.",
+    "prerequisite": "Turn an ambiguous requirement into an observable example. Ask which outcome must occur at the boundary and who decides when two rules conflict.",
+    "previous": [
+        "traceability-and-change-impact-4",
+        "Review Traceability and change impact"
+    ],
+    "related": [
+        [
+            "iterative-risk",
+            "Iterative Delivery and Risk Reduction",
+            "Choose a first export slice that exposes provider, memory and authorization risks."
+        ],
+        [
+            "traceability-and-change-impact-4",
+            "Traceability and change impact",
+            "Find what must change when an export retention requirement falls from seven days to one day."
+        ],
+        [
+            "scope-and-delivery-slices-3",
+            "Scope and delivery slices",
+            "Split a reporting feature to deliver the first usable customer outcome within one iteration."
+        ]
+    ],
+    "advanced": {
+        "What does a two-second test on 100 rows establish for a customer exporting ten million rows monthly?": "It establishes only that the tested path met two seconds on 100 rows. Clarify whether the user's deadline concerns admission, completion or download. Agree on representative scale, accuracy, resource limits and failure behavior, then verify those boundaries.",
+        "Verification": "Which boundary does the current timer cover and how should the team validate the actual need? The test verifies one specified boundary but does not validate the complete user need. Define and measure generation and download availability separately."
+    },
+    "ready": [
+        "Separate validating the export service requirement from verifying behavior at the intended scale.",
+        "What does a two-second test on 100 rows establish for a customer exporting ten million rows monthly?",
+        "Which concrete requirement can pin down the outcome of refunding 101 against a payment of 100?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Separate validating the export service requirement from verifying behavior at the intended scale.",
+            "label": "Requirements Validation and Implementation Verification in practice",
+            "walkthrough": [
+                "Validate the actual export need and acceptable waiting experience. Specify dataset size, eligible requests and whether completion means accepted, generated or downloaded; then verify that contract at a representative workload.",
+                "Passing a test against an underspecified toy workload does not validate the user need or establish the production performance claim."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "How do you check that the proposed refund workflow solves the merchant problem?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "The specification asks for a one-second export acknowledgment. Users actually need a finished downloadable report within one minute. A test measures only acknowledgment.",
+            "walkthrough": [
+                "Check that the specified outcome addresses the real need.",
+                "Consider the alternative “verification”. Check observed implementation behavior against the specification.",
+                "How do you check implementation behavior against the accepted refund specification? verification. Check observed implementation behavior against the specification."
+            ],
+            "expectedResult": "validation",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "How should a p95 response-time target be classified alongside functional behavior?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A measurable constraint under stated operating conditions.",
+                "Consider the alternative “validation”. Check that the specified outcome addresses the real need."
+            ],
+            "expectedResult": "quality attribute",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which concrete requirement can pin down the outcome of refunding 101 against a payment of 100?",
+            "hint": "Passing a test against an underspecified toy workload does not validate the user need or establish the production performance claim.",
+            "answer": "acceptance example A concrete input and observable agreed result.",
+            "options": [
+                [
+                    "acceptance example",
+                    true,
+                    "A concrete input and observable agreed result."
+                ],
+                [
+                    "quality attribute",
+                    false,
+                    "A measurable constraint under stated operating conditions."
+                ],
+                [
+                    "validation",
+                    false,
+                    "Check that the specified outcome addresses the real need."
+                ]
+            ],
+            "context": "The specification asks for a one-second export acknowledgment. Users actually need a finished downloadable report within one minute. A test measures only acknowledgment."
+        },
+        {
+            "task": "The export returns 202 in 300 ms, finishes in 54 seconds and becomes downloadable after 65 seconds. Which objective fails?",
+            "hint": "A measurable constraint under stated operating conditions.",
+            "answer": "Acknowledgment passes. Availability exceeds the one-minute objective by five seconds. The user waits for a successful download, including publication and authorization delays.",
+            "context": "The specification asks for a one-second export acknowledgment. Users actually need a finished downloadable report within one minute. A test measures only acknowledgment."
+        }
+    ],
+    "points": [
+        "Validate the actual export need and acceptable waiting experience.",
+        "Specify dataset size, eligible requests and whether completion means accepted, generated or downloaded; then verify that contract at a representative workload.",
+        "Passing a test against an underspecified toy workload does not validate the user need or establish the production performance claim."
+    ]
+}

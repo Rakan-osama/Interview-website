@@ -1,0 +1,122 @@
+{
+    "source": "01M7K34Q4SZPFGW8E1ZJDPRGBW",
+    "intro": "A required field can be present and still look false to PHP. The string \"0\" is a common example. Start by writing the input contract in words so the check matches actual business values.",
+    "prerequisite": "Follow a value from its external representation to its PHP type and then to its business meaning. Verify missing, null, empty and zero inputs separately.",
+    "previous": [
+        "strict-typing-0",
+        "Review Strict typing"
+    ],
+    "related": [
+        [
+            "exceptions-at-the-boundary-2",
+            "Exceptions at the boundary",
+            "Return 201 for success, 409 when a seat is sold out, and 503 when the modeled store is unavailable."
+        ],
+        [
+            "arrays-and-key-coercion-3",
+            "Arrays and key coercion",
+            "Index integer IDs and text IDs without merging their namespaces."
+        ],
+        [
+            "array-merge-versus-union-4",
+            "Array merge versus union",
+            "Apply price updates keyed by integer product ID without renumbering the IDs."
+        ]
+    ],
+    "advanced": {
+        "The status field can contain \"0\". How would you validate the field?": "Read the value and require a string other than the empty string. empty() would also reject \"0\". If the API distinguishes a missing key from null, check array_key_exists before reading it."
+    },
+    "ready": [
+        "Accept any non-empty string as a status while rejecting missing, null, and non-string values.",
+        "The status field can contain \"0\". How would you validate the field?",
+        "The endpoint now reports missing and explicitly null codes as different errors. What check should run first?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Accept any non-empty string as a status while rejecting missing, null, and non-string values.",
+            "label": "Comparison pitfalls in practice",
+            "walkthrough": [
+                "The initial version rejects \"0\" and the missing field. The corrected version prints \"0\", then \"paid\", then the validation message for the missing field.",
+                "Check whether the value is a string and compare it strictly with an empty string."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Choosing an approach",
+            "purpose": "A warehouse uses the string \"0\" as a bin code. Which submitted value reveals a mismatch between acceptsCode and its contract?",
+            "language": "php",
+            "content": "function acceptsCode(array $row): bool\n{\n    return !empty($row['code']);\n}\n\n// Input contract: code is valid if it is a non-empty string.",
+            "walkthrough": [
+                "PHP considers \"0\" empty, but the contract accepts it.",
+                "Consider the alternative “An empty string”. The implementation and contract both reject it.",
+                "After reading $code = $row['code'] ?? null, which condition accepts exactly the stated values? is_string($code) && $code !== \"\". It requires the correct type and rejects the empty string."
+            ],
+            "expectedResult": "The string \"0\"",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predict the result of the original acceptsCode for the input [\"code\" => 12].",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The check accepts this nonzero integer because it never checks the type.",
+                "Consider the alternative “false”. The nonzero integer is not considered empty."
+            ],
+            "expectedResult": "true",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 7. Accept any non-empty string as a status while rejecting missing, null, and non-string values.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction status(array $payload): string\n{\n    $value = $payload['status'] ?? null;\n    if (false /* replace this condition */) {\n        throw new InvalidArgumentException('Status is required.');\n    }\n\n    return $value;\n}\n\nfunction displayStatus(array $payload): void\n{\n    try {\n        echo json_encode(status($payload), JSON_THROW_ON_ERROR), PHP_EOL;\n    } catch (InvalidArgumentException $error) {\n        echo $error->getMessage(), PHP_EOL;\n    }\n}\n\ndisplayStatus(['status' => '0']);\ndisplayStatus(['status' => 'paid']);\ndisplayStatus([]);",
+            "expected": "\"0\"\n\"paid\"\nStatus is required.",
+            "hint": "Check whether the value is a string and compare it strictly with an empty string.",
+            "answer": "The original condition is !is_string($value) || $value === ''. The initial version rejects \"0\" and the missing field. The corrected version prints \"0\", then \"paid\", then the validation message for the missing field.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction status(array $payload): string\n{\n    $value = $payload['status'] ?? null;\n    if (!is_string($value) || $value === '') {\n        throw new InvalidArgumentException('Status is required.');\n    }\n\n    return $value;\n}\n\nfunction displayStatus(array $payload): void\n{\n    try {\n        echo json_encode(status($payload), JSON_THROW_ON_ERROR), PHP_EOL;\n    } catch (InvalidArgumentException $error) {\n        echo $error->getMessage(), PHP_EOL;\n    }\n}\n\ndisplayStatus(['status' => '0']);\ndisplayStatus(['status' => 'paid']);\ndisplayStatus([]);"
+        },
+        {
+            "task": "The endpoint now reports missing and explicitly null codes as different errors. What check should run first?",
+            "hint": "Check whether the value is a string and compare it strictly with an empty string.",
+            "answer": "array_key_exists(\"code\", $row) It detects the presence of a key even when its value is null.",
+            "options": [
+                [
+                    "isset($row[\"code\"])",
+                    false,
+                    "It is false for null and for a missing key."
+                ],
+                [
+                    "array_key_exists(\"code\", $row)",
+                    true,
+                    "It detects the presence of a key even when its value is null."
+                ],
+                [
+                    "($row[\"code\"] ?? \"\") === \"\"",
+                    false,
+                    "This collapses null, missing, and the empty string."
+                ]
+            ],
+            "context": "",
+            "evidence": "function acceptsCode(array $row): bool\n{\n    return !empty($row['code']);\n}\n\n// Input contract: code is valid if it is a non-empty string.",
+            "language": "php"
+        },
+        {
+            "task": "What should the status parser return for {\"status\":\"0\"} and {\"status\":0}? Give the reason for each outcome.",
+            "hint": "The check accepts this nonzero integer because it never checks the type.",
+            "answer": "Accept the string \"0\" because it is a nonempty string. Reject integer 0 because it does not meet the string type requirement.",
+            "context": "",
+            "evidence": "function acceptsCode(array $row): bool\n{\n    return !empty($row['code']);\n}\n\n// Input contract: code is valid if it is a non-empty string.",
+            "language": "php"
+        }
+    ],
+    "points": [
+        "Use === when type matters. empty(\"0\") is true, so it can reject valid zero values.",
+        "Use array_key_exists for key presence, distinguish null with an explicit check, and validate the accepted domain rather than relying on truthiness.",
+        "Read the value and require a string other than the empty string. empty() would also reject \"0\"."
+    ]
+}

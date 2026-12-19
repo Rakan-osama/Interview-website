@@ -1,0 +1,122 @@
+{
+    "source": "01M7K34Q5BRMFE4NDCG108BW08",
+    "intro": "A PHP array is an ordered map with integer and string keys. PHP converts a decimal integer string such as \"42\" to an integer key, so later writes to 42 and \"42\" overwrite the same entry. Give different identifier types explicit namespaces when the domain needs them to stay distinct.",
+    "prerequisite": "Follow a value from its external representation to its PHP type and then to its business meaning. Verify missing, null, empty and zero inputs separately.",
+    "previous": [
+        "exceptions-at-the-boundary-2",
+        "Review Exceptions at the boundary"
+    ],
+    "related": [
+        [
+            "array-merge-versus-union-4",
+            "Array merge versus union",
+            "Apply price updates keyed by integer product ID without renumbering the IDs."
+        ],
+        [
+            "references-in-foreach-5",
+            "References in foreach",
+            "Apply the discount once to each price and keep the resulting list stable during receipt generation."
+        ],
+        [
+            "value-semantics-and-objects-6",
+            "Value semantics and objects",
+            "Return a separate cart line with the preview quantity and leave the original untouched."
+        ]
+    ],
+    "advanced": {
+        "Two source systems send customer IDs 7 and \"7\". How do you keep both records in a PHP index?": "Keep the original type until you construct the index key. Use separate prefixes for integer and string IDs, or separate maps per source system."
+    },
+    "ready": [
+        "Index integer IDs and text IDs without merging their namespaces.",
+        "Two source systems send customer IDs 7 and \"7\". How do you keep both records in a PHP index?",
+        "Two suppliers may issue the same integer ID. What extra input should go into their key?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Index integer IDs and text IDs without merging their namespaces.",
+            "label": "Arrays and key coercion in practice",
+            "walkthrough": [
+                "Before correction, the result is two rows survive. After correction, the result is three rows survive, including both 7 and \"7\".",
+                "Choose a prefix from the type of the original ID before putting the value into the array."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which value is stored under integer key 12 at the end?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "php",
+            "content": "$vendor = [];\n$vendor[12] = 'warehouse';\n$vendor['12'] = 'marketplace';\n$vendor['012'] = 'legacy';",
+            "walkthrough": [
+                "String \"12\" is converted to the same integer key and overwrites the first value.",
+                "Consider the alternative “warehouse”. The later write updates the same key.",
+                "Why does casting each ID to string before using it as a key fail? The resulting decimal strings can still become integer keys during insertion. The conversion occurs when assigning the key, after the explicit cast."
+            ],
+            "expectedResult": "marketplace",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "How many entries does count($vendor) return?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The numeric keys collide and the padded key remains separate.",
+                "Consider the alternative “3”. Three assignments do not guarantee three distinct keys."
+            ],
+            "expectedResult": "2",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 9 so the program produces the target output. Index integer IDs and text IDs without merging their namespaces.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction customerIndex(array $rows): array\n{\n    $index = [];\n    foreach ($rows as $row) {\n        $id = $row['id'];\n        /* TODO: restore the missing statement */\n        $index[$key] = $row['name'];\n    }\n    return $index;\n}\n\n// The importer treats a numeric ID and a text ID as different kinds of identifier.\necho json_encode(customerIndex([\n    ['id' => 7, 'name' => 'Sam'],\n    ['id' => '7', 'name' => 'Nora'],\n    ['id' => '07', 'name' => 'Mina'],\n]), JSON_THROW_ON_ERROR), PHP_EOL;",
+            "expected": "{\"integer:7\":\"Sam\",\"text:7\":\"Nora\",\"text:07\":\"Mina\"}",
+            "hint": "Choose a prefix from the type of the original ID before putting the value into the array.",
+            "answer": "Restore the statement on line 9 and trace its effect on the result. Before correction, the result is two rows survive. After correction, the result is three rows survive, including both 7 and \"7\".",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction customerIndex(array $rows): array\n{\n    $index = [];\n    foreach ($rows as $row) {\n        $id = $row['id'];\n        $key = (is_int($id) ? 'integer:' : 'text:').$id;\n        $index[$key] = $row['name'];\n    }\n    return $index;\n}\n\n// The importer treats a numeric ID and a text ID as different kinds of identifier.\necho json_encode(customerIndex([\n    ['id' => 7, 'name' => 'Sam'],\n    ['id' => '7', 'name' => 'Nora'],\n    ['id' => '07', 'name' => 'Mina'],\n]), JSON_THROW_ON_ERROR), PHP_EOL;"
+        },
+        {
+            "task": "Two suppliers may issue the same integer ID. What extra input should go into their key?",
+            "hint": "Choose a prefix from the type of the original ID before putting the value into the array.",
+            "answer": "The supplier namespace plus the original ID kind and value The lookup must reflect every part of the application identity.",
+            "options": [
+                [
+                    "The supplier namespace plus the original ID kind and value",
+                    true,
+                    "The lookup must reflect every part of the application identity."
+                ],
+                [
+                    "The order in which records arrived",
+                    false,
+                    "Arrival order does not give a stable identity for future lookups."
+                ],
+                [
+                    "A constant prefix common to both suppliers",
+                    false,
+                    "A common prefix does not separate suppliers."
+                ]
+            ],
+            "context": "",
+            "evidence": "$vendor = [];\n$vendor[12] = 'warehouse';\n$vendor['12'] = 'marketplace';\n$vendor['012'] = 'legacy';",
+            "language": "php"
+        },
+        {
+            "task": "Insert integer 7 and strings \"7\" and \"007\". How many distinct entries should an index that preserves type and spelling hold?",
+            "hint": "The numeric keys collide and the padded key remains separate.",
+            "answer": "Expect three entries. The integer ID and the two text forms have distinct identities under this contract.",
+            "context": "",
+            "evidence": "$vendor = [];\n$vendor[12] = 'warehouse';\n$vendor['12'] = 'marketplace';\n$vendor['012'] = 'legacy';",
+            "language": "php"
+        }
+    ],
+    "points": [
+        "The keys \"1\", 1 and true all address integer key 1, so later writes overwrite that entry. \"01\" remains a string key.",
+        "Preserve external IDs as values or prefix map keys.",
+        "After correction, the result is three rows survive, including both 7 and \"7\"."
+    ]
+}

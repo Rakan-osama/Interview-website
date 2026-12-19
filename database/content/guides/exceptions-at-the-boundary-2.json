@@ -1,0 +1,122 @@
+{
+    "source": "01M7K34Q52MKJE42DQZGKW7760",
+    "intro": "An exception carries a failure to a caller that knows how to respond. A reservation conflict and an unavailable inventory service need different responses even though both interrupt the same operation.",
+    "prerequisite": "Follow a value from its external representation to its PHP type and then to its business meaning. Verify missing, null, empty and zero inputs separately.",
+    "previous": [
+        "comparison-pitfalls-1",
+        "Review Comparison pitfalls"
+    ],
+    "related": [
+        [
+            "arrays-and-key-coercion-3",
+            "Arrays and key coercion",
+            "Index integer IDs and text IDs without merging their namespaces."
+        ],
+        [
+            "array-merge-versus-union-4",
+            "Array merge versus union",
+            "Apply price updates keyed by integer product ID without renumbering the IDs."
+        ],
+        [
+            "references-in-foreach-5",
+            "References in foreach",
+            "Apply the discount once to each price and keep the resulting list stable during receipt generation."
+        ]
+    ],
+    "advanced": {
+        "How should the reservation endpoint respond to exhausted stock and an unavailable inventory store?": "Return 409 for the stock conflict and 503 for the temporary outage. Map known exception types and log sanitized context. Consider retrying only when the request has an idempotency guarantee."
+    },
+    "ready": [
+        "Return 201 for success, 409 when a seat is sold out, and 503 when the modeled store is unavailable.",
+        "How should the reservation endpoint respond to exhausted stock and an unavailable inventory store?",
+        "What evidence differentiates an outage from an actual seat conflict?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Return 201 for success, 409 when a seat is sold out, and 503 when the modeled store is unavailable.",
+            "label": "Exceptions at the boundary in practice",
+            "walkthrough": [
+                "Before correction, the result is 201, 409, 409. After correction, the result is 201, 409, 503.",
+                "Catch the more specific exception first, followed by the shared parent used by the fixture."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "The seat service throws NoSeats. Which branch runs?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "php",
+            "content": "// NoSeats extends RuntimeException.\ntry { bookSeat($request); return 201; }\ncatch (RuntimeException $error) { return 503; }\ncatch (NoSeats $error) { return 409; }",
+            "walkthrough": [
+                "The first compatible handler matches NoSeats through inheritance.",
+                "Consider the alternative “The NoSeats handler”. A later, narrower handler cannot win over an earlier match.",
+                "Where should HTTP status selection live? The HTTP adapter handling bookSeat. The caller at the transport boundary knows the HTTP response policy."
+            ],
+            "expectedResult": "The RuntimeException handler",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "If bookSeat completes without throwing, what is returned?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The code returns inside the try block before reaching either catch.",
+                "Consider the alternative “409”. The conflict handler runs only for an exception."
+            ],
+            "expectedResult": "201",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 31 so the program produces the target output. Return 201 for success, 409 when a seat is sold out, and 503 when the modeled store is unavailable.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfinal class SoldOut extends RuntimeException {}\n\nfinal class StoreUnavailable extends RuntimeException {}\n\nfunction reserve(string $sku): void\n{\n    match ($sku) {\n        'empty' => throw new SoldOut('No seats left'),\n        'offline' => throw new StoreUnavailable('Inventory store unavailable'),\n        default => null,\n    };\n}\n\nfunction reservationStatus(string $sku): int\n{\n    try {\n        reserve($sku);\n        return 201;\n    } catch (SoldOut $problem) {\n        return 409;\n    } catch (StoreUnavailable $problem) {\n        return 503;\n    }\n}\n\necho 'Available: ', reservationStatus('available'), PHP_EOL;\necho 'Sold out: ', reservationStatus('empty'), PHP_EOL;\n/* TODO: restore the missing statement */",
+            "expected": "Available: 201\nSold out: 409\nOffline: 503",
+            "hint": "Catch the more specific exception first, followed by the shared parent used by the fixture.",
+            "answer": "Restore the statement on line 31 and trace its effect on the result. Before correction, the result is 201, 409, 409. After correction, the result is 201, 409, 503.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfinal class SoldOut extends RuntimeException {}\n\nfinal class StoreUnavailable extends RuntimeException {}\n\nfunction reserve(string $sku): void\n{\n    match ($sku) {\n        'empty' => throw new SoldOut('No seats left'),\n        'offline' => throw new StoreUnavailable('Inventory store unavailable'),\n        default => null,\n    };\n}\n\nfunction reservationStatus(string $sku): int\n{\n    try {\n        reserve($sku);\n        return 201;\n    } catch (SoldOut $problem) {\n        return 409;\n    } catch (StoreUnavailable $problem) {\n        return 503;\n    }\n}\n\necho 'Available: ', reservationStatus('available'), PHP_EOL;\necho 'Sold out: ', reservationStatus('empty'), PHP_EOL;\necho 'Offline: ', reservationStatus('offline'), PHP_EOL;"
+        },
+        {
+            "task": "What evidence differentiates an outage from an actual seat conflict?",
+            "hint": "Catch the more specific exception first, followed by the shared parent used by the fixture.",
+            "answer": "A recorded dependency failure correlated with the request This preserves the actual failure type and ties it to the response.",
+            "options": [
+                [
+                    "A recorded dependency failure correlated with the request",
+                    true,
+                    "This preserves the actual failure type and ties it to the response."
+                ],
+                [
+                    "A count of all exceptions grouped together",
+                    false,
+                    "That mixes outages with normal contention."
+                ],
+                [
+                    "A 503 result alone",
+                    false,
+                    "The status is useful but does not prove which dependency failed."
+                ]
+            ],
+            "context": "",
+            "evidence": "// NoSeats extends RuntimeException.\ntry { bookSeat($request); return 201; }\ncatch (RuntimeException $error) { return 503; }\ncatch (NoSeats $error) { return 409; }",
+            "language": "php"
+        },
+        {
+            "task": "The reservation throws SoldOut and the caller expects 409. Which catch should run first when both SoldOut and Throwable are handled?",
+            "hint": "The code returns inside the try block before reaching either catch.",
+            "answer": "Catch SoldOut before Throwable. A regression test should inject SoldOut and assert a 409 response rather than the generic failure response.",
+            "context": "",
+            "evidence": "// NoSeats extends RuntimeException.\ntry { bookSeat($request); return 201; }\ncatch (RuntimeException $error) { return 503; }\ncatch (NoSeats $error) { return 409; }",
+            "language": "php"
+        }
+    ],
+    "points": [
+        "Catch the specific SDK exception at the integration boundary, map it to a domain error and an appropriate HTTP response, report sanitized context with a correlation ID, and let unexpected failures reach the global handler.",
+        "Retry only transient failures with idempotency.",
+        "After correction, the result is 201, 409, 503."
+    ]
+}

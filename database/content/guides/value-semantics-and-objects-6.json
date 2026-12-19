@@ -1,0 +1,122 @@
+{
+    "source": "01M7K34Q605NB5VN76RNBYB3CY",
+    "intro": "PHP object assignment copies the object identifier. Both variables can mutate the same instance. Use a clone for independent top-level properties and decide explicitly how nested mutable objects should be copied.",
+    "prerequisite": "Follow a value from its external representation to its PHP type and then to its business meaning. Verify missing, null, empty and zero inputs separately.",
+    "previous": [
+        "references-in-foreach-5",
+        "Review References in foreach"
+    ],
+    "related": [
+        [
+            "closures-and-arrow-functions-7",
+            "Closures and arrow functions",
+            "Use the current fee supplied by each iteration to compute its quote."
+        ],
+        [
+            "generators-and-memory-8",
+            "Generators and memory",
+            "Stop reading immediately after finding the first ready row."
+        ],
+        [
+            "null-handling-9",
+            "Null handling",
+            "Keep the reminder when the key is absent, disable it when its value is null, and treat 0 as an immediate reminder."
+        ]
+    ],
+    "advanced": {
+        "How do you generate a quantity preview without changing the original cart line?": "Clone the cart line before editing or construct a new value object. Check nested mutable members because cloning the outer object normally shares nested object identities."
+    },
+    "ready": [
+        "Return a separate cart line with the preview quantity and leave the original untouched.",
+        "How do you generate a quantity preview without changing the original cart line?",
+        "If city were a mutable Address object, what else would you check after a plain clone?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Return a separate cart line with the preview quantity and leave the original untouched.",
+            "label": "Value semantics and objects in practice",
+            "walkthrough": [
+                "Before correction, the result is Cart: 5, preview: 5. After correction, the result is Cart: 2, preview: 5.",
+                "Create a new object identity before setting the preview quantity."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Why does original now report Aswan?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "php",
+            "content": "$original = (object) ['city' => 'Cairo'];\n$candidate = $original;\n$candidate->city = 'Aswan';",
+            "walkthrough": [
+                "The assignment copies the object identity, so a property write is visible from both variables.",
+                "Consider the alternative “PHP aliases the two variable names automatically”. No explicit variable alias was created with =&.",
+                "How can a preview change city without affecting original? Clone the object before writing the property. The cloned object gets a separate identity and the city is a scalar."
+            ],
+            "expectedResult": "Both variables identify the same object",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "After the shown code, candidate is reassigned to an object whose city is Giza. What does original show?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The shared object was already changed to Aswan. Reassignment changes which object candidate identifies.",
+                "Consider the alternative “Giza”. Reassigning a normal variable does not reassign another variable."
+            ],
+            "expectedResult": "Aswan",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 13 so the program produces the target output. Return a separate cart line with the preview quantity and leave the original untouched.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfinal class CartLine\n{\n    public function __construct(public int $quantity) {}\n}\n\nfunction previewQuantity(CartLine $line, int $quantity): CartLine\n{\n    $preview = clone $line;\n    $preview->quantity = $quantity;\n    /* TODO: restore the missing statement */\n}\n\n$cart = new CartLine(2);\n$preview = previewQuantity($cart, 5);\necho \"Cart: {$cart->quantity}, preview: {$preview->quantity}\", PHP_EOL;",
+            "expected": "Cart: 2, preview: 5",
+            "hint": "Create a new object identity before setting the preview quantity.",
+            "answer": "Restore the statement on line 13 and trace its effect on the result. Before correction, the result is Cart: 5, preview: 5. After correction, the result is Cart: 2, preview: 5.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfinal class CartLine\n{\n    public function __construct(public int $quantity) {}\n}\n\nfunction previewQuantity(CartLine $line, int $quantity): CartLine\n{\n    $preview = clone $line;\n    $preview->quantity = $quantity;\n    return $preview;\n}\n\n$cart = new CartLine(2);\n$preview = previewQuantity($cart, 5);\necho \"Cart: {$cart->quantity}, preview: {$preview->quantity}\", PHP_EOL;"
+        },
+        {
+            "task": "If city were a mutable Address object, what else would you check after a plain clone?",
+            "hint": "Create a new object identity before setting the preview quantity.",
+            "answer": "Whether the cloned top-level object still shares Address Cloning the outer object does not recursively clone its properties.",
+            "options": [
+                [
+                    "Whether the cloned top-level object still shares Address",
+                    true,
+                    "Cloning the outer object does not recursively clone its properties."
+                ],
+                [
+                    "Whether cloning changed the string encoding",
+                    false,
+                    "The isolation issue concerns object identity."
+                ],
+                [
+                    "Whether strict types prevented cloning",
+                    false,
+                    "Strict scalar call checks do not affect cloning."
+                ]
+            ],
+            "context": "",
+            "evidence": "$original = (object) ['city' => 'Cairo'];\n$candidate = $original;\n$candidate->city = 'Aswan';",
+            "language": "php"
+        },
+        {
+            "task": "The original line has quantity 2 and the preview requests 5. Give the three assertions for original quantity, preview quantity, and object identity.",
+            "hint": "The shared object was already changed to Aswan. Reassignment changes which object candidate identifies.",
+            "answer": "Expect original quantity 2, preview quantity 5, and $original !== $preview. These assertions check the values and ownership separately.",
+            "context": "",
+            "evidence": "$original = (object) ['city' => 'Cairo'];\n$candidate = $original;\n$candidate->city = 'Aswan';",
+            "language": "php"
+        }
+    ],
+    "points": [
+        "Arrays behave as values; copy-on-write avoids an eager full copy until needed.",
+        "Assigning an object copies its object identifier, so property changes are visible through both variables. clone creates a shallow clone; nested objects remain shared unless explicitly cloned.",
+        "After correction, the result is Cart: 2, preview: 5."
+    ]
+}

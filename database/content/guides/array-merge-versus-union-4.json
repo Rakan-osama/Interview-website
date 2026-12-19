@@ -1,0 +1,122 @@
+{
+    "source": "01M7K34Q5JEX2W8EHPK9MDAK73",
+    "intro": "Ask what the keys mean before combining two arrays. Product IDs are identifiers. A price update should replace a matching ID while preserving all the keys.",
+    "prerequisite": "Follow a value from its external representation to its PHP type and then to its business meaning. Verify missing, null, empty and zero inputs separately.",
+    "previous": [
+        "arrays-and-key-coercion-3",
+        "Review Arrays and key coercion"
+    ],
+    "related": [
+        [
+            "references-in-foreach-5",
+            "References in foreach",
+            "Apply the discount once to each price and keep the resulting list stable during receipt generation."
+        ],
+        [
+            "value-semantics-and-objects-6",
+            "Value semantics and objects",
+            "Return a separate cart line with the preview quantity and leave the original untouched."
+        ],
+        [
+            "closures-and-arrow-functions-7",
+            "Closures and arrow functions",
+            "Use the current fee supplied by each iteration to compute its quote."
+        ]
+    ],
+    "advanced": {
+        "How can a price feed override an existing product ID without renumbering the index?": "Use array_replace for a flat product-to-price map. Validate ID and value types first. A nested configuration needs an explicit rule for replacing or merging each field."
+    },
+    "ready": [
+        "Apply price updates keyed by integer product ID without renumbering the IDs.",
+        "How can a price feed override an existing product ID without renumbering the index?",
+        "How would array_merge behave if the ticket keys were \"T10\", \"T13\", and \"T16\"?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Apply price updates keyed by integer product ID without renumbering the IDs.",
+            "label": "Array merge versus union in practice",
+            "walkthrough": [
+                "Before correction, the result is [1200,800,1500,900]. After correction, the result is {\"42\":1500,\"57\":800,\"93\":900}.",
+                "Use an operation that preserves numeric keys and takes the right-hand value on duplicate keys."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Choosing an approach",
+            "purpose": "The change list wins on conflict and keys are ticket IDs. Which operation applies this rule?",
+            "language": "php",
+            "content": "$base = [10 => 'draft', 13 => 'ready'];\n$changes = [10 => 'approved', 16 => 'queued'];",
+            "walkthrough": [
+                "It preserves the keys and uses the latter value on collision.",
+                "Consider the alternative “$base + $changes”. The left side keeps ticket 10 as draft.",
+                "Which operator implements a left-hand override with right-hand defaults? $base + $changes. The union keeps all left entries and adds right entries with absent keys."
+            ],
+            "expectedResult": "array_replace($base, $changes)",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predict array_keys($base + $changes).",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The union retains the left keys and adds the missing right key.",
+                "Consider the alternative “[0, 1, 2, 3]”. Renumbering numeric keys is array_merge behavior."
+            ],
+            "expectedResult": "[10, 13, 16]",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 6 so the program produces the target output. Apply price updates keyed by integer product ID without renumbering the IDs.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction applyPriceUpdates(array $current, array $updates): array\n{\n    /* TODO: restore the missing statement */\n}\n\n// Keys are product IDs, and values are prices in cents.\n$prices = applyPriceUpdates([42 => 1200, 57 => 800], [42 => 1500, 93 => 900]);\necho json_encode($prices, JSON_THROW_ON_ERROR), PHP_EOL;",
+            "expected": "{\"42\":1500,\"57\":800,\"93\":900}",
+            "hint": "Use an operation that preserves numeric keys and takes the right-hand value on duplicate keys.",
+            "answer": "Restore the statement on line 6 and trace its effect on the result. Before correction, the result is [1200,800,1500,900]. After correction, the result is {\"42\":1500,\"57\":800,\"93\":900}.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction applyPriceUpdates(array $current, array $updates): array\n{\n    return array_replace($current, $updates);\n}\n\n// Keys are product IDs, and values are prices in cents.\n$prices = applyPriceUpdates([42 => 1200, 57 => 800], [42 => 1500, 93 => 900]);\necho json_encode($prices, JSON_THROW_ON_ERROR), PHP_EOL;"
+        },
+        {
+            "task": "How would array_merge behave if the ticket keys were \"T10\", \"T13\", and \"T16\"?",
+            "hint": "Use an operation that preserves numeric keys and takes the right-hand value on duplicate keys.",
+            "answer": "It would preserve the text keys and replace the duplicate \"T10\" For string keys, the later value overwrites an earlier one.",
+            "options": [
+                [
+                    "It would preserve the text keys and replace the duplicate \"T10\"",
+                    true,
+                    "For string keys, the later value overwrites an earlier one."
+                ],
+                [
+                    "It would still produce indexes 0 through 3",
+                    false,
+                    "Renumbering applies to numeric keys."
+                ],
+                [
+                    "It would keep \"draft\" under \"T10\"",
+                    false,
+                    "That is the left-precedence behavior of the union."
+                ]
+            ],
+            "context": "",
+            "evidence": "$base = [10 => 'draft', 13 => 'ready'];\n$changes = [10 => 'approved', 16 => 'queued'];",
+            "language": "php"
+        },
+        {
+            "task": "Base prices are [7 => 1200, 9 => 2500] and the update is [7 => 700]. Give the exact expected array.",
+            "hint": "The union retains the left keys and adds the missing right key.",
+            "answer": "Expect [7 => 700, 9 => 2500]. ID 7 is replaced, ID 9 remains, and the integer keys are preserved.",
+            "context": "",
+            "evidence": "$base = [10 => 'draft', 13 => 'ready'];\n$changes = [10 => 'approved', 16 => 'queued'];",
+            "language": "php"
+        }
+    ],
+    "points": [
+        "array_merge appends and reindexes numeric keys; later string keys overwrite earlier ones.",
+        "The union operator preserves keys from the left operand and adds only missing keys from the right.",
+        "Test both duplicate string and numeric keys; neither is a universal deep-merge strategy."
+    ]
+}

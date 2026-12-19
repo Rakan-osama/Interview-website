@@ -1,0 +1,122 @@
+{
+    "source": "01M7K34Q5SVYW5CPPD0SVNFV8T",
+    "intro": "With foreach by reference, the loop variable becomes another name for an array element. After the loop, it still points at the final element. Reusing that variable can change data during a loop that looks read-only.",
+    "prerequisite": "Follow a value from its external representation to its PHP type and then to its business meaning. Verify missing, null, empty and zero inputs separately.",
+    "previous": [
+        "array-merge-versus-union-4",
+        "Review Array merge versus union"
+    ],
+    "related": [
+        [
+            "value-semantics-and-objects-6",
+            "Value semantics and objects",
+            "Return a separate cart line with the preview quantity and leave the original untouched."
+        ],
+        [
+            "closures-and-arrow-functions-7",
+            "Closures and arrow functions",
+            "Use the current fee supplied by each iteration to compute its quote."
+        ],
+        [
+            "generators-and-memory-8",
+            "Generators and memory",
+            "Stop reading immediately after finding the first ready row."
+        ]
+    ],
+    "advanced": {
+        "Why did a read-only receipt loop overwrite the last discounted price?": "The previous foreach by reference left its variable bound to the last element. Unset the variable after that loop. A value-based transform avoids retaining a reference."
+    },
+    "ready": [
+        "Apply the discount once to each price and keep the resulting list stable during receipt generation.",
+        "Why did a read-only receipt loop overwrite the last discounted price?",
+        "How can the first loop update entries without leaving a reference?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Apply the discount once to each price and keep the resulting list stable during receipt generation.",
+            "label": "References in foreach in practice",
+            "walkthrough": [
+                "Before correction, the result is [90,190,190]. After correction, the result is [90,190,290].",
+                "Immediately after the by-reference loop, unset the loop variable itself."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which operation writes to the last array slot during the second loop?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "php",
+            "content": "$levels = [1, 4, 7];\nforeach ($levels as &$level) { $level *= 2; }\nforeach ($levels as $level) { /* read levels for an audit log */ }",
+            "walkthrough": [
+                "$level remains bound to the last element after the first loop.",
+                "Consider the alternative “Executing a statement inside the empty loop body”. The write happens when foreach assigns the loop variable.",
+                "Where should unset($level) go to keep the two loops safe? Between the loops. It clears the binding before PHP assigns a value for the second loop."
+            ],
+            "expectedResult": "Assigning the current value to $level on each iteration",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What is $levels after both original loops?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The first loop produces [2, 8, 14]. The second loop overwrites the last slot with values read through the loop, ending on 8.",
+                "Consider the alternative “[2, 8, 14]”. This is the state after only the first loop."
+            ],
+            "expectedResult": "[2, 8, 8]",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 14 so the program produces the target output. Apply the discount once to each price and keep the resulting list stable during receipt generation.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction applyDiscounts(array $prices): array\n{\n    foreach ($prices as &$price) {\n        $price -= 10;\n    }\n\n    unset($price);\n    foreach ($prices as $price) {\n        // Read each discounted price here to build a receipt.\n    }\n    /* TODO: restore the missing statement */\n}\n\necho json_encode(applyDiscounts([100, 200, 300]), JSON_THROW_ON_ERROR), PHP_EOL;",
+            "expected": "[90,190,290]",
+            "hint": "Immediately after the by-reference loop, unset the loop variable itself.",
+            "answer": "Restore the statement on line 14 and trace its effect on the result. Before correction, the result is [90,190,190]. After correction, the result is [90,190,290].",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction applyDiscounts(array $prices): array\n{\n    foreach ($prices as &$price) {\n        $price -= 10;\n    }\n\n    unset($price);\n    foreach ($prices as $price) {\n        // Read each discounted price here to build a receipt.\n    }\n    return $prices;\n}\n\necho json_encode(applyDiscounts([100, 200, 300]), JSON_THROW_ON_ERROR), PHP_EOL;"
+        },
+        {
+            "task": "How can the first loop update entries without leaving a reference?",
+            "hint": "Immediately after the by-reference loop, unset the loop variable itself.",
+            "answer": "Loop over key and value normally and assign to $levels[$key] The array update is explicit and the loop variable stays independent.",
+            "options": [
+                [
+                    "Loop over key and value normally and assign to $levels[$key]",
+                    true,
+                    "The array update is explicit and the loop variable stays independent."
+                ],
+                [
+                    "Copy $level to another variable at the end",
+                    false,
+                    "Copying its value leaves the original binding active."
+                ],
+                [
+                    "Move the multiplication into the second loop",
+                    false,
+                    "Changing where multiplication occurs does not release the reference."
+                ]
+            ],
+            "context": "",
+            "evidence": "$levels = [1, 4, 7];\nforeach ($levels as &$level) { $level *= 2; }\nforeach ($levels as $level) { /* read levels for an audit log */ }",
+            "language": "php"
+        },
+        {
+            "task": "After doubling $levels = [1, 4, 7], what exact array should remain once the audit loop finishes?",
+            "hint": "The first loop produces [2, 8, 14]. The second loop overwrites the last slot with values read through the loop, ending on 8.",
+            "answer": "Expect [2, 8, 14]. A lingering reference can overwrite the last element during the by-value audit loop.",
+            "context": "",
+            "evidence": "$levels = [1, 4, 7];\nforeach ($levels as &$level) { $level *= 2; }\nforeach ($levels as $level) { /* read levels for an audit log */ }",
+            "language": "php"
+        }
+    ],
+    "points": [
+        "After a reference foreach, the loop variable still references the last element.",
+        "A later assignment or by-value foreach using that variable may overwrite it.",
+        "Call unset($item) immediately after the reference loop or transform values without references."
+    ]
+}

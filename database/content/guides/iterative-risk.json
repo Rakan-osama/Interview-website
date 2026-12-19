@@ -1,0 +1,111 @@
+{
+    "source": "01M94CADH053X1EQV9TJV37BBM",
+    "intro": "Iterative delivery uses small end-to-end increments to obtain evidence. Prioritize uncertain or costly assumptions, and keep a slice usable and safe even when later variants are deferred.",
+    "prerequisite": "Turn an ambiguous requirement into an observable example. Ask which outcome must occur at the boundary and who decides when two rules conflict.",
+    "previous": [
+        "requirements-verification",
+        "Review Requirements Validation and Implementation Verification"
+    ],
+    "related": [
+        [
+            "requirements-verification",
+            "Requirements Validation and Implementation Verification",
+            "Separate validating the export service requirement from verifying behavior at the intended scale."
+        ],
+        [
+            "traceability-and-change-impact-4",
+            "Traceability and change impact",
+            "Find what must change when an export retention requirement falls from seven days to one day."
+        ],
+        [
+            "scope-and-delivery-slices-3",
+            "Scope and delivery slices",
+            "Split a reporting feature to deliver the first usable customer outcome within one iteration."
+        ]
+    ],
+    "advanced": {
+        "Why deliver a small end-to-end export before completing the reporting UI?": "It can expose real integration, permission and download problems earlier. Gather peak memory and duration over larger workloads before promising capacity. Reuse what works, and revise the plan when the evidence changes.",
+        "Verification": "What experiment should precede the UI work and what would change the decision? Build the smallest authorized end-to-end provider experiment first. Record its limits and failure behavior before committing to the larger UI flow."
+    },
+    "ready": [
+        "Choose a first export slice that exposes provider, memory and authorization risks.",
+        "Why deliver a small end-to-end export before completing the reporting UI?",
+        "Which process turns an observed pilot failure into the next design change?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose a first export slice that exposes provider, memory and authorization risks.",
+            "label": "Iterative Delivery and Risk Reduction in practice",
+            "walkthrough": [
+                "Choose a thin complete export slice and measure it early, then increase data size to test the memory and provider assumptions. Retain authorization and error handling in the first promised flow.",
+                "A small slice is not permission to defer the controls required by its own contract, and completing isolated layers does not prove an end-to-end outcome."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What delivery unit takes one checkout path through UI, API and persistence?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "The team has one week to test whether a provider supports required bulk requests. It plans to build three UI screens before making any provider call.",
+            "walkthrough": [
+                "One usable outcome across the needed application layers.",
+                "Consider the alternative “risk”. Uncertainty combined with the consequence of being wrong.",
+                "Why would an uncertain gateway guarantee deserve investigation before cosmetic polish? risk. Uncertainty combined with the consequence of being wrong."
+            ],
+            "expectedResult": "vertical slice",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Where should a team state that the first release excludes split shipments?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "An explicitly deferred behavior outside this increment.",
+                "Consider the alternative “vertical slice”. One usable outcome across the needed application layers."
+            ],
+            "expectedResult": "non-goal",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which process turns an observed pilot failure into the next design change?",
+            "hint": "A small slice is not permission to defer the controls required by its own contract, and completing isolated layers does not prove an end-to-end outcome.",
+            "answer": "feedback loop Collect evidence and adjust the next decision.",
+            "options": [
+                [
+                    "feedback loop",
+                    true,
+                    "Collect evidence and adjust the next decision."
+                ],
+                [
+                    "non-goal",
+                    false,
+                    "An explicitly deferred behavior outside this increment."
+                ],
+                [
+                    "vertical slice",
+                    false,
+                    "One usable outcome across the needed application layers."
+                ]
+            ],
+            "context": "The team has one week to test whether a provider supports required bulk requests. It plans to build three UI screens before making any provider call."
+        },
+        {
+            "task": "A provider accepts 100 records but silently drops invalid ones. What should a second trial measure?",
+            "hint": "An explicitly deferred behavior outside this increment.",
+            "answer": "Reconcile input IDs against accepted, rejected and unresolved records. A batch acknowledgment does not prove complete per-item handling.",
+            "context": "The team has one week to test whether a provider supports required bulk requests. It plans to build three UI screens before making any provider call."
+        }
+    ],
+    "points": [
+        "Choose a thin complete export slice and measure it early, then increase data size to test the memory and provider assumptions.",
+        "Retain authorization and error handling in the first promised flow.",
+        "A small slice is not permission to defer the controls required by its own contract, and completing isolated layers does not prove an end-to-end outcome."
+    ]
+}

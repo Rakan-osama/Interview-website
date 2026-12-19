@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34Q3KHMY26DBD31HMXJD0",
+    "intro": "PHP function types protect the boundary of the function. A checkout may receive the text \"3\" from a form, while pricing code needs the integer 3. The strict call fails until the form value is validated and converted.",
+    "prerequisite": "Follow a value from its external representation to its PHP type and then to its business meaning. Verify missing, null, empty and zero inputs separately.",
+    "related": [
+        [
+            "comparison-pitfalls-1",
+            "Comparison pitfalls",
+            "Accept any non-empty string as a status while rejecting missing, null, and non-string values."
+        ],
+        [
+            "exceptions-at-the-boundary-2",
+            "Exceptions at the boundary",
+            "Return 201 for success, 409 when a seat is sold out, and 503 when the modeled store is unavailable."
+        ],
+        [
+            "arrays-and-key-coercion-3",
+            "Arrays and key coercion",
+            "Index integer IDs and text IDs without merging their namespaces."
+        ]
+    ],
+    "advanced": {
+        "Why does a typed pricing function reject a form quantity of \"3\", and where should it be normalized?": "A strict caller rejects that string at the int parameter. Validate its decimal format and range at the input boundary, then convert it. Casting first could silently accept a fractional input."
+    },
+    "ready": [
+        "Accept quantity 1–999 as an integer or a string of decimal digits without leading zeroes.",
+        "Why does a typed pricing function reject a form quantity of \"3\", and where should it be normalized?",
+        "The order contract requires a positive whole count. Why check the text before casting?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Accept quantity 1–999 as an integer or a string of decimal digits without leading zeroes.",
+            "label": "Strict typing in practice",
+            "walkthrough": [
+                "Before correction, the result is TypeError on \"3\". After correction, the result is 750 cents. Input \"3.5\" should produce a validation message.",
+                "Validate the string before casting. Casting \"3.5\" straight to int would silently change the input."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "The form sends the string \"2\". Where does execution stop?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "php",
+            "content": "// The caller receives an order count from a form.\ndeclare(strict_types=1);\nfunction subtotal(int $count): int { return $count * 400; }\necho subtotal($_POST['count']);",
+            "walkthrough": [
+                "The caller is strict and its argument is a string. The body never runs.",
+                "Consider the alternative “At the multiplication with TypeError”. The argument check runs before multiplication.",
+                "Which file controls scalar argument checking if subtotal is moved into pricing.php? The file making the call. PHP uses the calling file’s strictness for the argument."
+            ],
+            "expectedResult": "At the typed function call with TypeError",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "After a valid count is normalized to integer 2, what is the exact output?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The typed call succeeds and two units cost 800 cents.",
+                "Consider the alternative “2”. The function returns the subtotal, not the count."
+            ],
+            "expectedResult": "800",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 12. Accept quantity 1–999 as an integer or a string of decimal digits without leading zeroes.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction totalCents(int $quantity, int $unitPrice): int\n{\n    return $quantity * $unitPrice;\n}\n\nfunction receipt(array $input): string\n{\n    $quantity = $input['quantity'] ?? null;\n    if (false /* replace this condition */) {\n        $quantity = (int) $quantity;\n    }\n    if (!is_int($quantity) || $quantity < 1 || $quantity > 999) {\n        return 'Invalid quantity';\n    }\n    return totalCents($quantity, 250).' cents';\n}\n\nforeach (['3', '3.5', '03', 999, 1000] as $input) {\n    echo receipt(['quantity' => $input]), PHP_EOL;\n}",
+            "expected": "750 cents\nInvalid quantity\nInvalid quantity\n249750 cents\nInvalid quantity",
+            "hint": "Validate the string before casting. Casting \"3.5\" straight to int would silently change the input.",
+            "answer": "The original condition is is_string($quantity) && preg_match('/\\A[1-9][0-9]{0,2}\\z/', $quantity) === 1. Before correction, the result is TypeError on \"3\". After correction, the result is 750 cents. Input \"3.5\" should produce a validation message.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction totalCents(int $quantity, int $unitPrice): int\n{\n    return $quantity * $unitPrice;\n}\n\nfunction receipt(array $input): string\n{\n    $quantity = $input['quantity'] ?? null;\n    if (is_string($quantity) && preg_match('/\\A[1-9][0-9]{0,2}\\z/', $quantity) === 1) {\n        $quantity = (int) $quantity;\n    }\n    if (!is_int($quantity) || $quantity < 1 || $quantity > 999) {\n        return 'Invalid quantity';\n    }\n    return totalCents($quantity, 250).' cents';\n}\n\nforeach (['3', '3.5', '03', 999, 1000] as $input) {\n    echo receipt(['quantity' => $input]), PHP_EOL;\n}"
+        },
+        {
+            "task": "The order contract requires a positive whole count. Why check the text before casting?",
+            "hint": "Validate the string before casting. Casting \"3.5\" straight to int would silently change the input.",
+            "answer": "Casting can turn a fractional string into a different accepted count Casting \"2.9\" to int truncates it to 2 and hides invalid input.",
+            "options": [
+                [
+                    "Casting can turn a fractional string into a different accepted count",
+                    true,
+                    "Casting \"2.9\" to int truncates it to 2 and hides invalid input."
+                ],
+                [
+                    "Casting any string always throws",
+                    false,
+                    "A numeric string can be converted."
+                ],
+                [
+                    "The function requires the original text",
+                    false,
+                    "The function intentionally accepts an integer."
+                ]
+            ],
+            "context": "",
+            "evidence": "// The caller receives an order count from a form.\ndeclare(strict_types=1);\nfunction subtotal(int $count): int { return $count * 400; }\necho subtotal($_POST['count']);",
+            "language": "php"
+        },
+        {
+            "task": "Give the expected accept or reject result for quantity inputs \"12\", \"012\", and 1.5 under the 1–999 rule.",
+            "hint": "The typed call succeeds and two units cost 800 cents.",
+            "answer": "Accept \"12\" as 12. Reject \"012\" for the leading zero and reject 1.5 because a fractional number is outside the input contract.",
+            "context": "",
+            "evidence": "// The caller receives an order count from a form.\ndeclare(strict_types=1);\nfunction subtotal(int $count): int { return $count * 400; }\necho subtotal($_POST['count']);",
+            "language": "php"
+        }
+    ],
+    "points": [
+        "Declare strict_types=1 in the calling file.",
+        "Passing a numeric string to an int parameter then throws TypeError; a coercive caller may convert it.",
+        "PHP remains dynamically typed."
+    ]
+}

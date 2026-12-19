@@ -1,0 +1,123 @@
+{
+    "source": "01M7K34Q67BVE5261V0C0Y9XDY",
+    "intro": "A closure can use values from its surrounding code. An arrow function captures those variables by value when it is created. If a quoting rule needs to use a new fee each call, pass that fee explicitly.",
+    "prerequisite": "Follow a value from its external representation to its PHP type and then to its business meaning. Verify missing, null, empty and zero inputs separately.",
+    "previous": [
+        "value-semantics-and-objects-6",
+        "Review Value semantics and objects"
+    ],
+    "related": [
+        [
+            "generators-and-memory-8",
+            "Generators and memory",
+            "Stop reading immediately after finding the first ready row."
+        ],
+        [
+            "null-handling-9",
+            "Null handling",
+            "Keep the reminder when the key is absent, disable it when its value is null, and treat 0 as an immediate reminder."
+        ],
+        [
+            "match-and-enums-10",
+            "match and enums",
+            "Label known parcel states and give unknown external values a deliberate fallback."
+        ]
+    ],
+    "advanced": {
+        "Why do all quotes use the same fee after the loop variable changes?": "The arrow function captured the original fee by value. Supply the current fee as a function argument. Clarify whether a production quote uses a fixed fee snapshot or the current fee at checkout.",
+        "Verification": "A quote captures a mutable settings object at fee 5. The same object later changes to fee 9. What fee should the quote capture to keep the original price, and when? Capture the scalar fee 5 when constructing the closure. Capturing the settings object shares its mutable properties."
+    },
+    "ready": [
+        "Use the current fee supplied by each iteration to compute its quote.",
+        "Why do all quotes use the same fee after the loop variable changes?",
+        "Which form captures the current integer automatically by value?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Use the current fee supplied by each iteration to compute its quote.",
+            "label": "Closures and arrow functions in practice",
+            "walkthrough": [
+                "Before correction, the result is [1100,1100]. After correction, the result is [1200,1350].",
+                "Give the arrow function a fee parameter and supply it at the point where the quote is calculated."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What does $snapshot(20) return after the fee changes to 9?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "php",
+            "content": "$fee = 5;\n$snapshot = function (int $price) use ($fee): int { return $price + $fee; };\n$live = function (int $price) use (&$fee): int { return $price + $fee; };\n$fee = 9;",
+            "walkthrough": [
+                "The snapshot closure captured the value 5 when the function was created.",
+                "Consider the alternative “29”. That is the live closure reading the referenced variable.",
+                "What does $live(20) return after the fee changes to 9? 29. Capture by reference reads the current value of the shared variable."
+            ],
+            "expectedResult": "25",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What can changing a field of a captured mutable object affect?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Copying the variable’s value does not clone the underlying object.",
+                "Consider the alternative “Only a private copy that the closure creates automatically.”. There is no automatic object clone."
+            ],
+            "expectedResult": "Both the closure and the caller can observe the mutation on the same object.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 6 so the program produces the target output. Use the current fee supplied by each iteration to compute its quote.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction buildQuotes(array $feeChanges): array\n{\n    /* TODO: restore the missing statement */\n    $totals = [];\n    foreach ($feeChanges as $baseFee) {\n        $totals[] = $quote(1000, $baseFee);\n    }\n    return $totals;\n}\n\necho json_encode(buildQuotes([200, 350]), JSON_THROW_ON_ERROR), PHP_EOL;",
+            "expected": "[1200,1350]",
+            "hint": "Give the arrow function a fee parameter and supply it at the point where the quote is calculated.",
+            "answer": "Restore the statement on line 6 and trace its effect on the result. Before correction, the result is [1100,1100]. After correction, the result is [1200,1350].",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction buildQuotes(array $feeChanges): array\n{\n    $quote = fn (int $subtotal, int $baseFee): int => $subtotal + $baseFee;\n    $totals = [];\n    foreach ($feeChanges as $baseFee) {\n        $totals[] = $quote(1000, $baseFee);\n    }\n    return $totals;\n}\n\necho json_encode(buildQuotes([200, 350]), JSON_THROW_ON_ERROR), PHP_EOL;"
+        },
+        {
+            "task": "Which form captures the current integer automatically by value?",
+            "hint": "Give the arrow function a fee parameter and supply it at the point where the quote is calculated.",
+            "answer": "fn (int $price): int => $price + $fee An arrow function implicitly captures the outside scalar value.",
+            "options": [
+                [
+                    "fn (int $price): int => $price + $fee",
+                    true,
+                    "An arrow function implicitly captures the outside scalar value."
+                ],
+                [
+                    "function (int $price): int { return $price + $fee; }",
+                    false,
+                    "An ordinary closure needs a use clause for this local variable."
+                ],
+                [
+                    "function (int $price) use (&$fee): int { return $price + $fee; }",
+                    false,
+                    "The explicit ampersand requests reference capture."
+                ]
+            ],
+            "context": "",
+            "evidence": "$fee = 5;\n$snapshot = function (int $price) use ($fee): int { return $price + $fee; };\n$live = function (int $price) use (&$fee): int { return $price + $fee; };\n$fee = 9;",
+            "language": "php"
+        },
+        {
+            "task": "Create a value-capturing closure and a reference-capturing closure at fee 5, then set the fee to 9. For price 20, what do the two calls return?",
+            "hint": "Copying the variable’s value does not clone the underlying object.",
+            "answer": "The value-capturing closure returns 25. The reference-capturing closure returns 29.",
+            "context": "",
+            "evidence": "$fee = 5;\n$snapshot = function (int $price) use ($fee): int { return $price + $fee; };\n$live = function (int $price) use (&$fee): int { return $price + $fee; };\n$fee = 9;",
+            "language": "php"
+        }
+    ],
+    "points": [
+        "use ($rate) captures the value when the closure is created; use (&$rate) observes changes through a reference.",
+        "An arrow function implicitly captures by value.",
+        "For objects, by-value capture still carries an identifier to the same object; prefer explicit, side-effect-free calculations for pricing."
+    ]
+}
