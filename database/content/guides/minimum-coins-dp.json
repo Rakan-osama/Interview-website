@@ -1,0 +1,98 @@
+{
+    "source": "supplemental:minimum-coins-dp",
+    "intro": "Build an optimum for a target amount from smaller reachable amounts.",
+    "prerequisite": "Trace a tiny example by hand. State what remains true after each iteration, why the algorithm terminates and which input forces the most work.",
+    "previous": [
+        "dijkstra",
+        "Review Weighted Shortest Paths with Dijkstra"
+    ],
+    "related": [
+        [
+            "two-pointer-pair",
+            "Two pointers on sorted input",
+            "Find distinct indices whose values sum to a target."
+        ],
+        [
+            "dijkstra",
+            "Weighted Shortest Paths with Dijkstra",
+            "Find the lower-cost route and skip outdated priority-queue entries."
+        ],
+        [
+            "backtracking",
+            "Backtracking and Search Pruning",
+            "Enumerate target-sum subsets of positive integers and verify when pruning is sound."
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "Reject nonpositive denominations and budget memory proportional to the amount."
+    },
+    "ready": [
+        "Find the fewest coins for an amount, or report that it is unreachable.",
+        "When is the amount-indexed table too large?",
+        "For coins 1, 3 and 4 what is the best count for 8?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Find the fewest coins for an amount, or report that it is unreachable.",
+            "label": "Greedy choices and dynamic programming in practice",
+            "walkthrough": [
+                "With denominations 1, 3 and 4, a greedy choice for 6 uses 4 + 1 + 1.",
+                "The optimum is 3 + 3.",
+                "For positive denominations, build the minimum for each amount from smaller reachable amounts."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "Greedy succeeds",
+            "purpose": "Coins are 1 and 5 and the target is 10.",
+            "language": "text",
+            "content": "An exact fit can be optimal.",
+            "expectedResult": "Two fives suffice.",
+            "walkthrough": [
+                "No individual coin reaches ten, so two is a lower bound.",
+                "An exact fit can be optimal."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "Unreachable amount",
+            "purpose": "Coins are 4 and 6 and the target is 5.",
+            "language": "text",
+            "content": "Keep unreachable states distinct from zero coins.",
+            "expectedResult": "No exact solution exists.",
+            "walkthrough": [
+                "Every sum of these denominations is even.",
+                "Restore the missing condition on line 8. Find the fewest coins for an amount, or report that it is unreachable. The original condition is $coin <= $i. A large numeric target can exhaust memory even with few input digits. Bound the accepted target or use a sparse search for reachable states."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 8. Find the fewest coins for an amount, or report that it is unreachable.",
+            "code": "<?php\nfunction fewest(array $coins, int $amount): int\n{\n    $best = array_fill(0, $amount + 1, $amount + 1);\n    $best[0] = 0;\n    for ($i = 1; $i <= $amount; $i++) {\n        foreach ($coins as $coin) {\n            if (false /* replace this condition */) {\n                $best[$i] = min($best[$i], 1 + $best[$i - $coin]);\n            }\n        }\n    }\n    return $best[$amount] > $amount ? -1 : $best[$amount];\n}\necho json_encode([fewest([1,3,4], 6), fewest([2], 3), fewest([], 0)]);",
+            "expected": "[2,-1,0]",
+            "hint": "With denominations 1, 3 and 4, a greedy choice for 6 uses 4 + 1 + 1. The optimum is 3 + 3. For positive denominations, build the minimum for each amount from smaller reachable amounts. This uses O(amount × coin count) time and O(amount) space.",
+            "answer": "The original condition is $coin <= $i. A large numeric target can exhaust memory even with few input digits. Bound the accepted target or use a sparse search for reachable states.",
+            "solution": "<?php\nfunction fewest(array $coins, int $amount): int\n{\n    $best = array_fill(0, $amount + 1, $amount + 1);\n    $best[0] = 0;\n    for ($i = 1; $i <= $amount; $i++) {\n        foreach ($coins as $coin) {\n            if ($coin <= $i) {\n                $best[$i] = min($best[$i], 1 + $best[$i - $coin]);\n            }\n        }\n    }\n    return $best[$amount] > $amount ? -1 : $best[$amount];\n}\necho json_encode([fewest([1,3,4], 6), fewest([2], 3), fewest([], 0)]);"
+        },
+        {
+            "task": "For coins 1, 3 and 4 what is the best count for 8?",
+            "hint": "Reject nonpositive denominations and budget memory proportional to the amount.",
+            "answer": "Two coins of value 4. A single available coin cannot reach 8."
+        },
+        {
+            "task": "When is the amount-indexed table too large?",
+            "hint": "An exact fit can be optimal.",
+            "answer": "A large numeric target can exhaust memory even with few input digits. Bound the accepted target or use a sparse search for reachable states."
+        }
+    ],
+    "points": [
+        "An exact fit can be optimal.",
+        "Keep unreachable states distinct from zero coins.",
+        "Trace a tiny example by hand. State what remains true after each iteration, why the algorithm terminates and which input forces the most work."
+    ]
+}

@@ -1,0 +1,119 @@
+{
+    "source": "01M94CAA4DQYJBEB0VJNAEG9GM",
+    "intro": "Dijkstra finds shortest paths with nonnegative edge weights by repeatedly settling the smallest tentative distance. A priority queue chooses that next vertex; BFS instead minimizes edge count when edges have equal weight.",
+    "prerequisite": "Trace a tiny example by hand. State what remains true after each iteration, why the algorithm terminates and which input forces the most work.",
+    "previous": [
+        "backtracking",
+        "Review Backtracking and Search Pruning"
+    ],
+    "related": [
+        [
+            "minimum-coins-dp",
+            "Greedy choices and dynamic programming",
+            "Find the fewest coins for an amount, or report that it is unreachable."
+        ],
+        [
+            "two-pointer-pair",
+            "Two pointers on sorted input",
+            "Find distinct indices whose values sum to a target."
+        ],
+        [
+            "backtracking",
+            "Backtracking and Search Pruning",
+            "Enumerate target-sum subsets of positive integers and verify when pruning is sound."
+        ]
+    ],
+    "advanced": {
+        "Why should the B=10 entry be ignored after C provides a route to B with cost two?": "The older queue entry represents a superseded path. Compare its cost with the current distance before exploring outgoing edges. Here the cheaper path is A to C to B even though A to B uses fewer edges.",
+        "Verification": "Which route wins and what should the heap consumer do with the old B entry? The shortest route is A,C,B with cost 5. Once distance 5 is established, the queued entry B=8 is obsolete and must not overwrite it."
+    },
+    "ready": [
+        "Find the lower-cost route and skip outdated priority-queue entries.",
+        "Why should the B=10 entry be ignored after C provides a route to B with cost two?",
+        "Which condition prevents a later edge from reducing an already finalized shortest path?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Find the lower-cost route and skip outdated priority-queue entries.",
+            "label": "Weighted Shortest Paths with Dijkstra in practice",
+            "walkthrough": [
+                "The shortest A-to-B path is A,C,B with cost 2. Skip an obsolete queue entry whose distance exceeds the best known value; do not finalize B merely because it was first discovered.",
+                "Dijkstra's correctness requires nonnegative weights. A direct edge or first discovery need not be the cheapest path."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "How can a path costing 7 replace an existing tentative distance of 10?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Edges are A->B cost 8, A->C cost 2 and C->B cost 3. A heap contains both the initial and improved entries for B.",
+            "walkthrough": [
+                "Replace a tentative distance when a cheaper path is found.",
+                "Consider the alternative “settled vertex”. A minimum-distance vertex whose final distance is established.",
+                "Which vertex has a final shortest distance after a valid minimum extraction? settled vertex. A minimum-distance vertex whose final distance is established."
+            ],
+            "expectedResult": "relaxation",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "Why should the heap record for distance 10 be ignored after a better distance of 7 was found?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "An older priority queue item superseded by a better distance.",
+                "Consider the alternative “relaxation”. Replace a tentative distance when a cheaper path is found."
+            ],
+            "expectedResult": "stale entry",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 8. Find the lower-cost route and skip outdated priority-queue entries.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction shortestCosts(array $graph, string $start): array\n{\n    foreach ($graph as $edges) {\n        foreach ($edges as $weight) {\n            if (true /* replace this condition */) {\n                throw new InvalidArgumentException('Nonnegative integer weights required');\n            }\n        }\n    }\n    $queue = new SplPriorityQueue();\n    $queue->setExtractFlags(SplPriorityQueue::EXTR_BOTH);\n    $queue->insert($start, 0);\n    $best = [$start => 0];\n    $discarded = 0;\n\n    while (!$queue->isEmpty()) {\n        ['data' => $node, 'priority' => $priority] = $queue->extract();\n        $distance = -$priority;\n        if ($best[$node] !== $distance) {\n            $discarded++;\n            continue;\n        }\n        foreach ($graph[$node] ?? [] as $next => $weight) {\n            if ($weight > PHP_INT_MAX - $distance) {\n                throw new OverflowException('Path cost exceeds integer range');\n            }\n            $candidate = $distance + $weight;\n            if (!isset($best[$next]) || $candidate < $best[$next]) {\n                $best[$next] = $candidate;\n                $queue->insert($next, -$candidate);\n            }\n        }\n    }\n\n    ksort($best);\n    return [$best, $discarded];\n}\n\n$graph = ['A' => ['B' => 10, 'C' => 1], 'C' => ['B' => 1]];\necho json_encode(shortestCosts($graph, 'A'), JSON_THROW_ON_ERROR), PHP_EOL;\n",
+            "expected": "[{\"A\":0,\"B\":2,\"C\":1},1]",
+            "hint": "Dijkstra's correctness requires nonnegative weights. A direct edge or first discovery need not be the cheapest path.",
+            "answer": "The original condition is !is_int($weight) || $weight < 0. The shortest A-to-B path is A,C,B with cost 2. Skip an obsolete queue entry whose distance exceeds the best known value; do not finalize B merely because it was first discovered.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction shortestCosts(array $graph, string $start): array\n{\n    foreach ($graph as $edges) {\n        foreach ($edges as $weight) {\n            if (!is_int($weight) || $weight < 0) {\n                throw new InvalidArgumentException('Nonnegative integer weights required');\n            }\n        }\n    }\n    $queue = new SplPriorityQueue();\n    $queue->setExtractFlags(SplPriorityQueue::EXTR_BOTH);\n    $queue->insert($start, 0);\n    $best = [$start => 0];\n    $discarded = 0;\n\n    while (!$queue->isEmpty()) {\n        ['data' => $node, 'priority' => $priority] = $queue->extract();\n        $distance = -$priority;\n        if ($best[$node] !== $distance) {\n            $discarded++;\n            continue;\n        }\n        foreach ($graph[$node] ?? [] as $next => $weight) {\n            if ($weight > PHP_INT_MAX - $distance) {\n                throw new OverflowException('Path cost exceeds integer range');\n            }\n            $candidate = $distance + $weight;\n            if (!isset($best[$next]) || $candidate < $best[$next]) {\n                $best[$next] = $candidate;\n                $queue->insert($next, -$candidate);\n            }\n        }\n    }\n\n    ksort($best);\n    return [$best, $discarded];\n}\n\n$graph = ['A' => ['B' => 10, 'C' => 1], 'C' => ['B' => 1]];\necho json_encode(shortestCosts($graph, 'A'), JSON_THROW_ON_ERROR), PHP_EOL;\n"
+        },
+        {
+            "task": "Which condition prevents a later edge from reducing an already finalized shortest path?",
+            "hint": "Dijkstra's correctness requires nonnegative weights. A direct edge or first discovery need not be the cheapest path.",
+            "answer": "nonnegative edge A weight constraint needed by the greedy settling proof.",
+            "options": [
+                [
+                    "nonnegative edge",
+                    true,
+                    "A weight constraint needed by the greedy settling proof."
+                ],
+                [
+                    "stale entry",
+                    false,
+                    "An older priority queue item superseded by a better distance."
+                ],
+                [
+                    "relaxation",
+                    false,
+                    "Replace a tentative distance when a cheaper path is found."
+                ]
+            ],
+            "context": "Edges are A->B cost 8, A->C cost 2 and C->B cost 3. A heap contains both the initial and improved entries for B."
+        },
+        {
+            "task": "Change A to B to cost 1 and C to B to −3. A to C still costs 2. Can a search stop when B first leaves the heap?",
+            "hint": "An older priority queue item superseded by a better distance.",
+            "answer": "No. The direct cost 1 loses to the path through C costing −1. A negative edge invalidates the finality of the smallest tentative distance.",
+            "context": "Edges are A->B cost 8, A->C cost 2 and C->B cost 3. A heap contains both the initial and improved entries for B."
+        }
+    ],
+    "points": [
+        "The shortest A-to-B path is A,C,B with cost 2.",
+        "Skip an obsolete queue entry whose distance exceeds the best known value; do not finalize B merely because it was first discovered.",
+        "Dijkstra's correctness requires nonnegative weights."
+    ]
+}

@@ -1,0 +1,119 @@
+{
+    "source": "01M94CAA2Z5908ACD6JRAB8REJ",
+    "intro": "Sorting arranges values according to a comparator. Stability preserves original order among equal keys. Merge sort has O(n log n) comparison work; ordinary quicksort can degrade to O(n squared) with poor partitions.",
+    "prerequisite": "Trace a tiny example by hand. State what remains true after each iteration, why the algorithm terminates and which input forces the most work.",
+    "previous": [
+        "best-single-buy-and-sell-13",
+        "Review Best single buy and sell"
+    ],
+    "related": [
+        [
+            "backtracking",
+            "Backtracking and Search Pruning",
+            "Enumerate target-sum subsets of positive integers and verify when pruning is sound."
+        ],
+        [
+            "dijkstra",
+            "Weighted Shortest Paths with Dijkstra",
+            "Find the lower-cost route and skip outdated priority-queue entries."
+        ],
+        [
+            "minimum-coins-dp",
+            "Greedy choices and dynamic programming",
+            "Find the fewest coins for an amount, or report that it is unreachable."
+        ]
+    ],
+    "advanced": {
+        "If A and C both have priority two and A originally comes first, what should happen after a stable priority sort?": "A stays ahead of C. The comparator must return zero on equal priority for that guarantee to apply. If stable ordering across separate queries matters, define a durable secondary sort key instead of relying on unspecified input order.",
+        "Verification": "List the sorted tuples and justify the order of both ties. The result is [(Y,2),(W,2),(X,3),(Z,3)]. Relative order is preserved separately inside each equal-key group."
+    },
+    "ready": [
+        "Verify that equal-cost records retain their original relative order after sorting.",
+        "If A and C both have priority two and A originally comes first, what should happen after a stable priority sort?",
+        "Which step divides a quicksort input around a pivot?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Verify that equal-cost records retain their original relative order after sorting.",
+            "label": "Sorting Algorithms and Stability in practice",
+            "walkthrough": [
+                "A stable algorithm retains A before C. A comparator must treat equal keys consistently; if business order needs a deterministic tie-breaker, specify that key rather than relying on accidental input order.",
+                "Do not confuse stability with a total ordering, or assume every quicksort partition guarantees logarithmic depth."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which property preserves arrival order for two equally urgent tickets?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Input is [(X,3),(Y,2),(Z,3),(W,2)]. Sort ascending by the numeric field using a stable sort.",
+            "walkthrough": [
+                "Equal-key items retain their relative input order.",
+                "Consider the alternative “comparator”. Defines the consistent ordering relation used by the sort.",
+                "What must give consistent results when comparing priorities in opposite directions? comparator. Defines the consistent ordering relation used by the sort."
+            ],
+            "expectedResult": "stability",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which extra field makes same-timestamp events deterministic across independent runs?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "An additional explicit key that orders otherwise equal values.",
+                "Consider the alternative “stability”. Equal-key items retain their relative input order."
+            ],
+            "expectedResult": "tie-breaker",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 6 so the program produces the target output. Verify that equal-cost records retain their original relative order after sorting.",
+            "code": "<?php\ndeclare(strict_types=1);\n\n$records = [['label' => 'A', 'priority' => 2], ['label' => 'B', 'priority' => 1], ['label' => 'C', 'priority' => 2]];\nusort($records, static fn (array $a, array $b): int => $a['priority'] <=> $b['priority']);\n/* TODO: restore the missing statement */\n",
+            "expected": "[\"B\",\"A\",\"C\"]",
+            "hint": "Do not confuse stability with a total ordering, or assume every quicksort partition guarantees logarithmic depth.",
+            "answer": "Restore the statement on line 6 and trace its effect on the result. A stable algorithm retains A before C. A comparator must treat equal keys consistently; if business order needs a deterministic tie-breaker, specify that key rather than relying on accidental input order.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\n$records = [['label' => 'A', 'priority' => 2], ['label' => 'B', 'priority' => 1], ['label' => 'C', 'priority' => 2]];\nusort($records, static fn (array $a, array $b): int => $a['priority'] <=> $b['priority']);\necho json_encode(array_column($records, 'label'), JSON_THROW_ON_ERROR), PHP_EOL;\n"
+        },
+        {
+            "task": "Which step divides a quicksort input around a pivot?",
+            "hint": "Do not confuse stability with a total ordering, or assume every quicksort partition guarantees logarithmic depth.",
+            "answer": "partition Separates values around a pivot for recursive sorting.",
+            "options": [
+                [
+                    "partition",
+                    true,
+                    "Separates values around a pivot for recursive sorting."
+                ],
+                [
+                    "tie-breaker",
+                    false,
+                    "An additional explicit key that orders otherwise equal values."
+                ],
+                [
+                    "stability",
+                    false,
+                    "Equal-key items retain their relative input order."
+                ]
+            ],
+            "context": "Input is [(X,3),(Y,2),(Z,3),(W,2)]. Sort ascending by the numeric field using a stable sort."
+        },
+        {
+            "task": "Paginating by a nonunique score returns different ties first on each query. Will stable sorting each page repair it?",
+            "hint": "An additional explicit key that orders otherwise equal values.",
+            "answer": "No. Order the full query by score and a unique key before taking a page. Stability preserves input order among ties. It cannot recover records excluded by an earlier limit.",
+            "context": "Input is [(X,3),(Y,2),(Z,3),(W,2)]. Sort ascending by the numeric field using a stable sort."
+        }
+    ],
+    "points": [
+        "A stable algorithm retains A before C.",
+        "A comparator must treat equal keys consistently; if business order needs a deterministic tie-breaker, specify that key rather than relying on accidental input order.",
+        "Do not confuse stability with a total ordering, or assume every quicksort partition guarantees logarithmic depth."
+    ]
+}

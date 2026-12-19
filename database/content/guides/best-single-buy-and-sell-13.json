@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QVY0FA28RST2EFSK4R2",
+    "intro": "For a single buy and later sell, each price is a candidate sale. Subtract the smallest purchase price seen earlier, then update the minimum for later sales. If no profitable trade exists, return zero under this contract.",
+    "prerequisite": "Trace a tiny example by hand. State what remains true after each iteration, why the algorithm terminates and which input forces the most work.",
+    "previous": [
+        "merge-two-sorted-lists-12",
+        "Review Merge two sorted lists"
+    ],
+    "related": [
+        [
+            "sorting-stability",
+            "Sorting Algorithms and Stability",
+            "Verify that equal-cost records retain their original relative order after sorting."
+        ],
+        [
+            "backtracking",
+            "Backtracking and Search Pruning",
+            "Enumerate target-sum subsets of positive integers and verify when pruning is sound."
+        ],
+        [
+            "dijkstra",
+            "Weighted Shortest Paths with Dijkstra",
+            "Find the lower-cost route and skip outdated priority-queue entries."
+        ]
+    ],
+    "advanced": {
+        "Why is starting with the global minimum unsafe when sell must occur after buy?": "The cheapest value might occur after the sale being considered. Maintain the prefix minimum and compare each day's price against prior days only."
+    },
+    "ready": [
+        "Prevent the algorithm from treating a later cheap price as an earlier purchase.",
+        "Why is starting with the global minimum unsafe when sell must occur after buy?",
+        "Which result fits a decreasing series under the stated policy?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Prevent the algorithm from treating a later cheap price as an earlier purchase.",
+            "label": "Best single buy and sell in practice",
+            "walkthrough": [
+                "The initial version claims profit 6 on [9,8,2]. The corrected version returns 0.",
+                "A sale on day one may not use the price from the final day as its purchase."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What is the maximum legal gain?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A sensor optimization problem has chronological values [6,10,2,5]. One action can register a starting value and a later action can measure a gain. No action is acceptable if no gain exists.",
+            "walkthrough": [
+                "Starting at 6 and measuring 10 is best. The later 2 can only precede 5.",
+                "Consider the alternative “8”. That pairs a later start at 2 with an earlier result at 10.",
+                "What state is sufficient for each new reading? Lowest earlier reading and best gain found so far. Those values summarize candidates needed for the next step."
+            ],
+            "expectedResult": "4",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What extra output is required if the caller needs the two dates?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Profit alone cannot reconstruct a stable tie policy without more work.",
+                "Consider the alternative “Return the best amount twice”. Amounts are not source positions."
+            ],
+            "expectedResult": "Track the selected minimum index and store the buy/sell indices when best improves",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 9. Prevent the algorithm from treating a later cheap price as an earlier purchase.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction bestProfit(array $prices): int\n{\n    $minimum = null;\n    $best = 0;\n    foreach ($prices as $price) {\n        if (false /* replace this condition */) {\n            $best = max($best, $price - $minimum);\n        }\n        $minimum = $minimum === null ? $price : min($minimum, $price);\n    }\n\n    return $best;\n}\n\necho json_encode(array_map('bestProfit', [[9, 8, 2], [7, 1, 5, 3, 6, 4], [3], []]), JSON_THROW_ON_ERROR), PHP_EOL;\n",
+            "expected": "[0,5,0,0]",
+            "hint": "A sale on day one may not use the price from the final day as its purchase.",
+            "answer": "The original condition is $minimum !== null. The initial version claims profit 6 on [9,8,2]. The corrected version returns 0.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction bestProfit(array $prices): int\n{\n    $minimum = null;\n    $best = 0;\n    foreach ($prices as $price) {\n        if ($minimum !== null) {\n            $best = max($best, $price - $minimum);\n        }\n        $minimum = $minimum === null ? $price : min($minimum, $price);\n    }\n\n    return $best;\n}\n\necho json_encode(array_map('bestProfit', [[9, 8, 2], [7, 1, 5, 3, 6, 4], [3], []]), JSON_THROW_ON_ERROR), PHP_EOL;\n"
+        },
+        {
+            "task": "Which result fits a decreasing series under the stated policy?",
+            "hint": "A sale on day one may not use the price from the final day as its purchase.",
+            "answer": "Zero, by choosing no action Every later value would lose under a performed pair.",
+            "options": [
+                [
+                    "Zero, by choosing no action",
+                    true,
+                    "Every later value would lose under a performed pair."
+                ],
+                [
+                    "The largest drop as a positive gain",
+                    false,
+                    "That reverses the direction."
+                ],
+                [
+                    "An arbitrary negative result",
+                    false,
+                    "The contract permits avoiding a loss."
+                ]
+            ],
+            "context": "A sensor optimization problem has chronological values [6,10,2,5]. One action can register a starting value and a later action can measure a gain. No action is acceptable if no gain exists."
+        },
+        {
+            "task": "For prices [8, 10, 2, 4], what maximum profit is possible from one purchase followed by one sale?",
+            "hint": "Profit alone cannot reconstruct a stable tie policy without more work.",
+            "answer": "Expect 2. Selling at 10 after buying at 2 would reverse the observed order and is invalid.",
+            "context": "A sensor optimization problem has chronological values [6,10,2,5]. One action can register a starting value and a later action can measure a gain. No action is acceptable if no gain exists."
+        }
+    ],
+    "points": [
+        "Track the minimum earlier price and the best nonnegative difference.",
+        "Evaluate selling at the current price before updating the minimum, preserving buy-before-sell semantics.",
+        "Time O(n), space O(1)."
+    ]
+}

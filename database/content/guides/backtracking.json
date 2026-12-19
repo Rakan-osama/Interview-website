@@ -1,0 +1,119 @@
+{
+    "source": "01M94CAA3QV1R9ZHWN4X2M5F8T",
+    "intro": "Backtracking explores candidate decisions recursively and undoes a choice before trying its sibling. Pruning skips a branch only when no completion of it can satisfy the contract.",
+    "prerequisite": "Trace a tiny example by hand. State what remains true after each iteration, why the algorithm terminates and which input forces the most work.",
+    "previous": [
+        "sorting-stability",
+        "Review Sorting Algorithms and Stability"
+    ],
+    "related": [
+        [
+            "dijkstra",
+            "Weighted Shortest Paths with Dijkstra",
+            "Find the lower-cost route and skip outdated priority-queue entries."
+        ],
+        [
+            "minimum-coins-dp",
+            "Greedy choices and dynamic programming",
+            "Find the fewest coins for an amount, or report that it is unreachable."
+        ],
+        [
+            "two-pointer-pair",
+            "Two pointers on sorted input",
+            "Find distinct indices whose values sum to a target."
+        ]
+    ],
+    "advanced": {
+        "Why is pruning after the running sum exceeds the target correct here but incorrect for general integer input?": "Every remaining value is positive, so no continuation can bring the sum back down. If negatives are allowed, an overshoot can be repaired. Tie pruning to a justified bound and restore branch state before exploring the next choice.",
+        "Verification": "List all solutions and identify the branch lost by pruning. Both [7,-2] and [5] are valid. The proposed pruning loses the first result because a later negative value can reduce the partial sum."
+    },
+    "ready": [
+        "Enumerate target-sum subsets of positive integers and verify when pruning is sound.",
+        "Why is pruning after the running sum exceeds the target correct here but incorrect for general integer input?",
+        "What ends recursion once every guest has an assignment?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Enumerate target-sum subsets of positive integers and verify when pruning is sound.",
+            "label": "Backtracking and Search Pruning in practice",
+            "walkthrough": [
+                "The solutions are [2,3] and [5]. Each branch must see its own path state. The sum-based pruning rule would need reconsideration if negative values were allowed.",
+                "Do not retain a sibling branch's choices or use positive-only pruning when negative inputs can later reduce the sum."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What does selecting one free seat represent before exploring the remaining guests?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Find subsets summing to 5 in [7,-2,5]. A proposed search discards a partial sum as soon as it exceeds 5.",
+            "walkthrough": [
+                "One candidate decision extending the current partial solution.",
+                "Consider the alternative “undo”. Restore branch-local state before exploring a sibling.",
+                "Why must a failed seating branch release its reserved seats? undo. Restore branch-local state before exploring a sibling."
+            ],
+            "expectedResult": "choice",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which technique discards a branch immediately when remaining capacity is insufficient?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Reject a branch using a proof that no valid completion remains.",
+                "Consider the alternative “choice”. One candidate decision extending the current partial solution."
+            ],
+            "expectedResult": "pruning",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 7. Enumerate target-sum subsets of positive integers and verify when pruning is sound.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction targetSubsets(array $values, int $target): array\n{\n    foreach ($values as $value) {\n        if (true /* replace this condition */) {\n            throw new InvalidArgumentException('Positive integers required');\n        }\n    }\n    $answers = [];\n    $chosen = [];\n    $visit = function (int $index, int $remaining) use (&$visit, &$chosen, &$answers, $values): void {\n        if ($remaining === 0) {\n            $answers[] = $chosen;\n\n            return;\n        }\n        if ($remaining < 0 || $index === count($values)) {\n            return;\n        }\n\n        $chosen[] = $values[$index];\n        $visit($index + 1, $remaining - $values[$index]);\n        array_pop($chosen);\n        $visit($index + 1, $remaining);\n    };\n    $visit(0, $target);\n\n    return $answers;\n}\n\nforeach ([5, 4, 0] as $target) {\n    echo json_encode(targetSubsets([2, 3, 5], $target), JSON_THROW_ON_ERROR), PHP_EOL;\n}\n",
+            "expected": "[[2,3],[5]]\n[]\n[[]]",
+            "hint": "Do not retain a sibling branch's choices or use positive-only pruning when negative inputs can later reduce the sum.",
+            "answer": "The original condition is !is_int($value) || $value < 1. The solutions are [2,3] and [5]. Each branch must see its own path state. The sum-based pruning rule would need reconsideration if negative values were allowed.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction targetSubsets(array $values, int $target): array\n{\n    foreach ($values as $value) {\n        if (!is_int($value) || $value < 1) {\n            throw new InvalidArgumentException('Positive integers required');\n        }\n    }\n    $answers = [];\n    $chosen = [];\n    $visit = function (int $index, int $remaining) use (&$visit, &$chosen, &$answers, $values): void {\n        if ($remaining === 0) {\n            $answers[] = $chosen;\n\n            return;\n        }\n        if ($remaining < 0 || $index === count($values)) {\n            return;\n        }\n\n        $chosen[] = $values[$index];\n        $visit($index + 1, $remaining - $values[$index]);\n        array_pop($chosen);\n        $visit($index + 1, $remaining);\n    };\n    $visit(0, $target);\n\n    return $answers;\n}\n\nforeach ([5, 4, 0] as $target) {\n    echo json_encode(targetSubsets([2, 3, 5], $target), JSON_THROW_ON_ERROR), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "What ends recursion once every guest has an assignment?",
+            "hint": "Do not retain a sibling branch's choices or use positive-only pruning when negative inputs can later reduce the sum.",
+            "answer": "base case A complete accepted solution or exhausted search boundary.",
+            "options": [
+                [
+                    "base case",
+                    true,
+                    "A complete accepted solution or exhausted search boundary."
+                ],
+                [
+                    "pruning",
+                    false,
+                    "Reject a branch using a proof that no valid completion remains."
+                ],
+                [
+                    "choice",
+                    false,
+                    "One candidate decision extending the current partial solution."
+                ]
+            ],
+            "context": "Find subsets summing to 5 in [7,-2,5]. A proposed search discards a partial sum as soon as it exceeds 5."
+        },
+        {
+            "task": "With negative values allowed, how can suffix bounds safely prune a target-sum search?",
+            "hint": "Reject a branch using a proof that no valid completion remains.",
+            "answer": "Prune when the target falls outside the current sum plus the minimum and maximum possible remaining additions. Sum all remaining negatives for a lower bound and all positives for an upper bound when each item is optional and used once.",
+            "context": "Find subsets summing to 5 in [7,-2,5]. A proposed search discards a partial sum as soon as it exceeds 5."
+        }
+    ],
+    "points": [
+        "The solutions are [2,3] and [5].",
+        "Each branch must see its own path state.",
+        "The sum-based pruning rule would need reconsideration if negative values were allowed."
+    ]
+}

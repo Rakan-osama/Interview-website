@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QVME632A9PKA2885SDG",
+    "intro": "A fixed-window limiter counts attempts within explicit time buckets. For a 10-second window, use an integer bucket index so seconds 0 through 9 share a budget and second 10 starts a new one.",
+    "prerequisite": "Trace a tiny example by hand. State what remains true after each iteration, why the algorithm terminates and which input forces the most work.",
+    "previous": [
+        "deduplicate-events-while-preserving-order-9",
+        "Review Deduplicate events while preserving order"
+    ],
+    "related": [
+        [
+            "dependency-build-order-11",
+            "Dependency build order",
+            "Report a dependency cycle instead of silently returning a partial build order."
+        ],
+        [
+            "merge-two-sorted-lists-12",
+            "Merge two sorted lists",
+            "Restore the tail of a sorted list after the other list is consumed."
+        ],
+        [
+            "best-single-buy-and-sell-13",
+            "Best single buy and sell",
+            "Prevent the algorithm from treating a later cheap price as an earlier purchase."
+        ]
+    ],
+    "advanced": {
+        "How does the limiter grant a fresh quota at t=10 without changing another user's counts?": "Identify the window with floor(t/10). Keep a separate state per user and reset that user's count when the window advances. Test the last second and first second of adjacent windows. Fixed windows can permit bursts around the boundary."
+    },
+    "ready": [
+        "Reset quota at the start of the next window without sharing counts between users.",
+        "How does the limiter grant a fresh quota at t=10 without changing another user's counts?",
+        "What matters when multiple instances increment the same counter?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Reset quota at the start of the next window without sharing counts between users.",
+            "label": "Fixed-window request limiter in practice",
+            "walkthrough": [
+                "The initial version denies the first request at second 10. The corrected version starts a new budget at 10.",
+                "Use the timestamp divided by the period with integer flooring for nonnegative time."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "How many of those four attempts can the fixed-window policy accept?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An upload limiter allows two requests per user in each fixed minute. One user sends two accepted requests at second 59 and tries two more at second 60.",
+            "walkthrough": [
+                "Two fall in each adjacent bucket.",
+                "Consider the alternative “Only two”. That would be a different rolling policy.",
+                "What should identify the counter? The user and current window bucket. Both dimensions distinguish the intended budgets."
+            ],
+            "expectedResult": "All four",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test exposes accidental use of a sliding policy?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The fixed policy permits both new allocations.",
+                "Consider the alternative “Send one initial request”. Both policies can accept it."
+            ],
+            "expectedResult": "Send requests immediately before and after the exact bucket boundary",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 8. Reset quota at the start of the next window without sharing counts between users.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction allow(array &$counts, string $user, int $seconds): bool\n{\n    $window = intdiv($seconds, 10);\n    $current = $counts[$user] ?? ['window' => $window, 'count' => 0];\n    if (false /* replace this condition */) {\n        $current = ['window' => $window, 'count' => 0];\n    }\n    if ($current['count'] >= 2) {\n        return false;\n    }\n    $current['count']++;\n    $counts[$user] = $current;\n\n    return true;\n}\n\n$counts = [];\n$cases = [['amy', 0], ['amy', 9], ['amy', 9], ['amy', 10], ['lee', 9], ['amy', 11], ['amy', 11]];\necho json_encode(array_map(\n    static function (array $case) use (&$counts): bool { return allow($counts, ...$case); },\n    $cases,\n), JSON_THROW_ON_ERROR), PHP_EOL;\n",
+            "expected": "[true,true,false,true,true,true,false]",
+            "hint": "Use the timestamp divided by the period with integer flooring for nonnegative time.",
+            "answer": "The original condition is $current['window'] !== $window. The initial version denies the first request at second 10. The corrected version starts a new budget at 10.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction allow(array &$counts, string $user, int $seconds): bool\n{\n    $window = intdiv($seconds, 10);\n    $current = $counts[$user] ?? ['window' => $window, 'count' => 0];\n    if ($current['window'] !== $window) {\n        $current = ['window' => $window, 'count' => 0];\n    }\n    if ($current['count'] >= 2) {\n        return false;\n    }\n    $current['count']++;\n    $counts[$user] = $current;\n\n    return true;\n}\n\n$counts = [];\n$cases = [['amy', 0], ['amy', 9], ['amy', 9], ['amy', 10], ['lee', 9], ['amy', 11], ['amy', 11]];\necho json_encode(array_map(\n    static function (array $case) use (&$counts): bool { return allow($counts, ...$case); },\n    $cases,\n), JSON_THROW_ON_ERROR), PHP_EOL;\n"
+        },
+        {
+            "task": "What matters when multiple instances increment the same counter?",
+            "hint": "Use the timestamp divided by the period with integer flooring for nonnegative time.",
+            "answer": "Use shared atomic counter operations with bounded entry retention Each request must contribute as intended across replicas.",
+            "options": [
+                [
+                    "Use shared atomic counter operations with bounded entry retention",
+                    true,
+                    "Each request must contribute as intended across replicas."
+                ],
+                [
+                    "Allow each replica to enforce its own complete per-user quota",
+                    false,
+                    "A user may multiply their budget across replicas."
+                ],
+                [
+                    "Place the counter in a browser-only variable",
+                    false,
+                    "The server has no enforceable shared result."
+                ]
+            ],
+            "context": "An upload limiter allows two requests per user in each fixed minute. One user sends two accepted requests at second 59 and tries two more at second 60."
+        },
+        {
+            "task": "A user has exhausted a fixed window ending at 12:01:00. Should a request at 12:00:59 or at 12:01:00 be admitted?",
+            "hint": "The fixed policy permits both new allocations.",
+            "answer": "Reject the request before the boundary. Admit the request exactly at 12:01:00 because the new window has its own quota.",
+            "context": "An upload limiter allows two requests per user in each fixed minute. One user sends two accepted requests at second 59 and tries two more at second 60."
+        }
+    ],
+    "points": [
+        "Count attempts per fixed window and allow the first L.",
+        "Sorted timestamps let us keep only the current window for O(n) time, O(1) auxiliary state excluding output.",
+        "Identify the window with floor(t/10)."
+    ]
+}

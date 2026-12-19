@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QVTMQ87VBGE45XYPTWX",
+    "intro": "Merge two sorted collections by consuming the smaller front item at each step. When either collection runs out, the remainder of the other is already sorted and must be included.",
+    "prerequisite": "Trace a tiny example by hand. State what remains true after each iteration, why the algorithm terminates and which input forces the most work.",
+    "previous": [
+        "dependency-build-order-11",
+        "Review Dependency build order"
+    ],
+    "related": [
+        [
+            "best-single-buy-and-sell-13",
+            "Best single buy and sell",
+            "Prevent the algorithm from treating a later cheap price as an earlier purchase."
+        ],
+        [
+            "sorting-stability",
+            "Sorting Algorithms and Stability",
+            "Verify that equal-cost records retain their original relative order after sorting."
+        ],
+        [
+            "backtracking",
+            "Backtracking and Search Pruning",
+            "Enumerate target-sum subsets of positive integers and verify when pruning is sound."
+        ]
+    ],
+    "advanced": {
+        "What invariant lets a merge append the remaining suffix directly?": "At every step the emitted prefix contains the smallest unseen values in sorted order. When one input is exhausted, all remaining values are on the other side and already ordered."
+    },
+    "ready": [
+        "Restore the tail of a sorted list after the other list is consumed.",
+        "What invariant lets a merge append the remaining suffix directly?",
+        "How much time should an ordinary two-pointer merge take?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Restore the tail of a sorted list after the other list is consumed.",
+            "label": "Merge two sorted lists in practice",
+            "walkthrough": [
+                "The initial version outputs [1,2,3,4]. The corrected version includes the final 8.",
+                "The loop ends as soon as either side runs out, so the other side can still contain values."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which complete sequence is expected?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Two services send sorted timestamps [1,5,5,9] and [2,5]. The merged result must keep every occurrence. Ties should take the left input first.",
+            "walkthrough": [
+                "All three 5s and the remaining 9 are retained.",
+                "Consider the alternative “[1,2,5,9]”. This incorrectly deduplicates repeated timestamps.",
+                "What comparison supports left-first ties? Take the left item when left is less than or equal to right. Equality consumes the left source first."
+            ],
+            "expectedResult": "[1,2,5,5,5,9]",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "How should a linked-list version attach what remains?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The suffix needs no further cross-list comparison.",
+                "Consider the alternative “Drop the remainder to keep node ownership simple”. That loses required records."
+            ],
+            "expectedResult": "Connect the output tail to the remaining already-sorted chain",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 18 so the program produces the target output. Restore the tail of a sorted list after the other list is consumed.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction mergeSorted(array $left, array $right): array\n{\n    $i = $j = 0;\n    $result = [];\n    while ($i < count($left) && $j < count($right)) {\n        $result[] = $left[$i] <= $right[$j] ? $left[$i++] : $right[$j++];\n    }\n    while ($i < count($left)) {\n        $result[] = $left[$i++];\n    }\n    while ($j < count($right)) {\n        $result[] = $right[$j++];\n    }\n\n    /* TODO: restore the missing statement */\n}\n\nforeach ([[[1, 4], [2, 3, 8]], [[5, 6], [1]], [[], [2]], [[2], [2]]] as [$left, $right]) {\n    echo json_encode(mergeSorted($left, $right), JSON_THROW_ON_ERROR), PHP_EOL;\n}\n",
+            "expected": "[1,2,3,4,8]\n[1,5,6]\n[2]\n[2,2]",
+            "hint": "The loop ends as soon as either side runs out, so the other side can still contain values.",
+            "answer": "Restore the statement on line 18 and trace its effect on the result. The initial version outputs [1,2,3,4]. The corrected version includes the final 8.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction mergeSorted(array $left, array $right): array\n{\n    $i = $j = 0;\n    $result = [];\n    while ($i < count($left) && $j < count($right)) {\n        $result[] = $left[$i] <= $right[$j] ? $left[$i++] : $right[$j++];\n    }\n    while ($i < count($left)) {\n        $result[] = $left[$i++];\n    }\n    while ($j < count($right)) {\n        $result[] = $right[$j++];\n    }\n\n    return $result;\n}\n\nforeach ([[[1, 4], [2, 3, 8]], [[5, 6], [1]], [[], [2]], [[2], [2]]] as [$left, $right]) {\n    echo json_encode(mergeSorted($left, $right), JSON_THROW_ON_ERROR), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "How much time should an ordinary two-pointer merge take?",
+            "hint": "The loop ends as soon as either side runs out, so the other side can still contain values.",
+            "answer": "O(n+m) It consumes every item with constant merge work per step.",
+            "options": [
+                [
+                    "O(n+m)",
+                    true,
+                    "It consumes every item with constant merge work per step."
+                ],
+                [
+                    "O(n·m)",
+                    false,
+                    "It does not compare every combination."
+                ],
+                [
+                    "O(log(n+m)) for a complete materialized output",
+                    false,
+                    "It must emit all n+m items."
+                ]
+            ],
+            "context": "Two services send sorted timestamps [1,5,5,9] and [2,5]. The merged result must keep every occurrence. Ties should take the left input first."
+        },
+        {
+            "task": "Merge [1, 2] with [3, 4, 5]. What exact result proves the code copied the remaining tail?",
+            "hint": "The suffix needs no further cross-list comparison.",
+            "answer": "Expect [1, 2, 3, 4, 5]. The second list still has elements after the first list is exhausted.",
+            "context": "Two services send sorted timestamps [1,5,5,9] and [2,5]. The merged result must keep every occurrence. Ties should take the left input first."
+        }
+    ],
+    "points": [
+        "Compare the two current elements and append the smaller, then append the remaining suffix.",
+        "The output is always the sorted merge of consumed prefixes.",
+        "Time O(n+m), auxiliary state O(1) excluding O(n+m) output."
+    ]
+}

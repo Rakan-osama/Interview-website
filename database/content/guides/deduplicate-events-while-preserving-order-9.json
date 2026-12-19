@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QVHSN4F11AKF03P638Z",
+    "intro": "Stable deduplication counts identities already seen and appends each first occurrence to the result. Updating a keyed result on every encounter can preserve key order while silently replacing the original record.",
+    "prerequisite": "Trace a tiny example by hand. State what remains true after each iteration, why the algorithm terminates and which input forces the most work.",
+    "previous": [
+        "minimum-coin-count-8",
+        "Review Minimum coin count"
+    ],
+    "related": [
+        [
+            "fixed-window-request-limiter-10",
+            "Fixed-window request limiter",
+            "Reset quota at the start of the next window without sharing counts between users."
+        ],
+        [
+            "dependency-build-order-11",
+            "Dependency build order",
+            "Report a dependency cycle instead of silently returning a partial build order."
+        ],
+        [
+            "merge-two-sorted-lists-12",
+            "Merge two sorted lists",
+            "Restore the tail of a sorted list after the other list is consumed."
+        ]
+    ],
+    "advanced": {
+        "Why does overwriting the map change the first payload even if the order of keys looks right?": "An overwrite replaces the stored value. Preserve the original value by assigning only unseen IDs. In an ingestion system, conflicting payloads for the same identity may need a separate reconciliation signal."
+    },
+    "ready": [
+        "Preserve the first received event payload when the same ID appears again.",
+        "Why does overwriting the map change the first payload even if the order of keys looks right?",
+        "Which evidence is missed by testing only result length?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Preserve the first received event payload when the same ID appears again.",
+            "label": "Deduplicate events while preserving order in practice",
+            "walkthrough": [
+                "The initial version returns the replacement body for event 17. The corrected version returns its original body.",
+                "Two outputs can have the same IDs in the same order but different payloads."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which sequence is correct?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A feed receives A:first, B:second, A:later, and C:third. Its contract keeps the first record per event ID, in first-arrival order.",
+            "walkthrough": [
+                "The duplicate cannot overwrite the original.",
+                "Consider the alternative “A:later, B:second, C:third”. The IDs are ordered correctly, but the payload rule fails.",
+                "What should determine whether two events are duplicates? The event identity specified by the contract. Equal payloads can be distinct events."
+            ],
+            "expectedResult": "A:first, B:second, C:third",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What complexity advantage does a seen-ID map provide?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It avoids repeatedly searching the whole result.",
+                "Consider the alternative “No extra storage even for all unique IDs”. The map can grow."
+            ],
+            "expectedResult": "Expected constant lookup per event and linear scan time",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 9. Preserve the first received event payload when the same ID appears again.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction firstEvents(array $events): array\n{\n    $selected = [];\n    foreach ($events as $event) {\n        $id = $event['id'];\n        if (false /* replace this condition */) {\n            $selected[$id] = $event;\n        }\n    }\n\n    return array_values($selected);\n}\n\n$events = [['id' => 17, 'body' => 'first'], ['id' => 3, 'body' => 'other'], ['id' => 17, 'body' => 'later']];\necho json_encode(firstEvents($events), JSON_THROW_ON_ERROR), PHP_EOL;\necho json_encode(firstEvents([]), JSON_THROW_ON_ERROR), PHP_EOL;\n",
+            "expected": "[{\"id\":17,\"body\":\"first\"},{\"id\":3,\"body\":\"other\"}]\n[]",
+            "hint": "Two outputs can have the same IDs in the same order but different payloads.",
+            "answer": "The original condition is !array_key_exists($id, $selected). The initial version returns the replacement body for event 17. The corrected version returns its original body.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction firstEvents(array $events): array\n{\n    $selected = [];\n    foreach ($events as $event) {\n        $id = $event['id'];\n        if (!array_key_exists($id, $selected)) {\n            $selected[$id] = $event;\n        }\n    }\n\n    return array_values($selected);\n}\n\n$events = [['id' => 17, 'body' => 'first'], ['id' => 3, 'body' => 'other'], ['id' => 17, 'body' => 'later']];\necho json_encode(firstEvents($events), JSON_THROW_ON_ERROR), PHP_EOL;\necho json_encode(firstEvents([]), JSON_THROW_ON_ERROR), PHP_EOL;\n"
+        },
+        {
+            "task": "Which evidence is missed by testing only result length?",
+            "hint": "Two outputs can have the same IDs in the same order but different payloads.",
+            "answer": "Whether the correct first payload and order survived Several flawed implementations can return three items.",
+            "options": [
+                [
+                    "Whether the correct first payload and order survived",
+                    true,
+                    "Several flawed implementations can return three items."
+                ],
+                [
+                    "Whether the input list is larger than the output",
+                    false,
+                    "Length already provides that comparison."
+                ],
+                [
+                    "Whether the code compiled on a specific browser",
+                    false,
+                    "Compilation is a different check."
+                ]
+            ],
+            "context": "A feed receives A:first, B:second, A:later, and C:third. Its contract keeps the first record per event ID, in first-arrival order."
+        },
+        {
+            "task": "Events arrive as (A, created), (B, ready), (A, changed). Give the expected output when retaining the first event per ID.",
+            "hint": "It avoids repeatedly searching the whole result.",
+            "answer": "Expect (A, created) followed by (B, ready). The second A must not replace the first payload or change arrival order.",
+            "context": "A feed receives A:first, B:second, A:later, and C:third. Its contract keeps the first record per event ID, in first-arrival order."
+        }
+    ],
+    "points": [
+        "Scan once, track a prefixed ID key and append only unseen events.",
+        "Average O(n) time and O(u) set space plus output for u distinct IDs.",
+        "Preserve the first event and input order."
+    ]
+}

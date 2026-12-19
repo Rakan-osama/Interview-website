@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QVQ2ATW9HGYW5N1XAY0",
+    "intro": "A build order must put each dependency before its consumers. Kahn’s algorithm starts with tasks with no unresolved prerequisites, then updates their dependents. Work left after the queue empties indicates that the dependencies cannot all be satisfied.",
+    "prerequisite": "Trace a tiny example by hand. State what remains true after each iteration, why the algorithm terminates and which input forces the most work.",
+    "previous": [
+        "fixed-window-request-limiter-10",
+        "Review Fixed-window request limiter"
+    ],
+    "related": [
+        [
+            "merge-two-sorted-lists-12",
+            "Merge two sorted lists",
+            "Restore the tail of a sorted list after the other list is consumed."
+        ],
+        [
+            "best-single-buy-and-sell-13",
+            "Best single buy and sell",
+            "Prevent the algorithm from treating a later cheap price as an earlier purchase."
+        ],
+        [
+            "sorting-stability",
+            "Sorting Algorithms and Stability",
+            "Verify that equal-cost records retain their original relative order after sorting."
+        ]
+    ],
+    "advanced": {
+        "How can a build-order function distinguish success from returning only an acyclic prefix?": "Compare the emitted task count with the input count after processing all ready tasks. Report a cycle if some remain, and do not execute a partial order when the contract requires a full graph."
+    },
+    "ready": [
+        "Report a dependency cycle instead of silently returning a partial build order.",
+        "How can a build-order function distinguish success from returning only an acyclic prefix?",
+        "What does the algorithm observe on a graph with a cycle?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Report a dependency cycle instead of silently returning a partial build order.",
+            "label": "Dependency build order in practice",
+            "walkthrough": [
+                "The initial version returns just `lint` for the cyclic example. The corrected version reports null.",
+                "An empty frontier can mean completion or that every remaining task has an unresolved prerequisite."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which complete order is valid?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A build graph contains Setup, Compile requiring Setup, Lint with no prerequisites, and Package requiring Compile and Lint.",
+            "walkthrough": [
+                "Each prerequisite appears before its dependent.",
+                "Consider the alternative “Setup, Package, Compile, Lint”. Package appears before its requirements.",
+                "What should the test assert if independent tasks have no tie rule? Each required ordering relation and complete membership. Several valid orders may satisfy the graph."
+            ],
+            "expectedResult": "Lint, Setup, Compile, Package",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Why validate referenced prerequisite names before sorting?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Missing references and cycles are different invalid graph conditions.",
+                "Consider the alternative “Missing tasks always sort first”. A dependency cannot be fulfilled by an undefined task."
+            ],
+            "expectedResult": "An unknown task should receive an input error rather than be mistaken for a cycle",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 12. Report a dependency cycle instead of silently returning a partial build order.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction buildOrder(array $dependencies): ?array\n{\n    $remaining = [];\n    $dependents = [];\n    $queue = new SplQueue();\n    foreach ($dependencies as $task => $requires) {\n        $requires = array_unique($requires);\n        $remaining[$task] = count($requires);\n        if (false /* replace this condition */) {\n            $queue->enqueue($task);\n        }\n        foreach ($requires as $prerequisite) {\n            if (!array_key_exists($prerequisite, $dependencies)) {\n                throw new InvalidArgumentException('Unknown prerequisite');\n            }\n            $dependents[$prerequisite][] = $task;\n        }\n    }\n    $order = [];\n    while (!$queue->isEmpty()) {\n        $task = $queue->dequeue();\n        $order[] = $task;\n        foreach ($dependents[$task] ?? [] as $dependent) {\n            if (--$remaining[$dependent] === 0) {\n                $queue->enqueue($dependent);\n            }\n        }\n    }\n\n    return count($order) === count($dependencies) ? $order : null;\n}\n\necho json_encode(buildOrder(['lint' => [], 'test' => ['lint'], 'build' => ['test']]), JSON_THROW_ON_ERROR), PHP_EOL;\necho json_encode(buildOrder(['lint' => [], 'A' => ['B'], 'B' => ['A']]), JSON_THROW_ON_ERROR), PHP_EOL;\n",
+            "expected": "[\"lint\",\"test\",\"build\"]\nnull",
+            "hint": "An empty frontier can mean completion or that every remaining task has an unresolved prerequisite.",
+            "answer": "The original condition is $requires === []. The initial version returns just `lint` for the cyclic example. The corrected version reports null.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction buildOrder(array $dependencies): ?array\n{\n    $remaining = [];\n    $dependents = [];\n    $queue = new SplQueue();\n    foreach ($dependencies as $task => $requires) {\n        $requires = array_unique($requires);\n        $remaining[$task] = count($requires);\n        if ($requires === []) {\n            $queue->enqueue($task);\n        }\n        foreach ($requires as $prerequisite) {\n            if (!array_key_exists($prerequisite, $dependencies)) {\n                throw new InvalidArgumentException('Unknown prerequisite');\n            }\n            $dependents[$prerequisite][] = $task;\n        }\n    }\n    $order = [];\n    while (!$queue->isEmpty()) {\n        $task = $queue->dequeue();\n        $order[] = $task;\n        foreach ($dependents[$task] ?? [] as $dependent) {\n            if (--$remaining[$dependent] === 0) {\n                $queue->enqueue($dependent);\n            }\n        }\n    }\n\n    return count($order) === count($dependencies) ? $order : null;\n}\n\necho json_encode(buildOrder(['lint' => [], 'test' => ['lint'], 'build' => ['test']]), JSON_THROW_ON_ERROR), PHP_EOL;\necho json_encode(buildOrder(['lint' => [], 'A' => ['B'], 'B' => ['A']]), JSON_THROW_ON_ERROR), PHP_EOL;\n"
+        },
+        {
+            "task": "What does the algorithm observe on a graph with a cycle?",
+            "hint": "An empty frontier can mean completion or that every remaining task has an unresolved prerequisite.",
+            "answer": "The queue can empty while tasks remain unprocessed Every node in the cycle depends on another unresolved node.",
+            "options": [
+                [
+                    "The queue can empty while tasks remain unprocessed",
+                    true,
+                    "Every node in the cycle depends on another unresolved node."
+                ],
+                [
+                    "Every task is repeatedly enqueued",
+                    false,
+                    "This algorithm enqueues only zero-indegree tasks."
+                ],
+                [
+                    "The cycle automatically receives a valid linear order",
+                    false,
+                    "A cycle makes the edge constraints incompatible."
+                ]
+            ],
+            "context": "A build graph contains Setup, Compile requiring Setup, Lint with no prerequisites, and Package requiring Compile and Lint."
+        },
+        {
+            "task": "A depends on B and B depends on A. What should the build-order operation report instead of returning the list it collected so far?",
+            "hint": "Missing references and cycles are different invalid graph conditions.",
+            "answer": "Report a dependency cycle or failure. A partial list cannot be treated as a successful build order.",
+            "context": "A build graph contains Setup, Compile requiring Setup, Lint with no prerequisites, and Package requiring Compile and Lint."
+        }
+    ],
+    "points": [
+        "Build dependency-to-dependent edges and indegrees, deduplicating repeated dependencies.",
+        "Enqueue zero-indegree nodes, emit and decrement dependents.",
+        "If emitted node count differs from total vertices, return null."
+    ]
+}
