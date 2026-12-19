@@ -1,0 +1,118 @@
+{
+    "source": "01M7RMFKPHP12MX9C9MVBPMKRK",
+    "intro": "A Flyweight shares immutable data common to many objects and keeps per-object state separate. The key must include all shared properties that change behavior. A wrong key can make different objects share an incompatible configuration.",
+    "prerequisite": "Name the change the design must absorb. Compare the current implementation with the smallest alternative that isolates that change, including how many callers would need edits.",
+    "previous": [
+        "composite",
+        "Review Composite"
+    ],
+    "related": [
+        [
+            "adapter",
+            "Adapter",
+            "Translate a carrier quote into the checkout amount and currency contract."
+        ],
+        [
+            "decorator",
+            "Decorator",
+            "Wrap a sender to add labels or timing while preserving return values and exceptions."
+        ],
+        [
+            "facade",
+            "Facade",
+            "Coordinate validation and publication through a single entry point that stops on invalid input."
+        ]
+    ],
+    "advanced": {
+        "Why should line width be part of the cache key when two markers have the same color?": "The shared object contains both color and width. Keys that omit width let one marker reuse the wrong style. Exact matches can share object identity. Measure repeated allocation before introducing a pool."
+    },
+    "ready": [
+        "Share repeated marker styles without conflating distinct line widths.",
+        "Why should line width be part of the cache key when two markers have the same color?",
+        "When may a flyweight hurt more than it helps?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Share repeated marker styles without conflating distinct line widths.",
+            "label": "Flyweight in practice",
+            "walkthrough": [
+                "The initial version gives two red markers the same width. The corrected version shares only equal style definitions.",
+                "Position and identity of each marker stay outside the style pool. The key is only for shared style data."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which values belong in the flyweight?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A map renders millions of markers. Fill color and border style take only a few combinations. Latitude, longitude, and per-marker labels vary independently.",
+            "walkthrough": [
+                "They supply reusable intrinsic state.",
+                "Consider the alternative “Latitude and longitude changed whenever the marker moves”. Each marker must keep its own position.",
+                "What makes the pool safe to share? It returns immutable configurations identified by all relevant intrinsic fields. One consumer cannot change others’ representation."
+            ],
+            "expectedResult": "Immutable fill and border style shared among equivalent markers",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which measurement verifies the benefit?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Correctness and actual memory savings both matter.",
+                "Consider the alternative “Only check that a factory object was allocated”. It does not show sharing or memory behavior."
+            ],
+            "expectedResult": "Measure retained memory, pool growth and rendering behavior with representative reuse",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 13 so the program produces the target output. Share repeated marker styles without conflating distinct line widths.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfinal readonly class Style\n{\n    public function __construct(public string $color, public int $width) {}\n}\nfinal class Styles\n{\n    private array $pool = [];\n    public function for(string $color, int $width): Style\n    {\n        /* TODO: restore the missing statement */\n        return $this->pool[$key] ??= new Style($color, $width);\n    }\n}\n$styles = new Styles();\n$thin = $styles->for('red', 1);\n$thick = $styles->for('red', 3);\n$same = $styles->for('red', 1);\necho $thin->width, ' / ', $thick->width, PHP_EOL;\necho $thin === $same ? 'Same style reused' : 'Separate styles', PHP_EOL;\necho $thin !== $thick ? 'Different width retained' : 'Width lost', PHP_EOL;",
+            "expected": "1 / 3\nSame style reused\nDifferent width retained",
+            "hint": "Position and identity of each marker stay outside the style pool. The key is only for shared style data.",
+            "answer": "Restore the statement on line 13 and trace its effect on the result. The initial version gives two red markers the same width. The corrected version shares only equal style definitions.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfinal readonly class Style\n{\n    public function __construct(public string $color, public int $width) {}\n}\nfinal class Styles\n{\n    private array $pool = [];\n    public function for(string $color, int $width): Style\n    {\n        $key = json_encode([$color, $width], JSON_THROW_ON_ERROR);\n        return $this->pool[$key] ??= new Style($color, $width);\n    }\n}\n$styles = new Styles();\n$thin = $styles->for('red', 1);\n$thick = $styles->for('red', 3);\n$same = $styles->for('red', 1);\necho $thin->width, ' / ', $thick->width, PHP_EOL;\necho $thin === $same ? 'Same style reused' : 'Separate styles', PHP_EOL;\necho $thin !== $thick ? 'Different width retained' : 'Width lost', PHP_EOL;"
+        },
+        {
+            "task": "When may a flyweight hurt more than it helps?",
+            "hint": "Position and identity of each marker stay outside the style pool. The key is only for shared style data.",
+            "answer": "Most values are unique and a long-lived pool grows without bounds The pool then adds memory and lookup work rather than recycling shared state.",
+            "options": [
+                [
+                    "Most values are unique and a long-lived pool grows without bounds",
+                    true,
+                    "The pool then adds memory and lookup work rather than recycling shared state."
+                ],
+                [
+                    "Several markers reuse identical immutable fields",
+                    false,
+                    "That is a plausible sharing opportunity."
+                ],
+                [
+                    "A key is computed from its actual style values",
+                    false,
+                    "Correct identity is needed regardless of optimization value."
+                ]
+            ],
+            "context": "A map renders millions of markers. Fill color and border style take only a few combinations. Latitude, longitude, and per-marker labels vary independently."
+        },
+        {
+            "task": "Two markers share color blue but use widths 1 and 2. May they share the same immutable style instance?",
+            "hint": "Correctness and actual memory savings both matter.",
+            "answer": "No. Width changes the style, so the shared style key must distinguish them.",
+            "context": "A map renders millions of markers. Fill color and border style take only a few combinations. Latitude, longitude, and per-marker labels vary independently."
+        }
+    ],
+    "points": [
+        "Create three marker styles with repeated and different widths.",
+        "Include width in the immutable style identity.",
+        "The shared object contains both color and width."
+    ]
+}

@@ -1,0 +1,118 @@
+{
+    "source": "01M7RMFKNSECSB2M3M3VDW38ST",
+    "intro": "Decorator wraps an object through the same caller-facing interface to add behavior before or after delegation. The underlying implementation still provides the core operation.",
+    "prerequisite": "Name the change the design must absorb. Compare the current implementation with the smallest alternative that isolates that change, including how many callers would need edits.",
+    "previous": [
+        "adapter",
+        "Review Adapter"
+    ],
+    "related": [
+        [
+            "facade",
+            "Facade",
+            "Coordinate validation and publication through a single entry point that stops on invalid input."
+        ],
+        [
+            "proxy",
+            "Proxy",
+            "Defer opening report storage until access is allowed and reuse the client within its intended lifetime."
+        ],
+        [
+            "interpreter",
+            "Interpreter",
+            "Fix an AND expression whose children were combined as OR."
+        ]
+    ],
+    "advanced": {
+        "How can recording change a sender's behavior by accident?": "Swallowing an error, altering the return value or throwing from the recorder changes the contract. Record attempts deliberately and propagate the original exception. Verify decorator ordering when wrapping more than one layer."
+    },
+    "ready": [
+        "Wrap a sender to add labels or timing while preserving return values and exceptions.",
+        "How can recording change a sender's behavior by accident?",
+        "What distinction separates this from Facade?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Wrap a sender to add labels or timing while preserving return values and exceptions.",
+            "label": "Decorator in practice",
+            "walkthrough": [
+                "The decorator preserves the sender's return and records one completed call.",
+                "Logging, retries, and caching each have their own costs. Decide whether an auxiliary failure can interrupt the original operation. Retry a mutation only when the delegated effect supports safe repetition."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What keeps the wrapper substitutable?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A formatter adds attribution around a report generator. Another decorator adds timing. Callers still expect a report and failures defined by the report interface.",
+            "walkthrough": [
+                "Callers can supply a plain or decorated generator.",
+                "Consider the alternative “It exposes every internal field of the wrapped service”. That is unnecessary for substitution.",
+                "When can decorator order matter? When a layer sees the input or output modified by another layer. Nesting order can affect behavior and evidence."
+            ],
+            "expectedResult": "It implements the same contract and preserves required underlying behavior",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which regression catches dropped or repeated work?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Both omission and duplication would be visible.",
+                "Consider the alternative “Only assert an outer label is present”. A wrapper can produce the label without delegating."
+            ],
+            "expectedResult": "Assert the real wrapped call count and return values through stacked layers",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 13. Wrap a sender to add labels or timing while preserving return values and exceptions.",
+            "code": "<?php\ndeclare(strict_types=1);\n\ninterface Sender\n{\n    public function send(string $body): string;\n}\n\nfinal class DemoSender implements Sender\n{\n    public function send(string $body): string\n    {\n        if (false /* replace this condition */) {\n            throw new RuntimeException('offline');\n        }\n\n        return 'sent:'.$body;\n    }\n}\n\nfinal class RecordingSender implements Sender\n{\n    public array $log = [];\n\n    public function __construct(private Sender $inner) {}\n\n    public function send(string $body): string\n    {\n        $outcome = 'failure';\n        try {\n            $result = $this->inner->send($body);\n            $outcome = 'success';\n\n            return $result;\n        } finally {\n            $this->log[] = $outcome;\n        }\n    }\n}\n\n$sender = new RecordingSender(new DemoSender());\necho $sender->send('ready'), PHP_EOL;\ntry {\n    $sender->send('offline');\n} catch (RuntimeException $error) {\n    echo $error->getMessage(), PHP_EOL;\n}\necho implode(',', $sender->log), PHP_EOL;\n",
+            "expected": "sent:ready\noffline\nsuccess,failure",
+            "hint": "Logging, retries, and caching each have their own costs. Decide whether an auxiliary failure can interrupt the original operation. Retry a mutation only when the delegated effect supports safe repetition.",
+            "answer": "The original condition is $body === 'offline'. The decorator preserves the sender's return and records one completed call.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\ninterface Sender\n{\n    public function send(string $body): string;\n}\n\nfinal class DemoSender implements Sender\n{\n    public function send(string $body): string\n    {\n        if ($body === 'offline') {\n            throw new RuntimeException('offline');\n        }\n\n        return 'sent:'.$body;\n    }\n}\n\nfinal class RecordingSender implements Sender\n{\n    public array $log = [];\n\n    public function __construct(private Sender $inner) {}\n\n    public function send(string $body): string\n    {\n        $outcome = 'failure';\n        try {\n            $result = $this->inner->send($body);\n            $outcome = 'success';\n\n            return $result;\n        } finally {\n            $this->log[] = $outcome;\n        }\n    }\n}\n\n$sender = new RecordingSender(new DemoSender());\necho $sender->send('ready'), PHP_EOL;\ntry {\n    $sender->send('offline');\n} catch (RuntimeException $error) {\n    echo $error->getMessage(), PHP_EOL;\n}\necho implode(',', $sender->log), PHP_EOL;\n"
+        },
+        {
+            "task": "What distinction separates this from Facade?",
+            "hint": "Logging, retries, and caching each have their own costs. Decide whether an auxiliary failure can interrupt the original operation. Retry a mutation only when the delegated effect supports safe repetition.",
+            "answer": "The decorator shares the wrapped interface; a facade can present a new simpler interface to several services Their goals and structural relationships differ.",
+            "options": [
+                [
+                    "The decorator shares the wrapped interface; a facade can present a new simpler interface to several services",
+                    true,
+                    "Their goals and structural relationships differ."
+                ],
+                [
+                    "A facade must change every generated byte",
+                    false,
+                    "A facade can simply orchestrate."
+                ],
+                [
+                    "A decorator is required to construct its own concrete dependency",
+                    false,
+                    "It can receive the wrapped object."
+                ]
+            ],
+            "context": "A formatter adds attribution around a report generator. Another decorator adds timing. Callers still expect a report and failures defined by the report interface."
+        },
+        {
+            "task": "Design a metrics decorator for this interface and explain its failure policy.",
+            "hint": "Both omission and duplication would be visible.",
+            "answer": "Implement FileStore, call the wrapped read once, and preserve results and NotFound. Record timing even on failure and define how failure in metrics recording is handled. Test successful and missing reads, exact delegation counts, and the intended result when the metrics sink is unavailable.",
+            "context": "FileStore::read returns the content or throws NotFound. The decorator must count every attempt and report durations, even when a read fails."
+        }
+    ],
+    "points": [
+        "Instrumentation outside a cache counts all calls.",
+        "Instrumentation inside it sees only requests that reach the wrapped service.",
+        "A logging sender implements the same Sender contract as the real sender."
+    ]
+}

@@ -1,0 +1,118 @@
+{
+    "source": "01M7RMFKK7V0DDV6VK0G22P39Z",
+    "intro": "Builder collects construction options in steps and produces a valid product at build time. It fits objects with several optional inputs or rules involving combinations of options.",
+    "prerequisite": "Name the change the design must absorb. Compare the current implementation with the smallest alternative that isolates that change, including how many callers would need edits.",
+    "previous": [
+        "factory-method",
+        "Review Factory Method"
+    ],
+    "related": [
+        [
+            "bridge",
+            "Bridge",
+            "Use the chosen storage implementation from multiple report variants."
+        ],
+        [
+            "composite",
+            "Composite",
+            "Include nested bundles in a shopping total."
+        ],
+        [
+            "flyweight",
+            "Flyweight",
+            "Share repeated marker styles without conflating distinct line widths."
+        ]
+    ],
+    "advanced": {
+        "How do you keep columns from one report build out of another?": "Reuse an immutable base or reset a mutable builder explicitly. Validate each requested column and reject empty output specifications. The final object should own its configuration independently of later builds."
+    },
+    "ready": [
+        "Validate the selected columns before constructing an export specification and isolate later builds.",
+        "How do you keep columns from one report build out of another?",
+        "When may a constructor be more suitable?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Validate the selected columns before constructing an export specification and isolate later builds.",
+            "label": "Builder in practice",
+            "walkthrough": [
+                "Named construction steps lead to one snapshot. The product constructor still enforces its invariant.",
+                "A constructor with named arguments often reads well for a small number of options. Builder becomes useful when clients share preset sequences, configure independent options progressively, or need a clear boundary before a product can be used."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "When must the final required-field rule hold?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A query builder assembles export columns, optional filters, and delivery format. A report cannot be published until at least one column is selected. A previously built spec should remain unchanged even if the builder is reused.",
+            "walkthrough": [
+                "Steps may temporarily lack required choices.",
+                "Consider the alternative “Only when writing the exported file, regardless of construction”. An unusable spec should not leave the creation boundary.",
+                "What should reuse of the builder do to old specifications? Leave them unchanged. Finished values represent their own construction result."
+            ],
+            "expectedResult": "When building the finished specification",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test targets accidental sharing?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It exercises reuse with distinct snapshots.",
+                "Consider the alternative “Only verify one builder call returns the same builder”. This does not test final value independence."
+            ],
+            "expectedResult": "Create one spec, add more selections, create another, and verify the first is intact",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 8. Validate the selected columns before constructing an export specification and isolate later builds.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfinal readonly class ExportSpec\n{\n    public function __construct(public array $columns)\n    {\n        if (true /* replace this condition */) {\n            throw new InvalidArgumentException('Choose distinct columns');\n        }\n        foreach ($columns as $column) {\n            if (!in_array($column, ['id', 'total', 'date'], true)) {\n                throw new InvalidArgumentException('Unknown column');\n            }\n        }\n    }\n}\n\nfinal class ExportBuilder\n{\n    private array $columns = [];\n\n    public function column(string $name): self\n    {\n        $next = clone $this;\n        $next->columns[] = $name;\n\n        return $next;\n    }\n\n    public function build(): ExportSpec\n    {\n        return new ExportSpec($this->columns);\n    }\n}\n\n$base = (new ExportBuilder())->column('id');\necho implode(',', $base->column('total')->build()->columns), PHP_EOL;\necho implode(',', $base->column('date')->build()->columns), PHP_EOL;\ntry {\n    $base->column('private')->build();\n} catch (InvalidArgumentException $error) {\n    echo $error->getMessage(), PHP_EOL;\n}\n",
+            "expected": "id,total\nid,date\nUnknown column",
+            "hint": "A constructor with named arguments often reads well for a small number of options. Builder becomes useful when clients share preset sequences, configure independent options progressively, or need a clear boundary before a product can be used.",
+            "answer": "The original condition is $columns === [] || count(array_unique($columns)) !== count($columns). Named construction steps lead to one snapshot. The product constructor still enforces its invariant.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfinal readonly class ExportSpec\n{\n    public function __construct(public array $columns)\n    {\n        if ($columns === [] || count(array_unique($columns)) !== count($columns)) {\n            throw new InvalidArgumentException('Choose distinct columns');\n        }\n        foreach ($columns as $column) {\n            if (!in_array($column, ['id', 'total', 'date'], true)) {\n                throw new InvalidArgumentException('Unknown column');\n            }\n        }\n    }\n}\n\nfinal class ExportBuilder\n{\n    private array $columns = [];\n\n    public function column(string $name): self\n    {\n        $next = clone $this;\n        $next->columns[] = $name;\n\n        return $next;\n    }\n\n    public function build(): ExportSpec\n    {\n        return new ExportSpec($this->columns);\n    }\n}\n\n$base = (new ExportBuilder())->column('id');\necho implode(',', $base->column('total')->build()->columns), PHP_EOL;\necho implode(',', $base->column('date')->build()->columns), PHP_EOL;\ntry {\n    $base->column('private')->build();\n} catch (InvalidArgumentException $error) {\n    echo $error->getMessage(), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "When may a constructor be more suitable?",
+            "hint": "A constructor with named arguments often reads well for a small number of options. Builder becomes useful when clients share preset sequences, configure independent options progressively, or need a clear boundary before a product can be used.",
+            "answer": "When there are few obvious arguments and little staged construction A builder is helpful only when it improves clarity.",
+            "options": [
+                [
+                    "When there are few obvious arguments and little staged construction",
+                    true,
+                    "A builder is helpful only when it improves clarity."
+                ],
+                [
+                    "Whenever steps need presentational chaining even without domain benefit",
+                    false,
+                    "Extra state can add maintenance cost."
+                ],
+                [
+                    "Only if the finished object must be mutable",
+                    false,
+                    "Constructors can create immutable values."
+                ]
+            ],
+            "context": "A query builder assembles export columns, optional filters, and delivery format. A report cannot be published until at least one column is selected. A previously built spec should remain unchanged even if the builder is reused."
+        },
+        {
+            "task": "Design a builder contract and checks for this report.",
+            "hint": "It exercises reuse with distinct snapshots.",
+            "answer": "Let named methods collect options and validate all required input before returning the export specification. Return a snapshot and make reuse behavior explicit. Test missing columns and confirm that adding a column for the second report leaves the first report's columns unchanged.",
+            "context": "CSV export has optional date filter, timezone and selected columns. At least one column is required. The caller can request a second report with additional columns."
+        }
+    ],
+    "points": [
+        "Use named arguments or a small validated value object if that makes the construction clear.",
+        "Reserve a builder for useful construction complexity.",
+        "Collect report columns and filters through named methods, and validate them together when building the specification."
+    ]
+}

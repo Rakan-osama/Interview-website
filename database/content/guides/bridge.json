@@ -1,0 +1,118 @@
+{
+    "source": "01M7RMFKN0F2Y7J5565MSB9VCS",
+    "intro": "Bridge lets two dimensions vary independently by composing an abstraction with an implementation interface. A scheduled and immediate report can each use local or remote storage without four paired subclasses.",
+    "prerequisite": "Name the change the design must absorb. Compare the current implementation with the smallest alternative that isolates that change, including how many callers would need edits.",
+    "previous": [
+        "builder",
+        "Review Builder"
+    ],
+    "related": [
+        [
+            "composite",
+            "Composite",
+            "Include nested bundles in a shopping total."
+        ],
+        [
+            "flyweight",
+            "Flyweight",
+            "Share repeated marker styles without conflating distinct line widths."
+        ],
+        [
+            "adapter",
+            "Adapter",
+            "Translate a carrier quote into the checkout amount and currency contract."
+        ]
+    ],
+    "advanced": {
+        "Why can scheduled and manual reports both publish through either store without four report subclasses?": "The report decides what to publish and delegates how to store it through the same storage contract. Each side can add variants independently. Keep a single concrete implementation when there is no meaningful second dimension."
+    },
+    "ready": [
+        "Use the chosen storage implementation from multiple report variants.",
+        "Why can scheduled and manual reports both publish through either store without four report subclasses?",
+        "How does the approach differ in intent from an adapter?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Use the chosen storage implementation from multiple report variants.",
+            "label": "Bridge in practice",
+            "walkthrough": [
+                "The initial version always uses the local implementation. The corrected version combines any report type with either store.",
+                "The abstraction receives a storage interface to cross the implementation boundary."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What does the bridge separate?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Two alert workflows must send through email or push. Either transport can be used for either workflow, and each dimension will gain variants independently.",
+            "walkthrough": [
+                "Either side can add variants without a cross-product hierarchy.",
+                "Consider the alternative “Sender and recipient of a particular message only”. That does not identify implementation variability.",
+                "Who should select a real transport? Composition or runtime configuration under the application’s policy. Workflow code then depends on the transport interface."
+            ],
+            "expectedResult": "Alert workflow abstractions and transport implementations",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test demonstrates useful independence?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It proves the declared combinations remain available.",
+                "Consider the alternative “Only test one default workflow and default transport”. Hardcoding can pass that combination."
+            ],
+            "expectedResult": "Exercise each workflow with both transports without modifying the workflow implementation",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 29 so the program produces the target output. Use the chosen storage implementation from multiple report variants.",
+            "code": "<?php\ndeclare(strict_types=1);\n\ninterface ReportStore { public function save(string $data): string; }\nfinal class LocalStore implements ReportStore\n{\n    public function save(string $data): string { return 'local:'.$data; }\n}\nfinal class RemoteStore implements ReportStore\n{\n    public function save(string $data): string { return 'remote:'.$data; }\n}\nabstract class Report\n{\n    public function __construct(private ReportStore $store) {}\n    abstract protected function kind(): string;\n    public function publish(): string { return $this->store->save($this->kind()); }\n}\nfinal class ScheduledReport extends Report\n{\n    protected function kind(): string { return 'scheduled'; }\n}\nfinal class ManualReport extends Report\n{\n    protected function kind(): string { return 'manual'; }\n}\nforeach ([new LocalStore(), new RemoteStore()] as $store) {\n    echo (new ScheduledReport($store))->publish(), PHP_EOL;\n    /* TODO: restore the missing statement */\n}",
+            "expected": "local:scheduled\nlocal:manual\nremote:scheduled\nremote:manual",
+            "hint": "The abstraction receives a storage interface to cross the implementation boundary.",
+            "answer": "Restore the statement on line 29 and trace its effect on the result. The initial version always uses the local implementation. The corrected version combines any report type with either store.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\ninterface ReportStore { public function save(string $data): string; }\nfinal class LocalStore implements ReportStore\n{\n    public function save(string $data): string { return 'local:'.$data; }\n}\nfinal class RemoteStore implements ReportStore\n{\n    public function save(string $data): string { return 'remote:'.$data; }\n}\nabstract class Report\n{\n    public function __construct(private ReportStore $store) {}\n    abstract protected function kind(): string;\n    public function publish(): string { return $this->store->save($this->kind()); }\n}\nfinal class ScheduledReport extends Report\n{\n    protected function kind(): string { return 'scheduled'; }\n}\nfinal class ManualReport extends Report\n{\n    protected function kind(): string { return 'manual'; }\n}\nforeach ([new LocalStore(), new RemoteStore()] as $store) {\n    echo (new ScheduledReport($store))->publish(), PHP_EOL;\n    echo (new ManualReport($store))->publish(), PHP_EOL;\n}"
+        },
+        {
+            "task": "How does the approach differ in intent from an adapter?",
+            "hint": "The abstraction receives a storage interface to cross the implementation boundary.",
+            "answer": "Bridge models planned independent variation; Adapter reconciles an interface mismatch They can both use composition for different reasons.",
+            "options": [
+                [
+                    "Bridge models planned independent variation; Adapter reconciles an interface mismatch",
+                    true,
+                    "They can both use composition for different reasons."
+                ],
+                [
+                    "Bridge guarantees every vendor API takes identical data",
+                    false,
+                    "The shared interface is an application abstraction."
+                ],
+                [
+                    "Adapter necessarily selects multiple independent abstraction families",
+                    false,
+                    "Its purpose is compatibility."
+                ]
+            ],
+            "context": "Two alert workflows must send through email or push. Either transport can be used for either workflow, and each dimension will gain variants independently."
+        },
+        {
+            "task": "The same object storage is selected for sales and audit reports. Which component should each report use for persistence?",
+            "hint": "It proves the declared combinations remain available.",
+            "answer": "Both reports delegate persistence to the selected storage implementation.",
+            "context": "Two alert workflows must send through email or push. Either transport can be used for either workflow, and each dimension will gain variants independently."
+        }
+    ],
+    "points": [
+        "Run the scheduled report with an injected remote store.",
+        "Dispatch to the supplied store rather than constructing a local one in the abstraction.",
+        "The report decides what to publish and delegates how to store it through the same storage contract."
+    ]
+}

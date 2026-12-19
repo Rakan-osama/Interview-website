@@ -1,0 +1,118 @@
+{
+    "source": "01M7RMFKRFV4VM3HXS052J9HNM",
+    "intro": "An Interpreter evaluates a small grammar using objects that represent its expressions. Compose terminal expressions into compound rules. Keep accepted syntax and operation limits explicit when users configure rules.",
+    "prerequisite": "Name the change the design must absorb. Compare the current implementation with the smallest alternative that isolates that change, including how many callers would need edits.",
+    "previous": [
+        "proxy",
+        "Review Proxy"
+    ],
+    "related": [
+        [
+            "iterator",
+            "Iterator",
+            "Make two traversals of a report collection independent."
+        ],
+        [
+            "mediator",
+            "Mediator",
+            "Derive the form?s submit state from selected products and accepted terms together."
+        ],
+        [
+            "memento",
+            "Memento",
+            "Restore the title and local revision of a draft from its saved snapshot."
+        ]
+    ],
+    "advanced": {
+        "What should a rule return when qualified is true and member is false?": "An AND rule returns false. Test all four combinations and the missing-field policy. Prefer explicit predicates if the application's rule set has no need for a tree representation."
+    },
+    "ready": [
+        "Fix an AND expression whose children were combined as OR.",
+        "What should a rule return when qualified is true and member is false?",
+        "What limits complex inputs?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Fix an AND expression whose children were combined as OR.",
+            "label": "Interpreter in practice",
+            "walkthrough": [
+                "The initial version accepts one satisfied condition. The corrected version accepts only when both are true.",
+                "Use evaluation semantics that match the expression’s named grammar rule."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What does a terminal node do?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A saved eligibility filter supports `Flag(name)` and `All(expr, expr)`. All conditions of `All` must pass. Filters are built from a documented bounded schema.",
+            "walkthrough": [
+                "It need not combine child expressions.",
+                "Consider the alternative “Parse and execute arbitrary text as a program”. The grammar is restricted to supported operations.",
+                "How should an `All` node evaluate? Evaluate its children under the same context and require both results. Its semantics are conjunction."
+            ],
+            "expectedResult": "Evaluate one defined predicate against the supplied context",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test distinguishes conjunction from disjunction?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The variants disagree precisely in mixed cases.",
+                "Consider the alternative “Both children return true”. Both variants accept."
+            ],
+            "expectedResult": "Only one child evaluates true",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 15 so the program produces the target output. Fix an AND expression whose children were combined as OR.",
+            "code": "<?php\ndeclare(strict_types=1);\n\ninterface Expression { public function test(array $record): bool; }\nfinal readonly class Flag implements Expression\n{\n    public function __construct(private string $key) {}\n    public function test(array $record): bool { return ($record[$this->key] ?? false) === true; }\n}\nfinal readonly class Both implements Expression\n{\n    public function __construct(private Expression $left, private Expression $right) {}\n    public function test(array $record): bool\n    {\n        /* TODO: restore the missing statement */\n    }\n}\n$rule = new Both(new Flag('qualified'), new Flag('member'));\nforeach ([[true, true], [true, false], [false, true], [false, false]] as [$qualified, $member]) {\n    echo json_encode($rule->test(compact('qualified', 'member')), JSON_THROW_ON_ERROR), PHP_EOL;\n}\necho json_encode($rule->test(['qualified' => true]), JSON_THROW_ON_ERROR), PHP_EOL;",
+            "expected": "true\nfalse\nfalse\nfalse\nfalse",
+            "hint": "Use evaluation semantics that match the expression’s named grammar rule.",
+            "answer": "Restore the statement on line 15 and trace its effect on the result. The initial version accepts one satisfied condition. The corrected version accepts only when both are true.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\ninterface Expression { public function test(array $record): bool; }\nfinal readonly class Flag implements Expression\n{\n    public function __construct(private string $key) {}\n    public function test(array $record): bool { return ($record[$this->key] ?? false) === true; }\n}\nfinal readonly class Both implements Expression\n{\n    public function __construct(private Expression $left, private Expression $right) {}\n    public function test(array $record): bool\n    {\n        return $this->left->test($record) && $this->right->test($record);\n    }\n}\n$rule = new Both(new Flag('qualified'), new Flag('member'));\nforeach ([[true, true], [true, false], [false, true], [false, false]] as [$qualified, $member]) {\n    echo json_encode($rule->test(compact('qualified', 'member')), JSON_THROW_ON_ERROR), PHP_EOL;\n}\necho json_encode($rule->test(['qualified' => true]), JSON_THROW_ON_ERROR), PHP_EOL;"
+        },
+        {
+            "task": "What limits complex inputs?",
+            "hint": "Use evaluation semantics that match the expression’s named grammar rule.",
+            "answer": "Validate supported node kinds, values and depth or total expression size The application owns safe accepted syntax and cost.",
+            "options": [
+                [
+                    "Validate supported node kinds, values and depth or total expression size",
+                    true,
+                    "The application owns safe accepted syntax and cost."
+                ],
+                [
+                    "Allow arbitrary expression text if wrapped in JSON",
+                    false,
+                    "Serialization does not bound semantics."
+                ],
+                [
+                    "Skip validation of nested nodes",
+                    false,
+                    "They also consume resources and define behavior."
+                ]
+            ],
+            "context": "A saved eligibility filter supports `Flag(name)` and `All(expr, expr)`. All conditions of `All` must pass. Filters are built from a documented bounded schema."
+        },
+        {
+            "task": "An AND expression evaluates true on the left and false on the right. What result exposes a mistaken OR?",
+            "hint": "The variants disagree precisely in mixed cases.",
+            "answer": "The expected result is false. OR would incorrectly return true.",
+            "context": "A saved eligibility filter supports `Flag(name)` and `All(expr, expr)`. All conditions of `All` must pass. Filters are built from a documented bounded schema."
+        }
+    ],
+    "points": [
+        "Run an order whose value passes but membership fails.",
+        "Apply conjunction semantics to both evaluated subexpressions.",
+        "An AND rule returns false."
+    ]
+}

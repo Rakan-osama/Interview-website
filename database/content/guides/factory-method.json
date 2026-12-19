@@ -1,0 +1,118 @@
+{
+    "source": "01M7RMFKJESK3496Y5N8XZ1X58",
+    "intro": "Factory Method lets a subclass choose which product a shared workflow creates. The workflow consumes the product through a common contract and keeps its own steps stable.",
+    "prerequisite": "Name the change the design must absorb. Compare the current implementation with the smallest alternative that isolates that change, including how many callers would need edits.",
+    "previous": [
+        "singleton",
+        "Review Singleton and Why It Often Hurts"
+    ],
+    "related": [
+        [
+            "builder",
+            "Builder",
+            "Validate the selected columns before constructing an export specification and isolate later builds."
+        ],
+        [
+            "bridge",
+            "Bridge",
+            "Use the chosen storage implementation from multiple report variants."
+        ],
+        [
+            "composite",
+            "Composite",
+            "Include nested bundles in a shopping total."
+        ]
+    ],
+    "advanced": {
+        "Where should validation and output handling live when export formats vary?": "Keep common I/O and validation in the exporter. Let subclasses provide just the encoder. A fixed map can choose supported formats. Prefer injecting the encoder if inheritance contributes no useful shared workflow."
+    },
+    "ready": [
+        "Select an export encoder in a subclass while keeping validation and file handling in the shared workflow.",
+        "Where should validation and output handling live when export formats vary?",
+        "When is straightforward dependency injection a simpler option?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Select an export encoder in a subclass while keeping validation and file handling in the shared workflow.",
+            "label": "Factory Method in practice",
+            "walkthrough": [
+                "The base creator trims the input and its factory method supplies the encoder through the product interface.",
+                "Prefer an injected factory or a small function when only selection varies. If a creator hierarchy earns its place, test the common workflow and verify each new subclass returns a product that honors the contract."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which change fits Factory Method?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A report superclass loads rows, chooses a writer, and returns the file. Subclasses specialize only writer creation. A new TSV variant requires a different instance but the same workflow.",
+            "walkthrough": [
+                "The parent reuses its workflow with a different product.",
+                "Consider the alternative “Reimplement the entire export method in every variant”. That duplicates the stable surrounding workflow.",
+                "What should the parent workflow depend on? The shared writer interface. Concrete products fulfill its stable contract."
+            ],
+            "expectedResult": "Override the protected writer creation method in the TSV subclass",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test detects bypass of the method?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A hardcoded writer produces the same family of output.",
+                "Consider the alternative “Only call the factory method directly”. The parent workflow could still ignore it."
+            ],
+            "expectedResult": "Exercise the parent workflow through two subclasses and compare format-specific output",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 13 so the program produces the target output. Select an export encoder in a subclass while keeping validation and file handling in the shared workflow.",
+            "code": "<?php\ndeclare(strict_types=1);\n\ninterface Encoder\n{\n    public function encode(string $line): string;\n}\n\nabstract class Exporter\n{\n    final public function export(string $line, mixed $stream): void\n    {\n        /* TODO: restore the missing statement */\n        if ($line === '') {\n            throw new InvalidArgumentException('Blank export');\n        }\n        $data = $this->encoder()->encode($line);\n        if (fwrite($stream, $data) !== strlen($data)) {\n            throw new RuntimeException('Incomplete export write');\n        }\n    }\n\n    abstract protected function encoder(): Encoder;\n}\n\nfinal class JsonExporter extends Exporter\n{\n    protected function encoder(): Encoder\n    {\n        return new class implements Encoder {\n            public function encode(string $line): string\n            {\n                return json_encode($line, JSON_THROW_ON_ERROR);\n            }\n        };\n    }\n}\n\nfunction exporter(string $format): Exporter\n{\n    return match ($format) {\n        'json' => new JsonExporter(),\n        default => throw new InvalidArgumentException('Unsupported format'),\n    };\n}\n\n$stream = fopen('php://temp', 'w+');\nif ($stream === false) {\n    throw new RuntimeException('Could not open export stream');\n}\ntry {\n    exporter('json')->export(' ready ', $stream);\n    rewind($stream);\n    echo stream_get_contents($stream), PHP_EOL;\n    foreach ([['unknown', 'sample'], ['json', ' ']] as [$format, $line]) {\n        try {\n            exporter($format)->export($line, $stream);\n        } catch (InvalidArgumentException $error) {\n            echo $error->getMessage(), PHP_EOL;\n        }\n    }\n} finally {\n    fclose($stream);\n}\n",
+            "expected": "\"ready\"\nUnsupported format\nBlank export",
+            "hint": "Prefer an injected factory or a small function when only selection varies. If a creator hierarchy earns its place, test the common workflow and verify each new subclass returns a product that honors the contract.",
+            "answer": "Restore the statement on line 13 and trace its effect on the result. The base creator trims the input and its factory method supplies the encoder through the product interface.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\ninterface Encoder\n{\n    public function encode(string $line): string;\n}\n\nabstract class Exporter\n{\n    final public function export(string $line, mixed $stream): void\n    {\n        $line = trim($line);\n        if ($line === '') {\n            throw new InvalidArgumentException('Blank export');\n        }\n        $data = $this->encoder()->encode($line);\n        if (fwrite($stream, $data) !== strlen($data)) {\n            throw new RuntimeException('Incomplete export write');\n        }\n    }\n\n    abstract protected function encoder(): Encoder;\n}\n\nfinal class JsonExporter extends Exporter\n{\n    protected function encoder(): Encoder\n    {\n        return new class implements Encoder {\n            public function encode(string $line): string\n            {\n                return json_encode($line, JSON_THROW_ON_ERROR);\n            }\n        };\n    }\n}\n\nfunction exporter(string $format): Exporter\n{\n    return match ($format) {\n        'json' => new JsonExporter(),\n        default => throw new InvalidArgumentException('Unsupported format'),\n    };\n}\n\n$stream = fopen('php://temp', 'w+');\nif ($stream === false) {\n    throw new RuntimeException('Could not open export stream');\n}\ntry {\n    exporter('json')->export(' ready ', $stream);\n    rewind($stream);\n    echo stream_get_contents($stream), PHP_EOL;\n    foreach ([['unknown', 'sample'], ['json', ' ']] as [$format, $line]) {\n        try {\n            exporter($format)->export($line, $stream);\n        } catch (InvalidArgumentException $error) {\n            echo $error->getMessage(), PHP_EOL;\n        }\n    }\n} finally {\n    fclose($stream);\n}\n"
+        },
+        {
+            "task": "When is straightforward dependency injection a simpler option?",
+            "hint": "Prefer an injected factory or a small function when only selection varies. If a creator hierarchy earns its place, test the common workflow and verify each new subclass returns a product that honors the contract.",
+            "answer": "When the writer is selected outside the workflow and no subclass variation is needed An injected product can avoid a new inheritance structure.",
+            "options": [
+                [
+                    "When the writer is selected outside the workflow and no subclass variation is needed",
+                    true,
+                    "An injected product can avoid a new inheritance structure."
+                ],
+                [
+                    "Whenever products lack a common protocol",
+                    false,
+                    "The workflow still needs a usable contract."
+                ],
+                [
+                    "Only when code is unable to construct objects",
+                    false,
+                    "Construction is normal in both approaches."
+                ]
+            ],
+            "context": "A report superclass loads rows, chooses a writer, and returns the file. Subclasses specialize only writer creation. A new TSV variant requires a different instance but the same workflow."
+        },
+        {
+            "task": "Explain which creation technique fits this service and how you would test it.",
+            "hint": "A hardcoded writer produces the same family of output.",
+            "answer": "Keep the shared exporter workflow in one place and let each creator supply its writer contract. Use a simple selector for the independent thumbnail mapping. Verify common normalization and metadata for each writer and an explicit failure for unsupported selector input.",
+            "context": "Two exporters validate, normalize and attach the same metadata. Each export format needs its own writer. A second feature simply maps a format string to a thumbnail encoder."
+        }
+    ],
+    "points": [
+        "A simple factory selects a product in a function or object.",
+        "Factory Method delegates product construction to a creator’s overridable method.",
+        "The base exporter owns the export sequence and calls a protected encoder factory method."
+    ]
+}

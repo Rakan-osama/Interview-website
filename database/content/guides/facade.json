@@ -1,0 +1,118 @@
+{
+    "source": "01M7RMFKP52T8HJMTH4CDJG5VB",
+    "intro": "Facade gives callers one concise entry point to a subsystem that coordinates several smaller operations behind it.",
+    "prerequisite": "Name the change the design must absorb. Compare the current implementation with the smallest alternative that isolates that change, including how many callers would need edits.",
+    "previous": [
+        "decorator",
+        "Review Decorator"
+    ],
+    "related": [
+        [
+            "proxy",
+            "Proxy",
+            "Defer opening report storage until access is allowed and reuse the client within its intended lifetime."
+        ],
+        [
+            "interpreter",
+            "Interpreter",
+            "Fix an AND expression whose children were combined as OR."
+        ],
+        [
+            "iterator",
+            "Iterator",
+            "Make two traversals of a report collection independent."
+        ]
+    ],
+    "advanced": {
+        "Why keep validation and storage explicit behind the facade?": "The caller gets one operation, while each subsystem retains its responsibility. A rejected draft should never reach storage. Keep the facade focused on coordination so it does not accumulate unrelated business rules."
+    },
+    "ready": [
+        "Coordinate validation and publication through a single entry point that stops on invalid input.",
+        "Why keep validation and storage explicit behind the facade?",
+        "Which risk exists if too many operations are added to one facade?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Coordinate validation and publication through a single entry point that stops on invalid input.",
+            "label": "Facade in practice",
+            "walkthrough": [
+                "The public entry point hides the validation and persistence sequence from its caller.",
+                "A facade can organize one workflow without absorbing every action of several subsystems. In Laravel, a class named Facade is a framework mechanism for resolving services. Check the actual workflow responsibilities when describing a GoF facade."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Where should the ordinary call sequence live?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A `PreviewFacade` front door validates an input file, renders it, stores its approved result, and returns one public outcome. A parser failure must not create an output record.",
+            "walkthrough": [
+                "Clients can invoke the use case without knowing subsystem ordering.",
+                "Consider the alternative “Duplicate the same sequence in each client”. This gives each client a potentially different workflow.",
+                "What should happen after validation failure? Return the defined failure and skip rendering and storage. Later effects require successful input validation."
+            ],
+            "expectedResult": "Behind the facade’s stable operation",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should a focused external test observe?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It measures workflow behavior without relying only on private call sequence.",
+                "Consider the alternative “Only that the facade has a constructor”. That does not exercise coordination."
+            ],
+            "expectedResult": "Public result plus absence of downstream side effects on failure",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 9. Coordinate validation and publication through a single entry point that stops on invalid input.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfinal class DraftValidator\n{\n    public function clean(string $draft): string\n    {\n        $clean = trim($draft);\n        if (false /* replace this condition */) {\n            throw new InvalidArgumentException('Draft is empty');\n        }\n\n        return $clean;\n    }\n}\n\nfinal class DraftStore\n{\n    public int $writes = 0;\n\n    public function store(string $draft): string\n    {\n        $this->writes++;\n\n        return 'stored:'.$draft;\n    }\n}\n\nfinal class Publishing\n{\n    public function __construct(private DraftValidator $validator, private DraftStore $store) {}\n\n    public function publish(string $draft): string\n    {\n        return $this->store->store($this->validator->clean($draft));\n    }\n}\n\n$store = new DraftStore();\n$publishing = new Publishing(new DraftValidator(), $store);\ntry {\n    $publishing->publish(' ');\n} catch (InvalidArgumentException $error) {\n    echo $error->getMessage(), PHP_EOL;\n}\necho 'Writes: ', $store->writes, PHP_EOL;\necho $publishing->publish(' release '), PHP_EOL;\necho 'Writes: ', $store->writes, PHP_EOL;\n",
+            "expected": "Draft is empty\nWrites: 0\nstored:release\nWrites: 1",
+            "hint": "A facade can organize one workflow without absorbing every action of several subsystems. In Laravel, a class named Facade is a framework mechanism for resolving services. Check the actual workflow responsibilities when describing a GoF facade.",
+            "answer": "The original condition is $clean === ''. The public entry point hides the validation and persistence sequence from its caller.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfinal class DraftValidator\n{\n    public function clean(string $draft): string\n    {\n        $clean = trim($draft);\n        if ($clean === '') {\n            throw new InvalidArgumentException('Draft is empty');\n        }\n\n        return $clean;\n    }\n}\n\nfinal class DraftStore\n{\n    public int $writes = 0;\n\n    public function store(string $draft): string\n    {\n        $this->writes++;\n\n        return 'stored:'.$draft;\n    }\n}\n\nfinal class Publishing\n{\n    public function __construct(private DraftValidator $validator, private DraftStore $store) {}\n\n    public function publish(string $draft): string\n    {\n        return $this->store->store($this->validator->clean($draft));\n    }\n}\n\n$store = new DraftStore();\n$publishing = new Publishing(new DraftValidator(), $store);\ntry {\n    $publishing->publish(' ');\n} catch (InvalidArgumentException $error) {\n    echo $error->getMessage(), PHP_EOL;\n}\necho 'Writes: ', $store->writes, PHP_EOL;\necho $publishing->publish(' release '), PHP_EOL;\necho 'Writes: ', $store->writes, PHP_EOL;\n"
+        },
+        {
+            "task": "Which risk exists if too many operations are added to one facade?",
+            "hint": "A facade can organize one workflow without absorbing every action of several subsystems. In Laravel, a class named Facade is a framework mechanism for resolving services. Check the actual workflow responsibilities when describing a GoF facade.",
+            "answer": "It can accumulate unrelated responsibilities and leak subsystem structure A facade should remain focused on useful client workflows.",
+            "options": [
+                [
+                    "It can accumulate unrelated responsibilities and leak subsystem structure",
+                    true,
+                    "A facade should remain focused on useful client workflows."
+                ],
+                [
+                    "It necessarily prevents all specialized lower-level uses",
+                    false,
+                    "Other authorized interfaces may still exist."
+                ],
+                [
+                    "It can no longer delegate to other components",
+                    false,
+                    "Delegation is central to its design."
+                ]
+            ],
+            "context": "A `PreviewFacade` front door validates an input file, renders it, stores its approved result, and returns one public outcome. A parser failure must not create an output record."
+        },
+        {
+            "task": "Define the facade operations and failure outcomes for this subsystem.",
+            "hint": "It measures workflow behavior without relying only on private call sequence.",
+            "answer": "Expose one publishExport operation with explicit accepted and invalid results. Validate before writes and define cleanup or compensation if a later storage step fails. Test invalid configuration, successful publication, and a file-store failure after metadata creation.",
+            "context": "Publishing an export validates a request, creates metadata, stores a file and returns a download handle. Invalid configuration must leave no metadata or file."
+        }
+    ],
+    "points": [
+        "The facade offers a simpler entry point to a workflow.",
+        "The adapter fits one incompatible collaborator into a contract the caller already needs.",
+        "A publishing facade validates a draft, saves the accepted document, and arranges publication."
+    ]
+}

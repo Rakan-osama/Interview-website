@@ -1,0 +1,118 @@
+{
+    "source": "01M7RMFKNDFSW4QZ03WYTHG14R",
+    "intro": "Composite lets leaves and groups implement one operation. A group combines child results through that interface, so nesting works without callers inspecting every child’s concrete type.",
+    "prerequisite": "Name the change the design must absorb. Compare the current implementation with the smallest alternative that isolates that change, including how many callers would need edits.",
+    "previous": [
+        "bridge",
+        "Review Bridge"
+    ],
+    "related": [
+        [
+            "flyweight",
+            "Flyweight",
+            "Share repeated marker styles without conflating distinct line widths."
+        ],
+        [
+            "adapter",
+            "Adapter",
+            "Translate a carrier quote into the checkout amount and currency contract."
+        ],
+        [
+            "decorator",
+            "Decorator",
+            "Wrap a sender to add labels or timing while preserving return values and exceptions."
+        ]
+    ],
+    "advanced": {
+        "Why does an instanceof Item branch miss part of the shopping total?": "A nested Bundle also implements Cost. Call total through that interface on every child. Validate children at construction and avoid cycles if the graph can be assembled from external data."
+    },
+    "ready": [
+        "Include nested bundles in a shopping total.",
+        "Why does an instanceof Item branch miss part of the shopping total?",
+        "What must be handled if the structure allows cycles?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Include nested bundles in a shopping total.",
+            "label": "Composite in practice",
+            "walkthrough": [
+                "The initial version skips a nested group, returning 2. The corrected version sums every child and returns 9.",
+                "A bundle already implements the same `total()` operation as a single item."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What operation should files and folders share?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A folder tree counts bytes. Files know their size and containers contain files or containers. Size excludes unrelated metadata. The grouping can be nested.",
+            "walkthrough": [
+                "A container can use the same operation on both kinds of child.",
+                "Consider the alternative “A mutating operation that only files can implement”. It does not provide uniform size behavior.",
+                "Which behavior belongs in a folder node? Sum each child’s reported size. Child type does not need to be inspected."
+            ],
+            "expectedResult": "An interface reporting their content size",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which case exposes type branching that skips groups?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A flat group is insufficient.",
+                "Consider the alternative “A node with no children”. Both algorithms give zero."
+            ],
+            "expectedResult": "A group containing a nonempty nested group",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 15. Include nested bundles in a shopping total.",
+            "code": "<?php\ndeclare(strict_types=1);\n\ninterface Cost { public function total(): int; }\nfinal readonly class Item implements Cost\n{\n    public function __construct(private int $value) {}\n    public function total(): int { return $this->value; }\n}\nfinal readonly class Bundle implements Cost\n{\n    public function __construct(private array $children)\n    {\n        foreach ($children as $child) {\n            if (true /* replace this condition */) {\n                throw new InvalidArgumentException('Every child must implement Cost');\n            }\n        }\n    }\n    public function total(): int\n    {\n        $total = 0;\n        foreach ($this->children as $child) {\n            $total += $child->total();\n        }\n        return $total;\n    }\n}\n$nested = new Bundle([new Item(2), new Bundle([new Item(3), new Item(4)])]);\necho $nested->total(), PHP_EOL;\necho (new Bundle([]))->total(), PHP_EOL;",
+            "expected": "9\n0",
+            "hint": "A bundle already implements the same `total()` operation as a single item.",
+            "answer": "The original condition is !$child instanceof Cost. The initial version skips a nested group, returning 2. The corrected version sums every child and returns 9.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\ninterface Cost { public function total(): int; }\nfinal readonly class Item implements Cost\n{\n    public function __construct(private int $value) {}\n    public function total(): int { return $this->value; }\n}\nfinal readonly class Bundle implements Cost\n{\n    public function __construct(private array $children)\n    {\n        foreach ($children as $child) {\n            if (!$child instanceof Cost) {\n                throw new InvalidArgumentException('Every child must implement Cost');\n            }\n        }\n    }\n    public function total(): int\n    {\n        $total = 0;\n        foreach ($this->children as $child) {\n            $total += $child->total();\n        }\n        return $total;\n    }\n}\n$nested = new Bundle([new Item(2), new Bundle([new Item(3), new Item(4)])]);\necho $nested->total(), PHP_EOL;\necho (new Bundle([]))->total(), PHP_EOL;"
+        },
+        {
+            "task": "What must be handled if the structure allows cycles?",
+            "hint": "A bundle already implements the same `total()` operation as a single item.",
+            "answer": "A clear graph policy and termination guard The simple example assumes a tree.",
+            "options": [
+                [
+                    "A clear graph policy and termination guard",
+                    true,
+                    "The simple example assumes a tree."
+                ],
+                [
+                    "Assume every recursion eventually ends even with cycles",
+                    false,
+                    "A cycle can cause repeated traversal."
+                ],
+                [
+                    "Remove all support for visiting leaves",
+                    false,
+                    "Leaves are necessary."
+                ]
+            ],
+            "context": "A folder tree counts bytes. Files know their size and containers contain files or containers. Size excludes unrelated metadata. The grouping can be nested."
+        },
+        {
+            "task": "A bundle holds an item costing 100 cents and another bundle with items costing 200 and 300. What is the outer total?",
+            "hint": "A flat group is insufficient.",
+            "answer": "600 cents. The nested bundle contributes its full child total.",
+            "context": "A folder tree counts bytes. Files know their size and containers contain files or containers. Size excludes unrelated metadata. The grouping can be nested."
+        }
+    ],
+    "points": [
+        "Run one item, then a bundle containing another bundle.",
+        "Call the shared operation on all children.",
+        "A nested Bundle also implements Cost."
+    ]
+}

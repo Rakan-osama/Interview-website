@@ -1,0 +1,118 @@
+{
+    "source": "01M7RMFKMMWRMMY0DSH2NVJTG5",
+    "intro": "Adapter makes an existing collaborator satisfy the contract its caller already expects. It translates operations, data representation, and failure semantics at the integration boundary.",
+    "prerequisite": "Name the change the design must absorb. Compare the current implementation with the smallest alternative that isolates that change, including how many callers would need edits.",
+    "previous": [
+        "flyweight",
+        "Review Flyweight"
+    ],
+    "related": [
+        [
+            "decorator",
+            "Decorator",
+            "Wrap a sender to add labels or timing while preserving return values and exceptions."
+        ],
+        [
+            "facade",
+            "Facade",
+            "Coordinate validation and publication through a single entry point that stops on invalid input."
+        ],
+        [
+            "proxy",
+            "Proxy",
+            "Defer opening report storage until access is allowed and reuse the client within its intended lifetime."
+        ]
+    ],
+    "advanced": {
+        "What prevents a provider's EUR quote from being treated as USD?": "Verify the currency and input format in the adapter. Return currency with the integer amount. Adapt declared minor units directly when offered, and use a defined conversion workflow if the business requires exchange rates."
+    },
+    "ready": [
+        "Translate a carrier quote into the checkout amount and currency contract.",
+        "What prevents a provider's EUR quote from being treated as USD?",
+        "Which choice is a decorator rather than an adapter?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Translate a carrier quote into the checkout amount and currency contract.",
+            "label": "Adapter in practice",
+            "walkthrough": [
+                "The adapter translates the vendor shape and units into the application contract.",
+                "Use a fake carrier to test exact mappings at boundary values and unexpected responses. Verify the real provider contract in integration where possible. Keep retries and other policies in a layer whose responsibilities warrant them."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Where should kilogram conversion happen?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A delivery partner yields weight in kilograms and phone-order code expects integer grams. A second partner already returns grams. The ordering service should use one quote contract.",
+            "walkthrough": [
+                "It translates the provider’s specific unit into the application’s stable contract.",
+                "Consider the alternative “In every quote caller after inspecting a provider flag”. That spreads provider knowledge.",
+                "What should the common contract specify? Type, unit, range, result shape and failure semantics where relevant. Renaming fields alone may leave semantic mismatches."
+            ],
+            "expectedResult": "In the adapter for the first partner",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What detects an accidental double conversion?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Provider variants should agree on meaning despite different input units.",
+                "Consider the alternative “Only test zero weight”. Double conversion still yields zero."
+            ],
+            "expectedResult": "Run a non-round representative fixture through each provider path and assert exact grams",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 20 so the program produces the target output. Translate a carrier quote into the checkout amount and currency contract.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfinal readonly class Money\n{\n    public function __construct(public string $currency, public int $minor) {}\n}\n\ninterface Quotes\n{\n    public function quote(): Money;\n}\n\nfinal class CarrierAdapter implements Quotes\n{\n    public function __construct(private Closure $readQuote) {}\n\n    public function quote(): Money\n    {\n        /* TODO: restore the missing statement */\n        $price = $payload['price'] ?? null;\n        if (($payload['currency'] ?? null) !== 'USD' || !is_string($price)\n            || preg_match('/\\A([0-9]{1,6})\\.([0-9]{2})\\z/', $price, $parts) !== 1) {\n            throw new UnexpectedValueException('Unsupported quote');\n        }\n\n        return new Money('USD', 100 * (int) $parts[1] + (int) $parts[2]);\n    }\n}\n\nforeach ([['USD', '12.50'], ['EUR', '12.50'], ['USD', '12.5']] as [$currency, $price]) {\n    try {\n        $quote = (new CarrierAdapter(static fn (): array => ['currency' => $currency, 'price' => $price]))->quote();\n        echo $quote->currency, ' ', $quote->minor, PHP_EOL;\n    } catch (UnexpectedValueException $error) {\n        echo $error->getMessage(), PHP_EOL;\n    }\n}\n",
+            "expected": "USD 1250\nUnsupported quote\nUnsupported quote",
+            "hint": "Use a fake carrier to test exact mappings at boundary values and unexpected responses. Verify the real provider contract in integration where possible. Keep retries and other policies in a layer whose responsibilities warrant them.",
+            "answer": "Restore the statement on line 20 and trace its effect on the result. The adapter translates the vendor shape and units into the application contract.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfinal readonly class Money\n{\n    public function __construct(public string $currency, public int $minor) {}\n}\n\ninterface Quotes\n{\n    public function quote(): Money;\n}\n\nfinal class CarrierAdapter implements Quotes\n{\n    public function __construct(private Closure $readQuote) {}\n\n    public function quote(): Money\n    {\n        $payload = ($this->readQuote)();\n        $price = $payload['price'] ?? null;\n        if (($payload['currency'] ?? null) !== 'USD' || !is_string($price)\n            || preg_match('/\\A([0-9]{1,6})\\.([0-9]{2})\\z/', $price, $parts) !== 1) {\n            throw new UnexpectedValueException('Unsupported quote');\n        }\n\n        return new Money('USD', 100 * (int) $parts[1] + (int) $parts[2]);\n    }\n}\n\nforeach ([['USD', '12.50'], ['EUR', '12.50'], ['USD', '12.5']] as [$currency, $price]) {\n    try {\n        $quote = (new CarrierAdapter(static fn (): array => ['currency' => $currency, 'price' => $price]))->quote();\n        echo $quote->currency, ' ', $quote->minor, PHP_EOL;\n    } catch (UnexpectedValueException $error) {\n        echo $error->getMessage(), PHP_EOL;\n    }\n}\n"
+        },
+        {
+            "task": "Which choice is a decorator rather than an adapter?",
+            "hint": "Use a fake carrier to test exact mappings at boundary values and unexpected responses. Verify the real provider contract in integration where possible. Keep retries and other policies in a layer whose responsibilities warrant them.",
+            "answer": "A wrapper that records metrics while retaining the same quote contract It extends behavior around an already-compatible component.",
+            "options": [
+                [
+                    "A wrapper that records metrics while retaining the same quote contract",
+                    true,
+                    "It extends behavior around an already-compatible component."
+                ],
+                [
+                    "A translator for different unit and field conventions",
+                    false,
+                    "That addresses interface mismatch."
+                ],
+                [
+                    "A vendor-specific error mapping into internal results",
+                    false,
+                    "That can be adapter work."
+                ]
+            ],
+            "context": "A delivery partner yields weight in kilograms and phone-order code expects integer grams. A second partner already returns grams. The ordering service should use one quote contract."
+        },
+        {
+            "task": "Review the integration contract and specify how the adapter should handle the sample responses.",
+            "hint": "Provider variants should agree on meaning despite different input units.",
+            "answer": "Keep the existing checkout contract and translate the carrier response in the adapter. Convert the exact decimal to 4520 minor units and map unsupported_zone to the agreed unavailable result. Verify exact precision, unsupported delivery, and explicit handling when the payload is malformed.",
+            "context": "Carrier A reports ['currency'=>'EGP','amount'=>'45.20'] or ['error'=>'unsupported_zone']; checkout expects amountMinor or a quote-unavailable outcome."
+        }
+    ],
+    "points": [
+        "Adapter translates between contracts.",
+        "Decorator keeps the caller contract and adds behavior around the wrapped implementation.",
+        "The application requests a quote in minor currency units."
+    ]
+}

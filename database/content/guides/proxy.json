@@ -1,0 +1,118 @@
+{
+    "source": "01M7RMFKPYE5PH9EMN7MWTT9BE",
+    "intro": "Proxy stands in for another object through the same contract and controls access to it. Typical purposes include lazy initialization, access checks, or representing a remote object locally.",
+    "prerequisite": "Name the change the design must absorb. Compare the current implementation with the smallest alternative that isolates that change, including how many callers would need edits.",
+    "previous": [
+        "facade",
+        "Review Facade"
+    ],
+    "related": [
+        [
+            "interpreter",
+            "Interpreter",
+            "Fix an AND expression whose children were combined as OR."
+        ],
+        [
+            "iterator",
+            "Iterator",
+            "Make two traversals of a report collection independent."
+        ],
+        [
+            "mediator",
+            "Mediator",
+            "Derive the form?s submit state from selected products and accepted terms together."
+        ]
+    ],
+    "advanced": {
+        "When can a lazy proxy create its underlying report client?": "After authorization succeeds. Reuse it only within the wrapper's intended lifetime. Never let a cache or prior request bypass the current access check."
+    },
+    "ready": [
+        "Defer opening report storage until access is allowed and reuse the client within its intended lifetime.",
+        "When can a lazy proxy create its underlying report client?",
+        "Which test distinguishes lazy initialization from repeated creation?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Defer opening report storage until access is allowed and reuse the client within its intended lifetime.",
+            "label": "Proxy in practice",
+            "walkthrough": [
+                "Creating the proxy does not open the dependency. Both reads share one initialized implementation.",
+                "Proxy and Decorator can both implement the wrapped interface. Describe which responsibility leads the design. Proxy governs access or loading, while a decorator adds an effect around execution."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "When should a lazy proxy construct its subject?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A report service is expensive to connect. Many callers build a larger application object but never load a report. A proxy should avoid connecting until the first load and reuse the active client afterward.",
+            "walkthrough": [
+                "Construction of the proxy need not connect.",
+                "Consider the alternative “Always in application startup when the proxy is created”. That defeats lazy behavior.",
+                "What public interface does the proxy implement? The same report contract required by consumers. It can stand in for the real service."
+            ],
+            "expectedResult": "On the first operation that needs the subject",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "How would a protection proxy differ in intent?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Both can share the same subject interface with different access controls.",
+                "Consider the alternative “It must translate the subject to a different API”. That is commonly the adapter responsibility."
+            ],
+            "expectedResult": "It mediates permission before delegation, rather than merely postponing creation",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 17. Defer opening report storage until access is allowed and reuse the client within its intended lifetime.",
+            "code": "<?php\ndeclare(strict_types=1);\n\ninterface Reports\n{\n    public function read(): string;\n}\n\nfinal class CheckedReports implements Reports\n{\n    private ?Reports $inner = null;\n\n    public function __construct(private Closure $mayRead, private Closure $create) {}\n\n    public function read(): string\n    {\n        if (false /* replace this condition */) {\n            throw new RuntimeException('Denied');\n        }\n\n        return ($this->inner ??= ($this->create)())->read();\n    }\n}\n\n$allowed = false;\n$loads = 0;\n$reports = new CheckedReports(\n    static function () use (&$allowed): bool { return $allowed; },\n    static function () use (&$loads): Reports {\n        $loads++;\n        return new class implements Reports {\n            public function read(): string { return 'report'; }\n        };\n    },\n);\n\nforeach ([false, true, true, false] as $index => $permission) {\n    $allowed = $permission;\n    try {\n        echo $reports->read(), PHP_EOL;\n    } catch (RuntimeException $error) {\n        echo $error->getMessage(), PHP_EOL;\n    }\n    if ($index === 0 || $index === 3) {\n        echo 'Loads: ', $loads, PHP_EOL;\n    }\n}\n",
+            "expected": "Denied\nLoads: 0\nreport\nreport\nDenied\nLoads: 1",
+            "hint": "Proxy and Decorator can both implement the wrapped interface. Describe which responsibility leads the design. Proxy governs access or loading, while a decorator adds an effect around execution.",
+            "answer": "The original condition is !($this->mayRead)(). Creating the proxy does not open the dependency. Both reads share one initialized implementation.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\ninterface Reports\n{\n    public function read(): string;\n}\n\nfinal class CheckedReports implements Reports\n{\n    private ?Reports $inner = null;\n\n    public function __construct(private Closure $mayRead, private Closure $create) {}\n\n    public function read(): string\n    {\n        if (!($this->mayRead)()) {\n            throw new RuntimeException('Denied');\n        }\n\n        return ($this->inner ??= ($this->create)())->read();\n    }\n}\n\n$allowed = false;\n$loads = 0;\n$reports = new CheckedReports(\n    static function () use (&$allowed): bool { return $allowed; },\n    static function () use (&$loads): Reports {\n        $loads++;\n        return new class implements Reports {\n            public function read(): string { return 'report'; }\n        };\n    },\n);\n\nforeach ([false, true, true, false] as $index => $permission) {\n    $allowed = $permission;\n    try {\n        echo $reports->read(), PHP_EOL;\n    } catch (RuntimeException $error) {\n        echo $error->getMessage(), PHP_EOL;\n    }\n    if ($index === 0 || $index === 3) {\n        echo 'Loads: ', $loads, PHP_EOL;\n    }\n}\n"
+        },
+        {
+            "task": "Which test distinguishes lazy initialization from repeated creation?",
+            "hint": "Proxy and Decorator can both implement the wrapped interface. Describe which responsibility leads the design. Proxy governs access or loading, while a decorator adds an effect around execution.",
+            "answer": "Assert zero constructions before use, then one construction across two successful calls It checks both deferral and reuse.",
+            "options": [
+                [
+                    "Assert zero constructions before use, then one construction across two successful calls",
+                    true,
+                    "It checks both deferral and reuse."
+                ],
+                [
+                    "Only assert connection succeeds at startup",
+                    false,
+                    "That may be eager."
+                ],
+                [
+                    "Only assert a single load succeeds",
+                    false,
+                    "It cannot measure repeated initialization."
+                ]
+            ],
+            "context": "A report service is expensive to connect. Many callers build a larger application object but never load a report. A proxy should avoid connecting until the first load and reuse the active client afterward."
+        },
+        {
+            "task": "Design the initialization and access policy for this proxy.",
+            "hint": "Both can share the same subject interface with different access controls.",
+            "answer": "Authorize each call using trusted identity and scope before loading the store. Reuse only resources safe to share across authorized calls and avoid retaining tenant-specific identity in the shared proxy. Test denied access without initialization, repeated reads with one authorized initialization, and isolation for a second user.",
+            "context": "An archive store is expensive to create. Unauthorized reads must incur zero store calls. One long-running worker handles reads for several users."
+        }
+    ],
+    "points": [
+        "Document timeout and error behavior in the contract.",
+        "Treat uncertain writes as uncertain and use an operation identity if the remote protocol supports safe retries.",
+        "A lazy report proxy delays construction of a storage client until first use."
+    ]
+}
