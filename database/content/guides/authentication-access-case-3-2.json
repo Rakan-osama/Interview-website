@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R9NA6AV1TD9V533N57M",
+    "intro": "A password reset challenge is short-lived, purpose-bound, and single-use. Also protect its stored representation, use a consistent public request response, and decide which active sessions or credentials are revoked after a completed reset.",
+    "prerequisite": "Authenticate the actor and check the requested operation on the specific object. Recheck access after role changes and session revocation.",
+    "previous": [
+        "authentication-access-case-2-1",
+        "Review Trace a login from anonymous session to MFA challenge to full account access"
+    ],
+    "related": [
+        [
+            "authentication-access-case-4-3",
+            "Choose access flows for a first-party dashboard and a deployed automation agent",
+            ""
+        ],
+        [
+            "authentication-access-case-5-4",
+            "Prevent an export job from running after membership changes",
+            ""
+        ],
+        [
+            "authentication-access-case-2-1",
+            "Trace a login from anonymous session to MFA challenge to full account access",
+            ""
+        ]
+    ],
+    "advanced": {
+        "What prevents both concurrent requests from changing the password?": "Persist consumption under a lock or a guarded mutation and commit it with the password update. Only the winner may change the password. Revoke previous sessions as part of successful recovery and verify old sessions lose access.",
+        "Verification": "Write the safe reset contract from request through completed effect. Respond consistently, issue and store a protected short-lived account-bound challenge, validate and consume it once with the intended password update, and revoke sessions as required."
+    },
+    "ready": [
+        "Make two simultaneous uses of one reset challenge produce one password change.",
+        "What prevents both concurrent requests from changing the password?",
+        "What should a public reset-request response avoid?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Make two simultaneous uses of one reset challenge produce one password change.",
+            "label": "The original case",
+            "walkthrough": [
+                "One request changes the password and consumes the challenge. The other cannot change it again. Old browser sessions are revoked according to policy.",
+                "A validity check followed later by an unguarded update can be observed as valid by multiple requests."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What is the missing guarantee?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A password-reset endpoint validates a challenge, then calls a separate unguarded process that replaces the password and deletes the challenge. Product requires one successful use at most.",
+            "walkthrough": [
+                "Two reads can initially observe a challenge that is still available.",
+                "Consider the alternative “A longer expiry to reduce concurrent requests”. A longer lifetime does not serialize redemption.",
+                "What does purpose binding constrain? The challenge’s account and authorized action. It narrows what the proof can change."
+            ],
+            "expectedResult": "Atomic or otherwise equivalent single-consumption protection across competing redemptions",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which regression verifies one-time consumption?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It exercises the check/write race in the contract.",
+                "Consider the alternative “Open the same reset form twice before submitting”. Opening a form alone does not consume a challenge."
+            ],
+            "expectedResult": "Submit two concurrent uses and verify exactly one durable password change and no further valid redemption",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should a public reset-request response avoid?",
+            "hint": "A validity check followed later by an unguarded update can be observed as valid by multiple requests.",
+            "answer": "Disclosing whether the supplied account exists The request flow should not leak account existence through its response.",
+            "options": [
+                [
+                    "Disclosing whether the supplied account exists",
+                    true,
+                    "The request flow should not leak account existence through its response."
+                ],
+                [
+                    "Giving any user-facing feedback at all",
+                    false,
+                    "A consistent helpful message is possible."
+                ],
+                [
+                    "Removing every internal audit field",
+                    false,
+                    "Safe restricted audit context can still be appropriate."
+                ]
+            ],
+            "context": "A password-reset endpoint validates a challenge, then calls a separate unguarded process that replaces the password and deletes the challenge. Product requires one successful use at most."
+        },
+        {
+            "task": "Two password reset submissions use the same valid challenge concurrently. How many password changes should commit?",
+            "hint": "It exercises the check/write race in the contract.",
+            "answer": "One at most. Consume the challenge atomically with the security state transition.",
+            "context": "A password-reset endpoint validates a challenge, then calls a separate unguarded process that replaces the password and deletes the challenge. Product requires one successful use at most."
+        }
+    ],
+    "points": [
+        "Use short-lived purpose-bound challenge.",
+        "Store a protected token representation.",
+        "Consume it atomically once."
+    ]
+}

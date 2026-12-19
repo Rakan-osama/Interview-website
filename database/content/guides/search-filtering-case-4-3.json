@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34RF00RYB43QZPG16Y28D",
+    "intro": "An old index update can arrive after a delete. Keep the newer deletion version as a tombstone so the projector can reject incoming stale versions. A live rebuild needs a compatible way to replay updates received during the scan.",
+    "prerequisite": "Use a deterministic order with a unique tie-breaker. Test equal sort values, filters that return nothing and changes between page requests.",
+    "previous": [
+        "search-filtering-case-3-2",
+        "Review Design the customer result when a search card still shows a recently sold item"
+    ],
+    "related": [
+        [
+            "search-filtering-case-5-4",
+            "Choose between database text search and a dedicated projection based on measured needs",
+            ""
+        ],
+        [
+            "search-filtering-case-3-2",
+            "Design the customer result when a search card still shows a recently sold item",
+            ""
+        ],
+        [
+            "search-filtering-case-2-1",
+            "Design a catalog filter API with bounded constraints and one mandatory scope",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Why retain a version after deletion?": "Deleting all state would let a late update look like the first event and recreate a stale listing. A tombstone retains the source revision needed to reject it."
+    },
+    "ready": [
+        "Prevent a deleted item from coming back after a delayed event.",
+        "Why retain a version after deletion?",
+        "What must a live rebuild handle?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Prevent a deleted item from coming back after a delayed event.",
+            "label": "The original case",
+            "walkthrough": [
+                "The initial version resurrects the item at v5. The corrected version retains the v6 tombstone and accepts the allowed v7 example only.",
+                "A deleted projection can still retain enough version evidence to reject old events."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What should happen to revision 11?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A search consumer applies product revision 12 as a delete. Revision 11 then arrives late. The importer will also rebuild the projection while new updates occur.",
+            "walkthrough": [
+                "The later record version remains authoritative.",
+                "Consider the alternative “Apply it because it arrived after the delete”. Arrival does not determine source version order.",
+                "Why keep version metadata after removing visible content? It preserves evidence of the newer state for stale-event comparison. Deleting all metadata can make old events look new."
+            ],
+            "expectedResult": "Reject it as stale relative to the revision 12 deletion",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which sequence verifies a no-resurrection rule?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The stale event is deliberately delivered out of order.",
+                "Consider the alternative “Apply an update and delete in source order only”. That can work without a stale guard."
+            ],
+            "expectedResult": "Apply a newer delete, then replay an older update and inspect visibility",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 6. Prevent a deleted item from coming back after a delayed event.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction applyEvent(?array $current, array $event): array\n{\n    if (false /* replace this condition */) {\n        return $event;\n    }\n    return $current;\n}\n$current = null;\nforeach ([[4, true], [6, false], [5, true], [6, false], [7, true]] as [$version, $visible]) {\n    $current = applyEvent($current, ['version' => $version, 'visible' => $visible]);\n    echo $current['version'], ' ', $current['visible'] ? 'visible' : 'hidden', PHP_EOL;\n}\n",
+            "expected": "4 visible\n6 hidden\n6 hidden\n6 hidden\n7 visible",
+            "hint": "A deleted projection can still retain enough version evidence to reject old events.",
+            "answer": "The original condition is $current === null || $event['version'] > $current['version']. The initial version resurrects the item at v5. The corrected version retains the v6 tombstone and accepts the allowed v7 example only.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction applyEvent(?array $current, array $event): array\n{\n    if ($current === null || $event['version'] > $current['version']) {\n        return $event;\n    }\n    return $current;\n}\n$current = null;\nforeach ([[4, true], [6, false], [5, true], [6, false], [7, true]] as [$version, $visible]) {\n    $current = applyEvent($current, ['version' => $version, 'visible' => $visible]);\n    echo $current['version'], ' ', $current['visible'] ? 'visible' : 'hidden', PHP_EOL;\n}\n"
+        },
+        {
+            "task": "What must a live rebuild handle?",
+            "hint": "A deleted projection can still retain enough version evidence to reject old events.",
+            "answer": "Changes during the scan, including deletions, before switching readers A point-in-time scan alone can miss later mutations.",
+            "options": [
+                [
+                    "Changes during the scan, including deletions, before switching readers",
+                    true,
+                    "A point-in-time scan alone can miss later mutations."
+                ],
+                [
+                    "Only the fastest possible scan with no recorded update position",
+                    false,
+                    "Speed does not guarantee completeness."
+                ],
+                [
+                    "Recreating every historical record regardless of current source state",
+                    false,
+                    "That ignores current deletion status."
+                ]
+            ],
+            "context": "A search consumer applies product revision 12 as a delete. Revision 11 then arrives late. The importer will also rebuild the projection while new updates occur."
+        },
+        {
+            "task": "A deletion at version 6 is applied. An update at version 5 then arrives. Should the card reappear?",
+            "hint": "The stale event is deliberately delivered out of order.",
+            "answer": "No. Retain the deletion version as a tombstone and disregard the older update.",
+            "context": "A search consumer applies product revision 12 as a delete. Revision 11 then arrives late. The importer will also rebuild the projection while new updates occur."
+        }
+    ],
+    "points": [
+        "Events can arrive out of order.",
+        "Keep source versions and delete semantics.",
+        "Reject stale updates against newer tombstones."
+    ]
+}

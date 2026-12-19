@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R9G6PZYFARKVPB1N2YP",
+    "intro": "Password verification is one authentication step. If policy requires MFA, keep the flow in a restricted challenge state until it succeeds. Regenerate the session identifier when establishing authenticated privilege and configure safe transport and logging.",
+    "prerequisite": "Authenticate the actor and check the requested operation on the specific object. Recheck access after role changes and session revocation.",
+    "previous": [
+        "authentication-access-case-1-0",
+        "Review Design an order cancellation check that protects other users and completed orders"
+    ],
+    "related": [
+        [
+            "authentication-access-case-3-2",
+            "Make two simultaneous uses of one reset challenge produce one password change",
+            ""
+        ],
+        [
+            "authentication-access-case-4-3",
+            "Choose access flows for a first-party dashboard and a deployed automation agent",
+            ""
+        ],
+        [
+            "authentication-access-case-5-4",
+            "Prevent an export job from running after membership changes",
+            ""
+        ]
+    ],
+    "advanced": {
+        "When can the reports endpoint admit a user whose password check passed?": "Only after the required second factor is verified and the fully authenticated session is established. Log the outcome and a correlation identifier while omitting secrets.",
+        "Verification": "Describe the login stages and their permissions. Anonymous can start login. Verified password may create a short-lived restricted challenge. Complete MFA before establishing full privilege and rotate the session identifier. Record safe stage outcomes."
+    },
+    "ready": [
+        "Trace a login from anonymous session to MFA challenge to full account access.",
+        "When can the reports endpoint admit a user whose password check passed?",
+        "What should the audit include?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Trace a login from anonymous session to MFA challenge to full account access.",
+            "label": "The original case",
+            "walkthrough": [
+                "Reports are denied while MFA is incomplete. Full authentication uses a regenerated session ID and records a useful non-secret audit event.",
+                "Password success can establish the next challenge without granting all logged-in privileges."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Should the browser access a fully authenticated reporting route now?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A staff account requires MFA. Password verification passed and the browser has not finished its challenge. An audit stream records stage transitions.",
+            "walkthrough": [
+                "Password success alone does not satisfy this policy.",
+                "Consider the alternative “Yes, because the browser already has a session”. A session can represent anonymous or incomplete authentication.",
+                "Which state change needs session identifier regeneration under the policy? Establishing authenticated privilege. The new privilege must belong to a renewed session identity."
+            ],
+            "expectedResult": "No, the route requires completion of the MFA challenge",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test separates incomplete mode from completed authentication?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The actions are identical except for completed authentication.",
+                "Consider the alternative “Only verify the MFA route renders”. It does not prove access enforcement."
+            ],
+            "expectedResult": "Call the same protected route after password-only and after successful MFA",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should the audit include?",
+            "hint": "Password success can establish the next challenge without granting all logged-in privileges.",
+            "answer": "Outcome, safe account or correlation identity, and applicable stage It supports investigation without disclosing credentials.",
+            "options": [
+                [
+                    "Outcome, safe account or correlation identity, and applicable stage",
+                    true,
+                    "It supports investigation without disclosing credentials."
+                ],
+                [
+                    "The challenge response for verification later",
+                    false,
+                    "The audit does not need secret verification material."
+                ],
+                [
+                    "A full session cookie for joining events",
+                    false,
+                    "That exposes the session credential."
+                ]
+            ],
+            "context": "A staff account requires MFA. Password verification passed and the browser has not finished its challenge. An audit stream records stage transitions."
+        },
+        {
+            "task": "Password validation succeeds but MFA is still pending. Can this session access the account dashboard?",
+            "hint": "The actions are identical except for completed authentication.",
+            "answer": "No. Permit only the intended challenge flow until MFA completes.",
+            "context": "A staff account requires MFA. Password verification passed and the browser has not finished its challenge. An audit stream records stage transitions."
+        }
+    ],
+    "points": [
+        "Rotate the session identifier.",
+        "Apply MFA where required.",
+        "Set appropriate cookie or token boundaries."
+    ]
+}

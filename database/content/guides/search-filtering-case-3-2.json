@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34REW3H0AJNRMZBHVNBAW",
+    "intro": "Search can reflect inventory before a recent update has been indexed. Treat displayed stock as a discovery hint. The guarded checkout write is authoritative for whether units can actually be reserved.",
+    "prerequisite": "Use a deterministic order with a unique tie-breaker. Test equal sort values, filters that return nothing and changes between page requests.",
+    "previous": [
+        "search-filtering-case-2-1",
+        "Review Design a catalog filter API with bounded constraints and one mandatory scope"
+    ],
+    "related": [
+        [
+            "search-filtering-case-4-3",
+            "Prevent a deleted item from coming back after a delayed event",
+            ""
+        ],
+        [
+            "search-filtering-case-5-4",
+            "Choose between database text search and a dedicated projection based on measured needs",
+            ""
+        ],
+        [
+            "search-filtering-case-2-1",
+            "Design a catalog filter API with bounded constraints and one mandatory scope",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Who decides if a cart item can be reserved when the index and inventory disagree?": "The inventory write decides using a stock condition under the same transaction that records the reservation.",
+        "Verification": "Explain the flow from search hint to authoritative allocation. Show available search information as a projection, validate price/stock at checkout, commit a guarded inventory decision, and return a clear conflict or updated offer when current facts differ."
+    },
+    "ready": [
+        "Design the customer result when a search card still shows a recently sold item.",
+        "Who decides if a cart item can be reserved when the index and inventory disagree?",
+        "What measurement helps validate indexing recovery?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Design the customer result when a search card still shows a recently sold item.",
+            "label": "The original case",
+            "walkthrough": [
+                "Checkout rejects the item under its current stock guard. The user receives a clear conflict, and delayed indexing can catch up independently.",
+                "The product can display search data before it has made any commitment to reserve."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which state decides whether the new order reserves stock?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "The index says one unit is available. The database sold the last unit moments later. Before indexing catches up, a different customer submits an order relying on that search card.",
+            "walkthrough": [
+                "Search can be behind the most recent allocation.",
+                "Consider the alternative “The latest stock value displayed to the browser”. It can be a stale projection.",
+                "What should the customer receive for no current stock? The documented stock conflict or revised offer. It communicates that checkout could not honor the old availability."
+            ],
+            "expectedResult": "The authoritative current stock at the guarded checkout boundary",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which regression targets this exact race?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The two data planes are intentionally out of sync.",
+                "Consider the alternative “Synchronize all systems before testing checkout”. The stale window disappears."
+            ],
+            "expectedResult": "Expose the older search state while verifying checkout cannot allocate sold-out inventory",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What measurement helps validate indexing recovery?",
+            "hint": "The product can display search data before it has made any commitment to reserve.",
+            "answer": "End-to-end lag from inventory update to indexed state It measures freshness across the relevant systems.",
+            "options": [
+                [
+                    "End-to-end lag from inventory update to indexed state",
+                    true,
+                    "It measures freshness across the relevant systems."
+                ],
+                [
+                    "Only average SQL query time",
+                    false,
+                    "Fast queries do not tell whether index work is delayed."
+                ],
+                [
+                    "Only number of result cards on a page",
+                    false,
+                    "Result count can stay constant while availability is stale."
+                ]
+            ],
+            "context": "The index says one unit is available. The database sold the last unit moments later. Before indexing catches up, a different customer submits an order relying on that search card."
+        },
+        {
+            "task": "Search returns an item card from a slightly stale index, but checkout's stock write finds zero remaining. What result should the buyer see?",
+            "hint": "The two data planes are intentionally out of sync.",
+            "answer": "Show that the item is no longer available and prevent the purchase.",
+            "context": "The index says one unit is available. The database sold the last unit moments later. Before indexing catches up, a different customer submits an order relying on that search card."
+        }
+    ],
+    "points": [
+        "Treat search as a lagging projection.",
+        "Validate stock in the authoritative checkout guard.",
+        "Return an explicit conflict or new quote."
+    ]
+}

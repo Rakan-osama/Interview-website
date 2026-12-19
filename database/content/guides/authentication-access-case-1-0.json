@@ -1,0 +1,115 @@
+{
+    "source": "01M7K34R9CQ1AM9729GABEQ0XM",
+    "intro": "Authentication establishes who is making a request. Object authorization decides whether that user can perform this action on this object now. Resolve the resource within trusted tenant scope and check the action’s policy and state.",
+    "prerequisite": "Authenticate the actor and check the requested operation on the specific object. Recheck access after role changes and session revocation.",
+    "related": [
+        [
+            "authentication-access-case-2-1",
+            "Trace a login from anonymous session to MFA challenge to full account access",
+            ""
+        ],
+        [
+            "authentication-access-case-3-2",
+            "Make two simultaneous uses of one reset challenge produce one password change",
+            ""
+        ],
+        [
+            "authentication-access-case-4-3",
+            "Choose access flows for a first-party dashboard and a deployed automation agent",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Can Ava cancel order 82 because it is in her tenant?": "Only if the policy independently grants access. Under the stated customer rule, Ava can cancel her own pending order only. Reject other owners, another tenant and delivered orders.",
+        "Verification": "Write the application decision path for cancellation. Authenticate, resolve trusted account and order, authorize the action and current state, and use a guarded write. Return the documented denial without creating effects when any rule fails."
+    },
+    "ready": [
+        "Design an order cancellation check that protects other users and completed orders.",
+        "Can Ava cancel order 82 because it is in her tenant?",
+        "Which comparison isolates role authorization?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Design an order cancellation check that protects other users and completed orders.",
+            "label": "The original case",
+            "walkthrough": [
+                "Ava can cancel her pending order in tenant 4. Other-owner, other-tenant, and delivered cases remain unchanged.",
+                "An order ID may locate a record only after the application establishes who and which tenant the lookup is for."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What represents trusted scope for the lookup?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A signed-in employee can view orders belonging to their account, but only account managers may cancel pending orders. Other accounts can use the same public order suffix.",
+            "walkthrough": [
+                "A public suffix alone can identify records in different accounts.",
+                "Consider the alternative “The account identifier passed in the request without membership validation”. A requester can be authenticated without that account permission.",
+                "Which action check is needed for cancellation? Current manager authority on that order and a cancellable state. View permission and cancellation have separate rules."
+            ],
+            "expectedResult": "The authorized account associated with the authenticated request",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should be checked after denied cancellation?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A denial response alone does not prove nothing was written.",
+                "Consider the alternative “Status code only, even if a cancellation record exists”. That would miss the core invariant."
+            ],
+            "expectedResult": "Order state and side effects remain unchanged",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 12 so the program produces the target output. Design an order cancellation check that protects other users and completed orders.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction mayCancel(array $actor, array $order): bool\n{\n    return $actor['tenant'] === $order['tenant']\n        && $actor['id'] === $order['owner']\n        && $order['state'] === 'pending';\n}\n$ava = ['tenant' => 4, 'id' => 12];\nforeach ([[4,12,'pending'], [4,13,'pending'], [9,12,'pending'], [4,12,'delivered']] as [$tenant,$owner,$state]) {\n    /* TODO: restore the missing statement */\n}\n",
+            "expected": "true\nfalse\nfalse\nfalse",
+            "hint": "An order ID may locate a record only after the application establishes who and which tenant the lookup is for.",
+            "answer": "Restore the statement on line 12 and trace its effect on the result. Ava can cancel her pending order in tenant 4. Other-owner, other-tenant, and delivered cases remain unchanged.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction mayCancel(array $actor, array $order): bool\n{\n    return $actor['tenant'] === $order['tenant']\n        && $actor['id'] === $order['owner']\n        && $order['state'] === 'pending';\n}\n$ava = ['tenant' => 4, 'id' => 12];\nforeach ([[4,12,'pending'], [4,13,'pending'], [9,12,'pending'], [4,12,'delivered']] as [$tenant,$owner,$state]) {\n    echo json_encode(mayCancel($ava, compact('tenant','owner','state'))), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "Which comparison isolates role authorization?",
+            "hint": "An order ID may locate a record only after the application establishes who and which tenant the lookup is for.",
+            "answer": "Try the same pending order as an authorized manager and a read-only employee in that account The account and state stay fixed while the role changes.",
+            "options": [
+                [
+                    "Try the same pending order as an authorized manager and a read-only employee in that account",
+                    true,
+                    "The account and state stay fixed while the role changes."
+                ],
+                [
+                    "Compare a manager on a pending order and an employee on a delivered order",
+                    false,
+                    "Both role and state differ."
+                ],
+                [
+                    "Compare two similarly named accounts without checking roles",
+                    false,
+                    "That does not isolate the requested condition."
+                ]
+            ],
+            "context": "A signed-in employee can view orders belonging to their account, but only account managers may cancel pending orders. Other accounts can use the same public order suffix."
+        },
+        {
+            "task": "Order 41 belongs to the current user but has completed. Should an ordinary cancellation update its row?",
+            "hint": "A denial response alone does not prove nothing was written.",
+            "answer": "No. Ownership and a cancellable state must both hold.",
+            "context": "A signed-in employee can view orders belonging to their account, but only account managers may cancel pending orders. Other accounts can use the same public order suffix."
+        }
+    ],
+    "points": [
+        "Authentication does not imply ownership.",
+        "Scope lookup to authorized tenant.",
+        "Enforce action and state policy on server."
+    ]
+}

@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34R9XAT46MMYX1YPT9PG4",
+    "intro": "A queued worker runs later. If the contract requires current authority, preserve the trusted actor and tenant identity and check their current permission before any sensitive effect. A saved boolean from enqueue time cannot reflect later revocation.",
+    "prerequisite": "Authenticate the actor and check the requested operation on the specific object. Recheck access after role changes and session revocation.",
+    "previous": [
+        "authentication-access-case-4-3",
+        "Review Choose access flows for a first-party dashboard and a deployed automation agent"
+    ],
+    "related": [
+        [
+            "authentication-access-case-4-3",
+            "Choose access flows for a first-party dashboard and a deployed automation agent",
+            ""
+        ],
+        [
+            "authentication-access-case-3-2",
+            "Make two simultaneous uses of one reset challenge produce one password change",
+            ""
+        ],
+        [
+            "authentication-access-case-2-1",
+            "Trace a login from anonymous session to MFA challenge to full account access",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Should a job execute if the actor lost membership after enqueueing?": "Deny the job under this contract. Resolve current trusted membership for the job's tenant. Membership in another tenant cannot authorize the export."
+    },
+    "ready": [
+        "Prevent an export job from running after membership changes.",
+        "Should a job execute if the actor lost membership after enqueueing?",
+        "Does an active role for the same person in another tenant allow this job?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Prevent an export job from running after membership changes.",
+            "label": "The original case",
+            "walkthrough": [
+                "The initial version allows export after membership is revoked. The corrected version denies it while a currently authorized member still succeeds.",
+                "The saved job contains the identity needed to look up permission again."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which facts should the durable job preserve?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An administrator queues a private report. Membership is revoked after submission and product policy requires current authorization at execution. The job can retry at least once.",
+            "walkthrough": [
+                "These identify the authoritative permission to check.",
+                "Consider the alternative “Only a serialized snapshot saying the actor was allowed”. That cannot represent later revocation.",
+                "When should current permission be checked? Before each still-pending sensitive execution under the chosen policy. A retry can occur after an authority change."
+            ],
+            "expectedResult": "Trusted report, actor, and tenant identity for current lookup",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test catches a retry using stale permission?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It exercises permission changes after intent was recorded.",
+                "Consider the alternative “Only execute while permission stays enabled”. Both implementations may allow it."
+            ],
+            "expectedResult": "Queue while authorized, revoke before execution, and run the same payload again",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 6 so the program produces the target output. Prevent an export job from running after membership changes.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction mayExport(array $job, array $access): bool\n{\n    /* TODO: restore the missing statement */\n}\n$job = ['tenant' => 4, 'actor' => 12];\nforeach ([[4 => [12 => true]], [9 => [12 => true]], [4 => [12 => false]]] as $state) {\n    echo json_encode(mayExport($job, $state)), PHP_EOL;\n}\n",
+            "expected": "true\nfalse\nfalse",
+            "hint": "The saved job contains the identity needed to look up permission again.",
+            "answer": "Restore the statement on line 6 and trace its effect on the result. The initial version allows export after membership is revoked. The corrected version denies it while a currently authorized member still succeeds.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction mayExport(array $job, array $access): bool\n{\n    return ($access[$job['tenant']][$job['actor']] ?? false) === true;\n}\n$job = ['tenant' => 4, 'actor' => 12];\nforeach ([[4 => [12 => true]], [9 => [12 => true]], [4 => [12 => false]]] as $state) {\n    echo json_encode(mayExport($job, $state)), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "Does an active role for the same person in another tenant allow this job?",
+            "hint": "The saved job contains the identity needed to look up permission again.",
+            "answer": "No, the report and permission must match the job’s trusted tenant The required authority is scoped to the relevant data.",
+            "options": [
+                [
+                    "No, the report and permission must match the job’s trusted tenant",
+                    true,
+                    "The required authority is scoped to the relevant data."
+                ],
+                [
+                    "Yes, role names grant permission globally",
+                    false,
+                    "Equal role labels in different tenants are distinct authority."
+                ],
+                [
+                    "Yes, if the other tenant has a similar display name",
+                    false,
+                    "Display names do not establish membership."
+                ]
+            ],
+            "context": "An administrator queues a private report. Membership is revoked after submission and product policy requires current authorization at execution. The job can retry at least once."
+        },
+        {
+            "task": "A user queues an export and loses workspace membership before it runs. Should the export expose contents to that user?",
+            "hint": "It exercises permission changes after intent was recorded.",
+            "answer": "No. Re-evaluate the export authorization before producing or releasing the data, according to policy.",
+            "context": "An administrator queues a private report. Membership is revoked after submission and product policy requires current authorization at execution. The job can retry at least once."
+        }
+    ],
+    "points": [
+        "Preserve trusted actor and tenant context.",
+        "Define current versus snapshot authority policy.",
+        "Recheck sensitive access before effect."
+    ]
+}

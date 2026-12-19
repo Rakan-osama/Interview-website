@@ -1,0 +1,114 @@
+{
+    "source": "01M7K34REM050CXTT0YB3EPYH0",
+    "intro": "A cursor must represent the sort position completely. For descending `created_at, id`, a next-page item has an earlier time or the same time with a lower ID. Using only time skips other items at the same timestamp.",
+    "prerequisite": "Use a deterministic order with a unique tie-breaker. Test equal sort values, filters that return nothing and changes between page requests.",
+    "related": [
+        [
+            "search-filtering-case-2-1",
+            "Design a catalog filter API with bounded constraints and one mandatory scope",
+            ""
+        ],
+        [
+            "search-filtering-case-3-2",
+            "Design the customer result when a search card still shows a recently sold item",
+            ""
+        ],
+        [
+            "search-filtering-case-4-3",
+            "Prevent a deleted item from coming back after a delayed event",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Which rows follow (100, 9) when the sort is creation time descending and then ID descending?": "Rows older than time 100 and rows at time 100 with a lower ID. Keep the same sort for the next page."
+    },
+    "ready": [
+        "Keep same-timestamp records in the next page.",
+        "Which rows follow (100, 9) when the sort is creation time descending and then ID descending?",
+        "What must the cursor be bound to?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Keep same-timestamp records in the next page.",
+            "label": "Keep same-timestamp records in the next page in practice",
+            "walkthrough": [
+                "The initial version skips record 8 at time 100. The corrected version returns it before older records.",
+                "Mirror every ordered column and its direction in the seek predicate."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which row should be first after the cursor?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A marketplace lists results by price ascending, then ID ascending. A cursor points to (price 7, ID 12). The same query has rows (7, 11), (7, 13), and (8, 1).",
+            "walkthrough": [
+                "It is the next larger complete sort tuple.",
+                "Consider the alternative “(8, 1)”. This skips an eligible equal-price row.",
+                "Why include ID in the cursor? It makes the position unique when primary sort values tie. Ordering among ties determines page boundaries."
+            ],
+            "expectedResult": "(7, 13)",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which case reveals a mistaken snapshot promise?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A live query can shift placement after cursor issuance.",
+                "Consider the alternative “Read all pages over static fixed fixtures only”. It validates seek logic but not changing data."
+            ],
+            "expectedResult": "Update a sortable value between page requests and inspect documented behavior",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 9 so the program produces the target output. Keep same-timestamp records in the next page.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction after(array $rows, array $cursor, int $limit): array\n{\n    $eligible = array_filter($rows, fn (array $row): bool =>\n        $row[0] < $cursor[0] || ($row[0] === $cursor[0] && $row[1] < $cursor[1])\n    );\n    /* TODO: restore the missing statement */\n}\n$rows = [[100, 9], [100, 8], [99, 7], [97, 6]];\necho json_encode(after($rows, [100, 9], 2)), PHP_EOL;\necho json_encode(after($rows, [99, 7], 2)), PHP_EOL;\necho json_encode(after($rows, [97, 6], 2)), PHP_EOL;\n",
+            "expected": "[8,7]\n[6]\n[]",
+            "hint": "Mirror every ordered column and its direction in the seek predicate.",
+            "answer": "Restore the statement on line 9 and trace its effect on the result. The initial version skips record 8 at time 100. The corrected version returns it before older records.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction after(array $rows, array $cursor, int $limit): array\n{\n    $eligible = array_filter($rows, fn (array $row): bool =>\n        $row[0] < $cursor[0] || ($row[0] === $cursor[0] && $row[1] < $cursor[1])\n    );\n    return array_column(array_slice($eligible, 0, $limit), 1);\n}\n$rows = [[100, 9], [100, 8], [99, 7], [97, 6]];\necho json_encode(after($rows, [100, 9], 2)), PHP_EOL;\necho json_encode(after($rows, [99, 7], 2)), PHP_EOL;\necho json_encode(after($rows, [97, 6], 2)), PHP_EOL;\n"
+        },
+        {
+            "task": "What must the cursor be bound to?",
+            "hint": "Mirror every ordered column and its direction in the seek predicate.",
+            "answer": "The relevant filter, sort, and authorized query context A position from one result set need not make sense in another.",
+            "options": [
+                [
+                    "The relevant filter, sort, and authorized query context",
+                    true,
+                    "A position from one result set need not make sense in another."
+                ],
+                [
+                    "The last result byte length alone",
+                    false,
+                    "Length does not define ordering or eligibility."
+                ],
+                [
+                    "Any future sort using the same ID column",
+                    false,
+                    "Changing sort changes cursor semantics."
+                ]
+            ],
+            "context": "A marketplace lists results by price ascending, then ID ascending. A cursor points to (price 7, ID 12). The same query has rows (7, 11), (7, 13), and (8, 1)."
+        },
+        {
+            "task": "Two products share updated_at and have IDs 12 and 13. With ascending (updated_at, id), what row follows the cursor at ID 12?",
+            "hint": "A live query can shift placement after cursor issuance.",
+            "answer": "The same-timestamp row with ID 13. The cursor comparison uses both fields.",
+            "context": "A marketplace lists results by price ascending, then ID ascending. A cursor points to (price 7, ID 12). The same query has rows (7, 11), (7, 13), and (8, 1)."
+        }
+    ],
+    "points": [
+        "Add a unique id tie-breaker.",
+        "Seek using the complete sort tuple.",
+        "Bind cursor to query and sort context."
+    ]
+}

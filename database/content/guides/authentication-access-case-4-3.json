@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R9S7ZZS870Q4T969991",
+    "intro": "Cookies work well for first-party browsers using established session support and CSRF protections. Nonbrowser API clients may need scoped bearer credentials. Evaluate how credentials are transmitted and stored, plus requirements for expiry, revocation, and independent clients.",
+    "prerequisite": "Authenticate the actor and check the requested operation on the specific object. Recheck access after role changes and session revocation.",
+    "previous": [
+        "authentication-access-case-3-2",
+        "Review Make two simultaneous uses of one reset challenge produce one password change"
+    ],
+    "related": [
+        [
+            "authentication-access-case-5-4",
+            "Prevent an export job from running after membership changes",
+            ""
+        ],
+        [
+            "authentication-access-case-3-2",
+            "Make two simultaneous uses of one reset challenge produce one password change",
+            ""
+        ],
+        [
+            "authentication-access-case-2-1",
+            "Trace a login from anonymous session to MFA challenge to full account access",
+            ""
+        ]
+    ],
+    "advanced": {
+        "How do you revoke one client's access without unnecessarily disrupting the other?": "Invalidate the browser session or revoke the specific automation credential. Restrict automation to the required invoice read scope and tenant. Apply current authorization to every invoice.",
+        "Verification": "Propose the two lifecycle flows and their enforcement boundaries. Use a supported protected browser session for humans and independently stored scoped machine credentials for the job. Check scope and object permission on every relevant request and verify rotation and revocation."
+    },
+    "ready": [
+        "Choose access flows for a first-party dashboard and a deployed automation agent.",
+        "How do you revoke one client's access without unnecessarily disrupting the other?",
+        "How do you test independent revocation?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose access flows for a first-party dashboard and a deployed automation agent.",
+            "label": "The original case",
+            "walkthrough": [
+                "Use a supported scoped browser session and a separately managed machine credential for the stated automation. Each has its own lifecycle and required controls.",
+                "Start with the client, required authority, and applicable risk rather than assuming a token format settles the whole design."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which choice fits the dashboard under these stated conditions?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An internal dashboard logs in humans. A service runs nightly invoice downloads with no browser. The company requires independent access revocation and no automation write permission.",
+            "walkthrough": [
+                "It fits first-party browser identity and managed sign-out.",
+                "Consider the alternative “An unrestricted long-lived token placed in every page’s source”. It broadens storage exposure and authority.",
+                "Which credential best fits the automation’s permission requirement? A separately managed credential restricted to invoice reads. It can be rotated and revoked independently."
+            ],
+            "expectedResult": "Server-managed browser session with secure cookie handling and CSRF protection",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What does using an API token fail to establish on its own?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The representation does not enforce its lifecycle by itself.",
+                "Consider the alternative “That the API can receive an authorization header”. Header support is a protocol detail, not the cited lifecycle gap."
+            ],
+            "expectedResult": "Safe storage and an enforced expiration, scope, and revocation policy",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "How do you test independent revocation?",
+            "hint": "Start with the client, required authority, and applicable risk rather than assuming a token format settles the whole design.",
+            "answer": "Revoke one specific credential and exercise both its denial and the other client’s continued access It verifies distinct lifecycle identities.",
+            "options": [
+                [
+                    "Revoke one specific credential and exercise both its denial and the other client’s continued access",
+                    true,
+                    "It verifies distinct lifecycle identities."
+                ],
+                [
+                    "Verify only that the revoked credential is denied",
+                    false,
+                    "The other client may have been revoked too."
+                ],
+                [
+                    "Verify only that automation works while a browser session exists",
+                    false,
+                    "That does not exercise either revocation path."
+                ]
+            ],
+            "context": "An internal dashboard logs in humans. A service runs nightly invoice downloads with no browser. The company requires independent access revocation and no automation write permission."
+        },
+        {
+            "task": "A deployed automation job calls a partner API without an interactive user. Which credential flow should it use when supported?",
+            "hint": "The representation does not enforce its lifecycle by itself.",
+            "answer": "Use a scoped machine-to-machine credential such as OAuth client credentials.",
+            "context": "An internal dashboard logs in humans. A service runs nightly invoice downloads with no browser. The company requires independent access revocation and no automation write permission."
+        }
+    ],
+    "points": [
+        "Identify client and trust boundary.",
+        "Compare CSRF and token storage threats.",
+        "Define expiry and revocation needs."
+    ]
+}

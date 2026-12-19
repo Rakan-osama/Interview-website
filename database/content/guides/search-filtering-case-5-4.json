@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34RF3NYC1A9ECAQ6VD3SN",
+    "intro": "Choose a search engine from relevance, query, and operating requirements. A database may meet simple text search now. A dedicated index can improve specific features but costs synchronization, access control, and operational work.",
+    "prerequisite": "Use a deterministic order with a unique tie-breaker. Test equal sort values, filters that return nothing and changes between page requests.",
+    "previous": [
+        "search-filtering-case-4-3",
+        "Review Prevent a deleted item from coming back after a delayed event"
+    ],
+    "related": [
+        [
+            "search-filtering-case-4-3",
+            "Prevent a deleted item from coming back after a delayed event",
+            ""
+        ],
+        [
+            "search-filtering-case-3-2",
+            "Design the customer result when a search card still shows a recently sold item",
+            ""
+        ],
+        [
+            "search-filtering-case-2-1",
+            "Design a catalog filter API with bounded constraints and one mandatory scope",
+            ""
+        ]
+    ],
+    "advanced": {
+        "The database answers in 70 ms against a 100 ms target. Which experiment would justify adding a dedicated search service?": "Compare both systems on judged queries representing each locale and expected misspelling patterns. Include freshness and failed-sync recovery in the operating requirements.",
+        "Verification": "Make a recommendation framed as a decision under evidence. Keep the simpler system if SQL can meet measured ranking and latency needs. If a prototype materially improves required relevance, adopt only with a tested sync, private-query, recovery and ownership plan."
+    },
+    "ready": [
+        "Choose between database text search and a dedicated projection based on measured needs.",
+        "The database answers in 70 ms against a 100 ms target. Which experiment would justify adding a dedicated search service?",
+        "What should happen to authorization in a projected search?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose between database text search and a dedicated projection based on measured needs.",
+            "label": "The original case",
+            "walkthrough": [
+                "The selection depends on measured relevance and operational feasibility. Dedicated search is justified only if it delivers needed behavior enough to cover its consistency and ownership costs.",
+                "Use quality evidence on real query shapes, beyond a latency score for one query."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What evidence best justifies the extra system?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Existing SQL text search satisfies latency but has poor ranking on misspelled customer queries. A dedicated engine prototype ranks better on a small sample. Deployment would need asynchronous synchronization.",
+            "walkthrough": [
+                "This addresses the unmet requirement and its trade-off.",
+                "Consider the alternative “A lower latency for a single unrelated exact-ID lookup”. That does not validate the ranking problem.",
+                "Which new operational problem may appear? Search can lag or diverge from authoritative writes. An asynchronous projection needs monitoring and recovery."
+            ],
+            "expectedResult": "Measured relevance gains on representative labeled queries plus acceptable operational costs",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which smoke test complements relevance and latency?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It exercises an expected operational lifecycle.",
+                "Consider the alternative “Only count how many filters the new engine supports”. That does not verify synchronization."
+            ],
+            "expectedResult": "Rebuild with concurrent changes and verify scoped results and freshness prior to switch",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should happen to authorization in a projected search?",
+            "hint": "Use quality evidence on real query shapes, beyond a latency score for one query.",
+            "answer": "Apply current appropriate visibility rules throughout query and retrieval A separate store can otherwise expose stale or private data.",
+            "options": [
+                [
+                    "Apply current appropriate visibility rules throughout query and retrieval",
+                    true,
+                    "A separate store can otherwise expose stale or private data."
+                ],
+                [
+                    "Assume the initial indexing permission permanently authorizes every future read",
+                    false,
+                    "Permissions can change."
+                ],
+                [
+                    "Only add policy checks to the database UI",
+                    false,
+                    "Projection consumers can bypass that interface."
+                ]
+            ],
+            "context": "Existing SQL text search satisfies latency but has poor ranking on misspelled customer queries. A dedicated engine prototype ranks better on a small sample. Deployment would need asynchronous synchronization."
+        },
+        {
+            "task": "Database search meets the current feature requirements and latency objective. What evidence would justify introducing a separate search projection?",
+            "hint": "It exercises an expected operational lifecycle.",
+            "answer": "A measured capacity or latency gap the database approach cannot meet economically, or a required search feature it cannot supply.",
+            "context": "Existing SQL text search satisfies latency but has poor ranking on misspelled customer queries. A dedicated engine prototype ranks better on a small sample. Deployment would need asynchronous synchronization."
+        }
+    ],
+    "points": [
+        "Define relevance and query requirements first.",
+        "Measure SQL and index performance.",
+        "Account for operational and consistency costs."
+    ]
+}

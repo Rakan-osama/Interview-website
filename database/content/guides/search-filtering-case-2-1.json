@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34RER73HHHYQJM67BH8TH",
+    "intro": "Allow authorized filter combinations using a structured contract. Map approved fields and operators to fixed query behavior, bind data values, and bound complexity. Apply tenant visibility before choosing which rows count toward a page.",
+    "prerequisite": "Use a deterministic order with a unique tie-breaker. Test equal sort values, filters that return nothing and changes between page requests.",
+    "previous": [
+        "search-filtering-case-1-0",
+        "Review Keep same-timestamp records in the next page"
+    ],
+    "related": [
+        [
+            "search-filtering-case-3-2",
+            "Design the customer result when a search card still shows a recently sold item",
+            ""
+        ],
+        [
+            "search-filtering-case-4-3",
+            "Prevent a deleted item from coming back after a delayed event",
+            ""
+        ],
+        [
+            "search-filtering-case-5-4",
+            "Choose between database text search and a dedicated projection based on measured needs",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Where do you put the active tenant filter when a query contains an optional OR group?": "Apply tenant and active conditions to the overall query. Group optional alternatives together so each branch stays inside that scope.",
+        "Verification": "Define the filter controls from request validation through execution. Parse known keys and ranges, choose fixed query operations, bind values and enforce tenant visibility and page size. Reject unknown inputs according to the contract."
+    },
+    "ready": [
+        "Design a catalog filter API with bounded constraints and one mandatory scope.",
+        "Where do you put the active tenant filter when a query contains an optional OR group?",
+        "What should an unsupported field do under the contract?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Design a catalog filter API with bounded constraints and one mandatory scope.",
+            "label": "The original case",
+            "walkthrough": [
+                "Known filters yield scoped results under the limit. Unsupported or malformed inputs fail with clear feedback and no unauthorized records.",
+                "The contract independently defines SQL structure, value data, query scope, and resource limits."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "How should query structure be chosen?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A multi-tenant list offers rating at least N, category equality, and sort by newest. Client requests are restricted to a documented set of fields, operators and values.",
+            "walkthrough": [
+                "The request describes an allowed feature rather than arbitrary syntax.",
+                "Consider the alternative “Bind the entire operator and column expression as one data value”. Value parameters do not represent SQL structure.",
+                "Where should tenant visibility be applied? In the scoped query before limit and pagination. Only eligible rows should compete for page positions."
+            ],
+            "expectedResult": "Map documented filter and sort keys to approved SQL/query-builder operations",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What limits resource-intensive queries?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Limits should cover actual workload dimensions.",
+                "Consider the alternative “Only a maximum page count in the UI”. Direct clients can submit different requests."
+            ],
+            "expectedResult": "Bounded filter combinations, predicate values and page size as applicable",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should an unsupported field do under the contract?",
+            "hint": "The contract independently defines SQL structure, value data, query scope, and resource limits.",
+            "answer": "Return the documented validation error It keeps interpretation explicit and within known query shapes.",
+            "options": [
+                [
+                    "Return the documented validation error",
+                    true,
+                    "It keeps interpretation explicit and within known query shapes."
+                ],
+                [
+                    "Ignore the tenant policy to simplify the fallback",
+                    false,
+                    "Scope remains mandatory."
+                ],
+                [
+                    "Treat it as an approved field if it uses a common type",
+                    false,
+                    "Type is not field authorization."
+                ]
+            ],
+            "context": "A multi-tenant list offers rating at least N, category equality, and sort by newest. Client requests are restricted to a documented set of fields, operators and values."
+        },
+        {
+            "task": "A tenant asks for an elective category filter. Which scope must remain in both filtered and unfiltered database queries?",
+            "hint": "Limits should cover actual workload dimensions.",
+            "answer": "Require the authenticated tenant's catalog scope in both cases.",
+            "context": "A multi-tenant list offers rating at least N, category equality, and sort by newest. Client requests are restricted to a documented set of fields, operators and values."
+        }
+    ],
+    "points": [
+        "Allowlist fields and operators.",
+        "Bind values instead of interpolating SQL.",
+        "Bound complexity and page sizes."
+    ]
+}
