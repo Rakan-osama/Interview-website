@@ -1,0 +1,101 @@
+{
+    "source": "01M8WEC3FJBE20X47690G1BSJ5",
+    "intro": "A Laravel config file translates the process environment into an application setting. Running config:cache freezes that configuration for the release, so runtime code should read it with config().",
+    "prerequisite": "Trace a setting from its environment source to the configured value consumed by a service. Check behavior before and after rebuilding configuration.",
+    "previous": [
+        "configuration-and-environment-3",
+        "Review Configuration and environment"
+    ],
+    "related": [
+        [
+            "configuration-and-environment-3",
+            "Configuration and environment",
+            "Use the configured cutoff even when the runtime environment provides no override."
+        ]
+    ],
+    "advanced": {
+        "Where should the timeout value be resolved and read if deployment sets SHIPPING_TIMEOUT=12?": "Resolve the environment into shipping.timeout in the configuration file, and read that key in ShipLabel. Build the cache with the deployment environment supplied.",
+        "Verification": "Describe the exact rollout steps needed to move the helpdesk from email to chat. Update the deployment’s environment, rebuild the configuration cache, reload long-running queue or HTTP workers as appropriate and run a smoke test that verifies the effective channel."
+    },
+    "ready": [
+        "Make shipment timeouts consistent across uncached local testing and a cached deployment.",
+        "Where should the timeout value be resolved and read if deployment sets SHIPPING_TIMEOUT=12?",
+        "How can a test exercise another support channel without depending on an environment variable?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Make shipment timeouts consistent across uncached local testing and a cached deployment.",
+            "label": "Laravel Configuration Exam in practice",
+            "walkthrough": [
+                "The service uses the configured timeout of 12 seconds after config:cache and retains the documented fallback of 5 when no setting is supplied.",
+                "Use env() in the config file. Read the resolved application value through config() during execution."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which value should the new process return from the already cached configuration?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A feature config maps SUPPORT_CHANNEL to services.helpdesk.channel. A release built its config cache with 'email'. A runtime process later receives SUPPORT_CHANNEL=chat, but a newly booted request using config('services.helpdesk.channel') still uses email.",
+            "walkthrough": [
+                "The cache holds the value resolved when the cache was built.",
+                "Consider the alternative “chat”. The config file is not reevaluated on this boot.",
+                "What should the release pipeline do to deploy the chat setting? Build the config cache with the new environment and restart any persistent consumers. Both stored configuration and in-memory class state can survive a change."
+            ],
+            "expectedResult": "email",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What is the right location to parse a numeric process setting?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It gives callers a consistent type and default.",
+                "Consider the alternative “At every use site independently.”. Duplicated conversions can diverge."
+            ],
+            "expectedResult": "Where the setting is defined in a Laravel configuration file.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "How can a test exercise another support channel without depending on an environment variable?",
+            "hint": "Use env() in the config file. Read the resolved application value through config() during execution.",
+            "answer": "Override services.helpdesk.channel through the config repository. The application reads its public configuration directly.",
+            "options": [
+                [
+                    "Override services.helpdesk.channel through the config repository.",
+                    true,
+                    "The application reads its public configuration directly."
+                ],
+                [
+                    "Hide a second env() fallback in the workflow’s controller.",
+                    false,
+                    "That gives production and test different configuration paths."
+                ],
+                [
+                    "Change the route name to the channel value.",
+                    false,
+                    "Route names are unrelated to this application setting."
+                ]
+            ],
+            "context": "A feature config maps SUPPORT_CHANNEL to services.helpdesk.channel. A release built its config cache with 'email'. A runtime process later receives SUPPORT_CHANNEL=chat, but a newly booted request using config('services.helpdesk.channel') still uses email."
+        },
+        {
+            "task": "How would you detect a stale configuration bug even if the health endpoint passes?",
+            "hint": "It gives callers a consistent type and default.",
+            "answer": "Use a harmless test request to the helpdesk adapter and verify it chooses the configured chat channel. Run the probe against the cached release and its persistent workers, then compare with a clean local run.",
+            "context": "A feature config maps SUPPORT_CHANNEL to services.helpdesk.channel. A release built its config cache with 'email'. A runtime process later receives SUPPORT_CHANNEL=chat, but a newly booted request using config('services.helpdesk.channel') still uses email."
+        }
+    ],
+    "points": [
+        "The application-level name used by runtime code to look up a typed setting.",
+        "A deployment-supplied input to configuration building.",
+        "A release artifact containing resolved settings for faster application boot."
+    ]
+}

@@ -1,0 +1,96 @@
+{
+    "source": "01M7K34QC5FF9SBA0TAEAWR2F2",
+    "intro": "Treat environment values as inputs to configuration. Application services should read the resolved configuration so a deployment that caches it behaves like an uncached deployment.",
+    "prerequisite": "Trace a setting from its environment source to the configured value consumed by a service. Check behavior before and after rebuilding configuration.",
+    "related": [
+        [
+            "laravel-configuration-exam",
+            "Laravel Configuration Exam",
+            "Make shipment timeouts consistent across uncached local testing and a cached deployment."
+        ]
+    ],
+    "advanced": {
+        "Where should a shipping service read its cutoff when there is no runtime environment override?": "Read the configured shipping.cutoff. If the deployment supplies a new value through environment configuration, rebuild the cached configuration before expecting the change."
+    },
+    "ready": [
+        "Use the configured cutoff even when the runtime environment provides no override.",
+        "Where should a shipping service read its cutoff when there is no runtime environment override?",
+        "What should an environment-change rollout verify?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Use the configured cutoff even when the runtime environment provides no override.",
+            "label": "Configuration and environment in practice",
+            "walkthrough": [
+                "The initial version prints 0. The corrected version prints 17.",
+                "Read the resolved key through Repository::get."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which value should the service use?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A service reads env(\"RECEIPT_REGION\", \"default\") directly. config(\"receipts.region\") has already resolved \"eu\".",
+            "walkthrough": [
+                "That is the application contract in both cached and uncached mode.",
+                "Consider the alternative “Any default found in service code first”. A hard-coded default can hide a valid configured value.",
+                "Where belongs the env call used for this setting? In a Laravel configuration file. The config value can then be cached consistently."
+            ],
+            "expectedResult": "The resolved receipts.region configuration",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "The refactored service reads receipts.region. What value does it receive in the supplied scenario?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "That is the active resolved setting.",
+                "Consider the alternative “default”. The service now reads the configured value."
+            ],
+            "expectedResult": "eu",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should an environment-change rollout verify?",
+            "hint": "Read the resolved key through Repository::get.",
+            "answer": "The runtime config cache was rebuilt and a new request sees the intended value Changing the input file alone may leave older resolved configuration in use.",
+            "options": [
+                [
+                    "The runtime config cache was rebuilt and a new request sees the intended value",
+                    true,
+                    "Changing the input file alone may leave older resolved configuration in use."
+                ],
+                [
+                    "The old cache file is still present unchanged",
+                    false,
+                    "That is evidence the new input may not be reflected."
+                ],
+                [
+                    "Only an unrelated health route returns 200",
+                    false,
+                    "Health may not exercise this setting."
+                ]
+            ],
+            "context": "A service reads env(\"RECEIPT_REGION\", \"default\") directly. config(\"receipts.region\") has already resolved \"eu\"."
+        },
+        {
+            "task": "Your fixture sets the application cutoff to 18 while no process override is present. What value should the receipt service observe?",
+            "hint": "That is the active resolved setting.",
+            "answer": "Expect 18 from Laravel configuration. A runtime env lookup would miss the value already resolved by cached configuration.",
+            "context": "A service reads env(\"RECEIPT_REGION\", \"default\") directly. config(\"receipts.region\") has already resolved \"eu\"."
+        }
+    ],
+    "points": [
+        "Read environment values inside config files and consume config(\"services.payment.key\") in application code.",
+        "Build or refresh configuration cache with the correct runtime environment, never commit secrets, and restart long-lived workers when configuration changes.",
+        "Verify deployment configuration rather than calling env throughout services."
+    ]
+}

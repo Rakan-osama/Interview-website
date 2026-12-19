@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QHXBYBXHZY68KN6GG4E",
+    "intro": "The parent in a nested route tells the server where to resolve the child. Scoped binding establishes that relationship; a policy separately decides who can act.",
+    "prerequisite": "Match the verb, URI and parameters before following middleware. Test an invalid parameter alongside a valid route to distinguish routing failure from controller validation.",
+    "previous": [
+        "route-order-and-caching-4",
+        "Review Route order and caching"
+    ],
+    "related": [
+        [
+            "signed-urls-4",
+            "Signed URLs",
+            "Review a signed invite before enabling real account changes."
+        ],
+        [
+            "laravel-routing-exam",
+            "Laravel Routing Exam",
+            "Keep a literal reports endpoint reachable and scope an invoice lookup to the route’s team."
+        ],
+        [
+            "route-order-and-caching-4",
+            "Route order and caching",
+            "Route export to the literal route and report numbers to the detail route."
+        ]
+    ],
+    "advanced": {
+        "A task exists under project B, but the URL names project A. Should the project A action receive the task?": "Resolve the child only through the bound parent or use scoped route model binding. If the relationship cannot find it, reject the path as not found. Check the caller's update permission even when both bindings are valid.",
+        "Verification": "Request a task through the wrong project URL. Which stage should reject the foreign child before the action runs? Scoped route binding should reject the task at model resolution, before the controller uses it."
+    },
+    "ready": [
+        "Design nested task resolution so an action only receives a task that belongs to its resolved project.",
+        "A task exists under project B, but the URL names project A. Should the project A action receive the task?",
+        "Which decision belongs to the policy?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Design nested task resolution so an action only receives a task that belongs to its resolved project.",
+            "label": "Route model binding in practice",
+            "walkthrough": [
+                "The route supplies an in-scope task only, and the policy still decides whether the update runs.",
+                "Start with the server-known relationship rather than ownership fields included in request data."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What is established by the scoped binding?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An update endpoint uses a bound Board and Card. The Card relationship is already scoped to the Board. A policy still evaluates the current viewer.",
+            "walkthrough": [
+                "The relationship guides resolution.",
+                "Consider the alternative “The viewer can modify every card”. The policy still controls actions.",
+                "Which input should determine the trusted parent for card resolution? The board resolved through server-side request scope. The relationship is an authoritative basis for lookup."
+            ],
+            "expectedResult": "The resolved card belongs to the resolved board",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "The card belongs to the board but the policy denies the update. What should happen?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The relationship passed but permission did not.",
+                "Consider the alternative “The update proceeds because binding succeeded”. Binding is not authorization."
+            ],
+            "expectedResult": "The protected update does not run",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which decision belongs to the policy?",
+            "hint": "Start with the server-known relationship rather than ownership fields included in request data.",
+            "answer": "Whether the actor can modify the resolved in-scope card Scope does not imply update permission.",
+            "options": [
+                [
+                    "Whether the actor can modify the resolved in-scope card",
+                    true,
+                    "Scope does not imply update permission."
+                ],
+                [
+                    "Which adapter connects to the database",
+                    false,
+                    "Storage wiring is separate."
+                ],
+                [
+                    "How route parameter names are displayed",
+                    false,
+                    "Display naming does not determine authorization."
+                ]
+            ],
+            "context": "An update endpoint uses a bound Board and Card. The Card relationship is already scoped to the Board. A policy still evaluates the current viewer."
+        },
+        {
+            "task": "A task resolves under the correct project, but the signed-in actor lacks permission. Which gate should reject that request?",
+            "hint": "The relationship passed but permission did not.",
+            "answer": "The policy should deny the resolved record. Successful binding proves relationship membership in the URL, not the actor’s authorization.",
+            "context": "An update endpoint uses a bound Board and Card. The Card relationship is already scoped to the Board. A policy still evaluates the current viewer."
+        }
+    ],
+    "points": [
+        "Use scoped nested binding or explicitly resolve the task through the project relation, then authorize the action with a policy.",
+        "Test mismatched parent/child IDs and tenant boundaries, return the appropriate not-found or forbidden response and do not trust hidden form fields for ownership.",
+        "The route supplies an in-scope task only, and the policy still decides whether the update runs."
+    ]
+}

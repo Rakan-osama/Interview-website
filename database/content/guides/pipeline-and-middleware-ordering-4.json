@@ -1,0 +1,113 @@
+{
+    "source": "01M7K34QT9HW9EGT13KM39JCTD",
+    "intro": "Middleware wraps a request handler. On the way in, earlier middleware supplies context or enforces conditions for later steps. On the way out, control returns back through that nesting. Document ordering dependencies in tests.",
+    "prerequisite": "Trace middleware in request order and response order. Test a rejected request to confirm the protected handler performs no work.",
+    "previous": [
+        "middleware-and-authorization-2",
+        "Review Middleware and authorization"
+    ],
+    "related": [
+        [
+            "laravel-middleware-exam",
+            "Laravel Middleware Exam",
+            "Correct request pipeline ordering so an access gate runs with a valid authenticated tenant context."
+        ],
+        [
+            "middleware-and-authorization-2",
+            "Middleware and authorization",
+            "Require both a signed-in principal and a policy decision, with middleware forwarding the resulting response code."
+        ]
+    ],
+    "advanced": {
+        "Why can separate workspaces share one rate-limit bucket by mistake?": "If the limiter runs before trusted workspace resolution it may fall back to the same anonymous key. Order the tenant-aware limiter after resolution."
+    },
+    "ready": [
+        "Resolve the current workspace before applying its rate limit.",
+        "Why can separate workspaces share one rate-limit bucket by mistake?",
+        "When does timing logic around the downstream call see its result?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Resolve the current workspace before applying its rate limit.",
+            "label": "Pipeline and middleware ordering in practice",
+            "walkthrough": [
+                "The initial version rate-limits both requests under a shared anonymous bucket. The correction uses their separate resolved workspaces.",
+                "Read the outer call as the first middleware to run on the way in."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which order satisfies the stated dependencies?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An organization-scoped API has authentication, organization resolution, and a rate limiter that uses the resolved organization. Logs show every authenticated customer shares the fallback quota.",
+            "walkthrough": [
+                "The quota needs trusted resolved context.",
+                "Consider the alternative “Apply quota with the fallback first, then resolve the organization”. The first decision would still use the wrong bucket.",
+                "What signals that a middleware blocks rather than forwards? It returns a response without invoking the next step. Later middleware and the handler do not run on that path."
+            ],
+            "expectedResult": "Authenticate, resolve authorized organization, then apply its quota",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test detects incorrect scope sharing?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It observes the business consequence of the order.",
+                "Consider the alternative “Use only one organization”. The fallback may appear valid with a single actor."
+            ],
+            "expectedResult": "Exercise two organizations and assert their quota counters are independent",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 7 so the program produces the target output. Resolve the current workspace before applying its rate limit.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction withWorkspace(string $name, array &$trace, callable $next): string\n{\n    $trace[] = 'resolve:' . $name;\n    /* TODO: restore the missing statement */\n    $trace[] = 'finish:' . $name;\n    return $result;\n}\nfunction handle(string $name): array\n{\n    $trace = [];\n    $result = withWorkspace($name, $trace, function (string $workspace) use (&$trace): string {\n        $trace[] = 'limit:' . $workspace;\n        return 'controller';\n    });\n    return [$result, $trace];\n}\nforeach (['north', 'south'] as $name) {\n    echo json_encode(handle($name)), PHP_EOL;\n}\n",
+            "expected": "[\"controller\",[\"resolve:north\",\"limit:north\",\"finish:north\"]]\n[\"controller\",[\"resolve:south\",\"limit:south\",\"finish:south\"]]",
+            "hint": "Read the outer call as the first middleware to run on the way in.",
+            "answer": "Restore the statement on line 7 and trace its effect on the result. The initial version rate-limits both requests under a shared anonymous bucket. The correction uses their separate resolved workspaces.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction withWorkspace(string $name, array &$trace, callable $next): string\n{\n    $trace[] = 'resolve:' . $name;\n    $result = $next($name);\n    $trace[] = 'finish:' . $name;\n    return $result;\n}\nfunction handle(string $name): array\n{\n    $trace = [];\n    $result = withWorkspace($name, $trace, function (string $workspace) use (&$trace): string {\n        $trace[] = 'limit:' . $workspace;\n        return 'controller';\n    });\n    return [$result, $trace];\n}\nforeach (['north', 'south'] as $name) {\n    echo json_encode(handle($name)), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "When does timing logic around the downstream call see its result?",
+            "hint": "Read the outer call as the first middleware to run on the way in.",
+            "answer": "After downstream middleware and the route return The stack unwinds outward.",
+            "options": [
+                [
+                    "After downstream middleware and the route return",
+                    true,
+                    "The stack unwinds outward."
+                ],
+                [
+                    "Before downstream begins execution",
+                    false,
+                    "No downstream result exists yet."
+                ],
+                [
+                    "Only after restarting all workers",
+                    false,
+                    "Response handling is part of each request."
+                ]
+            ],
+            "context": "An organization-scoped API has authentication, organization resolution, and a rate limiter that uses the resolved organization. Logs show every authenticated customer shares the fallback quota."
+        },
+        {
+            "task": "The same user belongs to workspaces A and B. Which context must exist before tenant-scoped admission runs?",
+            "hint": "It observes the business consequence of the order.",
+            "answer": "Resolve the requested and authorized workspace first. The limiter can then build its key from the correct workspace identity.",
+            "context": "An organization-scoped API has authentication, organization resolution, and a rate limiter that uses the resolved organization. Logs show every authenticated customer shares the fallback quota."
+        }
+    ],
+    "points": [
+        "Define dependencies between middleware, such as authentication before user-derived tenant context and context before scoped resource resolution.",
+        "Use the framework’s supported priority/configuration mechanism, avoid mutating global state and test both request and response phases, including unauthenticated and missing-tenant paths.",
+        "The correction uses their separate resolved workspaces."
+    ]
+}

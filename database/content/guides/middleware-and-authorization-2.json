@@ -1,0 +1,101 @@
+{
+    "source": "01M7K34QBZ894Z783KQPJTJSWP",
+    "intro": "Authentication tells the application who is making a request. Authorization decides whether that authenticated person may perform this operation on this resource.",
+    "prerequisite": "Trace middleware in request order and response order. Test a rejected request to confirm the protected handler performs no work.",
+    "related": [
+        [
+            "pipeline-and-middleware-ordering-4",
+            "Pipeline and middleware ordering",
+            "Resolve the current workspace before applying its rate limit."
+        ],
+        [
+            "laravel-middleware-exam",
+            "Laravel Middleware Exam",
+            "Correct request pipeline ordering so an access gate runs with a valid authenticated tenant context."
+        ]
+    ],
+    "advanced": {
+        "Which middleware should return the response when an authenticated principal fails the policy?": "The authorization middleware stops downstream execution and produces the denial response."
+    },
+    "ready": [
+        "Require both a signed-in principal and a policy decision, with middleware forwarding the resulting response code.",
+        "Which middleware should return the response when an authenticated principal fails the policy?",
+        "What extra assertion is useful for a denied write?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Require both a signed-in principal and a policy decision, with middleware forwarding the resulting response code.",
+            "label": "Middleware and authorization in practice",
+            "walkthrough": [
+                "The initial version reports 200 for a signed-in denied request; fixed reports 403.",
+                "Keep the authentication outcome distinct, then require the policy to pass."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What is the purpose of the report policy?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "GET /reports/{report} → authenticate → evaluate report policy → render report",
+            "walkthrough": [
+                "The identity is known, but resource permission is a separate decision.",
+                "Consider the alternative “Identify the request file format”. That belongs to request parsing.",
+                "What should happen when the authenticated principal is denied? End the path before the render action. Denied requests must not run the protected operation."
+            ],
+            "expectedResult": "Decide whether the principal may read this report",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "With no principal, what response does this API convention use?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The request lacks authentication.",
+                "Consider the alternative “403”. The stated convention reserves it for a policy denial after authentication."
+            ],
+            "expectedResult": "401",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What extra assertion is useful for a denied write?",
+            "hint": "Keep the authentication outcome distinct, then require the policy to pass.",
+            "answer": "The authoritative state remains unchanged The response code alone does not verify the operation was prevented.",
+            "options": [
+                [
+                    "The authoritative state remains unchanged",
+                    true,
+                    "The response code alone does not verify the operation was prevented."
+                ],
+                [
+                    "The request ran faster than normal",
+                    false,
+                    "Timing does not prove that no write happened."
+                ],
+                [
+                    "The controller class exists",
+                    false,
+                    "That is independent of denial behavior."
+                ]
+            ],
+            "context": "GET /reports/{report} → authenticate → evaluate report policy → render report"
+        },
+        {
+            "task": "Test an anonymous caller and a signed-in caller denied by the report policy. What status and handler behavior should each yield?",
+            "hint": "The request lacks authentication.",
+            "answer": "The anonymous caller receives 401. The signed-in denied caller receives 403. The report handler must not execute for either request.",
+            "context": "GET /reports/{report} → authenticate → evaluate report policy → render report"
+        }
+    ],
+    "points": [
+        "Authentication only identifies the user.",
+        "Resolve the invoice within the tenant scope and enforce an InvoicePolicy for the action.",
+        "Do not trust a tenant_id supplied by the client."
+    ]
+}

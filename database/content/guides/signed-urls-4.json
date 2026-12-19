@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QNK1HZX50V27008FNXB",
+    "intro": "A Laravel signed URL verifies the integrity of signed route parameters and, for a temporary signed URL, its expiry. Authorization still depends on what the route promises. An invite that belongs to a particular account must enforce that account rule when redeemed.",
+    "prerequisite": "Match the verb, URI and parameters before following middleware. Test an invalid parameter alongside a valid route to distinguish routing failure from controller validation.",
+    "previous": [
+        "route-model-binding-0",
+        "Review Route model binding"
+    ],
+    "related": [
+        [
+            "laravel-routing-exam",
+            "Laravel Routing Exam",
+            "Keep a literal reports endpoint reachable and scope an invoice lookup to the route’s team."
+        ],
+        [
+            "route-model-binding-0",
+            "Route model binding",
+            "Design nested task resolution so an action only receives a task that belongs to its resolved project."
+        ],
+        [
+            "route-order-and-caching-4",
+            "Route order and caching",
+            "Route export to the literal route and report numbers to the detail route."
+        ]
+    ],
+    "advanced": {
+        "What additional checks are needed before a signed invitation changes an account?": "Verify the signature and expiration. Confirm the authenticated account matches the intended recipient and that the invite is active. Consume it atomically with the account change. Repeat redemption must fail even if the URL remains within its validity period.",
+        "Verification": "List the checks in a signed, account-bound approval request. Verify signature and expiry, resolve the actual current account and event assignment, then do a conditional pending-to-approved mutation. Report duplicate approval according to the stated API contract."
+    },
+    "ready": [
+        "Review a signed invite before enabling real account changes.",
+        "What additional checks are needed before a signed invitation changes an account?",
+        "What prevents competing valid requests from approving twice?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Review a signed invite before enabling real account changes.",
+            "label": "Signed URLs in practice",
+            "walkthrough": [
+                "Only account 72 can redeem the valid invite, and only one redemption can change state.",
+                "Integrity, current authorization, and one-time state are separate checks."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What can a valid signed link establish?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A valid signed event-approval link is tied to a designated reviewer. Access is checked against the current assignment and an event can be approved once.",
+            "walkthrough": [
+                "This is the signed URL’s integrity and expiry contract.",
+                "Consider the alternative “The current account is automatically the designated reviewer”. The application still needs the assignment rule.",
+                "Which boundary should enforce current assignment? The approval action using the authenticated account and current event. Authorization can change since the link was generated."
+            ],
+            "expectedResult": "The signed URL data and its time constraint satisfy the signature check",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which fixture probes expiration at the boundary?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A deterministic clock makes the result repeatable.",
+                "Consider the alternative “Refresh a production page repeatedly to wait for expiry”. That is slow and uncontrolled."
+            ],
+            "expectedResult": "Freeze the clock and compare a request just before and just after expiry",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What prevents competing valid requests from approving twice?",
+            "hint": "Integrity, current authorization, and one-time state are separate checks.",
+            "answer": "An atomic conditional approval transition Only the first permitted request can change the pending state.",
+            "options": [
+                [
+                    "An atomic conditional approval transition",
+                    true,
+                    "Only the first permitted request can change the pending state."
+                ],
+                [
+                    "Checking an HTML checkbox twice",
+                    false,
+                    "UI state cannot serialize server actions."
+                ],
+                [
+                    "Issuing links with longer validity",
+                    false,
+                    "Expiry length does not enforce one-time use."
+                ]
+            ],
+            "context": "A valid signed event-approval link is tied to a designated reviewer. Access is checked against the current assignment and an event can be approved once."
+        },
+        {
+            "task": "A user presents a valid signed invite but is not allowed to claim it. What should the controller do?",
+            "hint": "A deterministic clock makes the result repeatable.",
+            "answer": "Reject the claim under the application’s identity and authorization rule. A valid signature verifies the URL data, not the caller’s permission.",
+            "context": "A valid signed event-approval link is tied to a designated reviewer. Access is checked against the current assignment and an event can be approved once."
+        }
+    ],
+    "points": [
+        "Validate signature and expiration, then enforce the intended audience: authenticated ownership policy or an explicitly designed bearer-link access model.",
+        "Scope the link to one resource/action, avoid leaking it to analytics and test tampering, expiry and revocation requirements.",
+        "Only account 72 can redeem the valid invite, and only one redemption can change state."
+    ]
+}

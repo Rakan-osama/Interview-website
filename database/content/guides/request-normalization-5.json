@@ -1,0 +1,114 @@
+{
+    "source": "01M7K34QJDGQ9TTJZJ21WHNR3J",
+    "intro": "Normalization converts accepted representations into one internal form. Decide which inputs mean false, which mean unchanged, and which are invalid before comparing or storing them.",
+    "prerequisite": "Define accepted input shape and allowed keys at every level. Test a valid record alongside a missing field, a wrong type and a boundary value.",
+    "related": [
+        [
+            "formrequest-rules-and-authorization-1",
+            "FormRequest rules and authorization",
+            "Classify the four combinations of permission and validation without running the action for a rejected request."
+        ],
+        [
+            "nested-validation-3",
+            "Nested validation",
+            "Accept one to three rows containing a valid product ID and positive quantity."
+        ],
+        [
+            "unique-validation-on-update-2",
+            "Unique validation on update",
+            "Choose the correct update rule for an unchanged account email and a conflict with another record."
+        ]
+    ],
+    "advanced": {
+        "How should an endpoint interpret an omitted alerts property and the literal string false?": "The omitted property leaves the value unchanged. This fixture accepts the string false as an explicit update to false."
+    },
+    "ready": [
+        "Recognize explicit boolean representations and keep omitted, null, and invalid inputs distinct.",
+        "How should an endpoint interpret an omitted alerts property and the literal string false?",
+        "Where should the agreed mapping be applied?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Recognize explicit boolean representations and keep omitted, null, and invalid inputs distinct.",
+            "label": "Request normalization in practice",
+            "walkthrough": [
+                "The initial version converts \"false\" to true. The corrected version converts it to false.",
+                "Apply an explicit mapping instead of PHP truthiness."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Why does a raw boolean cast not implement this input contract?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A partial settings request treats omitted notifications as unchanged, null as clear, and the recognized strings \"true\" and \"false\" as explicit choices.",
+            "walkthrough": [
+                "The string false is nonempty and needs explicit interpretation.",
+                "Consider the alternative “PHP cannot represent a boolean”. PHP has true and false values.",
+                "Which check distinguishes omission from explicit null? A presence check such as array_key_exists. It recognizes the field even when its value is null."
+            ],
+            "expectedResult": "PHP treats most nonempty strings as true",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "The request explicitly contains \"false\". What should be saved?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "This is an explicitly accepted false representation.",
+                "Consider the alternative “True because the string is nonempty”. That is the starter defect."
+            ],
+            "expectedResult": "False",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 6. Recognize explicit boolean representations and keep omitted, null, and invalid inputs distinct.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction normalizeAlerts(array $input): string\n{\n    if (false /* replace this condition */) {\n        return 'unchanged';\n    }\n    return match ($input['alerts']) {\n        null => 'cleared',\n        true, 1, '1', 'true' => 'true',\n        false, 0, '0', 'false' => 'false',\n        default => 'invalid',\n    };\n}\nforeach ([[], ['alerts' => null], ['alerts' => 'false'], ['alerts' => true], ['alerts' => 'yes']] as $input) {\n    echo normalizeAlerts($input), PHP_EOL;\n}\n",
+            "expected": "unchanged\ncleared\nfalse\ntrue\ninvalid",
+            "hint": "Apply an explicit mapping instead of PHP truthiness.",
+            "answer": "The original condition is !array_key_exists('alerts', $input). The initial version converts \"false\" to true. The corrected version converts it to false.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction normalizeAlerts(array $input): string\n{\n    if (!array_key_exists('alerts', $input)) {\n        return 'unchanged';\n    }\n    return match ($input['alerts']) {\n        null => 'cleared',\n        true, 1, '1', 'true' => 'true',\n        false, 0, '0', 'false' => 'false',\n        default => 'invalid',\n    };\n}\nforeach ([[], ['alerts' => null], ['alerts' => 'false'], ['alerts' => true], ['alerts' => 'yes']] as $input) {\n    echo normalizeAlerts($input), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "Where should the agreed mapping be applied?",
+            "hint": "Apply an explicit mapping instead of PHP truthiness.",
+            "answer": "In request preparation or a dedicated validated-input mapper Every downstream action then sees the same internal representation.",
+            "options": [
+                [
+                    "In request preparation or a dedicated validated-input mapper",
+                    true,
+                    "Every downstream action then sees the same internal representation."
+                ],
+                [
+                    "Unconditionally in every model getter",
+                    false,
+                    "That scatters the external format logic after storage."
+                ],
+                [
+                    "Only by changing the field label",
+                    false,
+                    "The label does not normalize the value."
+                ]
+            ],
+            "context": "A partial settings request treats omitted notifications as unchanged, null as clear, and the recognized strings \"true\" and \"false\" as explicit choices."
+        },
+        {
+            "task": "What should happen when a client sends false explicitly and when it omits the optional flag?",
+            "hint": "This is an explicitly accepted false representation.",
+            "answer": "Preserve the explicit false value. Apply the documented default only when the flag is omitted.",
+            "context": "A partial settings request treats omitted notifications as unchanged, null as clear, and the recognized strings \"true\" and \"false\" as explicit choices."
+        }
+    ],
+    "points": [
+        "Define omission/default semantics, validate accepted boolean and numeric representations and normalize deliberately through FormRequest preparation or a DTO mapper.",
+        "Preserve null versus missing when required and use validated values, not raw request data.",
+        "Test absent, malformed and boundary values."
+    ]
+}

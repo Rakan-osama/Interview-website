@@ -1,0 +1,111 @@
+{
+    "source": "01M8WEC3H58FZHZKPFXCD5N3GR",
+    "intro": "A Laravel route matches an HTTP method and path. Parameters are extracted from the path and may be resolved to models. Static endpoints and dynamic segments need unambiguous matching rules.",
+    "prerequisite": "Match the verb, URI and parameters before following middleware. Test an invalid parameter alongside a valid route to distinguish routing failure from controller validation.",
+    "previous": [
+        "signed-urls-4",
+        "Review Signed URLs"
+    ],
+    "related": [
+        [
+            "signed-urls-4",
+            "Signed URLs",
+            "Review a signed invite before enabling real account changes."
+        ],
+        [
+            "route-model-binding-0",
+            "Route model binding",
+            "Design nested task resolution so an action only receives a task that belongs to its resolved project."
+        ],
+        [
+            "route-order-and-caching-4",
+            "Route order and caching",
+            "Route export to the literal route and report numbers to the detail route."
+        ]
+    ],
+    "advanced": {
+        "If a team export URL matches the invoice detail route or an invoice belongs to another team, where should each failure be handled?": "Fix the first issue in route matching with a literal route and an identifier constraint. Resolve team/invoice membership through a scoped relationship. Apply the policy before export or detail access.",
+        "Verification": "Specify the route definitions for listing, exporting, and showing project tasks without an ambiguous export URL. Use separate named routes with explicit methods. Register the literal export route ahead of the task route. Keep child binding scoped to the project and add an appropriate constraint to the dynamic parameter."
+    },
+    "ready": [
+        "Keep a literal reports endpoint reachable and scope an invoice lookup to the route’s team.",
+        "If a team export URL matches the invoice detail route or an invoice belongs to another team, where should each failure be handled?",
+        "How can the team keep a literal /tasks/export route from being handled as a task slug?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Keep a literal reports endpoint reachable and scope an invoice lookup to the route’s team.",
+            "label": "Laravel Routing Exam in practice",
+            "walkthrough": [
+                "The export goes to its own handler. Requests for team A’s invoice 12 succeed, while team A’s path for invoice 34 fails model binding.",
+                "The router has to reject a foreign child before the controller treats it as part of the requested parent."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What should Alpha’s scoped tasks/release URL return?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "GET /projects/{project}/tasks/{task:slug} is scoped. Project Alpha contains task 'review', and task 'release' belongs to Beta. A signed route exists for sharing the review task until 10:00.",
+            "walkthrough": [
+                "The bound task must belong to the requested project.",
+                "Consider the alternative “200 because release is globally unique.”. Global uniqueness does not relax scoped binding.",
+                "What should the consumer expect when calling the signed share URL after 10:00? Laravel rejects the expired signature when signature validation is applied. The expiry is part of the signed URL contract."
+            ],
+            "expectedResult": "404 if the task cannot be resolved through Alpha’s relationship.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which assertion verifies HTTP method matching for a read-only share path?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "HTTP methods are part of route selection.",
+                "Consider the alternative “A GET renders the expected page.”. That shows successful GET behavior but not how POST is handled."
+            ],
+            "expectedResult": "A POST to that path fails when only GET is defined.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "How can the team keep a literal /tasks/export route from being handled as a task slug?",
+            "hint": "The router has to reject a foreign child before the controller treats it as part of the requested parent.",
+            "answer": "Register the literal route before the catch-all or explicitly exclude export from the slug rule. The request must reach the dedicated export handler.",
+            "options": [
+                [
+                    "Register the literal route before the catch-all or explicitly exclude export from the slug rule.",
+                    true,
+                    "The request must reach the dedicated export handler."
+                ],
+                [
+                    "Check the query string for export in both unrelated handlers.",
+                    false,
+                    "That does not avoid ambiguous path matching."
+                ],
+                [
+                    "Rename only the controller method.",
+                    false,
+                    "The URL pattern remains the same."
+                ]
+            ],
+            "context": "GET /projects/{project}/tasks/{task:slug} is scoped. Project Alpha contains task 'review', and task 'release' belongs to Beta. A signed route exists for sharing the review task until 10:00."
+        },
+        {
+            "task": "Write a route test matrix for scheduled expiry and scoped child binding.",
+            "hint": "HTTP methods are part of route selection.",
+            "answer": "Test an in-scope slug, a missing slug, and a slug owned by another project. Freeze time to verify the valid signed URL before expiration and the rejected URL after expiration. Test the literal route with route caching enabled.",
+            "context": "GET /projects/{project}/tasks/{task:slug} is scoped. Project Alpha contains task 'review', and task 'release' belongs to Beta. A signed route exists for sharing the review task until 10:00."
+        }
+    ],
+    "points": [
+        "A method and path declaration that selects the request handler.",
+        "Resolution of a route segment into a model instance.",
+        "Model lookup bounded by the relationship of a parent route model."
+    ]
+}

@@ -1,0 +1,106 @@
+{
+    "source": "01M8WEC3JF6N3BJ6HN49JJ85QT",
+    "intro": "Each middleware may inspect the request before passing it on, return a response immediately, or alter the returned response. Order matters when later middleware reads state set by earlier middleware.",
+    "prerequisite": "Trace middleware in request order and response order. Test a rejected request to confirm the protected handler performs no work.",
+    "previous": [
+        "pipeline-and-middleware-ordering-4",
+        "Review Pipeline and middleware ordering"
+    ],
+    "related": [
+        [
+            "pipeline-and-middleware-ordering-4",
+            "Pipeline and middleware ordering",
+            "Resolve the current workspace before applying its rate limit."
+        ],
+        [
+            "middleware-and-authorization-2",
+            "Middleware and authorization",
+            "Require both a signed-in principal and a policy decision, with middleware forwarding the resulting response code."
+        ]
+    ],
+    "advanced": {
+        "Where can a tenant header decorator safely read authorized context?": "Read context after tenant resolution and authorization. If the decorator wraps those operations, inspect the downstream outcome first and avoid including tenant details on unauthorized responses.",
+        "Verification": "Write the dependency order for resolving, checking, and mutating a workspace. Explain where a tracing wrapper can run. Authenticate, resolve the tenant, verify it is active, and only then reach the controller. The tracing wrapper may create its ID near the start and add its response header after downstream returns."
+    },
+    "ready": [
+        "Correct request pipeline ordering so an access gate runs with a valid authenticated tenant context.",
+        "Where can a tenant header decorator safely read authorized context?",
+        "Where does code in TraceHeader after next run?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Correct request pipeline ordering so an access gate runs with a valid authenticated tenant context.",
+            "label": "Laravel Middleware Exam in practice",
+            "walkthrough": [
+                "No unauthenticated or wrong-tenant request enters the controller, and authorized responses have the intended tenant header.",
+                "A wrapper can call next first and read request-scoped state when the response returns."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which prerequisite must normally precede LoadTenant in this scenario?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "TraceHeader calls next before attaching X-Trace. LoadTenant resolves a tenant from the current user. Auth gets that user from the session. RequireActiveTenant denies suspended workspaces before UpdateController.",
+            "walkthrough": [
+                "LoadTenant depends on the current user that Auth resolves.",
+                "Consider the alternative “TraceHeader’s response logic”. The response logic runs after next.",
+                "What should RequireActiveTenant do for a suspended workspace? Return the denial response without calling next. Short circuiting keeps the controller from mutating state."
+            ],
+            "expectedResult": "Auth",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What observation catches misordering that returning 403 alone misses?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A late denial can follow an already committed mutation.",
+                "Consider the alternative “The page markup includes a generic error heading.”. The heading says nothing about earlier side effects."
+            ],
+            "expectedResult": "Evidence that the denied request produced no saved update.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Where does code in TraceHeader after next run?",
+            "hint": "A wrapper can call next first and read request-scoped state when the response returns.",
+            "answer": "As the response returns from downstream through TraceHeader. Middleware can wrap both directions of request execution.",
+            "options": [
+                [
+                    "As the response returns from downstream through TraceHeader.",
+                    true,
+                    "Middleware can wrap both directions of request execution."
+                ],
+                [
+                    "Only before authentication.",
+                    false,
+                    "It depends on downstream returning first."
+                ],
+                [
+                    "Only after a worker restart.",
+                    false,
+                    "It occurs inside the same request flow."
+                ]
+            ],
+            "context": "TraceHeader calls next before attaching X-Trace. LoadTenant resolves a tenant from the current user. Auth gets that user from the session. RequireActiveTenant denies suspended workspaces before UpdateController."
+        },
+        {
+            "task": "Propose tests for both a normal and a short-circuited workspace request.",
+            "hint": "A late denial can follow an already committed mutation.",
+            "answer": "With an active workspace, assert the controller writes once and the response contains the trace ID. With a suspended workspace, assert the expected error, trace header if required, and no database update.",
+            "context": "TraceHeader calls next before attaching X-Trace. LoadTenant resolves a tenant from the current user. Auth gets that user from the session. RequireActiveTenant denies suspended workspaces before UpdateController."
+        }
+    ],
+    "points": [
+        "A sequence of wrappers that handle or forward an incoming request.",
+        "A middleware returns a response without delegating to later stages.",
+        "Logic that has access to the downstream response after calling next."
+    ]
+}

@@ -1,0 +1,106 @@
+{
+    "source": "01M7K34QJ9KE5206HHEJQMCAMQ",
+    "intro": "A wildcard route can match words that belong to a specific page. Constrain what the wildcard represents so route selection follows the actual contract.",
+    "prerequisite": "Match the verb, URI and parameters before following middleware. Test an invalid parameter alongside a valid route to distinguish routing failure from controller validation.",
+    "related": [
+        [
+            "route-model-binding-0",
+            "Route model binding",
+            "Design nested task resolution so an action only receives a task that belongs to its resolved project."
+        ],
+        [
+            "signed-urls-4",
+            "Signed URLs",
+            "Review a signed invite before enabling real account changes."
+        ],
+        [
+            "laravel-routing-exam",
+            "Laravel Routing Exam",
+            "Keep a literal reports endpoint reachable and scope an invoice lookup to the route’s team."
+        ]
+    ],
+    "advanced": {
+        "How can a literal reports/export URL remain reachable even if reports/{report} is defined first?": "Constrain report to valid identifiers and keep literal routes obvious in the route file. Test the literal, a valid detail ID and a missing path. Regenerate or clear the route cache as part of route changes."
+    },
+    "ready": [
+        "Route export to the literal route and report numbers to the detail route.",
+        "How can a literal reports/export URL remain reachable even if reports/{report} is defined first?",
+        "What should a release verify after building the route cache?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Route export to the literal route and report numbers to the detail route.",
+            "label": "Route order and caching in practice",
+            "walkthrough": [
+                "The initial version matches /reports/export to reports.show. The corrected version selects reports.export.",
+                "The report parameter is a numeric ID."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What limits the detail route to its contract?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Routes include /tickets/archive as a literal list action and /tickets/{ticket} as a detail action where ticket is a numeric ID.",
+            "walkthrough": [
+                "That keeps literal words outside the ID route.",
+                "Consider the alternative “A shorter controller method name”. Route matching does not inspect its length.",
+                "What should route:list help inspect? Route names, methods, patterns, and middleware. These are useful deployment and diagnosis inputs."
+            ],
+            "expectedResult": "A numeric route constraint on ticket",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "The constrained detail route requires a number. Which route handles /tickets/archive?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The literal path is excluded from the numeric wildcard.",
+                "Consider the alternative “The detail route with archive as ID”. It cannot satisfy the numeric constraint."
+            ],
+            "expectedResult": "The archive route",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should a release verify after building the route cache?",
+            "hint": "The report parameter is a numeric ID.",
+            "answer": "Representative requests still resolve to the intended handlers The deployed cache should represent the current application routes.",
+            "options": [
+                [
+                    "Representative requests still resolve to the intended handlers",
+                    true,
+                    "The deployed cache should represent the current application routes."
+                ],
+                [
+                    "Only that the cache file is nonempty",
+                    false,
+                    "That does not prove current mappings."
+                ],
+                [
+                    "That all route constraints were removed",
+                    false,
+                    "Constraints remain part of the matching contract."
+                ]
+            ],
+            "context": "Routes include /tickets/archive as a literal list action and /tickets/{ticket} as a detail action where ticket is a numeric ID."
+        },
+        {
+            "task": "Which handler should receive /reports/export and which should receive /reports/41?",
+            "hint": "The literal path is excluded from the numeric wildcard.",
+            "answer": "The literal export handler receives /reports/export. The numeric detail handler receives /reports/41 with ID 41.",
+            "context": "Routes include /tickets/archive as a literal list action and /tickets/{ticket} as a detail action where ticket is a numeric ID."
+        }
+    ],
+    "points": [
+        "Define specific routes appropriately and constrain dynamic parameters, for example numeric IDs or supported UUIDs.",
+        "Inspect route:list and named routes, test export versus show resolution and run route-cache checks during deployment.",
+        "Use stable names rather than duplicating URLs throughout the app."
+    ]
+}
