@@ -17,7 +17,7 @@
     @foreach ([['Completed lessons', $overall['completed'].' / '.$overall['total'], 'check2-circle'], ['Lessons remaining', $overall['remaining'], 'layers'], ['Open tasks', $openTasks, 'kanban'], ['Saved notes', $notes, 'journal-text']] as [$label, $value, $icon])
         <x-card>
             <div class="d-flex justify-content-between muted">{{ $label }} <i class="bi bi-{{ $icon }}"></i></div>
-            <a class="metric mt-2 stretched-link text-decoration-none text-body" href="{{ [route('tracks'),route('tracks'),route('tasks'),route('notes')][$loop->index] }}" aria-label="{{ $label }} {{ $value }}">{{ $value }}</a>
+            <a class="metric mt-2 stretched-link" href="{{ [route('tracks'),route('tracks'),route('tasks'),route('notes')][$loop->index] }}" aria-label="{{ $label }} {{ $value }}">{{ $value }}</a>
         </x-card>
     @endforeach
 </div>

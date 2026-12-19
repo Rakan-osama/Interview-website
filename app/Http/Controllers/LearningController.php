@@ -41,39 +41,35 @@ class LearningController extends Controller
                 'l.slug', 'l.title', 'l.level', 'p.last_opened_at', 'p.completed_at'])
             ->groupBy('track');
         $domains = $rows->map->first()->pluck('domain', 'domain_key');
-        $results = $rows->map(function ($lessons) use ($search, $level, $status) {
-                $track = $lessons->first();
-                $trackMatch = mb_stripos($track->name, $search) !== false;
-                $matches = $lessons->filter(function ($lesson) use ($trackMatch, $search, $level, $status) {
-                    $lesson->state = $lesson->completed_at ? 'completed' : ($lesson->last_opened_at ? 'visited' : 'unvisited');
+        $tracks = $rows->map(function ($lessons) use ($search, $level, $status) {
+            $track = $lessons->first();
+            $trackMatch = mb_stripos($track->name, $search) !== false;
+            $matches = $lessons->filter(function ($lesson) use ($trackMatch, $search, $level, $status) {
+                $lesson->state = $lesson->completed_at ? 'completed' : ($lesson->last_opened_at ? 'visited' : 'unvisited');
 
-                    return ($trackMatch || mb_stripos($lesson->title, $search) !== false)
-                        && (!$level || $level === $lesson->level) && (!$status || $status === $lesson->state);
-                });
-                $completed = $lessons->whereNotNull('completed_at')->count();
-                $total = $lessons->count();
-                $resume = $matches->where('state', 'visited')->sortByDesc('last_opened_at')->first();
+                return ($trackMatch || mb_stripos($lesson->title, $search) !== false)
+                    && (!$level || $level === $lesson->level) && (!$status || $status === $lesson->state);
+            });
+            $completed = $lessons->whereNotNull('completed_at')->count();
+            $total = $lessons->count();
+            $resume = $matches->where('state', 'visited')->sortByDesc('last_opened_at')->first();
 
-                $progress = $completed / $total;
-                $state = $completed === $total ? 'finished' : ($completed || $lessons->whereNotNull('last_opened_at')->count() ? 'started' : 'new');
-                $target = $resume ?? $matches->whereNull('completed_at')->first() ?? $matches->first();
-                $levels = collect(['Junior', 'Mid-Level', 'Senior'])->intersect($lessons->pluck('level'))->join(' · ');
+            $progress = $completed / $total;
+            $state = $completed === $total ? 'finished' : ($completed || $lessons->whereNotNull('last_opened_at')->count() ? 'started' : 'new');
+            $target = $resume ?? $matches->whereNull('completed_at')->first() ?? $matches->first();
+            $levels = collect(['Junior', 'Mid-Level', 'Senior'])->intersect($lessons->pluck('level'))->join(' · ');
 
-                return compact('track', 'matches', 'completed', 'total', 'progress', 'state', 'target', 'levels');
-            })->filter(fn ($row) => $row['matches']->isNotEmpty()
-                && (!$domain || $row['track']->domain_key === $domain)
-                && (!$completion || $row['state'] === $completion));
-        $results = match ($sort) {
-            'title' => $results->sortBy('track.name', SORT_NATURAL | SORT_FLAG_CASE),
-            'progress' => $results->sortByDesc('progress'),
-            default => $results,
-        };
-        $page = \Illuminate\Pagination\Paginator::resolveCurrentPage();
-        $tracks = (new \Illuminate\Pagination\LengthAwarePaginator(
-            $results->values()->forPage($page, 12), $results->count(), 12, $page, ['path' => route('tracks')]
-        ))->withQueryString();
+            return compact('track', 'matches', 'completed', 'total', 'progress', 'state', 'target', 'levels');
+        })->filter(fn ($row) => $row['matches']->isNotEmpty()
+            && (!$domain || $row['track']->domain_key === $domain)
+            && (!$completion || $row['state'] === $completion));
+        $categories = $tracks->groupBy('track.domain_key')->map(fn ($group) => match ($sort) {
+            'title' => $group->sortBy('track.name', SORT_NATURAL | SORT_FLAG_CASE),
+            'progress' => $group->sortByDesc('progress'),
+            default => $group,
+        });
 
-        return view('tracks', compact('tracks', 'domains', 'domain', 'search', 'level', 'status', 'completion', 'sort'));
+        return view('tracks', compact('categories', 'domains', 'domain', 'search', 'level', 'status', 'completion', 'sort'));
     }
 
     public function show(Request $request, Track $track): View

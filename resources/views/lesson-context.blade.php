@@ -1,4 +1,12 @@
 @switch($lesson->slug)
+    @case('complexity-analysis-0')
+        <section class="concept-panel">
+            <h2>How the work grows</h2>
+            <p>Compare two lists of the same size with no matching IDs. Increasing both lists tenfold multiplies the nested scan's work by 100. Building a lookup set and checking each record takes ten times as many operations.</p>
+            <x-learning.results :columns="['IDs per list','Nested comparisons','Set inserts + lookups']" :rows="[['100','10,000','200'],['1,000','1,000,000','2,000']]" caption="Operation counts for the worked example. Individual operations can take different amounts of time." />
+            <a href="#examples">Explore the PHP example <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </section>
+        @break
     @case('encapsulation-and-invariants-3')
         <p>Stock cannot fall below zero. A private field still permits invalid writes through an unrestricted public setter.</p>
         <x-learning.comparison language="php" filename="Inventory.php"

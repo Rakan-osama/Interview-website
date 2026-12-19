@@ -11,7 +11,7 @@
         <input class="form-control mb-3" type="email" id="email" name="email" value="{{ old('email') }}" autocomplete="username" required>
         <label class="form-label" for="password">Password</label>
         <input class="form-control mb-4" type="password" id="password" name="password" autocomplete="current-password" required>
-        <label class="mb-3"><input type="checkbox" name="remember" value="1" @checked(old('remember'))> Remember me</label>
+        <label class="mb-3"><input class="form-check-input me-1" type="checkbox" name="remember" value="1" @checked(old('remember'))> Remember me</label>
         <button class="btn btn-primary w-100">Sign in</button>
         <div class="d-flex flex-wrap justify-content-between mt-3">
             <a href="{{ route('register') }}">Create account</a>

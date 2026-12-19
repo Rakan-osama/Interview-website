@@ -31,23 +31,23 @@
             @method('PUT')
             <input type="hidden" name="completed" value="{{ $completed ? 0 : 1 }}">
             @if ($completed)<span class="me-2">Completed</span>@endif
-            <button class="btn btn-sm btn-outline-secondary">{{ $completed ? 'Undo completion' : 'Mark as Completed' }}</button>
+            <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-check2-circle me-1" aria-hidden="true"></i>{{ $completed ? 'Undo completion' : 'Mark as Completed' }}</button>
         </form>
         <form method="post" action="{{ route('lessons.bookmark', [$track->slug, $lesson->slug]) }}">
             @csrf
             @method('PUT')
             <input type="hidden" name="bookmarked" value="{{ $bookmarked ? 0 : 1 }}">
-            <button type="submit" class="btn btn-sm btn-outline-secondary">{{ $bookmarked ? 'Remove review bookmark' : 'Bookmark for review' }}</button>
+            <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-bookmark{{ $bookmarked ? '-fill' : '' }} me-1" aria-hidden="true"></i>{{ $bookmarked ? 'Remove review bookmark' : 'Bookmark for review' }}</button>
         </form>
     </div>
     <div role="status" id="lesson-status"></div>
     <x-tabs label="Lesson sections" class="lesson-tabs">
-        @foreach(['learn'=>'Learn','examples'=>'Examples','practice'=>'Practice','notes'=>'Notes'] as $key=>$name)
-            @if($key !== 'examples' || !empty($content['artifacts']))<a href="#{{ $key }}">{{ $name }}</a>@endif
+        @foreach(['learn'=>'book','examples'=>'code-slash','practice'=>'pencil-square','notes'=>'journal-text'] as $key=>$icon)
+            @if($key !== 'examples' || !empty($content['artifacts']))<a href="#{{ $key }}"><i class="bi bi-{{ $icon }} d-none d-sm-inline me-2" aria-hidden="true"></i>{{ ucfirst($key) }}</a>@endif
         @endforeach
     </x-tabs>
     <section id="learn" data-pane>
-    <x-learning.concept :title="$lesson->title">
+    <x-learning.concept :objective="$lesson->objective">
         @if ($definition = $content['definition'] ?? $article['explanation'] ?? null)
             <p>{{ $definition }}</p>
         @endif
@@ -62,11 +62,11 @@
         @endforeach
     </x-learning.concept>
     @include('lesson-context')
-    <section id="references">
+    <section id="references" class="lesson-sources">
         <h2>References</h2>
         <ul>
             @foreach ($references as $source)
-                <li><a href="{{ $source['url'] }}" rel="noreferrer">{{ $source['title'] }}</a> {{ $source['applicable_version'] }}</li>
+                <li><a href="{{ $source['url'] }}" rel="noreferrer">{{ $source['title'] }} <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a> {{ $source['applicable_version'] }}</li>
             @endforeach
             @foreach ($content['sections'] ?? [] as $section)
                 @if(str_starts_with($section['reference'] ?? '', 'https://'))
@@ -166,7 +166,7 @@
 
     <nav aria-label="Lesson navigation" class="lesson-footer">
         @if ($previous)<a class="btn btn-outline-secondary" href="{{ route('lessons.show', [$track->slug, $previous]) }}">Previous lesson</a>@endif
-        @if ($next)<a href="{{ route('lessons.show', [$track->slug, $next]) }}">Next lesson</a>@endif
+        @if ($next)<a href="{{ route('lessons.show', [$track->slug, $next]) }}">Next lesson <i class="bi bi-arrow-right" aria-hidden="true"></i></a>@endif
         <form class="ms-auto" method="post" action="{{ route('lessons.completion', [$track->slug, $lesson->slug]) }}">
             @csrf
             @method('PUT')

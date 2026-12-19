@@ -11,15 +11,16 @@ class LearningTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_catalog_filters_paginate_tracks_and_keep_full_progress_for_mixed_levels(): void
+    public function test_catalog_filters_group_all_tracks_and_keep_full_progress_for_mixed_levels(): void
     {
         $user = User::factory()->create();
         $this->actingAs($user);
         $domain = DB::table('domains')->insertGetId(['title'=>'Core', 'slug'=>'core', 'position'=>1]);
-        foreach (range(1, 13) as $index) {
+        $data = DB::table('domains')->insertGetId(['title'=>'Data', 'slug'=>'data', 'position'=>2]);
+        foreach (range(1, 14) as $index) {
             $slug = sprintf('track-%02d', $index);
-            $base = ['title'=>$slug, 'slug'=>$slug, 'position'=>14-$index];
-            $track = DB::table('tracks')->insertGetId($base + ['domain_id'=>$domain]);
+            $base = ['title'=>$slug, 'slug'=>$slug, 'position'=>15-$index];
+            $track = DB::table('tracks')->insertGetId($base + ['domain_id'=>$index === 14 ? $data : $domain]);
             $group = DB::table('lesson_groups')->insertGetId($base + ['track_id'=>$track]);
             foreach (['Junior', 'Senior'] as $level) {
                 $id = DB::table('lessons')->insertGetId([
@@ -31,11 +32,16 @@ class LearningTest extends TestCase
                 }
             }
         }
+        $this->get('/tracks')->assertOk()
+            ->assertSee('href="#category-data"', false)
+            ->assertSeeInOrder(['id="category-core"', 'data-track="track-13"', 'data-track="track-01"',
+                'id="category-data"', 'data-track="track-14"'], false)
+            ->assertDontSee('pagination');
         $path = '/tracks?domain=core&level=Junior&sort=title';
         $this->get($path)->assertOk()->assertSeeInOrder(['track-01','track-02','track-03'])
-            ->assertSee('domain=core')->assertSee('page=2')->assertDontSee('track-13')
+            ->assertSee('category-core')->assertDontSee('category-data')->assertDontSee('page=2')->assertSee('track-13')
             ->assertSee('Junior · Senior')->assertSee('1 / 2 lessons')->assertDontSee('catalog-domain');
-        $this->get($path.'&page=2')->assertSee('track-13')->assertDontSee('track-01');
+        $this->get($path.'&page=2')->assertSee('track-13')->assertSee('track-01');
         $this->get('/tracks?completion=finished')->assertSee('Review')->assertSee('track-03')->assertDontSee('track-02');
         $this->get('/tracks?completion=started')->assertSee('Continue Learning')->assertSee('track-02-senior');
         $this->get('/tracks?sort=progress')->assertSeeInOrder(['track-03','track-02']);
