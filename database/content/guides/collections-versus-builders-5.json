@@ -1,0 +1,96 @@
+{
+    "source": "01M7K34QJZE2BR24991P1GKNED",
+    "intro": "An Eloquent builder describes a future SQL query. Calling get loads its rows into a collection. Filtering after that point happens in PHP and can load far more rows than the caller needs.",
+    "prerequisite": "Trace keys, values and ordering through each transformation. Include duplicate keys and an empty collection in the test.",
+    "related": [
+        [
+            "laravel-collections-exam",
+            "Laravel Collections Exam",
+            "Return a small active-user list as an indexed JSON array without materializing all user records."
+        ]
+    ],
+    "advanced": {
+        "How do you return open report IDs in order without loading closed reports?": "Apply the status predicate and order to the builder, then select the IDs. A collection can shape the small result after retrieval."
+    },
+    "ready": [
+        "Return the two open reports in the same order while materializing only those two rows.",
+        "How do you return open report IDs in order without loading closed reports?",
+        "When is a collection still useful?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Return the two open reports in the same order while materializing only those two rows.",
+            "label": "Collections versus builders in practice",
+            "walkthrough": [
+                "The initial version reports five loaded rows. The corrected version reports two, with the same result IDs.",
+                "Place the status filter on the builder, before get executes."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "At which point does the example materialize the entire result?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A dashboard first calls Item::query()->get(), then Collection::where(\"state\", \"new\"), then count(). The desired result is only the new item count.",
+            "walkthrough": [
+                "The builder runs the select and loads models into PHP.",
+                "Consider the alternative “When the Collection::where later executes”. The result has already been loaded.",
+                "What should run in SQL for this result? The state predicate and count aggregate. The database can return the single required count."
+            ],
+            "expectedResult": "The call to get",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "There are 30 rows and only four are new. What should the SQL count return?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It counts rows satisfying the state predicate.",
+                "Consider the alternative “30”. That ignores the required predicate."
+            ],
+            "expectedResult": "4",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "When is a collection still useful?",
+            "hint": "Place the status filter on the builder, before get executes.",
+            "answer": "For transformations over an already bounded loaded set PHP behavior can be appropriate once the result size is controlled.",
+            "options": [
+                [
+                    "For transformations over an already bounded loaded set",
+                    true,
+                    "PHP behavior can be appropriate once the result size is controlled."
+                ],
+                [
+                    "Whenever the data grows without limit",
+                    false,
+                    "Materializing everything can exhaust memory."
+                ],
+                [
+                    "Only when there are no records",
+                    false,
+                    "Useful transformations can operate on populated sets too."
+                ]
+            ],
+            "context": "A dashboard first calls Item::query()->get(), then Collection::where(\"state\", \"new\"), then count(). The desired result is only the new item count."
+        },
+        {
+            "task": "A fixture contains two open reports and one closed report. What should the query log and returned IDs demonstrate?",
+            "hint": "It counts rows satisfying the state predicate.",
+            "answer": "The SQL filters to open reports before materialization. Assert the two open IDs in order and exclude the closed ID.",
+            "context": "A dashboard first calls Item::query()->get(), then Collection::where(\"state\", \"new\"), then count(). The desired result is only the new item count."
+        }
+    ],
+    "points": [
+        "Push supported filtering, sorting and aggregates into SQL before get and select only required columns.",
+        "Collections operate in application memory; use them for small loaded sets or domain transformations.",
+        "Use lazy iteration where suitable, inspect query execution points and measure database versus application cost."
+    ]
+}

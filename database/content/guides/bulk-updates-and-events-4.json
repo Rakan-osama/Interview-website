@@ -1,0 +1,110 @@
+{
+    "source": "01M7K34QJXFHMA52FV43F3HDMY",
+    "intro": "A set-based update sends SQL directly without loading each model. Per-model saved and updated events belong to the model lifecycle and do not run for every row in a mass update.",
+    "prerequisite": "Trace the database operations behind a model call. Compare query counts for one parent and a page of parents, and verify model state after a failed write.",
+    "previous": [
+        "the-n1-problem-0",
+        "Review The N+1 problem"
+    ],
+    "related": [
+        [
+            "chunking-while-updating-3",
+            "Chunking while updating",
+            "Process every row in batches using its stable ID as the continuation boundary."
+        ],
+        [
+            "laravel-eloquent-exam",
+            "Laravel Eloquent Exam",
+            "Stop a subscriber list from issuing one database query per row while keeping account scope."
+        ],
+        [
+            "the-n1-problem-0",
+            "The N+1 problem",
+            "Return every author and their published post titles with two queries, retaining authors with no published posts."
+        ]
+    ],
+    "advanced": {
+        "Why did the SQL update activate all pending tasks while the updated observer recorded none?": "Bulk update did not instantiate tasks. Iterate by stable ID and use per-model saves when observers are required, or write an explicit batch audit with the intended guarantees. The example records the two changed model IDs."
+    },
+    "ready": [
+        "Preserve per-model audit behavior when activating pending tasks in bounded batches.",
+        "Why did the SQL update activate all pending tasks while the updated observer recorded none?",
+        "What alternative can support very large updates?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Preserve per-model audit behavior when activating pending tasks in bounded batches.",
+            "label": "Bulk updates and events in practice",
+            "walkthrough": [
+                "The initial version records zero model events. The corrected version records the two changed IDs.",
+                "Choose a write path that actually runs the Eloquent model lifecycle."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Why can the rows change without any per-model events?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A nightly operation updates orders with one builder update query. The code expects an updated listener to publish a change event for each matching model.",
+            "walkthrough": [
+                "It sent a set-based database operation.",
+                "Consider the alternative “Database changes cannot have any observable side effects”. The issue is specifically Eloquent lifecycle events.",
+                "What option can preserve individual model events? Process bounded batches of model instances and save each changed model. This uses the model lifecycle explicitly."
+            ],
+            "expectedResult": "The builder did not retrieve and save individual models",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "How many updated events does the single builder mass update dispatch for its matching rows?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Model instances were not retrieved and saved individually.",
+                "Consider the alternative “One event per row automatically”. That behavior belongs to model lifecycle operations."
+            ],
+            "expectedResult": "Zero per-model updated events",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What alternative can support very large updates?",
+            "hint": "Choose a write path that actually runs the Eloquent model lifecycle.",
+            "answer": "An explicit batch side-effect mechanism with durable and idempotent handling Observable work can be coordinated without requiring observers per row.",
+            "options": [
+                [
+                    "An explicit batch side-effect mechanism with durable and idempotent handling",
+                    true,
+                    "Observable work can be coordinated without requiring observers per row."
+                ],
+                [
+                    "Ignore every downstream effect",
+                    false,
+                    "That breaks the stated business requirement."
+                ],
+                [
+                    "Increase the page font size",
+                    false,
+                    "Display is unrelated to execution."
+                ]
+            ],
+            "context": "A nightly operation updates orders with one builder update query. The code expects an updated listener to publish a change event for each matching model."
+        },
+        {
+            "task": "Two pending tasks are activated and their model observers write audit rows. What durable evidence distinguishes the intended path from a mass update?",
+            "hint": "Model instances were not retrieved and saved individually.",
+            "answer": "Assert both tasks are active and their two audit records exist. The task statuses alone cannot show that per-model observers ran.",
+            "context": "A nightly operation updates orders with one builder update query. The code expects an updated listener to publish a change event for each matching model."
+        }
+    ],
+    "points": [
+        "Bulk updates do not retrieve individual models, so per-model update events are not dispatched as with saving each instance.",
+        "Choose explicit batch side-effect handling or controlled per-model processing, make work idempotent and test expected events.",
+        "Balance correctness with query volume and transaction size."
+    ]
+}

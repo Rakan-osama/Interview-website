@@ -1,0 +1,106 @@
+{
+    "source": "01M8WEMECHTGVM6TFHZ7XEE7BF",
+    "intro": "A session connects multiple requests to server-side state. Two requests can both read the same old value and save conflicting replacements. A supported session lock can serialize routes that modify the same session.",
+    "prerequisite": "Follow the session identifier through login, renewal and logout. Verify what the server will accept after the previous session is invalidated.",
+    "previous": [
+        "concurrent-sessions-3",
+        "Review Concurrent sessions"
+    ],
+    "related": [
+        [
+            "concurrent-sessions-3",
+            "Concurrent sessions",
+            "Reconstruct a lost update to a shopping cart and choose where the consistency rule belongs."
+        ],
+        [
+            "session-driver-choice-5",
+            "Session driver choice",
+            "Select a driver for a stateless web tier and define how to validate a migration."
+        ]
+    ],
+    "advanced": {
+        "Why is the stored count 3 after two successful increments from 2?": "Both requests read 2 and each wrote 3. Serializing the operations makes the second mutation read the committed 3 and write 4.",
+        "Verification": "Choose a session setup for the two-node app and explain how it handles overlapping writes. Configure shared session state and a supported distributed cache lock for the modifying routes. Keep lock times bounded. Use a transactional domain record where preferences affect irreversible fulfillment."
+    },
+    "ready": [
+        "Preserve both edits from two simultaneous requests in one checkout session.",
+        "Why is the stored count 3 after two successful increments from 2?",
+        "What must be true for two simultaneous modifying routes to be protected?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Preserve both edits from two simultaneous requests in one checkout session.",
+            "label": "Laravel Sessions Exam in practice",
+            "walkthrough": [
+                "Both increments are reflected as 4 in a session lock test. An independent browser session remains free to make progress.",
+                "A lock only protects participants that use the same store and key for the whole read-modify-write boundary."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Why can the browser see different checkout values even without concurrency?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A two-node Laravel app stores sessions on a node-local file driver. The same browser alternates nodes. It also sends simultaneous requests to update checkout preferences.",
+            "walkthrough": [
+                "The file session state is local to each application host.",
+                "Consider the alternative “PHP issues a new application identity for every route name.”. Route names do not select the session owner.",
+                "Which change addresses the cross-node state issue? Use shared session storage accessible to both nodes. Both nodes can read the same authoritative session entry."
+            ],
+            "expectedResult": "The shared cookie can reference state stored only on a different node.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Where should a confirmed order persist?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Business records should outlive any single browser session.",
+                "Consider the alternative “Only in session flash data.”. Flash data is intended for short-lived messages."
+            ],
+            "expectedResult": "In durable application storage under its own identifier.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What must be true for two simultaneous modifying routes to be protected?",
+            "hint": "A lock only protects participants that use the same store and key for the whole read-modify-write boundary.",
+            "answer": "Both participate in compatible session blocking under a shared atomic lock store. One writer taking a lock cannot block a writer that ignores it.",
+            "options": [
+                [
+                    "Both participate in compatible session blocking under a shared atomic lock store.",
+                    true,
+                    "One writer taking a lock cannot block a writer that ignores it."
+                ],
+                [
+                    "Only the faster update uses session blocking.",
+                    false,
+                    "The other request can still overlap."
+                ],
+                [
+                    "Both routes return the same status code.",
+                    false,
+                    "Response status does not serialize writes."
+                ]
+            ],
+            "context": "A two-node Laravel app stores sessions on a node-local file driver. The same browser alternates nodes. It also sends simultaneous requests to update checkout preferences."
+        },
+        {
+            "task": "Describe a test that distinguishes sticky routing from genuinely shared session storage.",
+            "hint": "Business records should outlive any single browser session.",
+            "answer": "Force a test browser’s requests onto alternating instances while reusing its session cookie. Verify previously written values are visible on both, then send overlapping writes and inspect the final state.",
+            "context": "A two-node Laravel app stores sessions on a node-local file driver. The same browser alternates nodes. It also sends simultaneous requests to update checkout preferences."
+        }
+    ],
+    "points": [
+        "The identifier used to look up a browser’s session data.",
+        "The configured mechanism that stores session state.",
+        "A lock around participating requests that use the same session."
+    ]
+}

@@ -1,0 +1,110 @@
+{
+    "source": "01M7K34QKA40040ZJCYGV5NX2W",
+    "intro": "Successful login establishes a new authenticated session. Rotate the session identifier at that boundary while preserving approved session data needed by the workflow.",
+    "prerequisite": "Identify the credential, the resolved identity and the permission being checked. Exercise signed-out, valid and revoked credentials separately.",
+    "previous": [
+        "guards-and-providers-0",
+        "Review Guards and providers"
+    ],
+    "related": [
+        [
+            "password-reset-tokens-4",
+            "Password reset tokens",
+            "Design one reset request response and single-use completion behavior."
+        ],
+        [
+            "sanctum-choices-0",
+            "Sanctum choices",
+            "Choose one supported strategy for each client and document where resource policy is enforced."
+        ],
+        [
+            "laravel-authentication-exam",
+            "Laravel Authentication Exam",
+            "Make a web login renew session identity and handle web and API clients through their intended guards."
+        ]
+    ],
+    "advanced": {
+        "Should a failed login create authenticated session state or perform the same success transition?": "Apply the authenticated transition after successful verification and regenerate the session identifier. Reject the failed login without marking it signed in. Test successful rotation, failed identity, and allowed session data."
+    },
+    "ready": [
+        "Use the framework session API to rotate the identifier only when the simulated authentication result is successful.",
+        "Should a failed login create authenticated session state or perform the same success transition?",
+        "What should a test assert beyond the success response?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Use the framework session API to rotate the identifier only when the simulated authentication result is successful.",
+            "label": "Login and session fixation in practice",
+            "walkthrough": [
+                "The initial version keeps the same identifier on success. The corrected version rotates it.",
+                "Add the session lifecycle step after the successful authentication decision."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which framework operation belongs after successful authentication?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A browser login succeeds. Later the person signs out. The team needs a repeatable test of both session lifecycle transitions.",
+            "walkthrough": [
+                "Successful login changes the lifecycle of the session.",
+                "Consider the alternative “Persist the supplied password in the session”. The session should not need the password.",
+                "Which logout action removes the authenticated session state? Log out through the guard and invalidate the session. This ends the current authenticated session rather than only hiding the UI."
+            ],
+            "expectedResult": "Regenerate the session identifier",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "If credential verification fails, what should the success branch do?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The successful transition requires verified credentials.",
+                "Consider the alternative “Set the authenticated marker anyway”. That ignores the authentication decision."
+            ],
+            "expectedResult": "Nothing; the caller remains unauthenticated",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should a test assert beyond the success response?",
+            "hint": "Add the session lifecycle step after the successful authentication decision.",
+            "answer": "The expected principal is present and the identifier was rotated Both session state and lifecycle behavior are observable.",
+            "options": [
+                [
+                    "The expected principal is present and the identifier was rotated",
+                    true,
+                    "Both session state and lifecycle behavior are observable."
+                ],
+                [
+                    "Only that an HTML redirect occurred",
+                    false,
+                    "Redirects do not prove session changes."
+                ],
+                [
+                    "A hard-coded identifier copied from another test",
+                    false,
+                    "Session identifiers should differ instead of being hard-coded."
+                ]
+            ],
+            "context": "A browser login succeeds. Later the person signs out. The team needs a repeatable test of both session lifecycle transitions."
+        },
+        {
+            "task": "Record the session identifier before login. Which login outcome should cause that identifier to change?",
+            "hint": "The successful transition requires verified credentials.",
+            "answer": "A successful login regenerates the session identifier. A rejected attempt must not grant an authenticated session.",
+            "context": "A browser login succeeds. Later the person signs out. The team needs a repeatable test of both session lifecycle transitions."
+        }
+    ],
+    "points": [
+        "Regenerate the session ID after authentication.",
+        "On logout, log out the guard, invalidate the session and regenerate the CSRF token using framework helpers.",
+        "Use secure cookie settings, define remember-me and token revocation policy and test that an old session cannot perform protected actions."
+    ]
+}

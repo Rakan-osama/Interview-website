@@ -1,0 +1,101 @@
+{
+    "source": "01M8WEMEB719Y8HYPWG31ZBAHS",
+    "intro": "A collection transforms the items it already holds. Filtering on a collection after retrieval leaves the database query broad. Use the builder for data selection and the collection for shaping a bounded result.",
+    "prerequisite": "Trace keys, values and ordering through each transformation. Include duplicate keys and an empty collection in the test.",
+    "previous": [
+        "collections-versus-builders-5",
+        "Review Collections versus builders"
+    ],
+    "related": [
+        [
+            "collections-versus-builders-5",
+            "Collections versus builders",
+            "Return the two open reports in the same order while materializing only those two rows."
+        ]
+    ],
+    "advanced": {
+        "When should the service call get to produce up to 100 active IDs?": "After it specifies status, order, limit and selected fields on the query. Shape and reindex the small result afterward.",
+        "Verification": "Explain the responsibility of the database and the collection in the export. The builder selects and orders matching rows within the intended boundary. The collection or streamed transformation maps each selected record to the public form. Reindex lists where they retain sparse numeric keys."
+    },
+    "ready": [
+        "Return a small active-user list as an indexed JSON array without materializing all user records.",
+        "When should the service call get to produce up to 100 active IDs?",
+        "Which boundary still needs work if the matching data alone has two million rows?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Return a small active-user list as an indexed JSON array without materializing all user records.",
+            "label": "Laravel Collections Exam in practice",
+            "walkthrough": [
+                "The database returns at most 100 active users in stable order and the transformed result serializes as a JSON array.",
+                "Some collection operations preserve original keys. Call values() if the response contract asks for consecutive numeric positions."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which change reduces records materialized by PHP at the source?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An export uses User::get()->filter(...)->map(...). It holds two million records briefly, and selected records have preserved keys 3, 18, 41. The API contract is a list.",
+            "walkthrough": [
+                "The database can send only matching rows.",
+                "Consider the alternative “Use map before filter on the full collection.”. The full query result is still already loaded.",
+                "What does values() do on a collection with keys 3, 18, and 41? Returns a collection with numeric keys 0, 1, and 2. It resets the indices while keeping their item order."
+            ],
+            "expectedResult": "Apply the relevant WHERE conditions on the Eloquent builder before retrieving records.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should a test assert after moving filtering to SQL?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Optimization must preserve public behavior.",
+                "Consider the alternative “Every fixture is assigned a sequential database ID.”. Storage IDs do not define JSON indexing."
+            ],
+            "expectedResult": "The same qualifying records and required JSON shape are returned.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which boundary still needs work if the matching data alone has two million rows?",
+            "hint": "Some collection operations preserve original keys. Call values() if the response contract asks for consecutive numeric positions.",
+            "answer": "Process in a bounded lazy or chunked stream if the response supports it. The caller must avoid buffering the full matching output too.",
+            "options": [
+                [
+                    "Process in a bounded lazy or chunked stream if the response supports it.",
+                    true,
+                    "The caller must avoid buffering the full matching output too."
+                ],
+                [
+                    "Call collect() again after producing a plain array of all rows.",
+                    false,
+                    "The allocation is still unbounded."
+                ],
+                [
+                    "Rely on values() to free database rows automatically.",
+                    false,
+                    "The method only reindexes collection items."
+                ]
+            ],
+            "context": "An export uses User::get()->filter(...)->map(...). It holds two million records briefly, and selected records have preserved keys 3, 18, 41. The API contract is a list."
+        },
+        {
+            "task": "Give verification for a small response and the large-file path.",
+            "hint": "Optimization must preserve public behavior.",
+            "answer": "For a small fixture, assert the ordered array and field names. For the large export, measure peak memory while verifying selected IDs and ensure the output paths do not accumulate the entire result in PHP.",
+            "context": "An export uses User::get()->filter(...)->map(...). It holds two million records briefly, and selected records have preserved keys 3, 18, 41. The API contract is a list."
+        }
+    ],
+    "points": [
+        "An ordered set of in-memory items with transformation methods.",
+        "The object that accumulates SQL query operations before execution.",
+        "Replacing each item with the result of a transformation."
+    ]
+}

@@ -1,0 +1,111 @@
+{
+    "source": "01M8WEMEA74CBVBA4VB34HNNG9",
+    "intro": "Reading a relationship as a property can trigger an extra SQL query per record. Eager loading and relationship counts express what data the page needs before it serializes the result.",
+    "prerequisite": "Trace the database operations behind a model call. Compare query counts for one parent and a page of parents, and verify model state after a failed write.",
+    "previous": [
+        "chunking-while-updating-3",
+        "Review Chunking while updating"
+    ],
+    "related": [
+        [
+            "chunking-while-updating-3",
+            "Chunking while updating",
+            "Process every row in batches using its stable ID as the continuation boundary."
+        ],
+        [
+            "bulk-updates-and-events-4",
+            "Bulk updates and events",
+            "Preserve per-model audit behavior when activating pending tasks in bounded batches."
+        ],
+        [
+            "the-n1-problem-0",
+            "The N+1 problem",
+            "Return every author and their published post titles with two queries, retaining authors with no published posts."
+        ]
+    ],
+    "advanced": {
+        "How would you replace a subscriber page's per-row plan and visit queries without widening account scope?": "Filter by the authorized account, order by a stable key, eager-load plan labels and use withCount for visits. Apply relation scope to each query when related data is tenant-specific. Inspect the SQL and test another account's rows cannot appear.",
+        "Verification": "Show how to build the endpoint’s Eloquent query while keeping its response contract. Start from the workspace-scoped Project builder. Eager load owner and add a constrained, aliased count for open tasks. Use the loaded relation and count attribute in the response and preserve the existing tenant scope."
+    },
+    "ready": [
+        "Stop a subscriber list from issuing one database query per row while keeping account scope.",
+        "How would you replace a subscriber page's per-row plan and visit queries without widening account scope?",
+        "What does Project::whereKey(...)->update(...) imply for per-model observers?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Stop a subscriber list from issuing one database query per row while keeping account scope.",
+            "label": "Laravel Eloquent Exam in practice",
+            "walkthrough": [
+                "The list still displays the correct plan names and visit counts, with an SQL query count that does not grow linearly with page size.",
+                "If only the count is displayed, fetching every Visit model is unnecessary."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "How should the owner name be loaded for this response?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A project endpoint shows owner.name and open_task_count for each project in the current workspace. The code reads owner in a loop and calls tasks()->where('status', 'open')->count() for each project.",
+            "walkthrough": [
+                "The related owners can be loaded together.",
+                "Consider the alternative “Call owner()->first() once per project.”. That adds one lookup per row.",
+                "Which mechanism replaces the per-row count for open tasks? A filtered withCount relationship with an explicit alias. It calculates the relevant count without loading each task model."
+            ],
+            "expectedResult": "Eager load the owner relationship on the scoped project query.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "How would you retain a test boundary around workspace visibility?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The response must be scoped by identity even when names are alike.",
+                "Consider the alternative “Create only the expected workspace.”. That cannot catch leakage from a competitor workspace."
+            ],
+            "expectedResult": "Seed two workspaces with projects and overlapping display names.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What does Project::whereKey(...)->update(...) imply for per-model observers?",
+            "hint": "If only the count is displayed, fetching every Visit model is unnecessary.",
+            "answer": "Mass updates do not dispatch the usual model updating or updated events. The affected models are not individually retrieved.",
+            "options": [
+                [
+                    "Mass updates do not dispatch the usual model updating or updated events.",
+                    true,
+                    "The affected models are not individually retrieved."
+                ],
+                [
+                    "They run for every selected row before SQL begins.",
+                    false,
+                    "The builder applies the update directly."
+                ],
+                [
+                    "Observers run only when the result is serialized.",
+                    false,
+                    "Serialization is unrelated to these events."
+                ]
+            ],
+            "context": "A project endpoint shows owner.name and open_task_count for each project in the current workspace. The code reads owner in a loop and calls tasks()->where('status', 'open')->count() for each project."
+        },
+        {
+            "task": "Give a test that detects both performance regression and cross-workspace data exposure.",
+            "hint": "The response must be scoped by identity even when names are alike.",
+            "answer": "Seed representative projects in two workspaces and include open and closed tasks. Verify IDs, names, and counts. Exercise two page sizes and check that query count stays bounded rather than increasing with each returned project.",
+            "context": "A project endpoint shows owner.name and open_task_count for each project in the current workspace. The code reads owner in a loop and calls tasks()->where('status', 'open')->count() for each project."
+        }
+    ],
+    "points": [
+        "Performing a relationship query when the relation is first accessed.",
+        "Loading necessary relations for a set of models before iterating.",
+        "A derived count based on a declared relation and optional conditions."
+    ]
+}

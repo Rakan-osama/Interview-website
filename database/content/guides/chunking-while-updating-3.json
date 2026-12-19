@@ -1,0 +1,110 @@
+{
+    "source": "01M7K34QDMGAEH1K5B1EA7JG87",
+    "intro": "Offset pagination counts positions in the result that exists at query time. In a backfill, marking a row processed changes that result and shifts later rows under the offset.",
+    "prerequisite": "Trace the database operations behind a model call. Compare query counts for one parent and a page of parents, and verify model state after a failed write.",
+    "previous": [
+        "bulk-updates-and-events-4",
+        "Review Bulk updates and events"
+    ],
+    "related": [
+        [
+            "laravel-eloquent-exam",
+            "Laravel Eloquent Exam",
+            "Stop a subscriber list from issuing one database query per row while keeping account scope."
+        ],
+        [
+            "bulk-updates-and-events-4",
+            "Bulk updates and events",
+            "Preserve per-model audit behavior when activating pending tasks in bounded batches."
+        ],
+        [
+            "the-n1-problem-0",
+            "The N+1 problem",
+            "Return every author and their published post titles with two queries, retaining authors with no published posts."
+        ]
+    ],
+    "advanced": {
+        "Why can the second OFFSET batch skip entries after the first batch sets processed = 1?": "The unprocessed result shrank. Use id > last_id or chunkById with a stable key and update the cursor to the last visited ID. Keep the continuation state durable for a resumable production job."
+    },
+    "ready": [
+        "Process every row in batches using its stable ID as the continuation boundary.",
+        "Why can the second OFFSET batch skip entries after the first batch sets processed = 1?",
+        "When should a persisted checkpoint move?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Process every row in batches using its stable ID as the continuation boundary.",
+            "label": "Chunking while updating in practice",
+            "walkthrough": [
+                "The initial version leaves IDs 3 and 4 unprocessed. The corrected version leaves none.",
+                "Advance using the last ID read rather than a count of rows no longer present."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Why does increasing the offset skip work?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A worker repeatedly queries ORDER BY id LIMIT 2 OFFSET n WHERE migrated = 0, then marks its two selected rows as migrated.",
+            "walkthrough": [
+                "The remaining rows shift into earlier positions.",
+                "Consider the alternative “ORDER BY id randomly sorts the rows”. The order itself is deterministic.",
+                "Which cursor is safe for these updates? Last processed ID from the stable ordered key. The continuation boundary does not depend on how many rows still match."
+            ],
+            "expectedResult": "Processed rows disappear from the filtered result before the next query",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "Initially IDs 11,12,13,14,15 are pending. The first batch removes 11 and 12 from that result. What does OFFSET 2 now start from?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The remaining order is 13,14,15; skipping two starts at 15.",
+                "Consider the alternative “13”. That is the result with no offset."
+            ],
+            "expectedResult": "15",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "When should a persisted checkpoint move?",
+            "hint": "Advance using the last ID read rather than a count of rows no longer present.",
+            "answer": "After successful completion of its batch A retry should be able to process a failed batch again.",
+            "options": [
+                [
+                    "After successful completion of its batch",
+                    true,
+                    "A retry should be able to process a failed batch again."
+                ],
+                [
+                    "Before running the batch",
+                    false,
+                    "A failed batch may then never get retried."
+                ],
+                [
+                    "Whenever the connection is opened",
+                    false,
+                    "Connecting does not establish completed work."
+                ]
+            ],
+            "context": "A worker repeatedly queries ORDER BY id LIMIT 2 OFFSET n WHERE migrated = 0, then marks its two selected rows as migrated."
+        },
+        {
+            "task": "The backfill records cursor 20 and high-water mark 45 before a crash. Which ID range should the resumed worker select?",
+            "hint": "The remaining order is 13,14,15; skipping two starts at 15.",
+            "answer": "Select IDs greater than 20 and no greater than 45. This preserves the completed cursor and the original run’s upper bound.",
+            "context": "A worker repeatedly queries ORDER BY id LIMIT 2 OFFSET n WHERE migrated = 0, then marks its two selected rows as migrated."
+        }
+    ],
+    "points": [
+        "Use chunkById or lazyById on a stable unique key for this backfill.",
+        "Capture boundaries or a checkpoint where needed, make each batch idempotent and use short transactions.",
+        "Do not modify the cursor key; measure load and test inserts and restarts with the actual database."
+    ]
+}

@@ -1,0 +1,106 @@
+{
+    "source": "01M7K34QMFAZ5RXJ2488MG7A8Z",
+    "intro": "Two requests can read the same session before either writes it. If both save their original snapshot plus one change, the last writer can erase the first. Laravel session blocking can serialize compatible routes sharing a session ID.",
+    "prerequisite": "Follow the session identifier through login, renewal and logout. Verify what the server will accept after the previous session is invalidated.",
+    "previous": [
+        "session-driver-choice-5",
+        "Review Session driver choice"
+    ],
+    "related": [
+        [
+            "laravel-sessions-exam",
+            "Laravel Sessions Exam",
+            "Preserve both edits from two simultaneous requests in one checkout session."
+        ],
+        [
+            "session-driver-choice-5",
+            "Session driver choice",
+            "Select a driver for a stateless web tier and define how to validate a migration."
+        ]
+    ],
+    "advanced": {
+        "Why do both requests return success while only one item is added?": "Both write based on the same original cart. The later snapshot overwrites the earlier addition. Serialize same-session operations or persist cart changes atomically at the cart boundary.",
+        "Verification": "Describe the guarantees at the session and cart boundaries. A shared session lock orders participating requests for the same session. An authoritative cart record needs its own atomic operation or version check to protect edits from every session."
+    },
+    "ready": [
+        "Reconstruct a lost update to a shopping cart and choose where the consistency rule belongs.",
+        "Why do both requests return success while only one item is added?",
+        "What does a version check contribute?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Reconstruct a lost update to a shopping cart and choose where the consistency rule belongs.",
+            "label": "Concurrent sessions in practice",
+            "walkthrough": [
+                "The final list originally lacks milk. Serializing participating operations for the same session lets B read the newer list. A shared cross-device cart requires its own consistency rule.",
+                "Identify the scope of the lock and the scope of the business entity separately."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Why is the remaining race possible?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A shopping cart is now shared between an authenticated mobile session and a browser session. Session blocking has stopped one browser tab from losing another tab’s edit, but two devices can still overwrite the cart.",
+            "walkthrough": [
+                "Per-session locks do not cover the shared cart record.",
+                "Consider the alternative “Session blocking only protects GET routes”. Blocking depends on route configuration and the chosen lock store.",
+                "Which change protects the authoritative cart across devices? Add concurrency protection to cart record mutations. The mutation boundary then covers both sessions."
+            ],
+            "expectedResult": "The devices have different session IDs",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What test specifically exercises the cross-device risk?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Different session IDs reveal isolation gaps.",
+                "Consider the alternative “Run two requests in order from the same device”. Sequential requests avoid the interleaving."
+            ],
+            "expectedResult": "Run two different sessions editing the same cart at a controlled overlap",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What does a version check contribute?",
+            "hint": "Identify the scope of the lock and the scope of the business entity separately.",
+            "answer": "It can reject a write based on an outdated revision The caller can reload and reconcile if appropriate.",
+            "options": [
+                [
+                    "It can reject a write based on an outdated revision",
+                    true,
+                    "The caller can reload and reconcile if appropriate."
+                ],
+                [
+                    "It combines every conflicting change automatically",
+                    false,
+                    "Conflict resolution still needs domain rules."
+                ],
+                [
+                    "It ensures writes have a constant response time",
+                    false,
+                    "Version checks do not guarantee latency."
+                ]
+            ],
+            "context": "A shopping cart is now shared between an authenticated mobile session and a browser session. Session blocking has stopped one browser tab from losing another tab’s edit, but two devices can still overwrite the cart."
+        },
+        {
+            "task": "Two tabs add one item to the same cart concurrently. It previously held one item. What final count demonstrates both updates persisted?",
+            "hint": "Different session IDs reveal isolation gaps.",
+            "answer": "Expect three items. A result of two can mean one read-modify-write overwrote the other.",
+            "context": "A shopping cart is now shared between an authenticated mobile session and a browser session. Session blocking has stopped one browser tab from losing another tab’s edit, but two devices can still overwrite the cart."
+        }
+    ],
+    "points": [
+        "Avoid uncoordinated session read-modify-write.",
+        "Use supported session blocking with a shared locking driver where appropriate, or persist cart items with atomic database operations and version checks.",
+        "Keep locks short, verify driver support and test two simultaneous requests and lock expiry."
+    ]
+}

@@ -1,0 +1,114 @@
+{
+    "source": "01M7K34QDBA6X5WPHJDE33T0GS",
+    "intro": "N+1 happens when a list query is followed by one additional query per list item. A small page can hide the cost. Query count and returned rows are separate guarantees.",
+    "prerequisite": "Trace the database operations behind a model call. Compare query counts for one parent and a page of parents, and verify model state after a failed write.",
+    "previous": [
+        "polymorphic-relations-7",
+        "Review Polymorphic relations"
+    ],
+    "related": [
+        [
+            "bulk-updates-and-events-4",
+            "Bulk updates and events",
+            "Preserve per-model audit behavior when activating pending tasks in bounded batches."
+        ],
+        [
+            "chunking-while-updating-3",
+            "Chunking while updating",
+            "Process every row in batches using its stable ID as the continuation boundary."
+        ],
+        [
+            "laravel-eloquent-exam",
+            "Laravel Eloquent Exam",
+            "Stop a subscriber list from issuing one database query per row while keeping account scope."
+        ]
+    ],
+    "advanced": {
+        "How can you preserve authors without published posts while reducing the query count?": "Fetch the author set first, then load or eager-load only published posts for that set and group them by author ID. Initialize every author with an empty list. Assert both result shape and query count."
+    },
+    "ready": [
+        "Return every author and their published post titles with two queries, retaining authors with no published posts.",
+        "How can you preserve authors without published posts while reducing the query count?",
+        "What should be preserved when batching a published-post report?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Return every author and their published post titles with two queries, retaining authors with no published posts.",
+            "label": "The N+1 problem in practice",
+            "walkthrough": [
+                "The initial version reads 4 queries. The corrected version reads 2 and returns the same author report.",
+                "Selecting only the order ID omits customer_id. The eager loader then lacks the foreign key needed to attach the related customer, so a low query count can hide missing names."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Why can this loop make more database queries?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "php",
+            "content": "$authors = Author::query()->get(); foreach ($authors as $author) { render($author->posts); }",
+            "walkthrough": [
+                "Property access can trigger a separate relation lookup for each model.",
+                "Consider the alternative “The foreach language construct always queries the database”. Traversal itself does not issue SQL.",
+                "Which change loads the relation in advance? Author::query()->with(\"posts\")->get(). Eager loading reads related rows in batches for the retrieved authors."
+            ],
+            "expectedResult": "The posts relationship is loaded lazily on each unloaded author",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "There are eight authors, none with a preloaded relation. How many relevant queries does the shown lazy-loading path issue?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "One retrieves authors and eight retrieve their related posts.",
+                "Consider the alternative “Eight”. The author list also requires a query."
+            ],
+            "expectedResult": "Nine",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should be preserved when batching a published-post report?",
+            "hint": "Selecting only the order ID omits customer_id. The eager loader then lacks the foreign key needed to attach the related customer, so a low query count can hide missing names.",
+            "answer": "The publication filter and authors with no matching posts A faster query plan is correct only if the result contract survives.",
+            "options": [
+                [
+                    "The publication filter and authors with no matching posts",
+                    true,
+                    "A faster query plan is correct only if the result contract survives."
+                ],
+                [
+                    "Only the total number of authors",
+                    false,
+                    "Incorrect titles or grouping could still go undetected."
+                ],
+                [
+                    "Every draft title",
+                    false,
+                    "Drafts are outside the stated report."
+                ]
+            ],
+            "context": "",
+            "evidence": "$authors = Author::query()->get(); foreach ($authors as $author) { render($author->posts); }",
+            "language": "php"
+        },
+        {
+            "task": "A fixture has one author with a published post and one author with drafts only. What expected output and query count catch both lazy loading and overfiltering?",
+            "hint": "One retrieves authors and eight retrieve their related posts.",
+            "answer": "Both authors appear, with an empty published-post list for the draft-only author. Verify the fixture uses its two-query budget.",
+            "context": "",
+            "evidence": "$authors = Author::query()->get(); foreach ($authors as $author) { render($author->posts); }",
+            "language": "php"
+        }
+    ],
+    "points": [
+        "With 100 orders and 100 non-null customer references, loading orders once and touching each unloaded customer relation issues 101 queries.",
+        "Eager-load with Order::with(\"customer:id,name\")->select(\"id\",\"customer_id\")->get() so Eloquent can match customers to orders by key.",
+        "With this fixture expect two SELECTs, one for orders and one for customers."
+    ]
+}

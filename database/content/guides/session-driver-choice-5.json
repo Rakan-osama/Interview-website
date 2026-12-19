@@ -1,0 +1,102 @@
+{
+    "source": "01M7K34QMMQS5QE5X013ZJ13NT",
+    "intro": "A server-side session driver determines where requests recover session state. With several interchangeable web instances, file sessions on local disks disappear from the user’s perspective when their next request lands elsewhere. A shared store changes availability and operating costs.",
+    "prerequisite": "Follow the session identifier through login, renewal and logout. Verify what the server will accept after the previous session is invalidated.",
+    "related": [
+        [
+            "concurrent-sessions-3",
+            "Concurrent sessions",
+            "Reconstruct a lost update to a shopping cart and choose where the consistency rule belongs."
+        ],
+        [
+            "laravel-sessions-exam",
+            "Laravel Sessions Exam",
+            "Preserve both edits from two simultaneous requests in one checkout session."
+        ]
+    ],
+    "advanced": {
+        "Which driver fits this deployment and what is one migration concern?": "Use the shared database driver if it meets load and expiry requirements. Determine how sessions from the older backend are preserved or how an intentional sign-in transition is communicated.",
+        "Verification": "Propose a session migration with a clear user-visible impact. Choose the shared driver, prepare the schema and access, verify all replicas read the same session, and decide whether to migrate existing state or accept a one-time reauthentication. Coordinate configuration during rollout."
+    },
+    "ready": [
+        "Select a driver for a stateless web tier and define how to validate a migration.",
+        "Which driver fits this deployment and what is one migration concern?",
+        "What needs a specific check if the team chooses Redis later?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Select a driver for a stateless web tier and define how to validate a migration.",
+            "label": "Session driver choice in practice",
+            "walkthrough": [
+                "A shared database-backed session store satisfies the placement requirement using the stated infrastructure. Test database load and define migration behavior for existing sessions.",
+                "Follow one session ID between pods and distinguish the browser cookie from server-side session contents."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What causes one user to see alternating authenticated and anonymous responses?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A team moves from one PHP server to four web replicas. They have a shared SQL database but currently use local file sessions. Requests are deliberately balanced across replicas.",
+            "walkthrough": [
+                "The browser cookie can survive while another replica cannot load the state.",
+                "Consider the alternative “Each replica has a different PHP route order”. Route order does not explain the stated session storage scope.",
+                "Which driver choice satisfies the placement requirement in the scenario? Shared database-backed sessions. Every replica can read the shared session table."
+            ],
+            "expectedResult": "Only the original replica holds the local session data",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test distinguishes shared persistence from accidental load-balancer stickiness?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The test forces a location change.",
+                "Consider the alternative “Refresh the page on one replica twice”. The same machine can find local files."
+            ],
+            "expectedResult": "Send the exact same session cookie to two explicitly chosen replicas",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What needs a specific check if the team chooses Redis later?",
+            "hint": "Follow one session ID between pods and distinguish the browser cookie from server-side session contents.",
+            "answer": "Eviction, persistence, and availability behavior for session state Losing a stored session can sign a user out.",
+            "options": [
+                [
+                    "Eviction, persistence, and availability behavior for session state",
+                    true,
+                    "Losing a stored session can sign a user out."
+                ],
+                [
+                    "Whether Redis requires one pod per user",
+                    false,
+                    "All replicas can use a shared Redis service."
+                ],
+                [
+                    "Whether file session paths use Linux separators",
+                    false,
+                    "They are outside a Redis-backed design."
+                ]
+            ],
+            "context": "A team moves from one PHP server to four web replicas. They have a shared SQL database but currently use local file sessions. Requests are deliberately balanced across replicas."
+        },
+        {
+            "task": "A client signs in through app instance A and sends the same session cookie to instance B. What result should B return?",
+            "hint": "The test forces a location change.",
+            "answer": "B should resolve the same authenticated session. Test explicit routing to different instances to rule out sticky-session behavior.",
+            "context": "A team moves from one PHP server to four web replicas. They have a shared SQL database but currently use local file sessions. Requests are deliberately balanced across replicas."
+        }
+    ],
+    "points": [
+        "Use a shared server-side store for multi-instance sessions with suitable latency, capacity and expiration.",
+        "Cookie sessions have browser size/transport limits and require careful key security.",
+        "Compare operational cost, logout/revocation needs and failure behavior; set secure, HttpOnly and appropriate SameSite cookie attributes."
+    ]
+}
