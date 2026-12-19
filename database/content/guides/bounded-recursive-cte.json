@@ -1,0 +1,90 @@
+{
+    "source": "supplemental:bounded-recursive-cte",
+    "intro": "A recursive query needs a start, a rule that advances and a reason to stop.",
+    "prerequisite": "State the intended result grain before writing the query. Trace duplicates, NULL values and ordering against a small fixture by hand.",
+    "previous": [
+        "sql-foundation-set-division",
+        "Review Set operations and relational division"
+    ],
+    "related": [
+        [
+            "sql-foundation-set-division",
+            "Set operations and relational division",
+            ""
+        ],
+        [
+            "sql-analytics-gaps-islands",
+            "Gaps and islands in activity logs",
+            ""
+        ],
+        [
+            "sql-analytics-offset-functions",
+            "LAG, LEAD and missing reporting periods",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "Include cycle handling for graph traversal and retain an independent recursion limit."
+    },
+    "ready": [
+        "Generate a bounded series without a numbers table.",
+        "Why does a final LIMIT alone give a weak termination guarantee?",
+        "How do you keep all emitted values at most six with a step of two?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Generate a bounded series without a numbers table.",
+            "label": "Recursive CTE termination in MariaDB in practice",
+            "walkthrough": [
+                "The anchor emits 1.",
+                "Each recursive iteration reads the previous frontier and emits a successor while the predicate is true.",
+                "For graph traversal a depth cap bounds work, while a visited path prevents revisiting nodes."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "Inclusive range",
+            "purpose": "Start at 2 and add 2 while the current number is below 6.",
+            "language": "text",
+            "content": "Evaluate the predicate on the current frontier.",
+            "expectedResult": "The sequence is 2, 4, 6.",
+            "walkthrough": [
+                "Six is emitted from four and produces no further row.",
+                "Evaluate the predicate on the current frontier."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "Overshoot",
+            "purpose": "Start at 1 and add 2 while the current number is below 6.",
+            "language": "text",
+            "content": "Check the proposed next value when the output bound is strict.",
+            "expectedResult": "The original rule also emits 7.",
+            "walkthrough": [
+                "Five passes the test and generates seven.",
+                "How do you keep all emitted values at most six with a step of two? Require the next value to be at most six before emitting it."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "How do you keep all emitted values at most six with a step of two?",
+            "hint": "Include cycle handling for graph traversal and retain an independent recursion limit.",
+            "answer": "Require the next value to be at most six before emitting it."
+        },
+        {
+            "task": "Why does a final LIMIT alone give a weak termination guarantee?",
+            "hint": "Evaluate the predicate on the current frontier.",
+            "answer": "The engine may build intermediate rows before it applies the final limit. Put the bound in the recursive member and size the anchor columns for the longest output."
+        }
+    ],
+    "points": [
+        "Evaluate the predicate on the current frontier.",
+        "Check the proposed next value when the output bound is strict.",
+        "State the intended result grain before writing the query. Trace duplicates, NULL values and ordering against a small fixture by hand."
+    ]
+}

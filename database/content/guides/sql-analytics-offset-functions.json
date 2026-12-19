@@ -1,0 +1,97 @@
+{
+    "source": "01M9PMAKQVET6K64PSWSC7T76H",
+    "intro": "Offset functions read another ordered row without a self-join. LAG looks backward and LEAD looks forward within a partition. Calendar distance is a separate business rule.",
+    "prerequisite": "State the intended result grain before writing the query. Trace duplicates, NULL values and ordering against a small fixture by hand.",
+    "previous": [
+        "sql-analytics-window-frames",
+        "Review Window frames and running balances"
+    ],
+    "related": [
+        [
+            "sql-analytics-gaps-islands",
+            "Gaps and islands in activity logs",
+            ""
+        ],
+        [
+            "sql-foundation-set-division",
+            "Set operations and relational division",
+            ""
+        ],
+        [
+            "bounded-recursive-cte",
+            "Recursive CTE termination in MariaDB",
+            "Generate a bounded series without a numbers table."
+        ]
+    ],
+    "advanced": {
+        "What value does A's March row see when February is absent?": "In the sparse data it sees January's 100. A calendar-month comparison can report February as missing or zero according to the product definition."
+    },
+    "ready": [
+        "What previous value appears for A in March?",
+        "What value does A's March row see when February is absent?",
+        "How do you retain prior context while returning only March?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "What previous value appears for A in March?",
+            "label": "LAG, LEAD and missing reporting periods in practice",
+            "walkthrough": [
+                "January supplies 100 because it is the preceding row for A. The apparent 50 percent increase describes two observed points separated by two months.",
+                "Treating the previous observed month as the previous calendar month silently changes growth calculations."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Choosing an approach",
+            "purpose": "Customer A has January sales of 100 and March sales of 150. February is missing. Customer B has February sales of 200. Why partition the offset by customer?",
+            "language": "sql",
+            "content": "SELECT customer,month,total,LAG(total) OVER(PARTITION BY customer ORDER BY month) AS prev FROM monthly",
+            "walkthrough": [
+                "Without this boundary the most recent row for another customer can become the previous value.",
+                "How can the first row be distinguished from a previous null total? Lag a non-null period key alongside the nullable measure."
+            ],
+            "expectedResult": "Each customer has an independent time series.",
+            "run": "guided",
+            "trap": "Treating the previous observed month as the previous calendar month silently changes growth calculations."
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "Customer A has January sales of 100 and March sales of 150. February is missing. Customer B has February sales of 200. How would you enforce consecutive monthly comparisons?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Leave unknown data null until a completeness check proves an absent row means zero.",
+                "What percentage should March show after a verified zero in February? Percentage change from zero is undefined. Report the absolute increase of 150 separately."
+            ],
+            "expectedResult": "Join each customer to a month spine before applying LAG, or check that the previous period equals the expected month.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What previous value appears for A in March?",
+            "hint": "Treating the previous observed month as the previous calendar month silently changes growth calculations.",
+            "answer": "January supplies 100 because it is the preceding row for A. The apparent 50 percent increase describes two observed points separated by two months.",
+            "context": "Customer A has January sales of 100 and March sales of 150. February is missing. Customer B has February sales of 200.",
+            "evidence": "SELECT customer,month,total,LAG(total) OVER(PARTITION BY customer ORDER BY month) AS prev FROM monthly",
+            "language": "sql"
+        },
+        {
+            "task": "How do you retain prior context while returning only March?",
+            "hint": "Percentage change from zero is undefined. Report the absolute increase of 150 separately.",
+            "answer": "Compute the window over January through March in a derived table and filter March outside it. A March-only WHERE in the same query block removes earlier rows before window evaluation.",
+            "context": "Customer A has January sales of 100 and March sales of 150. February is missing. Customer B has February sales of 200.",
+            "evidence": "SELECT customer,month,total,LAG(total) OVER(PARTITION BY customer ORDER BY month) AS prev FROM monthly",
+            "language": "sql"
+        }
+    ],
+    "points": [
+        "January supplies 100 because it is the preceding row for A.",
+        "The apparent 50 percent increase describes two observed points separated by two months.",
+        "Join each customer to a month spine before applying LAG, or check that the previous period equals the expected month."
+    ]
+}

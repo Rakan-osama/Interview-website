@@ -1,0 +1,106 @@
+{
+    "source": "01M7K34QPYX6H4HVNKP1E0R4QF",
+    "intro": "A schema invariant is a condition the database must enforce for every row or write path. For an inventory count, `NOT NULL` requires a known value and `CHECK` can prevent values below zero. Application validation can give friendly feedback before the database enforces the final guarantee.",
+    "prerequisite": "Name the fact represented by a single row. Decide which combinations are unique, which relationships are optional and which changes must commit together.",
+    "related": [
+        [
+            "normalization-versus-snapshots-1",
+            "Normalization versus snapshots",
+            "Decide which data should follow the current customer record and which belongs to the issued invoice."
+        ],
+        [
+            "sql-injection-boundaries-4",
+            "SQL injection boundaries",
+            "Build a safe, predictable lookup query contract for known product sort controls."
+        ],
+        [
+            "transactions-and-external-effects-5",
+            "Transactions and external effects",
+            "Repair an order flow that sends a confirmation for an order that later rolls back."
+        ]
+    ],
+    "advanced": {
+        "Why should a stock column have both NOT NULL and CHECK (quantity >= 0)?": "The clauses express different rules. Zero is valid, null lacks a known count and negative values violate the stock invariant. Check the behavior on the actual database dialect. In this SQLite fixture STRICT additionally enforces integer storage for the quantity."
+    },
+    "ready": [
+        "Add a database invariant that accepts zero stock and rejects negative stock.",
+        "Why should a stock column have both NOT NULL and CHECK (quantity >= 0)?",
+        "What should a migration do before adding this constraint to old data?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Add a database invariant that accepts zero stock and rejects negative stock.",
+            "label": "Schema invariants in practice",
+            "walkthrough": [
+                "The initial version persists a negative count. The corrected version rejects it while still accepting a temporarily empty product.",
+                "The schema already enforces presence. Add the independent lower-bound rule."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which schema rule expresses both facts?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A product may have zero available seats, but available_seats is always known and must be nonnegative. Both scheduled imports and the public application write to the table.",
+            "walkthrough": [
+                "Presence and range have independent meanings.",
+                "Consider the alternative “Only `CHECK (available_seats > 0)`”. Zero must remain valid and presence is still separate.",
+                "Why place the constraint at storage as well as HTTP validation? Imports and other writers reach the same durable boundary. Every writer must preserve the invariant."
+            ],
+            "expectedResult": "`NOT NULL` together with `CHECK (available_seats >= 0)`",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which direct-write exercise tests the boundary best?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "These cases check both conditions and failed-write effects.",
+                "Consider the alternative “Insert two positive values only”. That cannot distinguish the starter from the intended schema."
+            ],
+            "expectedResult": "Attempt zero, null, and a negative count and inspect persisted rows",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should a migration do before adding this constraint to old data?",
+            "hint": "The schema already enforces presence. Add the independent lower-bound rule.",
+            "answer": "Inspect existing violations and decide the correct backfill or remediation Previously accepted rows may fail the new rule.",
+            "options": [
+                [
+                    "Inspect existing violations and decide the correct backfill or remediation",
+                    true,
+                    "Previously accepted rows may fail the new rule."
+                ],
+                [
+                    "Replace every invalid value with zero without evaluating meaning",
+                    false,
+                    "A repair should preserve the meaning of data."
+                ],
+                [
+                    "Disable write validation forever",
+                    false,
+                    "That fails the stated requirement."
+                ]
+            ],
+            "context": "A product may have zero available seats, but available_seats is always known and must be nonnegative. Both scheduled imports and the public application write to the table."
+        },
+        {
+            "task": "Which stock values would prevent safely applying CHECK (quantity >= 0) to the existing table?",
+            "hint": "These cases check both conditions and failed-write effects.",
+            "answer": "Existing rows with negative quantity violate the new constraint. Count and reconcile those rows before applying it.",
+            "context": "A product may have zero available seats, but available_seats is always known and must be nonnegative. Both scheduled imports and the public application write to the table."
+        }
+    ],
+    "points": [
+        "Use appropriate foreign keys, non-null types and an engine-supported positive-quantity constraint.",
+        "Define a unique key for the intended order-line identity, choose exact money storage and retain immutable unit-price snapshots.",
+        "Validate in the app too and handle constraint failures under concurrent writes."
+    ]
+}

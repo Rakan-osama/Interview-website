@@ -1,0 +1,97 @@
+{
+    "source": "01M9PMAKQ0ZKS8545JAXPTFB6F",
+    "intro": "A window partitions rows into independent groups. The frame narrows the rows visible to an aggregate at each position, so its boundaries determine whether equal sort keys move together.",
+    "prerequisite": "State the intended result grain before writing the query. Trace duplicates, NULL values and ordering against a small fixture by hand.",
+    "previous": [
+        "window-functions-7",
+        "Review Window functions"
+    ],
+    "related": [
+        [
+            "sql-analytics-offset-functions",
+            "LAG, LEAD and missing reporting periods",
+            ""
+        ],
+        [
+            "sql-analytics-gaps-islands",
+            "Gaps and islands in activity logs",
+            ""
+        ],
+        [
+            "sql-foundation-set-division",
+            "Set operations and relational division",
+            ""
+        ]
+    ],
+    "advanced": {
+        "What balances appear with tied times and an implicit ordered frame?": "Both minute-9 rows see the shared peer total of 30; the minute-10 row sees 25. With ROWS and the ID tie-breaker the balances are 10, 30 and 25."
+    },
+    "ready": [
+        "What does the default ordered SUM return for the three entries in MySQL 8.4?",
+        "What balances appear with tied times and an implicit ordered frame?",
+        "Does ROWS BETWEEN 6 PRECEDING AND CURRENT ROW cover one calendar week?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "What does the default ordered SUM return for the three entries in MySQL 8.4?",
+            "label": "Window frames and running balances in practice",
+            "walkthrough": [
+                "Both minute-nine entries see 30, then the final entry sees 25. The default ordered range runs from the partition start through all peers of the current row.",
+                "The default peer-aware frame can hide an intermediate balance when several postings share a time."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Choosing an approach",
+            "purpose": "Account A receives entries (id,minute,cents) of (1,9,10), (2,9,20), (3,10,-5). Balances must reflect each individual posting. How does a window sum differ from GROUP BY account?",
+            "language": "sql",
+            "content": "SUM(cents) OVER (PARTITION BY account ORDER BY minute)",
+            "walkthrough": [
+                "Grouping collapses the account into one total of 25 and loses intermediate balances.",
+                "Which rows are peers when ordering only by minute? IDs 1 and 2 share the same ordering value."
+            ],
+            "expectedResult": "The window preserves one output per posting.",
+            "run": "guided",
+            "trap": "The default peer-aware frame can hide an intermediate balance when several postings share a time."
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "Account A receives entries (id,minute,cents) of (1,9,10), (2,9,20), (3,10,-5). Balances must reflect each individual posting. How would you calculate an auditable balance per posting?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The unique order fixes ties and the explicit row frame produces 10, 30, 25.",
+                "Which balances change when the fourth posting arrives? With the explicit ordering the first three remain 10, 30, 25 and the last becomes 33."
+            ],
+            "expectedResult": "Use SUM(cents) OVER (PARTITION BY account ORDER BY minute,id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW).",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What does the default ordered SUM return for the three entries in MySQL 8.4?",
+            "hint": "The default peer-aware frame can hide an intermediate balance when several postings share a time.",
+            "answer": "Both minute-nine entries see 30, then the final entry sees 25. The default ordered range runs from the partition start through all peers of the current row.",
+            "context": "Account A receives entries (id,minute,cents) of (1,9,10), (2,9,20), (3,10,-5). Balances must reflect each individual posting.",
+            "evidence": "SUM(cents) OVER (PARTITION BY account ORDER BY minute)",
+            "language": "sql"
+        },
+        {
+            "task": "Does ROWS BETWEEN 6 PRECEDING AND CURRENT ROW cover one calendar week?",
+            "hint": "With the explicit ordering the first three remain 10, 30, 25 and the last becomes 33.",
+            "answer": "Only when there is exactly one row per calendar day without gaps. Aggregate by the business date and join a complete date spine first. Verify both missing days and duplicate postings.",
+            "context": "Account A receives entries (id,minute,cents) of (1,9,10), (2,9,20), (3,10,-5). Balances must reflect each individual posting.",
+            "evidence": "SUM(cents) OVER (PARTITION BY account ORDER BY minute)",
+            "language": "sql"
+        }
+    ],
+    "points": [
+        "Both minute-nine entries see 30, then the final entry sees 25.",
+        "The default ordered range runs from the partition start through all peers of the current row.",
+        "Use SUM(cents) OVER (PARTITION BY account ORDER BY minute,id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)."
+    ]
+}

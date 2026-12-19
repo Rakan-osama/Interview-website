@@ -1,0 +1,110 @@
+{
+    "source": "01M8WF2ZMHCESFBKP2Y16YQCSS",
+    "intro": "A common table expression gives a named result to one statement. Aggregate at the intended reporting grain before joining to other tables. If a join matches several rows for one order, aggregating after the join can silently count order values more than once.",
+    "prerequisite": "State the intended result grain before writing the query. Trace duplicates, NULL values and ordering against a small fixture by hand.",
+    "previous": [
+        "aggregate-correctness-3",
+        "Review Aggregate correctness"
+    ],
+    "related": [
+        [
+            "window-functions-7",
+            "Window functions",
+            "Return the latest activity per project, breaking timestamp ties by event ID."
+        ],
+        [
+            "sql-analytics-window-frames",
+            "Window frames and running balances",
+            ""
+        ],
+        [
+            "sql-analytics-offset-functions",
+            "LAG, LEAD and missing reporting periods",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Why can joining shipments before totaling revenue overcount it?": "The order's cents repeat once per shipment. Aggregate revenue independently from shipments and then join the totals by account."
+    },
+    "ready": [
+        "Produce one revenue total and shipment count for each requested account.",
+        "Why can joining shipments before totaling revenue overcount it?",
+        "Which CTE granularity matches a single report row per organization?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Produce one revenue total and shipment count for each requested account.",
+            "label": "Common Table Expressions and Report Grain in practice",
+            "walkthrough": [
+                "The initial version reports 240 cents for the first account. The repaired query reports 140 cents and two shipments, and keeps the second account with zero values.",
+                "SUM DISTINCT compares numeric values and can accidentally remove two separate invoices with equal amounts."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What gross value can a naive left join followed by SUM(invoice.amount) produce?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An organization report joins subscriptions with invoices and their adjustments. One $20 invoice has two adjustments and another $20 invoice has none. The report should show gross invoice value before deductions.",
+            "walkthrough": [
+                "The first invoice appears twice and the no-adjustment invoice still appears once.",
+                "Consider the alternative “$40”. That is the correct pre-join invoice total.",
+                "Why is SUM(DISTINCT invoice.amount) incorrect for these fixtures? It counts equal amounts only once even when they belong to separate invoices. Monetary value is not invoice identity."
+            ],
+            "expectedResult": "$60",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What retains organizations without invoices?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The preserved side still returns the base organization row.",
+                "Consider the alternative “Inner join to invoice totals.”. Organizations without a summary match would disappear."
+            ],
+            "expectedResult": "Start from organizations and left join the invoice summary.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which CTE granularity matches a single report row per organization?",
+            "hint": "SUM DISTINCT compares numeric values and can accidentally remove two separate invoices with equal amounts.",
+            "answer": "One row per organization in each summary CTE. Joining summaries at the same grain avoids multiplying them.",
+            "options": [
+                [
+                    "One row per organization in each summary CTE.",
+                    true,
+                    "Joining summaries at the same grain avoids multiplying them."
+                ],
+                [
+                    "One invoice row per adjustment in the gross summary.",
+                    false,
+                    "The adjustment join duplicates the invoice measure."
+                ],
+                [
+                    "One global row shared by all organizations.",
+                    false,
+                    "That loses the report’s organization boundary."
+                ]
+            ],
+            "context": "An organization report joins subscriptions with invoices and their adjustments. One $20 invoice has two adjustments and another $20 invoice has none. The report should show gross invoice value before deductions."
+        },
+        {
+            "task": "An account has invoice totals 10 and 15 plus three shipment rows. After pre-aggregating the two tables, what totals should the query output?",
+            "hint": "The preserved side still returns the base organization row.",
+            "answer": "25 in revenue and 3 shipments. Pre-aggregate each side by account before joining.",
+            "context": "An organization report joins subscriptions with invoices and their adjustments. One $20 invoice has two adjustments and another $20 invoice has none. The report should show gross invoice value before deductions."
+        }
+    ],
+    "points": [
+        "A WITH clause names intermediate results used within the statement.",
+        "Group each measure by the key that identifies an output row, then join the summaries at that grain to preserve their meaning.",
+        "The repaired query reports 140 cents and two shipments, and keeps the second account with zero values."
+    ]
+}

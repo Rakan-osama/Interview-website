@@ -1,0 +1,97 @@
+{
+    "source": "01M9PMAKRGPKA586P0E5V8GXWB",
+    "intro": "Relational division asks which candidates satisfy every member of a required set. It can be expressed as the absence of a missing requirement, preserving candidates even when the required set is empty.",
+    "prerequisite": "State the intended result grain before writing the query. Trace duplicates, NULL values and ordering against a small fixture by hand.",
+    "previous": [
+        "sql-analytics-gaps-islands",
+        "Review Gaps and islands in activity logs"
+    ],
+    "related": [
+        [
+            "bounded-recursive-cte",
+            "Recursive CTE termination in MariaDB",
+            "Generate a bounded series without a numbers table."
+        ],
+        [
+            "sql-analytics-gaps-islands",
+            "Gaps and islands in activity logs",
+            ""
+        ],
+        [
+            "sql-analytics-offset-functions",
+            "LAG, LEAD and missing reporting periods",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Who qualifies when customer 1 buys X twice, customer 2 buys X, Y and Z, and X and Y are required?": "Only customer 2. A raw count of two can accept repeating one product and reject a customer with additional purchases."
+    },
+    "ready": [
+        "What does the proposed HAVING clause return?",
+        "Who qualifies when customer 1 buys X twice, customer 2 buys X, Y and Z, and X and Y are required?",
+        "Which physical design helps the correlated lookup?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "What does the proposed HAVING clause return?",
+            "label": "Set operations and relational division in practice",
+            "walkthrough": [
+                "It incorrectly accepts customer 1 and rejects customer 2. It counts two copies of X and counts Z against the customer who did cover the full set.",
+                "Counting rows confuses duplicate purchases with distinct required products and penalizes customers buying extra products."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Choosing an approach",
+            "purpose": "Required products are X and Y. Customer 1 bought X twice, customer 2 bought X, Y and Z, and customer 3 bought nothing. Which customer satisfies the complete product requirement?",
+            "language": "sql",
+            "content": "SELECT customer_id FROM purchases GROUP BY customer_id HAVING COUNT(*)=2",
+            "walkthrough": [
+                "Extra purchases are allowed. Repeated X purchases cannot substitute for Y.",
+                "When would UNION ALL be preferable while assembling purchases? Use it when combining disjoint partitions or retaining valid repeated transactions."
+            ],
+            "expectedResult": "Only customer 2 has both X and Y.",
+            "run": "guided",
+            "trap": "Counting rows confuses duplicate purchases with distinct required products and penalizes customers buying extra products."
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "Required products are X and Y. Customer 1 bought X twice, customer 2 bought X, Y and Z, and customer 3 bought nothing. How do two NOT EXISTS clauses implement division?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The inner query finds a purchase. A required product without one disqualifies the customer in the outer predicate.",
+                "Who qualifies when the required set is empty? Every candidate, including customer 3, satisfies the universal condition."
+            ],
+            "expectedResult": "SELECT c.id FROM customers c WHERE NOT EXISTS (SELECT 1 FROM required r WHERE NOT EXISTS (SELECT 1 FROM purchases p WHERE p.customer_id=c.id AND p.product_id=r.id)).",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What does the proposed HAVING clause return?",
+            "hint": "Counting rows confuses duplicate purchases with distinct required products and penalizes customers buying extra products.",
+            "answer": "It incorrectly accepts customer 1 and rejects customer 2. It counts two copies of X and counts Z against the customer who did cover the full set.",
+            "context": "Required products are X and Y. Customer 1 bought X twice, customer 2 bought X, Y and Z, and customer 3 bought nothing.",
+            "evidence": "SELECT customer_id FROM purchases GROUP BY customer_id HAVING COUNT(*)=2",
+            "language": "sql"
+        },
+        {
+            "task": "Which physical design helps the correlated lookup?",
+            "hint": "Every candidate, including customer 3, satisfies the universal condition.",
+            "answer": "Index purchases by customer_id and product_id and make the required identifier unique and non-null. Inspect the actual access plan on a representative fixture. A count alternative must first restrict purchases to required members and count distinct IDs.",
+            "context": "Required products are X and Y. Customer 1 bought X twice, customer 2 bought X, Y and Z, and customer 3 bought nothing.",
+            "evidence": "SELECT customer_id FROM purchases GROUP BY customer_id HAVING COUNT(*)=2",
+            "language": "sql"
+        }
+    ],
+    "points": [
+        "It incorrectly accepts customer 1 and rejects customer 2.",
+        "It counts two copies of X and counts Z against the customer who did cover the full set.",
+        "SELECT c.id FROM customers c WHERE NOT EXISTS (SELECT 1 FROM required r WHERE NOT EXISTS (SELECT 1 FROM purchases p WHERE p.customer_id=c.id AND p.product_id=r.id))."
+    ]
+}

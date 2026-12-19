@@ -1,0 +1,110 @@
+{
+    "source": "01M7K34QQGGFESYCQW9P5Y1FE0",
+    "intro": "A window function computes across related rows without collapsing them into one group. `PARTITION BY` restarts the calculation for each entity. A deterministic order needs a tie-breaker if values such as timestamps can repeat.",
+    "prerequisite": "State the intended result grain before writing the query. Trace duplicates, NULL values and ordering against a small fixture by hand.",
+    "previous": [
+        "sql-common-table-expressions",
+        "Review Common Table Expressions and Report Grain"
+    ],
+    "related": [
+        [
+            "sql-analytics-window-frames",
+            "Window frames and running balances",
+            ""
+        ],
+        [
+            "sql-analytics-offset-functions",
+            "LAG, LEAD and missing reporting periods",
+            ""
+        ],
+        [
+            "sql-analytics-gaps-islands",
+            "Gaps and islands in activity logs",
+            ""
+        ]
+    ],
+    "advanced": {
+        "What happens if the window has ORDER BY but no PARTITION BY project_id?": "The query ranks all activity as one partition. Filtering row one then keeps only a single event across all projects."
+    },
+    "ready": [
+        "Return the latest activity per project, breaking timestamp ties by event ID.",
+        "What happens if the window has ORDER BY but no PARTITION BY project_id?",
+        "What is the role of the outer filter on row number 1?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Return the latest activity per project, breaking timestamp ties by event ID.",
+            "label": "Window functions in practice",
+            "walkthrough": [
+                "The initial version returns one most recent event across the entire table. The corrected version returns one event per project.",
+                "Two orders can share a timestamp. ROW_NUMBER still assigns separate numbers, but the winner is unspecified without another ordering key."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which field partitions the ranking?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A package dashboard must show one latest status per shipment. Multiple shipments use the same time range and two events can share the same timestamp. Higher event ID wins ties.",
+            "walkthrough": [
+                "Each shipment needs an independent latest event.",
+                "Consider the alternative “Timestamp”. Each time would have its own partition, defeating latest per shipment.",
+                "What defines the order within each partition? Event timestamp descending, then event ID descending. It orders by recency and applies the required tie-breaker."
+            ],
+            "expectedResult": "Shipment ID",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Why is a grouped MAX(timestamp) alone insufficient?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Several events can share the maximum timestamp.",
+                "Consider the alternative “It can never find a maximum”. It can find the maximum but does not express this complete query."
+            ],
+            "expectedResult": "It returns a value rather than choosing the complete winning row after ties",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What is the role of the outer filter on row number 1?",
+            "hint": "Two orders can share a timestamp. ROW_NUMBER still assigns separate numbers, but the winner is unspecified without another ordering key.",
+            "answer": "Select one ranked event per partition The window computation assigned ranking before selection.",
+            "options": [
+                [
+                    "Select one ranked event per partition",
+                    true,
+                    "The window computation assigned ranking before selection."
+                ],
+                [
+                    "Return the first shipment from the table only",
+                    false,
+                    "Each partition has an event numbered one."
+                ],
+                [
+                    "Remove necessary tie-breaker information",
+                    false,
+                    "The winner was already determined by the window order."
+                ]
+            ],
+            "context": "A package dashboard must show one latest status per shipment. Multiple shipments use the same time range and two events can share the same timestamp. Higher event ID wins ties."
+        },
+        {
+            "task": "Two events from the same project share a timestamp and have IDs 18 and 19. If the tie-break is ID descending, which event must the query return?",
+            "hint": "Several events can share the maximum timestamp.",
+            "answer": "Expect only event 19 for that project. Test that the row-number ordering includes the ID after the timestamp.",
+            "context": "A package dashboard must show one latest status per shipment. Multiple shipments use the same time range and two events can share the same timestamp. Higher event ID wins ties."
+        }
+    ],
+    "points": [
+        "Assume missing dates are ineligible and the higher ID wins a time tie.",
+        "In MySQL 8.4 use WITH ranked AS (SELECT o.*, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC, id DESC) AS rn FROM orders o WHERE created_at IS NOT NULL) SELECT * FROM ranked WHERE rn = 1.",
+        "The outer block filters an already computed rank."
+    ]
+}

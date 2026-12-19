@@ -1,0 +1,97 @@
+{
+    "source": "01M9PMAKR87WAMV3F1CQJRDXHJ",
+    "intro": "An island is a consecutive run under a chosen adjacency rule. Converting each event to one row per business day lets a window locate breaks in a customer activity sequence.",
+    "prerequisite": "State the intended result grain before writing the query. Trace duplicates, NULL values and ordering against a small fixture by hand.",
+    "previous": [
+        "sql-analytics-offset-functions",
+        "Review LAG, LEAD and missing reporting periods"
+    ],
+    "related": [
+        [
+            "sql-foundation-set-division",
+            "Set operations and relational division",
+            ""
+        ],
+        [
+            "bounded-recursive-cte",
+            "Recursive CTE termination in MariaDB",
+            "Generate a bounded series without a numbers table."
+        ],
+        [
+            "sql-analytics-offset-functions",
+            "LAG, LEAD and missing reporting periods",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Why should repeat visits on day 2 be removed before ranking?": "Repeated days advance the row number without advancing the date, breaking the grouping key. Rank distinct user-day pairs."
+    },
+    "ready": [
+        "Why is the row number over raw visits insufficient?",
+        "Why should repeat visits on day 2 be removed before ranking?",
+        "How would a 30-minute session differ from a daily streak?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Why is the row number over raw visits insufficient?",
+            "label": "Gaps and islands in activity logs in practice",
+            "walkthrough": [
+                "The two January 2 visits get different numbers, shifting the sequence. A constant day-minus-position key relies on one increment per calendar day.",
+                "Duplicate visits advance a row counter twice even though the business date did not advance."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Choosing an approach",
+            "purpose": "User A has events on January 1, 2, 2, 4 and 5. User B visits only January 3. Count consecutive active days for each user. Why normalize timestamps before finding daily streaks?",
+            "language": "sql",
+            "content": "SELECT user_id,day,ROW_NUMBER() OVER(PARTITION BY user_id ORDER BY day) AS rn FROM visits",
+            "walkthrough": [
+                "Apply the chosen reporting zone before taking the date, then deduplicate user and date pairs.",
+                "What are the expected runs for A and B? A has January 1–2 and 4–5, both length two. B has a single day."
+            ],
+            "expectedResult": "Two events around UTC midnight can share one local business date.",
+            "run": "guided",
+            "trap": "Duplicate visits advance a row counter twice even though the business date did not advance."
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "User A has events on January 1, 2, 2, 4 and 5. User B visits only January 3. Count consecutive active days for each user. How can MySQL group a daily streak using one window?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The date and row number advance together within a run. Their difference changes after a gap.",
+                "What changes when A visits on January 3? The two islands merge into one five-day run."
+            ],
+            "expectedResult": "Select distinct user_id and day, calculate ROW_NUMBER per user, then group by user_id and DATE_SUB(day, INTERVAL rn DAY) in an outer query.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why is the row number over raw visits insufficient?",
+            "hint": "Duplicate visits advance a row counter twice even though the business date did not advance.",
+            "answer": "The two January 2 visits get different numbers, shifting the sequence. A constant day-minus-position key relies on one increment per calendar day.",
+            "context": "User A has events on January 1, 2, 2, 4 and 5. User B visits only January 3. Count consecutive active days for each user.",
+            "evidence": "SELECT user_id,day,ROW_NUMBER() OVER(PARTITION BY user_id ORDER BY day) AS rn FROM visits",
+            "language": "sql"
+        },
+        {
+            "task": "How would a 30-minute session differ from a daily streak?",
+            "hint": "The two islands merge into one five-day run.",
+            "answer": "Use LAG to compare timestamps and mark gaps above the allowed delay. Accumulate the break flag in a second window with deterministic event ordering. Test exactly 30 minutes and one second beyond it.",
+            "context": "User A has events on January 1, 2, 2, 4 and 5. User B visits only January 3. Count consecutive active days for each user.",
+            "evidence": "SELECT user_id,day,ROW_NUMBER() OVER(PARTITION BY user_id ORDER BY day) AS rn FROM visits",
+            "language": "sql"
+        }
+    ],
+    "points": [
+        "The two January 2 visits get different numbers, shifting the sequence.",
+        "A constant day-minus-position key relies on one increment per calendar day.",
+        "Select distinct user_id and day, calculate ROW_NUMBER per user, then group by user_id and DATE_SUB(day, INTERVAL rn DAY) in an outer query."
+    ]
+}

@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QQ6GFSH818FEH9VY9Z4",
+    "intro": "Aggregates operate on the rows produced by the joins. Joining two independent sets of children can multiply rows before `SUM` runs. Aggregate at the child’s natural grain first, then join the resulting parent-level totals.",
+    "prerequisite": "State the intended result grain before writing the query. Trace duplicates, NULL values and ordering against a small fixture by hand.",
+    "previous": [
+        "sql-null-and-join-cardinality-4",
+        "Review SQL NULL and join cardinality"
+    ],
+    "related": [
+        [
+            "sql-common-table-expressions",
+            "Common Table Expressions and Report Grain",
+            "Produce one revenue total and shipment count for each requested account."
+        ],
+        [
+            "window-functions-7",
+            "Window functions",
+            "Return the latest activity per project, breaking timestamp ties by event ID."
+        ],
+        [
+            "sql-analytics-window-frames",
+            "Window frames and running balances",
+            ""
+        ]
+    ],
+    "advanced": {
+        "How can two equal 800-cent charges be counted correctly when there are also two refunds?": "Sum the two charge rows before the join and separately sum refunds. Join the two per-order aggregate rows.",
+        "Verification": "One order has two charge rows and three refund rows. How many raw child pairs does joining both tables on order_id produce? It produces six charge-refund pairs. Aggregate each child table per order before joining those measures."
+    },
+    "ready": [
+        "Explain why a receipt report shows inflated charges and refunds.",
+        "How can two equal 800-cent charges be counted correctly when there are also two refunds?",
+        "How should an order with no payments appear when the contract requires showing it?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Explain why a receipt report shows inflated charges and refunds.",
+            "label": "Aggregate correctness in practice",
+            "walkthrough": [
+                "Charge total is 1,600 cents and refund total is 400 cents. The joined-only query produces 3,200 and 800.",
+                "The two equal-valued charges are both real. Deduplicating amounts is a different operation from uniquing charge records."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Why is the payment total multiplied?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "One order has three line items and two payments. Joining all three tables creates six rows for that order. A report needs grand totals of both payment amounts and quantities.",
+            "walkthrough": [
+                "The join produces rows at the combinations grain.",
+                "Consider the alternative “The database always rounds decimals up”. The shown pattern comes from row multiplication.",
+                "What do you do before joining two independent totals? Aggregate each child table by order ID. Each subquery returns one row per order."
+            ],
+            "expectedResult": "Each payment repeats once per matched line item",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test catches a deceptive `SUM(DISTINCT amount)` repair?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Both amounts should count and DISTINCT would collapse them.",
+                "Consider the alternative “Use one payment only”. Both approaches can agree."
+            ],
+            "expectedResult": "Use two legitimate payments with the same amount",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "How should an order with no payments appear when the contract requires showing it?",
+            "hint": "The two equal-valued charges are both real. Deduplicating amounts is a different operation from uniquing charge records.",
+            "answer": "Keep the order with a LEFT JOIN and present the missing total as zero The order remains at the report grain.",
+            "options": [
+                [
+                    "Keep the order with a LEFT JOIN and present the missing total as zero",
+                    true,
+                    "The order remains at the report grain."
+                ],
+                [
+                    "Require a payment row using INNER JOIN",
+                    false,
+                    "That removes the order."
+                ],
+                [
+                    "Copy the sum from the previous order",
+                    false,
+                    "That violates both scope and correctness."
+                ]
+            ],
+            "context": "One order has three line items and two payments. Joining all three tables creates six rows for that order. A report needs grand totals of both payment amounts and quantities."
+        },
+        {
+            "task": "What two fixtures catch inflated totals and lost orders in a one-row-per-order report?",
+            "hint": "Both amounts should count and DISTINCT would collapse them.",
+            "answer": "Use an order with multiple charges and refunds to catch multiplication, and an order missing one child relation to catch accidental filtering.",
+            "context": "One order has three line items and two payments. Joining all three tables creates six rows for that order. A report needs grand totals of both payment amounts and quantities."
+        }
+    ],
+    "points": [
+        "Inspect cardinalities and define the result grain.",
+        "Pre-aggregate items and payments by order in separate subqueries/CTEs before joining, or use separate targeted queries.",
+        "Validate totals against independent fixtures with multiple children; SUM(DISTINCT amount) can wrongly collapse equal legitimate amounts."
+    ]
+}

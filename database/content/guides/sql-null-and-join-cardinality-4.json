@@ -1,0 +1,110 @@
+{
+    "source": "01M7K34QZFRZ6CMRSTVG9GJ469",
+    "intro": "`NULL` represents missing data, and ordinary SQL equality with NULL does not evaluate to true. Outer joins also produce NULL on an unmatched side. Count a non-null matched identifier when a report should count real related rows.",
+    "prerequisite": "State the intended result grain before writing the query. Trace duplicates, NULL values and ordering against a small fixture by hand.",
+    "previous": [
+        "left-join-pitfalls-2",
+        "Review LEFT JOIN pitfalls"
+    ],
+    "related": [
+        [
+            "aggregate-correctness-3",
+            "Aggregate correctness",
+            "Explain why a receipt report shows inflated charges and refunds."
+        ],
+        [
+            "sql-common-table-expressions",
+            "Common Table Expressions and Report Grain",
+            "Produce one revenue total and shipment count for each requested account."
+        ],
+        [
+            "window-functions-7",
+            "Window functions",
+            "Return the latest activity per project, breaking timestamp ties by event ID."
+        ]
+    ],
+    "advanced": {
+        "How do you get zero for a user with no tickets?": "Count the ticket's non-null identifier and group by the user. A null extended row contributes zero."
+    },
+    "ready": [
+        "Fix a report that counts one ticket for a user with no ticket.",
+        "How do you get zero for a user with no tickets?",
+        "How many rows can one team produce before grouping if it has three matching tasks?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Fix a report that counts one ticket for a user with no ticket.",
+            "label": "SQL NULL and join cardinality in practice",
+            "walkthrough": [
+                "The initial version reports one ticket for user 2. The corrected version reports zero and retains user 2.",
+                "`COUNT(*)` counts joined rows, including the placeholder row preserved by a left join."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which expression counts all actual tasks?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A report left-joins teams to tasks and groups by team. It must show every team and count real attached tasks, including those whose optional notes are NULL.",
+            "walkthrough": [
+                "It counts matched tasks and ignores the synthetic NULL for no match.",
+                "Consider the alternative “`COUNT(task.notes)`”. It would exclude tasks whose optional notes are missing.",
+                "What should `task.notes = NULL` be replaced with when testing missing notes? `task.notes IS NULL`. Ordinary equality against NULL gives unknown."
+            ],
+            "expectedResult": "`COUNT(task.id)` with a non-null task primary key",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What can happen after joining task comments as another one-to-many relation?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Join cardinality changes before aggregation.",
+                "Consider the alternative “Every group automatically stays at one row in every intermediate result”. Grouping occurs after joins."
+            ],
+            "expectedResult": "Tasks can appear repeatedly and inflate a task count",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "How many rows can one team produce before grouping if it has three matching tasks?",
+            "hint": "`COUNT(*)` counts joined rows, including the placeholder row preserved by a left join.",
+            "answer": "Three rows in the joined result Each match contributes one output row.",
+            "options": [
+                [
+                    "Three rows in the joined result",
+                    true,
+                    "Each match contributes one output row."
+                ],
+                [
+                    "One row because left joins deduplicate left identity",
+                    false,
+                    "Outer joins preserve unmatched rows and produce all matches."
+                ],
+                [
+                    "Zero because notes can be NULL",
+                    false,
+                    "Task presence does not depend on notes in the stated join."
+                ]
+            ],
+            "context": "A report left-joins teams to tasks and groups by team. It must show every team and count real attached tasks, including those whose optional notes are NULL."
+        },
+        {
+            "task": "After a LEFT JOIN a user has no matching ticket. What do COUNT(*) and COUNT(ticket_id) return for that user’s group?",
+            "hint": "Join cardinality changes before aggregation.",
+            "answer": "COUNT(*) returns 1 for the preserved joined row. COUNT(ticket_id) returns 0 because the right-side ticket ID is NULL.",
+            "context": "A report left-joins teams to tasks and groups by team. It must show every team and count real attached tasks, including those whose optional notes are NULL."
+        }
+    ],
+    "points": [
+        "Check three-valued NULL predicates and whether WHERE rejects unmatched rows.",
+        "Define the result grain and inspect one-to-many fan-out before aggregating.",
+        "Move intended match filters to ON when appropriate and pre-aggregate independent children. `NULL` represents missing data, and ordinary SQL equality with NULL does not evaluate to true."
+    ]
+}
