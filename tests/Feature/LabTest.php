@@ -13,6 +13,17 @@ class LabTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_inline_runner_is_private_and_only_accepts_lab_selects(): void
+    {
+        $this->postJson('/tracks/labs', ['action'=>'select'])->assertUnauthorized();
+        $this->actingAs(User::factory()->create());
+        foreach (['php', 'reset', 'transaction', 'analyze'] as $action) {
+            $this->postJson('/tracks/labs', ['action'=>$action,'program'=>0])->assertUnprocessable();
+        }
+        $this->postJson('/tracks/labs', ['action'=>'select','query'=>'SELECT id FROM users'])
+            ->assertUnprocessable()->assertJsonStructure(['message']);
+    }
+
     public function test_two_sum_executes_only_the_approved_solution(): void
     {
         $this->actingAs(User::factory()->create())->get('/tracks/labs?program=3')

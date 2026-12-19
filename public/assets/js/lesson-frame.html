@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Local PHP</title>
+<script>
+window.onmessage = event => {
+    if (event.source !== parent || !event.ports[0]) return;
+    window.onmessage = null;
+    const channel = event.ports[0];
+    const {script, source, binary} = event.data;
+    const url = URL.createObjectURL(new Blob([script], {type:'text/javascript'}));
+    const worker = new Worker(url);
+    const finish = result => {
+        worker.terminate();
+        URL.revokeObjectURL(url);
+        channel.postMessage(result);
+        channel.close();
+    };
+    worker.onerror = e => finish({failed:true,error:e.message || 'PHP could not start.'});
+    worker.onmessage = e => finish(e.data);
+    worker.postMessage({source,binary},[binary]);
+};
+</script>

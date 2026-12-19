@@ -18,13 +18,16 @@ class LabController extends Controller
         return view('practice.lab', ['programs' => $this->programs(), 'selected' => $request->query('program')]);
     }
 
-    public function run(Request $request, LabQuery $parser): View
+    public function run(Request $request, LabQuery $parser): View|\Illuminate\Http\JsonResponse
     {
         $data = $request->validate([
             'action' => 'required|in:select,explain,analyze,reset,transaction,php',
             'query' => 'nullable|string|max:1024',
             'program' => 'required_if:action,php|integer|between:0,3',
         ]);
+        if ($request->expectsJson()) {
+            abort_unless($data['action'] === 'select', 422);
+        }
         $programs = $this->programs();
         $query = $data['query'] ?? '';
         $selected = $data['action'] === 'php' ? $data['program'] : null;
@@ -119,6 +122,12 @@ class LabController extends Controller
                 unlink($fixture);
             }
             $lock->release();
+        }
+
+        if ($request->expectsJson()) {
+            return isset($values) && count($values) === count($rows)
+                ? response()->json(['rows' => $values])
+                : response()->json(['message' => $status], 422);
         }
 
         return view('practice.lab', compact('programs', 'query', 'rows', 'status', 'selected', 'action'));

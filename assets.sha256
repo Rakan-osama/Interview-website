@@ -26,3 +26,6 @@ e2af44319295bb963bc07d5a13fbdf1d1f7601a53a60fa052bac660072434d50  public/assets/
 06304a5de1d3fa5b5d4029e6036b083d061e9f023f27e1ee9cc03a504fa92aba  public/assets/vendor/highlight@11.13.0/highlight.min.js
 6c081431591d9df696c82dc598fe1423765b8a299b200ed00b281afd0f64c490  public/assets/vendor/highlight@11.13.0/LICENSE
 9cbc247af8062287355b03bb73add0d09079d5f639d0e074bbc0eecdf1445b7b  public/assets/vendor/highlight@11.13.0/powershell.min.js
+8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643  public/assets/vendor/php-wasm@3.1.54/LICENSE
+b1b4d245d5f0e18c6bfcece179df1489699c35abd420bdbf81070b4d4f6d6085  public/assets/vendor/php-wasm@3.1.54/php.wasm
+e7e0b9e52bf1bcdf1e1fa369bfaf17bf5d4987188e4ab7518c42d80200d3c2b6  public/assets/vendor/php-wasm@3.1.54/worker.js

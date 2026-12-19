@@ -19,7 +19,9 @@
     @endif
     <details><summary>PHP integration and raw output</summary>
 @endif
-@if(\App\Support\CodeLanguage::mode($language,$source))
+@if($example['run'] !== 'guided')
+    <x-learning.runner :code="$source" :language="$example['run']" :label="$example['label']" :expected="$example['expectedResult']" />
+@elseif(\App\Support\CodeLanguage::mode($language,$source))
     <x-code-block :scratch="true" :language="$language" :label="$example['label']" :code="$source" />
 @else
     <p class="guide-evidence preserve">{{ $source }}</p>

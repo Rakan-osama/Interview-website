@@ -59,6 +59,7 @@ function initializeCodeEditor(container) {
     new ResizeObserver(() => editor.refresh()).observe(editor.getWrapperElement());
     editor.on('change', () => {
         editor.save();
+        field.dispatchEvent(new Event('input', {bubbles:true}));
         const history = editor.historySize();
         for (const button of commands) button.disabled = history[button.dataset.command] === 0;
         reset.disabled = editor.getValue() === initialValue;
