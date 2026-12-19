@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R23V6B5XNKWCWDBX7ZJ",
+    "intro": "Export features combine access control, sensitive data handling, and long-lived copies. Make a data-flow model and connect each prioritized risk to a control, owner, and test at the affected boundary.",
+    "prerequisite": "Trace who can read or change each field, where it is retained and which audit evidence is needed to explain a sensitive operation.",
+    "previous": [
+        "data-inventory-and-retention-2",
+        "Review Data inventory and retention"
+    ],
+    "related": [
+        [
+            "ai-input-and-privacy-boundary-4",
+            "AI input and privacy boundary",
+            "Construct a minimal AI support request from approved tags and issue category."
+        ],
+        [
+            "data-inventory-and-retention-2",
+            "Data inventory and retention",
+            "Map identity-search data and set a product retention policy across active and backup stores."
+        ],
+        [
+            "leaked-secret-response-1",
+            "Leaked secret response",
+            "Triage a synthetic read-only provider credential found in build logs."
+        ]
+    ],
+    "advanced": {
+        "What happens if a manager's role is revoked while their requested export is running?": "Recheck the current role and workspace before issuing any download. A request-time decision alone cannot authorize later access. Ensure storage remains private and cleanup runs even when an export is never downloaded.",
+        "Verification": "Propose three controls and where each is enforced. At submission, verify workspace and actor scope. At generation, enforce scoped data selection and private storage. At download, require current authorization, enforce expiry, and record safe audit events."
+    },
+    "ready": [
+        "Review an audit-log export that can outlive a support role assignment.",
+        "What happens if a manager's role is revoked while their requested export is running?",
+        "What belongs in a useful access audit record?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Review an audit-log export that can outlive a support role assignment.",
+            "label": "Threat model an export feature in practice",
+            "walkthrough": [
+                "The request and actual download respect required scope, revocation is honored, and lifecycle events provide audit evidence.",
+                "Review when authority can change and which stage still controls access to content."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which boundary must enforce current privileges?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An organization export contains audit events. Members may lose export privileges after job submission. Links can be shared by recipients. The product requires authorization at the moment archive content is requested.",
+            "walkthrough": [
+                "Authorization there reflects changes that occurred after job creation.",
+                "Consider the alternative “Only the controller that requested the job”. Its decision may be stale by retrieval.",
+                "What supports the product rule when a link is shared? Require authenticated current authorization when retrieving archive bytes. Possession of a link alone must not authorize access."
+            ],
+            "expectedResult": "The archive retrieval operation",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What test catches stale permission assumptions?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The operation crosses the policy-change boundary.",
+                "Consider the alternative “Run two allowed requests without changing privileges”. Both may pass with a stale policy."
+            ],
+            "expectedResult": "Request as an allowed manager, revoke permission, then attempt retrieval",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What belongs in a useful access audit record?",
+            "hint": "Review when authority can change and which stage still controls access to content.",
+            "answer": "Scoped resource identity, actor or approved identifier, time, and outcome It allows review without copying the exported contents.",
+            "options": [
+                [
+                    "Scoped resource identity, actor or approved identifier, time, and outcome",
+                    true,
+                    "It allows review without copying the exported contents."
+                ],
+                [
+                    "A copy of the archive contents",
+                    false,
+                    "That creates another unneeded sensitive store."
+                ],
+                [
+                    "The full transfer token or URL",
+                    false,
+                    "That may expose credentials or a direct access grant."
+                ]
+            ],
+            "context": "An organization export contains audit events. Members may lose export privileges after job submission. Links can be shared by recipients. The product requires authorization at the moment archive content is requested."
+        },
+        {
+            "task": "A requester’s support role is removed after export creation and before download. What should the next download request return?",
+            "hint": "The operation crosses the policy-change boundary.",
+            "answer": "Deny that request under the current access policy. Creating the artifact earlier does not authorize delivery after revocation.",
+            "context": "An organization export contains audit events. Members may lose export privileges after job submission. Links can be shared by recipients. The product requires authorization at the moment archive content is requested."
+        }
+    ],
+    "points": [
+        "Identify actor permissions, tenant scope, sensitive fields and file/link boundaries.",
+        "Limit query/export size, use private storage and authorized or explicitly scoped expiring downloads, redact unnecessary fields and audit access.",
+        "Test cross-tenant requests, revoked roles, leaked/expired links and cleanup under failed exports."
+    ]
+}

@@ -1,0 +1,119 @@
+{
+    "source": "01M7K34QQXCP1HSZ5FMAHGKBPG",
+    "intro": "A shell interprets command text. For controlled application operations, prefer the corresponding library API. If a process is essential, use a fixed executable and structured argument list, then validate options and values against the task’s domain.",
+    "prerequisite": "Identify the protected resource and the authority for each action. Include a denied case and verify that neither data nor side effects cross the boundary.",
+    "previous": [
+        "secrets-rotation-1",
+        "Review Secrets rotation"
+    ],
+    "related": [
+        [
+            "logging-sensitive-data-3",
+            "Logging sensitive data",
+            "Preserve useful request context while removing full request bodies from log output."
+        ],
+        [
+            "insecure-deserialization-4",
+            "Insecure deserialization",
+            "Replace an object restoration proposal with a versioned data contract for saved filters."
+        ],
+        [
+            "threat-modeling-a-feature-5",
+            "Threat modeling a feature",
+            "Create a small threat model for exports that contain workspace contact data."
+        ]
+    ],
+    "advanced": {
+        "How should a thumbnail service accept a stored object and a requested width without involving shell parsing?": "Authorize and resolve the image record, validate the requested width against supported values and pass it into the approved library. Treat the display filename as metadata. Bound input size and decoded dimensions separately.",
+        "Verification": "Describe the conversion boundary and where checks live. Validate the supported operation and size, resolve an authorized file identity, and call the library with typed data. Use a fixed executable with structured validated arguments only if no suitable library can perform the task."
+    },
+    "ready": [
+        "Review thumbnail generation for a library-first execution boundary.",
+        "How should a thumbnail service accept a stored object and a requested width without involving shell parsing?",
+        "If an external executable becomes essential, how should inputs be supplied?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Review thumbnail generation for a library-first execution boundary.",
+            "label": "Command injection in practice",
+            "walkthrough": [
+                "The permitted width and resolved file are passed to the library. Unsupported widths stop before any external work.",
+                "The feature needs file conversion and has a suitable library; it does not require interpreting command text."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which approach is most direct for this preview?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A document preview accepts A4 or Letter and stores uploads under generated paths. A supported library accepts an existing stream and a paper-size enum.",
+            "walkthrough": [
+                "It expresses the operation without shell syntax.",
+                "Consider the alternative “Compose a shell command line from the request fields”. The feature has an API that avoids command interpretation.",
+                "What should happen for an unsupported paper size? Return a validation result before attempting conversion. The value is outside the feature contract."
+            ],
+            "expectedResult": "Use the library with a checked enum and the resolved stream",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which benign filename helps verify structured argument handling?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It detects accidental whitespace splitting.",
+                "Consider the alternative “Only a name consisting of one letter”. It does not exercise grouping."
+            ],
+            "expectedResult": "A name with a space that must remain a single logical argument",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 6. Review thumbnail generation for a library-first execution boundary.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction thumbnail(int $width, callable $library): string\n{\n    if (false /* replace this condition */) {\n        throw new InvalidArgumentException('Unsupported width');\n    }\n\n    return $library('private/image-73', $width);\n}\n\n$operations = [];\n$fake = static function (string $key, int $width) use (&$operations): string {\n    $operations[] = [$key, $width];\n\n    return 'Created';\n};\necho thumbnail(240, $fake), PHP_EOL;\ntry {\n    thumbnail(999, $fake);\n} catch (InvalidArgumentException $error) {\n    echo $error->getMessage(), PHP_EOL;\n}\necho json_encode($operations, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES), PHP_EOL;\n",
+            "expected": "Created\nUnsupported width\n[[\"private/image-73\",240]]",
+            "hint": "The feature needs file conversion and has a suitable library; it does not require interpreting command text.",
+            "answer": "The original condition is !in_array($width, [120, 240, 480], true). The permitted width and resolved file are passed to the library. Unsupported widths stop before any external work.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction thumbnail(int $width, callable $library): string\n{\n    if (!in_array($width, [120, 240, 480], true)) {\n        throw new InvalidArgumentException('Unsupported width');\n    }\n\n    return $library('private/image-73', $width);\n}\n\n$operations = [];\n$fake = static function (string $key, int $width) use (&$operations): string {\n    $operations[] = [$key, $width];\n\n    return 'Created';\n};\necho thumbnail(240, $fake), PHP_EOL;\ntry {\n    thumbnail(999, $fake);\n} catch (InvalidArgumentException $error) {\n    echo $error->getMessage(), PHP_EOL;\n}\necho json_encode($operations, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES), PHP_EOL;\n"
+        },
+        {
+            "task": "If an external executable becomes essential, how should inputs be supplied?",
+            "hint": "The feature needs file conversion and has a suitable library; it does not require interpreting command text.",
+            "answer": "Use a fixed executable and structured arguments with domain validation It avoids generating shell syntax from requests.",
+            "options": [
+                [
+                    "Use a fixed executable and structured arguments with domain validation",
+                    true,
+                    "It avoids generating shell syntax from requests."
+                ],
+                [
+                    "Keep one shell command with pieces copied from the request",
+                    false,
+                    "That couples user data to command interpretation."
+                ],
+                [
+                    "Choose the executable from the submitted filename",
+                    false,
+                    "The file identity should not decide which program runs."
+                ]
+            ],
+            "context": "A document preview accepts A4 or Letter and stores uploads under generated paths. A supported library accepts an existing stream and a paper-size enum."
+        },
+        {
+            "task": "A thumbnail request contains a user-provided filename. Which test observation shows the image library received a data value rather than a command?",
+            "hint": "It detects accidental whitespace splitting.",
+            "answer": "Capture the library call and assert it receives the validated storage path as data. Verify no external command is invoked for that filename.",
+            "context": "A document preview accepts A4 or Letter and stores uploads under generated paths. A supported library accepts an existing stream and a paper-size enum."
+        }
+    ],
+    "points": [
+        "Prefer a vetted library API.",
+        "If invoking a process, use an argument-array API without a shell, fixed executable and validated options/paths.",
+        "Prevent option injection, use generated filenames, least-privileged execution and resource limits, and test malicious names without running destructive commands."
+    ]
+}

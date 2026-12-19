@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R20A5K6ETVXXYNCDK87",
+    "intro": "A data inventory maps what is collected, why it is needed, where it goes, who can access it, and when it is removed. Retention needs verification across primary data, derived copies, and workflows that can restore older copies.",
+    "prerequisite": "Trace who can read or change each field, where it is retained and which audit evidence is needed to explain a sensitive operation.",
+    "previous": [
+        "leaked-secret-response-1",
+        "Review Leaked secret response"
+    ],
+    "related": [
+        [
+            "threat-model-an-export-feature-3",
+            "Threat model an export feature",
+            "Review an audit-log export that can outlive a support role assignment."
+        ],
+        [
+            "ai-input-and-privacy-boundary-4",
+            "AI input and privacy boundary",
+            "Construct a minimal AI support request from approved tags and issue category."
+        ],
+        [
+            "leaked-secret-response-1",
+            "Leaked secret response",
+            "Triage a synthetic read-only provider credential found in build logs."
+        ]
+    ],
+    "advanced": {
+        "Where must you account for email when support needs the search link for 30 days after closure?": "Record the application and search copies, avoid collecting email in aggregate telemetry, and define deletion and backup expiry. After restore, replay applicable deletion records before exposing restored data. Validate the policy with authorized stakeholders.",
+        "Verification": "Draft the minimum inventory entry for an email field used in case lookup. Record the purpose, storage and transfer destinations, authorized roles, data owner, retention start and end, and deletion and backup procedures. Exclude it from unrelated metrics."
+    },
+    "ready": [
+        "Map identity-search data and set a product retention policy across active and backup stores.",
+        "Where must you account for email when support needs the search link for 30 days after closure?",
+        "How should restores relate to retention?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Map identity-search data and set a product retention policy across active and backup stores.",
+            "label": "Data inventory and retention in practice",
+            "walkthrough": [
+                "Email remains only in necessary scoped stores for the approved period, derived reads stop returning expired records, and restore handling is explicitly tested.",
+                "Trace downstream copies separately. Deleting the primary row alone does not describe every destination."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which decision minimizes analytics data?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A product stores delivery contact information in an order database and a query index. Analytics needs aggregate regional counts. The approved policy removes active contact lookup 14 days after delivery.",
+            "walkthrough": [
+                "The analytical purpose can use aggregate results.",
+                "Consider the alternative “Copy all contact fields so future metrics are possible”. That expands collection beyond the stated need.",
+                "What should be verified after active deletion? The delivery data is absent from both primary lookup and derived index results. Both paths can expose information independently."
+            ],
+            "expectedResult": "Compute regional counts without shipping raw contact data to analytics",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which information belongs in the inventory?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It makes system obligations traceable.",
+                "Consider the alternative “Only user-facing form labels”. Labels do not account for internal copies."
+            ],
+            "expectedResult": "Field purpose, store and transfer paths, owners, access, retention and deletion behavior",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "How should restores relate to retention?",
+            "hint": "Trace downstream copies separately. Deleting the primary row alone does not describe every destination.",
+            "answer": "Reapply the approved policy where necessary before restored data is active A backup may reintroduce records no longer eligible for access.",
+            "options": [
+                [
+                    "Reapply the approved policy where necessary before restored data is active",
+                    true,
+                    "A backup may reintroduce records no longer eligible for access."
+                ],
+                [
+                    "Assume backups could never contain previously active records",
+                    false,
+                    "Historical backups are expected to contain older state."
+                ],
+                [
+                    "Keep all restored copies active indefinitely",
+                    false,
+                    "This would violate the stated active retention requirement."
+                ]
+            ],
+            "context": "A product stores delivery contact information in an order database and a query index. Analytics needs aggregate regional counts. The approved policy removes active contact lookup 14 days after delivery."
+        },
+        {
+            "task": "A user’s record is deleted from the database. What should a test verify after the documented search cleanup window?",
+            "hint": "It makes system obligations traceable.",
+            "answer": "The user cannot be found through the search projection. Verify the same rule in the source store and exercise backup restoration under its retention policy.",
+            "context": "A product stores delivery contact information in an order database and a query index. Analytics needs aggregate regional counts. The approved policy removes active contact lookup 14 days after delivery."
+        }
+    ],
+    "points": [
+        "Inventory purpose, fields, owner, access, retention and deletion/anonymization path for each dataset.",
+        "Minimize PII and secrets, restrict audit integrity/access and include replicas/search/backups in lifecycle planning.",
+        "Validate requirements with the appropriate domain owners and test cleanup/export paths rather than inventing universal legal durations."
+    ]
+}

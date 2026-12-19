@@ -1,0 +1,119 @@
+{
+    "source": "01M7K34QR3GTBYGAZJBVXAQF07",
+    "intro": "A data transfer format lets clients describe values without asking the server to reconstruct application objects. Parse JSON for an external contract, validate its shape and limits, then map accepted fields to internal types in application code.",
+    "prerequisite": "Identify the protected resource and the authority for each action. Include a denied case and verify that neither data nor side effects cross the boundary.",
+    "previous": [
+        "logging-sensitive-data-3",
+        "Review Logging sensitive data"
+    ],
+    "related": [
+        [
+            "threat-modeling-a-feature-5",
+            "Threat modeling a feature",
+            "Create a small threat model for exports that contain workspace contact data."
+        ],
+        [
+            "logging-sensitive-data-3",
+            "Logging sensitive data",
+            "Preserve useful request context while removing full request bodies from log output."
+        ],
+        [
+            "command-injection-2",
+            "Command injection",
+            "Review thumbnail generation for a library-first execution boundary."
+        ]
+    ],
+    "advanced": {
+        "How should a service reconstruct a user's saved filter safely?": "Decode JSON with error reporting and validate the version, enum and integer range. Reject unknown fields under this contract. Construct the filter with trusted application code, then enforce authorization when applying it.",
+        "Verification": "Define the parsing, validation, and mapping boundaries. Parse JSON under size limits, validate supported version and bounded fields, then create the known report request object with only accepted values. Return errors before initiating work."
+    },
+    "ready": [
+        "Replace an object restoration proposal with a versioned data contract for saved filters.",
+        "How should a service reconstruct a user's saved filter safely?",
+        "Where should an unsupported page size be rejected?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Replace an object restoration proposal with a versioned data contract for saved filters.",
+            "label": "Insecure deserialization in practice",
+            "walkthrough": [
+                "Only validated version-1 primitive data reaches the service’s own filter constructor.",
+                "JSON parsing and schema validation answer two different questions."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which interface fits the report contract?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A report importer accepts a client document defining date range, format, and page size. The format supports two values and page size is bounded. The team wants to load application objects from submitted data.",
+            "walkthrough": [
+                "The client describes report choices while code owns the object.",
+                "Consider the alternative “Accept a server class name from the request”. That exposes implementation choices beyond the report contract.",
+                "What must happen after parsing succeeds? Validate structure, supported values, types, and bounds. Syntax validity is less specific than the report contract."
+            ],
+            "expectedResult": "Parse bounded JSON and map validated fields into a server-owned data type",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which assertion verifies validation stops downstream processing?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The test observes the boundary.",
+                "Consider the alternative “Only check that the raw string is short”. Short inputs can still violate the schema."
+            ],
+            "expectedResult": "The report factory or runner receives no call for invalid input",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 12. Replace an object restoration proposal with a versioned data contract for saved filters.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfinal readonly class SavedFilter\n{\n    public function __construct(public string $category, public int $limit) {}\n}\n\nfunction decodeFilter(string $input): SavedFilter\n{\n    $data = json_decode($input, false, 16, JSON_THROW_ON_ERROR);\n    if (false /* replace this condition */) {\n        throw new InvalidArgumentException('Expected a filter object');\n    }\n    $fields = array_keys(get_object_vars($data));\n    sort($fields);\n    if ($fields !== ['category', 'limit', 'version'] || $data->version !== 1\n        || !in_array($data->category, ['books', 'notes'], true)\n        || !is_int($data->limit) || $data->limit < 1 || $data->limit > 100) {\n        throw new InvalidArgumentException('Unsupported filter');\n    }\n\n    return new SavedFilter($data->category, $data->limit);\n}\n\nforeach ([\n    '{\"version\":1,\"category\":\"books\",\"limit\":10}',\n    '{\"version\":1,\"category\":\"books\",\"limit\":\"10\"}',\n    '{\"version\":1,\"category\":\"books\",\"limit\":10,\"extra\":true}',\n    '[]',\n] as $input) {\n    try {\n        echo json_encode(decodeFilter($input), JSON_THROW_ON_ERROR), PHP_EOL;\n    } catch (JsonException | InvalidArgumentException) {\n        echo 'Rejected', PHP_EOL;\n    }\n}\n",
+            "expected": "{\"category\":\"books\",\"limit\":10}\nRejected\nRejected\nRejected",
+            "hint": "JSON parsing and schema validation answer two different questions.",
+            "answer": "The original condition is !$data instanceof stdClass. Only validated version-1 primitive data reaches the service’s own filter constructor.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfinal readonly class SavedFilter\n{\n    public function __construct(public string $category, public int $limit) {}\n}\n\nfunction decodeFilter(string $input): SavedFilter\n{\n    $data = json_decode($input, false, 16, JSON_THROW_ON_ERROR);\n    if (!$data instanceof stdClass) {\n        throw new InvalidArgumentException('Expected a filter object');\n    }\n    $fields = array_keys(get_object_vars($data));\n    sort($fields);\n    if ($fields !== ['category', 'limit', 'version'] || $data->version !== 1\n        || !in_array($data->category, ['books', 'notes'], true)\n        || !is_int($data->limit) || $data->limit < 1 || $data->limit > 100) {\n        throw new InvalidArgumentException('Unsupported filter');\n    }\n\n    return new SavedFilter($data->category, $data->limit);\n}\n\nforeach ([\n    '{\"version\":1,\"category\":\"books\",\"limit\":10}',\n    '{\"version\":1,\"category\":\"books\",\"limit\":\"10\"}',\n    '{\"version\":1,\"category\":\"books\",\"limit\":10,\"extra\":true}',\n    '[]',\n] as $input) {\n    try {\n        echo json_encode(decodeFilter($input), JSON_THROW_ON_ERROR), PHP_EOL;\n    } catch (JsonException | InvalidArgumentException) {\n        echo 'Rejected', PHP_EOL;\n    }\n}\n"
+        },
+        {
+            "task": "Where should an unsupported page size be rejected?",
+            "hint": "JSON parsing and schema validation answer two different questions.",
+            "answer": "Before constructing or running a report The invalid value should not cause downstream work.",
+            "options": [
+                [
+                    "Before constructing or running a report",
+                    true,
+                    "The invalid value should not cause downstream work."
+                ],
+                [
+                    "Only after storing the report result",
+                    false,
+                    "The invalid input would already have had effects."
+                ],
+                [
+                    "In a browser-only warning",
+                    false,
+                    "Server-side behavior remains exposed to invalid clients."
+                ]
+            ],
+            "context": "A report importer accepts a client document defining date range, format, and page size. The format supports two values and page size is bounded. The team wants to load application objects from submitted data."
+        },
+        {
+            "task": "A saved filter contains an unknown schema version. What should the decoder do before applying any filter?",
+            "hint": "The test observes the boundary.",
+            "answer": "Reject the unsupported version before restoring or executing any behavior. Accept only the known versioned data fields.",
+            "context": "A report importer accepts a client document defining date range, format, and page size. The format supports two values and page size is bounded. The team wants to load application objects from submitted data."
+        }
+    ],
+    "points": [
+        "Do not unserialize untrusted input.",
+        "Use JSON with strict shape/type validation for plain data and avoid treating it as executable behavior.",
+        "If legacy data must be supported, migrate to a safe format with authenticated provenance and narrowly reviewed handling; allowed_classes is not a general guarantee of safety."
+    ]
+}

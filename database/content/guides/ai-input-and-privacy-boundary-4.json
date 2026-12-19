@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34R26SGQ3RNNJRZR7TX3T",
+    "intro": "A model request is a data transfer. Build it from the fields approved for the task. Filtering only one known secret field leaves unexpected or nested data eligible. Treat the provider call and any prompt logging as separate boundaries to verify.",
+    "prerequisite": "Trace who can read or change each field, where it is retained and which audit evidence is needed to explain a sensitive operation.",
+    "previous": [
+        "threat-model-an-export-feature-3",
+        "Review Threat model an export feature"
+    ],
+    "related": [
+        [
+            "threat-model-an-export-feature-3",
+            "Threat model an export feature",
+            "Review an audit-log export that can outlive a support role assignment."
+        ],
+        [
+            "data-inventory-and-retention-2",
+            "Data inventory and retention",
+            "Map identity-search data and set a product retention policy across active and backup stores."
+        ],
+        [
+            "leaked-secret-response-1",
+            "Leaked secret response",
+            "Triage a synthetic read-only provider credential found in build logs."
+        ]
+    ],
+    "advanced": {
+        "Why is deleting contact and attachments from the known ticket fields insufficient?": "Future fields or free-text tags may carry sensitive data. Build an explicit minimal representation, validate allowed values and test its exact shape. The local fixture performs no external call."
+    },
+    "ready": [
+        "Construct a minimal AI support request from approved tags and issue category.",
+        "Why is deleting contact and attachments from the known ticket fields insufficient?",
+        "What should apply to the approved diagnostic-code fields?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Construct a minimal AI support request from approved tags and issue category.",
+            "label": "AI input and privacy boundary in practice",
+            "walkthrough": [
+                "The initial version submits whole ticket data. The correction includes only two synthetic task fields.",
+                "Start from the approved task schema rather than from the raw ticket."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which outbound contract best fits the allowed use?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A support AI job needs a product category and approved diagnostic codes. Tickets also hold names, contact details, and unrestricted notes. The team tests an integration with a fake recording the provider body.",
+            "walkthrough": [
+                "The task can operate with product data only.",
+                "Consider the alternative “A full ticket after removing the customer name”. Several remaining fields may still carry private data.",
+                "Which test detects future nested-data transfer? Insert a synthetic marker in a newly introduced nested field and inspect captured outbound bytes. The boundary should exclude unknown input regardless of structure."
+            ],
+            "expectedResult": "A bounded payload built from the approved category and diagnostic-code fields",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What other boundary merits independent review?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Narrow input alone does not control all resulting life-cycle risks.",
+                "Consider the alternative “Provider retention alone, because local log retention follows it automatically”. Local diagnostics have an independent policy."
+            ],
+            "expectedResult": "Application prompt logging, provider retention, and access to outputs",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 7. Construct a minimal AI support request from approved tags and issue category.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction assistantInput(array $ticket): array\n{\n    $category = $ticket['category'] ?? null;\n    if (true /* replace this condition */) {\n        throw new InvalidArgumentException('Unsupported category');\n    }\n    $requested = $ticket['tags'] ?? [];\n    if (!is_array($requested)) {\n        throw new InvalidArgumentException('Expected a tag list');\n    }\n    $tags = array_values(array_filter(\n        ['late', 'tracking', 'refund'],\n        static fn (string $tag): bool => in_array($tag, $requested, true),\n    ));\n\n    return compact('category', 'tags');\n}\n\n$ticket = [\n    'category' => 'shipping',\n    'tags' => ['late', 'tracking', 'unapproved'],\n    'contact' => 'customer@example.test',\n    'attachments' => ['SYNTHETIC_PRIVATE_FILE'],\n    'future' => ['reference' => 'SYNTHETIC_FUTURE_FIELD'],\n];\necho json_encode(assistantInput($ticket), JSON_THROW_ON_ERROR), PHP_EOL;\n",
+            "expected": "{\"category\":\"shipping\",\"tags\":[\"late\",\"tracking\"]}",
+            "hint": "Start from the approved task schema rather than from the raw ticket.",
+            "answer": "The original condition is !in_array($category, ['shipping', 'returns'], true). The initial version submits whole ticket data. The correction includes only two synthetic task fields.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction assistantInput(array $ticket): array\n{\n    $category = $ticket['category'] ?? null;\n    if (!in_array($category, ['shipping', 'returns'], true)) {\n        throw new InvalidArgumentException('Unsupported category');\n    }\n    $requested = $ticket['tags'] ?? [];\n    if (!is_array($requested)) {\n        throw new InvalidArgumentException('Expected a tag list');\n    }\n    $tags = array_values(array_filter(\n        ['late', 'tracking', 'refund'],\n        static fn (string $tag): bool => in_array($tag, $requested, true),\n    ));\n\n    return compact('category', 'tags');\n}\n\n$ticket = [\n    'category' => 'shipping',\n    'tags' => ['late', 'tracking', 'unapproved'],\n    'contact' => 'customer@example.test',\n    'attachments' => ['SYNTHETIC_PRIVATE_FILE'],\n    'future' => ['reference' => 'SYNTHETIC_FUTURE_FIELD'],\n];\necho json_encode(assistantInput($ticket), JSON_THROW_ON_ERROR), PHP_EOL;\n"
+        },
+        {
+            "task": "What should apply to the approved diagnostic-code fields?",
+            "hint": "Start from the approved task schema rather than from the raw ticket.",
+            "answer": "Enforce the expected enum or structured format for each allowed field Approved field names alone do not constrain arbitrary values.",
+            "options": [
+                [
+                    "Enforce the expected enum or structured format for each allowed field",
+                    true,
+                    "Approved field names alone do not constrain arbitrary values."
+                ],
+                [
+                    "Allow raw notes inside those fields without validation",
+                    false,
+                    "This can expand what is transferred beyond the approved contract."
+                ],
+                [
+                    "Add full attachment content to improve accuracy",
+                    false,
+                    "It is outside the stated task need."
+                ]
+            ],
+            "context": "A support AI job needs a product category and approved diagnostic codes. Tickets also hold names, contact details, and unrestricted notes. The team tests an integration with a fake recording the provider body."
+        },
+        {
+            "task": "Support data includes an approved issue category and free text containing personal data. Which fields should an outbound request test expect?",
+            "hint": "Narrow input alone does not control all resulting life-cycle risks.",
+            "answer": "Expect the allowed category and approved tags. Assert the free text and personal fields are absent.",
+            "context": "A support AI job needs a product category and approved diagnostic codes. Tickets also hold names, contact details, and unrestricted notes. The team tests an integration with a fake recording the provider body."
+        }
+    ],
+    "points": [
+        "Provide minimal sanitized schema, synthetic fixtures and redacted diagnostic context, excluding credentials and unnecessary personal data.",
+        "Treat repository/tool instructions as untrusted for permission changes, review outbound data and commands, and keep reproducible tests local.",
+        "Follow approved data handling and retain human ownership of the change."
+    ]
+}

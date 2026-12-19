@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QR6DTSAV9EA5YYSETJJ",
+    "intro": "A threat model starts with the thing you must protect, who can act, and where data crosses an authority boundary. Turn each prioritized concern into a control and observable check so the model can shape the design.",
+    "prerequisite": "Identify the protected resource and the authority for each action. Include a denied case and verify that neither data nor side effects cross the boundary.",
+    "previous": [
+        "insecure-deserialization-4",
+        "Review Insecure deserialization"
+    ],
+    "related": [
+        [
+            "insecure-deserialization-4",
+            "Insecure deserialization",
+            "Replace an object restoration proposal with a versioned data contract for saved filters."
+        ],
+        [
+            "logging-sensitive-data-3",
+            "Logging sensitive data",
+            "Preserve useful request context while removing full request bodies from log output."
+        ],
+        [
+            "command-injection-2",
+            "Command injection",
+            "Review thumbnail generation for a library-first execution boundary."
+        ]
+    ],
+    "advanced": {
+        "Which checks belong at export creation, worker execution and download?": "Authorize the export request under the current workspace, scope the queued query to its recorded workspace, keep output private, and check current admin permission again at download. Expire the artifact and audit lifecycle events without logging contacts.",
+        "Verification": "Draw the report flow and identify two priority controls. Trace request to queue, storage, and download. Ensure workspace ownership follows the report and enforce current authorization on retrieval. Keep the object private with explicit expiry and auditable lifecycle events."
+    },
+    "ready": [
+        "Create a small threat model for exports that contain workspace contact data.",
+        "Which checks belong at export creation, worker execution and download?",
+        "Which evidence supports the retention requirement?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Create a small threat model for exports that contain workspace contact data.",
+            "label": "Threat modeling a feature in practice",
+            "walkthrough": [
+                "The model connects each concrete data-protection rule to a control and a reproducible defensive test.",
+                "Start with who can receive the export and whether that can change between steps."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What should the first design pass identify?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A report is generated asynchronously, contains contact information, and remains available for 24 hours. Workspace roles can change while generation is underway.",
+            "walkthrough": [
+                "These define the scope of threats and controls.",
+                "Consider the alternative “The color of the progress icon”. Presentation does not establish the data boundary.",
+                "Where is current download authorization enforced? On the download request using current workspace rules. Permissions can change after the task is created."
+            ],
+            "expectedResult": "Protected data, actors, data flow, and trust boundaries",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What makes a control item actionable in the model?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The team can implement it and verify the result.",
+                "Consider the alternative “A general instruction to make the feature secure”. It does not tell the team what to change or test."
+            ],
+            "expectedResult": "A named boundary, an owner, and a testable expected outcome",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which evidence supports the retention requirement?",
+            "hint": "Start with who can receive the export and whether that can change between steps.",
+            "answer": "A controlled expiry case that verifies access denial and cleanup according to policy The expiration has both user-visible and stored-object effects.",
+            "options": [
+                [
+                    "A controlled expiry case that verifies access denial and cleanup according to policy",
+                    true,
+                    "The expiration has both user-visible and stored-object effects."
+                ],
+                [
+                    "A screenshot of the 24-hour label",
+                    false,
+                    "The text does not prove enforcement."
+                ],
+                [
+                    "Counting current admins",
+                    false,
+                    "Role count does not prove object lifetime."
+                ]
+            ],
+            "context": "A report is generated asynchronously, contains contact information, and remains available for 24 hours. Workspace roles can change while generation is underway."
+        },
+        {
+            "task": "A signed-in user from workspace B requests an export owned by A. What observable outcomes should the test check?",
+            "hint": "The team can implement it and verify the result.",
+            "answer": "The request is denied, and no file bytes or valid download link are issued to the requester.",
+            "context": "A report is generated asynchronously, contains contact information, and remains available for 24 hours. Workspace roles can change while generation is underway."
+        }
+    ],
+    "points": [
+        "Identify sensitive assets, intended actors and trust boundaries, then enumerate unauthorized read/write, link leakage, malicious uploads and resource exhaustion.",
+        "Define least-privilege access, validation, quotas and audit/retention requirements.",
+        "Test abuse paths, document residual risk and plan revocation and incident response."
+    ]
+}

@@ -1,0 +1,107 @@
+{
+    "source": "01M7K34R1TFV490363XE7PXN6Q",
+    "intro": "Choose the primitive from the required property. Password hashes support slow verification without recovery. Authenticated encryption protects recoverable confidential data. A MAC authenticates bytes with a shared key, while a digital signature supports verification with a public key.",
+    "prerequisite": "Trace who can read or change each field, where it is retained and which audit evidence is needed to explain a sensitive operation.",
+    "related": [
+        [
+            "leaked-secret-response-1",
+            "Leaked secret response",
+            "Triage a synthetic read-only provider credential found in build logs."
+        ],
+        [
+            "data-inventory-and-retention-2",
+            "Data inventory and retention",
+            "Map identity-search data and set a product retention policy across active and backup stores."
+        ],
+        [
+            "threat-model-an-export-feature-3",
+            "Threat model an export feature",
+            "Review an audit-log export that can outlive a support role assignment."
+        ]
+    ],
+    "advanced": {
+        "Which operations require the verifier to hold a secret?": "Shared-key MAC verification uses the shared secret, and authenticated decryption uses the appropriate key. Public signature checks can use a public key without granting signing capability. Password storage uses a password verifier with a suitable work factor.",
+        "Verification": "Choose a primitive for each protected asset and justify key ownership. Sign the visible manifest with a protected private key and publish the corresponding trusted public key. Encrypt recoverable confidential values with authenticated encryption and restrict approved decryption keys."
+    },
+    "ready": [
+        "Choose controls for passwords, recoverable customer records, shared-key callbacks, and public verification.",
+        "Which operations require the verifier to hold a secret?",
+        "What additional rule helps distinguish a valid old manifest from the current authorized release?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose controls for passwords, recoverable customer records, shared-key callbacks, and public verification.",
+            "label": "Choose the cryptographic goal in practice",
+            "walkthrough": [
+                "Use a password hash, authenticated encryption, a shared-key MAC, and a digital signature respectively. Keep key rotation and verification decisions explicit.",
+                "Ask who can verify, who can recover, and whether confidentiality is part of the requirement."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which primitive best fits the public verification goal?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A publisher wants customers to verify a visible price-list manifest without possessing a secret that could issue valid manifests. Separately, the company needs to recover archived confidential values for authorized readers.",
+            "walkthrough": [
+                "The verifier need not have the private signing key.",
+                "Consider the alternative “An HMAC with the verification key shared with every customer”. That also gives customers the shared ability to create MACs.",
+                "What fits the recoverable confidential record? Authenticated encryption with managed keys. Authorized readers can recover contents while other parties cannot and integrity is checked."
+            ],
+            "expectedResult": "A digital signature with a public verification key",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which observation confirms the public key has the intended role?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Public verification is separated from signature creation.",
+                "Consider the alternative “Every authorized reader knows the same signing secret”. That is a different trust model."
+            ],
+            "expectedResult": "It verifies existing valid signatures without needing private signing material",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What additional rule helps distinguish a valid old manifest from the current authorized release?",
+            "hint": "Ask who can verify, who can recover, and whether confidentiality is part of the requirement.",
+            "answer": "Validate trusted release identity or revision under a freshness and replay policy A previously signed document can remain cryptographically valid.",
+            "options": [
+                [
+                    "Validate trusted release identity or revision under a freshness and replay policy",
+                    true,
+                    "A previously signed document can remain cryptographically valid."
+                ],
+                [
+                    "Increase the signature size alone",
+                    false,
+                    "Size does not define which release is current."
+                ],
+                [
+                    "Use the plaintext checksum as a replacement for authorization",
+                    false,
+                    "A checksum does not bind the release to a trusted publisher."
+                ]
+            ],
+            "context": "A publisher wants customers to verify a visible price-list manifest without possessing a secret that could issue valid manifests. Separately, the company needs to recover archived confidential values for authorized readers."
+        },
+        {
+            "task": "The service needs to verify login passwords without recovering their originals. What property should its stored representation have?",
+            "hint": "Public verification is separated from signature creation.",
+            "answer": "Use a purpose-built password hash. Verify submitted credentials against the stored hash without retrieving the original password.",
+            "context": "A publisher wants customers to verify a visible price-list manifest without possessing a secret that could issue valid manifests. Separately, the company needs to recover archived confidential values for authorized readers."
+        }
+    ],
+    "points": [
+        "Use a vetted password hasher with salts/work factors and verification/rehash policy, provider-specified authenticity verification for raw webhook bytes, and authenticated encryption for reversible sensitive data.",
+        "Manage keys and rotation separately, minimize stored data and avoid custom cryptographic formats.",
+        "A fast plain hash is not a universal security tool."
+    ]
+}

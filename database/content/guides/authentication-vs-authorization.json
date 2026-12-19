@@ -1,0 +1,114 @@
+{
+    "source": "01M7RMFK5WR2PV5ABGBP54WW6Q",
+    "intro": "Authentication tells you which actor is present. Authorization evaluates the exact action and resource. A logged-in reader must not gain editing access merely because both operations use the same application session.",
+    "prerequisite": "Separate user identity, client identity and delegated permissions. Verify audience, lifetime and revocation behavior with the intended authentication mechanism.",
+    "related": [
+        [
+            "server-side-sessions",
+            "Server-side Sessions and Secure Cookies",
+            "Verify single-session sign-out on a three-replica web application."
+        ],
+        [
+            "sessions-vs-tokens",
+            "Sessions vs Opaque Tokens vs JWT",
+            "Choose how to serve a first-party web app and a partner integration."
+        ],
+        [
+            "jwt-validation",
+            "JWT, JWS, JWE and Safe Validation",
+            "Evaluate three synthetic verifier outcomes for an invoice API."
+        ]
+    ],
+    "advanced": {
+        "Does a signed-in editor from workspace 9 have permission to rename a folder in workspace 4?": "A workspace 4 editor may rename it. A workspace 9 editor, a workspace 4 reader, and an anonymous caller are denied in this fixture."
+    },
+    "ready": [
+        "Require a matching workspace and an edit role for a rename action.",
+        "Does a signed-in editor from workspace 9 have permission to rename a folder in workspace 4?",
+        "Which pair isolates draft state?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Require a matching workspace and an edit role for a rename action.",
+            "label": "Authentication vs Authorization in practice",
+            "walkthrough": [
+                "The initial version allows every signed-in actor. The corrected version allows only the authorized workspace editor.",
+                "The actor array represents established identity. Check its authority against the target resource."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What does either valid session establish?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A signed-in analyst in tenant Red can read Red reports. Only editors can publish a draft. A tenant Blue editor also has a valid session. The publish endpoint requires the draft still be open.",
+            "walkthrough": [
+                "The action and target still need policy checks.",
+                "Consider the alternative “Permission to publish any open draft”. A session can belong to a reader or different tenant.",
+                "What is the complete release decision for a Red draft? Check authenticated actor, matching scope, publish role, and open state. All policy dimensions must pass at the relevant mutating boundary."
+            ],
+            "expectedResult": "The authenticated actor’s identity",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What does a denial regression inspect?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A denial code can still hide partial side effects.",
+                "Consider the alternative “Only whether redirection occurred”. A redirect does not expose persisted effects."
+            ],
+            "expectedResult": "No publication state or downstream effect was produced",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 18 so the program produces the target output. Require a matching workspace and an edit role for a rename action.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction canRename(?array $actor, array $folder): bool\n{\n    return $actor !== null\n        && $actor['workspace'] === $folder['workspace']\n        && $actor['role'] === 'editor';\n}\n$folder = ['workspace' => 4];\n$actors = [\n    ['workspace' => 4, 'role' => 'editor'],\n    ['workspace' => 4, 'role' => 'reader'],\n    ['workspace' => 9, 'role' => 'editor'],\n    null,\n];\nforeach ($actors as $actor) {\n    /* TODO: restore the missing statement */\n}\n",
+            "expected": "allow\ndeny\ndeny\ndeny",
+            "hint": "The actor array represents established identity. Check its authority against the target resource.",
+            "answer": "Restore the statement on line 18 and trace its effect on the result. The initial version allows every signed-in actor. The corrected version allows only the authorized workspace editor.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction canRename(?array $actor, array $folder): bool\n{\n    return $actor !== null\n        && $actor['workspace'] === $folder['workspace']\n        && $actor['role'] === 'editor';\n}\n$folder = ['workspace' => 4];\n$actors = [\n    ['workspace' => 4, 'role' => 'editor'],\n    ['workspace' => 4, 'role' => 'reader'],\n    ['workspace' => 9, 'role' => 'editor'],\n    null,\n];\nforeach ($actors as $actor) {\n    echo canRename($actor, $folder) ? 'allow' : 'deny', PHP_EOL;\n}\n"
+        },
+        {
+            "task": "Which pair isolates draft state?",
+            "hint": "The actor array represents established identity. Check its authority against the target resource.",
+            "answer": "Same authorized editor and scope, once for open and once for closed Only the lifecycle condition varies.",
+            "options": [
+                [
+                    "Same authorized editor and scope, once for open and once for closed",
+                    true,
+                    "Only the lifecycle condition varies."
+                ],
+                [
+                    "Red reader on open and Blue editor on closed",
+                    false,
+                    "Role, scope, and state vary simultaneously."
+                ],
+                [
+                    "Two Red editor identities on the same open draft",
+                    false,
+                    "This does not vary state."
+                ]
+            ],
+            "context": "A signed-in analyst in tenant Red can read Red reports. Only editors can publish a draft. A tenant Blue editor also has a valid session. The publish endpoint requires the draft still be open."
+        },
+        {
+            "task": "An authenticated user can rename reports in workspace A, but the target is in B. Should the operation be allowed?",
+            "hint": "A denial code can still hide partial side effects.",
+            "answer": "No. Authorize the specific workspace and the rename ability together.",
+            "context": "A signed-in analyst in tenant Red can read Red reports. Only editors can publish a draft. A tenant Blue editor also has a valid session. The publish endpoint requires the draft still be open."
+        }
+    ],
+    "points": [
+        "Run member and reader cases through the same rename decision.",
+        "Combine both scoped role and workspace checks.",
+        "A workspace 4 editor may rename it."
+    ]
+}

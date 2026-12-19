@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QR016MGM41JBP73125Y",
+    "intro": "A log should contain the fields an operator needs for diagnosis. Selecting explicit safe fields avoids copying credentials or personal details that may be present in a request now or added later.",
+    "prerequisite": "Identify the protected resource and the authority for each action. Include a denied case and verify that neither data nor side effects cross the boundary.",
+    "previous": [
+        "command-injection-2",
+        "Review Command injection"
+    ],
+    "related": [
+        [
+            "insecure-deserialization-4",
+            "Insecure deserialization",
+            "Replace an object restoration proposal with a versioned data contract for saved filters."
+        ],
+        [
+            "threat-modeling-a-feature-5",
+            "Threat modeling a feature",
+            "Create a small threat model for exports that contain workspace contact data."
+        ],
+        [
+            "command-injection-2",
+            "Command injection",
+            "Review thumbnail generation for a library-first execution boundary."
+        ]
+    ],
+    "advanced": {
+        "How can an invoice preview log support debugging without exposing its full request body?": "Record a server-issued request ID, fixed operation and normalized outcome. Keep headers, account data and body fields out of the event. Test with synthetic fields and assert the exact logged shape so added request fields do not leak automatically."
+    },
+    "ready": [
+        "Preserve useful request context while removing full request bodies from log output.",
+        "How can an invoice preview log support debugging without exposing its full request body?",
+        "What should logs show for the failed action under this contract?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Preserve useful request context while removing full request bodies from log output.",
+            "label": "Logging sensitive data in practice",
+            "walkthrough": [
+                "The initial version emits fake credential and contact markers. The corrected version emits only the request ID, operation, and outcome.",
+                "Start with an empty output schema. Add fields only if there is a concrete need and the fixture marks them safe."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which design avoids logging future client fields by default?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A support log must show request ID, action name, and failure category. A new client adds contact information to a nested request object. Existing logging records the whole object minus the password key.",
+            "walkthrough": [
+                "Unknown fields are excluded unless explicitly reviewed.",
+                "Consider the alternative “Remove only currently known top-level secret keys”. New and nested sensitive data can remain.",
+                "Which field supports correlating support events without exposing a credential? A safe request correlation identifier. It links events without providing account access."
+            ],
+            "expectedResult": "Construct a log record from a small allowlist of known-safe fields",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test exercises a future nested-field risk?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The desired protection must apply beyond current names.",
+                "Consider the alternative “Check the password key on one empty object”. The nested data path stays untested."
+            ],
+            "expectedResult": "Pass a synthetic marker in an unknown nested field and confirm output excludes it",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 6. Preserve useful request context while removing full request bodies from log output.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction previewLog(string $requestId, bool $accepted): array\n{\n    if (true /* replace this condition */) {\n        throw new InvalidArgumentException('Invalid correlation identifier');\n    }\n\n    return [\n        'request_id' => $requestId,\n        'operation' => 'invoice.preview',\n        'outcome' => $accepted ? 'accepted' : 'invalid',\n    ];\n}\n\n$request = ['request_id' => 'req-101', 'contact' => 'example@example.test', 'future_field' => 'FAKE_VALUE'];\n$event = previewLog($request['request_id'], false);\necho json_encode($event, JSON_THROW_ON_ERROR), PHP_EOL;\n",
+            "expected": "{\"request_id\":\"req-101\",\"operation\":\"invoice.preview\",\"outcome\":\"invalid\"}",
+            "hint": "Start with an empty output schema. Add fields only if there is a concrete need and the fixture marks them safe.",
+            "answer": "The original condition is preg_match('/\\Areq-[0-9]{1,12}\\z/', $requestId) !== 1. The initial version emits fake credential and contact markers. The corrected version emits only the request ID, operation, and outcome.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction previewLog(string $requestId, bool $accepted): array\n{\n    if (preg_match('/\\Areq-[0-9]{1,12}\\z/', $requestId) !== 1) {\n        throw new InvalidArgumentException('Invalid correlation identifier');\n    }\n\n    return [\n        'request_id' => $requestId,\n        'operation' => 'invoice.preview',\n        'outcome' => $accepted ? 'accepted' : 'invalid',\n    ];\n}\n\n$request = ['request_id' => 'req-101', 'contact' => 'example@example.test', 'future_field' => 'FAKE_VALUE'];\n$event = previewLog($request['request_id'], false);\necho json_encode($event, JSON_THROW_ON_ERROR), PHP_EOL;\n"
+        },
+        {
+            "task": "What should logs show for the failed action under this contract?",
+            "hint": "Start with an empty output schema. Add fields only if there is a concrete need and the fixture marks them safe.",
+            "answer": "The safe operation and categorized outcome Operators retain the required diagnostic information.",
+            "options": [
+                [
+                    "The safe operation and categorized outcome",
+                    true,
+                    "Operators retain the required diagnostic information."
+                ],
+                [
+                    "The full inbound body for context",
+                    false,
+                    "The contract does not need the body."
+                ],
+                [
+                    "Only a random number that changes across events",
+                    false,
+                    "It gives no stable operational context."
+                ]
+            ],
+            "context": "A support log must show request ID, action name, and failure category. A new client adds contact information to a nested request object. Existing logging records the whole object minus the password key."
+        },
+        {
+            "task": "A fixture submits a request containing a token. Which two log assertions should pass?",
+            "hint": "The desired protection must apply beyond current names.",
+            "answer": "Assert the correlation ID and result status are logged. Assert the token and raw request body are absent.",
+            "context": "A support log must show request ID, action name, and failure category. A new client adds contact information to a nested request object. Existing logging records the whole object minus the password key."
+        }
+    ],
+    "points": [
+        "Log a correlation ID, operation and sanitized error category/status with appropriate provider references.",
+        "Redact credentials, payment data and unnecessary personal information, restrict log access and retention, and preserve enough context for reconciliation.",
+        "Test redaction and avoid dumping raw request/exception objects indiscriminately."
+    ]
+}
