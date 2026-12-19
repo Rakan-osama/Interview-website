@@ -1,0 +1,107 @@
+{
+    "source": "01M7K34QNGNJ94XMZDZJ213YYA",
+    "intro": "Rolling deployment is a period of mixed versions. New replicas should receive traffic only after they are ready, while old replicas finish inflight work. Workers and databases also have compatibility requirements during that same window.",
+    "prerequisite": "Check application code, configuration, cached artifacts and worker lifetimes together. Verify a real request after rollout before declaring success.",
+    "related": [
+        [
+            "maintenance-and-health-checks-5",
+            "Maintenance and health checks",
+            "Choose probe behavior during a database interruption and a stuck process."
+        ],
+        [
+            "laravel-deployment-exam",
+            "Laravel Deployment Exam",
+            "Deploy compatible changes while refreshing workers and verifying the release’s user-facing behavior."
+        ],
+        [
+            "octane-worker-lifetime",
+            "Laravel Octane and request lifetime",
+            "Identify tenant data that escapes a request."
+        ]
+    ],
+    "advanced": {
+        "Should a failed replacement take the place of a healthy old replica?": "Keep the healthy replicas serving and halt the rollout. Fix the configuration failure and verify the replacement before it receives traffic.",
+        "Verification": "Write deployment checkpoints and a clear stop condition. Prepare compatible data and config, verify readiness on a canary, run representative traffic, expand with draining and graceful worker restarts, and pause or roll back if failure rate rises or capacity falls below the agreed boundary."
+    },
+    "ready": [
+        "Write a rollout order that blocks bad replacements before healthy replicas are removed.",
+        "Should a failed replacement take the place of a healthy old replica?",
+        "Why restart queue workers in a controlled way?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Write a rollout order that blocks bad replacements before healthy replicas are removed.",
+            "label": "Zero-downtime deployment in practice",
+            "walkthrough": [
+                "Healthy old replicas remain in service when the first new instance fails readiness. A healthy replacement can join before an old instance drains.",
+                "Process startup, readiness, and draining are different milestones."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which check should gate replacing healthy capacity?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A rolling deploy immediately removes an old instance when a new process starts. Some new processes start successfully but do not yet have usable configuration. Requests begin failing.",
+            "walkthrough": [
+                "A running process may still be unable to serve requests.",
+                "Consider the alternative “Only confirmation that a process ID exists”. That only confirms startup at the OS level.",
+                "What should happen to a replica currently serving a long request? Drain active work before shutdown within the configured grace period. It reduces interruption of accepted requests."
+            ],
+            "expectedResult": "Application readiness before adding the new replica to traffic",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What verifies rollback stayed possible?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Rollback needs real compatibility across boundaries.",
+                "Consider the alternative “Remove the additive column before starting any old code”. Additive compatible changes can remain during rollback."
+            ],
+            "expectedResult": "Serve traffic and replay supported queued payloads using the old binary against the current schema",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why restart queue workers in a controlled way?",
+            "hint": "Process startup, readiness, and draining are different milestones.",
+            "answer": "Long-running workers keep their loaded code and may be processing jobs A graceful restart improves version transition without abandoning every active job.",
+            "options": [
+                [
+                    "Long-running workers keep their loaded code and may be processing jobs",
+                    true,
+                    "A graceful restart improves version transition without abandoning every active job."
+                ],
+                [
+                    "HTTP readiness automatically reloads all worker memory",
+                    false,
+                    "Workers have a separate lifecycle."
+                ],
+                [
+                    "All queued jobs must be discarded before every release",
+                    false,
+                    "Compatible jobs can survive releases."
+                ]
+            ],
+            "context": "A rolling deploy immediately removes an old instance when a new process starts. Some new processes start successfully but do not yet have usable configuration. Requests begin failing."
+        },
+        {
+            "task": "A newly deployed instance starts but cannot connect to its database. What does the readiness check prevent?",
+            "hint": "Rollback needs real compatibility across boundaries.",
+            "answer": "It stays out of the serving pool while unhealthy. Existing ready instances can keep serving during the failed rollout.",
+            "context": "A rolling deploy immediately removes an old instance when a new process starts. Some new processes start successfully but do not yet have usable configuration. Requests begin failing."
+        }
+    ],
+    "points": [
+        "Build and test an immutable release, install locked production dependencies and prepare caches with correct environment.",
+        "Apply backward-compatible migrations, switch traffic/release atomically where supported, gracefully restart workers and verify health plus error/queue metrics.",
+        "Keep old/new schema compatibility for rollback."
+    ]
+}

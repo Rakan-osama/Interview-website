@@ -1,0 +1,111 @@
+{
+    "source": "01M8WESVY17YPKD0NAHK4PKWYD",
+    "intro": "A deployment changes code, cached settings, and running workers at different times. Plan for versions to coexist on the shared schema. A meaningful health check exercises the capability the release must provide.",
+    "prerequisite": "Check application code, configuration, cached artifacts and worker lifetimes together. Verify a real request after rollout before declaring success.",
+    "previous": [
+        "maintenance-and-health-checks-5",
+        "Review Maintenance and health checks"
+    ],
+    "related": [
+        [
+            "octane-worker-lifetime",
+            "Laravel Octane and request lifetime",
+            "Identify tenant data that escapes a request."
+        ],
+        [
+            "maintenance-and-health-checks-5",
+            "Maintenance and health checks",
+            "Choose probe behavior during a database interruption and a stuck process."
+        ],
+        [
+            "zero-downtime-deployment-3",
+            "Zero-downtime deployment",
+            "Write a rollout order that blocks bad replacements before healthy replicas are removed."
+        ]
+    ],
+    "advanced": {
+        "Why is a 200 response from a static route inadequate as the release check?": "It does not prove current Laravel configuration, database compatibility, or worker processing. Check a relevant web route and an observable test job, and confirm workers run the intended release.",
+        "Verification": "Design the order for rolling out the schema, HTTP application, and worker change. Introduce additive schema first. Deploy compatibility for both payload formats and roll workers using a graceful reload. Verify feature and queue behavior before switching producers exclusively to the new format and postpone removal until rollback is no longer required."
+    },
+    "ready": [
+        "Deploy compatible changes while refreshing workers and verifying the release’s user-facing behavior.",
+        "Why is a 200 response from a static route inadequate as the release check?",
+        "Which additional probe addresses the observed failure?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Deploy compatible changes while refreshing workers and verifying the release’s user-facing behavior.",
+            "label": "Laravel Deployment Exam in practice",
+            "walkthrough": [
+                "The release uses the intended config and can process both old and new work during the transition. The release is observable through working HTTP and background paths.",
+                "Replacing application files does not restart workers that already loaded the old code."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Why did switching HTTP to release 3 leave old behavior running?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A Laravel deployment switches HTTP to release 3. Workers on release 2 still consume shared jobs. Release 3 dropped field legacy_code and produces payloads that assume a new decoder. The static probe returns 200, but the queue backs up.",
+            "walkthrough": [
+                "They keep their loaded application until replaced.",
+                "Consider the alternative “The browser held a cached stylesheet.”. Client assets do not govern queue process code.",
+                "What would preserve compatibility until both versions are upgraded? Keep the existing schema and payload compatible through the rollout, then retire old formats later. Mixed versions share one queue and database."
+            ],
+            "expectedResult": "The queue workers are separate long-lived processes.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Before rollback, what should verify the earlier release remains usable?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Restoring previous binaries does not undo a destructive data change.",
+                "Consider the alternative “Only the Docker or filesystem artifact still exists.”. Availability alone does not prove compatibility."
+            ],
+            "expectedResult": "The old code can operate on current schema and work payloads.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which additional probe addresses the observed failure?",
+            "hint": "Replacing application files does not restart workers that already loaded the old code.",
+            "answer": "Process a synthetic fixture job and verify completion and expected output. It exercises the worker path that is currently failing.",
+            "options": [
+                [
+                    "Process a synthetic fixture job and verify completion and expected output.",
+                    true,
+                    "It exercises the worker path that is currently failing."
+                ],
+                [
+                    "Fetch another static status page.",
+                    false,
+                    "That does not consume a job."
+                ],
+                [
+                    "Check the Git branch name in a local checkout.",
+                    false,
+                    "The runtime may have a different release and state."
+                ]
+            ],
+            "context": "A Laravel deployment switches HTTP to release 3. Workers on release 2 still consume shared jobs. Release 3 dropped field legacy_code and produces payloads that assume a new decoder. The static probe returns 200, but the queue backs up."
+        },
+        {
+            "task": "Write a smoke test with a clear failure signal for this release.",
+            "hint": "Restoring previous binaries does not undo a destructive data change.",
+            "answer": "Submit an identifiable synthetic request, observe resulting job completion within a bound, check the expected durable result and release identity, and stop the rollout on a failed or incompatible job.",
+            "context": "A Laravel deployment switches HTTP to release 3. Workers on release 2 still consume shared jobs. Release 3 dropped field legacy_code and produces payloads that assume a new decoder. The static probe returns 200, but the queue backs up."
+        }
+    ],
+    "points": [
+        "The deployed artifact containing resolved settings.",
+        "A controlled restart that makes background processes load the intended version.",
+        "The interval during which old and new versions share state or work."
+    ]
+}

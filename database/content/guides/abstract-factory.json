@@ -1,0 +1,114 @@
+{
+    "source": "01M7RMFKJT1GSFM39DXACEEHHZ",
+    "intro": "Abstract Factory creates a compatible family of products. It is useful when several components must change together. Select one factory, and ask it for every member of the required family.",
+    "prerequisite": "Name the change the design must absorb. Compare the current implementation with the smallest alternative that isolates that change, including how many callers would need edits.",
+    "related": [
+        [
+            "prototype",
+            "Prototype",
+            "Clone a report preset without editing its original column selection."
+        ],
+        [
+            "singleton",
+            "Singleton and Why It Often Hurts",
+            "Keep two jobs? operation IDs independent while sharing a formatter."
+        ],
+        [
+            "factory-method",
+            "Factory Method",
+            "Select an export encoder in a subclass while keeping validation and file handling in the shared workflow."
+        ]
+    ],
+    "advanced": {
+        "Why pass a MessageFamily to delivery instead of passing an envelope and body encoder separately?": "The family names one compatible configuration, and the caller selects it once. If only one product varies, use a smaller factory. A pair of independent parameters creates combinations that callers must validate."
+    },
+    "ready": [
+        "Keep message and envelope renderers in the same delivery family.",
+        "Why pass a MessageFamily to delivery instead of passing an envelope and body encoder separately?",
+        "What is one cost of adding a new product type to an existing family interface?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Keep message and envelope renderers in the same delivery family.",
+            "label": "Abstract Factory in practice",
+            "walkthrough": [
+                "The initial version mixes JSON content with a TEXT envelope. The corrected version keeps each pair consistent.",
+                "The factory argument already contains all products the delivery needs."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which abstraction groups the compatible pair?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A deployment uses one vendor’s signing format and matching verification format. Another vendor requires a distinct pair. The calling code should select each compatible pair together.",
+            "walkthrough": [
+                "Each concrete factory supplies one family.",
+                "Consider the alternative “A global default verification instance shared by every vendor”. The verifier may belong to the wrong format.",
+                "Why select one family at the composition boundary? All produced objects follow the same configuration and assumptions. Independent selections can yield mixed incompatible variants."
+            ],
+            "expectedResult": "An abstract factory exposing both creation operations",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which regression catches a mixed factory family?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It exercises the cross-product relationship.",
+                "Consider the alternative “Test each producer without using its related consumer”. That can miss an incompatible composition."
+            ],
+            "expectedResult": "Run two factory selections and verify each yields a compatible producer/consumer pair",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 34 so the program produces the target output. Keep message and envelope renderers in the same delivery family.",
+            "code": "<?php\ndeclare(strict_types=1);\n\ninterface MessageFamily\n{\n    public function envelope(): Envelope;\n    public function renderer(): BodyRenderer;\n}\nfinal readonly class Envelope\n{\n    public function __construct(public string $format) {}\n}\ninterface BodyRenderer { public function render(string $text): string; }\nfinal class PlainBody implements BodyRenderer\n{\n    public function render(string $text): string { return $text; }\n}\nfinal class JsonBody implements BodyRenderer\n{\n    public function render(string $text): string { return json_encode(['text' => $text], JSON_THROW_ON_ERROR); }\n}\nfinal class TextFamily implements MessageFamily\n{\n    public function envelope(): Envelope { return new Envelope('TEXT'); }\n    public function renderer(): BodyRenderer { return new PlainBody(); }\n}\nfinal class JsonFamily implements MessageFamily\n{\n    public function envelope(): Envelope { return new Envelope('JSON'); }\n    public function renderer(): BodyRenderer { return new JsonBody(); }\n}\nfunction deliver(MessageFamily $factory, string $text): array\n{\n    /* TODO: restore the missing statement */\n}\n$json = new JsonFamily();\n$plain = new TextFamily();\nforeach ([$json, $plain] as $family) {\n    echo json_encode(deliver($family, 'Ready'), JSON_THROW_ON_ERROR), PHP_EOL;\n}",
+            "expected": "[\"JSON\",\"{\\\"text\\\":\\\"Ready\\\"}\"]\n[\"TEXT\",\"Ready\"]",
+            "hint": "The factory argument already contains all products the delivery needs.",
+            "answer": "Restore the statement on line 34 and trace its effect on the result. The initial version mixes JSON content with a TEXT envelope. The corrected version keeps each pair consistent.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\ninterface MessageFamily\n{\n    public function envelope(): Envelope;\n    public function renderer(): BodyRenderer;\n}\nfinal readonly class Envelope\n{\n    public function __construct(public string $format) {}\n}\ninterface BodyRenderer { public function render(string $text): string; }\nfinal class PlainBody implements BodyRenderer\n{\n    public function render(string $text): string { return $text; }\n}\nfinal class JsonBody implements BodyRenderer\n{\n    public function render(string $text): string { return json_encode(['text' => $text], JSON_THROW_ON_ERROR); }\n}\nfinal class TextFamily implements MessageFamily\n{\n    public function envelope(): Envelope { return new Envelope('TEXT'); }\n    public function renderer(): BodyRenderer { return new PlainBody(); }\n}\nfinal class JsonFamily implements MessageFamily\n{\n    public function envelope(): Envelope { return new Envelope('JSON'); }\n    public function renderer(): BodyRenderer { return new JsonBody(); }\n}\nfunction deliver(MessageFamily $factory, string $text): array\n{\n    return [$factory->envelope()->format, $factory->renderer()->render($text)];\n}\n$json = new JsonFamily();\n$plain = new TextFamily();\nforeach ([$json, $plain] as $family) {\n    echo json_encode(deliver($family, 'Ready'), JSON_THROW_ON_ERROR), PHP_EOL;\n}"
+        },
+        {
+            "task": "What is one cost of adding a new product type to an existing family interface?",
+            "hint": "The factory argument already contains all products the delivery needs.",
+            "answer": "Every participating concrete factory may need to implement the new product operation Family changes can touch all variants.",
+            "options": [
+                [
+                    "Every participating concrete factory may need to implement the new product operation",
+                    true,
+                    "Family changes can touch all variants."
+                ],
+                [
+                    "Every caller must replace its artifact history",
+                    false,
+                    "This is a creation-interface change."
+                ],
+                [
+                    "The design can no longer use testing doubles",
+                    false,
+                    "The interface can still be implemented in tests."
+                ]
+            ],
+            "context": "A deployment uses one vendor’s signing format and matching verification format. Another vendor requires a distinct pair. The calling code should select each compatible pair together."
+        },
+        {
+            "task": "The service selects email delivery. Which type of envelope should accompany the email-rendered message?",
+            "hint": "It exercises the cross-product relationship.",
+            "answer": "The email envelope from the same factory family.",
+            "context": "A deployment uses one vendor’s signing format and matching verification format. Another vendor requires a distinct pair. The calling code should select each compatible pair together."
+        }
+    ],
+    "points": [
+        "Run the fixture for JSON and text factories.",
+        "Use the selected factory for the envelope as well as the body.",
+        "The family names one compatible configuration, and the caller selects it once."
+    ]
+}

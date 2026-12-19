@@ -1,0 +1,97 @@
+{
+    "source": "01M7K34QT28GJBK12C456ZFHRP",
+    "intro": "A search index is usually a derived view. The database remains authoritative. Queued updates can lag behind current writes, so design catch-up, delete propagation, and safe index rebuilding.",
+    "prerequisite": "Treat the index as a derived view. Trace updates, deletions and tenant visibility while the search service lags behind the source.",
+    "related": [
+        [
+            "laravel-search-exam",
+            "Laravel Scout Exam",
+            "Keep a catalog search useful when the index briefly contains records already changed in SQL."
+        ]
+    ],
+    "advanced": {
+        "Why does SQL show Cotton Tote while search still returns Canvas Tote?": "Search is lagging while indexing jobs are pending. Compare revision and queue state, and verify public visibility against authoritative data if the item is sensitive or unpublished.",
+        "Verification": "Plan a rebuild that does not lose writes during the switch. Build a replacement index from authoritative data, capture or replay changes during the build, verify freshness and visibility, then switch reads using the engine’s controlled mechanism. Retain a compatible rollback path."
+    },
+    "ready": [
+        "Diagnose product search returning an outdated title after the DB update succeeds.",
+        "Why does SQL show Cotton Tote while search still returns Canvas Tote?",
+        "What makes replay safer?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Diagnose product search returning an outdated title after the DB update succeeds.",
+            "label": "Search integration in practice",
+            "walkthrough": [
+                "Index lag explains the stale search result. Reconciliation and read-side policy handle catch-up and visibility requirements.",
+                "An index entry can be useful for ranking even when its state is not the current authority."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What must happen before switching to the rebuilt index?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A search index is rebuilt in the background. During rebuild, customers update product titles and delist products. Old and new indexes are available separately.",
+            "walkthrough": [
+                "A bulk scan can miss newer changes if they are not replayed.",
+                "Consider the alternative “Drop the existing index then begin the rebuild”. This can interrupt all reads.",
+                "Which source determines current delisting? The authoritative product record or canonical visibility rule. Index lag may expose older state without a check."
+            ],
+            "expectedResult": "Confirm catch-up on intervening writes and verify expected results",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which metric directly shows the index is falling behind?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It measures freshness between systems.",
+                "Consider the alternative “Only the SQL table’s record count”. Counts can match despite stale fields."
+            ],
+            "expectedResult": "Age of the latest unprocessed update and end-to-end indexing lag",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What makes replay safer?",
+            "hint": "An index entry can be useful for ranking even when its state is not the current authority.",
+            "answer": "Idempotent updates keyed by stable product identity with version ordering where needed Retry and out-of-order events should not restore stale values.",
+            "options": [
+                [
+                    "Idempotent updates keyed by stable product identity with version ordering where needed",
+                    true,
+                    "Retry and out-of-order events should not restore stale values."
+                ],
+                [
+                    "Assign a new index identity for every retry",
+                    false,
+                    "That can create duplicates."
+                ],
+                [
+                    "Suppress delete events until the next full rebuild",
+                    false,
+                    "That can keep obsolete entries visible."
+                ]
+            ],
+            "context": "A search index is rebuilt in the background. During rebuild, customers update product titles and delist products. Old and new indexes are available separately."
+        },
+        {
+            "task": "The database commits a new title at 10:00:00 and search shows it at 10:00:04. What should a freshness test record?",
+            "hint": "It measures freshness between systems.",
+            "answer": "Record four seconds of search projection lag for the same ID. Compare it with the product’s allowed freshness window.",
+            "context": "A search index is rebuilt in the background. During rebuild, customers update product titles and delist products. Old and new indexes are available separately."
+        }
+    ],
+    "points": [
+        "Measure current query behavior and relevance requirements.",
+        "Evaluate a supported search adapter, define indexed fields and tenant filters, and build reliable reindex/update/delete workflows.",
+        "Keep the database authoritative, handle index lag and test permission changes, ranking and recovery."
+    ]
+}

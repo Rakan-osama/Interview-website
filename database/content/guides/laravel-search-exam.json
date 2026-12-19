@@ -1,0 +1,101 @@
+{
+    "source": "01M8WESVVKEH6RFT3EN8QM947H",
+    "intro": "Scout keeps a searchable representation of database-backed models. A queued index update can arrive after the SQL change. The search query can surface matching IDs, while the database and policy still decide whether an action may use the record.",
+    "prerequisite": "Treat the index as a derived view. Trace updates, deletions and tenant visibility while the search service lags behind the source.",
+    "previous": [
+        "search-integration-2",
+        "Review Search integration"
+    ],
+    "related": [
+        [
+            "search-integration-2",
+            "Search integration",
+            "Diagnose product search returning an outdated title after the DB update succeeds."
+        ]
+    ],
+    "advanced": {
+        "Can checkout trust a search result showing a product as available after SQL has unpublished it?": "Checkout validates state against the authoritative data. The stale search projection cannot approve an order or reservation.",
+        "Verification": "Describe how the catalog should handle updates, deletions, and a temporarily delayed search queue. Record authoritative changes in SQL, synchronize indexed state through the intended model or queue path, and reconcile missed updates by ID. Tolerate bounded search staleness while rechecking data for authoritative publishing decisions."
+    },
+    "ready": [
+        "Keep a catalog search useful when the index briefly contains records already changed in SQL.",
+        "Can checkout trust a search result showing a product as available after SQL has unpublished it?",
+        "What needs verification when changes are made through mass updates?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Keep a catalog search useful when the index briefly contains records already changed in SQL.",
+            "label": "Laravel Scout Exam in practice",
+            "walkthrough": [
+                "Search converges after indexing resumes. Checkout consults the authoritative product state and refuses an unpublished item even while the index is stale.",
+                "Queue health and index lag are measurable. Their absence does not establish that one stale result is still eligible for a purchase."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Where should the publish decision read current item visibility?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A question catalog uses Scout with an asynchronous driver. SQL changes item 44 visibility and removes item 45. Search stays stale for several seconds. Trainers can publish an item only if it is still visible.",
+            "walkthrough": [
+                "The index may still hold an old representation.",
+                "Consider the alternative “The cached Scout result only.”. Its visibility can lag a committed change.",
+                "Which observation measures whether a known change quickly became searchable? Time from durable write to the expected indexed state for the same ID. It measures application-to-index delay."
+            ],
+            "expectedResult": "The authoritative database under the application’s correct scope.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "How can recovery repair missing index updates?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The projection can be corrected to reflect current durable state.",
+                "Consider the alternative “Rebuild SQL from every current search result.”. The search index can be incomplete or stale."
+            ],
+            "expectedResult": "Replay or reconcile the index against authoritative records using stable IDs.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What needs verification when changes are made through mass updates?",
+            "hint": "Queue health and index lag are measurable. Their absence does not establish that one stale result is still eligible for a purchase.",
+            "answer": "Whether the chosen write path actually triggers the index synchronization required. Bulk mutations may bypass per-model events.",
+            "options": [
+                [
+                    "Whether the chosen write path actually triggers the index synchronization required.",
+                    true,
+                    "Bulk mutations may bypass per-model events."
+                ],
+                [
+                    "Only whether search pagination uses the same page size.",
+                    false,
+                    "Pagination does not emit model updates."
+                ],
+                [
+                    "Assume all SQL statements always trigger Scout indexing.",
+                    false,
+                    "Model event and database write paths differ."
+                ]
+            ],
+            "context": "A question catalog uses Scout with an asynchronous driver. SQL changes item 44 visibility and removes item 45. Search stays stale for several seconds. Trainers can publish an item only if it is still visible."
+        },
+        {
+            "task": "Give a fixture proving the publish rule during and after a stale Scout result.",
+            "hint": "The projection can be corrected to reflect current durable state.",
+            "answer": "Pause indexing, commit the SQL visibility change, and show search still contains the old record. Attempt to publish and verify the database rule rejects it. Resume indexing and check the result converges.",
+            "context": "A question catalog uses Scout with an asynchronous driver. SQL changes item 44 visibility and removes item 45. Search stays stale for several seconds. Trainers can publish an item only if it is still visible."
+        }
+    ],
+    "points": [
+        "A read model optimized for retrieval by filtered or ranked queries.",
+        "Elapsed time between a durable write and the corresponding search state.",
+        "The path that updates or removes a projected record."
+    ]
+}

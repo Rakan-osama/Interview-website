@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QNNQWB5EJZDVQ12E2MY",
+    "intro": "Readiness answers whether this replica should receive traffic now. Liveness answers whether the process needs a restart. A short dependency outage can make a replica unable to serve a route without implying that restarting the process will help.",
+    "prerequisite": "Check application code, configuration, cached artifacts and worker lifetimes together. Verify a real request after rollout before declaring success.",
+    "previous": [
+        "zero-downtime-deployment-3",
+        "Review Zero-downtime deployment"
+    ],
+    "related": [
+        [
+            "laravel-deployment-exam",
+            "Laravel Deployment Exam",
+            "Deploy compatible changes while refreshing workers and verifying the release’s user-facing behavior."
+        ],
+        [
+            "octane-worker-lifetime",
+            "Laravel Octane and request lifetime",
+            "Identify tenant data that escapes a request."
+        ],
+        [
+            "zero-downtime-deployment-3",
+            "Zero-downtime deployment",
+            "Write a rollout order that blocks bad replacements before healthy replicas are removed."
+        ]
+    ],
+    "advanced": {
+        "What should happen to a responsive replica that cannot use a database required by its routes?": "Fail readiness for those routes. Use a suitable liveness signal to distinguish temporary dependency loss from a stuck process.",
+        "Verification": "Design probes for an app that needs a database on critical routes. Keep liveness local to the process. For readiness, use a short timeout and check whether the app can serve its required routes. Confirm the infrastructure stops sending traffic on unready while reserving restarts for process failures."
+    },
+    "ready": [
+        "Choose probe behavior during a database interruption and a stuck process.",
+        "What should happen to a responsive replica that cannot use a database required by its routes?",
+        "Which outcome fits planned service-wide maintenance?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose probe behavior during a database interruption and a stuck process.",
+            "label": "Maintenance and health checks in practice",
+            "walkthrough": [
+                "A becomes ineligible for traffic according to the stated readiness policy. B fails liveness and can be restarted under supervisor policy.",
+                "Ask whether restarting this replica would repair the specific condition."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Why are the restarts unhelpful in this case?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A database outage causes every web pod to fail a probe that the supervisor treats as liveness. The supervisor restarts otherwise responsive processes every few seconds.",
+            "walkthrough": [
+                "The probe detects a dependency problem beyond that process.",
+                "Consider the alternative “The database is restarted with each web pod”. The stated database is shared and external.",
+                "Which probe best represents ability to serve database-dependent requests? Readiness with a bounded dependency check or equivalent status signal. Traffic eligibility can reflect serving capacity."
+            ],
+            "expectedResult": "Restarting a responsive web process cannot repair the shared database outage",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What confirms readiness recovers?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It verifies the actual recovery path.",
+                "Consider the alternative “Record that one supervisor log line says starting”. Startup does not establish traffic eligibility."
+            ],
+            "expectedResult": "Restore the dependency and observe traffic rejoin and representative valid requests succeed",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which outcome fits planned service-wide maintenance?",
+            "hint": "Ask whether restarting this replica would repair the specific condition.",
+            "answer": "A deliberate service-unavailable response according to the deployment policy Clients can distinguish temporary unavailability from success.",
+            "options": [
+                [
+                    "A deliberate service-unavailable response according to the deployment policy",
+                    true,
+                    "Clients can distinguish temporary unavailability from success."
+                ],
+                [
+                    "An empty successful response for every action",
+                    false,
+                    "It falsely reports success."
+                ],
+                [
+                    "A restart of every process on every probe",
+                    false,
+                    "That does not communicate controlled maintenance."
+                ]
+            ],
+            "context": "A database outage causes every web pod to fail a probe that the supervisor treats as liveness. The supervisor restarts otherwise responsive processes every few seconds."
+        },
+        {
+            "task": "The process is responsive but a required database is temporarily unreachable. Which probe should normally withdraw traffic without repeatedly killing that healthy process?",
+            "hint": "It verifies the actual recovery path.",
+            "answer": "Readiness can take the process out of traffic. Keep liveness focused on whether the process is running or stuck.",
+            "context": "A database outage causes every web pod to fail a probe that the supervisor treats as liveness. The supervisor restarts otherwise responsive processes every few seconds."
+        }
+    ],
+    "points": [
+        "Keep liveness cheap and focused on process health; use readiness for required service dependencies with bounded checks.",
+        "Drain traffic before incompatible work, account for queue worker behavior in maintenance mode and expose no secrets in health responses.",
+        "Monitor recovery and avoid restart loops from transient downstream failures."
+    ]
+}

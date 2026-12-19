@@ -1,0 +1,101 @@
+{
+    "source": "01M8WESVTNZ75KX7FJB347PX7P",
+    "intro": "A Laravel package can register bindings and publish configuration or migrations through its provider. Test the package at the boundaries your application depends on, including fresh installation, upgrade, and configuration overrides.",
+    "prerequisite": "Keep the host application contract explicit. Verify installation, default behavior, a customized configuration and compatibility after a dependency update.",
+    "previous": [
+        "package-evaluation-1",
+        "Review Package evaluation"
+    ],
+    "related": [
+        [
+            "package-evaluation-1",
+            "Package evaluation",
+            "Review two CSV packages for a large supported export job."
+        ]
+    ],
+    "advanced": {
+        "How do you integrate a discovered package without replacing the application's approved report store?": "Inspect when the package registers or resolves its service and use its documented extension point. Disable auto-discovery for that package if an explicit provider order is necessary. Test the resolved store, tenant scope and effective retention from an application boot.",
+        "Verification": "Describe the steps that would let the host app adopt version 2 with predictable configuration. Review provider and migration changes, pin the approved dependency, preserve the host configuration override, and run a rehearsal with existing data. Verify the selected binding and retention after application boot."
+    },
+    "ready": [
+        "Integrate a reporting package while preserving the application’s approved exporter implementation.",
+        "How do you integrate a discovered package without replacing the application's approved report store?",
+        "Which test catches an upgrade that breaks retained audit records?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Integrate a reporting package while preserving the application’s approved exporter implementation.",
+            "label": "Laravel Packages Exam in practice",
+            "walkthrough": [
+                "The app boots with the desired account-scoped ReportStore and intended retention value after installing or updating the package.",
+                "A successful Composer install only verifies dependency resolution. Provider resolution and schema behavior are application-level concerns."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What makes the package provider available during application startup?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A Laravel audit package is auto-discovered and ships a new database migration in version 2. The host app overrides its retention setting. Existing audit records must remain readable after upgrade.",
+            "walkthrough": [
+                "Laravel can register declared providers without manual registration.",
+                "Consider the alternative “The mere presence of an arbitrary PHP file under vendor.”. File placement alone does not register a provider.",
+                "What should determine the final retention value? The host app’s approved configuration override after package defaults merge. The effective settings must give the application control."
+            ],
+            "expectedResult": "The package discovery registration when it is enabled and the provider is declared.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which separation makes replacing a package service feasible?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The consuming feature need not instantiate vendor internals directly.",
+                "Consider the alternative “Copy the entire package into each controller.”. That duplicates implementation details."
+            ],
+            "expectedResult": "Depend on the supported application contract and register a deliberate binding.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which test catches an upgrade that breaks retained audit records?",
+            "hint": "A successful Composer install only verifies dependency resolution. Provider resolution and schema behavior are application-level concerns.",
+            "answer": "Upgrade an existing-version database fixture, then read representative historical records. A fresh empty installation cannot reveal compatibility with old data.",
+            "options": [
+                [
+                    "Upgrade an existing-version database fixture, then read representative historical records.",
+                    true,
+                    "A fresh empty installation cannot reveal compatibility with old data."
+                ],
+                [
+                    "Only run composer install on a clean project.",
+                    false,
+                    "That produces no historical records."
+                ],
+                [
+                    "Verify the old package README still exists.",
+                    false,
+                    "Documentation presence does not prove schema compatibility."
+                ]
+            ],
+            "context": "A Laravel audit package is auto-discovered and ships a new database migration in version 2. The host app overrides its retention setting. Existing audit records must remain readable after upgrade."
+        },
+        {
+            "task": "Give two tests for installation and upgrade of this audit package.",
+            "hint": "The consuming feature need not instantiate vendor internals directly.",
+            "answer": "Install into a clean fixture and verify defaults and overrides resolve as intended. Upgrade a fixture with records from version 1 and confirm old records remain readable with the expected retention policy.",
+            "context": "A Laravel audit package is auto-discovered and ships a new database migration in version 2. The host app overrides its retention setting. Existing audit records must remain readable after upgrade."
+        }
+    ],
+    "points": [
+        "A framework bootstrap component supplied by a dependency.",
+        "Automatic registration based on package metadata.",
+        "The host application’s chosen value for a package option."
+    ]
+}

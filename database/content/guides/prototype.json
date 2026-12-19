@@ -1,0 +1,118 @@
+{
+    "source": "01M7RMFKKKHZT2HGFRACD3BZSW",
+    "intro": "Prototype creates a new object from an existing configured example. PHP cloning copies properties shallowly by default. A mutable nested object is still shared unless the clone creates an independent copy or that nested state is intentionally immutable.",
+    "prerequisite": "Name the change the design must absorb. Compare the current implementation with the smallest alternative that isolates that change, including how many callers would need edits.",
+    "previous": [
+        "abstract-factory",
+        "Review Abstract Factory"
+    ],
+    "related": [
+        [
+            "singleton",
+            "Singleton and Why It Often Hurts",
+            "Keep two jobs? operation IDs independent while sharing a formatter."
+        ],
+        [
+            "factory-method",
+            "Factory Method",
+            "Select an export encoder in a subclass while keeping validation and file handling in the shared workflow."
+        ],
+        [
+            "builder",
+            "Builder",
+            "Validate the selected columns before constructing an export specification and isolate later builds."
+        ]
+    ],
+    "advanced": {
+        "Why did editing a cloned report's columns also change the accepted preset?": "Both objects still referred to the same ColumnList. Copy the mutable child in the clone hook or make it immutable. Keep intentionally shared services outside the deep copy."
+    },
+    "ready": [
+        "Clone a report preset without editing its original column selection.",
+        "Why did editing a cloned report's columns also change the accepted preset?",
+        "What could be intentionally shared?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Clone a report preset without editing its original column selection.",
+            "label": "Prototype in practice",
+            "walkthrough": [
+                "The initial version modifies the original whenever a clone changes its columns. The corrected version retains the same initial values with independent column ownership.",
+                "Inspect object identity inside the clone as well as the top-level copy."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which default explains the shared edits?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A preset clone copies a `Theme` that owns a mutable ColorPalette object. Customizing the palette on one clone must not change its prototype or another clone.",
+            "walkthrough": [
+                "A separate root does not automatically duplicate mutable children.",
+                "Consider the alternative “Clone returns the exact same top-level object in PHP”. It creates a distinct top-level object.",
+                "Which correction fits owned mutable child state? Clone the nested palette as part of the theme clone lifecycle. Each theme needs an independent owned palette."
+            ],
+            "expectedResult": "Cloning copies the properties shallowly, retaining the same nested object reference",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which verification exposes a shallow clone even when values initially match?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Copying initial values alone can appear correct.",
+                "Consider the alternative “Compare format and initial colors immediately after clone only”. Shallow and independent outputs can agree before mutation."
+            ],
+            "expectedResult": "Mutate a nested object after cloning and inspect prototype and sibling clone",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 16 so the program produces the target output. Clone a report preset without editing its original column selection.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfinal class ColumnList\n{\n    public function __construct(public array $names) {}\n}\nfinal class Preset\n{\n    public function __construct(public string $format, public ColumnList $columns) {}\n    public function __clone()\n    {\n        $this->columns = clone $this->columns;\n    }\n}\n/* TODO: restore the missing statement */\n$first = clone $base;\n$second = clone $base;\n$first->columns->names[] = 'name';\n$second->columns->names[] = 'date';\nforeach ([$base, $first, $second] as $preset) {\n    echo implode(',', $preset->columns->names), PHP_EOL;\n}",
+            "expected": "id\nid,name\nid,date",
+            "hint": "Inspect object identity inside the clone as well as the top-level copy.",
+            "answer": "Restore the statement on line 16 and trace its effect on the result. The initial version modifies the original whenever a clone changes its columns. The corrected version retains the same initial values with independent column ownership.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfinal class ColumnList\n{\n    public function __construct(public array $names) {}\n}\nfinal class Preset\n{\n    public function __construct(public string $format, public ColumnList $columns) {}\n    public function __clone()\n    {\n        $this->columns = clone $this->columns;\n    }\n}\n$base = new Preset('csv', new ColumnList(['id']));\n$first = clone $base;\n$second = clone $base;\n$first->columns->names[] = 'name';\n$second->columns->names[] = 'date';\nforeach ([$base, $first, $second] as $preset) {\n    echo implode(',', $preset->columns->names), PHP_EOL;\n}"
+        },
+        {
+            "task": "What could be intentionally shared?",
+            "hint": "Inspect object identity inside the clone as well as the top-level copy.",
+            "answer": "A truly immutable catalog lookup needed by every theme Shared immutable dependencies do not create mutation leakage.",
+            "options": [
+                [
+                    "A truly immutable catalog lookup needed by every theme",
+                    true,
+                    "Shared immutable dependencies do not create mutation leakage."
+                ],
+                [
+                    "An editable per-theme color selection",
+                    false,
+                    "It belongs to each preset instance."
+                ],
+                [
+                    "A per-user draft carrying mutable selections",
+                    false,
+                    "The caller expects independent drafts."
+                ]
+            ],
+            "context": "A preset clone copies a `Theme` that owns a mutable ColorPalette object. Customizing the palette on one clone must not change its prototype or another clone."
+        },
+        {
+            "task": "A clone adds total to its column selection. What two selections should a test assert if the original had only id?",
+            "hint": "Copying initial values alone can appear correct.",
+            "answer": "Original has id. Clone has id and total. Copy nested mutable state when needed.",
+            "context": "A preset clone copies a `Theme` that owns a mutable ColorPalette object. Customizing the palette on one clone must not change its prototype or another clone."
+        }
+    ],
+    "points": [
+        "Clone a preset that owns a mutable column list.",
+        "Implement `__clone()` to copy that owned object.",
+        "Both objects still referred to the same ColumnList."
+    ]
+}

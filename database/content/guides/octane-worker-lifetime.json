@@ -1,0 +1,90 @@
+{
+    "source": "supplemental:octane-worker-lifetime",
+    "intro": "A long-lived worker can serve independent requests using the same application instance.",
+    "prerequisite": "Check application code, configuration, cached artifacts and worker lifetimes together. Verify a real request after rollout before declaring success.",
+    "previous": [
+        "laravel-deployment-exam",
+        "Review Laravel Deployment Exam"
+    ],
+    "related": [
+        [
+            "laravel-deployment-exam",
+            "Laravel Deployment Exam",
+            "Deploy compatible changes while refreshing workers and verifying the release’s user-facing behavior."
+        ],
+        [
+            "maintenance-and-health-checks-5",
+            "Maintenance and health checks",
+            "Choose probe behavior during a database interruption and a stuck process."
+        ],
+        [
+            "zero-downtime-deployment-3",
+            "Zero-downtime deployment",
+            "Write a rollout order that blocks bad replacements before healthy replicas are removed."
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "Worker recycling reduces retained memory but cannot establish request isolation."
+    },
+    "ready": [
+        "Identify tenant data that escapes a request.",
+        "How would you test the fix?",
+        "Which request after an authenticated user exposes a missing reset?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Identify tenant data that escapes a request.",
+            "label": "Laravel Octane and request lifetime in practice",
+            "walkthrough": [
+                "An Octane worker boots Laravel once and handles multiple requests.",
+                "A singleton holding the first request can return stale headers or retain tenant data.",
+                "Pass the tenant ID to each operation or use a scoped binding."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "Stale identity",
+            "purpose": "A singleton stores tenant A during its first request.",
+            "language": "text",
+            "content": "Keep request data out of process-wide services.",
+            "expectedResult": "A later request could incorrectly see tenant A.",
+            "walkthrough": [
+                "A long-lived reference outlasts the original request.",
+                "Keep request data out of process-wide services."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "Scoped service",
+            "purpose": "Tenant B follows tenant A in the same worker.",
+            "language": "text",
+            "content": "Resolve tenant context for each lifecycle.",
+            "expectedResult": "B sees only B’s current context.",
+            "walkthrough": [
+                "A scoped instance or explicit parameter separates lifetimes.",
+                "Which request after an authenticated user exposes a missing reset? An anonymous request on the same worker must see no retained identity."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which request after an authenticated user exposes a missing reset?",
+            "hint": "Worker recycling reduces retained memory but cannot establish request isolation.",
+            "answer": "An anonymous request on the same worker must see no retained identity."
+        },
+        {
+            "task": "How would you test the fix?",
+            "hint": "Keep request data out of process-wide services.",
+            "answer": "Force sequential requests through the same worker. Alternate tenants and include an anonymous request. Check response data, cache keys and memory growth. Recycling workers bounds lifetime but cannot guarantee isolation."
+        }
+    ],
+    "points": [
+        "Keep request data out of process-wide services.",
+        "Resolve tenant context for each lifecycle.",
+        "Check application code, configuration, cached artifacts and worker lifetimes together. Verify a real request after rollout before declaring success."
+    ]
+}

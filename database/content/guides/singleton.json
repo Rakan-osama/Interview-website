@@ -1,0 +1,118 @@
+{
+    "source": "01M7RMFKM2D4WAYP2M93ZABFYX",
+    "intro": "A Singleton keeps one instance within a defined runtime scope. In a long-lived worker, that scope may last across multiple jobs. Share immutable configuration or a suitable service, and pass request-specific state on each invocation.",
+    "prerequisite": "Name the change the design must absorb. Compare the current implementation with the smallest alternative that isolates that change, including how many callers would need edits.",
+    "previous": [
+        "prototype",
+        "Review Prototype"
+    ],
+    "related": [
+        [
+            "factory-method",
+            "Factory Method",
+            "Select an export encoder in a subclass while keeping validation and file handling in the shared workflow."
+        ],
+        [
+            "builder",
+            "Builder",
+            "Validate the selected columns before constructing an export specification and isolate later builds."
+        ],
+        [
+            "bridge",
+            "Bridge",
+            "Use the chosen storage implementation from multiple report variants."
+        ]
+    ],
+    "advanced": {
+        "Can a shared formatter retain the ID of the first job it formats?": "The job ID belongs to each call. Pass it explicitly and avoid mutable request state on a process-wide object. In an application, prefer a container-managed lifetime or ordinary dependency injection where it makes tests and ownership clearer."
+    },
+    "ready": [
+        "Keep two jobs? operation IDs independent while sharing a formatter.",
+        "Can a shared formatter retain the ID of the first job it formats?",
+        "What approach helps test independent dependencies?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Keep two jobs? operation IDs independent while sharing a formatter.",
+            "label": "Singleton and Why It Often Hurts in practice",
+            "walkthrough": [
+                "The initial version writes every log entry with the first job ID. The corrected version uses each call’s own ID while retaining the same formatter instance.",
+                "A shared service does not need to store the mutable context of its previous caller."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What should change in the shared service?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A long-running job runner reuses a report service. The service stored the first output locale and applies it to subsequent jobs. Sharing a service must not change the caller’s locale.",
+            "walkthrough": [
+                "The shared object no longer owns another job’s preference.",
+                "Consider the alternative “Reuse the first locale as a global decision”. That violates subsequent callers’ intent.",
+                "What does process-local Singleton identity fail to establish? That separate processes share one instance or coordinate a shared event. The runtime scope does not extend across nodes."
+            ],
+            "expectedResult": "Accept locale per operation or inject correctly scoped state",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which regression tests the specific leak?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Both calls share the actual long-lived context.",
+                "Consider the alternative “Test each locale in separate fresh processes only”. That can hide reuse problems."
+            ],
+            "expectedResult": "Run jobs with two different locales consecutively in a single worker",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 11 so the program produces the target output. Keep two jobs? operation IDs independent while sharing a formatter.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfinal class Formatter\n{\n    private static ?self $instance = null;\n    private function __construct() {}\n    public static function instance(): self { return self::$instance ??= new self(); }\n    public function format(string $job, string $event): string\n    {\n        /* TODO: restore the missing statement */\n    }\n}\n$formatter = Formatter::instance();\n$one = $formatter->format('J1', 'start');\n$two = Formatter::instance()->format('J2', 'done');\necho $one, ' / ', $two, PHP_EOL;",
+            "expected": "J1:start / J2:done",
+            "hint": "A shared service does not need to store the mutable context of its previous caller.",
+            "answer": "Restore the statement on line 11 and trace its effect on the result. The initial version writes every log entry with the first job ID. The corrected version uses each call’s own ID while retaining the same formatter instance.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfinal class Formatter\n{\n    private static ?self $instance = null;\n    private function __construct() {}\n    public static function instance(): self { return self::$instance ??= new self(); }\n    public function format(string $job, string $event): string\n    {\n        return $job.':'.$event;\n    }\n}\n$formatter = Formatter::instance();\n$one = $formatter->format('J1', 'start');\n$two = Formatter::instance()->format('J2', 'done');\necho $one, ' / ', $two, PHP_EOL;"
+        },
+        {
+            "task": "What approach helps test independent dependencies?",
+            "hint": "A shared service does not need to store the mutable context of its previous caller.",
+            "answer": "Inject the dependency or bind it to an explicit application lifecycle The consumer can exercise a suitable test double or fresh scope.",
+            "options": [
+                [
+                    "Inject the dependency or bind it to an explicit application lifecycle",
+                    true,
+                    "The consumer can exercise a suitable test double or fresh scope."
+                ],
+                [
+                    "Make every dependency a permanent global",
+                    false,
+                    "Tests and callers become coupled to shared state."
+                ],
+                [
+                    "Use only real external services for every assertion",
+                    false,
+                    "That is not required by single-instance design."
+                ]
+            ],
+            "context": "A long-running job runner reuses a report service. The service stored the first output locale and applies it to subsequent jobs. Sharing a service must not change the caller’s locale."
+        },
+        {
+            "task": "Jobs A and B share a formatter. What operation IDs should their logs contain across two sequential runs in one worker?",
+            "hint": "Both calls share the actual long-lived context.",
+            "answer": "A logs A and B logs B. Pass the per-job identity explicitly.",
+            "context": "A long-running job runner reuses a report service. The service stored the first output locale and applies it to subsequent jobs. Sharing a service must not change the caller’s locale."
+        }
+    ],
+    "points": [
+        "Use the service for one job then immediately for another.",
+        "Remove the cached first-job identity from its formatting logic.",
+        "The job ID belongs to each call."
+    ]
+}
