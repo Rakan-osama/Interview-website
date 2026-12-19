@@ -1,0 +1,111 @@
+{
+    "source": "01M8WEMEE05KHBSWZYVEH6MM63",
+    "intro": "An authentication guard determines how Laravel identifies the caller. A provider supplies the users. Browser sessions and personal API tokens represent different ways of holding an authenticated identity.",
+    "prerequisite": "Identify the credential, the resolved identity and the permission being checked. Exercise signed-out, valid and revoked credentials separately.",
+    "previous": [
+        "sanctum-choices-0",
+        "Review Sanctum choices"
+    ],
+    "related": [
+        [
+            "sanctum-choices-0",
+            "Sanctum choices",
+            "Choose one supported strategy for each client and document where resource policy is enforced."
+        ],
+        [
+            "password-reset-tokens-4",
+            "Password reset tokens",
+            "Design one reset request response and single-use completion behavior."
+        ],
+        [
+            "login-and-session-fixation-1",
+            "Login and session fixation",
+            "Use the framework session API to rotate the identifier only when the simulated authentication result is successful."
+        ]
+    ],
+    "advanced": {
+        "How would you fix a login that authenticates credentials and redirects without regenerating the session ID?": "Regenerate the session after successful web login, keep failure behavior consistent, and test the real guard and session configuration. Route API calls through their intended authentication mechanism. Enforce authorization on the target resource in both cases.",
+        "Verification": "Design distinct login and revocation flows for the first-party SPA and the automation client. Use the first-party stateful session flow with the intended CSRF protections. Give automation its own scoped token. Revoke that token by identity and keep the user’s browser session independent."
+    },
+    "ready": [
+        "Make a web login renew session identity and handle web and API clients through their intended guards.",
+        "How would you fix a login that authenticates credentials and redirects without regenerating the session ID?",
+        "What should a browser session logout do?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Make a web login renew session identity and handle web and API clients through their intended guards.",
+            "label": "Laravel Authentication Exam in practice",
+            "walkthrough": [
+                "A successful browser login changes the session identifier. The authenticated account resolves correctly, and failed credentials create no logged-in identity.",
+                "The fact that a login produced a redirect is weaker evidence than the session and identity before and after."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What fits independent revocation for automation?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "The team provides a first-party SPA and a separate automation client. Browser credentials use a web guard and user provider. Revocation should stop the automation client without logging the person out of the SPA.",
+            "walkthrough": [
+                "The credential has its own lifecycle apart from the browser session.",
+                "Consider the alternative “Share the current browser session identifier.”. The credentials would be coupled.",
+                "What is the provider responsible for? Retrieving the user record for the authentication mechanism. User retrieval and credential context are distinct configuration concerns."
+            ],
+            "expectedResult": "Issue a separately revocable API token for the automation client.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "What happens to an explicitly revoked automation token on the next token-authenticated request?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The persisted token identity is no longer accepted.",
+                "Consider the alternative “Only its browser session gets renamed.”. The browser session is independent."
+            ],
+            "expectedResult": "The request cannot authenticate with that token.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should a browser session logout do?",
+            "hint": "The fact that a login produced a redirect is weaker evidence than the session and identity before and after.",
+            "answer": "Log the user out, invalidate the session, and regenerate the CSRF token. The prior authenticated state should no longer be usable.",
+            "options": [
+                [
+                    "Log the user out, invalidate the session, and regenerate the CSRF token.",
+                    true,
+                    "The prior authenticated state should no longer be usable."
+                ],
+                [
+                    "Delete all API tokens for the user unconditionally.",
+                    false,
+                    "That has wider impact than browser logout."
+                ],
+                [
+                    "Remove only the welcome message.",
+                    false,
+                    "That leaves the authenticated identity intact."
+                ]
+            ],
+            "context": "The team provides a first-party SPA and a separate automation client. Browser credentials use a web guard and user provider. Revocation should stop the automation client without logging the person out of the SPA."
+        },
+        {
+            "task": "Describe a test proving token revocation is effective and isolated.",
+            "hint": "The persisted token identity is no longer accepted.",
+            "answer": "Present a valid automation token and record an authenticated result. Revoke the token and repeat the request expecting it to fail authentication. Verify the existing browser cookie still reaches the web account.",
+            "context": "The team provides a first-party SPA and a separate automation client. Browser credentials use a web guard and user provider. Revocation should stop the automation client without logging the person out of the SPA."
+        }
+    ],
+    "points": [
+        "The mechanism Laravel uses to authenticate a request.",
+        "The strategy used to retrieve an authenticatable user.",
+        "Issuing a fresh authenticated session identifier at the login boundary."
+    ]
+}

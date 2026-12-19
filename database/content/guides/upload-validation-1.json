@@ -1,0 +1,107 @@
+{
+    "source": "01M7K34QMTN08D5HYJWN4FAARQ",
+    "intro": "Upload validation defines what the application accepts, including required size and media type. Laravel validates a file type using content-derived MIME information for file type rules. Additional checks can be required when a file must be successfully parsed.",
+    "prerequisite": "Separate the application’s file identity from the storage path. Check how a missing object, failed write and unauthorized read are reported.",
+    "related": [
+        [
+            "private-storage-downloads-0",
+            "Private storage downloads",
+            "Design the download boundary for a document whose access can be revoked at any time."
+        ],
+        [
+            "resource-cleanup-5",
+            "Resource cleanup",
+            "Close a temporary export stream even when encoding an item fails."
+        ],
+        [
+            "laravel-storage-exam",
+            "Laravel Filesystem Exam",
+            "Replace a public access path with a private, authorized download for uploaded invoices."
+        ]
+    ],
+    "advanced": {
+        "What tests distinguish upload validation from trusting a PDF filename?": "Test a readable PDF under 5 MiB, an oversized upload, non-PDF content with a PDF name and an invalid PDF. Keep the name only as display metadata. Verify failures create no active attachment and clean up any partial object.",
+        "Verification": "Write a short acceptance checklist for this avatar endpoint. Require exactly one image within the configured size, confirm its accepted type and readable dimensions, write a generated private key, and create the attachment only on success. Return a field error on rejection."
+    },
+    "ready": [
+        "Write upload acceptance criteria for meeting notes submitted as PDFs.",
+        "What tests distinguish upload validation from trusting a PDF filename?",
+        "What should happen if the decoder cannot read a file within the size limit?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Write upload acceptance criteria for meeting notes submitted as PDFs.",
+            "label": "Upload validation in practice",
+            "walkthrough": [
+                "Valid in-policy PDF is recorded under a generated key. Missing, oversized, wrong-type, and unreadable files are rejected with field feedback and no attachment record.",
+                "Check the requirement “readable” independently from naming and type detection."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which validation best matches the preview requirement?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A team accepts one small PNG avatar, stores it privately, and needs image dimensions to build a preview. The design treats the uploaded display filename as enough evidence of the image format.",
+            "walkthrough": [
+                "The preview needs an image the application can process.",
+                "Consider the alternative “Check the display filename only”. The name cannot establish the content or successful decoding.",
+                "Which value belongs in the storage record as the object key? An application-generated key for the accepted object. It is independent of user display filenames and naming collisions."
+            ],
+            "expectedResult": "Check size and image type, then verify a supported decoder reads the dimensions",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test verifies state after a rejected upload?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A validation response alone cannot prove cleanup.",
+                "Consider the alternative “Assert the documentation title includes PNG”. That only checks the text."
+            ],
+            "expectedResult": "Assert both the attachment table and storage lack a new accepted object",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should happen if the decoder cannot read a file within the size limit?",
+            "hint": "Check the requirement “readable” independently from naming and type detection.",
+            "answer": "Reject it with field feedback before creating the accepted attachment It cannot fulfill the explicit preview contract.",
+            "options": [
+                [
+                    "Reject it with field feedback before creating the accepted attachment",
+                    true,
+                    "It cannot fulfill the explicit preview contract."
+                ],
+                [
+                    "Accept it because size passed",
+                    false,
+                    "The checks cover different requirements."
+                ],
+                [
+                    "Create an active attachment and ask the client to repair it",
+                    false,
+                    "The service would then record something it cannot use."
+                ]
+            ],
+            "context": "A team accepts one small PNG avatar, stores it privately, and needs image dimensions to build a preview. The design treats the uploaded display filename as enough evidence of the image format."
+        },
+        {
+            "task": "A file is called notes.pdf but its bytes are not a PDF. What acceptance result should the test expect?",
+            "hint": "A validation response alone cannot prove cleanup.",
+            "answer": "Reject it. Verify file content with the configured type validation and preserve the upload size and storage constraints separately.",
+            "context": "A team accepts one small PNG avatar, stores it privately, and needs image dimensions to build a preview. The design treats the uploaded display filename as enough evidence of the image format."
+        }
+    ],
+    "points": [
+        "Validate size and inspected content type, restrict supported formats and generate server-side filenames.",
+        "Store outside executable directories on an appropriate disk, scan or re-encode where the threat model requires it, enforce quotas and test spoofed extensions, malformed files and oversized uploads.",
+        "Valid in-policy PDF is recorded under a generated key."
+    ]
+}

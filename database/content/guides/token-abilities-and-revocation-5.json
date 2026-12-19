@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QKM8Z9GN3XK326J66QM",
+    "intro": "A token ability states what that credential is permitted to request. The account, membership, and resource policy can change while the credential still exists.",
+    "prerequisite": "Write the actor, action and target resource as a single permission check. Test ownership and denied access independently of authentication.",
+    "previous": [
+        "roles-versus-permissions-3",
+        "Review Roles versus permissions"
+    ],
+    "related": [
+        [
+            "laravel-authorization-exam",
+            "Laravel Authorization Exam",
+            "Protect an invoice update so team roles cannot grant access to records from another team."
+        ],
+        [
+            "roles-versus-permissions-3",
+            "Roles versus permissions",
+            "Recognize the rename ability from the central role map instead of a hard-coded role name."
+        ],
+        [
+            "policies-and-gates-2",
+            "Policies and gates",
+            "Choose the correct policy or gate for editing a report and opening a support dashboard."
+        ]
+    ],
+    "advanced": {
+        "Can a report:read token still fetch workspace Q after current membership was removed?": "The resource policy denies access for Q. The credential may still be eligible for reports in workspaces where membership and permissions remain valid.",
+        "Verification": "Describe a complete authorization flow for machine credentials. Resolve the credential and active principal, require the operation ability, apply fresh membership and resource policy, and log a safe outcome. Define how credentials are revoked and how permission cache entries expire."
+    },
+    "ready": [
+        "Apply current account and resource decisions in addition to the token’s declared ability.",
+        "Can a report:read token still fetch workspace Q after current membership was removed?",
+        "What does explicit token revocation change?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Apply current account and resource decisions in addition to the token’s declared ability.",
+            "label": "Token abilities and revocation in practice",
+            "walkthrough": [
+                "The request to workspace Q is denied because current membership is missing despite the token ability.",
+                "The token’s declared ability and the resource’s current permission answer different questions."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which condition does asset:read represent?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An integration token has asset:read. The actor remains active, but access to project P was removed while access to Q remains.",
+            "walkthrough": [
+                "The credential scope is one part of the permission decision.",
+                "Consider the alternative “Guaranteed access to every project”. Project permissions still apply.",
+                "Where must the application look for P access now? The current project membership and resource policy. Membership can change after token issuance."
+            ],
+            "expectedResult": "A capability of that credential",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "What is the expected decision for reading P with the valid but insufficient token context?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Current project membership is missing.",
+                "Consider the alternative “Allow all projects because asset:read exists”. The ability is insufficient without resource permission."
+            ],
+            "expectedResult": "Deny access to P",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What does explicit token revocation change?",
+            "hint": "The token’s declared ability and the resource’s current permission answer different questions.",
+            "answer": "That credential no longer authenticates Revocation terminates the credential’s validity.",
+            "options": [
+                [
+                    "That credential no longer authenticates",
+                    true,
+                    "Revocation terminates the credential’s validity."
+                ],
+                [
+                    "All account memberships automatically disappear",
+                    false,
+                    "Credential status and memberships are separate."
+                ],
+                [
+                    "Every report is physically removed",
+                    false,
+                    "Data retention is unrelated to token validity."
+                ]
+            ],
+            "context": "An integration token has asset:read. The actor remains active, but access to project P was removed while access to Q remains."
+        },
+        {
+            "task": "A token still declares report:read after the actor loses access to the workspace. What should the next report request do?",
+            "hint": "Current project membership is missing.",
+            "answer": "Deny access to the workspace’s report even though the token still carries the ability. Both the token and current resource policy must allow the operation.",
+            "context": "An integration token has asset:read. The actor remains active, but access to project P was removed while access to Q remains."
+        }
+    ],
+    "points": [
+        "Check token ability plus current account and tenant membership and resource policy.",
+        "Revoke tokens on relevant security events, use appropriate expiry and record audited token lifecycle events.",
+        "The request to workspace Q is denied because current membership is missing despite the token ability."
+    ]
+}

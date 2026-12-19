@@ -1,0 +1,107 @@
+{
+    "source": "01M7K34QKC2WVH6VWS98THK8JD",
+    "intro": "A policy organizes decisions for a resource and action. A gate is useful for broader abilities without their own model. The endpoint still has to ask for the relevant decision.",
+    "prerequisite": "Write the actor, action and target resource as a single permission check. Test ownership and denied access independently of authentication.",
+    "related": [
+        [
+            "roles-versus-permissions-3",
+            "Roles versus permissions",
+            "Recognize the rename ability from the central role map instead of a hard-coded role name."
+        ],
+        [
+            "token-abilities-and-revocation-5",
+            "Token abilities and revocation",
+            "Apply current account and resource decisions in addition to the token’s declared ability."
+        ],
+        [
+            "laravel-authorization-exam",
+            "Laravel Authorization Exam",
+            "Protect an invoice update so team roles cannot grant access to records from another team."
+        ]
+    ],
+    "advanced": {
+        "How would Laravel express report editing and support dashboard access?": "Use a report policy for the editing action and a gate for the dashboard. Both use authorized current identity and context.",
+        "Verification": "Explain where to perform both checks in an application with a web and queued entry point. Resolve trusted identity and resource context at each applicable boundary, enforce the correct policy or gate before effects, and preserve the outcome via the action’s contract."
+    },
+    "ready": [
+        "Choose the correct policy or gate for editing a report and opening a support dashboard.",
+        "How would Laravel express report editing and support dashboard access?",
+        "Why use a test matrix rather than a single happy-path check?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose the correct policy or gate for editing a report and opening a support dashboard.",
+            "label": "Policies and gates in practice",
+            "walkthrough": [
+                "Report editing checks the in-scope report policy; dashboard access checks its named ability.",
+                "Decide whether each operation has a resource-specific subject."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which evaluation fits per-article update?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A content app has per-article editing and a global maintenance panel. It uses an authenticated principal in both workflows.",
+            "walkthrough": [
+                "The outcome can depend on the particular resource.",
+                "Consider the alternative “A global ability with no article context only”. The resource-specific rule needs the article.",
+                "Which evaluation fits a maintenance panel without a model? A named gate for the panel ability. The decision can be defined for the broader action."
+            ],
+            "expectedResult": "A policy decision for the resolved article",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "The actor can open maintenance but cannot update the article. What should an update request do?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The maintenance permission does not imply article update.",
+                "Consider the alternative “Update because any permission is enough”. The request needs the specified ability."
+            ],
+            "expectedResult": "Stop before modifying the article",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why use a test matrix rather than a single happy-path check?",
+            "hint": "Decide whether each operation has a resource-specific subject.",
+            "answer": "Different actor, action, and resource combinations should yield different authorized outcomes One successful case gives no evidence of denials.",
+            "options": [
+                [
+                    "Different actor, action, and resource combinations should yield different authorized outcomes",
+                    true,
+                    "One successful case gives no evidence of denials."
+                ],
+                [
+                    "Policy functions cannot have tests otherwise",
+                    false,
+                    "They can, but a matrix covers the meaningful boundaries."
+                ],
+                [
+                    "A denial must always return success",
+                    false,
+                    "That hides outcome semantics."
+                ]
+            ],
+            "context": "A content app has per-article editing and a global maintenance panel. It uses an authenticated principal in both workflows."
+        },
+        {
+            "task": "An editor can update report A but has no permission for report B. Which two update outcomes should the policy test assert?",
+            "hint": "The maintenance permission does not imply article update.",
+            "answer": "Allow the update to A and deny the update to B. Assert B’s stored content remains unchanged.",
+            "context": "A content app has per-article editing and a global maintenance panel. It uses an authenticated principal in both workflows."
+        }
+    ],
+    "points": [
+        "Use policies for resource actions and gates for broader abilities.",
+        "Resolve the resource in the correct tenant scope, check the authenticated actor against that resource and deny by default.",
+        "Test cross-user IDs, alternate verbs and bulk endpoints; authentication and opaque IDs do not prevent IDOR."
+    ]
+}

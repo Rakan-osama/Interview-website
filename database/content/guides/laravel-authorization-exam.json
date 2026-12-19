@@ -1,0 +1,111 @@
+{
+    "source": "01M8WEMEF4E2R1G2F0TDXA5YWB",
+    "intro": "Authentication identifies the user. A policy answers whether that user may take a specific action on a specific resource. Roles and token abilities are inputs to that decision.",
+    "prerequisite": "Write the actor, action and target resource as a single permission check. Test ownership and denied access independently of authentication.",
+    "previous": [
+        "token-abilities-and-revocation-5",
+        "Review Token abilities and revocation"
+    ],
+    "related": [
+        [
+            "token-abilities-and-revocation-5",
+            "Token abilities and revocation",
+            "Apply current account and resource decisions in addition to the token’s declared ability."
+        ],
+        [
+            "roles-versus-permissions-3",
+            "Roles versus permissions",
+            "Recognize the rename ability from the central role map instead of a hard-coded role name."
+        ],
+        [
+            "policies-and-gates-2",
+            "Policies and gates",
+            "Choose the correct policy or gate for editing a report and opening a support dashboard."
+        ]
+    ],
+    "advanced": {
+        "Which checks are missing from a policy that accepts any user with role manager?": "Verify the actor has active membership and the update ability in the invoice's team. A role held for another team cannot authorize this update.",
+        "Verification": "Design the policy boundary for a plan update by token or browser session. Authenticate the caller, require the appropriate token ability for token clients, then evaluate the policy against the actual plan and membership. Deny through the endpoint’s selected 403 or hiding-404 contract before starting side effects."
+    },
+    "ready": [
+        "Protect an invoice update so team roles cannot grant access to records from another team.",
+        "Which checks are missing from a policy that accepts any user with role manager?",
+        "What can Laravel use when the policy intentionally hides denied resource IDs?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Protect an invoice update so team roles cannot grant access to records from another team.",
+            "label": "Laravel Authorization Exam in practice",
+            "walkthrough": [
+                "A manager can modify an invoice in their own team. A manager for another team cannot cause a write.",
+                "A shared role name does not identify the tenant the role applies to."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What does billing:write by itself establish?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An authenticated client submits a change to a billing plan. It has the billing:write token ability. The user is a workspace A owner, while the requested plan belongs to B. Some routes hide inaccessible plan IDs.",
+            "walkthrough": [
+                "The model and tenant decision must still be evaluated.",
+                "Consider the alternative “That the client may modify every plan.”. The ability does not grant ownership.",
+                "Which facts should PlanPolicy use for the update decision? The authenticated user, target plan, and their workspace membership and permission. Permissions must be scoped to the actual resource."
+            ],
+            "expectedResult": "That the token passed the named ability check.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which assertion is critical after a denied billing write?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The authorization gate must precede effects.",
+                "Consider the alternative “The browser cannot display the edit button.”. An API caller can submit directly."
+            ],
+            "expectedResult": "No plan data or associated business side effects changed.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What can Laravel use when the policy intentionally hides denied resource IDs?",
+            "hint": "A shared role name does not identify the tenant the role applies to.",
+            "answer": "A denial represented as Not Found. A policy may use denyAsNotFound when that is the endpoint contract.",
+            "options": [
+                [
+                    "A denial represented as Not Found.",
+                    true,
+                    "A policy may use denyAsNotFound when that is the endpoint contract."
+                ],
+                [
+                    "A successful response with a fake plan.",
+                    false,
+                    "That produces misleading results."
+                ],
+                [
+                    "An unhandled runtime exception.",
+                    false,
+                    "Failure should be intentionally mapped."
+                ]
+            ],
+            "context": "An authenticated client submits a change to a billing plan. It has the billing:write token ability. The user is a workspace A owner, while the requested plan belongs to B. Some routes hide inaccessible plan IDs."
+        },
+        {
+            "task": "Build a minimal decision matrix for the plan update.",
+            "hint": "The authorization gate must precede effects.",
+            "answer": "Exercise an authorized owner, an owner from a different workspace, a viewer from the correct workspace, and a token missing the relevant ability. Assert status and persistence for each attempt.",
+            "context": "An authenticated client submits a change to a billing plan. It has the billing:write token ability. The user is a workspace A owner, while the requested plan belongs to B. Some routes hide inaccessible plan IDs."
+        }
+    ],
+    "points": [
+        "A class grouping decisions about actions on a model.",
+        "A named or model-related authorization check applied before an effect.",
+        "A constraint attached to a token that narrows permitted operations."
+    ]
+}

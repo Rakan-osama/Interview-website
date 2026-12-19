@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QMQKVYNR6M9HS9CJDTM",
+    "intro": "Private storage holds the bytes. A download handler decides whether the current user may receive those bytes. A temporary storage URL grants access until its expiry to whoever holds it, so its issuance belongs after the permission check.",
+    "prerequisite": "Separate the application’s file identity from the storage path. Check how a missing object, failed write and unauthorized read are reported.",
+    "previous": [
+        "upload-validation-1",
+        "Review Upload validation"
+    ],
+    "related": [
+        [
+            "resource-cleanup-5",
+            "Resource cleanup",
+            "Close a temporary export stream even when encoding an item fails."
+        ],
+        [
+            "laravel-storage-exam",
+            "Laravel Filesystem Exam",
+            "Replace a public access path with a private, authorized download for uploaded invoices."
+        ],
+        [
+            "upload-validation-1",
+            "Upload validation",
+            "Write upload acceptance criteria for meeting notes submitted as PDFs."
+        ]
+    ],
+    "advanced": {
+        "Why does a one-hour storage URL conflict with immediately revocable document access?": "The object store can honor the URL without rechecking the user's current role. Keep the object private and check current permission on each application download request. A short-lived URL may fit a different risk and latency contract.",
+        "Verification": "Explain your approach if the team needs large downloads and immediate revocation on new requests. Authorize each application request and stream without loading the whole file into memory. Consider an infrastructure-assisted streaming mechanism only if it preserves the requirement and the private-file boundary."
+    },
+    "ready": [
+        "Design the download boundary for a document whose access can be revoked at any time.",
+        "Why does a one-hour storage URL conflict with immediately revocable document access?",
+        "Where does the handler get the object key?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Design the download boundary for a document whose access can be revoked at any time.",
+            "label": "Private storage downloads in practice",
+            "walkthrough": [
+                "The endpoint checks current permission on every request and streams the stored document only when authorized.",
+                "Compare the lifetime of the temporary grant with the required revocation time."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Where should the access rule run for this requirement?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A finance portal promises access changes take effect on each new download. Object storage can create 15-minute temporary URLs. Managers can revoke a document reader during those 15 minutes.",
+            "walkthrough": [
+                "That route can observe the current permission.",
+                "Consider the alternative “Only when the file is uploaded”. Access can change after upload.",
+                "What does a temporary object URL represent? A time-limited access grant to its holder. The storage service can honor the grant independently until expiry."
+            ],
+            "expectedResult": "On each new application download request",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test exercises the revocation promise?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "This checks the decision after permission changes.",
+                "Consider the alternative “Check that the file extension is correct”. The extension does not determine who can download it."
+            ],
+            "expectedResult": "Allow a download, revoke assignment, and request again",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Where does the handler get the object key?",
+            "hint": "Compare the lifetime of the temporary grant with the required revocation time.",
+            "answer": "From the authorized document record The application ties the record to its intended stored object.",
+            "options": [
+                [
+                    "From the authorized document record",
+                    true,
+                    "The application ties the record to its intended stored object."
+                ],
+                [
+                    "From the title shown in the UI",
+                    false,
+                    "Titles need not be unique or stable."
+                ],
+                [
+                    "From the preferred filename for the download",
+                    false,
+                    "The display filename and storage identity have separate purposes."
+                ]
+            ],
+            "context": "A finance portal promises access changes take effect on each new download. Object storage can create 15-minute temporary URLs. Managers can revoke a document reader during those 15 minutes."
+        },
+        {
+            "task": "An agent loses document permission after requesting a download. What should happen at the next application-mediated download request?",
+            "hint": "This checks the decision after permission changes.",
+            "answer": "Recheck current permission and deny the request. Keep any independently usable storage URL within the documented short-lived exposure window.",
+            "context": "A finance portal promises access changes take effect on each new download. Object storage can create 15-minute temporary URLs. Managers can revoke a document reader during those 15 minutes."
+        }
+    ],
+    "points": [
+        "Store invoices on a private disk with non-user-controlled paths.",
+        "Authorize access to the owning invoice and stream a response or issue a short-lived scoped download URL.",
+        "Set appropriate headers, avoid path traversal and test cross-user access, expired links and missing files."
+    ]
+}

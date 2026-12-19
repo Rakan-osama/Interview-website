@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QKFBVJYDWM5HWQ07Z6N",
+    "intro": "A role groups abilities. An action should ask whether its ability is granted, because roles can evolve or share a permission.",
+    "prerequisite": "Write the actor, action and target resource as a single permission check. Test ownership and denied access independently of authentication.",
+    "previous": [
+        "policies-and-gates-2",
+        "Review Policies and gates"
+    ],
+    "related": [
+        [
+            "token-abilities-and-revocation-5",
+            "Token abilities and revocation",
+            "Apply current account and resource decisions in addition to the token’s declared ability."
+        ],
+        [
+            "laravel-authorization-exam",
+            "Laravel Authorization Exam",
+            "Protect an invoice update so team roles cannot grant access to records from another team."
+        ],
+        [
+            "policies-and-gates-2",
+            "Policies and gates",
+            "Choose the correct policy or gate for editing a report and opening a support dashboard."
+        ]
+    ],
+    "advanced": {
+        "Which decision changes when editors are granted rename along with leads?": "The mapped rename ability becomes true for both roles. A viewer remains denied, and a missing role grants nothing."
+    },
+    "ready": [
+        "Recognize the rename ability from the central role map instead of a hard-coded role name.",
+        "Which decision changes when editors are granted rename along with leads?",
+        "What should happen after revoking an ability?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Recognize the rename ability from the central role map instead of a hard-coded role name.",
+            "label": "Roles versus permissions in practice",
+            "walkthrough": [
+                "The initial version denies the editor action. The corrected version recognizes the editor’s explicit grant.",
+                "Match the required ability rather than one role name."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which check should read access ask for?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "BillingViewer and FinanceEditor can both read invoices, but only FinanceEditor has invoice.adjust. Resource policies must also enforce organization scope.",
+            "walkthrough": [
+                "The behavior is shared by both roles, and scope still applies.",
+                "Consider the alternative “Whether the role is exactly FinanceEditor”. That would reject another authorized role.",
+                "Where should role-to-ability mappings be kept? In an explicitly managed central mapping or permission store. Policy consumers can rely on one defined set of grants."
+            ],
+            "expectedResult": "The invoice.read ability and resource rule",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "BillingViewer is in the right organization and requests invoice.adjust. What should happen?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The role grants read rather than adjust.",
+                "Consider the alternative “Allow it because organization scope passed”. Scope alone does not provide the required ability."
+            ],
+            "expectedResult": "Deny the adjustment",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 6 so the program produces the target output. Recognize the rename ability from the central role map instead of a hard-coded role name.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction hasAbility(string $role, string $ability, array $roleGrants): bool\n{\n    /* TODO: restore the missing statement */\n}\n$roleGrants = ['editor' => ['rename'], 'lead' => ['rename', 'approve'], 'viewer' => ['read']];\nforeach (['editor', 'lead', 'viewer', 'unknown'] as $role) {\n    echo $role, ': ', hasAbility($role, 'rename', $roleGrants) ? 'allowed' : 'denied', PHP_EOL;\n}\n",
+            "expected": "editor: allowed\nlead: allowed\nviewer: denied\nunknown: denied",
+            "hint": "Match the required ability rather than one role name.",
+            "answer": "Restore the statement on line 6 and trace its effect on the result. The initial version denies the editor action. The corrected version recognizes the editor’s explicit grant.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction hasAbility(string $role, string $ability, array $roleGrants): bool\n{\n    return in_array($ability, $roleGrants[$role] ?? [], true);\n}\n$roleGrants = ['editor' => ['rename'], 'lead' => ['rename', 'approve'], 'viewer' => ['read']];\nforeach (['editor', 'lead', 'viewer', 'unknown'] as $role) {\n    echo $role, ': ', hasAbility($role, 'rename', $roleGrants) ? 'allowed' : 'denied', PHP_EOL;\n}\n"
+        },
+        {
+            "task": "What should happen after revoking an ability?",
+            "hint": "Match the required ability rather than one role name.",
+            "answer": "Update or invalidate any cached grants used by the policy The policy needs current permission state.",
+            "options": [
+                [
+                    "Update or invalidate any cached grants used by the policy",
+                    true,
+                    "The policy needs current permission state."
+                ],
+                [
+                    "Preserve the cached authorization permanently",
+                    false,
+                    "That would disregard the revoked grant."
+                ],
+                [
+                    "Delete unrelated invoice records",
+                    false,
+                    "Data removal is not required to revoke permission."
+                ]
+            ],
+            "context": "BillingViewer and FinanceEditor can both read invoices, but only FinanceEditor has invoice.adjust. Resource policies must also enforce organization scope."
+        },
+        {
+            "task": "A new role called support-editor is granted the rename ability by the role map. What should the rename authorization test expect?",
+            "hint": "The role grants read rather than adjust.",
+            "answer": "Allow the operation when the central policy grants rename and the resource boundary is satisfied. The new name should not need its own controller branch.",
+            "context": "BillingViewer and FinanceEditor can both read invoices, but only FinanceEditor has invoice.adjust. Resource policies must also enforce organization scope."
+        }
+    ],
+    "points": [
+        "Define explicit abilities and map roles to permissions centrally.",
+        "Enforce permissions and resource ownership through policies, scope by tenant where needed and invalidate permission caches after changes.",
+        "Test least privilege, revoked access and admin exceptions; avoid duplicating role strings throughout controllers."
+    ]
+}

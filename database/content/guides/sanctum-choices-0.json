@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QCFESQKRF0RP2CJARZC",
+    "intro": "Sanctum supports a browser session for first-party SPAs and API tokens for clients that cannot use that session. The choice follows the client and how credentials are stored and sent.",
+    "prerequisite": "Identify the credential, the resolved identity and the permission being checked. Exercise signed-out, valid and revoked credentials separately.",
+    "previous": [
+        "password-reset-tokens-4",
+        "Review Password reset tokens"
+    ],
+    "related": [
+        [
+            "laravel-authentication-exam",
+            "Laravel Authentication Exam",
+            "Make a web login renew session identity and handle web and API clients through their intended guards."
+        ],
+        [
+            "password-reset-tokens-4",
+            "Password reset tokens",
+            "Design one reset request response and single-use completion behavior."
+        ],
+        [
+            "login-and-session-fixation-1",
+            "Login and session fixation",
+            "Use the framework session API to rotate the identifier only when the simulated authentication result is successful."
+        ]
+    ],
+    "advanced": {
+        "How should a first-party SPA and a native client authenticate to the same application?": "Use Sanctum's stateful session flow and CSRF protection for the SPA. Use a revocable token with suitable abilities for the native client. Apply policy checks to resources for both clients. This is a Laravel design exercise independent of Backend Lab's current session-only setup.",
+        "Verification": "Propose one flow for each client and name their shared authorization boundary. Use the stateful session and supported CSRF handling for the first-party SPA. Issue a scoped, revocable token per scanner for native access. Run the location policy after authentication in both flows."
+    },
+    "ready": [
+        "Choose one supported strategy for each client and document where resource policy is enforced.",
+        "How should a first-party SPA and a native client authenticate to the same application?",
+        "What still controls access to one inventory location?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose one supported strategy for each client and document where resource policy is enforced.",
+            "label": "Sanctum choices in practice",
+            "walkthrough": [
+                "The browser uses the supported stateful SPA flow; mobile uses a scoped API token. Both routes check access to the requested resource.",
+                "Separate the browser’s existing session from the native app’s authentication state."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which credential fits the stated first-party SPA?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A first-party storefront SPA shares the site’s browser session. A native barcode scanner calls a small inventory API independently.",
+            "walkthrough": [
+                "The SPA can use the established cookie/session flow.",
+                "Consider the alternative “A token embedded in the build”. A static credential is shared rather than tied to the signed-in person.",
+                "Which credential fits the independent scanner integration? An individually issued, narrowly scoped API token. The client has no browser session and needs revocable API access."
+            ],
+            "expectedResult": "Its supported stateful browser session",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "A scanner’s token is revoked. What should a later inventory request with that credential do?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A revoked token no longer represents a valid credential.",
+                "Consider the alternative “Become a browser request automatically”. Revocation does not create a session."
+            ],
+            "expectedResult": "Fail authentication",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What still controls access to one inventory location?",
+            "hint": "Separate the browser’s existing session from the native app’s authentication state.",
+            "answer": "A server-side resource policy alongside authentication A valid credential identifies the caller but location access is a separate rule.",
+            "options": [
+                [
+                    "A server-side resource policy alongside authentication",
+                    true,
+                    "A valid credential identifies the caller but location access is a separate rule."
+                ],
+                [
+                    "Only the screen route on the client",
+                    false,
+                    "Client navigation does not enforce server access policy."
+                ],
+                [
+                    "The application theme",
+                    false,
+                    "This does not affect access rules."
+                ]
+            ],
+            "context": "A first-party storefront SPA shares the site’s browser session. A native barcode scanner calls a small inventory API independently."
+        },
+        {
+            "task": "A scheduled command has no interactive browser and needs read-only report access. Which credential should it present?",
+            "hint": "A revoked token no longer represents a valid credential.",
+            "answer": "Use a scoped service access credential approved for the reports API.",
+            "context": "A first-party storefront SPA shares the site’s browser session. A native barcode scanner calls a small inventory API independently."
+        }
+    ],
+    "points": [
+        "Use Sanctum stateful session cookies for a first-party SPA with configured stateful domains, credentialed requests and CSRF protection.",
+        "Use bearer tokens for mobile, protect transport with HTTPS, restrict abilities and enforce policies.",
+        "CORS controls browser access, not resource authorization."
+    ]
+}

@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QN43YKHZ1126RA93WJ3",
+    "intro": "A `finally` block runs when control leaves its matching `try`, whether work succeeds or an exception propagates. Acquire a resource before the protected work and release it once in `finally`. Preserve the original failure so callers can respond correctly.",
+    "prerequisite": "Separate the application’s file identity from the storage path. Check how a missing object, failed write and unauthorized read are reported.",
+    "previous": [
+        "private-storage-downloads-0",
+        "Review Private storage downloads"
+    ],
+    "related": [
+        [
+            "laravel-storage-exam",
+            "Laravel Filesystem Exam",
+            "Replace a public access path with a private, authorized download for uploaded invoices."
+        ],
+        [
+            "private-storage-downloads-0",
+            "Private storage downloads",
+            "Design the download boundary for a document whose access can be revoked at any time."
+        ],
+        [
+            "upload-validation-1",
+            "Upload validation",
+            "Write upload acceptance criteria for meeting notes submitted as PDFs."
+        ]
+    ],
+    "advanced": {
+        "Where should fclose run if validation or encoding fails before export completes?": "Place it in finally around the operations that use the stream, and document which component owns closing it. Avoid returning from finally so the original result or exception can reach the caller."
+    },
+    "ready": [
+        "Close a temporary export stream even when encoding an item fails.",
+        "Where should fclose run if validation or encoding fails before export completes?",
+        "What should a thrown export failure mean to the queue?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Close a temporary export stream even when encoding an item fails.",
+            "label": "Resource cleanup in practice",
+            "walkthrough": [
+                "The initial version leaves the failed stream open. The repair closes both streams and preserves the rejection.",
+                "Look for the release call that is skipped as soon as an exception interrupts the function."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Where should cleanup for the owned temporary file run?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A long-lived export worker creates a temporary file and may fail after writing one chunk. Successful jobs remove their temporary file. Failed jobs are accumulating files.",
+            "walkthrough": [
+                "Both early failures and successful completion leave the protected block.",
+                "Consider the alternative “Only after notifying the customer of success”. That misses the failed path.",
+                "Why avoid a `return` inside cleanup? It can override the original return or exception. Cleanup should preserve the work’s result for the caller."
+            ],
+            "expectedResult": "In `finally` around the work that uses the file",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which regression reproduces the leaked file path?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The old success-only cleanup misses this edge.",
+                "Consider the alternative “Only run an export when all rows are valid”. That does not exercise early exit."
+            ],
+            "expectedResult": "Inject an error after opening the file and check cleanup plus the propagated failure",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 6. Close a temporary export stream even when encoding an item fails.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction exportRow(mixed $stream, string $row): string\n{\n    if (true /* replace this condition */) {\n        throw new InvalidArgumentException('Writable stream required');\n    }\n    try {\n        if ($row === '') {\n            throw new DomainException('Row required');\n        }\n        if (fwrite($stream, $row) !== strlen($row) || !rewind($stream)) {\n            throw new RuntimeException('Could not write and rewind the export');\n        }\n        $contents = stream_get_contents($stream);\n        if ($contents === false) {\n            throw new RuntimeException('Could not read the export');\n        }\n\n        return $contents;\n    } finally {\n        fclose($stream);\n    }\n}\n\n$ok = fopen('php://temp', 'w+');\n$bad = fopen('php://temp', 'w+');\n$result = exportRow($ok, 'item:7');\ntry {\n    exportRow($bad, '');\n} catch (DomainException $error) {\n    echo json_encode([$result, $error->getMessage(), is_resource($ok), is_resource($bad)], JSON_THROW_ON_ERROR), PHP_EOL;\n}\n",
+            "expected": "[\"item:7\",\"Row required\",false,false]",
+            "hint": "Look for the release call that is skipped as soon as an exception interrupts the function.",
+            "answer": "The original condition is !is_resource($stream). The initial version leaves the failed stream open. The repair closes both streams and preserves the rejection.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction exportRow(mixed $stream, string $row): string\n{\n    if (!is_resource($stream)) {\n        throw new InvalidArgumentException('Writable stream required');\n    }\n    try {\n        if ($row === '') {\n            throw new DomainException('Row required');\n        }\n        if (fwrite($stream, $row) !== strlen($row) || !rewind($stream)) {\n            throw new RuntimeException('Could not write and rewind the export');\n        }\n        $contents = stream_get_contents($stream);\n        if ($contents === false) {\n            throw new RuntimeException('Could not read the export');\n        }\n\n        return $contents;\n    } finally {\n        fclose($stream);\n    }\n}\n\n$ok = fopen('php://temp', 'w+');\n$bad = fopen('php://temp', 'w+');\n$result = exportRow($ok, 'item:7');\ntry {\n    exportRow($bad, '');\n} catch (DomainException $error) {\n    echo json_encode([$result, $error->getMessage(), is_resource($ok), is_resource($bad)], JSON_THROW_ON_ERROR), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "What should a thrown export failure mean to the queue?",
+            "hint": "Look for the release call that is skipped as soon as an exception interrupts the function.",
+            "answer": "The caller still receives the failure and can apply its retry policy Closing the resource does not make the export successful.",
+            "options": [
+                [
+                    "The caller still receives the failure and can apply its retry policy",
+                    true,
+                    "Closing the resource does not make the export successful."
+                ],
+                [
+                    "The job is successful if deletion ran",
+                    false,
+                    "Cleanup and domain completion are separate outcomes."
+                ],
+                [
+                    "Every failed export must be retried forever",
+                    false,
+                    "Retry policy should distinguish failures and set a bound."
+                ]
+            ],
+            "context": "A long-lived export worker creates a temporary file and may fail after writing one chunk. Successful jobs remove their temporary file. Failed jobs are accumulating files."
+        },
+        {
+            "task": "Encoding one export item throws. What two things should the test assert about cleanup and the caller’s error?",
+            "hint": "The old success-only cleanup misses this edge.",
+            "answer": "Assert the temporary stream is closed and the original encoding error is available to the caller.",
+            "context": "A long-lived export worker creates a temporary file and may fail after writing one chunk. Successful jobs remove their temporary file. Failed jobs are accumulating files."
+        }
+    ],
+    "points": [
+        "Use generated scoped paths, close streams in finally and track export status and expiry.",
+        "Add a scheduled idempotent cleanup for orphaned/expired files and an object-storage lifecycle policy where appropriate.",
+        "Coordinate active downloads and retention requirements, monitor storage growth and test failed exports."
+    ]
+}
