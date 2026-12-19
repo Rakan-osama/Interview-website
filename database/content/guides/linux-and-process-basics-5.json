@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QRTYSW7190XZBFZZ4FM",
+    "intro": "A running process and a healthy worker are different observations. Look at queue progress, memory, process state, and supervisor history together. Use graceful replacement or documented operational controls before forcing termination.",
+    "prerequisite": "Start with one reproducible symptom and a known good revision. Follow a request identifier across logs and verify a proposed fix with the same input.",
+    "previous": [
+        "incident-mitigation-4",
+        "Review Incident mitigation"
+    ],
+    "related": [
+        [
+            "merge-rebase-and-conflicts-6",
+            "Merge, rebase and conflicts",
+            "Resolve overlapping changes to pricing and validation while preserving published ancestry."
+        ],
+        [
+            "trace-context-across-api-and-queue",
+            "Trace context across an API and queue worker",
+            "Pass the parent’s trace identity through the queue carrier so the worker span joins the same trace."
+        ],
+        [
+            "incident-mitigation-4",
+            "Incident mitigation",
+            "Choose a mitigation for a checkout incident affecting one newly enabled region."
+        ]
+    ],
+    "advanced": {
+        "A memory-limited worker dies during export and backlog later falls. Does that prove the export succeeded?": "It proves the replacement resumed processing, not the export outcome. Check the original job's delivery and completion record. If unacknowledged work retries, verify that its outputs and external actions are idempotent. Then investigate measured peak memory.",
+        "Verification": "Propose an evidence sequence after a worker replacement. Confirm the reason for exit, determine what happened to any in-flight job, and watch backlog, age, processing success and delivery outcomes after replacement."
+    },
+    "ready": [
+        "Explain a worker incident from queue symptoms and supervisor output.",
+        "A memory-limited worker dies during export and backlog later falls. Does that prove the export succeeded?",
+        "What should be verified before replaying the report?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Explain a worker incident from queue symptoms and supervisor output.",
+            "label": "Linux and process basics in practice",
+            "walkthrough": [
+                "The supervisor restarted the process and queue throughput recovered. The export outcome still needs reconciliation and the work may be retried.",
+                "A process ID change confirms replacement, while queue and application signals confirm progress."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which observation challenges “the worker is healthy”?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A report worker disappears, the supervisor starts a replacement, and the dashboard shows a flat queue depth. The oldest job age grows and the report has not been delivered.",
+            "walkthrough": [
+                "A worker can exist without useful progress.",
+                "Consider the alternative “The supervisor displays a new PID”. That establishes replacement, not job progress.",
+                "Which evidence helps determine why the old worker exited? Supervisor termination reason and resource telemetry. Together they distinguish expected restart from failure modes."
+            ],
+            "expectedResult": "Oldest-job age grows and the user-facing result remains missing",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "How can a fix be verified under load?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Process time and user outcomes both matter.",
+                "Consider the alternative “Only check the service can fork a process”. That exercises a narrow startup action."
+            ],
+            "expectedResult": "Exercise representative jobs and confirm resource bounds, job age, and correct effects",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should be verified before replaying the report?",
+            "hint": "A process ID change confirms replacement, while queue and application signals confirm progress.",
+            "answer": "Whether external delivery may have happened and how retry identity is preserved The worker can exit before recording its result.",
+            "options": [
+                [
+                    "Whether external delivery may have happened and how retry identity is preserved",
+                    true,
+                    "The worker can exit before recording its result."
+                ],
+                [
+                    "Whether the new PID is larger than the old one",
+                    false,
+                    "PID order does not determine delivery."
+                ],
+                [
+                    "Whether the output was formatted for a terminal",
+                    false,
+                    "Delivery state is the concern."
+                ]
+            ],
+            "context": "A report worker disappears, the supervisor starts a replacement, and the dashboard shows a flat queue depth. The oldest job age grows and the report has not been delivered."
+        },
+        {
+            "task": "The supervisor restarts crashed consumers and queue depth is still elevated. What should confirm processing recovered?",
+            "hint": "Process time and user outcomes both matter.",
+            "answer": "Completion throughput returns and the age of the oldest runnable work trends down.",
+            "context": "A report worker disappears, the supervisor starts a replacement, and the dashboard shows a flat queue depth. The oldest job age grows and the report has not been delivered."
+        }
+    ],
+    "points": [
+        "Inspect the actual process user/group, path ownership, directory traversal permissions, writable storage/cache paths and disk/inode capacity.",
+        "Apply least-privilege ownership/modes and deployment consistency, check relevant logs and test both web and queue contexts.",
+        "Do not solve the problem with world-writable permissions."
+    ]
+}

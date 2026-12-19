@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R138MSBK8HVX5DGVVXH",
+    "intro": "Average load hides bursts, and average latency hides slow users. A meaningful load test describes offered traffic, completion, error rate, percentiles, resource saturation, and queue recovery. An open-arrival model can expose overload that waiting clients otherwise mask.",
+    "prerequisite": "Use consistent units for traffic, concurrency and duration. Compare normal operation with a lost replica and identify when the service must shed work.",
+    "previous": [
+        "retry-amplification-2",
+        "Review Retry amplification"
+    ],
+    "related": [
+        [
+            "graceful-degradation-and-bulkheads-4",
+            "Graceful degradation and bulkheads",
+            "Protect checkout when a recommendation service becomes slow."
+        ],
+        [
+            "retry-amplification-2",
+            "Retry amplification",
+            "Stop an upstream retry wrapper from multiplying the leaf retry budget."
+        ],
+        [
+            "littles-law-with-assumptions-1",
+            "Little’s Law with assumptions",
+            "Estimate in-flight work and identify when a growing backlog invalidates the quick estimate."
+        ]
+    ],
+    "advanced": {
+        "Does a lower mean in the burst run show that the service meets its performance target?": "The burst misses: nine percent of requests error and p99 is 3.1 seconds. Those exceed the stated error and latency thresholds. The steady run meets the reported latency and error thresholds, but result correctness still needs independent evidence.",
+        "Verification": "Design a staged load test for the stated service. Use representative traffic at steady, peak, and recovery phases. Control arrival model, compare offered and completed rates, and collect correctness, latency distributions, resource usage, and backlog age."
+    },
+    "ready": [
+        "Review two load runs where the faster mean hides worse tail behavior.",
+        "Does a lower mean in the burst run show that the service meets its performance target?",
+        "Which signal shows recovery after a burst?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Review two load runs where the faster mean hides worse tail behavior.",
+            "label": "Load test beyond the average in practice",
+            "walkthrough": [
+                "The burst fails both tail and error goals despite its lower mean. Recovery duration should be reported alongside the burst.",
+                "Fast failures can reduce mean response time without providing any successful service."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which report matters if the requirement is p99 below one second?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A throughput trial reports 400 attempted requests/s, an average latency below target, p99 at four seconds, and 7% failures. Another trial uses a closed set of clients that send one operation only after the previous response.",
+            "walkthrough": [
+                "A low mean cannot override the specified tail measure.",
+                "Consider the alternative “The mean proves the p99 is acceptable”. They describe different parts of the distribution.",
+                "What behavior of the closed client model can conceal overload? Offered arrivals can drop automatically as responses slow. Waiting clients send fewer subsequent requests."
+            ],
+            "expectedResult": "The p99 of four seconds fails the target",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should be included in correctness reporting?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Both successful throughput and failed demand matter.",
+                "Consider the alternative “Only completed 2xx responses”. This can hide errors and dropped work."
+            ],
+            "expectedResult": "Actual good responses and rejected, incorrect, or timed-out attempts",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which signal shows recovery after a burst?",
+            "hint": "Fast failures can reduce mean response time without providing any successful service.",
+            "answer": "Backlog and oldest-job age return to baseline under normal arrivals This measures whether queued excess work cleared.",
+            "options": [
+                [
+                    "Backlog and oldest-job age return to baseline under normal arrivals",
+                    true,
+                    "This measures whether queued excess work cleared."
+                ],
+                [
+                    "The load test stopped producing log lines",
+                    false,
+                    "That does not show the app is healthy."
+                ],
+                [
+                    "The test title no longer says burst",
+                    false,
+                    "Naming is not evidence."
+                ]
+            ],
+            "context": "A throughput trial reports 400 attempted requests/s, an average latency below target, p99 at four seconds, and 7% failures. Another trial uses a closed set of clients that send one operation only after the previous response."
+        },
+        {
+            "task": "A run has a lower mean response time but many instant 503 responses. What metrics should determine whether it improved?",
+            "hint": "Both successful throughput and failed demand matter.",
+            "answer": "Compare success or error rate and the latency distribution for the relevant successful requests. Fast failed responses can lower the overall mean.",
+            "context": "A throughput trial reports 400 attempted requests/s, an average latency below target, p99 at four seconds, and 7% failures. Another trial uses a closed set of clients that send one operation only after the previous response."
+        }
+    ],
+    "points": [
+        "Include burst, sustained, hot-key/tenant and recovery workloads with representative data and dependencies.",
+        "Measure tail latency, errors, queue age and resource saturation, define stop conditions and headroom, and compare arrival versus completion rates.",
+        "Test graceful degradation and validate bottleneck hypotheses before changing capacity."
+    ]
+}

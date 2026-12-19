@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QRNYFMTFGCSM6Y3ZMQ4",
+    "intro": "Incident mitigation reduces harm while the cause may still be uncertain. Use evidence to choose a reversible action. Confirm user impact recedes, then investigate remaining causes and turn findings into owned follow-up work.",
+    "prerequisite": "Start with one reproducible symptom and a known good revision. Follow a request identifier across logs and verify a proposed fix with the same input.",
+    "previous": [
+        "code-review-3",
+        "Review Code review"
+    ],
+    "related": [
+        [
+            "linux-and-process-basics-5",
+            "Linux and process basics",
+            "Explain a worker incident from queue symptoms and supervisor output."
+        ],
+        [
+            "merge-rebase-and-conflicts-6",
+            "Merge, rebase and conflicts",
+            "Resolve overlapping changes to pricing and validation while preserving published ancestry."
+        ],
+        [
+            "trace-context-across-api-and-queue",
+            "Trace context across an API and queue worker",
+            "Pass the parent’s trace identity through the queue carrier so the worker span joins the same trace."
+        ]
+    ],
+    "advanced": {
+        "Why can a global success metric hide a severe regional checkout regression?": "High-volume unaffected regions mask the failing cohort. Disable the new feature for the affected region if rollback is safe, monitor local success and in-flight work, and record the change and evidence. Investigate before re-enabling.",
+        "Verification": "Write a short incident update for operational readers. State affected cohort and observed severity, identify incident ownership, note the scoped flag change, and name the metric used to verify recovery and when the next update is due."
+    },
+    "ready": [
+        "Choose a mitigation for a checkout incident affecting one newly enabled region.",
+        "Why can a global success metric hide a severe regional checkout regression?",
+        "What evidence shows recovery?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose a mitigation for a checkout incident affecting one newly enabled region.",
+            "label": "Incident mitigation in practice",
+            "walkthrough": [
+                "Disable the new feature for the affected cohort, monitor EU success, and retain incident evidence for follow-up.",
+                "A global average can hide a large regression in a smaller group."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which metric best captures immediate impact?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A new card form reduces checkout success only for mobile iOS. The release has a client-specific disable flag. Overall checkout remains above the aggregate alert threshold.",
+            "walkthrough": [
+                "Aggregate traffic can hide harm to one smaller group.",
+                "Consider the alternative “Only the global average”. That can be dominated by unaffected clients.",
+                "What mitigation is smallest under these constraints? Disable the new card form for affected clients and monitor behavior. The scoped flag is reversible and keeps unrelated release effects."
+            ],
+            "expectedResult": "Checkout success segmented by client and release cohort",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What action belongs after stabilization?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Stabilization and prevention are separate steps.",
+                "Consider the alternative “Declare the flag switch proved the only cause”. The mitigation provides evidence but can leave other contributing factors open."
+            ],
+            "expectedResult": "Investigate and document contributing factors with owned preventative changes",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What evidence shows recovery?",
+            "hint": "A global average can hide a large regression in a smaller group.",
+            "answer": "Affected-cohort completion returns near baseline while error and retry signals stabilize It checks user outcomes rather than just configuration.",
+            "options": [
+                [
+                    "Affected-cohort completion returns near baseline while error and retry signals stabilize",
+                    true,
+                    "It checks user outcomes rather than just configuration."
+                ],
+                [
+                    "The release flag is off in one screenshot",
+                    false,
+                    "That does not establish the customer result."
+                ],
+                [
+                    "One engineer’s test succeeds once",
+                    false,
+                    "A single success is weaker than cohort recovery."
+                ]
+            ],
+            "context": "A new card form reduces checkout success only for mobile iOS. The release has a client-specific disable flag. Overall checkout remains above the aggregate alert threshold."
+        },
+        {
+            "task": "Errors increase only in a region enabled by the most recent change. Which toggle can limit impact without disabling healthy checkout?",
+            "hint": "Stabilization and prevention are separate steps.",
+            "answer": "Disable the new feature or traffic route only in the affected region if supported.",
+            "context": "A new card form reduces checkout success only for mobile iOS. The release has a client-specific disable flag. Overall checkout remains above the aggregate alert threshold."
+        }
+    ],
+    "points": [
+        "Assess user impact and correlate with the release, then use a safe rollback or feature disablement if compatibility permits.",
+        "Preserve evidence, avoid destructive database reversal, communicate status and monitor recovery.",
+        "Follow with root-cause analysis, a regression test and preventive action; prefer reversible mitigations under uncertainty."
+    ]
+}

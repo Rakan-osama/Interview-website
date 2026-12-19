@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QRZXGDZA2NDDQKAKGFK",
+    "intro": "Merge preserves the source commit identities and can create a commit with two parents. Rebase replays a commit sequence on a new base and creates new commit IDs. Conflict resolution must preserve the intended behavior from both sides.",
+    "prerequisite": "Start with one reproducible symptom and a known good revision. Follow a request identifier across logs and verify a proposed fix with the same input.",
+    "previous": [
+        "linux-and-process-basics-5",
+        "Review Linux and process basics"
+    ],
+    "related": [
+        [
+            "trace-context-across-api-and-queue",
+            "Trace context across an API and queue worker",
+            "Pass the parent’s trace identity through the queue carrier so the worker span joins the same trace."
+        ],
+        [
+            "linux-and-process-basics-5",
+            "Linux and process basics",
+            "Explain a worker incident from queue symptoms and supervisor output."
+        ],
+        [
+            "incident-mitigation-4",
+            "Incident mitigation",
+            "Choose a mitigation for a checkout incident affecting one newly enabled region."
+        ]
+    ],
+    "advanced": {
+        "How do you combine published validation work with main's pricing fix without rewriting colleagues' ancestry?": "Merge the branches and resolve the overlapping function to validate before calculation and round the final fee once. Verify both invariants and confirm both histories are reachable from the result.",
+        "Verification": "Explain the integration decision for the shared branch. Use a merge so published ancestry is preserved. Review the overlapping formatter edits and combine locale resolution with context-appropriate rendering before running both changes’ tests."
+    },
+    "ready": [
+        "Resolve overlapping changes to pricing and validation while preserving published ancestry.",
+        "How do you combine published validation work with main's pricing fix without rewriting colleagues' ancestry?",
+        "When is rebase a reasonable alternative?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Resolve overlapping changes to pricing and validation while preserving published ancestry.",
+            "label": "Merge, rebase and conflicts in practice",
+            "walkthrough": [
+                "Both published commits remain ancestors of the integration and the resolved file implements both contracts.",
+                "The team’s dependency on the published commit identity matters separately from whether the final code is correct."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which integration choice retains both original commit identities?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Two commits change the same email formatter. The published topic adds locale selection, while main adds escaping for plain-text rendering in HTML. Reviewers are based on the published topic commit.",
+            "walkthrough": [
+                "Both original sides remain in the integration ancestry.",
+                "Consider the alternative “Rebase the published topic and require new commit IDs”. That rewrites the topic commits.",
+                "What should the resolved formatter preserve? Locale selection and appropriate text escaping. Both changes express separate behavior contracts."
+            ],
+            "expectedResult": "Merge the shared histories and resolve the conflict",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which evidence proves both behavior changes survived?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A combined fixture exercises both requirements.",
+                "Consider the alternative “Count conflict marker lines before editing”. That alone does not validate the resolution."
+            ],
+            "expectedResult": "Render a non-default locale with punctuation requiring plain-text HTML handling",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "When is rebase a reasonable alternative?",
+            "hint": "The team’s dependency on the published commit identity matters separately from whether the final code is correct.",
+            "answer": "For deliberate updating of a private branch whose commits can be replaced Unpublished history can often be rewritten safely.",
+            "options": [
+                [
+                    "For deliberate updating of a private branch whose commits can be replaced",
+                    true,
+                    "Unpublished history can often be rewritten safely."
+                ],
+                [
+                    "When every published commit must retain its exact identity",
+                    false,
+                    "Rebase creates new commit identities for replayed commits."
+                ],
+                [
+                    "When it is important that conflict resolution needs no review",
+                    false,
+                    "Rebase can still produce meaningful conflicts."
+                ]
+            ],
+            "context": "Two commits change the same email formatter. The published topic adds locale selection, while main adds escaping for plain-text rendering in HTML. Reviewers are based on the published topic commit."
+        },
+        {
+            "task": "One shared branch tightens validation and another corrects the price formula in the same function. Which two checks should pass after resolving the overlap?",
+            "hint": "A combined fixture exercises both requirements.",
+            "answer": "The invalid input is still rejected and a valid input uses the corrected price.",
+            "context": "Two commits change the same email formatter. The published topic adds locale selection, while main adds escaping for plain-text rendering in HTML. Reviewers are based on the published topic commit."
+        }
+    ],
+    "points": [
+        "Use merge to preserve shared history or rebase appropriate local feature history for a linear sequence.",
+        "Avoid rewriting shared commits without coordination.",
+        "Inspect both changes and surrounding behavior, resolve deliberately, review the final diff and run relevant tests before continuing or pushing."
+    ]
+}

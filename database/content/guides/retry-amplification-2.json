@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34R0ZXSGBZEYB8DPE3X6E",
+    "intro": "Retries at several layers multiply their maximum attempts. If each of three layers can make three tries, one call can become 27 leaf attempts. Choose a retry owner and cap timing and total work.",
+    "prerequisite": "Use consistent units for traffic, concurrency and duration. Compare normal operation with a lost replica and identify when the service must shed work.",
+    "previous": [
+        "littles-law-with-assumptions-1",
+        "Review Little’s Law with assumptions"
+    ],
+    "related": [
+        [
+            "load-test-beyond-the-average-3",
+            "Load test beyond the average",
+            "Review two load runs where the faster mean hides worse tail behavior."
+        ],
+        [
+            "graceful-degradation-and-bulkheads-4",
+            "Graceful degradation and bulkheads",
+            "Protect checkout when a recommendation service becomes slow."
+        ],
+        [
+            "littles-law-with-assumptions-1",
+            "Little’s Law with assumptions",
+            "Estimate in-flight work and identify when a growing backlog invalidates the quick estimate."
+        ]
+    ],
+    "advanced": {
+        "How does three attempts per layer across three layers become 27 calls?": "Every upstream attempt reruns all of the downstream attempts on persistent failure. Delegate retry to one layer with a limited budget, then stop on success, permanent failure or deadline. Apply backoff and jitter where delay is appropriate."
+    },
+    "ready": [
+        "Stop an upstream retry wrapper from multiplying the leaf retry budget.",
+        "How does three attempts per layer across three layers become 27 calls?",
+        "Which failures should the retry owner select?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Stop an upstream retry wrapper from multiplying the leaf retry budget.",
+            "label": "Retry amplification in practice",
+            "walkthrough": [
+                "The initial version allows 27 leaf attempts during an outage. The corrected version limits them to 3.",
+                "The `attempt` helper may call its input multiple times. Count nested uses."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What maximum leaf-attempt count does this create?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An HTTP gateway, application, and database adapter each permits a maximum of two attempts on retryable failures. Assume all downstream attempts fail.",
+            "walkthrough": [
+                "Each independent limit multiplies the nested work: 2×2×2.",
+                "Consider the alternative “6”. Adding the counts ignores nested retries.",
+                "How does jitter help retry backoff? It spreads retry times so clients are less likely to retry in lockstep. This lowers burst synchronization."
+            ],
+            "expectedResult": "8",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What shows retries are worsening an incident?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Extra attempts add load without restoring good outcomes.",
+                "Consider the alternative “The request URL is unchanged”. URL stability is expected across attempts."
+            ],
+            "expectedResult": "Leaf request volume rises while useful successes fall and overload grows",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 7. Stop an upstream retry wrapper from multiplying the leaf retry budget.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction request(callable $leaf): bool\n{\n    for ($attempt = 1; $attempt <= 3; $attempt++) {\n        if (false /* replace this condition */) {\n            return true;\n        }\n    }\n\n    return false;\n}\n\nforeach ([0, 2] as $successAt) {\n    $calls = 0;\n    $success = request(static function () use (&$calls, $successAt): bool {\n        return ++$calls === $successAt;\n    });\n    echo json_encode([$success, $calls], JSON_THROW_ON_ERROR), PHP_EOL;\n}\n",
+            "expected": "[false,3]\n[true,2]",
+            "hint": "The `attempt` helper may call its input multiple times. Count nested uses.",
+            "answer": "The original condition is $leaf(). The initial version allows 27 leaf attempts during an outage. The corrected version limits them to 3.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction request(callable $leaf): bool\n{\n    for ($attempt = 1; $attempt <= 3; $attempt++) {\n        if ($leaf()) {\n            return true;\n        }\n    }\n\n    return false;\n}\n\nforeach ([0, 2] as $successAt) {\n    $calls = 0;\n    $success = request(static function () use (&$calls, $successAt): bool {\n        return ++$calls === $successAt;\n    });\n    echo json_encode([$success, $calls], JSON_THROW_ON_ERROR), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "Which failures should the retry owner select?",
+            "hint": "The `attempt` helper may call its input multiple times. Count nested uses.",
+            "answer": "Only documented transient cases where repeating is safe and useful within the deadline Some failures are permanent or could duplicate effects.",
+            "options": [
+                [
+                    "Only documented transient cases where repeating is safe and useful within the deadline",
+                    true,
+                    "Some failures are permanent or could duplicate effects."
+                ],
+                [
+                    "Every 4xx and 5xx without exception",
+                    false,
+                    "Failure types differ in recoverability and safety."
+                ],
+                [
+                    "Only successes",
+                    false,
+                    "A success should usually stop retrying."
+                ]
+            ],
+            "context": "An HTTP gateway, application, and database adapter each permits a maximum of two attempts on retryable failures. Assume all downstream attempts fail."
+        },
+        {
+            "task": "One user request reaches an unavailable downstream service through two retrying layers. What should a failure test count?",
+            "hint": "Extra attempts add load without restoring good outcomes.",
+            "answer": "Count downstream attempts for the single user request and assert a fixed upper bound. Also check elapsed time against the caller’s deadline.",
+            "context": "An HTTP gateway, application, and database adapter each permits a maximum of two attempts on retryable failures. Assume all downstream attempts fail."
+        }
+    ],
+    "points": [
+        "Count attempts across layers and establish an end-to-end retry/deadline budget with clear ownership.",
+        "Retry only appropriate transient failures, add jitter and backpressure, and protect dependencies with limits or isolation.",
+        "Ensure writes are safe to retry and monitor amplification; blindly increasing timeouts or retries worsens saturation."
+    ]
+}

@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QRJE69R3XFTJ70NHJBQ",
+    "intro": "A useful review comment identifies an observable consequence and proposes a check. Read the contract, inspect a case where the patch can change it, then distinguish a behavior blocker from optional formatting feedback.",
+    "prerequisite": "Start with one reproducible symptom and a known good revision. Follow a request identifier across logs and verify a proposed fix with the same input.",
+    "previous": [
+        "git-revert-versus-reset-2",
+        "Review Git revert versus reset"
+    ],
+    "related": [
+        [
+            "incident-mitigation-4",
+            "Incident mitigation",
+            "Choose a mitigation for a checkout incident affecting one newly enabled region."
+        ],
+        [
+            "linux-and-process-basics-5",
+            "Linux and process basics",
+            "Explain a worker incident from queue symptoms and supervisor output."
+        ],
+        [
+            "merge-rebase-and-conflicts-6",
+            "Merge, rebase and conflicts",
+            "Resolve overlapping changes to pricing and validation while preserving published ancestry."
+        ]
+    ],
+    "advanced": {
+        "Why does a count test with an invalid row only at the end miss this defect?": "Returning early at the end yields the same result as skipping the invalid row. Put a valid row after the invalid one and assert the final total. Use continue or a positive condition inside the loop."
+    },
+    "ready": [
+        "Review a batch counter whose early return skips valid later rows.",
+        "Why does a count test with an invalid row only at the end miss this defect?",
+        "What must the repaired result verify?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Review a batch counter whose early return skips valid later rows.",
+            "label": "Code review in practice",
+            "walkthrough": [
+                "The initial version stops at the first invalid row. The repair skips only that row and processes the rest.",
+                "Consider how `return` and `continue` affect code after this line."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which comment identifies a behavior blocker?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A CSV import promises to report invalid rows and keep going. The patch returns immediately when email validation fails. The only test imports a file containing valid records.",
+            "walkthrough": [
+                "It identifies the affected user outcome and location.",
+                "Consider the alternative “The test file name has two underscores”. The contract failure has higher consequence.",
+                "Which test makes the consequence visible? Import a valid row, an invalid row, and another valid row. The trailing expected result distinguishes skip from early return."
+            ],
+            "expectedResult": "An invalid middle row stops processing, so later valid records are missing",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "How should a separate naming suggestion be handled?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The author can distinguish blocking from optional feedback.",
+                "Consider the alternative “Present it as the only blocking issue”. That leaves the substantive regression unresolved."
+            ],
+            "expectedResult": "State it as optional if it does not affect the contract",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 9. Review a batch counter whose early return skips valid later rows.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction countValid(array $rows): int\n{\n    $count = 0;\n    foreach ($rows as $row) {\n        $sku = $row['sku'] ?? null;\n        if (false /* replace this condition */) {\n            continue;\n        }\n        $count++;\n    }\n\n    return $count;\n}\n\n$cases = [\n    [['sku' => 'X'], ['sku' => ''], ['sku' => 'Z']],\n    [['sku' => ' '], []],\n    [],\n];\nforeach ($cases as $rows) {\n    echo countValid($rows), PHP_EOL;\n}\n",
+            "expected": "2\n0\n0",
+            "hint": "Consider how `return` and `continue` affect code after this line.",
+            "answer": "The original condition is !is_string($sku) || trim($sku) === ''. The initial version stops at the first invalid row. The repair skips only that row and processes the rest.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction countValid(array $rows): int\n{\n    $count = 0;\n    foreach ($rows as $row) {\n        $sku = $row['sku'] ?? null;\n        if (!is_string($sku) || trim($sku) === '') {\n            continue;\n        }\n        $count++;\n    }\n\n    return $count;\n}\n\n$cases = [\n    [['sku' => 'X'], ['sku' => ''], ['sku' => 'Z']],\n    [['sku' => ' '], []],\n    [],\n];\nforeach ($cases as $rows) {\n    echo countValid($rows), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "What must the repaired result verify?",
+            "hint": "Consider how `return` and `continue` affect code after this line.",
+            "answer": "Both valid rows are imported and the invalid row is reported according to policy It checks continuation and error feedback.",
+            "options": [
+                [
+                    "Both valid rows are imported and the invalid row is reported according to policy",
+                    true,
+                    "It checks continuation and error feedback."
+                ],
+                [
+                    "The patch deletes all invalid input before any reporting",
+                    false,
+                    "The reported invalid row is required."
+                ],
+                [
+                    "The entire operation returns success with no inspectable state",
+                    false,
+                    "That cannot show whether rows were omitted."
+                ]
+            ],
+            "context": "A CSV import promises to report invalid rows and keep going. The patch returns immediately when email validation fails. The only test imports a file containing valid records."
+        },
+        {
+            "task": "A batch receives valid row A, invalid B, and valid C. Which rows should a skip-invalid implementation count?",
+            "hint": "The author can distinguish blocking from optional feedback.",
+            "answer": "Count A and C. Skip B and move to the next iteration.",
+            "context": "A CSV import promises to report invalid rows and keep going. The patch returns immediately when email validation fails. The only test imports a file containing valid records."
+        }
+    ],
+    "points": [
+        "Check requirements, authorization, validation, data constraints, transactions, query cost and failure/retry paths.",
+        "Review migrations and deployment compatibility, meaningful tests and observability.",
+        "Ask for a concrete example and trade-off rationale; avoid turning optional style preferences into blockers for unrelated code."
+    ]
+}

@@ -1,0 +1,118 @@
+{
+    "source": "01M8W3M62M8YN1E8KYDCSH9XTP",
+    "intro": "Trace context lets a worker continue a trace that started in an API request. Treat queue metadata as the propagation carrier and use a maintained propagator in real integrations.",
+    "prerequisite": "Start with one reproducible symptom and a known good revision. Follow a request identifier across logs and verify a proposed fix with the same input.",
+    "previous": [
+        "merge-rebase-and-conflicts-6",
+        "Review Merge, rebase and conflicts"
+    ],
+    "related": [
+        [
+            "merge-rebase-and-conflicts-6",
+            "Merge, rebase and conflicts",
+            "Resolve overlapping changes to pricing and validation while preserving published ancestry."
+        ],
+        [
+            "linux-and-process-basics-5",
+            "Linux and process basics",
+            "Explain a worker incident from queue symptoms and supervisor output."
+        ],
+        [
+            "incident-mitigation-4",
+            "Incident mitigation",
+            "Choose a mitigation for a checkout incident affecting one newly enabled region."
+        ]
+    ],
+    "advanced": {
+        "Why might an API span and its job appear in separate traces, and how do you verify propagation?": "Use the tracing SDK's configured propagator at enqueue and consume. Verify in a fake carrier that the existing trace ID is preserved and that the instrumentation records the producer context as a parent or link as appropriate. Start a new trace if valid context is absent."
+    },
+    "ready": [
+        "Pass the parent’s trace identity through the queue carrier so the worker span joins the same trace.",
+        "Why might an API span and its job appear in separate traces, and how do you verify propagation?",
+        "What should the consumer do before processing?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Pass the parent’s trace identity through the queue carrier so the worker span joins the same trace.",
+            "label": "Trace context across an API and queue worker in practice",
+            "walkthrough": [
+                "The initial version joins a new trace. The corrected version joins the API trace and records its parent span.",
+                "Giving every processing span a fresh trace root by default makes successful work appear disconnected from the initiating request."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Where is the continuity lost?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An API publishes an export job under trace T4. The captured queue headers omit propagation context. The worker reports a new root span in trace T9.",
+            "walkthrough": [
+                "The worker cannot infer the API trace from an independent process.",
+                "Consider the alternative “In the public filename of the export”. The filename is unrelated to propagation.",
+                "What should the producer do? Inject the current context into the supported message carrier. That makes the trace identity available at consumption."
+            ],
+            "expectedResult": "At the message handoff, where propagation context is absent",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "In this parent/child exercise, what should the fixed worker report?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The trace ID is shared while each span retains its own identity.",
+                "Consider the alternative “Trace T9 recreated on every call”. That repeats the missing-propagation symptom."
+            ],
+            "expectedResult": "Trace T4 with its own worker span and the intended parent reference",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 8 so the program produces the target output. Pass the parent’s trace identity through the queue carrier so the worker span joins the same trace.",
+            "code": "<?php\ndeclare(strict_types=1);\n\n// The value below represents a W3C traceparent emitted by a configured SDK.\n// This fixture checks transport only. Let the SDK validate and extract context.\n$traceparent = '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01';\n$message = ['body' => ['id' => 19], 'headers' => ['traceparent' => $traceparent]];\n/* TODO: restore the missing statement */\n\necho $received['headers']['traceparent'], PHP_EOL;\necho 'Record: ', $received['body']['id'], PHP_EOL;\necho (['headers' => []]['headers']['traceparent'] ?? 'No parent context'), PHP_EOL;\n",
+            "expected": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01\nRecord: 19\nNo parent context",
+            "hint": "Giving every processing span a fresh trace root by default makes successful work appear disconnected from the initiating request.",
+            "answer": "Restore the statement on line 8 and trace its effect on the result. The initial version joins a new trace. The corrected version joins the API trace and records its parent span.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\n// The value below represents a W3C traceparent emitted by a configured SDK.\n// This fixture checks transport only. Let the SDK validate and extract context.\n$traceparent = '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01';\n$message = ['body' => ['id' => 19], 'headers' => ['traceparent' => $traceparent]];\n$received = json_decode(json_encode($message, JSON_THROW_ON_ERROR), true, flags: JSON_THROW_ON_ERROR);\n\necho $received['headers']['traceparent'], PHP_EOL;\necho 'Record: ', $received['body']['id'], PHP_EOL;\necho (['headers' => []]['headers']['traceparent'] ?? 'No parent context'), PHP_EOL;\n"
+        },
+        {
+            "task": "What should the consumer do before processing?",
+            "hint": "Giving every processing span a fresh trace root by default makes successful work appear disconnected from the initiating request.",
+            "answer": "Extract the context with the supported propagator and establish its processing span The processing span then has an explicit trace relationship.",
+            "options": [
+                [
+                    "Extract the context with the supported propagator and establish its processing span",
+                    true,
+                    "The processing span then has an explicit trace relationship."
+                ],
+                [
+                    "Use the latest trace from another job in memory",
+                    false,
+                    "That could join unrelated work."
+                ],
+                [
+                    "Assume the producer context globally persists",
+                    false,
+                    "Process boundaries do not share in-memory request context."
+                ]
+            ],
+            "context": "An API publishes an export job under trace T4. The captured queue headers omit propagation context. The worker reports a new root span in trace T9."
+        },
+        {
+            "task": "The producer put its trace context on the message. What trace ID should the consumer span have after extracting that context?",
+            "hint": "The trace ID is shared while each span retains its own identity.",
+            "answer": "Use the same trace ID as the producer context and create a distinct consumer span.",
+            "context": "An API publishes an export job under trace T4. The captured queue headers omit propagation context. The worker reports a new root span in trace T9."
+        }
+    ],
+    "points": [
+        "Use the instrumentation SDK to inject the producer context into the queue message metadata.",
+        "At the worker, extract that context before starting the processing span and follow the messaging convention for a parent or span link.",
+        "Keep stable business correlation separately and avoid embedding protected payload or credential data in tracing metadata."
+    ]
+}

@@ -1,0 +1,115 @@
+{
+    "source": "01M7K34R0N802YVPGZXM4GHMRZ",
+    "intro": "A service-level indicator measures a user-relevant outcome. An objective specifies the target and measurement window. Define good and eligible events so fast errors, partial results, and synthetic traffic have deliberate treatment.",
+    "prerequisite": "Use consistent units for traffic, concurrency and duration. Compare normal operation with a lost replica and identify when the service must shed work.",
+    "related": [
+        [
+            "littles-law-with-assumptions-1",
+            "Little’s Law with assumptions",
+            "Estimate in-flight work and identify when a growing backlog invalidates the quick estimate."
+        ],
+        [
+            "retry-amplification-2",
+            "Retry amplification",
+            "Stop an upstream retry wrapper from multiplying the leaf retry budget."
+        ],
+        [
+            "load-test-beyond-the-average-3",
+            "Load test beyond the average",
+            "Review two load runs where the faster mean hides worse tail behavior."
+        ]
+    ],
+    "advanced": {
+        "Did 198,800 good events out of 200,000 meet a 99.5% target?": "No. The observed good rate is 99.4%. The allowed bad count is 1,000 and the observed bad count is 1,200. Track bad events by failure type to find where the budget went.",
+        "Verification": "Write an SLI and SLO statement for shipment lookup. Count eligible real lookup attempts and those returning correct data within 300 ms. Target at least 99.9% good over the agreed rolling window, with explicit eligibility and exclusions."
+    },
+    "ready": [
+        "Write an SLO for checkout confirmation using order results and elapsed time.",
+        "Did 198,800 good events out of 200,000 meet a 99.5% target?",
+        "Should an incorrect result returned in 60 ms count as good?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Write an SLO for checkout confirmation using order results and elapsed time.",
+            "label": "Define a useful SLO in practice",
+            "walkthrough": [
+                "99.4% good means 1,200 bad. At 99.5%, the budget is 1,000 bad events, so this population exceeds it by 200.",
+                "Use the same eligible denominator for the observed ratio and the budget."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "How many bad events are allowed at this volume?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A completed shipment lookup counts as good only if it returns the correct result in 300 ms. A window contains 50,000 eligible requests and 49,920 good ones. Target is 99.9%.",
+            "walkthrough": [
+                "0.1% of 50,000 equals 50.",
+                "Consider the alternative “80”. That is the observed bad count.",
+                "By how many events did the service exceed the budget? 30. 80 bad minus 50 allowed is 30."
+            ],
+            "expectedResult": "50",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which window definition must be fixed to interpret compliance?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The target only has meaning for a defined measurement interval and population.",
+                "Consider the alternative “The chart line width only”. Display style does not define the window."
+            ],
+            "expectedResult": "The period and treatment of eligible attempts across that period",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 6 so the program produces the target output. Write an SLO for checkout confirmation using order results and elapsed time.",
+            "code": "<?php\ndeclare(strict_types=1);\n\n$total = 200000;\n$good = 198800;\n/* TODO: restore the missing statement */\n$bad = $total - $good;\nprintf(\"Good: %.1f%%\\nAllowed bad: %d\\nObserved bad: %d\\n\", 100 * $good / $total, $allowedBad, $bad);\necho $bad <= $allowedBad ? 'Met' : 'Missed', PHP_EOL;\n",
+            "expected": "Good: 99.4%\nAllowed bad: 1000\nObserved bad: 1200\nMissed",
+            "hint": "Use the same eligible denominator for the observed ratio and the budget.",
+            "answer": "Restore the statement on line 6 and trace its effect on the result. 99.4% good means 1,200 bad. At 99.5%, the budget is 1,000 bad events, so this population exceeds it by 200.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\n$total = 200000;\n$good = 198800;\n$allowedBad = intdiv($total, 200);\n$bad = $total - $good;\nprintf(\"Good: %.1f%%\\nAllowed bad: %d\\nObserved bad: %d\\n\", 100 * $good / $total, $allowedBad, $bad);\necho $bad <= $allowedBad ? 'Met' : 'Missed', PHP_EOL;\n"
+        },
+        {
+            "task": "Should an incorrect result returned in 60 ms count as good?",
+            "hint": "Use the same eligible denominator for the observed ratio and the budget.",
+            "answer": "No, correctness and timing must both pass A fast wrong result fails the user outcome.",
+            "options": [
+                [
+                    "No, correctness and timing must both pass",
+                    true,
+                    "A fast wrong result fails the user outcome."
+                ],
+                [
+                    "Yes because the latency goal passed",
+                    false,
+                    "The contract also requires the correct result."
+                ],
+                [
+                    "Exclude it automatically from all measurements",
+                    false,
+                    "It is an eligible failure under the stated policy."
+                ]
+            ],
+            "context": "A completed shipment lookup counts as good only if it returns the correct result in 300 ms. A window contains 50,000 eligible requests and 49,920 good ones. Target is 99.9%."
+        },
+        {
+            "task": "A checkout times out with no confirmation. How should it count in a success-within-deadline service indicator?",
+            "hint": "The target only has meaning for a defined measurement interval and population.",
+            "answer": "Include it in eligible attempts and exclude it from successful on-time confirmations. Discarding it would overstate reliability.",
+            "context": "A completed shipment lookup counts as good only if it returns the correct result in 300 ms. A window contains 50,000 eligible requests and 49,920 good ones. Target is 99.9%."
+        }
+    ],
+    "points": [
+        "Define eligible checkout attempts and a good event including correct outcome and latency policy.",
+        "Set a justified target over a window, calculate error budget and monitor burn rate.",
+        "Distinguish internal SLO from external SLA obligations and report exclusions transparently; CPU uptime alone cannot measure checkout success."
+    ]
+}

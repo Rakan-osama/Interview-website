@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R1618CYVRJ10ABZ86C1",
+    "intro": "A bulkhead isolates resources so one class of work cannot consume every worker or connection. Graceful degradation preserves the critical operation by limiting an optional feature and communicating what was omitted.",
+    "prerequisite": "Use consistent units for traffic, concurrency and duration. Compare normal operation with a lost replica and identify when the service must shed work.",
+    "previous": [
+        "load-test-beyond-the-average-3",
+        "Review Load test beyond the average"
+    ],
+    "related": [
+        [
+            "load-test-beyond-the-average-3",
+            "Load test beyond the average",
+            "Review two load runs where the faster mean hides worse tail behavior."
+        ],
+        [
+            "retry-amplification-2",
+            "Retry amplification",
+            "Stop an upstream retry wrapper from multiplying the leaf retry budget."
+        ],
+        [
+            "littles-law-with-assumptions-1",
+            "Little’s Law with assumptions",
+            "Estimate in-flight work and identify when a growing backlog invalidates the quick estimate."
+        ]
+    ],
+    "advanced": {
+        "How can checkout continue when recommendations occupy their available slots?": "Give the optional work a small independent concurrency and time budget and omit recommendations on overload. Reserve capacity for required checkout work. Exercise the fallback under a slow dependency and verify order commits.",
+        "Verification": "Design bulkheads and a fallback for the booking feature. Reserve or separate connection capacity, cap concurrent optional work, and apply a short timeout with a defined fallback. Verify the mutation still uses its required reservation path."
+    },
+    "ready": [
+        "Protect checkout when a recommendation service becomes slow.",
+        "How can checkout continue when recommendations occupy their available slots?",
+        "What is a useful limit of bulkheads?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Protect checkout when a recommendation service becomes slow.",
+            "label": "Graceful degradation and bulkheads in practice",
+            "walkthrough": [
+                "Checkout keeps capacity for required work. Recommendation failures omit optional content under a clear fallback. Order persistence still has to succeed.",
+                "Preserve the critical outcome while limiting optional work close to the constrained resource."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which change isolates the required call?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A booking service calls an optional similarity service for suggestions. A required reservation call shares its connection pool. The suggestion service slows down enough to consume the pool.",
+            "walkthrough": [
+                "Optional work can no longer take all required capacity.",
+                "Consider the alternative “Make every optional call wait forever”. That holds resources longer during failure.",
+                "What should happen when the optional budget is exhausted? Omit or serve a documented fallback for suggestions. Reservation can still meet its contract."
+            ],
+            "expectedResult": "Separate bounded resource allocations for reservation and suggestion traffic",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which drill exercises overload confinement?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The result shows whether saturation reaches the critical path.",
+                "Consider the alternative “Check that optional calls succeed when no traffic exists”. The contention mechanism is absent."
+            ],
+            "expectedResult": "Stall optional calls under realistic traffic and measure required success and latency",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What is a useful limit of bulkheads?",
+            "hint": "Preserve the critical outcome while limiting optional work close to the constrained resource.",
+            "answer": "They protect shared capacity only at the boundaries actually isolated Another shared dependency can still become a bottleneck.",
+            "options": [
+                [
+                    "They protect shared capacity only at the boundaries actually isolated",
+                    true,
+                    "Another shared dependency can still become a bottleneck."
+                ],
+                [
+                    "They guarantee every downstream service remains healthy",
+                    false,
+                    "Isolation reduces spread but does not repair external failures."
+                ],
+                [
+                    "They remove the need to measure traffic",
+                    false,
+                    "Resources still need sizing."
+                ]
+            ],
+            "context": "A booking service calls an optional similarity service for suggestions. A required reservation call shares its connection pool. The suggestion service slows down enough to consume the pool."
+        },
+        {
+            "task": "A slow recommendation dependency recovers. What should you observe before restoring normal recommendation traffic?",
+            "hint": "The result shows whether saturation reaches the critical path.",
+            "answer": "Controlled probes succeed within the deadline. Increase traffic gradually while monitoring checkout latency and dependency errors.",
+            "context": "A booking service calls an optional similarity service for suggestions. A required reservation call shares its connection pool. The suggestion service slows down enough to consume the pool."
+        }
+    ],
+    "points": [
+        "Isolate report resources, cap concurrency and enforce short deadlines with bounded safe retries.",
+        "Return a documented pending/partial/unavailable outcome or approved stale result, protect checkout capacity and alert on user impact.",
+        "Plan controlled recovery/replay and test the outage path; fallback must preserve domain truth."
+    ]
+}

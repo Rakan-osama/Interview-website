@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R0R6ER64JH8S3TV3BDK",
+    "intro": "Little’s Law relates long-run averages at a stable system boundary: average items in the system equals throughput times average time in the system. Use consistent units and the same population for all three values.",
+    "prerequisite": "Use consistent units for traffic, concurrency and duration. Compare normal operation with a lost replica and identify when the service must shed work.",
+    "previous": [
+        "define-a-useful-slo-0",
+        "Review Define a useful SLO"
+    ],
+    "related": [
+        [
+            "retry-amplification-2",
+            "Retry amplification",
+            "Stop an upstream retry wrapper from multiplying the leaf retry budget."
+        ],
+        [
+            "load-test-beyond-the-average-3",
+            "Load test beyond the average",
+            "Review two load runs where the faster mean hides worse tail behavior."
+        ],
+        [
+            "graceful-degradation-and-bulkheads-4",
+            "Graceful degradation and bulkheads",
+            "Protect checkout when a recommendation service becomes slow."
+        ]
+    ],
+    "advanced": {
+        "What does 120 completions per second at 250 ms mean residence time imply?": "About 30 requests inside the measured boundary on average. When arrivals become 180 per second and completions stay 120, the backlog grows about 60 per second, assuming no abandonment. Measure time and queue occupancy over comparable boundaries.",
+        "Verification": "Derive the estimate and state the assumptions. Multiply consistent steady throughput by mean elapsed time at the same boundary. Confirm that the observed window does not contain growing backlog and that the same eligible events are counted."
+    },
+    "ready": [
+        "Estimate in-flight work and identify when a growing backlog invalidates the quick estimate.",
+        "What does 120 completions per second at 250 ms mean residence time imply?",
+        "What signals instability in a measurement interval?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Estimate in-flight work and identify when a growing backlog invalidates the quick estimate.",
+            "label": "Little’s Law with assumptions in practice",
+            "walkthrough": [
+                "The stable system averages about 30 requests in flight. The accumulating phase needs a separate backlog analysis.",
+                "Use mean time and check the system boundary before multiplying."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What is the estimated mean number in the system?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A booking API completes 80 requests per second in a settled interval. Mean end-to-end elapsed time is 0.4 seconds and p95 is 1.1 seconds.",
+            "walkthrough": [
+                "80 per second times 0.4 seconds gives 32 in-flight requests.",
+                "Consider the alternative “88”. That incorrectly substitutes p95 for the mean.",
+                "If measuring only the waiting line, what time metric should be used? Mean time spent waiting in that line. The time boundary must match the counted items."
+            ],
+            "expectedResult": "32",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "How should the estimate be used for sizing worker concurrency?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Mean concurrency does not directly describe bursts or p95 time.",
+                "Consider the alternative “Treat 32 as a guaranteed maximum”. It is an average, not a bound."
+            ],
+            "expectedResult": "As one planning estimate, then validate with measured variance and tail latency",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What signals instability in a measurement interval?",
+            "hint": "Use mean time and check the system boundary before multiplying.",
+            "answer": "Arrivals exceed completions and backlog grows persistently The interval is accumulating work rather than closely matching steady conditions.",
+            "options": [
+                [
+                    "Arrivals exceed completions and backlog grows persistently",
+                    true,
+                    "The interval is accumulating work rather than closely matching steady conditions."
+                ],
+                [
+                    "Rates and queue size fluctuate narrowly around their usual values",
+                    false,
+                    "That may still be representative of stable operation."
+                ],
+                [
+                    "The request name includes the word booking",
+                    false,
+                    "Naming is irrelevant to stationarity."
+                ]
+            ],
+            "context": "A booking API completes 80 requests per second in a settled interval. Mean end-to-end elapsed time is 0.4 seconds and p95 is 1.1 seconds."
+        },
+        {
+            "task": "Arrival rate exceeds completion rate and the backlog rises over successive windows. What observation rules out treating the system as steady?",
+            "hint": "Mean concurrency does not directly describe bursts or p95 time.",
+            "answer": "The increasing backlog shows work is accumulating. Use arrival, completion and queue depth measurements over the burst rather than treating a single steady-state estimate as sufficient.",
+            "context": "A booking API completes 80 requests per second in a settled interval. Mean end-to-end elapsed time is 0.4 seconds and p95 is 1.1 seconds."
+        }
+    ],
+    "points": [
+        "L=λW gives about 30 average in-flight requests for the stated stable boundary.",
+        "Check units, steady-state assumptions and request population consistency.",
+        "It does not directly give p95 concurrency or capacity during sustained overload; validate with metrics and model queue growth separately when arrivals exceed completions."
+    ]
+}
