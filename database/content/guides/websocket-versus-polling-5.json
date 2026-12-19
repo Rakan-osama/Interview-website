@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QPVZMGYBP18Y29T28V1",
+    "intro": "Polling asks periodically whether anything changed. A WebSocket maintains a connection for messages in both directions. Choose based on acceptable delay, update frequency, connection cost, and how clients recover after interruptions.",
+    "prerequisite": "Trace connection establishment, request transfer, application work and response transfer separately. A timeout at the caller does not identify which stage failed.",
+    "previous": [
+        "http-caching-4",
+        "Review HTTP caching"
+    ],
+    "related": [
+        [
+            "http-caching-4",
+            "HTTP caching",
+            "Choose freshness and revalidation controls for public and private responses."
+        ],
+        [
+            "cookies-and-tokens-3",
+            "Cookies and tokens",
+            "Select credential transport for a same-site browser dashboard and a command-line client."
+        ],
+        [
+            "timeout-budgets-2",
+            "Timeout budgets",
+            "Fix a deadline helper that gives a downstream service more time than the request can afford."
+        ]
+    ],
+    "advanced": {
+        "What request load does polling create for 1,000 tabs at a 20-second interval, and how does the shared editor differ?": "The average is 50 requests per second before synchronization effects. Add jitter and pause background tabs if appropriate. For frequent two-way edits consider WebSocket with reconnect, revision tracking and backpressure. One-way notifications may fit server-sent events.",
+        "Verification": "Explain the choice and fallback for an interactive client. Use a bidirectional persistent connection when its latency and workload fit. Track revisions, reconnect with backoff, and rebuild the view if replay cannot fill a gap."
+    },
+    "ready": [
+        "Compare polling and push for a status page and an interactive collaboration feature.",
+        "What request load does polling create for 1,000 tabs at a 20-second interval, and how does the shared editor differ?",
+        "What resolves a gap after a dropped connection?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Compare polling and push for a status page and an interactive collaboration feature.",
+            "label": "WebSocket versus polling in practice",
+            "walkthrough": [
+                "Polling costs about 50 requests per second under the stated assumption. It may suit the board if that load and delay are acceptable. The editor has a stronger reason for a persistent bidirectional transport and an explicit resume protocol.",
+                "A transport delivers messages while connected. Application state still needs recovery rules when delivery is interrupted."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What is approximate steady dashboard polling traffic with evenly spread clients?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A dashboard with 2,400 open tabs polls every 30 seconds. Another feature sends frequent two-way cursor movements and must resynchronize after temporary network loss.",
+            "walkthrough": [
+                "2400 divided by 30 equals 80.",
+                "Consider the alternative “30 requests per second”. Thirty is the interval rather than the aggregate rate.",
+                "Which feature most strongly benefits from a persistent bidirectional transport? The interactive cursor feature. It has frequent two-way updates and low latency needs."
+            ],
+            "expectedResult": "80 requests per second",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should be measured before choosing the final design?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The decision depends on both user experience and resource costs.",
+                "Consider the alternative “Only the smallest HTTP response size”. This leaves connection and timing costs unmeasured."
+            ],
+            "expectedResult": "Update latency, requests or open connections, and reconnect workload",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What resolves a gap after a dropped connection?",
+            "hint": "A transport delivers messages while connected. Application state still needs recovery rules when delivery is interrupted.",
+            "answer": "Resume from an acknowledged sequence or reload a current snapshot The application must handle missed updates.",
+            "options": [
+                [
+                    "Resume from an acknowledged sequence or reload a current snapshot",
+                    true,
+                    "The application must handle missed updates."
+                ],
+                [
+                    "Assume delivery continued under the old connection",
+                    false,
+                    "The link was interrupted."
+                ],
+                [
+                    "Clear the transport logs until events appear again",
+                    false,
+                    "Logs do not reconcile client state."
+                ]
+            ],
+            "context": "A dashboard with 2,400 open tabs polls every 30 seconds. Another feature sends frequent two-way cursor movements and must resynchronize after temporary network loss."
+        },
+        {
+            "task": "Three hundred open dashboards poll once per ten seconds. What average request rate reaches the API?",
+            "hint": "The decision depends on both user experience and resource costs.",
+            "answer": "30 requests per second, with possible bursts if clients align their polls.",
+            "context": "A dashboard with 2,400 open tabs polls every 30 seconds. Another feature sends frequent two-way cursor movements and must resynchronize after temporary network loss."
+        }
+    ],
+    "points": [
+        "Use modest polling for low-frequency updates if latency requirements allow.",
+        "SSE fits one-way event streams; WebSockets fit interactive bidirectional traffic.",
+        "Define authentication, reconnection, missed-event recovery and connection capacity, measure cost and avoid claiming exactly-once delivery from the transport."
+    ]
+}

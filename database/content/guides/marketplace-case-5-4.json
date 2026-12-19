@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R97NBBPW6S8MMF0Q4GA",
+    "intro": "Payout approval must authorize the actual amount and destination executed. Bind it to a verified beneficiary version and immutable request fingerprint. If the beneficiary changes, pause the old approval and apply the required reapproval policy.",
+    "prerequisite": "Break a settlement into seller allocations, fees, reserves and holds. Reconcile the net payable per seller before creating a payout.",
+    "previous": [
+        "marketplace-case-4-3",
+        "Review Construct a correction after a seller payout has already settled"
+    ],
+    "related": [
+        [
+            "marketplace-case-4-3",
+            "Construct a correction after a seller payout has already settled",
+            ""
+        ],
+        [
+            "marketplace-case-3-2",
+            "Repair a local model that pays one allocation through two independent batches",
+            ""
+        ],
+        [
+            "marketplace-case-2-1",
+            "Compute which seller allocations are eligible for a scheduled payout",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Can a checker approval for beneficiary version four authorize payment to version five?": "Reject execution under the prior approval. Create a fresh approval for the new fingerprint. Keep creation and approval separate and make execution replay-safe.",
+        "Verification": "Specify what gets verified before execution and on an edit. Verify current authority, bound payload and beneficiary version, and stable payout identity. Any mutation of approved facts requires the prescribed reapproval and cannot reuse the original authorization."
+    },
+    "ready": [
+        "Review a payout whose beneficiary changes after approval.",
+        "Can a checker approval for beneficiary version four authorize payment to version five?",
+        "What should a repeated valid execution attempt do?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Review a payout whose beneficiary changes after approval.",
+            "label": "The original case",
+            "walkthrough": [
+                "The operation cannot silently pay version 5 with approval for version 4. It waits for the required policy decision or reapproval.",
+                "A mutable seller record and the verified execution beneficiary must not collapse into one implicit lookup."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Can the worker pay b8 under the original approval?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A finance team approved USD 1,200 for seller S and beneficiary b7. Before the scheduled worker runs, seller S replaces its account with b8 under a policy requiring fresh approval for beneficiary changes.",
+            "walkthrough": [
+                "The approved beneficiary is an immutable part of the operation.",
+                "Consider the alternative “Yes if seller ID is still S”. The destination changed despite the same seller.",
+                "Which fields should the approval bind? Payout identity, seller, verified beneficiary version, amount and currency. They define what may actually execute."
+            ],
+            "expectedResult": "No; the approval does not cover b8",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which evidence helps investigate a blocked execution?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "This shows the control without exposing raw account data.",
+                "Consider the alternative “Only the date the bank detail changed”. It omits the approval/effect relationship."
+            ],
+            "expectedResult": "Versioned approval, actor references, considered beneficiary version and denial reason",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should a repeated valid execution attempt do?",
+            "hint": "A mutable seller record and the verified execution beneficiary must not collapse into one implicit lookup.",
+            "answer": "Use the same logical payout and existing provider identity It avoids multiple payouts for one authorization.",
+            "options": [
+                [
+                    "Use the same logical payout and existing provider identity",
+                    true,
+                    "It avoids multiple payouts for one authorization."
+                ],
+                [
+                    "Generate a new approved operation automatically",
+                    false,
+                    "That changes the authorization and effect."
+                ],
+                [
+                    "Change the beneficiary to the latest verified value on every retry",
+                    false,
+                    "A retry must not silently alter approved contents."
+                ]
+            ],
+            "context": "A finance team approved USD 1,200 for seller S and beneficiary b7. Before the scheduled worker runs, seller S replaces its account with b8 under a policy requiring fresh approval for beneficiary changes."
+        },
+        {
+            "task": "The payout beneficiary changes after approval. Should execution use the new beneficiary on the old approval?",
+            "hint": "This shows the control without exposing raw account data.",
+            "answer": "Reject execution until the changed payout receives approval for its new beneficiary.",
+            "context": "A finance team approved USD 1,200 for seller S and beneficiary b7. Before the scheduled worker runs, seller S replaces its account with b8 under a policy requiring fresh approval for beneficiary changes."
+        }
+    ],
+    "points": [
+        "Snapshot the verified beneficiary version.",
+        "Bind approval to amount and payload fingerprint.",
+        "Reject execution after unapproved changes."
+    ]
+}

@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QPKPWYJYBA6Q4BZVQG2",
+    "intro": "An upstream timeout should fit inside the caller’s remaining deadline. Reserve time for local work and the response. Retrying requires the remaining budget and confidence that the operation is safe to repeat.",
+    "prerequisite": "Trace connection establishment, request transfer, application work and response transfer separately. A timeout at the caller does not identify which stage failed.",
+    "previous": [
+        "cors-and-csrf-1",
+        "Review CORS and CSRF"
+    ],
+    "related": [
+        [
+            "cookies-and-tokens-3",
+            "Cookies and tokens",
+            "Select credential transport for a same-site browser dashboard and a command-line client."
+        ],
+        [
+            "http-caching-4",
+            "HTTP caching",
+            "Choose freshness and revalidation controls for public and private responses."
+        ],
+        [
+            "websocket-versus-polling-5",
+            "WebSocket versus polling",
+            "Compare polling and push for a status page and an interactive collaboration feature."
+        ]
+    ],
+    "advanced": {
+        "The parent request has 500 ms, has already used 320 ms and reserves 100 ms for its response. What timeout can the next call receive?": "At most 80 ms, subject to the downstream cap. A retry uses the remaining budget as well. When the budget is exhausted, fail or degrade without starting a request."
+    },
+    "ready": [
+        "Fix a deadline helper that gives a downstream service more time than the request can afford.",
+        "The parent request has 500 ms, has already used 320 ms and reserves 100 ms for its response. What timeout can the next call receive?",
+        "What if the remaining budget cannot cover a meaningful attempt?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Fix a deadline helper that gives a downstream service more time than the request can afford.",
+            "label": "Timeout budgets in practice",
+            "walkthrough": [
+                "The initial version always gives 450 ms. The correction produces 450 ms for a long budget, 80 ms for a short budget, and zero when exhausted.",
+                "Think of the attempt cap as the upper bound of an already limited remaining budget."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What is the maximum current attempt budget?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An API receives a 700 ms budget. It has already spent 340 ms and needs to retain 90 ms for the response. The downstream read has a configured 400 ms maximum attempt timeout.",
+            "walkthrough": [
+                "700 minus 340 elapsed and 90 reserved leaves 270, below the configured cap.",
+                "Consider the alternative “360 ms”. This retains no response budget.",
+                "What time should a retry consider? The new remaining budget after the first attempt and any backoff. Elapsed time has changed since the original calculation."
+            ],
+            "expectedResult": "270 ms",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What extra property matters before retrying a write?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The first attempt may have committed even if a response was lost.",
+                "Consider the alternative “Whether it takes less time to serialize than a read”. Speed alone does not prevent repeated side effects."
+            ],
+            "expectedResult": "Whether repeating it is safe, such as through an idempotency contract",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 6 so the program produces the target output. Fix a deadline helper that gives a downstream service more time than the request can afford.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction timeoutBudget(int $total, int $elapsed, int $reserve, int $cap): int\n{\n    /* TODO: restore the missing statement */\n}\n\n$cases = [[1000, 50, 100, 450], [500, 320, 100, 450], [500, 440, 100, 450], [500, 400, 100, 450]];\nforeach ($cases as [$total, $elapsed, $reserve, $cap]) {\n    echo timeoutBudget($total, $elapsed, $reserve, $cap), PHP_EOL;\n}\n",
+            "expected": "450\n80\n0\n0",
+            "hint": "Think of the attempt cap as the upper bound of an already limited remaining budget.",
+            "answer": "Restore the statement on line 6 and trace its effect on the result. The initial version always gives 450 ms. The correction produces 450 ms for a long budget, 80 ms for a short budget, and zero when exhausted.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction timeoutBudget(int $total, int $elapsed, int $reserve, int $cap): int\n{\n    return max(0, min($cap, $total - $elapsed - $reserve));\n}\n\n$cases = [[1000, 50, 100, 450], [500, 320, 100, 450], [500, 440, 100, 450], [500, 400, 100, 450]];\nforeach ($cases as [$total, $elapsed, $reserve, $cap]) {\n    echo timeoutBudget($total, $elapsed, $reserve, $cap), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "What if the remaining budget cannot cover a meaningful attempt?",
+            "hint": "Think of the attempt cap as the upper bound of an already limited remaining budget.",
+            "answer": "Skip the attempt and use the documented timeout or fallback result It preserves the caller’s remaining time.",
+            "options": [
+                [
+                    "Skip the attempt and use the documented timeout or fallback result",
+                    true,
+                    "It preserves the caller’s remaining time."
+                ],
+                [
+                    "Start another attempt with the full timeout",
+                    false,
+                    "That can overrun the deadline."
+                ],
+                [
+                    "Report success before the attempt produces data",
+                    false,
+                    "The result would misstate what happened."
+                ]
+            ],
+            "context": "An API receives a 700 ms budget. It has already spent 340 ms and needs to retain 90 ms for the response. The downstream read has a configured 400 ms maximum attempt timeout."
+        },
+        {
+            "task": "A request has 120 ms left and needs 30 ms to serialize and send the response. What is the maximum budget for its downstream call?",
+            "hint": "The first attempt may have committed even if a response was lost.",
+            "answer": "90 ms, capped further if that dependency has a lower limit.",
+            "context": "An API receives a 700 ms budget. It has already spent 340 ms and needs to retain 90 ms for the response. The downstream read has a configured 400 ms maximum attempt timeout."
+        }
+    ],
+    "points": [
+        "Start from an end-to-end deadline, allocate connection/read budgets and cap retries inside it.",
+        "Parallelize independent calls when safe, cancel or abandon work appropriately and use fallback/circuit-breaking where justified.",
+        "Observe upstream and proxy timeouts and test latency spikes; increasing timeouts is not a capacity fix."
+    ]
+}

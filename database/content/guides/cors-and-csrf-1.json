@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QPH44809VS1BWGEP2BC",
+    "intro": "CORS controls whether browser code receives a cross-origin response under specified conditions. CSRF protection validates the intent of a credentialed state change. Keep browser response policy, authentication, and mutation authorization as distinct checks.",
+    "prerequisite": "Trace connection establishment, request transfer, application work and response transfer separately. A timeout at the caller does not identify which stage failed.",
+    "previous": [
+        "browser-to-server-journey-0",
+        "Review Browser-to-server journey"
+    ],
+    "related": [
+        [
+            "timeout-budgets-2",
+            "Timeout budgets",
+            "Fix a deadline helper that gives a downstream service more time than the request can afford."
+        ],
+        [
+            "cookies-and-tokens-3",
+            "Cookies and tokens",
+            "Select credential transport for a same-site browser dashboard and a command-line client."
+        ],
+        [
+            "http-caching-4",
+            "HTTP caching",
+            "Choose freshness and revalidation controls for public and private responses."
+        ]
+    ],
+    "advanced": {
+        "Does allowing the known UI origin in CORS replace a CSRF check on the update route?": "No. Allow the exact intended origin with credentials only where needed. Validate framework CSRF protection, authenticate the session and authorize the specific settings update. Test missing tokens and wrong owners in addition to the allowed UI request.",
+        "Verification": "Explain how to split browser and application checks for this feature. In a real browser, verify the configured approved origin can read required responses. Through the application, exercise authentication, authorization, CSRF, and persisted state for allowed and rejected changes."
+    },
+    "ready": [
+        "Review a settings API for a known frontend origin and define the security checks around its update route.",
+        "Does allowing the known UI origin in CORS replace a CSRF check on the update route?",
+        "What application rule is needed after session authentication?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Review a settings API for a known frontend origin and define the security checks around its update route.",
+            "label": "CORS and CSRF in practice",
+            "walkthrough": [
+                "Approved frontend can read permitted responses. Invalid CSRF or authorization leaves preference state unchanged.",
+                "Decide which conditions concern browser response access and which concern actual persisted mutations."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "How should a session-authenticated mutation with a missing token behave?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A separate frontend must update its signed-in user’s notification settings. The team configures a specific approved origin and credentialed access. A regression test sends no CSRF token.",
+            "walkthrough": [
+                "The state change requires the application’s CSRF check.",
+                "Consider the alternative “Apply it because the frontend origin is approved”. CORS settings do not satisfy the token check.",
+                "What is being tested when the browser blocks page code from reading an unapproved-origin response? The browser’s cross-origin response policy. This is the boundary covered by CORS."
+            ],
+            "expectedResult": "The application should reject it without changing settings",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which assertion verifies the rejected mutation had no effect?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It checks persisted state beyond HTTP or browser outcomes.",
+                "Consider the alternative “Only check the CORS response header”. A header is not proof of state."
+            ],
+            "expectedResult": "Read back the settings and compare with the previous values",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What application rule is needed after session authentication?",
+            "hint": "Decide which conditions concern browser response access and which concern actual persisted mutations.",
+            "answer": "Authorize updating the target settings for the authenticated user Identity and permission are separately established.",
+            "options": [
+                [
+                    "Authorize updating the target settings for the authenticated user",
+                    true,
+                    "Identity and permission are separately established."
+                ],
+                [
+                    "Check whether the payload is alphabetically sorted",
+                    false,
+                    "Sorting does not establish permission."
+                ],
+                [
+                    "Assume every authenticated user owns every settings record",
+                    false,
+                    "The contract limits each user to their own settings."
+                ]
+            ],
+            "context": "A separate frontend must update its signed-in user’s notification settings. The team configures a specific approved origin and credentialed access. A regression test sends no CSRF token."
+        },
+        {
+            "task": "The settings API accepts the dashboard origin. A signed-in viewer sends the update request for their workspace. What authorization outcome should the test expect?",
+            "hint": "It checks persisted state beyond HTTP or browser outcomes.",
+            "answer": "Deny the update. Origin policy governs browser access and the application must still check edit permission.",
+            "context": "A separate frontend must update its signed-in user’s notification settings. The team configures a specific approved origin and credentialed access. A regression test sends no CSRF token."
+        }
+    ],
+    "points": [
+        "CORS is a browser cross-origin access policy, not an authorization boundary or universal request blocker.",
+        "Cookie-authenticated state-changing requests need CSRF defenses, correct SameSite settings and origin checks as appropriate.",
+        "Configure exact trusted origins and credentials carefully; test preflight and actual requests without treating CORS as API security."
+    ]
+}

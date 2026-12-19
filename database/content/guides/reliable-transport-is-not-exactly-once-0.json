@@ -1,0 +1,107 @@
+{
+    "source": "01M7K34QY6KD7AN1BMR92DVP5W",
+    "intro": "TCP delivers an ordered byte stream while the connection works. That does not tell a caller whether a business write committed if the response disappears. A retry needs a stable operation identity and an application-level record of the effect.",
+    "prerequisite": "Follow the exchange at each protocol layer. Identify what each acknowledgment proves and what still requires application-level confirmation.",
+    "related": [
+        [
+            "dns-cutover-and-old-connections-1",
+            "DNS cutover and old connections",
+            "Read a cutover timeline where old server traffic remains after DNS changes."
+        ],
+        [
+            "forwarded-headers-trust-2",
+            "Forwarded headers trust",
+            "Design correct scheme and client information for an app behind a designated edge proxy."
+        ],
+        [
+            "tls-verification-and-credentials-3",
+            "TLS verification and credentials",
+            "Handle a certificate mismatch during a service hostname migration."
+        ]
+    ],
+    "advanced": {
+        "Did the missing response prove the invoice transaction rolled back?": "No. Store the result with the operation identity and actor scope in the invoice transaction. On a retry, return the recorded invoice if its request matches, and reject conflicting reuse.",
+        "Verification": "Explain why reliability of the stream does not settle whether the order committed. The application can commit and then lose the response, leaving the client uncertain. Use a stable key and durable outcome so a later call can resolve original state without creating a second order."
+    },
+    "ready": [
+        "Trace an invoice request that times out after the server commits it.",
+        "Did the missing response prove the invoice transaction rolled back?",
+        "Where should the server maintain a definitive outcome?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Trace an invoice request that times out after the server commits it.",
+            "label": "Reliable transport is not exactly-once in practice",
+            "walkthrough": [
+                "A timed-out caller has an uncertain outcome. The server uses durable operation state to return invoice 31 for the legitimate retry.",
+                "Transport acknowledgment and application commitment are separate observations."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What does the missing response establish?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An order client loses its connection while waiting for response. The server may have committed the order. The next call uses the same authenticated account and operation key.",
+            "walkthrough": [
+                "The database might already have committed.",
+                "Consider the alternative “The server certainly rolled back”. The lost response does not establish transaction state.",
+                "What should a valid logical retry reuse? Its existing operation identity. This allows the server to find the original effect."
+            ],
+            "expectedResult": "The client has no confirmed business outcome",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "How should a same-key changed payload behave?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The key is already bound to a particular logical operation.",
+                "Consider the alternative “Treat it silently as an unrelated new write”. That bypasses the identity policy."
+            ],
+            "expectedResult": "Follow a defined conflict or mismatch response",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Where should the server maintain a definitive outcome?",
+            "hint": "Transport acknowledgment and application commitment are separate observations.",
+            "answer": "A durable record consistent with the committed mutation The decision should survive reconnects and process restarts.",
+            "options": [
+                [
+                    "A durable record consistent with the committed mutation",
+                    true,
+                    "The decision should survive reconnects and process restarts."
+                ],
+                [
+                    "Only an in-memory variable in the original process",
+                    false,
+                    "The value can be lost on restart."
+                ],
+                [
+                    "Only in the response header that may disappear",
+                    false,
+                    "A lost response is the original failure mode."
+                ]
+            ],
+            "context": "An order client loses its connection while waiting for response. The server may have committed the order. The next call uses the same authenticated account and operation key."
+        },
+        {
+            "task": "An invoice POST commits, but the response times out. What should a retry with the same idempotency key and payload return?",
+            "hint": "The key is already bound to a particular logical operation.",
+            "answer": "Return the previously recorded outcome and invoice ID. Persist a unique operation identity so the retry cannot create another invoice.",
+            "context": "An order client loses its connection while waiting for response. The server may have committed the order. The next call uses the same authenticated account and operation key."
+        }
+    ],
+    "points": [
+        "Treat the business outcome as unknown.",
+        "Retry only with a supported idempotency strategy or query operation status, retain request identity and reconcile.",
+        "TCP ordering/reliability does not create exactly-once application effects."
+    ]
+}

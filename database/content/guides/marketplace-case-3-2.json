@@ -1,0 +1,110 @@
+{
+    "source": "01M7K34R8YNYN32VPDJ69DFJHJ",
+    "intro": "A settlement batch and its allocation claims are local obligations. Two workers can select the same eligible allocation. Use a unique allocation claim and commit it with the batch item. A retry reads the existing claim.",
+    "prerequisite": "Break a settlement into seller allocations, fees, reserves and holds. Reconcile the net payable per seller before creating a payout.",
+    "previous": [
+        "marketplace-case-2-1",
+        "Review Compute which seller allocations are eligible for a scheduled payout"
+    ],
+    "related": [
+        [
+            "marketplace-case-4-3",
+            "Construct a correction after a seller payout has already settled",
+            ""
+        ],
+        [
+            "marketplace-case-5-4",
+            "Review a payout whose beneficiary changes after approval",
+            ""
+        ],
+        [
+            "marketplace-case-2-1",
+            "Compute which seller allocations are eligible for a scheduled payout",
+            ""
+        ]
+    ],
+    "advanced": {
+        "What must happen if batches A and B both attempt to claim allocation 71?": "Persist a single owner for the claim. Return that batch on a replay, and prevent the competing batch from creating another item."
+    },
+    "ready": [
+        "Repair a local model that pays one allocation through two independent batches.",
+        "What must happen if batches A and B both attempt to claim allocation 71?",
+        "What should the losing concurrent worker observe?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Repair a local model that pays one allocation through two independent batches.",
+            "label": "The original case",
+            "walkthrough": [
+                "The initial version puts allocation 71 in both batches. The corrected version associates it only with A, while B receives allocation 73.",
+                "Use allocation identity for exclusivity across batches, even when their batch identities differ."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What must be unique across batches?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Two payout batch workers select the same eligible allocation X. Both can read before either commits. Each batch has its own identity.",
+            "walkthrough": [
+                "A batch-scoped uniqueness rule alone cannot stop the second batch.",
+                "Consider the alternative “Only each pair of batch ID and allocation ID”. Both batches could legitimately hold one identical allocation by this index.",
+                "What should commit together? Allocation claim and corresponding batch item. A crash should not leave one without the other."
+            ],
+            "expectedResult": "The settlement claim for allocation X",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which failure test distinguishes the naive precheck from durable protection?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Both can pass before the actual shared guard is applied.",
+                "Consider the alternative “Run one worker on an empty report”. No claim conflict occurs."
+            ],
+            "expectedResult": "Synchronize workers after both select X, then let both try to commit",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should the losing concurrent worker observe?",
+            "hint": "Use allocation identity for exclusivity across batches, even when their batch identities differ.",
+            "answer": "The existing claim or a documented already-claimed result The uniqueness boundary identifies the one logical allocation.",
+            "options": [
+                [
+                    "The existing claim or a documented already-claimed result",
+                    true,
+                    "The uniqueness boundary identifies the one logical allocation."
+                ],
+                [
+                    "Automatically allocate a new identifier for the same amount",
+                    false,
+                    "That can repeat the seller payout."
+                ],
+                [
+                    "Modify the winner’s batch without checking authority",
+                    false,
+                    "It changes an existing decision without justification."
+                ]
+            ],
+            "context": "Two payout batch workers select the same eligible allocation X. Both can read before either commits. Each batch has its own identity."
+        },
+        {
+            "task": "Two payout batches both select allocation A while it is eligible. How many active batch memberships may A have?",
+            "hint": "Both can pass before the actual shared guard is applied.",
+            "answer": "At most one. Enforce the claim atomically with a unique settlement identity.",
+            "context": "Two payout batch workers select the same eligible allocation X. Both can read before either commits. Each batch has its own identity."
+        }
+    ],
+    "points": [
+        "Define allocation identity.",
+        "Claim it with a database uniqueness constraint.",
+        "Commit claim and batch item atomically."
+    ]
+}

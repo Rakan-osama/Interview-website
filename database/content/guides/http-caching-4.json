@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QPRVEQ210GRVN7YRV93",
+    "intro": "`Cache-Control` governs whether and when cached data may be reused. A validator like `ETag` lets a client revalidate a stored representation. A `304 Not Modified` lets it retain that stored body when the representation still matches.",
+    "prerequisite": "Trace connection establishment, request transfer, application work and response transfer separately. A timeout at the caller does not identify which stage failed.",
+    "previous": [
+        "cookies-and-tokens-3",
+        "Review Cookies and tokens"
+    ],
+    "related": [
+        [
+            "websocket-versus-polling-5",
+            "WebSocket versus polling",
+            "Compare polling and push for a status page and an interactive collaboration feature."
+        ],
+        [
+            "cookies-and-tokens-3",
+            "Cookies and tokens",
+            "Select credential transport for a same-site browser dashboard and a command-line client."
+        ],
+        [
+            "timeout-budgets-2",
+            "Timeout budgets",
+            "Fix a deadline helper that gives a downstream service more time than the request can afford."
+        ]
+    ],
+    "advanced": {
+        "Which cache headers fit a public catalogue that may be 60 seconds stale versus private preferences?": "Allow public caching with a max-age of 60 for the truly public representation and include an ETag. A stale cache can send If-None-Match and use a matching 304. Use private to prevent shared reuse, or no-store when the personalized response must not be retained at all.",
+        "Verification": "Describe the public cache behavior through a new version. Serve a freshness policy and representation validator. Revalidate after freshness expires. Return 304 for a matching conditional GET, or 200 with the updated body and validator when the representation changes."
+    },
+    "ready": [
+        "Choose freshness and revalidation controls for public and private responses.",
+        "Which cache headers fit a public catalogue that may be 60 seconds stale versus private preferences?",
+        "What is the distinction between `no-cache` and `no-store`?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose freshness and revalidation controls for public and private responses.",
+            "label": "HTTP caching in practice",
+            "walkthrough": [
+                "The catalog can be reused while fresh and revalidated afterward. Matching validator returns 304. A new version returns a new body and validator. Personalized preferences stay outside shared reuse.",
+                "A freshness lifetime answers when to check again; a validator answers whether the body changed."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Choosing an approach",
+            "purpose": "What should the matching conditional GET return when the representation remains unchanged?",
+            "language": "text",
+            "content": "A news homepage is public. The archive is personalized and may be stored only in a browser-private cache. The homepage has become stale and the client sends the matching ETag in If-None-Match.",
+            "walkthrough": [
+                "The validator confirms the current representation still matches.",
+                "Consider the alternative “200 with an empty new body”. That would indicate a new successful representation with an empty payload.",
+                "Which directive instructs shared caches to avoid storing the personalized archive response? `private`. It reserves storage of the whole response for a private cache."
+            ],
+            "expectedResult": "304, allowing reuse of the stored response body",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "When should a strong ETag change?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The strong validator identifies that representation.",
+                "Consider the alternative “Every time an unchanged resource is downloaded”. An unchanged representation can reuse its validator."
+            ],
+            "expectedResult": "When the selected representation’s observable data changes",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What is the distinction between `no-cache` and `no-store`?",
+            "hint": "A freshness lifetime answers when to check again; a validator answers whether the body changed.",
+            "answer": "`no-cache` requires successful validation before reuse, while `no-store` forbids storage Validation and storage are different controls.",
+            "options": [
+                [
+                    "`no-cache` requires successful validation before reuse, while `no-store` forbids storage",
+                    true,
+                    "Validation and storage are different controls."
+                ],
+                [
+                    "Both unconditionally ban any storage",
+                    false,
+                    "`no-cache` permits storage with revalidation."
+                ],
+                [
+                    "Both permit fresh shared reuse for an hour",
+                    false,
+                    "Neither directive means one hour of freshness."
+                ]
+            ],
+            "context": "A news homepage is public. The archive is personalized and may be stored only in a browser-private cache. The homepage has become stale and the client sends the matching ETag in If-None-Match."
+        },
+        {
+            "task": "A personalized settings response may be stored by the browser and must revalidate on reuse. What directives express those two rules?",
+            "hint": "The strong validator identifies that representation.",
+            "answer": "Use Cache-Control: private, no-cache. The browser can keep it and revalidates before reuse.",
+            "context": "A news homepage is public. The archive is personalized and may be stored only in a browser-private cache. The homepage has become stale and the client sends the matching ETag in If-None-Match."
+        }
+    ],
+    "points": [
+        "Use explicit private/no-store policy where appropriate for sensitive responses.",
+        "ETag enables conditional validation with If-None-Match and 304 semantics; Vary describes request-header dimensions affecting representation.",
+        "Avoid caching authenticated personalized data in shared caches without a deliberate design and test authorization, cache keys and invalidation. `Cache-Control` governs whether and when cached data may be reused."
+    ]
+}

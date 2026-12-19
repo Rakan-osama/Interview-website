@@ -1,0 +1,107 @@
+{
+    "source": "01M7K34QPEMGME7Z5AB60A643S",
+    "intro": "A browser navigation can involve name resolution, a secure connection, an HTTP request, server work, content transfer, and rendering. Compare timings for each stage before deciding where to optimize. A reused connection changes which setup work is visible.",
+    "prerequisite": "Trace connection establishment, request transfer, application work and response transfer separately. A timeout at the caller does not identify which stage failed.",
+    "related": [
+        [
+            "cors-and-csrf-1",
+            "CORS and CSRF",
+            "Review a settings API for a known frontend origin and define the security checks around its update route."
+        ],
+        [
+            "timeout-budgets-2",
+            "Timeout budgets",
+            "Fix a deadline helper that gives a downstream service more time than the request can afford."
+        ],
+        [
+            "cookies-and-tokens-3",
+            "Cookies and tokens",
+            "Select credential transport for a same-site browser dashboard and a command-line client."
+        ]
+    ],
+    "advanced": {
+        "Which interval dominates this trace and what would you inspect next?": "The request-to-first-byte interval is 438 ms. Correlate browser timing with proxy and server spans to distinguish waiting, downstream work and transit. The handler's recorded 30 ms only explains its own measured part.",
+        "Verification": "Give a procedure for investigating the first-byte gap. Capture a request ID and compare browser, edge, upstream, and handler timing for the same request. Establish which boundaries each timer measures before locating the dominant wait."
+    },
+    "ready": [
+        "Find the dominant delay in a synthetic network trace.",
+        "Which interval dominates this trace and what would you inspect next?",
+        "Why might the connection phase be zero in the repeat case?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Find the dominant delay in a synthetic network trace.",
+            "label": "Browser-to-server journey in practice",
+            "walkthrough": [
+                "Request-to-first-byte takes 438 ms and transfer takes 30 ms. Handler time alone leaves part of the waiting interval unexplained.",
+                "Compare intervals that start at different boundaries before treating their values as equivalent."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which observed interval dominates?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A repeat navigation reuses its connection. DNS and connect phases add 0 ms to this trace. It spends 300 ms between request send and first byte, and 20 ms receiving the body. Handler instrumentation covers 35 ms.",
+            "walkthrough": [
+                "It accounts for 300 ms of the measured request.",
+                "Consider the alternative “DNS resolution”. This navigation recorded no additional DNS setup.",
+                "What is a reasonable interpretation of the gap from the 35 ms handler timer? It includes other stages outside the handler measurement. Network transit, proxy work or queueing, and other server stages can take time."
+            ],
+            "expectedResult": "Waiting for the first byte after sending the request",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What would indicate body-size optimization is the first priority?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The suggested optimization targets the stage where time is lost.",
+                "Consider the alternative “The URL has several slashes”. URL formatting provides no timing data."
+            ],
+            "expectedResult": "The measured transfer stage dominates under representative conditions",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why might the connection phase be zero in the repeat case?",
+            "hint": "Compare intervals that start at different boundaries before treating their values as equivalent.",
+            "answer": "The browser reused an established connection Connection setup can occur before this navigation.",
+            "options": [
+                [
+                    "The browser reused an established connection",
+                    true,
+                    "Connection setup can occur before this navigation."
+                ],
+                [
+                    "TLS has been disabled for the origin",
+                    false,
+                    "Connection reuse works with secure origins."
+                ],
+                [
+                    "The endpoint response contained no HTML",
+                    false,
+                    "Response type does not determine connection reuse."
+                ]
+            ],
+            "context": "A repeat navigation reuses its connection. DNS and connect phases add 0 ms to this trace. It spends 300 ms between request send and first byte, and 20 ms receiving the body. Handler instrumentation covers 35 ms."
+        },
+        {
+            "task": "DNS takes 12 ms, TCP 40 ms, TLS 35 ms, and the server waits 480 ms before sending headers. Which interval is largest?",
+            "hint": "The suggested optimization targets the stage where time is lost.",
+            "answer": "The 480 ms wait for response headers. Investigate server or upstream timing within that interval.",
+            "context": "A repeat navigation reuses its connection. DNS and connect phases add 0 ms to this trace. It spends 300 ms between request send and first byte, and 20 ms receiving the body. Handler instrumentation covers 35 ms."
+        }
+    ],
+    "points": [
+        "Resolve DNS, establish a connection and TLS with certificate validation, then send HTTP through any reverse proxy/load balancer to the app.",
+        "The app validates/authenticates, queries dependencies and returns a response.",
+        "Reused connections change setup costs; measure each phase and propagate a request ID across layers."
+    ]
+}

@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QPPRPQZAPKDN1DQCJCP",
+    "intro": "A cookie carries state automatically according to browser cookie rules. An authorization header carries credentials supplied by the caller. Either can carry a token. Choose the appropriate transport for the client, then design expiration, revocation, and storage separately.",
+    "prerequisite": "Trace connection establishment, request transfer, application work and response transfer separately. A timeout at the caller does not identify which stage failed.",
+    "previous": [
+        "timeout-budgets-2",
+        "Review Timeout budgets"
+    ],
+    "related": [
+        [
+            "http-caching-4",
+            "HTTP caching",
+            "Choose freshness and revalidation controls for public and private responses."
+        ],
+        [
+            "websocket-versus-polling-5",
+            "WebSocket versus polling",
+            "Compare polling and push for a status page and an interactive collaboration feature."
+        ],
+        [
+            "timeout-budgets-2",
+            "Timeout budgets",
+            "Fix a deadline helper that gives a downstream service more time than the request can afford."
+        ]
+    ],
+    "advanced": {
+        "How can a user sign out of the dashboard while a separately authenticated CLI keeps working?": "Invalidate the dashboard's server session and remove its cookie. Leave the distinct CLI token valid unless the user revokes that credential. Avoid sensitive tokens in URLs or logs, and require CSRF protection on cookie-authenticated mutations.",
+        "Verification": "Define a credential lifecycle for these independent clients. Issue separate credentials with least privilege and expiration. Secure browser cookie delivery and apply CSRF protection on dashboard writes. Provide separate revocation and test each independently."
+    },
+    "ready": [
+        "Select credential transport for a same-site browser dashboard and a command-line client.",
+        "How can a user sign out of the dashboard while a separately authenticated CLI keeps working?",
+        "Which flag limits script access to the session cookie?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Select credential transport for a same-site browser dashboard and a command-line client.",
+            "label": "Cookies and tokens in practice",
+            "walkthrough": [
+                "The dashboard uses a protected session cookie and the CLI supplies a scoped authorization credential. Their independent session or token records allow separate revocation.",
+                "Transport determines how the credential is attached. Server-side lifecycle determines when it stops being accepted."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which design supports independent revocation?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A staff dashboard uses a browser session. A separate automation client uses a bearer credential limited to report reads. Staff want to sign out of one dashboard instance while the automation continues.",
+            "walkthrough": [
+                "They permit separate lifecycle decisions.",
+                "Consider the alternative “One shared credential for the user and automation”. Revoking a shared identity affects both.",
+                "Where should the report-read scope be enforced? On the server when the automation requests a report action. The resource server must enforce the credential’s authority."
+            ],
+            "expectedResult": "Distinct server-side session and automation credential identities",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What behavior must a sign-out regression test prove?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "That checks both intended effects.",
+                "Consider the alternative “A redirect appears while both credentials remain accepted”. The session has not been effectively ended."
+            ],
+            "expectedResult": "The signed-out browser session is rejected while independently valid automation keeps access",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which flag limits script access to the session cookie?",
+            "hint": "Transport determines how the credential is attached. Server-side lifecycle determines when it stops being accepted.",
+            "answer": "HttpOnly It restricts script access through browser cookie APIs.",
+            "options": [
+                [
+                    "HttpOnly",
+                    true,
+                    "It restricts script access through browser cookie APIs."
+                ],
+                [
+                    "Secure alone",
+                    false,
+                    "Secure restricts transmission to secure channels but does not set script access."
+                ],
+                [
+                    "Max-Age alone",
+                    false,
+                    "Lifetime does not give the HttpOnly property."
+                ]
+            ],
+            "context": "A staff dashboard uses a browser session. A separate automation client uses a bearer credential limited to report reads. Staff want to sign out of one dashboard instance while the automation continues."
+        },
+        {
+            "task": "A same-site dashboard uses a session and a CLI authenticates with a scoped API token. Where should each send its credential?",
+            "hint": "That checks both intended effects.",
+            "answer": "Send the session ID in a Secure HttpOnly cookie and the CLI token in an Authorization header.",
+            "context": "A staff dashboard uses a browser session. A separate automation client uses a bearer credential limited to report reads. Staff want to sign out of one dashboard instance while the automation continues."
+        }
+    ],
+    "points": [
+        "Secure restricts cookie transport to secure contexts, HttpOnly blocks direct script access and SameSite limits cross-site sending according to mode.",
+        "Configure domain/path and expiry deliberately, regenerate sessions on login and combine with CSRF protection and XSS prevention.",
+        "Test the actual deployment origin relationships."
+    ]
+}

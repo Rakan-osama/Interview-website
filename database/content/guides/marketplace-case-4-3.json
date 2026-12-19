@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R92GYG84DRC6D3G9GPE",
+    "intro": "A buyer refund after seller payout changes obligations through new linked operations. Use the original split. Depending on policy, the seller share can come from a reserve, later receipts, a receivable, or an approved loss path.",
+    "prerequisite": "Break a settlement into seller allocations, fees, reserves and holds. Reconcile the net payable per seller before creating a payout.",
+    "previous": [
+        "marketplace-case-3-2",
+        "Review Repair a local model that pays one allocation through two independent batches"
+    ],
+    "related": [
+        [
+            "marketplace-case-5-4",
+            "Review a payout whose beneficiary changes after approval",
+            ""
+        ],
+        [
+            "marketplace-case-3-2",
+            "Repair a local model that pays one allocation through two independent batches",
+            ""
+        ],
+        [
+            "marketplace-case-2-1",
+            "Compute which seller allocations are eligible for a scheduled payout",
+            ""
+        ]
+    ],
+    "advanced": {
+        "How should the buyer refund of 40 affect the original 90/10 split?": "Under the proportional policy the seller share is 36 and commission reversal is four. Apply the 15 reserve as permitted, leaving 21 to reconcile separately. Preserve the settled payout.",
+        "Verification": "Explain the two transactional histories after the buyer refund. Keep the original sale and seller payout as posted. Record separate buyer refund and seller/platform correction for the original allocation. Apply approved seller recovery and reconcile actual movements."
+    },
+    "ready": [
+        "Construct a correction after a seller payout has already settled.",
+        "How should the buyer refund of 40 affect the original 90/10 split?",
+        "What governs seller recovery when available reserve is too small?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Construct a correction after a seller payout has already settled.",
+            "label": "The original case",
+            "walkthrough": [
+                "The buyer refund is 40. Original split attributes 36 to seller recovery and 4 to platform commission reversal. Fifteen from reserve leaves 21 to handle under the approved policy.",
+                "Start with original allocations before considering who presently has the funds."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "How much of the refund belongs to the seller side?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An original sale is 200, with 150 seller and 50 commission. The seller has already been paid and the buyer now receives a 60 refund. The refund follows the original 75/25 split.",
+            "walkthrough": [
+                "75% of the 60 refund is 45.",
+                "Consider the alternative “60”. That ignores the platform share.",
+                "How should the original seller payout be represented after the refund? Keep its record and post a separately linked correction or recovery. The payout occurred and remains historical truth."
+            ],
+            "expectedResult": "45",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What evidence proves the combined outcome?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The parts must reconcile while retaining their original identities.",
+                "Consider the alternative “Only show the buyer’s refund email”. That cannot prove seller recovery or provider state."
+            ],
+            "expectedResult": "Linked entries plus verified refund, payout and recovery records and amounts",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What governs seller recovery when available reserve is too small?",
+            "hint": "Start with original allocations before considering who presently has the funds.",
+            "answer": "The agreed recovery, receivable, offset, or loss policy The system must not invent an unauthorized debit.",
+            "options": [
+                [
+                    "The agreed recovery, receivable, offset, or loss policy",
+                    true,
+                    "The system must not invent an unauthorized debit."
+                ],
+                [
+                    "Always deduct an arbitrary amount from another seller",
+                    false,
+                    "That would violate ownership."
+                ],
+                [
+                    "Always mark the entire recovery settled",
+                    false,
+                    "It may still be unresolved."
+                ]
+            ],
+            "context": "An original sale is 200, with 150 seller and 50 commission. The seller has already been paid and the buyer now receives a 60 refund. The refund follows the original 75/25 split."
+        },
+        {
+            "task": "A settled payout overpaid by 5. Should a correction rewrite the original settled ledger entry?",
+            "hint": "The parts must reconcile while retaining their original identities.",
+            "answer": "Keep the original and record a linked correction or receivable for 5 under the ledger policy.",
+            "context": "An original sale is 200, with 150 seller and 50 commission. The seller has already been paid and the buyer now receives a 60 refund. The refund follows the original 75/25 split."
+        }
+    ],
+    "points": [
+        "Use the original split allocation.",
+        "Create linked refund and correction operations.",
+        "Apply seller recovery or reserve policy."
+    ]
+}
