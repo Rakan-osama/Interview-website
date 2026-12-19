@@ -1,0 +1,97 @@
+{
+    "source": "01M7K34QNE9SRQ13RSHF3CMFHV",
+    "intro": "A rolling release can serve old and new code at the same time. Expand the schema in a compatible way, populate the new representation, switch readers after checking it, then remove the old shape once the rollback window closes.",
+    "prerequisite": "Plan how existing rows and an older application revision behave during a schema transition. Check data preservation before relying on rollback.",
+    "related": [
+        [
+            "laravel-migrations-exam",
+            "Laravel Migrations Exam",
+            "Sequence an orders schema change so both versions remain usable during the rollout."
+        ]
+    ],
+    "advanced": {
+        "When can customer_name be removed?": "After current instances and workers no longer use it, the new values are reconciled, and the rollback window for old code is closed.",
+        "Verification": "Write the staged plan and include the rollback boundary. Add the new shape, release compatibility logic, backfill with guards for live changes, verify parity, switch reads, then remove the legacy representation once old binaries and rollback no longer depend on it."
+    },
+    "ready": [
+        "Plan a column replacement while older instances still read the original column.",
+        "When can customer_name be removed?",
+        "When can the old field be dropped?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Plan a column replacement while older instances still read the original column.",
+            "label": "Safe schema migrations in practice",
+            "walkthrough": [
+                "Both versions can serve existing and updated rows, and cleanup waits until v1 is no longer in the rollback plan.",
+                "List what the older binary assumes about the schema before deciding when to remove columns."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which schema operation comes first?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A payment UI wants to replace `status_text` with `status_code`. Legacy workers process retained messages for hours. Production can roll back the web binary independently.",
+            "walkthrough": [
+                "Existing workers still use the old shape.",
+                "Consider the alternative “Rename the old column in place”. The legacy binary still references the old identifier.",
+                "What can go wrong during a backfill? It may overwrite a value that changed concurrently. Backfill and live writes interact unless version or update logic guards the write."
+            ],
+            "expectedResult": "Add a compatible new column while retaining the old one",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which verification should precede the read switch?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "That evaluates data agreement and compatibility.",
+                "Consider the alternative “Check that the migration filename sorts alphabetically”. Naming does not establish equivalence."
+            ],
+            "expectedResult": "Compare authoritative values and test both versions with writes in flight",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "When can the old field be dropped?",
+            "hint": "List what the older binary assumes about the schema before deciding when to remove columns.",
+            "answer": "After no live or rollback path relies on it and the comparison checks pass The destructive operation ends the old compatibility contract.",
+            "options": [
+                [
+                    "After no live or rollback path relies on it and the comparison checks pass",
+                    true,
+                    "The destructive operation ends the old compatibility contract."
+                ],
+                [
+                    "Immediately after deploying one v2 replica",
+                    false,
+                    "Other replicas or old workers may still need it."
+                ],
+                [
+                    "Once the schema command exits on staging",
+                    false,
+                    "Production’s workload and running version mix still matter."
+                ]
+            ],
+            "context": "A payment UI wants to replace `status_text` with `status_code`. Legacy workers process retained messages for hours. Production can roll back the web binary independently."
+        },
+        {
+            "task": "The previous app release still reads the old column. Can you drop it as soon as the new release is deployed to one instance?",
+            "hint": "That evaluates data agreement and compatibility.",
+            "answer": "Keep the column until the previous readers are gone and the rollback window permits removal. Rehearse the old version against the expanded schema.",
+            "context": "A payment UI wants to replace `status_text` with `status_code`. Legacy workers process retained messages for hours. Production can roll back the web binary independently."
+        }
+    ],
+    "points": [
+        "Add a compatible nullable/defaulted column first, deploy code that tolerates old and new states, backfill in controlled batches and verify data.",
+        "Enforce the constraint only when safe, then remove compatibility code later.",
+        "Evaluate engine-specific DDL locking and prepare a forward recovery plan."
+    ]
+}

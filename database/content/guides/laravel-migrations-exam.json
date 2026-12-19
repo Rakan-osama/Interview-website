@@ -1,0 +1,101 @@
+{
+    "source": "01M8WEME7SFXKXFJRM803VQS7T",
+    "intro": "A migration changes the schema shared by old and new processes during rollout. Adding a nullable field first lets both versions keep running while existing data is populated.",
+    "prerequisite": "Plan how existing rows and an older application revision behave during a schema transition. Check data preservation before relying on rollback.",
+    "previous": [
+        "safe-schema-migrations-2",
+        "Review Safe schema migrations"
+    ],
+    "related": [
+        [
+            "safe-schema-migrations-2",
+            "Safe schema migrations",
+            "Plan a column replacement while older instances still read the original column."
+        ]
+    ],
+    "advanced": {
+        "Why is rolling back the app after a direct rename insufficient?": "Old workers still expect orders.status. Keeping it available and consistent during rollout makes application rollback possible without an emergency schema reversal.",
+        "Verification": "Give the order of releases for moving invoice readers and writers to amount_minor. Expand the schema, introduce a compatible write policy, backfill and verify parity, switch reads, and keep cents through the rollback period. Contract only after the old consumers are gone."
+    },
+    "ready": [
+        "Sequence an orders schema change so both versions remain usable during the rollout.",
+        "Why is rolling back the app after a direct rename insufficient?",
+        "When is dropping cents compatible with this rollback requirement?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Sequence an orders schema change so both versions remain usable during the rollout.",
+            "label": "Laravel Migrations Exam in practice",
+            "walkthrough": [
+                "The old workers continue reading status while the new code gains a populated fulfillment_status. The old field is retired separately.",
+                "Code rollback is only useful if the old code still understands the current schema and data."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which migration should ship in the expansion release?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An invoices table has 30 million rows and a legacy integer cents column. Workers on release 8 use cents. Release 9 introduces amount_minor and a new search index. Operations require rollback during the next 24 hours.",
+            "walkthrough": [
+                "Both application releases can use the expanded schema.",
+                "Consider the alternative “Rename cents immediately.”. Release 8 still needs the old name.",
+                "Which approach gives the strongest evidence that the backfill is safe to resume? Keyset batches with repeatable updates and a recorded checkpoint. Interrupted work can restart without skipping rows or multiplying writes."
+            ],
+            "expectedResult": "Add amount_minor and keep cents available.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What extra check is needed when planning the PostgreSQL index operation?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The index operation can affect availability independent of schema correctness.",
+                "Consider the alternative “Only estimate the number of columns in the table.”. Column count does not measure waits or DDL behavior."
+            ],
+            "expectedResult": "Verify lock impact and transaction requirements on production-like data.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "When is dropping cents compatible with this rollback requirement?",
+            "hint": "Code rollback is only useful if the old code still understands the current schema and data.",
+            "answer": "After the rollback window closes and no old writer or reader still needs it. Removing it earlier can break the supported fallback release.",
+            "options": [
+                [
+                    "After the rollback window closes and no old writer or reader still needs it.",
+                    true,
+                    "Removing it earlier can break the supported fallback release."
+                ],
+                [
+                    "As soon as release 9 starts its first worker.",
+                    false,
+                    "Most workers may still be on release 8."
+                ],
+                [
+                    "After deployment on any one host.",
+                    false,
+                    "The schema is shared across hosts."
+                ]
+            ],
+            "context": "An invoices table has 30 million rows and a legacy integer cents column. Workers on release 8 use cents. Release 9 introduces amount_minor and a new search index. Operations require rollback during the next 24 hours."
+        },
+        {
+            "task": "What evidence does a rollback rehearsal need beyond artisan migrate:status?",
+            "hint": "The index operation can affect availability independent of schema correctness.",
+            "answer": "Run the previous application version against the expanded schema after current users make representative writes. Verify read and write outcomes and the correctness of both values.",
+            "context": "An invoices table has 30 million rows and a legacy integer cents column. Workers on release 8 use cents. Release 9 introduces amount_minor and a new search index. Operations require rollback during the next 24 hours."
+        }
+    ],
+    "points": [
+        "Adding a compatible schema capability ahead of a code switch.",
+        "Populating existing records with a value required by a newer representation.",
+        "The period when both versions must work against shared state."
+    ]
+}

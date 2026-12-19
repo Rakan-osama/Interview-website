@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QK44SZVVAPDWGR1KCH7",
+    "intro": "A polymorphic record can reference more than one kind of owner through a type and ID pair. The type is part of persistence, so it should remain stable as implementation classes move.",
+    "prerequisite": "Trace the database operations behind a model call. Compare query counts for one parent and a page of parents, and verify model state after a failed write.",
+    "previous": [
+        "query-scopes-and-tenancy-1",
+        "Review Query scopes and tenancy"
+    ],
+    "related": [
+        [
+            "the-n1-problem-0",
+            "The N+1 problem",
+            "Return every author and their published post titles with two queries, retaining authors with no published posts."
+        ],
+        [
+            "bulk-updates-and-events-4",
+            "Bulk updates and events",
+            "Preserve per-model audit behavior when activating pending tasks in bounded batches."
+        ],
+        [
+            "chunking-while-updating-3",
+            "Chunking while updating",
+            "Process every row in batches using its stable ID as the continuation boundary."
+        ]
+    ],
+    "advanced": {
+        "What changes when a report model moves namespaces but attachments store stable aliases?": "Update the morph map so the alias points to the new class. Existing alias-based rows keep working. If rows contain old class names, migrate those to aliases before the move. Permission checks and orphan cleanup remain necessary.",
+        "Verification": "Describe how to support a renamed model and typed eager loading. Register stable aliases, migrate any class-name type values, and load the intended targets for each supported type. Apply the appropriate resource authorization and verify query growth for mixed targets."
+    },
+    "ready": [
+        "Design stable attachment ownership for reports and audit entries and support mixed-owner reads.",
+        "What changes when a report model moves namespaces but attachments store stable aliases?",
+        "What should a migration verify when converting old class-name values?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Design stable attachment ownership for reports and audit entries and support mixed-owner reads.",
+            "label": "Polymorphic relations in practice",
+            "walkthrough": [
+                "The stored aliases stay stable after the rename, and mixed-owner retrieval uses explicit relation loading.",
+                "Separate the stored business identity from PHP namespace details."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which values identify the owner of a comment?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Comments can belong to articles or videos. Existing rows store explicit article and video aliases. Article ID 8 and video ID 8 both exist.",
+            "walkthrough": [
+                "The same numeric ID can exist in several target tables.",
+                "Consider the alternative “The ID alone”. That cannot distinguish article 8 from video 8.",
+                "Why use explicit morph aliases? To decouple stored values from namespaced PHP classes. The stable alias can map to a renamed implementation."
+            ],
+            "expectedResult": "The owner type alias together with the owner ID",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "The row stores video and ID 8. Which owner belongs to it?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The type determines the target table and model.",
+                "Consider the alternative “The article with ID 8”. The numeric coincidence is irrelevant."
+            ],
+            "expectedResult": "The video with ID 8",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should a migration verify when converting old class-name values?",
+            "hint": "Separate the stored business identity from PHP namespace details.",
+            "answer": "Both existing target types still resolve without orphaned references A mapping change must account for stored data.",
+            "options": [
+                [
+                    "Both existing target types still resolve without orphaned references",
+                    true,
+                    "A mapping change must account for stored data."
+                ],
+                [
+                    "Only the new controller filename",
+                    false,
+                    "The important behavior concerns persisted references."
+                ],
+                [
+                    "That all historical rows disappear",
+                    false,
+                    "Existing references should remain valid."
+                ]
+            ],
+            "context": "Comments can belong to articles or videos. Existing rows store explicit article and video aliases. Article ID 8 and video ID 8 both exist."
+        },
+        {
+            "task": "A report and an audit entry both have ID 7. What two fields must identify the attachment’s owner?",
+            "hint": "The type determines the target table and model.",
+            "answer": "Use the owner type and owner ID together. ID 7 alone cannot distinguish the two tables.",
+            "context": "Comments can belong to articles or videos. Existing rows store explicit article and video aliases. Article ID 8 and video ID 8 both exist."
+        }
+    ],
+    "points": [
+        "Use morphTo and corresponding morph relations when the shared behavior justifies it, define a stable morph map and authorize each target type.",
+        "Account for weaker direct foreign-key enforcement, indexes and eager loading per type.",
+        "Compare separate associations or a shared parent model and test target deletion and invalid types."
+    ]
+}

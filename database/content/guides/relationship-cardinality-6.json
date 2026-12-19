@@ -1,0 +1,110 @@
+{
+    "source": "01M7K34QK23FV13ETYGCKGBTDV",
+    "intro": "A one-to-one relation is a business cardinality rule. Declaring hasOne describes how a model reads a related object, but a database constraint prevents a second related record from being stored.",
+    "prerequisite": "Trace the database operations behind a model call. Compare query counts for one parent and a page of parents, and verify model state after a failed write.",
+    "previous": [
+        "relationship-design-0",
+        "Review Relationship design"
+    ],
+    "related": [
+        [
+            "query-scopes-and-tenancy-1",
+            "Query scopes and tenancy",
+            "Define one reviewed tenant context and show where every export query applies it."
+        ],
+        [
+            "polymorphic-relations-7",
+            "Polymorphic relations",
+            "Design stable attachment ownership for reports and audit entries and support mixed-owner reads."
+        ],
+        [
+            "the-n1-problem-0",
+            "The N+1 problem",
+            "Return every author and their published post titles with two queries, retaining authors with no published posts."
+        ]
+    ],
+    "advanced": {
+        "Why does hasOne alone fail to enforce one profile per customer?": "Application relation methods select records without constraining concurrent inserts. Add a unique key on customer_id and catch the specific conflict. Different customers remain free to create their own profiles."
+    },
+    "ready": [
+        "Enforce one profile for each customer while still allowing different customers to have profiles.",
+        "Why does hasOne alone fail to enforce one profile per customer?",
+        "What does declaring hasOne alone guarantee about concurrent writes?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Enforce one profile for each customer while still allowing different customers to have profiles.",
+            "label": "Relationship cardinality in practice",
+            "walkthrough": [
+                "The initial version accepts a duplicate profile. The corrected version rejects it while permitting another customer’s profile.",
+                "Enforce uniqueness on the profile’s owner key, not on the profile’s own ID."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What should database uniqueness protect for preferences?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Each account may have one preference row and many orders. Each order may have many lines. A unique constraint exists only on each table’s primary key.",
+            "walkthrough": [
+                "The cardinality permits at most one row per account.",
+                "Consider the alternative “Only the preference row’s primary key”. Two rows can still have different IDs and the same owner.",
+                "Where does order_id belong for a one-to-many order/line relationship? On the line table. Each line references the one order to which it belongs."
+            ],
+            "expectedResult": "The owner account ID in the preferences table",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "Two writes create preferences for one account under the correct uniqueness rule. What should remain?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The database enforces the owner key uniqueness.",
+                "Consider the alternative “Two rows with different preference IDs”. That still violates the owner cardinality."
+            ],
+            "expectedResult": "At most one preference row",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What does declaring hasOne alone guarantee about concurrent writes?",
+            "hint": "Enforce uniqueness on the profile’s owner key, not on the profile’s own ID.",
+            "answer": "It describes reads but does not enforce write uniqueness The storage invariant needs a constraint or equivalent design.",
+            "options": [
+                [
+                    "It describes reads but does not enforce write uniqueness",
+                    true,
+                    "The storage invariant needs a constraint or equivalent design."
+                ],
+                [
+                    "The database rejects every second write automatically",
+                    false,
+                    "No unique database rule was added by the method declaration."
+                ],
+                [
+                    "No model can read the related row",
+                    false,
+                    "The relation is usable for retrieval."
+                ]
+            ],
+            "context": "Each account may have one preference row and many orders. Each order may have many lines. A unique constraint exists only on each table’s primary key."
+        },
+        {
+            "task": "Customer 7 already has a profile. A fixture tries to insert another for 7 and a first profile for 8. Which operations should succeed?",
+            "hint": "The database enforces the owner key uniqueness.",
+            "answer": "Reject the duplicate profile for customer 7. Allow customer 8’s first profile.",
+            "context": "Each account may have one preference row and many orders. Each order may have many lines. A unique constraint exists only on each table’s primary key."
+        }
+    ],
+    "points": [
+        "Put customer_id on orders and order_id on items, use belongsTo/hasMany for the two directions, and enforce a unique customer_id on a one-to-one profile if required.",
+        "Use a supported through relation for indirect access and test cardinality, deletion behavior and eager-loading query growth.",
+        "Application relation methods select records without constraining concurrent inserts."
+    ]
+}

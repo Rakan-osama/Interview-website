@@ -1,0 +1,114 @@
+{
+    "source": "01M7K34QCA0C110ZQQPVDET39K",
+    "intro": "Long-lived workers handle more than one lifecycle in the same process. Mutable request-specific state stored in a singleton can retain a value from earlier work.",
+    "prerequisite": "Distinguish construction from lifetime. Determine whether a resolved dependency can safely outlive the request that first used it.",
+    "previous": [
+        "facade-versus-di-4",
+        "Review Facade versus DI"
+    ],
+    "related": [
+        [
+            "laravel-service-container-exam",
+            "Laravel Service Container Exam",
+            "Resolve an interface and stop request context from persisting across jobs in the same worker."
+        ],
+        [
+            "facade-versus-di-4",
+            "Facade versus DI",
+            "Make the formatter supplied to the report service control its output."
+        ],
+        [
+            "service-container-resolution-1",
+            "Service container resolution",
+            "Resolve a report service through its ReportSource contract."
+        ]
+    ],
+    "advanced": {
+        "What ensures the second job sees an empty reference?": "Bind JobContext as scoped and let the worker reset scoped instances between jobs. Resolve it again within the new scope."
+    },
+    "ready": [
+        "Give each worker lifecycle a fresh context while keeping one instance within that lifecycle.",
+        "What ensures the second job sees an empty reference?",
+        "What else can cause stale context even after fixing the binding?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Give each worker lifecycle a fresh context while keeping one instance within that lifecycle.",
+            "label": "Scoped state in workers in practice",
+            "walkthrough": [
+                "The initial version prints first-job for the second lifecycle. The corrected version prints empty.",
+                "Change the lifetime of the context binding rather than clearing individual fields."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What can persist when the process handles the next job?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "php",
+            "content": "$container->singleton(ImportContext::class); // each queued import assigns its own batch metadata",
+            "walkthrough": [
+                "A singleton is shared for the container lifetime unless explicitly replaced.",
+                "Consider the alternative “Only the class name”. The object instance itself is retained.",
+                "Which lifetime fits a container-managed per-job context? Scoped. It shares within a lifecycle and is cleared when the framework starts a new one."
+            ],
+            "expectedResult": "Mutable fields belonging to the earlier job",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "How many context instances should two independently scoped jobs receive?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The second lifecycle receives a fresh context.",
+                "Consider the alternative “One shared instance”. That is the singleton behavior being corrected."
+            ],
+            "expectedResult": "Two",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What else can cause stale context even after fixing the binding?",
+            "hint": "Change the lifetime of the context binding rather than clearing individual fields.",
+            "answer": "A long-lived service captures a scoped object and retains it Clearing the scoped binding does not replace other references to the old object.",
+            "options": [
+                [
+                    "A long-lived service captures a scoped object and retains it",
+                    true,
+                    "Clearing the scoped binding does not replace other references to the old object."
+                ],
+                [
+                    "Resolving the scoped dependency inside each job",
+                    false,
+                    "That uses the current lifecycle’s binding."
+                ],
+                [
+                    "Using an immutable batch ID scalar within one job only",
+                    false,
+                    "Local immutable input is not retained by that example."
+                ]
+            ],
+            "context": "",
+            "evidence": "$container->singleton(ImportContext::class); // each queued import assigns its own batch metadata",
+            "language": "php"
+        },
+        {
+            "task": "A worker processes jobs for accounts 7 and 8 in the same process. What should the second job observe when reading the scoped account context?",
+            "hint": "The second lifecycle receives a fresh context.",
+            "answer": "The second job sees account 8 and no account 7 state. Within one job, collaborators share the same scoped context.",
+            "context": "",
+            "evidence": "$container->singleton(ImportContext::class); // each queued import assigns its own batch metadata",
+            "language": "php"
+        }
+    ],
+    "points": [
+        "Do not retain request-specific tenant state in process-wide singletons.",
+        "Pass tenant context explicitly or use appropriate scoped bindings and framework lifecycle cleanup.",
+        "Audit static caches and listeners, test sequential requests for different tenants on the same worker and restart workers on deployment."
+    ]
+}

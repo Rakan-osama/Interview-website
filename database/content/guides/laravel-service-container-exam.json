@@ -1,0 +1,111 @@
+{
+    "source": "01M8WEC3Q2MJ0YG2GQ8FTEVDJ7",
+    "intro": "The container resolves dependencies declared by constructors. It can build many concrete classes by reflection. Interfaces need an implementation binding, and the chosen lifetime governs which calls share an instance.",
+    "prerequisite": "Distinguish construction from lifetime. Determine whether a resolved dependency can safely outlive the request that first used it.",
+    "previous": [
+        "scoped-state-in-workers-5",
+        "Review Scoped state in workers"
+    ],
+    "related": [
+        [
+            "scoped-state-in-workers-5",
+            "Scoped state in workers",
+            "Give each worker lifecycle a fresh context while keeping one instance within that lifecycle."
+        ],
+        [
+            "facade-versus-di-4",
+            "Facade versus DI",
+            "Make the formatter supplied to the report service control its output."
+        ],
+        [
+            "service-container-resolution-1",
+            "Service container resolution",
+            "Resolve a report service through its ReportSource contract."
+        ]
+    ],
+    "advanced": {
+        "What changes fix both the resolution failure and cross-job state leakage?": "Provide a binding for ReceiptStore and a scoped binding for JobContext. Avoid retaining any resolved context in a long-lived object.",
+        "Verification": "Design bindings for the two transport clients and RequestTrace. Specify where you register them. Register transport bindings in the relevant provider. Use contextual bindings for consumers requiring different implementations, and bind RequestTrace as scoped for the supported lifecycle. Keep customer state out of global singletons."
+    },
+    "ready": [
+        "Resolve an interface and stop request context from persisting across jobs in the same worker.",
+        "What changes fix both the resolution failure and cross-job state leakage?",
+        "What happens if a required interface has no configured binding?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Resolve an interface and stop request context from persisting across jobs in the same worker.",
+            "label": "Laravel Service Container Exam in practice",
+            "walkthrough": [
+                "Resolution succeeds, and two queue jobs handled by one worker receive separate context instances.",
+                "A singleton shares mutable fields across resolutions. A scoped binding resets at Laravel’s supported request or job lifecycle boundary."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What container feature selects different Transport implementations by consumer?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "InvoiceService requires Transport. One controller needs SmtpTransport and a different controller uses FileTransport in local preview. A RequestTrace object must be shared within a request and fresh for another request on the same Octane worker.",
+            "walkthrough": [
+                "Laravel can choose an implementation for a specific consumer context.",
+                "Consider the alternative “A single singleton binding for the interface.”. Global singleton resolution cannot distinguish these consumers.",
+                "Which binding lifetime best fits RequestTrace? scoped. It shares context within the lifecycle and refreshes for the next supported lifecycle."
+            ],
+            "expectedResult": "Contextual binding.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should a test assert when replacing a production binding with a recording fake?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "That proves behavior and that the intended binding was used.",
+                "Consider the alternative “The fake’s class file exists.”. The container may still resolve another implementation."
+            ],
+            "expectedResult": "The resolved service invokes the fake with the expected invoice data.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What happens if a required interface has no configured binding?",
+            "hint": "A singleton shares mutable fields across resolutions. A scoped binding resets at Laravel’s supported request or job lifecycle boundary.",
+            "answer": "Resolution fails when the container tries to instantiate the interface. It generally cannot infer which implementation was intended.",
+            "options": [
+                [
+                    "Resolution fails when the container tries to instantiate the interface.",
+                    true,
+                    "It generally cannot infer which implementation was intended."
+                ],
+                [
+                    "Laravel automatically creates the first implementing object it discovers.",
+                    false,
+                    "Class discovery does not define a binding policy."
+                ],
+                [
+                    "Laravel always passes null at the call site.",
+                    false,
+                    "The dependency is required."
+                ]
+            ],
+            "context": "InvoiceService requires Transport. One controller needs SmtpTransport and a different controller uses FileTransport in local preview. A RequestTrace object must be shared within a request and fresh for another request on the same Octane worker."
+        },
+        {
+            "task": "How would you tell whether the trace lifetime is correct on Octane?",
+            "hint": "That proves behavior and that the intended binding was used.",
+            "answer": "Confirm two services within one request observe the same trace object. Send a second request to the same worker and verify that it obtains a fresh trace without state from the first.",
+            "context": "InvoiceService requires Transport. One controller needs SmtpTransport and a different controller uses FileTransport in local preview. A RequestTrace object must be shared within a request and fresh for another request on the same Octane worker."
+        }
+    ],
+    "points": [
+        "A container instruction that describes how to satisfy a dependency.",
+        "Resolution that can depend on which class is asking for a dependency.",
+        "A binding whose resolved value is reused for the application container’s lifetime."
+    ]
+}

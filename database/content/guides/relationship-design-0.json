@@ -1,0 +1,110 @@
+{
+    "source": "01M7K34QJJ65YGMAPCZF524G0V",
+    "intro": "A many-to-many link belongs in a joining table. Fields that describe the link, such as one person’s role on one project, belong on that link rather than on either parent.",
+    "prerequisite": "Trace the database operations behind a model call. Compare query counts for one parent and a page of parents, and verify model state after a failed write.",
+    "previous": [
+        "mass-assignment-2",
+        "Review Mass assignment"
+    ],
+    "related": [
+        [
+            "relationship-cardinality-6",
+            "Relationship cardinality",
+            "Enforce one profile for each customer while still allowing different customers to have profiles."
+        ],
+        [
+            "query-scopes-and-tenancy-1",
+            "Query scopes and tenancy",
+            "Define one reviewed tenant context and show where every export query applies it."
+        ],
+        [
+            "polymorphic-relations-7",
+            "Polymorphic relations",
+            "Design stable attachment ownership for reports and audit entries and support mixed-owner reads."
+        ]
+    ],
+    "advanced": {
+        "A member is a maintainer in one project and a viewer in another. Where does Eloquent expose the selected project's role?": "The role belongs to the pivot instance for that project-member pair. Select it with withPivot('role') and access pivot.role on the result. Use a dedicated membership model when the association has its own substantial lifecycle."
+    },
+    "ready": [
+        "Load a project member’s role through its membership without changing the member model.",
+        "A member is a maintainer in one project and a viewer in another. Where does Eloquent expose the selected project's role?",
+        "When should membership become a first-class model?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Load a project member’s role through its membership without changing the member model.",
+            "label": "Relationship design in practice",
+            "walkthrough": [
+                "The initial version shows the member but no role. The corrected version shows maintainer.",
+                "Tell Eloquent which extra pivot column this relationship should return."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Where does the team-specific role belong?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "People participate in multiple teams and each team assigns its own role to a person. The same person can be editor on one team and viewer on another.",
+            "walkthrough": [
+                "It describes one relationship rather than either endpoint globally.",
+                "Consider the alternative “On the person row”. That would permit only one global role.",
+                "What constraint prevents duplicate active memberships in this simple model? A unique team/person pair. The invariant concerns the pair."
+            ],
+            "expectedResult": "On the membership joining the person to a team",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "P is editor in team A and viewer in B. What should an A membership lookup show?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The role is scoped to the selected membership.",
+                "Consider the alternative “Viewer”. That role belongs to the B link."
+            ],
+            "expectedResult": "Editor",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "When should membership become a first-class model?",
+            "hint": "Tell Eloquent which extra pivot column this relationship should return.",
+            "answer": "When it owns its own lifecycle or substantial behavior The link can become an entity with state and transitions.",
+            "options": [
+                [
+                    "When it owns its own lifecycle or substantial behavior",
+                    true,
+                    "The link can become an entity with state and transitions."
+                ],
+                [
+                    "Whenever a table has a descriptive name",
+                    false,
+                    "Naming does not imply a distinct lifecycle."
+                ],
+                [
+                    "Only when no source relation exists",
+                    false,
+                    "An assignment model still relates to its endpoints."
+                ]
+            ],
+            "context": "People participate in multiple teams and each team assigns its own role to a person. The same person can be editor on one team and viewer on another."
+        },
+        {
+            "task": "One member is an owner in project A and a viewer in project B. What should loading each project’s membership return?",
+            "hint": "The role is scoped to the selected membership.",
+            "answer": "Return owner through the A membership and viewer through the B membership. Do not store either role as a global user property.",
+            "context": "People participate in multiple teams and each team assigns its own role to a person. The same person can be editor on one team and viewer on another."
+        }
+    ],
+    "points": [
+        "Use belongsToMany with a pivot table and relevant foreign/unique constraints.",
+        "Expose needed pivot attributes explicitly and use a custom pivot model for appropriate casting/behavior, or a first-class assignment entity when lifecycle complexity grows.",
+        "Test attach/sync/detach semantics and permissions."
+    ]
+}

@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QJMM24NB1C7DKE7YS73",
+    "intro": "A tenant scope limits database rows to the organization being operated on. Queue workers need an explicit trusted tenant context because no browser request follows the job into the worker.",
+    "prerequisite": "Trace the database operations behind a model call. Compare query counts for one parent and a page of parents, and verify model state after a failed write.",
+    "previous": [
+        "relationship-cardinality-6",
+        "Review Relationship cardinality"
+    ],
+    "related": [
+        [
+            "polymorphic-relations-7",
+            "Polymorphic relations",
+            "Design stable attachment ownership for reports and audit entries and support mixed-owner reads."
+        ],
+        [
+            "the-n1-problem-0",
+            "The N+1 problem",
+            "Return every author and their published post titles with two queries, retaining authors with no published posts."
+        ],
+        [
+            "bulk-updates-and-events-4",
+            "Bulk updates and events",
+            "Preserve per-model audit behavior when activating pending tasks in bounded batches."
+        ]
+    ],
+    "advanced": {
+        "A queued job receives an export ID. Where should it get the tenant context for report rows?": "Resolve the persisted export record through a trusted job handler, then read the authorized tenant ID saved with it. Include that ID in each report query and check tenant-specific permissions or export lifecycle as required. Test two tenants sharing similar local IDs.",
+        "Verification": "Design a tenant context that is safe across HTTP and background entry points. Resolve and validate the owner at each authoritative entry. Pass it explicitly to the query boundary, define required policy checks, and fail when trusted context cannot be established."
+    },
+    "ready": [
+        "Define one reviewed tenant context and show where every export query applies it.",
+        "A queued job receives an export ID. Where should it get the tenant context for report rows?",
+        "Why review deliberate scope overrides and raw queries?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Define one reviewed tenant context and show where every export query applies it.",
+            "label": "Query scopes and tenancy in practice",
+            "walkthrough": [
+                "The worker uses a server-derived company scope for its data and keeps authorization at the appropriate boundary.",
+                "Ask which persisted record carries the job’s tenant context."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Where can the job find its trusted reporting scope?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A report executes from a saved job record. Company P owns it; the app sometimes dispatches work outside an HTTP request.",
+            "walkthrough": [
+                "This context survives the request lifecycle.",
+                "Consider the alternative “The previous job’s in-memory company”. A worker can process multiple unrelated tasks.",
+                "What does a local query scope help centralize? A reusable data predicate required by reporting queries. Callers can apply the same filtering rule."
+            ],
+            "expectedResult": "The authoritative report record and its persisted owner",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "The worker cannot establish the report’s owner. What should it do?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The intended scope is unresolved.",
+                "Consider the alternative “Query every company as a fallback”. That is outside the requested scope."
+            ],
+            "expectedResult": "Stop without querying tenant data",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why review deliberate scope overrides and raw queries?",
+            "hint": "Ask which persisted record carries the job’s tenant context.",
+            "answer": "They may not inherit the normal model filter The required boundary must be explicit on these paths.",
+            "options": [
+                [
+                    "They may not inherit the normal model filter",
+                    true,
+                    "The required boundary must be explicit on these paths."
+                ],
+                [
+                    "Raw queries cannot filter rows",
+                    false,
+                    "They can filter, but the rule is not automatically inherited."
+                ],
+                [
+                    "Cached results always contain only one company",
+                    false,
+                    "Cache boundaries also need explicit keys and scope."
+                ]
+            ],
+            "context": "A report executes from a saved job record. Company P owns it; the app sometimes dispatches work outside an HTTP request."
+        },
+        {
+            "task": "Workspace A and workspace B each have a report titled May. A user in A exports May. Which IDs should the test expect?",
+            "hint": "The intended scope is unresolved.",
+            "answer": "Only report IDs owned by workspace A should appear. Matching a title cannot authorize another workspace’s records.",
+            "context": "A report executes from a saved job record. Company P owns it; the app sometimes dispatches work outside an HTTP request."
+        }
+    ],
+    "points": [
+        "Pass tenant context explicitly into jobs and actions, audit scope bypasses and raw SQL, and apply authorization independently.",
+        "Use local scopes for reusable filters and global scopes carefully.",
+        "Test cross-tenant paths including background jobs and admin exceptions; avoid silently defaulting to an arbitrary tenant."
+    ]
+}

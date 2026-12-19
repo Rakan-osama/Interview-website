@@ -1,0 +1,110 @@
+{
+    "source": "01M7K34QJQDFPXWGJZJCD6ECRP",
+    "intro": "Mass assignment selects which model attributes may be assigned in bulk. An endpoint’s narrower intent still matters even when all supplied fields are generally fillable.",
+    "prerequisite": "Trace the database operations behind a model call. Compare query counts for one parent and a page of parents, and verify model state after a failed write.",
+    "previous": [
+        "casts-and-accessors-3",
+        "Review Casts and accessors"
+    ],
+    "related": [
+        [
+            "relationship-design-0",
+            "Relationship design",
+            "Load a project member’s role through its membership without changing the member model."
+        ],
+        [
+            "relationship-cardinality-6",
+            "Relationship cardinality",
+            "Enforce one profile for each customer while still allowing different customers to have profiles."
+        ],
+        [
+            "query-scopes-and-tenancy-1",
+            "Query scopes and tenancy",
+            "Define one reviewed tenant context and show where every export query applies it."
+        ]
+    ],
+    "advanced": {
+        "Why can passing validated input to fill still change the locale in a display-name action?": "Both named fields are fillable on the model. Validate the request for its context and pass only the intended name attribute. Apply authorization separately and verify that unrelated persisted fields stay unchanged."
+    },
+    "ready": [
+        "Update a display name without incidentally overwriting the separate locale preference.",
+        "Why can passing validated input to fill still change the locale in a display-name action?",
+        "What should be used when calling fill?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Update a display name without incidentally overwriting the separate locale preference.",
+            "label": "Mass assignment in practice",
+            "walkthrough": [
+                "The initial version name update also changes locale. The corrected version changes only display_name.",
+                "Select only the columns this particular operation owns."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Why keep an endpoint-level mapping?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A contact display-name endpoint receives validated display_name. The model also supports timezone updates in a different feature.",
+            "walkthrough": [
+                "An explicit mapping defines the permitted change for one workflow.",
+                "Consider the alternative “Eloquent fillable checks always represent current endpoint permissions”. It is a model assignment rule.",
+                "Where should a restricted account change be authorized? At its own operation boundary using the appropriate policy. A bulk attribute list alone does not establish permission."
+            ],
+            "expectedResult": "The model’s fillable set can be broader than this operation’s intent",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "The name changes while timezone is present in a broader payload. What should this endpoint update?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "This is a name-only operation.",
+                "Consider the alternative “Both fields automatically”. Timezone is handled separately."
+            ],
+            "expectedResult": "Only display_name",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should be used when calling fill?",
+            "hint": "Select only the columns this particular operation owns.",
+            "answer": "Explicit fields selected from validated input Unexpected attributes stay outside the command.",
+            "options": [
+                [
+                    "Explicit fields selected from validated input",
+                    true,
+                    "Unexpected attributes stay outside the command."
+                ],
+                [
+                    "Every field from the raw body",
+                    false,
+                    "That can exceed the operation’s intended inputs."
+                ],
+                [
+                    "Only the model class name",
+                    false,
+                    "The operation still needs actual field values."
+                ]
+            ],
+            "context": "A contact display-name endpoint receives validated display_name. The model also supports timezone updates in a different feature."
+        },
+        {
+            "task": "The user updates display_name while a separate writer changes locale to fr. Which persisted fields should the test compare?",
+            "hint": "This is a name-only operation.",
+            "answer": "Assert the new display name is stored and the locale is still fr. The display-name operation should update its own field only.",
+            "context": "A contact display-name endpoint receives validated display_name. The model also supports timezone updates in a different feature."
+        }
+    ],
+    "points": [
+        "Allowlist assignable fields, validate input and authorize sensitive changes separately.",
+        "Map ordinary profile fields explicitly and keep is_admin or tenant_id out of untrusted profile payloads.",
+        "Test field injection and privileged endpoints; direct property assignment still requires review even with guarded models."
+    ]
+}

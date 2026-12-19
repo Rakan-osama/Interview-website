@@ -1,0 +1,107 @@
+{
+    "source": "01M7K34QJS27QQXJRB5P37GVG8",
+    "intro": "An encrypted cast can protect stored representation and decrypt on model access. That changes what the database can compare, search, or sort.",
+    "prerequisite": "Trace the database operations behind a model call. Compare query counts for one parent and a page of parents, and verify model state after a failed write.",
+    "related": [
+        [
+            "mass-assignment-2",
+            "Mass assignment",
+            "Update a display name without incidentally overwriting the separate locale preference."
+        ],
+        [
+            "relationship-design-0",
+            "Relationship design",
+            "Load a project member’s role through its membership without changing the member model."
+        ],
+        [
+            "relationship-cardinality-6",
+            "Relationship cardinality",
+            "Enforce one profile for each customer while still allowing different customers to have profiles."
+        ]
+    ],
+    "advanced": {
+        "Why does an index on an encrypted status fail to provide an ordinary category filter?": "Encrypt the private note, restrict access and retain an independently defined non-sensitive category column. Use the category index in the reporting query. Size the encrypted column for ciphertext and plan key rotation and backups.",
+        "Verification": "Describe a migration design that protects notes and retains reporting. Keep the required safe sort/filter attributes queryable. Encrypt private note data through the supported cast with suitable field capacity and a planned rotation/migration path. Maintain explicit authorization."
+    },
+    "ready": [
+        "Choose a data model that supports secure notes and a separate sortable public category.",
+        "Why does an index on an encrypted status fail to provide an ordinary category filter?",
+        "What storage change should be checked before releasing the cast?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose a data model that supports secure notes and a separate sortable public category.",
+            "label": "Casts and accessors in practice",
+            "walkthrough": [
+                "The dashboard filters the public category without searching encrypted note bytes.",
+                "Separate fields that must be queried normally from fields that only need controlled reading."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What should be established before choosing an encrypted cast?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A draft encrypts a searchable issue category using the same encrypted cast as a private note. Categorized counts must still run inside the database.",
+            "walkthrough": [
+                "Encryption changes how values can be indexed and compared.",
+                "Consider the alternative “Only the field name length”. The field’s required behavior matters more.",
+                "What does access through the Eloquent model offer? Decryption of the cast value through the supported application path. The cast transforms storage representation."
+            ],
+            "expectedResult": "Which operations need to query the stored field",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which value should the dashboard filter on in this scenario?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It matches the explicit reporting requirement.",
+                "Consider the alternative “Encrypted note content”. This reporting action does not need private note values."
+            ],
+            "expectedResult": "The supported queryable non-sensitive category",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What storage change should be checked before releasing the cast?",
+            "hint": "Separate fields that must be queried normally from fields that only need controlled reading.",
+            "answer": "Column capacity for the encrypted representation Ciphertext can need more space than the original text.",
+            "options": [
+                [
+                    "Column capacity for the encrypted representation",
+                    true,
+                    "Ciphertext can need more space than the original text."
+                ],
+                [
+                    "Only the display font size",
+                    false,
+                    "Display does not affect stored bytes."
+                ],
+                [
+                    "A reduction in every field’s type size",
+                    false,
+                    "Encryption may expand the representation."
+                ]
+            ],
+            "context": "A draft encrypts a searchable issue category using the same encrypted cast as a private note. Categorized counts must still run inside the database."
+        },
+        {
+            "task": "The UI sorts by public category but the customer note must stay confidential. Which field should the database sort on?",
+            "hint": "It matches the explicit reporting requirement.",
+            "answer": "Sort by the separate public category field. Keep the protected customer note outside queryable sort and filter paths.",
+            "context": "A draft encrypts a searchable issue category using the same encrypted cast as a private note. Categorized counts must still run inside the database."
+        }
+    ],
+    "points": [
+        "Assess query needs before encrypting.",
+        "Use supported encrypted casts with suitable column capacity, protect keys and plan rotation/migration.",
+        "Do not expect normal equality/range indexes on ciphertext to preserve plaintext query semantics; separate carefully designed searchable metadata only with an explicit threat model."
+    ]
+}
