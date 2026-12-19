@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R5E7FKSTG7YVV77HAAA",
+    "intro": "A hold reserves part of posted balance, so it lowers availability without moving posted funds. Capture posts the money movement and consumes the hold. Do those two local changes together so the amount is never double-counted.",
+    "prerequisite": "Trace both sides of a transfer in one currency. Check the resulting balances and preserve the journal entries needed to explain them.",
+    "previous": [
+        "wallet-p2p-case-3-2",
+        "Review Review two balanced transfers that jointly overspend a source wallet"
+    ],
+    "related": [
+        [
+            "wallet-p2p-case-5-4",
+            "Design correction when the recipient no longer holds the original transfer amount",
+            ""
+        ],
+        [
+            "wallet-p2p-case-3-2",
+            "Review two balanced transfers that jointly overspend a source wallet",
+            ""
+        ],
+        [
+            "wallet-p2p-case-2-1",
+            "Post a funding operation and a later peer-to-peer transfer",
+            ""
+        ]
+    ],
+    "advanced": {
+        "What happens to posted 100, held 40 and available 60 after full capture?": "Posted falls to 60 and held falls to zero, leaving available 60. Deduplicate the capture before writing the debit so redelivery cannot subtract again.",
+        "Verification": "Write the before/after balances and the transaction boundary. Start with 120 posted, 35 held, and 85 available. Commit one balanced capture and consume the hold atomically. End at 85 posted with zero held and 85 available."
+    },
+    "ready": [
+        "Compute posted and available amounts before and after capture of a full hold.",
+        "What happens to posted 100, held 40 and available 60 after full capture?",
+        "Which actions belong in one local transaction?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Compute posted and available amounts before and after capture of a full hold.",
+            "label": "The original case",
+            "walkthrough": [
+                "Posted becomes 60, active hold becomes zero, and available remains 60. Repeat processing creates no new posted or hold effects.",
+                "Capture moves the reserved amount from a pending effect into a posted effect."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "How much was available before capture?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A wallet has posted 120, one active hold of 35, and no other holds. The entire 35 is now captured successfully.",
+            "walkthrough": [
+                "120 posted minus 35 held equals 85.",
+                "Consider the alternative “120”. Active reserved funds reduce availability.",
+                "What are posted and available after full capture? Posted 85 and available 85. The posted amount moves down and the hold is no longer reserved."
+            ],
+            "expectedResult": "85",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should a replay do after successful capture?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The hold is terminal and the capture is already recorded.",
+                "Consider the alternative “Run a second debit if posted funds allow it”. This would repeat the logical charge."
+            ],
+            "expectedResult": "Return or acknowledge the recorded effect without charging again",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which actions belong in one local transaction?",
+            "hint": "Capture moves the reserved amount from a pending effect into a posted effect.",
+            "answer": "Post the capture journal and mark the hold consumed under the guard They represent two parts of the same logical state change.",
+            "options": [
+                [
+                    "Post the capture journal and mark the hold consumed under the guard",
+                    true,
+                    "They represent two parts of the same logical state change."
+                ],
+                [
+                    "Post the journal, then always release the hold in an independent scheduled task",
+                    false,
+                    "That can expose inconsistent availability after partial failure."
+                ],
+                [
+                    "Consume the hold before verifying the capture or posting anything",
+                    false,
+                    "That releases funds with no committed capture."
+                ]
+            ],
+            "context": "A wallet has posted 120, one active hold of 35, and no other holds. The entire 35 is now captured successfully."
+        },
+        {
+            "task": "Posted balance is 100 with a sole 30-unit hold. What are posted and available balances after full capture?",
+            "hint": "The hold is terminal and the capture is already recorded.",
+            "answer": "Both are 70. Capture posts the debit and removes its matching active hold.",
+            "context": "A wallet has posted 120, one active hold of 35, and no other holds. The entire 35 is now captured successfully."
+        }
+    ],
+    "points": [
+        "The hold reduces available without changing posted.",
+        "Capture posts a new balanced journal.",
+        "Remove the hold in the same transaction."
+    ]
+}

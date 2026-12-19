@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R5JM0JPYH75MNTP1TW2",
+    "intro": "A posted ledger is corrected with a new linked journal that preserves history. A reversal may need funds the receiver no longer has. Apply an explicit authorized recovery policy and do not mark the original transfer erased.",
+    "prerequisite": "Trace both sides of a transfer in one currency. Check the resulting balances and preserve the journal entries needed to explain them.",
+    "previous": [
+        "wallet-p2p-case-4-3",
+        "Review Compute posted and available amounts before and after capture of a full hold"
+    ],
+    "related": [
+        [
+            "wallet-p2p-case-4-3",
+            "Compute posted and available amounts before and after capture of a full hold",
+            ""
+        ],
+        [
+            "wallet-p2p-case-3-2",
+            "Review two balanced transfers that jointly overspend a source wallet",
+            ""
+        ],
+        [
+            "wallet-p2p-case-2-1",
+            "Post a funding operation and a later peer-to-peer transfer",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Can support reverse the original 45 when B only has 15 available?": "Keep the original posting, prevent an automatic negative balance and open a recovery case. Any approved partial or later correction gets its own identity and authorization.",
+        "Verification": "Propose the operational outcomes for both insufficient and later sufficient funds. On insufficient funds, preserve history and open a linked authorized recovery case. If policy later allows an actual reversal, post a separate balanced correction with a stable identity and evidence."
+    },
+    "ready": [
+        "Design correction when the recipient no longer holds the original transfer amount.",
+        "Can support reverse the original 45 when B only has 15 available?",
+        "What should prevent repeated reviewer submissions from posting multiple corrections?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Design correction when the recipient no longer holds the original transfer amount.",
+            "label": "The original case",
+            "walkthrough": [
+                "The posted original stays intact. No automatic full reversal posts against insufficient funds. A linked case records the approved recovery path.",
+                "A mathematically equal opposite journal would still need to satisfy authorization and funds policy."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Can the automatic full reversal post from B immediately?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "B received 70 from A yesterday and has 20 available today. A reversal request is authorized, but policy forbids automatic overdraft and only manual review may allow partial recovery.",
+            "walkthrough": [
+                "Authorization of the request does not override the funds guard.",
+                "Consider the alternative “Yes, because the original credit was 70”. Those funds are no longer fully available.",
+                "What should happen to the original 70-unit transfer? Retain the original posted journal and link a new recovery record. History must represent the original event and subsequent decision."
+            ],
+            "expectedResult": "No, the current available balance is insufficient under the policy",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What shows why automatic action stopped?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It supports safe escalation and later review.",
+                "Consider the alternative “The original debit direction alone”. It does not record current availability or failure policy."
+            ],
+            "expectedResult": "Recorded insufficient-funds outcome, original link, and authorized next owner",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should prevent repeated reviewer submissions from posting multiple corrections?",
+            "hint": "A mathematically equal opposite journal would still need to satisfy authorization and funds policy.",
+            "answer": "A stable semantic correction identity and atomic uniqueness guard Retries should resolve one logical operation.",
+            "options": [
+                [
+                    "A stable semantic correction identity and atomic uniqueness guard",
+                    true,
+                    "Retries should resolve one logical operation."
+                ],
+                [
+                    "Use only each request’s arrival timestamp as identity",
+                    false,
+                    "Repeated submissions would look distinct."
+                ],
+                [
+                    "Check if the original transfer has ever existed",
+                    false,
+                    "That does not uniquely identify a correction."
+                ]
+            ],
+            "context": "B received 70 from A yesterday and has 20 available today. A reversal request is authorized, but policy forbids automatic overdraft and only manual review may allow partial recovery."
+        },
+        {
+            "task": "The original recipient has already spent funds from a transfer that must be corrected. Should the original ledger entry be deleted?",
+            "hint": "It supports safe escalation and later review.",
+            "answer": "Keep the history. Record a linked corrective operation or receivable under the approved loss policy.",
+            "context": "B received 70 from A yesterday and has 20 available today. A reversal request is authorized, but policy forbids automatic overdraft and only manual review may allow partial recovery."
+        }
+    ],
+    "points": [
+        "Never edit or delete the original posted journal.",
+        "Create a linked correction operation.",
+        "Apply an explicit insufficient-funds recovery policy."
+    ]
+}

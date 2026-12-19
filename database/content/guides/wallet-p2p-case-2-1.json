@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R558P2QBZ06PVC9VC01",
+    "intro": "In a platform ledger, cash held by the platform is an asset and funds owed to users are liabilities. Debit and credit describe account sides. Increases use the normal side of that account type, so an asset increases with a debit and a liability increases with a credit.",
+    "prerequisite": "Trace both sides of a transfer in one currency. Check the resulting balances and preserve the journal entries needed to explain them.",
+    "previous": [
+        "wallet-p2p-case-1-0",
+        "Review Stop spending money reserved by an active hold"
+    ],
+    "related": [
+        [
+            "wallet-p2p-case-3-2",
+            "Review two balanced transfers that jointly overspend a source wallet",
+            ""
+        ],
+        [
+            "wallet-p2p-case-4-3",
+            "Compute posted and available amounts before and after capture of a full hold",
+            ""
+        ],
+        [
+            "wallet-p2p-case-5-4",
+            "Design correction when the recipient no longer holds the original transfer amount",
+            ""
+        ]
+    ],
+    "advanced": {
+        "What postings follow settled funding of 100 and an internal transfer of 30 from A to B?": "Debit cash and credit A liability by 100. Then debit A liability and credit B liability by 30. The ending liabilities are 70 for A and 30 for B.",
+        "Verification": "Write the balanced funding and transfer journals. Funding debits cash 80 and credits A liability 80. Transfer debits A liability 25 and credits B liability 25. A retains 55 and B gains 25; platform cash stays 80."
+    },
+    "ready": [
+        "Post a funding operation and a later peer-to-peer transfer.",
+        "What postings follow settled funding of 100 and an internal transfer of 30 from A to B?",
+        "Which two entries record the peer transfer?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Post a funding operation and a later peer-to-peer transfer.",
+            "label": "The original case",
+            "walkthrough": [
+                "Funding debits cash 100 and credits A liability 100. Transfer debits A liability 30 and credits B liability 30. Cash remains 100; A is owed 70 and B 30.",
+                "Ask if the liability owed to each user increases or decreases from the platform’s perspective."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which entry increases platform cash on funding?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A platform records funding of 80 for A and a later internal transfer of 25 from A to B. The funding adds cash to the platform and there are no fees.",
+            "walkthrough": [
+                "Cash is a debit-normal asset.",
+                "Consider the alternative “Credit cash asset 80”. That would reduce a debit-normal balance.",
+                "Which entry increases the amount owed to A at funding? Credit A wallet liability 80. A liability increases on its normal credit side."
+            ],
+            "expectedResult": "Debit cash asset 80",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What is the resulting platform cash after both operations?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The internal transfer reallocates obligations without moving cash.",
+                "Consider the alternative “55”. That confuses A’s remaining balance with total cash."
+            ],
+            "expectedResult": "80",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which two entries record the peer transfer?",
+            "hint": "Ask if the liability owed to each user increases or decreases from the platform’s perspective.",
+            "answer": "Debit A liability 25; credit B liability 25 The platform owes A less and B more.",
+            "options": [
+                [
+                    "Debit A liability 25; credit B liability 25",
+                    true,
+                    "The platform owes A less and B more."
+                ],
+                [
+                    "Credit A liability 25; debit B liability 25",
+                    false,
+                    "The direction is reversed."
+                ],
+                [
+                    "Debit platform cash and credit B liability 25",
+                    false,
+                    "The internal movement does not receive new cash."
+                ]
+            ],
+            "context": "A platform records funding of 80 for A and a later internal transfer of 25 from A to B. The funding adds cash to the platform and there are no fees."
+        },
+        {
+            "task": "A transfer sends 20 units from wallet A to wallet B. What relative changes should the wallet balances show?",
+            "hint": "The internal transfer reallocates obligations without moving cash.",
+            "answer": "A decreases by 20 and B increases by 20. The transfer balances to zero.",
+            "context": "A platform records funding of 80 for A and a later internal transfer of 25 from A to B. The funding adds cash to the platform and there are no fees."
+        }
+    ],
+    "points": [
+        "Funding debits cash asset by 100.",
+        "Funding credits A wallet liability by 100.",
+        "Transfer debits A liability and credits B liability by 30."
+    ]
+}

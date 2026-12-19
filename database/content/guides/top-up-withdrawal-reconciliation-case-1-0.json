@@ -1,0 +1,107 @@
+{
+    "source": "01M7K34R5Q1JVM2Z0QJ5FTR6MA",
+    "intro": "A withdrawal reserves spendable funds, then can move the platform’s obligation from a wallet liability to a payout payable. When settlement is verified, reducing payable and cash records the external movement. Returns and failures have separate entries and lifecycle rules.",
+    "prerequisite": "Compare external settlement evidence against internal ledger entries using the same reference, currency and cutoff. Keep unmatched amounts visible until reconciled.",
+    "related": [
+        [
+            "top-up-withdrawal-reconciliation-case-2-1",
+            "Resolve an uncertain bank transfer without prematurely restoring spendable funds",
+            ""
+        ],
+        [
+            "top-up-withdrawal-reconciliation-case-3-2",
+            "Classify matched, pending, and exceptional payout details in a synthetic feed",
+            ""
+        ],
+        [
+            "top-up-withdrawal-reconciliation-case-4-3",
+            "Document a chargeback whose entire source wallet balance has already been spent",
+            ""
+        ]
+    ],
+    "advanced": {
+        "How does an 80-unit withdrawal progress against posted funds of 120?": "Reserve 80 so availability is 40. At approval transfer 80 of the wallet liability to payouts payable and consume the hold. After settlement debit payouts payable and credit the cash asset.",
+        "Verification": "Write the journal and operational boundary for approval and bank settlement. At approval, debit wallet liability and credit payout payable. After verified settlement, debit payable and credit cash with stable references. Keep the original reservation and operation history traceable."
+    },
+    "ready": [
+        "Post the stages of an 80-unit withdrawal in a simplified single-currency ledger.",
+        "How does an 80-unit withdrawal progress against posted funds of 120?",
+        "A payout later returns. How should history show it?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Post the stages of an 80-unit withdrawal in a simplified single-currency ledger.",
+            "label": "The original case",
+            "walkthrough": [
+                "Availability drops to 40. At reclassification, debit wallet liability and credit payout payable by 80. At verified settlement, debit payout payable and credit cash by 80.",
+                "A pending payout is a liability transition. It is not yet a confirmed cash movement."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What is debited on the reclassification?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A wallet reserves 60 for a withdrawal. Approval reclassifies wallet liability into payout payable. The bank confirms settlement the next day. This fixture ignores fees.",
+            "walkthrough": [
+                "The amount owed in the wallet decreases as payout payable increases.",
+                "Consider the alternative “Cash asset”. Cash does not move yet in this model.",
+                "What entry reduces cash on settlement? Credit cash asset 60. Cash is a debit-normal asset and decreases with a credit."
+            ],
+            "expectedResult": "Wallet liability",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test detects prematurely crediting cash before settlement?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The two stages have separate expected balance effects.",
+                "Consider the alternative “Only check the final daily cash total after both stages”. It can miss timing and intermediate-state defects."
+            ],
+            "expectedResult": "Stop after approval and check payable is recorded while cash is unchanged",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "A payout later returns. How should history show it?",
+            "hint": "A pending payout is a liability transition. It is not yet a confirmed cash movement.",
+            "answer": "Record a separate linked return or correction under the accounting policy The cash settlement and return are distinct events.",
+            "options": [
+                [
+                    "Record a separate linked return or correction under the accounting policy",
+                    true,
+                    "The cash settlement and return are distinct events."
+                ],
+                [
+                    "Delete the original settlement record",
+                    false,
+                    "That loses the actual sequence."
+                ],
+                [
+                    "Retroactively change the original withdrawal amount to zero",
+                    false,
+                    "That misstates the approved and settled history."
+                ]
+            ],
+            "context": "A wallet reserves 60 for a withdrawal. Approval reclassifies wallet liability into payout payable. The bank confirms settlement the next day. This fixture ignores fees."
+        },
+        {
+            "task": "An 80-unit withdrawal is reserved and later confirmed by the bank. When should the final settlement be posted?",
+            "hint": "The two stages have separate expected balance effects.",
+            "answer": "Post final settlement when the bank outcome is confirmed, moving the reserved amount through the appropriate clearing account.",
+            "context": "A wallet reserves 60 for a withdrawal. Approval reclassifies wallet liability into payout payable. The bank confirms settlement the next day. This fixture ignores fees."
+        }
+    ],
+    "points": [
+        "Reserve available funds first.",
+        "Reclassify wallet liability into payout payable.",
+        "On settlement debit payable and credit cash asset."
+    ]
+}

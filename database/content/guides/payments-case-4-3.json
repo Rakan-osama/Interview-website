@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R4SSR98YFD3DAX3W66D",
+    "intro": "Payments can move through authorization, capture, settlement, and refund stages. Authorization is permission or a hold, capture requests collection, settlement concerns movement/availability of funds, and refund is its own workflow. Exact meaning and timing depend on the provider and method.",
+    "prerequisite": "Track payment intent, provider attempt and verified outcome separately. Preserve correlation through timeouts and reconcile uncertain results before retrying.",
+    "previous": [
+        "payments-case-3-2",
+        "Review Prevent two distinct payment events from creating two dispatch requests"
+    ],
+    "related": [
+        [
+            "payments-case-5-4",
+            "Define outcomes for identical and conflicting reuses of a payment request key",
+            ""
+        ],
+        [
+            "payments-case-3-2",
+            "Prevent two distinct payment events from creating two dispatch requests",
+            ""
+        ],
+        [
+            "payments-case-2-1",
+            "Design the payment webhook boundary for a multi-account shop",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Which event authorizes shipping in this scenario?": "A verified capture for the required amount. Reconcile settlement and fees separately, and track the later refund until its outcome is known.",
+        "Verification": "Explain the stages to an engineer designing order and accounting status. Authorization approves or reserves under provider rules. Capture requests collection. Settlement or payout moves or makes funds available. Refund is a separate return operation, so each needs independent identity and state."
+    },
+    "ready": [
+        "Interpret a payment history without treating one stage as proof of the next.",
+        "Which event authorizes shipping in this scenario?",
+        "How should finance interpret a pending 20-unit refund?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Interpret a payment history without treating one stage as proof of the next.",
+            "label": "The original case",
+            "walkthrough": [
+                "Shipping can be allowed by verified capture under the stated policy. Settlement and refund each have separate status and reconciliation evidence.",
+                "The original authorization amount is a different observation from the amount later captured."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What may happen at authorization alone?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A store authorizes 80, later captures 65, and expects funds in a future payout. The order policy allows fulfillment only after verified capture. A partial refund of 20 is requested afterward.",
+            "walkthrough": [
+                "Authorization does not establish completed capture or payout.",
+                "Consider the alternative “The merchant necessarily receives settled funds immediately”. Settlement is separate.",
+                "Which stage permits fulfillment under the stated rule? Verified capture for the agreed amount. This is the specific business trigger."
+            ],
+            "expectedResult": "The provider may reserve or approve up to the amount under its method rules",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which data supports reconciliation?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Each stage is compared to the corresponding local record.",
+                "Consider the alternative “The single UI status “paid””. It folds together distinct financial states."
+            ],
+            "expectedResult": "Verified provider records joining authorization, capture, payout and refund identities with amounts",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "How should finance interpret a pending 20-unit refund?",
+            "hint": "The original authorization amount is a different observation from the amount later captured.",
+            "answer": "As a distinct operation whose final outcome must still be verified The request is not proof of completed return of funds.",
+            "options": [
+                [
+                    "As a distinct operation whose final outcome must still be verified",
+                    true,
+                    "The request is not proof of completed return of funds."
+                ],
+                [
+                    "As canceled authorization of 80",
+                    false,
+                    "The original transaction has already been captured for 65."
+                ],
+                [
+                    "As proof that settlement never happened",
+                    false,
+                    "Refund status does not determine prior settlement without evidence."
+                ]
+            ],
+            "context": "A store authorizes 80, later captures 65, and expects funds in a future payout. The order policy allows fulfillment only after verified capture. A partial refund of 20 is requested afterward."
+        },
+        {
+            "task": "The provider timeline shows authorized but no capture. What status should the application report?",
+            "hint": "Each stage is compared to the corresponding local record.",
+            "answer": "Authorized, with capture still unconfirmed.",
+            "context": "A store authorizes 80, later captures 65, and expects funds in a future payout. The order policy allows fulfillment only after verified capture. A partial refund of 20 is requested afterward."
+        }
+    ],
+    "points": [
+        "Authorization approves or reserves subject to method rules.",
+        "Capture initiates collection under provider rules.",
+        "Settlement is a separate funds movement stage."
+    ]
+}

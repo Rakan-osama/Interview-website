@@ -1,0 +1,110 @@
+{
+    "source": "01M7K34R4NPJ7S2V7DSBZ9K2WX",
+    "intro": "A provider delivery ID identifies one event. Two distinct events may describe one business outcome. Fulfillment needs its own uniqueness rule, such as one dispatch request per fully paid order under the stated contract.",
+    "prerequisite": "Track payment intent, provider attempt and verified outcome separately. Preserve correlation through timeouts and reconcile uncertain results before retrying.",
+    "previous": [
+        "payments-case-2-1",
+        "Review Design the payment webhook boundary for a multi-account shop"
+    ],
+    "related": [
+        [
+            "payments-case-4-3",
+            "Interpret a payment history without treating one stage as proof of the next",
+            ""
+        ],
+        [
+            "payments-case-5-4",
+            "Define outcomes for identical and conflicting reuses of a payment request key",
+            ""
+        ],
+        [
+            "payments-case-2-1",
+            "Design the payment webhook boundary for a multi-account shop",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Why can unique event IDs still lead to duplicate dispatch?": "Two different IDs can announce the same paid order. Keep a unique dispatch intent per order and persist the receipt and intent in one transaction. Fulfillment also needs replay-safe delivery."
+    },
+    "ready": [
+        "Prevent two distinct payment events from creating two dispatch requests.",
+        "Why can unique event IDs still lead to duplicate dispatch?",
+        "Which storage control protects against simultaneous distinct events?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Prevent two distinct payment events from creating two dispatch requests.",
+            "label": "The original case",
+            "walkthrough": [
+                "The initial version ignores exact delivery repeats but dispatches twice when distinct deliveries report the same order success. The corrected version records one dispatch per order.",
+                "Delivery identity and fulfillment identity answer different questions."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which key captures the domain invariant?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A paid-order handler receives provider events E10 and E11, each independently verified and each representing the same order’s first paid state. Only one warehouse fulfillment may be created.",
+            "walkthrough": [
+                "Two different deliveries can map to that one effect.",
+                "Consider the alternative “Provider event ID alone”. E10 and E11 have different IDs.",
+                "What should commit together if one local database owns both? Order state change and fulfillment outbox or equivalent durable effect record. They cannot be lost independently after normal commit."
+            ],
+            "expectedResult": "Order identity and the particular one-time fulfillment effect",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should happen to the second event record once the valid effect already exists?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Transport tracking remains useful independently of effect deduplication.",
+                "Consider the alternative “Generate a new order ID for it”. The underlying business object is unchanged."
+            ],
+            "expectedResult": "Record its processing outcome without reapplying fulfillment",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which storage control protects against simultaneous distinct events?",
+            "hint": "Delivery identity and fulfillment identity answer different questions.",
+            "answer": "A uniqueness constraint at the semantic effect boundary Both workers contend for the same logical fulfillment identity.",
+            "options": [
+                [
+                    "A uniqueness constraint at the semantic effect boundary",
+                    true,
+                    "Both workers contend for the same logical fulfillment identity."
+                ],
+                [
+                    "Two prechecks of the inbox by their separate event IDs",
+                    false,
+                    "Both IDs are legitimately distinct."
+                ],
+                [
+                    "Processing strictly by event receipt timestamp alone",
+                    false,
+                    "Distinct timestamps can still describe the same outcome."
+                ]
+            ],
+            "context": "A paid-order handler receives provider events E10 and E11, each independently verified and each representing the same order’s first paid state. Only one warehouse fulfillment may be created."
+        },
+        {
+            "task": "Two verified events with different IDs both report that payment 42 was captured. How many dispatch jobs may be created for its sole order?",
+            "hint": "Transport tracking remains useful independently of effect deduplication.",
+            "answer": "One logical dispatch. Protect by the order or fulfillment transition identity as well as event deduplication.",
+            "context": "A paid-order handler receives provider events E10 and E11, each independently verified and each representing the same order’s first paid state. Only one warehouse fulfillment may be created."
+        }
+    ],
+    "points": [
+        "Different events can represent the same business outcome.",
+        "Use a semantic operation-effect uniqueness constraint.",
+        "Commit state and outbox atomically."
+    ]
+}

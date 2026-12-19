@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R5A34EGW1QXD4Q6WJ3A",
+    "intro": "Balanced journals ensure debits equal credits within a currency. A balanced journal can still be wrong if it spends more than authorized, moves the wrong amount, or repeats an existing transfer. Domain checks are independent of the accounting equality.",
+    "prerequisite": "Trace both sides of a transfer in one currency. Check the resulting balances and preserve the journal entries needed to explain them.",
+    "previous": [
+        "wallet-p2p-case-2-1",
+        "Review Post a funding operation and a later peer-to-peer transfer"
+    ],
+    "related": [
+        [
+            "wallet-p2p-case-4-3",
+            "Compute posted and available amounts before and after capture of a full hold",
+            ""
+        ],
+        [
+            "wallet-p2p-case-5-4",
+            "Design correction when the recipient no longer holds the original transfer amount",
+            ""
+        ],
+        [
+            "wallet-p2p-case-2-1",
+            "Post a funding operation and a later peer-to-peer transfer",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Why can two balanced transfers of 70 overspend a balance of 100?": "They can both rely on the same stale observation. Guard the authoritative balance and persist the entries in the same transaction. Check affected rows or a locked balance before committing.",
+        "Verification": "Describe independent accounting and business guards. Ensure equal debits and credits per currency and post both sides atomically. Also enforce authorization, amount, stable effect identity, and current available balance at the shared source guard."
+    },
+    "ready": [
+        "Review two balanced transfers that jointly overspend a source wallet.",
+        "Why can two balanced transfers of 70 overspend a balance of 100?",
+        "What should currency validation verify?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Review two balanced transfers that jointly overspend a source wallet.",
+            "label": "The original case",
+            "walkthrough": [
+                "Both journals are individually balanced, but accepting both exceeds 100 available. One source update must be denied under the stated policy.",
+                "Check the combined result against business authority and funds, beyond the accounting condition for each journal."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What does journal equality prove here?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A prepaid account permits no negative available balance. Two legitimate 45-unit transfers each see 70 available. Both produce a debit and credit of 45 if written.",
+            "walkthrough": [
+                "It does not validate the shared balance constraint.",
+                "Consider the alternative “Both transfers are valid because every entry balances”. The combined debit exceeds available funds.",
+                "What should serialize or conditionally guard both writes? The current source account availability. Both transfers consume the same funds."
+            ],
+            "expectedResult": "Each transfer has matching debit and credit amounts",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which regression distinguishes duplicate protection from availability protection?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Deduplication cannot collapse legitimate distinct operations.",
+                "Consider the alternative “Send the same request twice with one key”. That primarily tests duplicate handling."
+            ],
+            "expectedResult": "Run two distinct operation IDs whose combined amount exceeds current funds",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should currency validation verify?",
+            "hint": "Check the combined result against business authority and funds, beyond the accounting condition for each journal.",
+            "answer": "The journal’s per-currency accounting and the supported operation’s currency contract Numbers from unlike currencies cannot simply cancel.",
+            "options": [
+                [
+                    "The journal’s per-currency accounting and the supported operation’s currency contract",
+                    true,
+                    "Numbers from unlike currencies cannot simply cancel."
+                ],
+                [
+                    "The displayed currency label alone",
+                    false,
+                    "A label does not establish journal values and units."
+                ],
+                [
+                    "Only that one entry uses the source’s displayed symbol",
+                    false,
+                    "The other accounts’ units also matter."
+                ]
+            ],
+            "context": "A prepaid account permits no negative available balance. Two legitimate 45-unit transfers each see 70 available. Both produce a debit and credit of 45 if written."
+        },
+        {
+            "task": "A wallet has 80 available and two concurrent transfers each spend 60. What persisted outcome should the test expect?",
+            "hint": "Deduplication cannot collapse legitimate distinct operations.",
+            "answer": "One committed spend and one rejection, leaving 20 available.",
+            "context": "A prepaid account permits no negative available balance. Two legitimate 45-unit transfers each see 70 available. Both produce a debit and credit of 45 if written."
+        }
+    ],
+    "points": [
+        "Balance validates debit-credit equality per currency.",
+        "It does not validate source funds or business intent.",
+        "Guard available balance atomically."
+    ]
+}

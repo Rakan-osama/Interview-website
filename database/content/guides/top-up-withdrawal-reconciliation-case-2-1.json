@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R632FF0ST78QE0HA2RB",
+    "intro": "An unanswered bank request may already have moved funds. Restoring availability while the payout is unknown can let the customer spend funds already sent. Keep the original amount unavailable until an authoritative outcome permits the appropriate transition.",
+    "prerequisite": "Compare external settlement evidence against internal ledger entries using the same reference, currency and cutoff. Keep unmatched amounts visible until reconciled.",
+    "previous": [
+        "top-up-withdrawal-reconciliation-case-1-0",
+        "Review Post the stages of an 80-unit withdrawal in a simplified single-currency ledger"
+    ],
+    "related": [
+        [
+            "top-up-withdrawal-reconciliation-case-3-2",
+            "Classify matched, pending, and exceptional payout details in a synthetic feed",
+            ""
+        ],
+        [
+            "top-up-withdrawal-reconciliation-case-4-3",
+            "Document a chargeback whose entire source wallet balance has already been spent",
+            ""
+        ],
+        [
+            "top-up-withdrawal-reconciliation-case-5-4",
+            "Review a manual correction after its amount changes following approval",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Can the user spend 100 while a 150 payout is unresolved from a 200 wallet?": "No under this hold model. Leave 150 reserved, so available funds are 50. Reconcile the payout before considering release, settlement or a documented adjustment.",
+        "Verification": "Write a decision path for success, failure and continued uncertainty. Reconcile the original payout. Settle on verified success, apply approved reversal/restoration on verified failure or return, and keep funds unavailable while waiting or escalating uncertainty."
+    },
+    "ready": [
+        "Resolve an uncertain bank transfer without prematurely restoring spendable funds.",
+        "Can the user spend 100 while a 150 payout is unresolved from a 200 wallet?",
+        "What should the worker reconcile?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Resolve an uncertain bank transfer without prematurely restoring spendable funds.",
+            "label": "The original case",
+            "walkthrough": [
+                "Only 50 remains safely available under the stated policy. A timeout retains the reservation or liability state until reconciliation establishes a definite result.",
+                "A local error while waiting describes the response, not the bank’s final action."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What does the spend guard do before reconciliation?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A wallet with 140 has a pending 100 payout. The bank request timed out after transmission. The user attempts to spend another 75. Unresolved payout funds must remain reserved.",
+            "walkthrough": [
+                "The pending payout remains reserved.",
+                "Consider the alternative “Allow it because posted funds are still 140”. Posted and available differ while the obligation is pending.",
+                "Which local status best fits the evidence? An explicit unknown result or pending reconciliation state. The timeout does not prove failure or success."
+            ],
+            "expectedResult": "Deny the 75 spend because only 40 is available",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "When can the pending amount become available again in this fixture?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Authoritative evidence controls availability.",
+                "Consider the alternative “After any fixed retry attempt count expires”. An exhausted retry budget does not settle the bank’s state."
+            ],
+            "expectedResult": "After verified failure or return under the documented accounting and recovery policy",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should the worker reconcile?",
+            "hint": "A local error while waiting describes the response, not the bank’s final action.",
+            "answer": "The same durable local payout and original provider reference The operation’s identity remains stable across observation attempts.",
+            "options": [
+                [
+                    "The same durable local payout and original provider reference",
+                    true,
+                    "The operation’s identity remains stable across observation attempts."
+                ],
+                [
+                    "A new payout with a similar amount",
+                    false,
+                    "That can move funds again."
+                ],
+                [
+                    "Only the recipient name with no operation ID",
+                    false,
+                    "Several payouts can share a recipient."
+                ]
+            ],
+            "context": "A wallet with 140 has a pending 100 payout. The bank request timed out after transmission. The user attempts to spend another 75. Unresolved payout funds must remain reserved."
+        },
+        {
+            "task": "A bank transfer times out and may still have completed. Should the application restore the reserved balance immediately?",
+            "hint": "Authoritative evidence controls availability.",
+            "answer": "No. Keep the reserve until reconciliation establishes a terminal outcome.",
+            "context": "A wallet with 140 has a pending 100 payout. The bank request timed out after transmission. The user attempts to spend another 75. Unresolved payout funds must remain reserved."
+        }
+    ],
+    "points": [
+        "The bank may already have executed the transfer.",
+        "Restoration can enable double spending.",
+        "Keep unknown funds unavailable."
+    ]
+}

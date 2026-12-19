@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R4XEMFCHC5XRWHTP2H1",
+    "intro": "Idempotency connects retries of one action to its existing result. Scope a key to the actor and operation, bind it to the business request, and keep your own effect uniqueness policy even when a provider expires its keys.",
+    "prerequisite": "Track payment intent, provider attempt and verified outcome separately. Preserve correlation through timeouts and reconcile uncertain results before retrying.",
+    "previous": [
+        "payments-case-4-3",
+        "Review Interpret a payment history without treating one stage as proof of the next"
+    ],
+    "related": [
+        [
+            "payments-case-4-3",
+            "Interpret a payment history without treating one stage as proof of the next",
+            ""
+        ],
+        [
+            "payments-case-3-2",
+            "Prevent two distinct payment events from creating two dispatch requests",
+            ""
+        ],
+        [
+            "payments-case-2-1",
+            "Design the payment webhook boundary for a multi-account shop",
+            ""
+        ]
+    ],
+    "advanced": {
+        "What happens when merchant M1 uses K7 for EUR 15 and later for EUR 19?": "Replay the original result for matching input and reject changed input under the same scope. Merchant M2 has a separate namespace. Account for provider key expiry without losing local reconciliation evidence.",
+        "Verification": "Propose the constraint and payload comparison. Use a durable unique actor/action/client-key identifier and a canonical payload fingerprint covering target, amount and currency. Return existing state for valid replays; reject conflicting content."
+    },
+    "ready": [
+        "Define outcomes for identical and conflicting reuses of a payment request key.",
+        "What happens when merchant M1 uses K7 for EUR 15 and later for EUR 19?",
+        "What should identical concurrent replays observe?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Define outcomes for identical and conflicting reuses of a payment request key.",
+            "label": "The original case",
+            "walkthrough": [
+                "Identical replay returns the original outcome. Changed request is a conflict. Unrelated merchant actions use separate scope, and expired provider retention does not erase local effect history.",
+                "An idempotency key identifies an operation only within its declared scope."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What should the server do for merchant A’s change in amount?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A refund API accepts local key P from merchant A for refund order 11 by USD 25. Merchant B also uses P for a different order. Merchant A later reuses P for USD 35.",
+            "walkthrough": [
+                "The original logical operation is already bound to USD 25.",
+                "Consider the alternative “Treat it as the original outcome with updated amount”. That misstates the recorded operation.",
+                "Can merchant B’s P be independent? Yes, if local scope includes merchant and intended operation. The key’s text can repeat outside its scope."
+            ],
+            "expectedResult": "Reject the reuse as a payload mismatch under the scoped key",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What needs to survive provider-key expiry?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Local guarantees cannot depend on a short provider retention window.",
+                "Consider the alternative “Only the text of the most recent HTTP error”. It does not identify durable effects."
+            ],
+            "expectedResult": "The local business effect and original provider reference needed for reconciliation",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should identical concurrent replays observe?",
+            "hint": "An idempotency key identifies an operation only within its declared scope.",
+            "answer": "One operation creation and a consistent prior or in-progress result for the others An atomic uniqueness boundary makes all replays refer to one operation.",
+            "options": [
+                [
+                    "One operation creation and a consistent prior or in-progress result for the others",
+                    true,
+                    "An atomic uniqueness boundary makes all replays refer to one operation."
+                ],
+                [
+                    "Separate operation per HTTP request, reconciled later",
+                    false,
+                    "That can create multiple effects before reconciliation."
+                ],
+                [
+                    "One new provider key per worker",
+                    false,
+                    "The retries must identify the same logical refund."
+                ]
+            ],
+            "context": "A refund API accepts local key P from merchant A for refund order 11 by USD 25. Merchant B also uses P for a different order. Merchant A later reuses P for USD 35."
+        },
+        {
+            "task": "A key was used to charge 500 cents. The caller retries it with 700 cents. What should the API do?",
+            "hint": "Local guarantees cannot depend on a short provider retention window.",
+            "answer": "Reject the conflicting payload and retain the original operation and outcome.",
+            "context": "A refund API accepts local key P from merchant A for refund order 11 by USD 25. Merchant B also uses P for a different order. Merchant A later reuses P for USD 35."
+        }
+    ],
+    "points": [
+        "Use actor and operation-scoped stable key.",
+        "Bind the key to a payload fingerprint.",
+        "Return current result on identical replay."
+    ]
+}

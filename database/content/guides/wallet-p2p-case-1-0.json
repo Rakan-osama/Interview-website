@@ -1,0 +1,114 @@
+{
+    "source": "01M7K34R51X4362MENQ0TE03XC",
+    "intro": "Available funds account for active reservations. In this model, available equals posted minus holds. A concurrent send must compare current availability under a shared source-wallet guard and persist both sides together.",
+    "prerequisite": "Trace both sides of a transfer in one currency. Check the resulting balances and preserve the journal entries needed to explain them.",
+    "related": [
+        [
+            "wallet-p2p-case-2-1",
+            "Post a funding operation and a later peer-to-peer transfer",
+            ""
+        ],
+        [
+            "wallet-p2p-case-3-2",
+            "Review two balanced transfers that jointly overspend a source wallet",
+            ""
+        ],
+        [
+            "wallet-p2p-case-4-3",
+            "Compute posted and available amounts before and after capture of a full hold",
+            ""
+        ]
+    ],
+    "advanced": {
+        "How many 30-unit transfers fit a posted balance of 100 with holds of 60?": "One. Availability falls from 40 to 10. A production decision must recheck current funds at the atomic write boundary."
+    },
+    "ready": [
+        "Stop spending money reserved by an active hold.",
+        "How many 30-unit transfers fit a posted balance of 100 with holds of 60?",
+        "What guard is needed when recipients differ?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Stop spending money reserved by an active hold.",
+            "label": "Stop spending money reserved by an active hold in practice",
+            "walkthrough": [
+                "The initial version allows both sends using posted funds. The corrected version allows one and leaves 10 available while preserving the original hold.",
+                "Availability is the part of posted funds still free for new operations."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "How much is available before either send?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A wallet has posted 250 and active reservations of 160, all in the same currency. Two independent 60-unit sends target different recipients.",
+            "walkthrough": [
+                "Subtract 160 active holds from 250 posted.",
+                "Consider the alternative “250”. That overlooks reserved funds.",
+                "Assuming serialized changes and no other activity, what should happen? One send succeeds and the other is denied, leaving 30 available. The first consumes 60 from 90, so the second cannot consume 60."
+            ],
+            "expectedResult": "90",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should a denied send write in this model?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The invariant protects against partial effects.",
+                "Consider the alternative “Only a receiver credit for retry later”. That creates an unbalanced business effect."
+            ],
+            "expectedResult": "No posted transfer journal entries or receiver credit",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 9. Stop spending money reserved by an active hold.",
+            "code": "<?php\ndeclare(strict_types=1);\n\n$posted = 100;\n$held = 60;\n$received = 0;\n$journal = [];\nforeach ([30, 30, -1] as $amount) {\n    if (false /* replace this condition */) {\n        echo 'Rejected', PHP_EOL;\n        continue;\n    }\n    $posted -= $amount;\n    $received += $amount;\n    $journal[] = [-$amount, $amount];\n    echo 'Posted', PHP_EOL;\n}\necho json_encode([$posted - $held, $received, $journal]), PHP_EOL;\n",
+            "expected": "Posted\nRejected\nRejected\n[10,30,[[-30,30]]]",
+            "hint": "Availability is the part of posted funds still free for new operations.",
+            "answer": "The original condition is $amount < 1 || $amount > $posted - $held. The initial version allows both sends using posted funds. The corrected version allows one and leaves 10 available while preserving the original hold.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\n$posted = 100;\n$held = 60;\n$received = 0;\n$journal = [];\nforeach ([30, 30, -1] as $amount) {\n    if ($amount < 1 || $amount > $posted - $held) {\n        echo 'Rejected', PHP_EOL;\n        continue;\n    }\n    $posted -= $amount;\n    $received += $amount;\n    $journal[] = [-$amount, $amount];\n    echo 'Posted', PHP_EOL;\n}\necho json_encode([$posted - $held, $received, $journal]), PHP_EOL;\n"
+        },
+        {
+            "task": "What guard is needed when recipients differ?",
+            "hint": "Availability is the part of posted funds still free for new operations.",
+            "answer": "Serialize or version-check the same source wallet’s available funds The competing requests draw from one source.",
+            "options": [
+                [
+                    "Serialize or version-check the same source wallet’s available funds",
+                    true,
+                    "The competing requests draw from one source."
+                ],
+                [
+                    "Lock only each separate recipient",
+                    false,
+                    "The sender is the contested resource."
+                ],
+                [
+                    "Lock only the unique transfer ID belonging to each request",
+                    false,
+                    "These are independent logical transfers with different IDs."
+                ]
+            ],
+            "context": "A wallet has posted 250 and active reservations of 160, all in the same currency. Two independent 60-unit sends target different recipients."
+        },
+        {
+            "task": "A wallet has 100 posted and 60 reserved. Can a new 50-unit purchase proceed?",
+            "hint": "The invariant protects against partial effects.",
+            "answer": "No. Only 40 remain available.",
+            "context": "A wallet has posted 250 and active reservations of 160, all in the same currency. Two independent 60-unit sends target different recipients."
+        }
+    ],
+    "points": [
+        "Available is 40 before any transfer.",
+        "Serialize or version-guard current source balance.",
+        "One transfer succeeds and leaves available 10."
+    ]
+}
