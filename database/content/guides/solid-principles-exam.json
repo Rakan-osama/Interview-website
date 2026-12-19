@@ -39,8 +39,8 @@
             "purpose": "Complete the cumulative interview exam for this track.",
             "label": "SOLID Exam in practice",
             "walkthrough": [
-                "Each answer should connect the design choice to evidence from its scenario.",
-                "A pattern or principle name alone gives the reviewer no evidence about the design."
+                "Consider a shipping calculator whose caller expects a nonnegative fee in cents. A new carrier must preserve that unit and range.",
+                "Apply the same contract test to both carriers. A negative quote must be rejected or represented as an explicit failure before it reaches checkout."
             ]
         },
         {

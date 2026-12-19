@@ -39,8 +39,8 @@
             "purpose": "Choose how to vary export formats, adapt a foreign interface and record operations without changing callers.",
             "label": "Design Patterns Exam in practice",
             "walkthrough": [
-                "Each answer should connect the design choice to evidence from its scenario.",
-                "A pattern or principle name alone gives the reviewer no evidence about the design."
+                "The exporter receives an encoding contract. The JSON implementation turns the title field into the displayed one-property object.",
+                "Check the attempt counter alongside the payload. One recorded attempt establishes that this successful export passed through the counting layer once."
             ]
         },
         {

@@ -39,8 +39,8 @@
             "purpose": "Explain how visibility, immutable state and interface substitution preserve a caller’s contract.",
             "label": "Object-Oriented Programming Exam in practice",
             "walkthrough": [
-                "Each answer should connect the design choice to evidence from its scenario.",
-                "A pattern or principle name alone gives the reviewer no evidence about the design."
+                "Constructing the 250-cent line succeeds. A caller using PricedItem can read the amount without knowing how the cart line stores it.",
+                "The negative constructor argument fails before a caller receives an invalid line. Test zero separately to distinguish a free line from an invalid negative charge."
             ]
         },
         {
