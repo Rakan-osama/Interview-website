@@ -1,0 +1,122 @@
+{
+    "source": "01M7K34Q88ZTK31XHC3CN513TV",
+    "intro": "UTF-8 can represent one code point with several bytes. Use the unit required by the limit. Byte counts, code-point counts, and user-perceived character counts can all differ.",
+    "prerequisite": "Follow a value from its external representation to its PHP type and then to its business meaning. Verify missing, null, empty and zero inputs separately.",
+    "previous": [
+        "named-arguments-and-compatibility-16",
+        "Review Named arguments and compatibility"
+    ],
+    "related": [
+        [
+            "sessions-and-password-hashes-18",
+            "Sessions and password hashes",
+            "Start a session only after the submitted password verifies against the stored hash."
+        ],
+        [
+            "iterables-and-type-contracts-19",
+            "Iterables and type contracts",
+            "Summarize amounts in a single pass over any iterable of integers."
+        ],
+        [
+            "union-and-intersection-types-20",
+            "Union and intersection types",
+            "Accept arrays and objects that are both Traversable and Countable."
+        ]
+    ],
+    "advanced": {
+        "What should a label length validator count?": "Use the unit the contract specifies. UTF-8 bytes matter for storage limits, code points for some Unicode limits, and grapheme clusters for user-perceived characters. Decomposed accents and emoji sequences expose the difference."
+    },
+    "ready": [
+        "Limit valid UTF-8 labels by Unicode code points.",
+        "What should a label length validator count?",
+        "If the requirement counts each visible letter with a combining accent as one character, what should you measure?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Limit valid UTF-8 labels by Unicode code points.",
+            "label": "String encoding in practice",
+            "walkthrough": [
+                "The initial version prints Rejected. The corrected version prints Accepted. This lab requires PHP mbstring.",
+                "Check the UTF-8 encoding first, then use a function that counts code points."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Why can this reject a label with six code points?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "php",
+            "content": "$label = 'résumé'; // precomposed é\n$fits = strlen($label) <= 6;",
+            "walkthrough": [
+                "The string contains eight bytes even though it has six code points.",
+                "Consider the alternative “The string has eight code points”. Two bytes for é still represent one code point.",
+                "A storage API promises a maximum of six bytes. Which measure fits that contract? strlen after verifying the input encoding. A byte cap concerns the encoded payload size."
+            ],
+            "expectedResult": "strlen measures bytes, and each precomposed é uses two UTF-8 bytes",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What does strlen(\"résumé\") return for the shown UTF-8 text?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Four ASCII letters use one byte each and two é characters use two bytes each.",
+                "Consider the alternative “6”. That is the code-point count."
+            ],
+            "expectedResult": "8",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 6. Limit valid UTF-8 labels by Unicode code points.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction fitsLabel(string $label, int $maxCodePoints): bool\n{\n    if (false /* replace this condition */) {\n        return false;\n    }\n    return mb_strlen($label, 'UTF-8') <= $maxCodePoints;\n}\n\nforeach (['café', \"cafe\\u{0301}\", \"\\xC3\"] as $label) {\n    echo fitsLabel($label, 4) ? 'Accepted' : 'Rejected', PHP_EOL;\n}\n",
+            "expected": "Accepted\nRejected\nRejected",
+            "hint": "Check the UTF-8 encoding first, then use a function that counts code points.",
+            "answer": "The original condition is !mb_check_encoding($label, 'UTF-8'). The initial version prints Rejected. The corrected version prints Accepted. This lab requires PHP mbstring.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction fitsLabel(string $label, int $maxCodePoints): bool\n{\n    if (!mb_check_encoding($label, 'UTF-8')) {\n        return false;\n    }\n    return mb_strlen($label, 'UTF-8') <= $maxCodePoints;\n}\n\nforeach (['café', \"cafe\\u{0301}\", \"\\xC3\"] as $label) {\n    echo fitsLabel($label, 4) ? 'Accepted' : 'Rejected', PHP_EOL;\n}\n"
+        },
+        {
+            "task": "If the requirement counts each visible letter with a combining accent as one character, what should you measure?",
+            "hint": "Check the UTF-8 encoding first, then use a function that counts code points.",
+            "answer": "Grapheme clusters A cluster can group a base letter and combining marks into one displayed unit.",
+            "options": [
+                [
+                    "Grapheme clusters",
+                    true,
+                    "A cluster can group a base letter and combining marks into one displayed unit."
+                ],
+                [
+                    "Raw UTF-8 bytes",
+                    false,
+                    "A cluster can occupy several bytes."
+                ],
+                [
+                    "Only the number of Unicode code points",
+                    false,
+                    "A base character and its mark can be separate code points."
+                ]
+            ],
+            "context": "",
+            "evidence": "$label = 'résumé'; // precomposed é\n$fits = strlen($label) <= 6;",
+            "language": "php"
+        },
+        {
+            "task": "Complete the test cases for fitsLabel with a limit of 6. Set the expected result for resume, résumé, résuméx, and the byte \"\\xFF\". Run the file to compare the original and fixed implementations.",
+            "hint": "Four ASCII letters use one byte each and two é characters use two bytes each.",
+            "answer": "Accept resume and résumé. Reject résuméx and the malformed byte. The original measures bytes, so it rejects résumé even though it has six code points. It also accepts the malformed byte because it counts bytes without validating UTF-8.",
+            "context": "",
+            "evidence": "<?php\ndeclare(strict_types=1);\n\nif (!extension_loaded('mbstring')) {\n    fwrite(STDERR, \"This exercise requires mbstring. Enable it in local PHP and run php exercise.php.\\n\");\n    exit(1);\n}\n\nfunction originalFitsLabel(string $label, int $limit): bool\n{\n    return strlen($label) <= $limit;\n}\n\nfunction fixedFitsLabel(string $label, int $limit): bool\n{\n    return mb_check_encoding($label, 'UTF-8') && mb_strlen($label, 'UTF-8') <= $limit;\n}\n\n$cases = [\n    'resume' => true,\n    // Add the other three inputs and their expected booleans.\n];\n\n$result = static fn (bool $value): string => $value ? 'accept' : 'reject';\nforeach ($cases as $label => $shouldFit) {\n    $original = originalFitsLabel($label, 6);\n    $fixed = fixedFitsLabel($label, 6);\n    $printable = mb_check_encoding($label, 'UTF-8') ? $label : 'invalid UTF-8 (hex '.bin2hex($label).')';\n    echo $printable, ': expected ', $result($shouldFit),\n        ' | original ', $result($original), $original === $shouldFit ? ' (pass)' : ' (fail)',\n        ' | fixed ', $result($fixed), $fixed === $shouldFit ? ' (pass)' : ' (fail)', PHP_EOL;\n}",
+            "language": "php"
+        }
+    ],
+    "points": [
+        "Specify UTF-8 throughout input, storage and output.",
+        "Use mb_substr for multibyte code points and grapheme_substr when the requirement is user-perceived characters and intl is available.",
+        "Validate encoding, avoid byte-length assumptions and test Arabic text, combining marks and emoji sequences."
+    ]
+}

@@ -1,0 +1,122 @@
+{
+    "source": "01M7K34Q6EZ2HKDKYKYACDB2C4",
+    "intro": "A generator can produce one item at a time. That only helps if the consumer asks for items one at a time too. Look at the count of rows read before a search finds the first match.",
+    "prerequisite": "Follow a value from its external representation to its PHP type and then to its business meaning. Verify missing, null, empty and zero inputs separately.",
+    "previous": [
+        "closures-and-arrow-functions-7",
+        "Review Closures and arrow functions"
+    ],
+    "related": [
+        [
+            "null-handling-9",
+            "Null handling",
+            "Keep the reminder when the key is absent, disable it when its value is null, and treat 0 as an immediate reminder."
+        ],
+        [
+            "match-and-enums-10",
+            "match and enums",
+            "Label known parcel states and give unknown external values a deliberate fallback."
+        ],
+        [
+            "exceptions-and-finally-11",
+            "Exceptions and finally",
+            "Release the importer’s resource once while preserving the result or the original exception."
+        ]
+    ],
+    "advanced": {
+        "What can erase the memory benefit of a generator when searching a CSV?": "Materializing rows or accumulating results can consume memory proportional to the input. Read incrementally, close the input in finally, and keep the downstream search incremental."
+    },
+    "ready": [
+        "Stop reading immediately after finding the first ready row.",
+        "What can erase the memory benefit of a generator when searching a CSV?",
+        "Which downstream operation defeats bounded-memory streaming?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Stop reading immediately after finding the first ready row.",
+            "label": "Generators and memory in practice",
+            "walkthrough": [
+                "Before correction, the result is Found 2; read 10 rows. After correction, the result is Found 2; read 2 rows.",
+                "Remove the conversion to an array so the loop pulls from the iterable directly."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which operation forces the generator to produce all its records?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "php",
+            "content": "function records(): Generator {\n    foreach ([12, 20, 35] as $id) {\n        echo \"reading $id\\n\";\n        yield $id;\n    }\n}\nforeach (iterator_to_array(records(), false) as $id) {\n    if ($id >= 20) { break; }\n}",
+            "walkthrough": [
+                "It must exhaust the generator to return a complete array.",
+                "Consider the alternative “Calling records by itself”. Creating the generator does not run its loop to completion.",
+                "What if the generator reads a file that must be closed even when iteration stops? Put the file close in a finally block and ensure an abandoned generator is released. Cleanup then runs at completion or when the generator is closed by release."
+            ],
+            "expectedResult": "iterator_to_array",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "If the outer loop iterates records() directly, which reads are logged?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The generator resumes for each pulled value and break stops before 35.",
+                "Consider the alternative “reading 12, reading 20, reading 35”. The third value would require another iteration."
+            ],
+            "expectedResult": "reading 12, then reading 20",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 15. Stop reading immediately after finding the first ready row.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction readRows(int $available, callable $onRead): Generator\n{\n    for ($id = 1; $id <= $available; $id++) {\n        $onRead();\n        yield ['id' => $id, 'ready' => $id % 2 === 0];\n    }\n}\n\nfunction firstReady(iterable $rows): ?int\n{\n    foreach ($rows as $row) {\n        if (false /* replace this condition */) {\n            return $row['id'];\n        }\n    }\n    return null;\n}\n\n$reads = 0;\n$countRead = function () use (&$reads): void { $reads++; };\n$found = firstReady(readRows(10, $countRead));\necho \"Found {$found}; read {$reads} rows\", PHP_EOL;",
+            "expected": "Found 2; read 2 rows",
+            "hint": "Remove the conversion to an array so the loop pulls from the iterable directly.",
+            "answer": "The original condition is $row['ready']. Before correction, the result is Found 2; read 10 rows. After correction, the result is Found 2; read 2 rows.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction readRows(int $available, callable $onRead): Generator\n{\n    for ($id = 1; $id <= $available; $id++) {\n        $onRead();\n        yield ['id' => $id, 'ready' => $id % 2 === 0];\n    }\n}\n\nfunction firstReady(iterable $rows): ?int\n{\n    foreach ($rows as $row) {\n        if ($row['ready']) {\n            return $row['id'];\n        }\n    }\n    return null;\n}\n\n$reads = 0;\n$countRead = function () use (&$reads): void { $reads++; };\n$found = firstReady(readRows(10, $countRead));\necho \"Found {$found}; read {$reads} rows\", PHP_EOL;"
+        },
+        {
+            "task": "Which downstream operation defeats bounded-memory streaming?",
+            "hint": "Remove the conversion to an array so the loop pulls from the iterable directly.",
+            "answer": "Collecting every yielded result in a growing array Memory growth moves from producer to consumer.",
+            "options": [
+                [
+                    "Collecting every yielded result in a growing array",
+                    true,
+                    "Memory growth moves from producer to consumer."
+                ],
+                [
+                    "Updating a single running count",
+                    false,
+                    "A running count uses constant additional state."
+                ],
+                [
+                    "Stopping at the first matching row",
+                    false,
+                    "That avoids reading later records."
+                ]
+            ],
+            "context": "",
+            "evidence": "function records(): Generator {\n    foreach ([12, 20, 35] as $id) {\n        echo \"reading $id\\n\";\n        yield $id;\n    }\n}\nforeach (iterator_to_array(records(), false) as $id) {\n    if ($id >= 20) { break; }\n}",
+            "language": "php"
+        },
+        {
+            "task": "A generator logs each row before yielding. Row 2 is the first ready row and row 3 must remain unread. What should the log be after returning the first ready row?",
+            "hint": "The generator resumes for each pulled value and break stops before 35.",
+            "answer": "Expect the log to contain rows 1 and 2 only. Returning row 2 is insufficient if row 3 was eagerly read.",
+            "context": "",
+            "evidence": "function records(): Generator {\n    foreach ([12, 20, 35] as $id) {\n        echo \"reading $id\\n\";\n        yield $id;\n    }\n}\nforeach (iterator_to_array(records(), false) as $id) {\n    if ($id >= 20) { break; }\n}",
+            "language": "php"
+        }
+    ],
+    "points": [
+        "Read incrementally with fopen and fgetcsv, yielding one validated row at a time.",
+        "Close the resource in finally.",
+        "Keep downstream consumers incremental and avoid iterator_to_array or retaining every result."
+    ]
+}

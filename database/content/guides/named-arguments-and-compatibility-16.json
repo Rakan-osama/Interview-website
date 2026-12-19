@@ -1,0 +1,123 @@
+{
+    "source": "01M7K34Q82QCDCZMTF8H2NNM0F",
+    "intro": "PHP named arguments make call sites read like labels. Once callers rely on a public parameter name, renaming that parameter can break them even when the parameter’s position and type stay the same.",
+    "prerequisite": "Follow a value from its external representation to its PHP type and then to its business meaning. Verify missing, null, empty and zero inputs separately.",
+    "previous": [
+        "money-and-numeric-precision-14",
+        "Review Money and numeric precision"
+    ],
+    "related": [
+        [
+            "string-encoding-17",
+            "String encoding",
+            "Limit valid UTF-8 labels by Unicode code points."
+        ],
+        [
+            "sessions-and-password-hashes-18",
+            "Sessions and password hashes",
+            "Start a session only after the submitted password verifies against the stored hash."
+        ],
+        [
+            "iterables-and-type-contracts-19",
+            "Iterables and type contracts",
+            "Summarize amounts in a single pass over any iterable of integers."
+        ]
+    ],
+    "advanced": {
+        "Can renaming a function parameter break a caller if its type and position stay the same?": "Yes. Named calls bind to the parameter name and can raise an error after a rename. Test both named and positional calls when evolving a public PHP API.",
+        "Verification": "Repair exportReport and keep its existing named and positional calls working. Restore the public name format and use a local variable if desired. Preserve the false default and the original rows or totals output."
+    },
+    "ready": [
+        "Keep existing named and positional callers compatible while using a clearer internal variable.",
+        "Can renaming a function parameter break a caller if its type and position stay the same?",
+        "Which change preserves old named callers while keeping the clearer internal variable?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Keep existing named and positional callers compatible while using a clearer internal variable.",
+            "label": "Named arguments and compatibility in practice",
+            "walkthrough": [
+                "The initial version prints Unknown named parameter $title. The corrected version prints Delivery: Today.",
+                "The external label can stay the same while you rename variables inside the function."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which public call fails at binding time with the renamed exportReport signature?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "php",
+            "content": "function exportReport(string $type, bool $includeTotals = false): string {\n    return $type.($includeTotals ? ':totals' : ':rows');\n}\nexportReport(format: 'csv', includeTotals: true);",
+            "walkthrough": [
+                "The function declares type, so PHP reports an unknown named parameter format before entering the body.",
+                "Consider the alternative “exportReport('csv', true)”. The position and type of each argument stayed the same.",
+                "What does exportReport(type: \"csv\") return with the shown signature? csv:rows. The call binds type and uses the default false for includeTotals."
+            ],
+            "expectedResult": "exportReport(format: 'csv', includeTotals: true)",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What claim does a green exportReport(\"csv\", true) test establish?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It exercises the positional contract without exercising the old public name.",
+                "Consider the alternative “Every documented named call remains compatible.”. The test does not bind format by name."
+            ],
+            "expectedResult": "Existing callers that bind by position still receive the requested totals.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 6 so the program produces the target output. Keep existing named and positional callers compatible while using a clearer internal variable.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction notification(string $title, string $body = ''): string\n{\n    /* TODO: restore the missing statement */\n    return $heading.': '.$body;\n}\n\necho notification(title: ' Delivery ', body: 'Today'), PHP_EOL;\necho notification('Pickup', 'Tomorrow'), PHP_EOL;\n",
+            "expected": "Delivery: Today\nPickup: Tomorrow",
+            "hint": "The external label can stay the same while you rename variables inside the function.",
+            "answer": "Restore the statement on line 6 and trace its effect on the result. The initial version prints Unknown named parameter $title. The corrected version prints Delivery: Today.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction notification(string $title, string $body = ''): string\n{\n    $heading = trim($title);\n    return $heading.': '.$body;\n}\n\necho notification(title: ' Delivery ', body: 'Today'), PHP_EOL;\necho notification('Pickup', 'Tomorrow'), PHP_EOL;\n"
+        },
+        {
+            "task": "Which change preserves old named callers while keeping the clearer internal variable?",
+            "hint": "The external label can stay the same while you rename variables inside the function.",
+            "answer": "Restore the public parameter $format and assign it to $type inside the function. Binding uses the declaration. A local assignment preserves implementation terminology.",
+            "options": [
+                [
+                    "Restore the public parameter $format and assign it to $type inside the function.",
+                    true,
+                    "Binding uses the declaration. A local assignment preserves implementation terminology."
+                ],
+                [
+                    "Keep $type public and add $format as a local variable.",
+                    false,
+                    "Unknown named parameters fail before local variables exist."
+                ],
+                [
+                    "Change only the order of the parameters.",
+                    false,
+                    "The name format is still missing."
+                ]
+            ],
+            "context": "",
+            "evidence": "function exportReport(string $type, bool $includeTotals = false): string {\n    return $type.($includeTotals ? ':totals' : ':rows');\n}\nexportReport(format: 'csv', includeTotals: true);",
+            "language": "php"
+        },
+        {
+            "task": "Give the expected result for three calls after the repair: exportReport(format: \"csv\", includeTotals: true), exportReport(\"csv\", true), and exportReport(format: \"json\"). Which of the two CSV calls would catch a future rename of $format?",
+            "hint": "It exercises the positional contract without exercising the old public name.",
+            "answer": "Assert exportReport(format: \"csv\", includeTotals: true) returns csv:totals. Assert exportReport(\"csv\", true) returns csv:totals. Assert exportReport(format: \"json\") returns json:rows because the default is false.",
+            "context": "",
+            "evidence": "function exportReport(string $type, bool $includeTotals = false): string {\n    return $type.($includeTotals ? ':totals' : ':rows');\n}\nexportReport(format: 'csv', includeTotals: true);",
+            "language": "php"
+        }
+    ],
+    "points": [
+        "A call using the old parameter name can fail with an unknown named parameter.",
+        "Treat public parameter names as part of compatibility, preserve names where practical, use a migration/deprecation policy and test named as well as positional calls.",
+        "Named calls bind to the parameter name and can raise an error after a rename."
+    ]
+}

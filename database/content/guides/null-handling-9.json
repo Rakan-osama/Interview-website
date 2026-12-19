@@ -1,0 +1,122 @@
+{
+    "source": "01M7K34Q6MVG969FZKGJVAG9YV",
+    "intro": "In a partial update, omitting a field can mean “leave it alone” while sending null means “clear it.” PHP’s null-coalescing operator treats those two inputs alike.",
+    "prerequisite": "Follow a value from its external representation to its PHP type and then to its business meaning. Verify missing, null, empty and zero inputs separately.",
+    "previous": [
+        "generators-and-memory-8",
+        "Review Generators and memory"
+    ],
+    "related": [
+        [
+            "match-and-enums-10",
+            "match and enums",
+            "Label known parcel states and give unknown external values a deliberate fallback."
+        ],
+        [
+            "exceptions-and-finally-11",
+            "Exceptions and finally",
+            "Release the importer’s resource once while preserving the result or the original exception."
+        ],
+        [
+            "datetimeimmutable-12",
+            "DateTimeImmutable",
+            "Schedule tomorrow’s appointment at 09:00 in its original time zone, even when the offset changes."
+        ]
+    ],
+    "advanced": {
+        "How should a reminder PATCH distinguish omission, null and zero?": "Use array_key_exists. Omission preserves the old value, null disables the reminder, and zero means immediate. Validate after checking presence and document any middleware that normalizes empty strings."
+    },
+    "ready": [
+        "Keep the reminder when the key is absent, disable it when its value is null, and treat 0 as an immediate reminder.",
+        "How should a reminder PATCH distinguish omission, null and zero?",
+        "Which storage rule supports a deliberate clear?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Keep the reminder when the key is absent, disable it when its value is null, and treat 0 as an immediate reminder.",
+            "label": "Null handling in practice",
+            "walkthrough": [
+                "The initial version prints 15 for an explicit clear. The corrected version prints null.",
+                "Test for the existence of the key separately from reading its value."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which patch silently fails to clear the existing name?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "php",
+            "content": "// A profile PATCH uses null to clear a public display name.\n$name = $patch['displayName'] ?? $profile['displayName'];",
+            "walkthrough": [
+                "The operator substitutes the old name when the left value is null.",
+                "Consider the alternative “[]”. Omission is supposed to keep the value.",
+                "Which condition distinguishes omitted from explicitly null? array_key_exists(\"displayName\", $patch). It tests presence even when a value is null."
+            ],
+            "expectedResult": "[\"displayName\" => null]",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "Existing name is \"Mona\". What does the shown expression return for a patch containing an empty string?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The left value exists and is not null; ?? does not test truthiness.",
+                "Consider the alternative “\"Mona\"”. The operator does not fall back on an empty string."
+            ],
+            "expectedResult": "An empty string",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 6. Keep the reminder when the key is absent, disable it when its value is null, and treat 0 as an immediate reminder.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction reminderMinutes(array $patch, ?int $current): ?int\n{\n    if (false /* replace this condition */) {\n        return $current;\n    }\n    $minutes = $patch['reminderMinutes'];\n    if ($minutes !== null && (!is_int($minutes) || $minutes < 0)) {\n        throw new InvalidArgumentException('Use null or a nonnegative integer');\n    }\n    return $minutes;\n}\n\n// Omit the key to keep the reminder. Send null to disable it.\nforeach ([['reminderMinutes' => null], [], ['reminderMinutes' => 0]] as $patch) {\n    echo json_encode(reminderMinutes($patch, 15)), PHP_EOL;\n}",
+            "expected": "null\n15\n0",
+            "hint": "Test for the existence of the key separately from reading its value.",
+            "answer": "The original condition is !array_key_exists('reminderMinutes', $patch). The initial version prints 15 for an explicit clear. The corrected version prints null.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction reminderMinutes(array $patch, ?int $current): ?int\n{\n    if (!array_key_exists('reminderMinutes', $patch)) {\n        return $current;\n    }\n    $minutes = $patch['reminderMinutes'];\n    if ($minutes !== null && (!is_int($minutes) || $minutes < 0)) {\n        throw new InvalidArgumentException('Use null or a nonnegative integer');\n    }\n    return $minutes;\n}\n\n// Omit the key to keep the reminder. Send null to disable it.\nforeach ([['reminderMinutes' => null], [], ['reminderMinutes' => 0]] as $patch) {\n    echo json_encode(reminderMinutes($patch, 15)), PHP_EOL;\n}"
+        },
+        {
+            "task": "Which storage rule supports a deliberate clear?",
+            "hint": "Test for the existence of the key separately from reading its value.",
+            "answer": "Allow null in the validated field and nullable storage column The write must preserve the clear operation through both boundaries.",
+            "options": [
+                [
+                    "Allow null in the validated field and nullable storage column",
+                    true,
+                    "The write must preserve the clear operation through both boundaries."
+                ],
+                [
+                    "Replace every null with the old value",
+                    false,
+                    "That discards a deliberate clear."
+                ],
+                [
+                    "Automatically remove null keys from the patch",
+                    false,
+                    "That turns an explicit clear into omission."
+                ]
+            ],
+            "context": "",
+            "evidence": "// A profile PATCH uses null to clear a public display name.\n$name = $patch['displayName'] ?? $profile['displayName'];",
+            "language": "php"
+        },
+        {
+            "task": "The stored displayName is Ada. What should a PATCH with {} do, and what should a PATCH with {\"displayName\":null} do?",
+            "hint": "The left value exists and is not null; ?? does not test truthiness.",
+            "answer": "Omitting displayName keeps Ada. Explicit null clears it. Null coalescing treats both cases alike unless the code checks key presence separately.",
+            "context": "",
+            "evidence": "// A profile PATCH uses null to clear a public display name.\n$name = $patch['displayName'] ?? $profile['displayName'];",
+            "language": "php"
+        }
+    ],
+    "points": [
+        "Use array_key_exists to distinguish omission from a present null.",
+        "Validate whether null and empty string are allowed, account for middleware converting empty strings to null, and update only supplied keys.",
+        "Document PATCH semantics and test all three states;??"
+    ]
+}

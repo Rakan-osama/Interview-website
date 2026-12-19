@@ -1,0 +1,122 @@
+{
+    "source": "01M7K34Q6T843YX38ZZPYBZPR5",
+    "intro": "A backed enum gives your application a fixed set of states. Convert unrecognized wire values at the boundary before matching on states your application understands.",
+    "prerequisite": "Follow a value from its external representation to its PHP type and then to its business meaning. Verify missing, null, empty and zero inputs separately.",
+    "previous": [
+        "null-handling-9",
+        "Review Null handling"
+    ],
+    "related": [
+        [
+            "exceptions-and-finally-11",
+            "Exceptions and finally",
+            "Release the importer’s resource once while preserving the result or the original exception."
+        ],
+        [
+            "datetimeimmutable-12",
+            "DateTimeImmutable",
+            "Schedule tomorrow’s appointment at 09:00 in its original time zone, even when the offset changes."
+        ],
+        [
+            "json-failures-13",
+            "JSON failures",
+            "Accept a JSON list of item-name strings, reject broken syntax, and reject valid JSON with the wrong shape."
+        ]
+    ],
+    "advanced": {
+        "A partner sends a state you have never seen. Where should the application handle it?": "Parse it at the integration boundary and apply the contract for unknown values. The display can use a fallback while a state-changing operation may need to reject the input. Cover every known case in tests."
+    },
+    "ready": [
+        "Label known parcel states and give unknown external values a deliberate fallback.",
+        "A partner sends a state you have never seen. Where should the application handle it?",
+        "What is the benefit of an explicit arm for each domain case?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Label known parcel states and give unknown external values a deliberate fallback.",
+            "label": "match and enums in practice",
+            "walkthrough": [
+                "The initial version prints UnhandledMatchError. The corrected version prints Unknown parcel state.",
+                "Convert the string with tryFrom and handle null before matching against enum cases."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which method safely returns null for an unknown input string?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "php",
+            "content": "enum Mode: string { case Active = 'active'; case Paused = 'paused'; }\n$mode = Mode::tryFrom($value);\necho match ($mode) { Mode::Active => 'on', Mode::Paused => 'off' };",
+            "walkthrough": [
+                "tryFrom can represent an unknown backing value as null.",
+                "Consider the alternative “Mode::from”. from throws ValueError for an unknown backing value.",
+                "Where should a business-friendly response for unfamiliar input be chosen? After tryFrom and before the enum-only match. Handle the input error before branching over valid domain cases."
+            ],
+            "expectedResult": "Mode::tryFrom",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What happens when the input is \"retired\" in the shown script?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "tryFrom returns null, which matches neither arm.",
+                "Consider the alternative “ValueError is thrown by tryFrom”. ValueError is the unknown-value behavior of from."
+            ],
+            "expectedResult": "An UnhandledMatchError is thrown for null",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 20 so the program produces the target output. Label known parcel states and give unknown external values a deliberate fallback.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nenum ParcelState: string\n{\n    case Ready = 'ready';\n    case Sent = 'sent';\n}\n\nfunction parcelLabel(string $value): string\n{\n    return match (ParcelState::tryFrom($value)) {\n        ParcelState::Ready => 'Waiting for pickup',\n        ParcelState::Sent => 'In transit',\n        null => 'Unknown parcel state',\n    };\n}\n\nforeach (['ready', 'sent', 'returned'] as $value) {\n    /* TODO: restore the missing statement */\n}\n",
+            "expected": "Waiting for pickup\nIn transit\nUnknown parcel state",
+            "hint": "Convert the string with tryFrom and handle null before matching against enum cases.",
+            "answer": "Restore the statement on line 20 and trace its effect on the result. The initial version prints UnhandledMatchError. The corrected version prints Unknown parcel state.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nenum ParcelState: string\n{\n    case Ready = 'ready';\n    case Sent = 'sent';\n}\n\nfunction parcelLabel(string $value): string\n{\n    return match (ParcelState::tryFrom($value)) {\n        ParcelState::Ready => 'Waiting for pickup',\n        ParcelState::Sent => 'In transit',\n        null => 'Unknown parcel state',\n    };\n}\n\nforeach (['ready', 'sent', 'returned'] as $value) {\n    echo parcelLabel($value), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "What is the benefit of an explicit arm for each domain case?",
+            "hint": "Convert the string with tryFrom and handle null before matching against enum cases.",
+            "answer": "A missing decision for a newly added case can be caught by a coverage test The test can iterate over Mode::cases and assert that each case has a mapping.",
+            "options": [
+                [
+                    "A missing decision for a newly added case can be caught by a coverage test",
+                    true,
+                    "The test can iterate over Mode::cases and assert that each case has a mapping."
+                ],
+                [
+                    "It automatically adds branches when new cases appear",
+                    false,
+                    "Adding an enum case does not modify existing match expressions."
+                ],
+                [
+                    "It changes the comparison from strict to loose",
+                    false,
+                    "match still compares strictly."
+                ]
+            ],
+            "context": "",
+            "evidence": "enum Mode: string { case Active = 'active'; case Paused = 'paused'; }\n$mode = Mode::tryFrom($value);\necho match ($mode) { Mode::Active => 'on', Mode::Paused => 'off' };",
+            "language": "php"
+        },
+        {
+            "task": "The provider sends \"active\" and then \"archived\". What should the corrected Mode parser display for each input?",
+            "hint": "tryFrom returns null, which matches neither arm.",
+            "answer": "Display on for active. Use the documented unknown fallback for archived; Mode::tryFrom returns null for the unsupported value.",
+            "context": "",
+            "evidence": "enum Mode: string { case Active = 'active'; case Paused = 'paused'; }\n$mode = Mode::tryFrom($value);\necho match ($mode) { Mode::Active => 'on', Mode::Paused => 'off' };",
+            "language": "php"
+        }
+    ],
+    "points": [
+        "Parse the external scalar with Status::tryFrom and handle null as invalid input. match compares strictly and must cover the runtime value or throws UnhandledMatchError without a matching arm or default.",
+        "Prefer explicit handling so a newly added case is reviewed; test invalid values and every supported state.",
+        "Parse it at the integration boundary and apply the contract for unknown values."
+    ]
+}

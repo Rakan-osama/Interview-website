@@ -1,0 +1,122 @@
+{
+    "source": "01M7K34Q71A7MJRJXFVS0SSPQQ",
+    "intro": "Use finally to release resources regardless of how an operation exits. Returning a value from finally can replace the result the caller was supposed to receive, or even suppress a failure.",
+    "prerequisite": "Follow a value from its external representation to its PHP type and then to its business meaning. Verify missing, null, empty and zero inputs separately.",
+    "previous": [
+        "match-and-enums-10",
+        "Review match and enums"
+    ],
+    "related": [
+        [
+            "datetimeimmutable-12",
+            "DateTimeImmutable",
+            "Schedule tomorrow’s appointment at 09:00 in its original time zone, even when the offset changes."
+        ],
+        [
+            "json-failures-13",
+            "JSON failures",
+            "Accept a JSON list of item-name strings, reject broken syntax, and reject valid JSON with the wrong shape."
+        ],
+        [
+            "money-and-numeric-precision-14",
+            "Money and numeric precision",
+            "Convert decimal prices with exactly two fractional digits into exact integer cents."
+        ]
+    ],
+    "advanced": {
+        "What happens if an importer returns from finally after its parser throws?": "The return suppresses the pending exception. Leave finally without a return and close the resource there. A cleanup exception can also supersede the original exception, so handle that possibility explicitly when cleanup can fail."
+    },
+    "ready": [
+        "Release the importer’s resource once while preserving the result or the original exception.",
+        "What happens if an importer returns from finally after its parser throws?",
+        "Suppose close can throw while send has already thrown. What should the boundary consider?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Release the importer’s resource once while preserving the result or the original exception.",
+            "label": "Exceptions and finally in practice",
+            "walkthrough": [
+                "The initial version prints Released and []; fixed prints Released and [\"alpha\",\"beta\"].",
+                "Let finally finish after releasing the resource. Leave result selection to the try/catch path."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "If send returns \"queued\", why does the caller see \"closed\"?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "php",
+            "content": "function ship(callable $send, callable $close): string {\n    try { return $send(); }\n    finally { $close(); return 'closed'; }\n}",
+            "walkthrough": [
+                "The finally block runs before the function returns to its caller.",
+                "Consider the alternative “The close callback changes the send callback’s return value by reference”. The explicit return in finally determines the result here.",
+                "Which edit retains automatic cleanup and preserves send’s result? Remove return \"closed\" from finally. Cleanup still runs as the function exits."
+            ],
+            "expectedResult": "The return in finally overrides the pending return",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "With the original script, what does the caller see if send throws and close succeeds?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The return in finally suppresses the pending exception.",
+                "Consider the alternative “The send exception”. That would propagate if finally completed without overriding it."
+            ],
+            "expectedResult": "\"closed\"",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 7 so the program produces the target output. Release the importer’s resource once while preserving the result or the original exception.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction importBatch(callable $read, callable $release): array\n{\n    try {\n        /* TODO: restore the missing statement */\n    } finally {\n        $release();\n    }\n}\n\n$release = static function (): void {\n    echo 'Released', PHP_EOL;\n};\n\necho json_encode(importBatch(static fn (): array => ['alpha', 'beta'], $release)), PHP_EOL;\ntry {\n    importBatch(static fn (): array => throw new RuntimeException('Invalid input row'), $release);\n} catch (RuntimeException $error) {\n    echo $error->getMessage(), PHP_EOL;\n}\n",
+            "expected": "Released\n[\"alpha\",\"beta\"]\nReleased\nInvalid input row",
+            "hint": "Let finally finish after releasing the resource. Leave result selection to the try/catch path.",
+            "answer": "Restore the statement on line 7 and trace its effect on the result. The initial version prints Released and []; fixed prints Released and [\"alpha\",\"beta\"].",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction importBatch(callable $read, callable $release): array\n{\n    try {\n        return $read();\n    } finally {\n        $release();\n    }\n}\n\n$release = static function (): void {\n    echo 'Released', PHP_EOL;\n};\n\necho json_encode(importBatch(static fn (): array => ['alpha', 'beta'], $release)), PHP_EOL;\ntry {\n    importBatch(static fn (): array => throw new RuntimeException('Invalid input row'), $release);\n} catch (RuntimeException $error) {\n    echo $error->getMessage(), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "Suppose close can throw while send has already thrown. What should the boundary consider?",
+            "hint": "Let finally finish after releasing the resource. Leave result selection to the try/catch path.",
+            "answer": "Preserving the send failure and recording the cleanup failure as additional evidence A new error from finally can become the primary exception, obscuring the original failure.",
+            "options": [
+                [
+                    "Preserving the send failure and recording the cleanup failure as additional evidence",
+                    true,
+                    "A new error from finally can become the primary exception, obscuring the original failure."
+                ],
+                [
+                    "Returning \"closed\" so both failures disappear",
+                    false,
+                    "That reports apparent success and loses both errors."
+                ],
+                [
+                    "Ignoring the cleanup failure entirely",
+                    false,
+                    "It can indicate resource state is uncertain."
+                ]
+            ],
+            "context": "",
+            "evidence": "function ship(callable $send, callable $close): string {\n    try { return $send(); }\n    finally { $close(); return 'closed'; }\n}",
+            "language": "php"
+        },
+        {
+            "task": "The importer throws InvalidArgumentException(\"Bad header\"). What should a test assert about the resource close count and the exception it receives?",
+            "hint": "The return in finally suppresses the pending exception.",
+            "answer": "Assert close ran exactly once. Assert the original exception type and message reached the caller.",
+            "context": "",
+            "evidence": "function ship(callable $send, callable $close): string {\n    try { return $send(); }\n    finally { $close(); return 'closed'; }\n}",
+            "language": "php"
+        }
+    ],
+    "points": [
+        "Acquire the resource, process within try, catch only errors you can meaningfully handle, and close in finally.",
+        "Avoid returning from finally because it can override a return or suppress a pending exception.",
+        "Preserve the original failure, log sanitized context and test both success and failure paths."
+    ]
+}
