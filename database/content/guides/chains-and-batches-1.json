@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QKSWHHTCBNERJNH769F",
+    "intro": "A chain expresses dependent steps in order. A batch groups independent work under progress, cancellation, and completion handling.",
+    "prerequisite": "Trace an attempt from dispatch to acknowledgment. Decide which effects survive a crash and which identifier distinguishes a retry from new work.",
+    "previous": [
+        "unique-jobs-and-overlapping-2",
+        "Review Unique jobs and overlapping"
+    ],
+    "related": [
+        [
+            "queue-deployment-safety-5",
+            "Queue deployment safety",
+            "Teach a new worker to decode both retained version 1 and new version 2 message shapes."
+        ],
+        [
+            "laravel-queues-exam",
+            "Laravel Queues Exam",
+            "Prevent duplicate payroll exports after the queue retries an interrupted job."
+        ],
+        [
+            "failed-job-replay-runbook",
+            "Investigate a failed job before replay",
+            "Use durable effects and provider evidence to decide whether replay is appropriate."
+        ]
+    ],
+    "advanced": {
+        "How do you prepare a manifest, process six independent files and publish only on success?": "Prepare the manifest first, then enqueue a batch of parts. Jobs check cancellation before doing work. Use an idempotent final step that verifies required successes and current state. Handle permanent failures without publishing an incomplete report.",
+        "Verification": "Design the dependency workflow and describe the cancellation boundary. Prepare first. Batch the independent section jobs, each checking cancellation and handling retries. Publish after confirmed required success. For work already running when cancellation arrives, document the policy and record outcomes."
+    },
+    "ready": [
+        "Choose the work structure for preparing source data, processing parts, and publishing a final result.",
+        "How do you prepare a manifest, process six independent files and publish only on success?",
+        "Which completion condition should guard publication?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose the work structure for preparing source data, processing parts, and publishing a final result.",
+            "label": "Chains and batches in practice",
+            "walkthrough": [
+                "Preparation happens first, then grouped file work, then publication according to success policy.",
+                "Identify which edges represent dependencies and which only represent grouping."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which pair represents real ordering?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Generate a report index, build four independent sections, then publish an index that references all four successful sections.",
+            "walkthrough": [
+                "The sections need the prepared index.",
+                "Consider the alternative “Every section in a fixed arbitrary order”. They are described as independent.",
+                "What does a batch add for the four independent jobs? Shared progress, failure, and cancellation tracking. Grouping expresses a collective result."
+            ],
+            "expectedResult": "Index creation before section work",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Three sections succeed and one required section fails. Should publish run?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The report needs all required results.",
+                "Consider the alternative “Yes because the batch has activity”. Activity is not successful completion."
+            ],
+            "expectedResult": "No under the stated requirement",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which completion condition should guard publication?",
+            "hint": "Identify which edges represent dependencies and which only represent grouping.",
+            "answer": "All required section results are successful under the policy The index promises usable references.",
+            "options": [
+                [
+                    "All required section results are successful under the policy",
+                    true,
+                    "The index promises usable references."
+                ],
+                [
+                    "Only the first section has started",
+                    false,
+                    "The other sections may fail or still be missing."
+                ],
+                [
+                    "Any job has appeared in a log",
+                    false,
+                    "A log entry does not establish a successful final state."
+                ]
+            ],
+            "context": "Generate a report index, build four independent sections, then publish an index that references all four successful sections."
+        },
+        {
+            "task": "Four report parts are processed in a batch and part three permanently fails. Should the successful-batch publication run?",
+            "hint": "The report needs all required results.",
+            "answer": "Do not publish the complete result. Record the failure and expose the batch outcome under the chosen partial-result policy.",
+            "context": "Generate a report index, build four independent sections, then publish an index that references all four successful sections."
+        }
+    ],
+    "points": [
+        "Use a chain for sequential dependencies and a batch for grouped work with progress and cancellation behavior.",
+        "Configure failure handling explicitly, ensure each job is idempotent and respect cancellation.",
+        "Persist checkpoints and test partial failure; neither mechanism provides one atomic database transaction across all jobs."
+    ]
+}

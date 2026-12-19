@@ -1,0 +1,101 @@
+{
+    "source": "01M8WESVNEY43MPMT6N9HQTRTJ",
+    "intro": "An event describes a fact that already happened. A listener reacts without forcing the producer to know every interested component. If external listeners need committed state, configure dispatch around the transaction boundary.",
+    "prerequisite": "Decide which listener effects require committed state. Trace what happens if a transaction rolls back or a queued listener receives the event twice.",
+    "previous": [
+        "broadcast-channel-authorization-3",
+        "Review Broadcast channel authorization"
+    ],
+    "related": [
+        [
+            "broadcast-channel-authorization-3",
+            "Broadcast channel authorization",
+            "Complete the channel and payload design for delivery updates."
+        ]
+    ],
+    "advanced": {
+        "What should happen when the invoice transaction rolls back after preparing an event?": "No successful invoice event or delivery intent should be emitted. With a transactional outbox the intent rolls back together with the invoice.",
+        "Verification": "Describe the dispatch boundary and private channel decision for committed shipments. Record the shipment in a transaction. Emit only after commit or publish from a durable outbox. Authorize membership of the private account channel and send an appropriately scoped payload."
+    },
+    "ready": [
+        "Publish an invoice event only for committed changes and separate reactions from the operation that records the invoice.",
+        "What should happen when the invoice transaction rolls back after preparing an event?",
+        "Why should the search listener tolerate replay?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Publish an invoice event only for committed changes and separate reactions from the operation that records the invoice.",
+            "label": "Laravel Events Exam in practice",
+            "walkthrough": [
+                "An invoice issue event appears for a committed invoice and does not reach the external delivery listener after rollback.",
+                "Event dispatch and transaction commit are separate operations unless explicitly coordinated."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "When may ShipmentAccepted describe a durable business fact?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A bulk operation records ShipmentAccepted. The operator cancels midway and the transaction rolls back. A listener can broadcast to a private account channel and a second listener updates a search projection.",
+            "walkthrough": [
+                "The business record survives a commit.",
+                "Consider the alternative “When the code first constructs the event class.”. Constructing data does not commit it.",
+                "What should limit recipients of a private shipment broadcast? Server-side authorization on the corresponding account channel. Only approved subscribers should receive that event."
+            ],
+            "expectedResult": "After the shipment transaction commits successfully.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What needs more than in-process after-commit dispatch?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "An outbox or equivalent durable handoff can close that gap.",
+                "Consider the alternative “Writing a local debug message.”. That does not need a business delivery guarantee."
+            ],
+            "expectedResult": "Recovering publication of committed facts if the process fails before sending.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why should the search listener tolerate replay?",
+            "hint": "Event dispatch and transaction commit are separate operations unless explicitly coordinated.",
+            "answer": "The same logical event may arrive again after retry or recovery. Duplicate delivery should leave one correct projection state.",
+            "options": [
+                [
+                    "The same logical event may arrive again after retry or recovery.",
+                    true,
+                    "Duplicate delivery should leave one correct projection state."
+                ],
+                [
+                    "Every event dispatch is guaranteed to be lost once.",
+                    false,
+                    "Retries may occur without every delivery failing."
+                ],
+                [
+                    "Replays always belong to another shipment.",
+                    false,
+                    "A replay has the same logical event identity."
+                ]
+            ],
+            "context": "A bulk operation records ShipmentAccepted. The operator cancels midway and the transaction rolls back. A listener can broadcast to a private account channel and a second listener updates a search projection."
+        },
+        {
+            "task": "Which tests distinguish transaction correctness from subscriber authorization?",
+            "hint": "An outbox or equivalent durable handoff can close that gap.",
+            "answer": "Verify rollback emits nothing and commit records one logical event. Independently subscribe as an account member and as a foreign user, and assert only the member is granted access to the private channel.",
+            "context": "A bulk operation records ShipmentAccepted. The operator cancels midway and the transaction rolls back. A listener can broadcast to a private account channel and a second listener updates a search projection."
+        }
+    ],
+    "points": [
+        "A notification identifying a completed business fact.",
+        "A handler subscribed to a specific event.",
+        "Dispatch conditional on successful completion of the transaction."
+    ]
+}

@@ -1,0 +1,97 @@
+{
+    "source": "01M7K34QNA4G83GJMVVA93Y94P",
+    "intro": "Multiple replicas can each run the scheduler. Laravel `onOneServer()` coordinates one launch for a scheduled occurrence through a shared cache. `withoutOverlapping()` addresses a different problem, where a new occurrence starts while the previous run is still going.",
+    "prerequisite": "Consider overlapping executions and missed windows. Give each logical run an identity and decide how to recover a partially completed schedule.",
+    "related": [
+        [
+            "laravel-scheduling-exam",
+            "Laravel Scheduling Exam",
+            "Schedule one settlement run per period without overlapping earlier work."
+        ]
+    ],
+    "advanced": {
+        "Why does configuring withoutOverlapping on each node with local cache fail to prevent duplicate distributed starts?": "Each node acquires its own independent lock. Use central coordination and configure single-node execution and overlap control for the applicable schedule.",
+        "Verification": "Design the locking and retry strategy for the refresh. Use a shared lock-capable store and configured single-launch and overlap controls. Key persisted effects by the settlement operation so a replay can recognize completed work."
+    },
+    "ready": [
+        "Explain two report incidents and choose the scheduling controls for each.",
+        "Why does configuring withoutOverlapping on each node with local cache fail to prevent duplicate distributed starts?",
+        "Why should settlement effects be independently idempotent?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Explain two report incidents and choose the scheduling controls for each.",
+            "label": "Scheduler on multiple servers in practice",
+            "walkthrough": [
+                "The same occurrence launches once across replicas and a later occurrence respects the overlap policy.",
+                "Identify which runs have the same scheduled occurrence and which are distinct."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What controls the same-minute launch across replicas?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Four pods run `schedule:run` every minute. A settlement refresh sometimes takes two minutes, and duplicate writes appear from both same-minute and successive-minute execution.",
+            "walkthrough": [
+                "The replicas coordinate a leader for the occurrence.",
+                "Consider the alternative “One independent cache per pod”. Those caches cannot coordinate a single launch.",
+                "What controls starting the next occurrence while an earlier invocation is still running? `withoutOverlapping()`. The overlap lock spans execution."
+            ],
+            "expectedResult": "`onOneServer()` with supported shared cache",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "How do you verify cross-pod coordination?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "This exercises the shared lock in both processes.",
+                "Consider the alternative “Run two scheduler ticks sequentially on one pod”. It avoids competing replicas."
+            ],
+            "expectedResult": "Run a due occurrence simultaneously on two replicas and count actual launches",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why should settlement effects be independently idempotent?",
+            "hint": "Identify which runs have the same scheduled occurrence and which are distinct.",
+            "answer": "Manual runs, retry, and failures can re-enter the operation The scheduling locks only cover their defined entry paths and lifetime.",
+            "options": [
+                [
+                    "Manual runs, retry, and failures can re-enter the operation",
+                    true,
+                    "The scheduling locks only cover their defined entry paths and lifetime."
+                ],
+                [
+                    "Each scheduler run is globally transactional",
+                    false,
+                    "Scheduler coordination alone does not provide business transactions."
+                ],
+                [
+                    "Idempotency decides which pod is the leader",
+                    false,
+                    "Leadership is a scheduler decision."
+                ]
+            ],
+            "context": "Four pods run `schedule:run` every minute. A settlement refresh sometimes takes two minutes, and duplicate writes appear from both same-minute and successive-minute execution."
+        },
+        {
+            "task": "Two scheduler nodes see the same due slot at the same time. How many starts should a shared scheduler-lock fixture observe?",
+            "hint": "This exercises the shared lock in both processes.",
+            "answer": "Expect one start for the given due event. Both nodes must contend on the same lock store and identity.",
+            "context": "Four pods run `schedule:run` every minute. A settlement refresh sometimes takes two minutes, and duplicate writes appear from both same-minute and successive-minute execution."
+        }
+    ],
+    "points": [
+        "Use one-server scheduling coordination with a shared supported cache store and prevent overlapping runs with an appropriate lock expiry.",
+        "Give parameterized events distinct identities where needed, keep the command idempotent and monitor missed/failed runs.",
+        "Test lock loss and long-running execution."
+    ]
+}

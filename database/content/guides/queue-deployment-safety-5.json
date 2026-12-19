@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QM39RFNVKQGPBMKNSW3",
+    "intro": "Old messages can outlive a deployment. A new worker should understand every job version still retained in the queue, or use a migration plan that deliberately isolates those versions.",
+    "prerequisite": "Trace an attempt from dispatch to acknowledgment. Decide which effects survive a crash and which identifier distinguishes a retry from new work.",
+    "previous": [
+        "chains-and-batches-1",
+        "Review Chains and batches"
+    ],
+    "related": [
+        [
+            "laravel-queues-exam",
+            "Laravel Queues Exam",
+            "Prevent duplicate payroll exports after the queue retries an interrupted job."
+        ],
+        [
+            "failed-job-replay-runbook",
+            "Investigate a failed job before replay",
+            "Use durable effects and provider evidence to decide whether replay is appropriate."
+        ],
+        [
+            "chains-and-batches-1",
+            "Chains and batches",
+            "Choose the work structure for preparing source data, processing parts, and publishing a final result."
+        ]
+    ],
+    "advanced": {
+        "Why is updating the producer and restarting workers insufficient when old messages are queued?": "Old messages can survive deployments and retries. Dispatch the new version after compatible readers are ready. Validate known versions, assign a documented default for old fields, and route unknown formats to a controlled failure path."
+    },
+    "ready": [
+        "Teach a new worker to decode both retained version 1 and new version 2 message shapes.",
+        "Why is updating the producer and restarting workers insufficient when old messages are queued?",
+        "Why should workers restart gracefully?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Teach a new worker to decode both retained version 1 and new version 2 message shapes.",
+            "label": "Queue deployment safety in practice",
+            "walkthrough": [
+                "The initial version reports old job unsupported. The corrected version decodes it using locale en.",
+                "Handle the retained version before the new-version guard."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What compatibility concern must deployment account for?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A producer changes a queued export from schema v1 to v2. Old messages still exist and workers are replaced gradually.",
+            "walkthrough": [
+                "Queue retention can outlive one process or release.",
+                "Consider the alternative “Only the current controller template”. The queue payload has its own lifespan.",
+                "Which rollout keeps mixed versions safe? Deploy readers that handle retained shapes before producing an incompatible new form. Compatibility must cover the active producer and consumer combinations."
+            ],
+            "expectedResult": "Messages produced before and during the rollout",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "A v1 message is processed by a worker that explicitly supports both versions. What should happen?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The compatibility path preserves its original semantics.",
+                "Consider the alternative “It must use required v2-only fields anyway”. Those fields may not be present."
+            ],
+            "expectedResult": "It follows the v1 interpretation",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 7. Teach a new worker to decode both retained version 1 and new version 2 message shapes.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction decode(array $payload): ?array\n{\n    $id = $payload['reportId'] ?? null;\n    if (true /* replace this condition */) {\n        return null;\n    }\n    $locale = match ($payload['version'] ?? null) {\n        1 => 'en',\n        2 => $payload['templateLocale'] ?? null,\n        default => null,\n    };\n    if (!in_array($locale, ['en', 'ar'], true)) {\n        return null;\n    }\n\n    return ['reportId' => $id, 'locale' => $locale];\n}\n\nforeach ([\n    ['version' => 1, 'reportId' => 8],\n    ['version' => 2, 'reportId' => 8, 'templateLocale' => 'ar'],\n    ['version' => 2, 'reportId' => 8],\n    ['version' => 3, 'reportId' => 8],\n] as $payload) {\n    echo json_encode(decode($payload) ?? 'unsupported', JSON_THROW_ON_ERROR), PHP_EOL;\n}\n",
+            "expected": "{\"reportId\":8,\"locale\":\"en\"}\n{\"reportId\":8,\"locale\":\"ar\"}\n\"unsupported\"\n\"unsupported\"",
+            "hint": "Handle the retained version before the new-version guard.",
+            "answer": "The original condition is !is_int($id) || $id < 1. The initial version reports old job unsupported. The corrected version decodes it using locale en.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction decode(array $payload): ?array\n{\n    $id = $payload['reportId'] ?? null;\n    if (!is_int($id) || $id < 1) {\n        return null;\n    }\n    $locale = match ($payload['version'] ?? null) {\n        1 => 'en',\n        2 => $payload['templateLocale'] ?? null,\n        default => null,\n    };\n    if (!in_array($locale, ['en', 'ar'], true)) {\n        return null;\n    }\n\n    return ['reportId' => $id, 'locale' => $locale];\n}\n\nforeach ([\n    ['version' => 1, 'reportId' => 8],\n    ['version' => 2, 'reportId' => 8, 'templateLocale' => 'ar'],\n    ['version' => 2, 'reportId' => 8],\n    ['version' => 3, 'reportId' => 8],\n] as $payload) {\n    echo json_encode(decode($payload) ?? 'unsupported', JSON_THROW_ON_ERROR), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "Why should workers restart gracefully?",
+            "hint": "Handle the retained version before the new-version guard.",
+            "answer": "Allow in-flight work to finish or safely retry while new code starts Long-lived workers otherwise may keep old code in memory.",
+            "options": [
+                [
+                    "Allow in-flight work to finish or safely retry while new code starts",
+                    true,
+                    "Long-lived workers otherwise may keep old code in memory."
+                ],
+                [
+                    "To force every job to fail",
+                    false,
+                    "The goal is safe continuity."
+                ],
+                [
+                    "To delete all stored results",
+                    false,
+                    "Results are independent of worker process replacement."
+                ]
+            ],
+            "context": "A producer changes a queued export from schema v1 to v2. Old messages still exist and workers are replaced gradually."
+        },
+        {
+            "task": "One retained job has version 1 and one new job has version 2. Which result should the new worker prove before older slots are removed?",
+            "hint": "The compatibility path preserves its original semantics.",
+            "answer": "It can deserialize and process both job shapes correctly. Check the expected durable effect for each version.",
+            "context": "A producer changes a queued export from schema v1 to v2. Old messages still exist and workers are replaced gradually."
+        }
+    ],
+    "points": [
+        "Keep job payloads backward compatible across rolling releases or version jobs deliberately.",
+        "Restart workers gracefully, allow in-flight work to finish within timeouts and coordinate database migrations with old/new code compatibility.",
+        "Test old payloads against the new release and monitor failures before removing legacy handlers."
+    ]
+}

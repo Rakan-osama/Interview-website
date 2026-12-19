@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QKWY5PBXD67D100F736",
+    "intro": "Unique dispatch and non-overlapping execution protect different stages. Business idempotency protects the final effect when a message is retried despite those controls.",
+    "prerequisite": "Trace an attempt from dispatch to acknowledgment. Decide which effects survive a crash and which identifier distinguishes a retry from new work.",
+    "previous": [
+        "transaction-and-dispatch-timing-4",
+        "Review Transaction and dispatch timing"
+    ],
+    "related": [
+        [
+            "chains-and-batches-1",
+            "Chains and batches",
+            "Choose the work structure for preparing source data, processing parts, and publishing a final result."
+        ],
+        [
+            "queue-deployment-safety-5",
+            "Queue deployment safety",
+            "Teach a new worker to decode both retained version 1 and new version 2 message shapes."
+        ],
+        [
+            "laravel-queues-exam",
+            "Laravel Queues Exam",
+            "Prevent duplicate payroll exports after the queue retries an interrupted job."
+        ]
+    ],
+    "advanced": {
+        "How would you stop repeated RefreshReport dispatches and prevent RefreshReport and RebuildReport from writing report R simultaneously?": "Use a unique dispatch key for RefreshReport and a shared execution-lock key for the report across both job types. Use a shared cache lock backend and size expiry for real execution. Keep file writes idempotent because locks and workers can fail.",
+        "Verification": "Define the two keys and the reason neither replaces correctness at commit. Use the request identity for dispatch and the shared index identity for execution. Coordinate on a shared lock store with documented expiry, and protect effects with persistent uniqueness and transactional updates."
+    },
+    "ready": [
+        "Choose a dispatch identity and an execution lock for jobs updating one shared report.",
+        "How would you stop repeated RefreshReport dispatches and prevent RefreshReport and RebuildReport from writing report R simultaneously?",
+        "Where must the locks be visible?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose a dispatch identity and an execution lock for jobs updating one shared report.",
+            "label": "Unique jobs and overlapping in practice",
+            "walkthrough": [
+                "Dispatch deduplication keys the equivalent request; execution coordination keys the shared report.",
+                "Decide which key represents identical work and which key represents a shared resource."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which mechanism addresses identical requests at dispatch?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Two distinct jobs may rebuild the same search index. Identical requests should coalesce, but distinct jobs that touch one index must still avoid overlapping execution.",
+            "walkthrough": [
+                "It can suppress duplicative enqueuing under the chosen policy.",
+                "Consider the alternative “Only a final report timestamp”. It does not limit dispatch.",
+                "What should an execution lock identify? The shared index or resource being modified. Different commands may still need the same critical section."
+            ],
+            "expectedResult": "A unique dispatch identity for the logical request",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "A job is redelivered after its first effect committed. Which property protects the final output?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The repeated handler recognizes the existing logical operation.",
+                "Consider the alternative “Assuming any job can never be retried”. Delivery and lock outcomes do not establish that."
+            ],
+            "expectedResult": "Durable business idempotency",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Where must the locks be visible?",
+            "hint": "Decide which key represents identical work and which key represents a shared resource.",
+            "answer": "In a lock store shared by the workers participating in the guarantee Separate local locks do not coordinate those workers.",
+            "options": [
+                [
+                    "In a lock store shared by the workers participating in the guarantee",
+                    true,
+                    "Separate local locks do not coordinate those workers."
+                ],
+                [
+                    "Only within the requesting browser",
+                    false,
+                    "Workers cannot share its state."
+                ],
+                [
+                    "Only within each job’s stack frame",
+                    false,
+                    "Stack state is not shared across work."
+                ]
+            ],
+            "context": "Two distinct jobs may rebuild the same search index. Identical requests should coalesce, but distinct jobs that touch one index must still avoid overlapping execution."
+        },
+        {
+            "task": "Two different jobs can both write report 41. What execution lock identity should they share?",
+            "hint": "The repeated handler recognizes the existing logical operation.",
+            "answer": "Use a lock scoped to report 41 and the conflicting operation. Different dispatch IDs do not make concurrent writes safe.",
+            "context": "Two distinct jobs may rebuild the same search index. Identical requests should coalesce, but distinct jobs that touch one index must still avoid overlapping execution."
+        }
+    ],
+    "points": [
+        "Unique-job mechanisms limit duplicate dispatch using a unique identity; overlapping middleware coordinates execution locks.",
+        "Choose the appropriate phase, use a shared lock store and sensible expiry/release behavior, and design persistent idempotency for side effects.",
+        "Test crashes, lock expiration and multiple workers."
+    ]
+}

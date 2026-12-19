@@ -1,0 +1,101 @@
+{
+    "source": "01M8WESVKEDSMNSGHR4E9C248K",
+    "intro": "Laravel’s schedule declares when a command becomes due. In multi-node environments, use shared locks for one-node scheduling and overlap protection. The durable work should still be safe to retry.",
+    "prerequisite": "Consider overlapping executions and missed windows. Give each logical run an identity and decide how to recover a partially completed schedule.",
+    "previous": [
+        "scheduler-on-multiple-servers-1",
+        "Review Scheduler on multiple servers"
+    ],
+    "related": [
+        [
+            "scheduler-on-multiple-servers-1",
+            "Scheduler on multiple servers",
+            "Explain two report incidents and choose the scheduling controls for each."
+        ]
+    ],
+    "advanced": {
+        "Which controls protect against two nodes starting together and a later tick starting too soon?": "Use shared scheduler locks with onOneServer and withoutOverlapping. Keep a durable settlement-period identity to protect the business operation on retry.",
+        "Verification": "Give a scheduler configuration and a separate guarantee for the archive’s durable result. Use a shared lock-capable cache and combine one-server scheduling with overlap prevention sized for the expected maximum. Make archiving idempotent for a stable period so a later rerun can finish safely."
+    },
+    "ready": [
+        "Schedule one settlement run per period without overlapping earlier work.",
+        "Which controls protect against two nodes starting together and a later tick starting too soon?",
+        "What risk arises if an overlap lock expires after 30 minutes for the 75-minute job?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Schedule one settlement run per period without overlapping earlier work.",
+            "label": "Laravel Scheduling Exam in practice",
+            "walkthrough": [
+                "One node starts each due scan, and a slow scan does not overlap the subsequent invocation while its overlap lock is active.",
+                "One-server selection and overlap protection solve different kinds of concurrency."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which feature helps choose exactly one scheduler node for the same due event?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Two scheduler nodes run the same hourly archive. A run can take 75 minutes. Nodes share Redis. A forced worker termination can leave locks until they expire.",
+            "walkthrough": [
+                "The nodes contend using a shared scheduler mutex.",
+                "Consider the alternative “A local file flag per node.”. Each node would see its own flag.",
+                "Which feature addresses a previous hour’s command that is still running? withoutOverlapping() with an appropriate lock lifetime. A subsequent invocation checks the active overlap lock."
+            ],
+            "expectedResult": "onOneServer() with the shared lock-capable cache.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which protection limits business duplication after process failure and reexecution?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The business effect can detect prior completion.",
+                "Consider the alternative “Using the worker PID as each archive identity.”. A restart gets a different PID."
+            ],
+            "expectedResult": "A durable archive identity for each logical period.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What risk arises if an overlap lock expires after 30 minutes for the 75-minute job?",
+            "hint": "One-server selection and overlap protection solve different kinds of concurrency.",
+            "answer": "A later due execution can start while the first remains active. The key may expire before execution ends.",
+            "options": [
+                [
+                    "A later due execution can start while the first remains active.",
+                    true,
+                    "The key may expire before execution ends."
+                ],
+                [
+                    "The first process is killed by the mutex timeout.",
+                    false,
+                    "Lock expiry is not a process-kill mechanism."
+                ],
+                [
+                    "Every node stops running the schedule.",
+                    false,
+                    "Only the intended event’s concurrency guard is affected."
+                ]
+            ],
+            "context": "Two scheduler nodes run the same hourly archive. A run can take 75 minutes. Nodes share Redis. A forced worker termination can leave locks until they expire."
+        },
+        {
+            "task": "How would you test a lost scheduler process and the next due event?",
+            "hint": "The business effect can detect prior completion.",
+            "answer": "Start both nodes against the same scheduler store, kill the winning process in a test environment, and observe the next event before and after lock expiry. Verify duplicate jobs cannot create duplicate archives.",
+            "context": "Two scheduler nodes run the same hourly archive. A run can take 75 minutes. Nodes share Redis. A forced worker termination can leave locks until they expire."
+        }
+    ],
+    "points": [
+        "A run that checks which configured tasks are due.",
+        "Shared state used to choose one server for a due event.",
+        "A guard that prevents a second copy from starting while a previous invocation is active."
+    ]
+}

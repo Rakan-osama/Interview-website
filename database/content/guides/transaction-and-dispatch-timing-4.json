@@ -1,0 +1,110 @@
+{
+    "source": "01M7K34QM1JRHEQQFDZ0HZ3E2E",
+    "intro": "Defer any job that depends on transactional writes until the transaction commits. Use a transactional outbox when delivery intent must survive a crash after the commit and make the consuming effect safe to retry.",
+    "prerequisite": "Trace an attempt from dispatch to acknowledgment. Decide which effects survive a crash and which identifier distinguishes a retry from new work.",
+    "previous": [
+        "job-payload-design-0",
+        "Review Job payload design"
+    ],
+    "related": [
+        [
+            "unique-jobs-and-overlapping-2",
+            "Unique jobs and overlapping",
+            "Choose a dispatch identity and an execution lock for jobs updating one shared report."
+        ],
+        [
+            "chains-and-batches-1",
+            "Chains and batches",
+            "Choose the work structure for preparing source data, processing parts, and publishing a final result."
+        ],
+        [
+            "queue-deployment-safety-5",
+            "Queue deployment safety",
+            "Teach a new worker to decode both retained version 1 and new version 2 message shapes."
+        ]
+    ],
+    "advanced": {
+        "How does after-commit publication change the behavior of a job scheduled inside a transaction?": "Successful outer commit makes the change visible before publication. A rollback drops the callback. A crash after commit can still leave unpublished work, so consider a transactional outbox when delivery must survive that failure."
+    },
+    "ready": [
+        "Delay the simulated queue publication until successful Laravel transaction commit.",
+        "How does after-commit publication change the behavior of a job scheduled inside a transaction?",
+        "What advantage can a transactional outbox add?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Delay the simulated queue publication until successful Laravel transaction commit.",
+            "label": "Transaction and dispatch timing in practice",
+            "walkthrough": [
+                "The initial version records the rolled-back report. The corrected version reports only the committed ID.",
+                "Schedule the callback with the database connection instead of running it inline."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Why schedule the job after commit?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An order row is created within a transaction. The application also signals a worker that needs to look up that exact row.",
+            "walkthrough": [
+                "It can run in a separate transaction or process.",
+                "Consider the alternative “This changes the order ID itself”. The visibility timing changes rather than its identity.",
+                "What should happen if the order transaction rolls back? Do not publish its associated successful-order job. The order is not authoritative."
+            ],
+            "expectedResult": "The worker should see a durable row",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "The transaction succeeds. At what stage should the worker signal become eligible?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The worker can now read committed information.",
+                "Consider the alternative “Before the insert”. There is nothing to read yet."
+            ],
+            "expectedResult": "After the successful database commit",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What advantage can a transactional outbox add?",
+            "hint": "Schedule the callback with the database connection instead of running it inline.",
+            "answer": "Durable publication intent stored together with the order A relay can recover the handoff after a process crash.",
+            "options": [
+                [
+                    "Durable publication intent stored together with the order",
+                    true,
+                    "A relay can recover the handoff after a process crash."
+                ],
+                [
+                    "A permanent guarantee delivery is never retried",
+                    false,
+                    "A relay may deliver duplicates."
+                ],
+                [
+                    "The ability to ignore transaction failures",
+                    false,
+                    "A rolled-back outbox record is not persisted."
+                ]
+            ],
+            "context": "An order row is created within a transaction. The application also signals a worker that needs to look up that exact row."
+        },
+        {
+            "task": "One transaction commits an invoice and another rolls back. Which invoice should appear in the queue after both transactions?",
+            "hint": "The worker can now read committed information.",
+            "answer": "Only the committed invoice’s job should appear. The rollback must leave no published job for its invoice.",
+            "context": "An order row is created within a transaction. The application also signals a worker that needs to look up that exact row."
+        }
+    ],
+    "points": [
+        "Dispatch after commit so workers see committed records and rolled-back work is not enqueued.",
+        "Keep handlers idempotent.",
+        "For guaranteed eventual dispatch, write an outbox record in the same transaction and deliver it with retries; test rollback and the commit-to-enqueue failure window."
+    ]
+}

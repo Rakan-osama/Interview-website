@@ -1,0 +1,114 @@
+{
+    "source": "01M7K34QKQ80MEFG3KPT4D8MQW",
+    "intro": "A queued job starts later and may run in another process. Carry stable identifiers, then load the current record and check its state when the job runs.",
+    "prerequisite": "Trace an attempt from dispatch to acknowledgment. Decide which effects survive a crash and which identifier distinguishes a retry from new work.",
+    "related": [
+        [
+            "transaction-and-dispatch-timing-4",
+            "Transaction and dispatch timing",
+            "Delay the simulated queue publication until successful Laravel transaction commit."
+        ],
+        [
+            "unique-jobs-and-overlapping-2",
+            "Unique jobs and overlapping",
+            "Choose a dispatch identity and an execution lock for jobs updating one shared report."
+        ],
+        [
+            "chains-and-batches-1",
+            "Chains and batches",
+            "Choose the work structure for preparing source data, processing parts, and publishing a final result."
+        ]
+    ],
+    "advanced": {
+        "A report was ready when enqueued and cancelled before the worker ran. What determines whether to generate it?": "Use the current authoritative report state under the correct job scope. Model missing or cancelled records as explicit outcomes. If the job intentionally targets a historical revision, carry that revision instead of silently substituting mutable state."
+    },
+    "ready": [
+        "Queue a minimal report identity and evaluate the current state at execution time.",
+        "A report was ready when enqueued and cancelled before the worker ran. What determines whether to generate it?",
+        "Which dependency should not be serialized in the job body?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Queue a minimal report identity and evaluate the current state at execution time.",
+            "label": "Job payload design in practice",
+            "walkthrough": [
+                "The initial version generates a cancelled report. The corrected version skips it.",
+                "Capture identity at dispatch rather than relying on the old status."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which payload stays meaningful across delays?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An export is queued at 10:00. Its saved record is archived before the worker runs at 10:15. The job currently sees an old copied report state.",
+            "walkthrough": [
+                "The worker can reload the current record when it runs.",
+                "Consider the alternative “A raw browser request object”. That includes transient and potentially unrelated data.",
+                "At what point should eligibility be checked again? When the worker begins the operation. The record may have changed after dispatch."
+            ],
+            "expectedResult": "Stable export ID plus any required trusted context",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "The job finds the current export archived. What should happen under the stated policy?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The current state no longer allows generation.",
+                "Consider the alternative “Output based on the original ready snapshot”. The snapshot is no longer authoritative."
+            ],
+            "expectedResult": "Skip or report cancellation",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 6 so the program produces the target output. Queue a minimal report identity and evaluate the current state at execution time.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction enqueueReport(array $report): array\n{\n    /* TODO: restore the missing statement */\n}\nfunction runReport(array $payload, array $reports): string\n{\n    $current = $reports[$payload['id']] ?? null;\n    if (!$current) { return 'missing'; }\n    return ($current['state'] ?? null) === 'ready' ? 'generate' : 'skip';\n}\n$payload = enqueueReport(['id' => 3, 'state' => 'ready']);\n$reports = [3 => ['state' => 'cancelled'], 4 => ['state' => 'ready']];\necho runReport($payload, $reports), PHP_EOL;\necho runReport(['id' => 4], $reports), PHP_EOL;\necho runReport(['id' => 99], $reports), PHP_EOL;\n",
+            "expected": "skip\ngenerate\nmissing",
+            "hint": "Capture identity at dispatch rather than relying on the old status.",
+            "answer": "Restore the statement on line 6 and trace its effect on the result. The initial version generates a cancelled report. The corrected version skips it.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction enqueueReport(array $report): array\n{\n    return ['id' => $report['id']];\n}\nfunction runReport(array $payload, array $reports): string\n{\n    $current = $reports[$payload['id']] ?? null;\n    if (!$current) { return 'missing'; }\n    return ($current['state'] ?? null) === 'ready' ? 'generate' : 'skip';\n}\n$payload = enqueueReport(['id' => 3, 'state' => 'ready']);\n$reports = [3 => ['state' => 'cancelled'], 4 => ['state' => 'ready']];\necho runReport($payload, $reports), PHP_EOL;\necho runReport(['id' => 4], $reports), PHP_EOL;\necho runReport(['id' => 99], $reports), PHP_EOL;\n"
+        },
+        {
+            "task": "Which dependency should not be serialized in the job body?",
+            "hint": "Capture identity at dispatch rather than relying on the old status.",
+            "answer": "Credentials or secret configuration The worker should resolve those securely at runtime.",
+            "options": [
+                [
+                    "Credentials or secret configuration",
+                    true,
+                    "The worker should resolve those securely at runtime."
+                ],
+                [
+                    "The export’s stable ID",
+                    false,
+                    "That is the intentional reference."
+                ],
+                [
+                    "A non-sensitive operation type needed by the handler",
+                    false,
+                    "The job may need to distinguish supported operation variants."
+                ]
+            ],
+            "context": "An export is queued at 10:00. Its saved record is archived before the worker runs at 10:15. The job currently sees an old copied report state."
+        },
+        {
+            "task": "An export job stores report ID 41. The report is canceled before the worker runs. What should the worker do?",
+            "hint": "The current state no longer allows generation.",
+            "answer": "Load report 41, see it is canceled, and avoid generating the export. The queued payload should not freeze a stale copy of the record.",
+            "context": "An export is queued at 10:00. Its saved record is archived before the worker runs at 10:15. The job currently sees an old copied report state."
+        }
+    ],
+    "points": [
+        "Pass minimal identifiers and explicit tenant context, never raw requests or secrets.",
+        "Understand model rehydration and re-check required state and authorization at execution time.",
+        "Handle deleted models, avoid unintended loaded relationships and use explicit immutable snapshots only when the business operation requires historical values."
+    ]
+}

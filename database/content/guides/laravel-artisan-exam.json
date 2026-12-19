@@ -1,0 +1,105 @@
+{
+    "source": "01M8WEMEKVNQCG15220A8VWYWG",
+    "intro": "An Artisan command is a user interface for terminal callers and automation. Its signature defines inputs, and its exit code tells automation whether the operation succeeded.",
+    "prerequisite": "Define the command’s input contract, observable output and process status. Check whether a scheduler can distinguish an empty result from a failure.",
+    "previous": [
+        "artisan-command-design-0",
+        "Review Artisan command design"
+    ],
+    "related": [
+        [
+            "artisan-command-design-0",
+            "Artisan command design",
+            "Repair a reminder command so preview mode and a failed write have distinct outcomes."
+        ]
+    ],
+    "advanced": {
+        "How should orders:repair report the outcome of --dry-run and a later failed application?": "Preview the scoped rows and exit successfully without changing them. Apply only through the intended write path. On exception or incomplete work, return a nonzero status and report sanitized context so automation can react.",
+        "Verification": "Design the behavior of the exports retry command for valid, missing, and preview paths. Require an explicit batch. Return a nonzero failure for a missing batch. Select eligible records consistently, print them without dispatch in preview mode, and start only safe eligible retries in execution mode."
+    },
+    "ready": [
+        "Make a repair command preview affected rows and signal failure with a nonzero exit status.",
+        "How should orders:repair report the outcome of --dry-run and a later failed application?",
+        "Where should the selection of retryable exports live?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Make a repair command preview affected rows and signal failure with a nonzero exit status.",
+            "label": "Laravel Artisan Exam in practice",
+            "walkthrough": [
+                "Automation can distinguish completion from failure. A dry run lists affected account rows without changing them.",
+                "An operator may run a command repeatedly after a timeout. Scope and safe retry behavior are part of its contract."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What should an unknown batch return to the caller?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "bash",
+            "content": "php artisan exports:retry {batch} is invoked by automation. It returns 0 even when the batch does not exist. A new --dry-run option should show how many eligible records would be retried.",
+            "walkthrough": [
+                "Automation can detect that the requested operation was not performed.",
+                "Consider the alternative “Exit zero with an empty line.”. The workflow might mistake the failure for success.",
+                "Which guarantee should --dry-run provide? It uses the same selection but triggers no write or queued work. A useful preview describes the real candidate set without changing state."
+            ],
+            "expectedResult": "An error message and a nonzero exit status.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What does a safe retry require after automation loses command output?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The caller may try again after an ambiguous outcome.",
+                "Consider the alternative “A new random batch every time.”. That disconnects the repeat from its first operation."
+            ],
+            "expectedResult": "A stable batch identity and logic that avoids repeating already-completed work.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Where should the selection of retryable exports live?",
+            "hint": "An operator may run a command repeatedly after a timeout. Scope and safe retry behavior are part of its contract.",
+            "answer": "In shared application logic used by both command modes. There is one source of truth for the eligible records.",
+            "options": [
+                [
+                    "In shared application logic used by both command modes.",
+                    true,
+                    "There is one source of truth for the eligible records."
+                ],
+                [
+                    "In two different queries copied into every command branch.",
+                    false,
+                    "They can diverge during maintenance."
+                ],
+                [
+                    "In the printed console labels.",
+                    false,
+                    "Presentation does not determine eligibility."
+                ]
+            ],
+            "context": "",
+            "evidence": "php artisan exports:retry {batch} is invoked by automation. It returns 0 even when the batch does not exist. A new --dry-run option should show how many eligible records would be retried.",
+            "language": "bash"
+        },
+        {
+            "task": "How would you test the no-write contract and its exit status?",
+            "hint": "The caller may try again after an ambiguous outcome.",
+            "answer": "Exercise --dry-run with a known eligible item and assert the printed count and successful exit, with no durable change or queued work. Exercise an unknown batch and assert the error text and nonzero value.",
+            "context": "",
+            "evidence": "php artisan exports:retry {batch} is invoked by automation. It returns 0 even when the batch does not exist. A new --dry-run option should show how many eligible records would be retried.",
+            "language": "bash"
+        }
+    ],
+    "points": [
+        "The command declaration containing its name, options, and arguments.",
+        "The status code visible to the process that launched the command.",
+        "A preview that performs selection without committing changes."
+    ]
+}

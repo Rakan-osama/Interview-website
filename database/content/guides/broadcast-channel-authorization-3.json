@@ -1,0 +1,97 @@
+{
+    "source": "01M7K34QKYAYPWKH818W74ZKHP",
+    "intro": "A private broadcast channel has its own subscription permission decision. Choose a resource-scoped channel and a payload appropriate for its authorized readers.",
+    "prerequisite": "Decide which listener effects require committed state. Trace what happens if a transaction rolls back or a queued listener receives the event twice.",
+    "related": [
+        [
+            "laravel-events-exam",
+            "Laravel Events Exam",
+            "Publish an invoice event only for committed changes and separate reactions from the operation that records the invoice."
+        ]
+    ],
+    "advanced": {
+        "Which fields should a subscribed reader receive when dispatch notes are internal?": "Send the delivery ID and public status. Keep dispatch notes outside the broadcast payload and authorize access to the particular delivery.",
+        "Verification": "Design scoped notification delivery for a shipment. Resolve the shipment in trusted scope, authorize the private channel through the resource policy, send only explicit permitted fields, and define subscription renewal or removal on access changes."
+    },
+    "ready": [
+        "Complete the channel and payload design for delivery updates.",
+        "Which fields should a subscribed reader receive when dispatch notes are internal?",
+        "What should be documented for permission changes?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Complete the channel and payload design for delivery updates.",
+            "label": "Broadcast channel authorization in practice",
+            "walkthrough": [
+                "A private channel returns delivery ID and status to the authorized audience.",
+                "Decide who can subscribe separately from what the event contains."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Where does a private-channel request need permission checked?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A shipment event should reach viewers authorized for shipment S. The event includes public status but must exclude internal pickup instructions.",
+            "walkthrough": [
+                "Permission is resource-specific.",
+                "Consider the alternative “Only when generating the display label”. That does not control subscription.",
+                "Which fields belong in the broadcast? The minimal delivery identity and status the feature uses. A small explicit payload protects other fields."
+            ],
+            "expectedResult": "In the channel authorization decision for the resolved shipment",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "The current policy denies the viewer access to shipment S. Should its private subscription succeed?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The shipment policy controls that subscription.",
+                "Consider the alternative “Yes for the status update alone”. This scenario restricts the entire channel."
+            ],
+            "expectedResult": "No",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should be documented for permission changes?",
+            "hint": "Decide who can subscribe separately from what the event contains.",
+            "answer": "How existing subscriptions are handled and when they reauthorize Subscription lifetimes affect ongoing access.",
+            "options": [
+                [
+                    "How existing subscriptions are handled and when they reauthorize",
+                    true,
+                    "Subscription lifetimes affect ongoing access."
+                ],
+                [
+                    "That permissions can never change",
+                    false,
+                    "The application may need revocation."
+                ],
+                [
+                    "That changing a channel name grants authority",
+                    false,
+                    "Naming is not a policy decision."
+                ]
+            ],
+            "context": "A shipment event should reach viewers authorized for shipment S. The event includes public status but must exclude internal pickup instructions."
+        },
+        {
+            "task": "An authenticated user in workspace 8 requests updates for workspace 7. What should channel authorization return?",
+            "hint": "The shipment policy controls that subscription.",
+            "answer": "Deny membership and send no workspace 7 event data. Authentication alone cannot grant access to the private channel.",
+            "context": "A shipment event should reach viewers authorized for shipment S. The event includes public status but must exclude internal pickup instructions."
+        }
+    ],
+    "points": [
+        "Use private channels scoped to the order/user/tenant and authorize subscriptions using current resource permissions.",
+        "Broadcast only necessary fields, exclude secrets and avoid relying on unpredictable channel names.",
+        "Test unauthorized subscriptions and permission changes, and align event dispatch with committed state."
+    ]
+}
