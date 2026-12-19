@@ -1,0 +1,111 @@
+{
+    "source": "01M94CAAA0CR00GTRNCJ335BVC",
+    "intro": "Virtual memory maps process addresses to physical pages or other backing. Stack and heap describe allocation lifetimes, not guaranteed physical residence; a page fault can require creating a mapping or loading data.",
+    "prerequisite": "Distinguish shared resources from private state. Trace which operation can block, which resource it holds while waiting and what lets another operation proceed.",
+    "previous": [
+        "processes-threads",
+        "Review Processes, Threads and Context Switching"
+    ],
+    "related": [
+        [
+            "file-descriptors",
+            "File Descriptors and Blocking I/O",
+            "Explain descriptor exhaustion and verify cleanup on return and exception."
+        ],
+        [
+            "atomicity-races",
+            "Race Conditions and Atomic Updates",
+            "Protect the stock transition with an atomic predicate and verify that the losing update changes no rows."
+        ],
+        [
+            "visibility-ordering",
+            "Visibility, Ordering and Synchronization",
+            "Choose a synchronization boundary that safely publishes initialized data."
+        ]
+    ],
+    "advanced": {
+        "Why does mapping a large file differ from storing every decoded record in a PHP array?": "The mapping describes address space and the OS manages page residency. Retaining decoded records consumes application memory in addition to input pages. Track resident use and allocations separately, and release retained batches.",
+        "Verification": "Compare mapped address space with retained heap in the two processes. What can the sizes establish? The mapped address range is not itself 2 GiB of resident data. Streaming does not prevent the second process from retaining 500 MiB of heap data."
+    },
+    "ready": [
+        "Distinguish a file mapping, resident pages and values retained by application code.",
+        "Why does mapping a large file differ from storing every decoded record in a PHP array?",
+        "What event can occur when a process first touches a mapped page lacking a current translation?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Distinguish a file mapping, resident pages and values retained by application code.",
+            "label": "Stack, Heap and Virtual Memory in practice",
+            "walkthrough": [
+                "Reserved virtual address range and resident physical memory are different measurements. Streaming reduces retention only when processed records are released instead of accumulated in a heap structure.",
+                "A page fault is not necessarily an application error or a disk read. Do not infer resident usage directly from a mapped virtual range."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What kind of address does application code use before hardware translation?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A process maps a 2 GiB file and touches only 4 MiB. Another process retains 500 MiB of parsed rows from a streamed input.",
+            "walkthrough": [
+                "An address interpreted through process memory mappings.",
+                "Consider the alternative “resident memory”. Pages currently held in physical memory for the process.",
+                "Which memory measure describes the pages currently present in RAM? resident memory. Pages currently held in physical memory for the process."
+            ],
+            "expectedResult": "virtual address",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Why could a long-lived worker still hold objects after a request ends?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Reachable data remains allocated even after processing finishes.",
+                "Consider the alternative “virtual address”. An address interpreted through process memory mappings."
+            ],
+            "expectedResult": "retention",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What event can occur when a process first touches a mapped page lacking a current translation?",
+            "hint": "A page fault is not necessarily an application error or a disk read. Do not infer resident usage directly from a mapped virtual range.",
+            "answer": "page fault A trap requiring the OS to resolve a page access.",
+            "options": [
+                [
+                    "page fault",
+                    true,
+                    "A trap requiring the OS to resolve a page access."
+                ],
+                [
+                    "retention",
+                    false,
+                    "Reachable data remains allocated even after processing finishes."
+                ],
+                [
+                    "virtual address",
+                    false,
+                    "An address interpreted through process memory mappings."
+                ]
+            ],
+            "context": "A process maps a 2 GiB file and touches only 4 MiB. Another process retains 500 MiB of parsed rows from a streamed input."
+        },
+        {
+            "task": "A streamed export doubles in rows and memory doubles too. How could you test for accumulation in a results array?",
+            "hint": "Reachable data remains allocated even after processing finishes.",
+            "answer": "Compare peak memory while collecting all rows against writing and discarding each row. A lazy reader saves input storage but retained results remain reachable.",
+            "context": "A process maps a 2 GiB file and touches only 4 MiB. Another process retains 500 MiB of parsed rows from a streamed input."
+        }
+    ],
+    "points": [
+        "Reserved virtual address range and resident physical memory are different measurements.",
+        "Streaming reduces retention only when processed records are released instead of accumulated in a heap structure.",
+        "A page fault is not necessarily an application error or a disk read."
+    ]
+}

@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QWRAG8Z9V4BDNJNM1ZQ",
+    "intro": "A state model names valid states and transitions. It also specifies who may make each transition and what happens when a caller retries or tries to change a terminal state.",
+    "prerequisite": "Turn an ambiguous requirement into an observable example. Ask which outcome must occur at the boundary and who decides when two rules conflict.",
+    "previous": [
+        "measurable-quality-attributes-1",
+        "Review Measurable quality attributes"
+    ],
+    "related": [
+        [
+            "scope-and-delivery-slices-3",
+            "Scope and delivery slices",
+            "Split a reporting feature to deliver the first usable customer outcome within one iteration."
+        ],
+        [
+            "traceability-and-change-impact-4",
+            "Traceability and change impact",
+            "Find what must change when an export retention requirement falls from seven days to one day."
+        ],
+        [
+            "requirements-verification",
+            "Requirements Validation and Implementation Verification",
+            "Separate validating the export service requirement from verifying behavior at the intended scale."
+        ]
+    ],
+    "advanced": {
+        "How should an approval request affect a return already completed?": "Reject it and preserve the completed state. Keep the transition condition and update atomic in storage. Distinguish a repeated approval of an already approved return from an attempt to reopen a terminal state."
+    },
+    "ready": [
+        "Prevent a completed return from moving back to approved.",
+        "How should an approval request affect a return already completed?",
+        "What protects the transition if two dispatchers act concurrently?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Prevent a completed return from moving back to approved.",
+            "label": "State transition specification in practice",
+            "walkthrough": [
+                "The initial version reopens a completed return. The corrected version preserves the terminal state, while a requested return moves to approved.",
+                "Use the current state to decide the next action before writing."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What should cancel do from Dispatched?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A shipment moves from Created to Packed to Dispatched. Cancel is allowed only before dispatch. Retrying an already recorded dispatch returns the prior outcome without publishing another event.",
+            "walkthrough": [
+                "The request comes after the allowed boundary.",
+                "Consider the alternative “Change status to Cancelled”. That violates the specified transition table.",
+                "What should a dispatch retry produce? The existing dispatch outcome without a second event. The operation has a defined repeat policy."
+            ],
+            "expectedResult": "Reject the transition and preserve Dispatched",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which extra axis belongs in the state specification?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A syntactically valid transition may still require authority.",
+                "Consider the alternative “The branch name of the implementation”. Branch identity is unrelated to runtime permission."
+            ],
+            "expectedResult": "Actor or guard required for each transition",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 22 so the program produces the target output. Prevent a completed return from moving back to approved.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nenum ReturnState: string\n{\n    case Requested = 'requested';\n    case Approved = 'approved';\n    case Completed = 'completed';\n    case Cancelled = 'cancelled';\n}\n\nfunction approve(ReturnState $state): array\n{\n    return match ($state) {\n        ReturnState::Requested => [ReturnState::Approved->value, 'changed'],\n        ReturnState::Approved => [$state->value, 'unchanged'],\n        ReturnState::Completed, ReturnState::Cancelled => [$state->value, 'rejected'],\n    };\n}\n\nforeach (ReturnState::cases() as $state) {\n    /* TODO: restore the missing statement */\n}\n",
+            "expected": "[\"approved\",\"changed\"]\n[\"approved\",\"unchanged\"]\n[\"completed\",\"rejected\"]\n[\"cancelled\",\"rejected\"]",
+            "hint": "Use the current state to decide the next action before writing.",
+            "answer": "Restore the statement on line 22 and trace its effect on the result. The initial version reopens a completed return. The corrected version preserves the terminal state, while a requested return moves to approved.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nenum ReturnState: string\n{\n    case Requested = 'requested';\n    case Approved = 'approved';\n    case Completed = 'completed';\n    case Cancelled = 'cancelled';\n}\n\nfunction approve(ReturnState $state): array\n{\n    return match ($state) {\n        ReturnState::Requested => [ReturnState::Approved->value, 'changed'],\n        ReturnState::Approved => [$state->value, 'unchanged'],\n        ReturnState::Completed, ReturnState::Cancelled => [$state->value, 'rejected'],\n    };\n}\n\nforeach (ReturnState::cases() as $state) {\n    echo json_encode(approve($state), JSON_THROW_ON_ERROR), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "What protects the transition if two dispatchers act concurrently?",
+            "hint": "Use the current state to decide the next action before writing.",
+            "answer": "An atomic check and state update, with the event recorded consistently Both callers cannot independently succeed from the same prior state.",
+            "options": [
+                [
+                    "An atomic check and state update, with the event recorded consistently",
+                    true,
+                    "Both callers cannot independently succeed from the same prior state."
+                ],
+                [
+                    "Two independent reads followed by unconditional writes",
+                    false,
+                    "The reads can race."
+                ],
+                [
+                    "Sorting API requests by body size",
+                    false,
+                    "Body size does not govern state access."
+                ]
+            ],
+            "context": "A shipment moves from Created to Packed to Dispatched. Cancel is allowed only before dispatch. Retrying an already recorded dispatch returns the prior outcome without publishing another event."
+        },
+        {
+            "task": "Send Approve to a return already in Completed. What should the persisted status be afterward?",
+            "hint": "A syntactically valid transition may still require authority.",
+            "answer": "The return remains Completed. The API should reject the forbidden transition without repeating any effect.",
+            "context": "A shipment moves from Created to Packed to Dispatched. Cancel is allowed only before dispatch. Retrying an already recorded dispatch returns the prior outcome without publishing another event."
+        }
+    ],
+    "points": [
+        "Define explicit reservation/payment states, ownership and invariants.",
+        "Specify atomic transitions, event identities and the late-success policy: safely re-reserve, compensate or escalate.",
+        "Include duplicate/concurrent events and an audit trail."
+    ]
+}

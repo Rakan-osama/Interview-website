@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QWZFVJW76KXGK2MG6YH",
+    "intro": "Traceability connects a stakeholder need to a requirement, an implementation boundary, and its verification evidence. When a requirement changes, those links show which design decisions, tests, and operational measures need review.",
+    "prerequisite": "Turn an ambiguous requirement into an observable example. Ask which outcome must occur at the boundary and who decides when two rules conflict.",
+    "previous": [
+        "scope-and-delivery-slices-3",
+        "Review Scope and delivery slices"
+    ],
+    "related": [
+        [
+            "requirements-verification",
+            "Requirements Validation and Implementation Verification",
+            "Separate validating the export service requirement from verifying behavior at the intended scale."
+        ],
+        [
+            "iterative-risk",
+            "Iterative Delivery and Risk Reduction",
+            "Choose a first export slice that exposes provider, memory and authorization risks."
+        ],
+        [
+            "scope-and-delivery-slices-3",
+            "Scope and delivery slices",
+            "Split a reporting feature to deliver the first usable customer outcome within one iteration."
+        ]
+    ],
+    "advanced": {
+        "Which work should be reviewed when export retention changes from seven days to one?": "Update the expiration source used by the download check, object lifecycle and cleanup. Agree on handling existing objects with the stakeholder. Test before, at and after the one-day boundary, then update metrics and support guidance.",
+        "Verification": "Create a brief impact list for the new consent policy. Review creation and expiry storage, runtime eligibility and cleanup, existing-data handling, tests, operational alerts, and customer wording. Assign verification for both old and new records."
+    },
+    "ready": [
+        "Find what must change when an export retention requirement falls from seven days to one day.",
+        "Which work should be reviewed when export retention changes from seven days to one?",
+        "Which evidence checks both cohorts?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Find what must change when an export retention requirement falls from seven days to one day.",
+            "label": "Traceability and change impact in practice",
+            "walkthrough": [
+                "The impact list includes the download rule, object retention policy, cleanup worker, expiry test, metrics, and help copy. Existing files have an explicit rollout decision.",
+                "Follow the requirement through state changes, user expectations, verification, and operations."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which linkage is most useful for reviewing the change?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Customer consent records used to expire after 90 days. A new requirement applies a shorter timeframe to future consents and explicitly keeps existing records on their original deadlines. The operations alert and test suite still say “90 days”.",
+            "walkthrough": [
+                "The linkage shows decisions and checks that implement each outcome.",
+                "Consider the alternative “Ticket title → team chat title only”. That does not connect the rule to enforcement.",
+                "What should happen to existing records under this stated policy? Keep their originally assigned expiration. The new rule intentionally distinguishes old and new records."
+            ],
+            "expectedResult": "Need → requirements → data policy and verification evidence",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Why review the operations alert?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Operational thresholds are part of verification.",
+                "Consider the alternative “Alerts determine the retention law automatically”. Alerts observe behavior and do not define the requirement."
+            ],
+            "expectedResult": "It may encode the old expectation and could misclassify correct behavior",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which evidence checks both cohorts?",
+            "hint": "Follow the requirement through state changes, user expectations, verification, and operations.",
+            "answer": "Test one future consent under the new rule and one existing consent under its old stored date This distinguishes the expected policies for separate populations.",
+            "options": [
+                [
+                    "Test one future consent under the new rule and one existing consent under its old stored date",
+                    true,
+                    "This distinguishes the expected policies for separate populations."
+                ],
+                [
+                    "Only run the original test unchanged",
+                    false,
+                    "It might verify only the old case."
+                ],
+                [
+                    "Only change the alert text",
+                    false,
+                    "That does not verify storage or access behavior."
+                ]
+            ],
+            "context": "Customer consent records used to expire after 90 days. A new requirement applies a shorter timeframe to future consents and explicitly keeps existing records on their original deadlines. The operations alert and test suite still say “90 days”."
+        },
+        {
+            "task": "Retention changes from seven days to one day. Which two age cases should a cleanup acceptance test compare?",
+            "hint": "Operational thresholds are part of verification.",
+            "answer": "Compare a file just younger than one day with one just older than one day. Verify the younger stays and the older is removed under the new rule.",
+            "context": "Customer consent records used to expire after 90 days. A new requirement applies a shorter timeframe to future consents and explicitly keeps existing records on their original deadlines. The operations alert and test suite still say “90 days”."
+        }
+    ],
+    "points": [
+        "Trace the invariant through schema uniqueness, ownership/policies, APIs, billing workflows, jobs and tests.",
+        "Plan data migration and duplicate resolution, assess old/new client compatibility and rollout, and update acceptance criteria and documentation.",
+        "Confirm the changed domain meaning before rewriting implementation."
+    ]
+}

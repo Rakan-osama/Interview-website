@@ -1,0 +1,111 @@
+{
+    "source": "01M94CAA95PKRSXRD08PJFEBKM",
+    "intro": "A process owns an address space and resources; threads share their process memory while keeping execution state. The scheduler switches runnable execution contexts, introducing overhead without creating extra CPU capacity.",
+    "prerequisite": "Distinguish shared resources from private state. Trace which operation can block, which resource it holds while waiting and what lets another operation proceed.",
+    "previous": [
+        "semaphore-mutex-and-cancellation-4",
+        "Review Semaphore, mutex and cancellation"
+    ],
+    "related": [
+        [
+            "virtual-memory",
+            "Stack, Heap and Virtual Memory",
+            "Distinguish a file mapping, resident pages and values retained by application code."
+        ],
+        [
+            "file-descriptors",
+            "File Descriptors and Blocking I/O",
+            "Explain descriptor exhaustion and verify cleanup on return and exception."
+        ],
+        [
+            "atomicity-races",
+            "Race Conditions and Atomic Updates",
+            "Protect the stock transition with an atomic predicate and verify that the losing update changes no rows."
+        ]
+    ],
+    "advanced": {
+        "Will eight runnable CPU-heavy workers perform eight tasks simultaneously on two cores?": "At most two can execute at once on the assumed host. The others are scheduled over time. Compare throughput, runnable count and context switches as the pool changes, and account for any real I/O wait.",
+        "Verification": "With one hardware execution context per core, distinguish runnable threads from simultaneously running threads. At most four execute on the four cores at once in the simplified model. The scheduler shares capacity among the runnable threads."
+    },
+    "ready": [
+        "Explain why a larger runnable pool can raise scheduling overhead without increasing throughput.",
+        "Will eight runnable CPU-heavy workers perform eight tasks simultaneously on two cores?",
+        "What work happens when a CPU stops one task and resumes another?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Explain why a larger runnable pool can raise scheduling overhead without increasing throughput.",
+            "label": "Processes, Threads and Context Switching in practice",
+            "walkthrough": [
+                "At most two workers execute on the two cores at once in this simplified model. More runnable workers share time and can increase overhead; measure throughput and tail latency before adding workers.",
+                "Concurrency means work can overlap in progress; it does not imply every worker executes simultaneously or that threads have isolated heaps."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Why can separate PHP workers each have their own variable at the same numeric address?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A four-core host has twelve CPU-bound runnable threads and no I/O waits. An engineer claims all twelve execute simultaneously.",
+            "walkthrough": [
+                "A process view of memory mappings.",
+                "Consider the alternative “thread”. An execution context sharing its process resources.",
+                "What execution unit can share a process heap while keeping an independent stack? thread. An execution context sharing its process resources."
+            ],
+            "expectedResult": "address space",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What state describes a worker ready for CPU time but waiting in the scheduler queue?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Ready to execute but possibly waiting for a CPU.",
+                "Consider the alternative “address space”. A process view of memory mappings."
+            ],
+            "expectedResult": "runnable",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What work happens when a CPU stops one task and resumes another?",
+            "hint": "Concurrency means work can overlap in progress; it does not imply every worker executes simultaneously or that threads have isolated heaps.",
+            "answer": "context switch Save one execution state and restore another.",
+            "options": [
+                [
+                    "context switch",
+                    true,
+                    "Save one execution state and restore another."
+                ],
+                [
+                    "runnable",
+                    false,
+                    "Ready to execute but possibly waiting for a CPU."
+                ],
+                [
+                    "address space",
+                    false,
+                    "A process view of memory mappings."
+                ]
+            ],
+            "context": "A four-core host has twelve CPU-bound runnable threads and no I/O waits. An engineer claims all twelve execute simultaneously."
+        },
+        {
+            "task": "Nine workers now block on disk. How many of the original twelve can consume CPU immediately?",
+            "hint": "Ready to execute but possibly waiting for a CPU.",
+            "answer": "At most three of these workers can run. Blocked threads leave the runnable set until their wait completes.",
+            "context": "A four-core host has twelve CPU-bound runnable threads and no I/O waits. An engineer claims all twelve execute simultaneously."
+        }
+    ],
+    "points": [
+        "At most two workers execute on the two cores at once in this simplified model.",
+        "More runnable workers share time and can increase overhead; measure throughput and tail latency before adding workers.",
+        "Concurrency means work can overlap in progress; it does not imply every worker executes simultaneously or that threads have isolated heaps."
+    ]
+}

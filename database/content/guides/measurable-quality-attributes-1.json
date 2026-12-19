@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QWN54RCCC95K96PQ00J",
+    "intro": "A measurable quality attribute names the stimulus, operating conditions, expected response, and a quantitative measure. For performance, explicitly define the eligible requests and the point where a result counts as successful.",
+    "prerequisite": "Turn an ambiguous requirement into an observable example. Ask which outcome must occur at the boundary and who decides when two rules conflict.",
+    "previous": [
+        "ambiguous-realtime-requirements-0",
+        "Review Ambiguous realtime requirements"
+    ],
+    "related": [
+        [
+            "state-transition-specification-2",
+            "State transition specification",
+            "Prevent a completed return from moving back to approved."
+        ],
+        [
+            "scope-and-delivery-slices-3",
+            "Scope and delivery slices",
+            "Split a reporting feature to deliver the first usable customer outcome within one iteration."
+        ],
+        [
+            "traceability-and-change-impact-4",
+            "Traceability and change impact",
+            "Find what must change when an export retention requirement falls from seven days to one day."
+        ]
+    ],
+    "advanced": {
+        "How can the team specify fast search before releasing the feature?": "Use an agreed representative 100,000-item catalogue and 50 concurrent users. Define start and stop around the full public request. At least 95% of eligible requests must be correct and complete within 500 ms. Record warm and cold conditions separately.",
+        "Verification": "Write a testable performance statement for export preview. Specify eligible formats, data sizes, concurrency, and interval. Define a good event as a correct preview delivered within the threshold, then set the required percentage."
+    },
+    "ready": [
+        "Rewrite “search must be fast” so the team can verify it before a release.",
+        "How can the team specify fast search before releasing the feature?",
+        "What protects comparability across runs?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Rewrite “search must be fast” so the team can verify it before a release.",
+            "label": "Measurable quality attributes in practice",
+            "walkthrough": [
+                "The acceptance test measures correct responses within 500 ms over eligible requests under explicitly stated workload conditions.",
+                "Slow responses and incorrect fast responses both fail the proposed user-facing condition."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What good-event ratio did the run achieve?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An upload-preview objective is “99% of eligible previews return a valid image within 2 seconds, tested against 25 simultaneous uploads with the stated image sizes.” One run has 1,000 eligible uploads, 978 valid images within 2 seconds, 12 slow valid images, and 10 immediate errors.",
+            "walkthrough": [
+                "Only the 978 correct on-time outcomes count as good.",
+                "Consider the alternative “98.8%”. Immediate errors are not good outcomes.",
+                "Does the observed run meet the stated objective? No, because fewer than 99% of eligible uploads passed both conditions. The target combines correctness and latency."
+            ],
+            "expectedResult": "97.8%",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Why might the team also report error rate separately?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The breakdown guides follow-up.",
+                "Consider the alternative “It changes failed requests into valid previews”. Reporting does not change the outcome."
+            ],
+            "expectedResult": "It distinguishes whether missed good events were correctness failures or slow results",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What protects comparability across runs?",
+            "hint": "Slow responses and incorrect fast responses both fail the proposed user-facing condition.",
+            "answer": "Document concurrency, image sizes, workload, and timing boundaries These conditions affect result interpretation.",
+            "options": [
+                [
+                    "Document concurrency, image sizes, workload, and timing boundaries",
+                    true,
+                    "These conditions affect result interpretation."
+                ],
+                [
+                    "Use the same chart color",
+                    false,
+                    "Appearance does not establish equivalent measurements."
+                ],
+                [
+                    "Drop the slowest operations after each run",
+                    false,
+                    "That changes the eligible population."
+                ]
+            ],
+            "context": "An upload-preview objective is “99% of eligible previews return a valid image within 2 seconds, tested against 25 simultaneous uploads with the stated image sizes.” One run has 1,000 eligible uploads, 978 valid images within 2 seconds, 12 slow valid images, and 10 immediate errors."
+        },
+        {
+            "task": "Which two results should a load test report to evaluate “search must be fast” at the agreed workload?",
+            "hint": "The breakdown guides follow-up.",
+            "answer": "Report the agreed latency percentile and request failure rate. Both need to meet their thresholds for the workload.",
+            "context": "An upload-preview objective is “99% of eligible previews return a valid image within 2 seconds, tested against 25 simultaneous uploads with the stated image sizes.” One run has 1,000 eligible uploads, 978 valid images within 2 seconds, 12 slow valid images, and 10 immediate errors."
+        }
+    ],
+    "points": [
+        "Specify a percentile latency threshold at a defined request mix and concurrency, and define successful eligible requests over a measurement window.",
+        "Include correctness, timeout and overload behavior, environment and data size.",
+        "Explain how load tests and production SLIs validate the targets."
+    ]
+}

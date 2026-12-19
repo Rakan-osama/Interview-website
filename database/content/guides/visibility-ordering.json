@@ -1,0 +1,111 @@
+{
+    "source": "01M94CAAC5TGKPKRYDBN2CZMCA",
+    "intro": "Concurrent code needs a defined ordering relation for shared state to become safely visible. Synchronization coordinates publication and observation; elapsed time and an ordinary flag do not by themselves establish that relation.",
+    "prerequisite": "Distinguish shared resources from private state. Trace which operation can block, which resource it holds while waiting and what lets another operation proceed.",
+    "previous": [
+        "atomicity-races",
+        "Review Race Conditions and Atomic Updates"
+    ],
+    "related": [
+        [
+            "atomicity-races",
+            "Race Conditions and Atomic Updates",
+            "Protect the stock transition with an atomic predicate and verify that the losing update changes no rows."
+        ],
+        [
+            "file-descriptors",
+            "File Descriptors and Blocking I/O",
+            "Explain descriptor exhaustion and verify cleanup on return and exception."
+        ],
+        [
+            "virtual-memory",
+            "Stack, Heap and Virtual Memory",
+            "Distinguish a file mapping, resident pages and values retained by application code."
+        ]
+    ],
+    "advanced": {
+        "What should replace an unsynchronized ready flag and an arbitrary sleep?": "Publish a complete message through a synchronized queue, or protect shared payload and readiness with a lock and condition. Wait in a loop that rechecks the condition where the threading API requires it.",
+        "Verification": "What does the stress test establish and what contract would justify reading the payload? The passing runs are useful observations but do not establish the required ordering relation. Use the runtime synchronization contract or pass the payload through a defined message boundary."
+    },
+    "ready": [
+        "Choose a synchronization boundary that safely publishes initialized data.",
+        "What should replace an unsynchronized ready flag and an arbitrary sleep?",
+        "What problem arises when two threads access the same location without coordination and one writes?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose a synchronization boundary that safely publishes initialized data.",
+            "label": "Visibility, Ordering and Synchronization in practice",
+            "walkthrough": [
+                "Publish through the runtime's documented synchronization primitive or pass the immutable payload through a message boundary. A sleep changes scheduling likelihood without proving visibility or ownership.",
+                "Do not infer a memory-ordering guarantee from source order or a passing stress test. Shared-memory rules depend on the language and runtime."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which relation guarantees the consumer can observe writes ordered before a signal?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A stress test runs 100,000 times without exposing a payload-publication failure. The shared-memory protocol still has no documented synchronization.",
+            "walkthrough": [
+                "A defined ordering relation that supports visibility reasoning.",
+                "Consider the alternative “publication”. Making initialized state available through a safe boundary.",
+                "What step makes a fully initialized configuration available to other threads? publication. Making initialized state available through a safe boundary."
+            ],
+            "expectedResult": "happens-before",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "How can a lock establish a safe handoff between a writer and a reader?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A primitive or protocol establishing the required coordination.",
+                "Consider the alternative “happens-before”. A defined ordering relation that supports visibility reasoning."
+            ],
+            "expectedResult": "synchronization",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What problem arises when two threads access the same location without coordination and one writes?",
+            "hint": "Do not infer a memory-ordering guarantee from source order or a passing stress test. Shared-memory rules depend on the language and runtime.",
+            "answer": "data race Uncoordinated conflicting accesses under the runtime memory model.",
+            "options": [
+                [
+                    "data race",
+                    true,
+                    "Uncoordinated conflicting accesses under the runtime memory model."
+                ],
+                [
+                    "synchronization",
+                    false,
+                    "A primitive or protocol establishing the required coordination."
+                ],
+                [
+                    "happens-before",
+                    false,
+                    "A defined ordering relation that supports visibility reasoning."
+                ]
+            ],
+            "context": "A stress test runs 100,000 times without exposing a payload-publication failure. The shared-memory protocol still has no documented synchronization."
+        },
+        {
+            "task": "A consumer reads a shared payload before acquiring the producer mutex. Does locking afterward validate that read?",
+            "hint": "A primitive or protocol establishing the required coordination.",
+            "answer": "No. Read under the same lock after confirming publication. An acquire can order subsequent accesses against a prior release. It cannot protect an earlier unsynchronized read.",
+            "context": "A stress test runs 100,000 times without exposing a payload-publication failure. The shared-memory protocol still has no documented synchronization."
+        }
+    ],
+    "points": [
+        "Publish through the runtime's documented synchronization primitive or pass the immutable payload through a message boundary.",
+        "A sleep changes scheduling likelihood without proving visibility or ownership.",
+        "Do not infer a memory-ordering guarantee from source order or a passing stress test."
+    ]
+}

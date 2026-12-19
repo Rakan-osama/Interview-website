@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QWV702T4JSWKX62ZKRP",
+    "intro": "A delivery slice is a small end-to-end outcome someone can use or evaluate. A thin slice can still include storage, API, interface, and tests. Deferring variants keeps the first release small without leaving its promised flow unfinished.",
+    "prerequisite": "Turn an ambiguous requirement into an observable example. Ask which outcome must occur at the boundary and who decides when two rules conflict.",
+    "previous": [
+        "state-transition-specification-2",
+        "Review State transition specification"
+    ],
+    "related": [
+        [
+            "traceability-and-change-impact-4",
+            "Traceability and change impact",
+            "Find what must change when an export retention requirement falls from seven days to one day."
+        ],
+        [
+            "requirements-verification",
+            "Requirements Validation and Implementation Verification",
+            "Separate validating the export service requirement from verifying behavior at the intended scale."
+        ],
+        [
+            "iterative-risk",
+            "Iterative Delivery and Risk Reduction",
+            "Choose a first export slice that exposes provider, memory and authorization risks."
+        ]
+    ],
+    "advanced": {
+        "Which reporting scope should fit the first iteration when the stakeholder needs a manual CSV?": "Deliver the current-month CSV from the existing reporting screen with access checks and a usable file. Agree on month and timezone, included data and columns. Defer PDF, schedules, links and filters until that end-to-end result is validated.",
+        "Verification": "Define one acceptable directory increment and its explicit omissions. Deliver authorized exact-name lookup with correct match and empty cases. Defer flexible matching, office filters, export, and subscriptions until feedback supports the next increment."
+    },
+    "ready": [
+        "Split a reporting feature to deliver the first usable customer outcome within one iteration.",
+        "Which reporting scope should fit the first iteration when the stakeholder needs a manual CSV?",
+        "Which evidence helps choose the next slice?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Split a reporting feature to deliver the first usable customer outcome within one iteration.",
+            "label": "Scope and delivery slices in practice",
+            "walkthrough": [
+                "Ship authorized manual CSV export for the current month from the existing report screen. Defer the other formats and scheduling.",
+                "A database-only task can help implementation, but it cannot demonstrate the user’s first outcome by itself."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which increment gives a user an outcome they can evaluate?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A staff directory needs search, filtering by office, CSV download, and subscription notifications. The first observed user goal is finding one employee by exact name.",
+            "walkthrough": [
+                "It reaches from user interaction to the observable result.",
+                "Consider the alternative “Create a new database index with no accessible search”. It is an implementation task alone.",
+                "Which rule belongs in the first thin slice? Existing permission rules for results. Usability does not remove mandatory access constraints."
+            ],
+            "expectedResult": "Find a permitted record by exact name through the directory interface",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What distinguishes a vertical slice from a layer-only task?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Layer tasks can support that slice behind the scenes.",
+                "Consider the alternative “It always includes every planned variant”. A thin slice deliberately narrows variants."
+            ],
+            "expectedResult": "It crosses the necessary layers to produce a testable user outcome",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which evidence helps choose the next slice?",
+            "hint": "A database-only task can help implementation, but it cannot demonstrate the user’s first outcome by itself.",
+            "answer": "Observed failures to find people and actual office-filter use requests It connects subsequent work to user friction.",
+            "options": [
+                [
+                    "Observed failures to find people and actual office-filter use requests",
+                    true,
+                    "It connects subsequent work to user friction."
+                ],
+                [
+                    "The number of internal abstraction classes",
+                    false,
+                    "That does not reveal users’ needs."
+                ],
+                [
+                    "An assumption every planned feature has equal value",
+                    false,
+                    "Early outcomes can inform prioritization."
+                ]
+            ],
+            "context": "A staff directory needs search, filtering by office, CSV download, and subscription notifications. The first observed user goal is finding one employee by exact name."
+        },
+        {
+            "task": "The first release exports one date range for one workspace. Which positive and isolation cases define that slice?",
+            "hint": "Layer tasks can support that slice behind the scenes.",
+            "answer": "An authorized request returns the correct rows for its workspace and date range. Another workspace’s rows are absent.",
+            "context": "A staff directory needs search, filtering by office, CSV download, and subscription notifications. The first observed user goal is finding one employee by exact name."
+        }
+    ],
+    "points": [
+        "Rank user outcomes and dependencies, agree a minimal vertical slice and explicit non-goals, and document quality/security constraints that cannot be deferred.",
+        "Deliver observable behavior with tests, collect feedback and use controlled rollout.",
+        "Track assumptions and risks instead of promising the entire wishlist."
+    ]
+}

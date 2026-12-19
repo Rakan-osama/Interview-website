@@ -1,0 +1,115 @@
+{
+    "source": "01M7K34QW3DTHX36FTQTEZS7Z5",
+    "intro": "“Real time” often hides different promises. Identify the user’s decision, the allowed age of information, when the clock starts and stops, and what users see when updates arrive late.",
+    "prerequisite": "Turn an ambiguous requirement into an observable example. Ask which outcome must occur at the boundary and who decides when two rules conflict.",
+    "related": [
+        [
+            "measurable-quality-attributes-1",
+            "Measurable quality attributes",
+            "Rewrite “search must be fast” so the team can verify it before a release."
+        ],
+        [
+            "state-transition-specification-2",
+            "State transition specification",
+            "Prevent a completed return from moving back to approved."
+        ],
+        [
+            "scope-and-delivery-slices-3",
+            "Scope and delivery slices",
+            "Split a reporting feature to deliver the first usable customer outcome within one iteration."
+        ]
+    ],
+    "advanced": {
+        "How can a warehouse team make real-time inventory updates measurable?": "Measure confirmed reservation commit to visible dashboard update. Require 99% within five seconds at an agreed normal workload and define how stale state is displayed. The last-unit allocation still checks authoritative inventory.",
+        "Verification": "Rewrite “real time” as one measurable requirement and one failure behavior. For eligible committed status changes under stated conditions, 99% render within eight seconds of commit over the agreed evaluation window. If the app cannot verify freshness, display the stale state and last known update."
+    },
+    "ready": [
+        "Turn a vague real-time warehouse dashboard request into measurable acceptance criteria.",
+        "How can a warehouse team make real-time inventory updates measurable?",
+        "What should the page show if it cannot establish freshness?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Turn a vague real-time warehouse dashboard request into measurable acceptance criteria.",
+            "label": "Ambiguous realtime requirements in practice",
+            "walkthrough": [
+                "A confirmed reservation’s commit starts the timer. The visible screen update stops it. A defined 99% target and stale-state feedback turn the request into a testable contract.",
+                "The mechanism could change. Tie the requirement to what dispatchers actually observe."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which measurement matches the stated promise?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Dispatch says a package page must update immediately. They agree it should show 99% of committed status changes within eight seconds. Updates are confirmed only after a database commit.",
+            "walkthrough": [
+                "It spans the stakeholder’s full path.",
+                "Consider the alternative “Broker receive to worker dequeue only”. It covers one internal segment.",
+                "What needs to be defined before assessing 99%? The eligible population, measurement window, and workload. These determine which observed events count."
+            ],
+            "expectedResult": "Committed change to visible new status",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test distinguishes the user promise from a fast API?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It exercises the full path.",
+                "Consider the alternative “Time an endpoint that returns immediately”. It ignores downstream delivery and rendering."
+            ],
+            "expectedResult": "Delay delivery after commit and time the rendered update in a browser",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 6. Turn a vague real-time warehouse dashboard request into measurable acceptance criteria.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction passesFreshnessTarget(array $latenciesMs): bool\n{\n    if (false /* replace this condition */) {\n        return false;\n    }\n    $timely = count(array_filter(\n        $latenciesMs,\n        static fn (?int $ms): bool => $ms !== null && $ms >= 0 && $ms <= 5000,\n    ));\n\n    return $timely * 100 >= count($latenciesMs) * 99;\n}\n\n$within = array_fill(0, 98, 1000);\nforeach ([[], [...$within, 5000, null], [...$within, 5001, null]] as $sample) {\n    echo passesFreshnessTarget($sample) ? 'Meets target' : 'Misses target', PHP_EOL;\n}\n",
+            "expected": "Misses target\nMeets target\nMisses target",
+            "hint": "The mechanism could change. Tie the requirement to what dispatchers actually observe.",
+            "answer": "The original condition is $latenciesMs === []. A confirmed reservation’s commit starts the timer. The visible screen update stops it. A defined 99% target and stale-state feedback turn the request into a testable contract.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction passesFreshnessTarget(array $latenciesMs): bool\n{\n    if ($latenciesMs === []) {\n        return false;\n    }\n    $timely = count(array_filter(\n        $latenciesMs,\n        static fn (?int $ms): bool => $ms !== null && $ms >= 0 && $ms <= 5000,\n    ));\n\n    return $timely * 100 >= count($latenciesMs) * 99;\n}\n\n$within = array_fill(0, 98, 1000);\nforeach ([[], [...$within, 5000, null], [...$within, 5001, null]] as $sample) {\n    echo passesFreshnessTarget($sample) ? 'Meets target' : 'Misses target', PHP_EOL;\n}\n"
+        },
+        {
+            "task": "What should the page show if it cannot establish freshness?",
+            "hint": "The mechanism could change. Tie the requirement to what dispatchers actually observe.",
+            "answer": "A truthful stale state or last verified update according to the requirement Users must be able to judge whether information is current.",
+            "options": [
+                [
+                    "A truthful stale state or last verified update according to the requirement",
+                    true,
+                    "Users must be able to judge whether information is current."
+                ],
+                [
+                    "Always show a live indicator",
+                    false,
+                    "That misrepresents the evidence."
+                ],
+                [
+                    "Show every package as delivered",
+                    false,
+                    "That invents domain state."
+                ]
+            ],
+            "context": "Dispatch says a package page must update immediately. They agree it should show 99% of committed status changes within eight seconds. Updates are confirmed only after a database commit."
+        },
+        {
+            "task": "A scanner records an update at 12:00:00 and the warehouse dashboard first shows it at 12:00:07. Which elapsed value should the acceptance check use?",
+            "hint": "It exercises the full path.",
+            "answer": "Use seven seconds from recorded update to visible state, then compare it with the agreed freshness target.",
+            "context": "Dispatch says a package page must update immediately. They agree it should show 99% of committed status changes within eight seconds. Updates are confirmed only after a database commit."
+        }
+    ],
+    "points": [
+        "Clarify users, decisions supported, freshness tolerance, workload, data ownership, authorization and outage behavior.",
+        "Write measurable quality targets and explicit scope, compare polling or event-driven options afterward, and record unresolved assumptions.",
+        "Validate acceptance examples with the stakeholder before committing to technology. “Real time” often hides different promises."
+    ]
+}

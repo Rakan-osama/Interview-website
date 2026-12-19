@@ -1,0 +1,119 @@
+{
+    "source": "01M94CAAARSAWX2P88KA41G00S",
+    "intro": "A file descriptor identifies an open OS resource such as a file or socket. Blocking I/O waits until its operation can progress; readiness notification lets an event loop manage multiple resources without one waiting thread per connection.",
+    "prerequisite": "Distinguish shared resources from private state. Trace which operation can block, which resource it holds while waiting and what lets another operation proceed.",
+    "previous": [
+        "virtual-memory",
+        "Review Stack, Heap and Virtual Memory"
+    ],
+    "related": [
+        [
+            "atomicity-races",
+            "Race Conditions and Atomic Updates",
+            "Protect the stock transition with an atomic predicate and verify that the losing update changes no rows."
+        ],
+        [
+            "visibility-ordering",
+            "Visibility, Ordering and Synchronization",
+            "Choose a synchronization boundary that safely publishes initialized data."
+        ],
+        [
+            "virtual-memory",
+            "Stack, Heap and Virtual Memory",
+            "Distinguish a file mapping, resident pages and values retained by application code."
+        ]
+    ],
+    "advanced": {
+        "What should you check when accepting a new connection fails after repeated file reads?": "Check the process descriptor count and limit, then identify which handle types grow. Fix the leak and verify the count returns to a stable baseline across success and failure. Raising a limit alone leaves the leak.",
+        "Verification": "What should the reader keep after the first read and when may it emit the frame? Keep the first 40 bytes and wait for the remaining frame bytes. A successful read need not contain a whole application message."
+    },
+    "ready": [
+        "Explain descriptor exhaustion and verify cleanup on return and exception.",
+        "What should you check when accepting a new connection fails after repeated file reads?",
+        "What does a poll notification establish before a read attempt?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Explain descriptor exhaustion and verify cleanup on return and exception.",
+            "label": "File Descriptors and Blocking I/O in practice",
+            "walkthrough": [
+                "The exhausted resource is the descriptor table, not CPU. Close resources on success and failure and measure active descriptors; increasing worker count can multiply the leak.",
+                "Low CPU does not prove spare capacity, and nonblocking mode does not make an operation complete immediately or guarantee a full message per read."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What process-local identifier does a socket read refer to?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An event loop reads a framed 100-byte message in chunks of 40 and 60 bytes. The first read is successful and returns 40.",
+            "walkthrough": [
+                "A process handle to an open operating-system resource.",
+                "Consider the alternative “blocking”. The caller waits for the operation to make progress.",
+                "Why can one synchronous read prevent an event loop from serving other sockets? blocking. The caller waits for the operation to make progress."
+            ],
+            "expectedResult": "descriptor",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Why should a 40-byte read from a 100-byte frame be buffered?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A read may return fewer bytes than the application message length.",
+                "Consider the alternative “descriptor”. A process handle to an open operating-system resource."
+            ],
+            "expectedResult": "partial read",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 6. Explain descriptor exhaustion and verify cleanup on return and exception.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction readRecord(mixed $handle, bool $shouldFail): string\n{\n    if (true /* replace this condition */) {\n        throw new InvalidArgumentException('Open stream required');\n    }\n    try {\n        if ($shouldFail) {\n            throw new RuntimeException('Bad record');\n        }\n        return stream_get_contents($handle);\n    } finally {\n        fclose($handle);\n    }\n}\n\nforeach ([false, true] as $shouldFail) {\n    $stream = fopen('php://temp', 'w+');\n    fwrite($stream, 'Ready');\n    rewind($stream);\n    try {\n        echo readRecord($stream, $shouldFail), PHP_EOL;\n    } catch (RuntimeException $error) {\n        echo $error->getMessage(), PHP_EOL;\n    }\n    echo is_resource($stream) ? 'Open' : 'Closed', PHP_EOL;\n}\n",
+            "expected": "Ready\nClosed\nBad record\nClosed",
+            "hint": "Low CPU does not prove spare capacity, and nonblocking mode does not make an operation complete immediately or guarantee a full message per read.",
+            "answer": "The original condition is !is_resource($handle). The exhausted resource is the descriptor table, not CPU. Close resources on success and failure and measure active descriptors; increasing worker count can multiply the leak.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction readRecord(mixed $handle, bool $shouldFail): string\n{\n    if (!is_resource($handle)) {\n        throw new InvalidArgumentException('Open stream required');\n    }\n    try {\n        if ($shouldFail) {\n            throw new RuntimeException('Bad record');\n        }\n        return stream_get_contents($handle);\n    } finally {\n        fclose($handle);\n    }\n}\n\nforeach ([false, true] as $shouldFail) {\n    $stream = fopen('php://temp', 'w+');\n    fwrite($stream, 'Ready');\n    rewind($stream);\n    try {\n        echo readRecord($stream, $shouldFail), PHP_EOL;\n    } catch (RuntimeException $error) {\n        echo $error->getMessage(), PHP_EOL;\n    }\n    echo is_resource($stream) ? 'Open' : 'Closed', PHP_EOL;\n}\n"
+        },
+        {
+            "task": "What does a poll notification establish before a read attempt?",
+            "hint": "Low CPU does not prove spare capacity, and nonblocking mode does not make an operation complete immediately or guarantee a full message per read.",
+            "answer": "readiness A signal that an operation may progress without blocking.",
+            "options": [
+                [
+                    "readiness",
+                    true,
+                    "A signal that an operation may progress without blocking."
+                ],
+                [
+                    "partial read",
+                    false,
+                    "A read may return fewer bytes than the application message length."
+                ],
+                [
+                    "descriptor",
+                    false,
+                    "A process handle to an open operating-system resource."
+                ]
+            ],
+            "context": "An event loop reads a framed 100-byte message in chunks of 40 and 60 bytes. The first read is successful and returns 40."
+        },
+        {
+            "task": "A stream ends after 99 bytes of a declared 100-byte frame. What should the decoder emit?",
+            "hint": "A read may return fewer bytes than the application message length.",
+            "answer": "Report a truncated frame and discard the incomplete payload. A permanent end of stream prevents the last byte from arriving.",
+            "context": "An event loop reads a framed 100-byte message in chunks of 40 and 60 bytes. The first read is successful and returns 40."
+        }
+    ],
+    "points": [
+        "The exhausted resource is the descriptor table, not CPU.",
+        "Close resources on success and failure and measure active descriptors; increasing worker count can multiply the leak.",
+        "Low CPU does not prove spare capacity, and nonblocking mode does not make an operation complete immediately or guarantee a full message per read."
+    ]
+}

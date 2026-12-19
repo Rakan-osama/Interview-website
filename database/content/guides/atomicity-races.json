@@ -1,0 +1,111 @@
+{
+    "source": "01M94CAABEW531X33WXNJ1K12C",
+    "intro": "A read-check-write sequence is not automatically atomic. Competing callers can both observe the same old value; preserve a shared invariant through an atomic conditional write or a correctly scoped critical section.",
+    "prerequisite": "Distinguish shared resources from private state. Trace which operation can block, which resource it holds while waiting and what lets another operation proceed.",
+    "previous": [
+        "file-descriptors",
+        "Review File Descriptors and Blocking I/O"
+    ],
+    "related": [
+        [
+            "visibility-ordering",
+            "Visibility, Ordering and Synchronization",
+            "Choose a synchronization boundary that safely publishes initialized data."
+        ],
+        [
+            "file-descriptors",
+            "File Descriptors and Blocking I/O",
+            "Explain descriptor exhaustion and verify cleanup on return and exception."
+        ],
+        [
+            "virtual-memory",
+            "Stack, Heap and Virtual Memory",
+            "Distinguish a file mapping, resident pages and values retained by application code."
+        ]
+    ],
+    "advanced": {
+        "If two callers read stock as one, how can both accept an order while the final value looks harmless?": "Each decided from the same stale read. Both can write zero while two orders were accepted. Use one conditional decrement under a transactional engine and check affected rows. Persist the resulting allocation in the same transaction when it must accompany the decrement.",
+        "Verification": "Can both servers accept the last unit? Identify a guard that covers both writers. Both local mutexes can be held at once, so both servers may accept. Use one database conditional update or another guard shared by every writer."
+    },
+    "ready": [
+        "Protect the stock transition with an atomic predicate and verify that the losing update changes no rows.",
+        "If two callers read stock as one, how can both accept an order while the final value looks harmless?",
+        "What happened if two increments starting at 10 leave the counter at 11?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Protect the stock transition with an atomic predicate and verify that the losing update changes no rows.",
+            "label": "Race Conditions and Atomic Updates in practice",
+            "walkthrough": [
+                "Use a conditional decrement that requires stock >= 1 and check affected rows, or serialize the whole decision. Exactly one request may accept; the other must observe rejection without another order effect.",
+                "A final nonnegative counter does not prove absence of overselling. A mutex in one process does not coordinate independent servers."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which property must a conditional decrement provide to protect one remaining unit?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Two web servers each protect a read-check-write stock update with their own process-local mutex. Stock starts at 1.",
+            "walkthrough": [
+                "An indivisible update relative to the relevant competing operations.",
+                "Consider the alternative “critical section”. The shared decision region requiring coordinated access.",
+                "Which part of an account update needs protection from overlapping writers? critical section. The shared decision region requiring coordinated access."
+            ],
+            "expectedResult": "atomic operation",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Why does a mutex in one process fail to coordinate a second application host?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "All writers of the invariant must use the same effective guard.",
+                "Consider the alternative “atomic operation”. An indivisible update relative to the relevant competing operations."
+            ],
+            "expectedResult": "serialization scope",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What happened if two increments starting at 10 leave the counter at 11?",
+            "hint": "A final nonnegative counter does not prove absence of overselling. A mutex in one process does not coordinate independent servers.",
+            "answer": "lost update One write overwrites another update derived from stale state.",
+            "options": [
+                [
+                    "lost update",
+                    true,
+                    "One write overwrites another update derived from stale state."
+                ],
+                [
+                    "serialization scope",
+                    false,
+                    "All writers of the invariant must use the same effective guard."
+                ],
+                [
+                    "atomic operation",
+                    false,
+                    "An indivisible update relative to the relevant competing operations."
+                ]
+            ],
+            "context": "Two web servers each protect a read-check-write stock update with their own process-local mutex. Stock starts at 1."
+        },
+        {
+            "task": "A conditional decrement commits but the caller times out. How do you stop its retry consuming another unit?",
+            "hint": "All writers of the invariant must use the same effective guard.",
+            "answer": "Persist a unique request identity and its result atomically with the stock change. The stock predicate prevents overselling but cannot identify a repeated logical purchase.",
+            "context": "Two web servers each protect a read-check-write stock update with their own process-local mutex. Stock starts at 1."
+        }
+    ],
+    "points": [
+        "Use a conditional decrement that requires stock >= 1 and check affected rows, or serialize the whole decision.",
+        "Exactly one request may accept; the other must observe rejection without another order effect.",
+        "A final nonnegative counter does not prove absence of overselling."
+    ]
+}
