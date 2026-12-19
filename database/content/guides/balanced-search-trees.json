@@ -1,0 +1,123 @@
+{
+    "source": "01M94CA9XF5BZG867X39BH9PB6",
+    "intro": "A binary search tree orders keys so each subtree restricts the possible search range. Search costs O(h) for height h; maintaining balance keeps height logarithmic rather than allowing a linear chain.",
+    "prerequisite": "State what grows, which operation you count, and the extra memory you retain. Test an empty input, a typical distribution and a case that forces the longest path.",
+    "previous": [
+        "hashing-collisions",
+        "Review Hash Collisions and Load Factors"
+    ],
+    "related": [
+        [
+            "tries-prefixes",
+            "Tries and Prefix Lookup",
+            "Distinguish reaching a valid prefix from finding an exact key."
+        ],
+        [
+            "hashing-collisions",
+            "Hash Collisions and Load Factors",
+            "Resolve two colliding keys using equality and explain how load factor affects the expected bucket length."
+        ],
+        [
+            "amortized-analysis",
+            "Amortized Analysis and Dynamic Arrays",
+            "Compute resize-copy costs for a doubling array and distinguish amortized from worst-case append."
+        ]
+    ],
+    "advanced": {
+        "Why is logarithmic lookup not guaranteed by the binary-search ordering rule alone?": "The rule orders descendants but says nothing about height. A plain unbalanced tree can become as tall as its item count. A height-balanced implementation maintains the extra invariant and pays for it during updates.",
+        "Verification": "Draw the search path to 1 and explain what guarantee is missing. The tree is a leftward chain and lookup visits seven nodes. A logarithmic guarantee would require a maintained height bound."
+    },
+    "ready": [
+        "Compare lookup depth after sorted and balanced insertion orders.",
+        "Why is logarithmic lookup not guaranteed by the binary-search ordering rule alone?",
+        "How can an unbalanced tree change local structure while keeping sorted traversal intact?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Compare lookup depth after sorted and balanced insertion orders.",
+            "label": "Binary Search Trees and Balancing in practice",
+            "walkthrough": [
+                "The ordered insertion produces height proportional to n. A balanced arrangement reaches 5 through 3,4,5; balancing is what supports logarithmic worst-case height, not the name binary tree.",
+                "Do not assume every binary tree or ordinary BST has O(log n) search; define duplicate-key behavior separately."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What limits the number of comparisons on a root-to-leaf search path?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "sql",
+            "content": "Insert 7,6,5,4,3,2,1 in that order into a plain BST with no rebalancing. Search for 1.",
+            "walkthrough": [
+                "Length of the longest search path in the chosen height convention.",
+                "Consider the alternative “ordering invariant”. Left and right subtrees satisfy the comparator-defined key ranges.",
+                "Which rule allows a lookup to reject the entire right subtree for a smaller key? ordering invariant. Left and right subtrees satisfy the comparator-defined key ranges."
+            ],
+            "expectedResult": "height",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which operation returns all bookings between two ordered date keys?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Retrieve keys between ordered bounds rather than only exact membership.",
+                "Consider the alternative “height”. Length of the longest search path in the chosen height convention."
+            ],
+            "expectedResult": "range query",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 14. Compare lookup depth after sorted and balanced insertion orders.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfinal class Node\n{\n    public ?Node $left = null;\n    public ?Node $right = null;\n\n    public function __construct(public int $key) {}\n}\n\nfunction insert(?Node $node, int $key): Node\n{\n    if (false /* replace this condition */) {\n        return new Node($key);\n    }\n    if ($key < $node->key) {\n        $node->left = insert($node->left, $key);\n    } elseif ($key > $node->key) {\n        $node->right = insert($node->right, $key);\n    }\n\n    return $node;\n}\n\nfunction visited(?Node $node, int $key): int\n{\n    $count = 0;\n    while ($node !== null) {\n        $count++;\n        if ($node->key === $key) {\n            return $count;\n        }\n        $node = $key < $node->key ? $node->left : $node->right;\n    }\n\n    return $count;\n}\n\nforeach ([[1, 2, 3, 4, 5], [3, 2, 4, 1, 5]] as $keys) {\n    $tree = null;\n    foreach ($keys as $key) {\n        $tree = insert($tree, $key);\n    }\n    echo visited($tree, 5), PHP_EOL;\n}\n",
+            "expected": "5\n3",
+            "hint": "Do not assume every binary tree or ordinary BST has O(log n) search; define duplicate-key behavior separately.",
+            "answer": "The original condition is $node === null. The ordered insertion produces height proportional to n. A balanced arrangement reaches 5 through 3,4,5; balancing is what supports logarithmic worst-case height, not the name binary tree.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfinal class Node\n{\n    public ?Node $left = null;\n    public ?Node $right = null;\n\n    public function __construct(public int $key) {}\n}\n\nfunction insert(?Node $node, int $key): Node\n{\n    if ($node === null) {\n        return new Node($key);\n    }\n    if ($key < $node->key) {\n        $node->left = insert($node->left, $key);\n    } elseif ($key > $node->key) {\n        $node->right = insert($node->right, $key);\n    }\n\n    return $node;\n}\n\nfunction visited(?Node $node, int $key): int\n{\n    $count = 0;\n    while ($node !== null) {\n        $count++;\n        if ($node->key === $key) {\n            return $count;\n        }\n        $node = $key < $node->key ? $node->left : $node->right;\n    }\n\n    return $count;\n}\n\nforeach ([[1, 2, 3, 4, 5], [3, 2, 4, 1, 5]] as $keys) {\n    $tree = null;\n    foreach ($keys as $key) {\n        $tree = insert($tree, $key);\n    }\n    echo visited($tree, 5), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "How can an unbalanced tree change local structure while keeping sorted traversal intact?",
+            "hint": "Do not assume every binary tree or ordinary BST has O(log n) search; define duplicate-key behavior separately.",
+            "answer": "rotation A local restructuring that preserves in-order key order.",
+            "options": [
+                [
+                    "rotation",
+                    true,
+                    "A local restructuring that preserves in-order key order."
+                ],
+                [
+                    "range query",
+                    false,
+                    "Retrieve keys between ordered bounds rather than only exact membership."
+                ],
+                [
+                    "height",
+                    false,
+                    "Length of the longest search path in the chosen height convention."
+                ]
+            ],
+            "context": "",
+            "evidence": "Insert 7,6,5,4,3,2,1 in that order into a plain BST with no rebalancing. Search for 1.",
+            "language": "sql"
+        },
+        {
+            "task": "Choose a different insertion order for keys 1 through 7 that minimizes height in a plain BST.",
+            "hint": "Retrieve keys between ordered bounds rather than only exact membership.",
+            "answer": "Insert 4, 2, 6, 1, 3, 5, 7. Every search for a present key visits at most three nodes. A median root divides the remaining keys equally. Repeat for each subtree.",
+            "context": "",
+            "evidence": "Insert 7,6,5,4,3,2,1 in that order into a plain BST with no rebalancing. Search for 1.",
+            "language": "sql"
+        }
+    ],
+    "points": [
+        "The ordered insertion produces height proportional to n.",
+        "A balanced arrangement reaches 5 through 3,4,5; balancing is what supports logarithmic worst-case height, not the name binary tree.",
+        "Do not assume every binary tree or ordinary BST has O(log n) search; define duplicate-key behavior separately."
+    ]
+}

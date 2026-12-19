@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QTQ2YRBQCNYPD9DF0RW",
+    "intro": "Balanced brackets need a stack because a closing token must match the most recent unmatched opener. Remove that opener after a valid close. At the end, every opening token must have been matched.",
+    "prerequisite": "Trace a tiny example by hand. State what remains true after each iteration, why the algorithm terminates and which input forces the most work.",
+    "previous": [
+        "first-non-repeating-ascii-byte-1",
+        "Review First non-repeating ASCII byte"
+    ],
+    "related": [
+        [
+            "longest-substring-without-repeats-3",
+            "Longest substring without repeats",
+            "Repair the longest unique substring calculation for `abba`."
+        ],
+        [
+            "lower-bound-binary-search-4",
+            "Lower-bound binary search",
+            "Fix lower bound so equal values do not force insertion after duplicates."
+        ],
+        [
+            "merge-overlapping-intervals-5",
+            "Merge overlapping intervals",
+            "Keep an enclosing interval when a smaller one is nested inside it."
+        ]
+    ],
+    "advanced": {
+        "Why must a bracket parser check the stack after scanning the whole string?": "Even if no closer mismatches, an opener may remain unmatched. Reject empty-stack pops, mismatched closing types and non-bracket tokens, then accept only if the stack is empty."
+    },
+    "ready": [
+        "Reject an incomplete bracket sequence after scanning all its input.",
+        "Why must a bracket parser check the stack after scanning the whole string?",
+        "Which state represents a premature end?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Reject an incomplete bracket sequence after scanning all its input.",
+            "label": "Balanced brackets in practice",
+            "walkthrough": [
+                "The initial version accepts two open brackets. The corrected version rejects the incomplete sequence and still accepts nested pairs.",
+                "An early check can reject a mismatch. The final check handles unused opening tokens."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which token first violates `[{]}`?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A parser accepts only bracket characters and needs to classify `[{]}` and `[[[]]]`. Reports should distinguish mismatches from a sequence that merely ends too soon.",
+            "walkthrough": [
+                "The latest unmatched opener is { and requires }.",
+                "Consider the alternative “The opening [”. It can be valid at the beginning.",
+                "Why does a queue fail for nested examples? The most recent opener must match first. FIFO would compare an older opener rather than the innermost one."
+            ],
+            "expectedResult": "The closing ]",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What is the worst-case extra space?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A potentially large unmatched prefix remains stored.",
+                "Consider the alternative “O(1) because there are only three token types”. Depth can grow even with repeated token types."
+            ],
+            "expectedResult": "O(n) for a long sequence of opening tokens",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 9. Reject an incomplete bracket sequence after scanning all its input.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction balanced(string $text): bool\n{\n    $pairs = [')' => '(', ']' => '[', '}' => '{'];\n    $stack = [];\n    foreach (str_split($text) as $token) {\n        if (false /* replace this condition */) {\n            if (array_pop($stack) !== $pairs[$token]) {\n                return false;\n            }\n        } elseif (in_array($token, $pairs, true)) {\n            $stack[] = $token;\n        } else {\n            return false;\n        }\n    }\n\n    return $stack === [];\n}\n\necho json_encode(array_map('balanced', ['([', '([{}])', '([)]', ']', '', '(x)']), JSON_THROW_ON_ERROR), PHP_EOL;\n",
+            "expected": "[false,true,false,false,true,false]",
+            "hint": "An early check can reject a mismatch. The final check handles unused opening tokens.",
+            "answer": "The original condition is isset($pairs[$token]). The initial version accepts two open brackets. The corrected version rejects the incomplete sequence and still accepts nested pairs.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction balanced(string $text): bool\n{\n    $pairs = [')' => '(', ']' => '[', '}' => '{'];\n    $stack = [];\n    foreach (str_split($text) as $token) {\n        if (isset($pairs[$token])) {\n            if (array_pop($stack) !== $pairs[$token]) {\n                return false;\n            }\n        } elseif (in_array($token, $pairs, true)) {\n            $stack[] = $token;\n        } else {\n            return false;\n        }\n    }\n\n    return $stack === [];\n}\n\necho json_encode(array_map('balanced', ['([', '([{}])', '([)]', ']', '', '(x)']), JSON_THROW_ON_ERROR), PHP_EOL;\n"
+        },
+        {
+            "task": "Which state represents a premature end?",
+            "hint": "An early check can reject a mismatch. The final check handles unused opening tokens.",
+            "answer": "An unmatched opening token remains on the stack A well-formed completed sequence empties the stack.",
+            "options": [
+                [
+                    "An unmatched opening token remains on the stack",
+                    true,
+                    "A well-formed completed sequence empties the stack."
+                ],
+                [
+                    "The stack is empty after all matching closes",
+                    false,
+                    "That describes balanced input."
+                ],
+                [
+                    "A closer mismatched before the end",
+                    false,
+                    "That is a different failure location."
+                ]
+            ],
+            "context": "A parser accepts only bracket characters and needs to classify `[{]}` and `[[[]]]`. Reports should distinguish mismatches from a sequence that merely ends too soon."
+        },
+        {
+            "task": "Which of \"([])\", \"([)]\" and \"([\" is balanced? Name the first failure for each rejected input.",
+            "hint": "A potentially large unmatched prefix remains stored.",
+            "answer": "Only ([]) is balanced. In ([)], the closing parenthesis conflicts with the latest opener. In ([, the input ends with unclosed openers.",
+            "context": "A parser accepts only bracket characters and needs to classify `[{]}` and `[[[]]]`. Reports should distinguish mismatches from a sequence that merely ends too soon."
+        }
+    ],
+    "points": [
+        "Push opening brackets.",
+        "For each closing bracket, pop and require the matching opener; reject unknown characters or an empty stack.",
+        "Accept only if the stack is empty at the end."
+    ]
+}

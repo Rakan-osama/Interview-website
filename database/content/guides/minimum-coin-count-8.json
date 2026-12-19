@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QVEWBPT0NKFQHTSZPBA",
+    "intro": "For unlimited positive coin denominations, the best solution for amount a can be built from an already reachable amount a−coin. Check each choice. A greedy preference for large coins can fail for some denomination sets.",
+    "prerequisite": "Trace a tiny example by hand. State what remains true after each iteration, why the algorithm terminates and which input forces the most work.",
+    "previous": [
+        "shortest-path-in-an-unweighted-graph-7",
+        "Review Shortest path in an unweighted graph"
+    ],
+    "related": [
+        [
+            "deduplicate-events-while-preserving-order-9",
+            "Deduplicate events while preserving order",
+            "Preserve the first received event payload when the same ID appears again."
+        ],
+        [
+            "fixed-window-request-limiter-10",
+            "Fixed-window request limiter",
+            "Reset quota at the start of the next window without sharing counts between users."
+        ],
+        [
+            "dependency-build-order-11",
+            "Dependency build order",
+            "Report a dependency cycle instead of silently returning a partial build order."
+        ]
+    ],
+    "advanced": {
+        "Why does taking the last valid denomination fail for amount six with coins 1, 3 and 4?": "Candidate order is arbitrary and does not represent cost. Compare all reachable predecessors and retain the minimum. Two threes beat four plus two ones. Mark unreachable states separately from the zero amount."
+    },
+    "ready": [
+        "Find the minimum number of coins for each reachable nonnegative amount.",
+        "Why does taking the last valid denomination fail for amount six with coins 1, 3 and 4?",
+        "How do you extend an unreachable smaller amount?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Find the minimum number of coins for each reachable nonnegative amount.",
+            "label": "Minimum coin count in practice",
+            "walkthrough": [
+                "The initial version can overwrite an optimum with a worse later candidate. The corrected version finds two 3-value coins.",
+                "An earlier combination can remain best after a new denomination is considered."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which choice uses the fewest coins?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A change system may use unlimited coins 1, 3, and 4. The requested amount is 6.",
+            "walkthrough": [
+                "It takes two coins and no single coin has value 6.",
+                "Consider the alternative “4 + 1 + 1”. Greedy produces three coins.",
+                "What does the zero-amount state store? A minimum count of zero. Zero is reachable using no coins."
+            ],
+            "expectedResult": "3 + 3",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "For A target and d denominations, what work does this table use?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It scans each denomination for each amount.",
+                "Consider the alternative “O(log A) time and constant table storage”. It fills every amount up to A."
+            ],
+            "expectedResult": "O(A·d) time and O(A) table space",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 6. Find the minimum number of coins for each reachable nonnegative amount.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction coins(array $denominations, int $amount): int\n{\n    if (true /* replace this condition */) {\n        throw new InvalidArgumentException('Negative amount');\n    }\n    foreach ($denominations as $coin) {\n        if (!is_int($coin) || $coin < 1) {\n            throw new InvalidArgumentException('Positive integer denomination required');\n        }\n    }\n    $best = array_fill(0, $amount + 1, null);\n    $best[0] = 0;\n    for ($value = 1; $value <= $amount; $value++) {\n        foreach ($denominations as $coin) {\n            if ($coin <= $value && $best[$value - $coin] !== null) {\n                $candidate = 1 + $best[$value - $coin];\n                $best[$value] = $best[$value] === null ? $candidate : min($best[$value], $candidate);\n            }\n        }\n    }\n\n    return $best[$amount] ?? -1;\n}\n\nforeach ([[[1, 3, 4], 6], [[2, 4], 3], [[4, 3, 1], 6], [[], 0]] as [$values, $amount]) {\n    echo coins($values, $amount), PHP_EOL;\n}\n",
+            "expected": "2\n-1\n2\n0",
+            "hint": "An earlier combination can remain best after a new denomination is considered.",
+            "answer": "The original condition is $amount < 0. The initial version can overwrite an optimum with a worse later candidate. The corrected version finds two 3-value coins.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction coins(array $denominations, int $amount): int\n{\n    if ($amount < 0) {\n        throw new InvalidArgumentException('Negative amount');\n    }\n    foreach ($denominations as $coin) {\n        if (!is_int($coin) || $coin < 1) {\n            throw new InvalidArgumentException('Positive integer denomination required');\n        }\n    }\n    $best = array_fill(0, $amount + 1, null);\n    $best[0] = 0;\n    for ($value = 1; $value <= $amount; $value++) {\n        foreach ($denominations as $coin) {\n            if ($coin <= $value && $best[$value - $coin] !== null) {\n                $candidate = 1 + $best[$value - $coin];\n                $best[$value] = $best[$value] === null ? $candidate : min($best[$value], $candidate);\n            }\n        }\n    }\n\n    return $best[$amount] ?? -1;\n}\n\nforeach ([[[1, 3, 4], 6], [[2, 4], 3], [[4, 3, 1], 6], [[], 0]] as [$values, $amount]) {\n    echo coins($values, $amount), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "How do you extend an unreachable smaller amount?",
+            "hint": "An earlier combination can remain best after a new denomination is considered.",
+            "answer": "Skip that predecessor There is no valid partial combination to extend.",
+            "options": [
+                [
+                    "Skip that predecessor",
+                    true,
+                    "There is no valid partial combination to extend."
+                ],
+                [
+                    "Treat its missing count as zero",
+                    false,
+                    "That invents a reachable solution."
+                ],
+                [
+                    "Always select the largest coin even when it exceeds the amount",
+                    false,
+                    "It is not a valid predecessor choice."
+                ]
+            ],
+            "context": "A change system may use unlimited coins 1, 3, and 4. The requested amount is 6."
+        },
+        {
+            "task": "With coin values 1, 3 and 4, what is the minimum number of coins for 6? Give the chosen coins.",
+            "hint": "It scans each denomination for each amount.",
+            "answer": "Expect two coins: 3 and 3. Taking 4 first would need two more coins of value 1.",
+            "context": "A change system may use unlimited coins 1, 3, and 4. The requested amount is 6."
+        }
+    ],
+    "points": [
+        "Let dp[a] be the minimum coins for amount a, initialized to unreachable except dp[0]=0.",
+        "Relax from dp[a-coin]+1 for each valid coin.",
+        "Time O(amount * coinCount), space O(amount), so bound the amount and input."
+    ]
+}

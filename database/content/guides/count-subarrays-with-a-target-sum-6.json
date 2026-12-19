@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QV6P2XYM51YGSRWH859",
+    "intro": "If the running sum is S, each earlier prefix with sum S−target marks one contiguous subarray ending here. Count all occurrences of that prefix. The empty prefix has sum zero and lets subarrays start at index zero.",
+    "prerequisite": "Trace a tiny example by hand. State what remains true after each iteration, why the algorithm terminates and which input forces the most work.",
+    "previous": [
+        "merge-overlapping-intervals-5",
+        "Review Merge overlapping intervals"
+    ],
+    "related": [
+        [
+            "shortest-path-in-an-unweighted-graph-7",
+            "Shortest path in an unweighted graph",
+            "Find a shortest path even when the last enqueued branch leads to a longer route."
+        ],
+        [
+            "minimum-coin-count-8",
+            "Minimum coin count",
+            "Find the minimum number of coins for each reachable nonnegative amount."
+        ],
+        [
+            "deduplicate-events-while-preserving-order-9",
+            "Deduplicate events while preserving order",
+            "Preserve the first received event payload when the same ID appears again."
+        ]
+    ],
+    "advanced": {
+        "Why initialize the zero prefix with one occurrence?": "It represents the empty prefix before index zero. If the current running total equals the target, that prior prefix contributes one valid subarray. Add the current prefix after counting so an empty subarray is not counted."
+    },
+    "ready": [
+        "Count target-sum subarrays that start at the first element as well as those later in the list.",
+        "Why initialize the zero prefix with one occurrence?",
+        "Why add the current prefix after looking up matches?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Count target-sum subarrays that start at the first element as well as those later in the list.",
+            "label": "Count subarrays with a target sum in practice",
+            "walkthrough": [
+                "The initial version misses subarrays that begin at index zero. The corrected version finds [3] and all three target-1 subarrays in [1,-1,1].",
+                "Before the first element, no values have been consumed and the running sum is zero."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "How many segments qualify?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A ledger scans deltas [2, −2, 2] and needs the number of contiguous segments whose net change is 2.",
+            "walkthrough": [
+                "Both individual 2s and the whole list qualify.",
+                "Consider the alternative “2”. That misses the whole range.",
+                "Why store a frequency for each prefix sum? Several start positions can yield the same earlier sum. Each earlier occurrence contributes a different subarray."
+            ],
+            "expectedResult": "3",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Why is an always-shrink-on-large-sum window insufficient for arbitrary signed values?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The monotonic assumption is false when negatives exist.",
+                "Consider the alternative “A contiguous range cannot contain a negative”. The scenario permits signed deltas."
+            ],
+            "expectedResult": "Extending the window can decrease the sum",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 14 so the program produces the target output. Count target-sum subarrays that start at the first element as well as those later in the list.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction countSubarrays(array $values, int $target): int\n{\n    $prefixes = [0 => 1];\n    $running = $total = 0;\n    foreach ($values as $value) {\n        $running += $value;\n        $total += $prefixes[$running - $target] ?? 0;\n        $prefixes[$running] = ($prefixes[$running] ?? 0) + 1;\n    }\n\n    /* TODO: restore the missing statement */\n}\n\nforeach ([[[1, -1, 1], 1], [[0, 0], 0], [[2, 4], 1], [[], 0]] as [$items, $target]) {\n    echo countSubarrays($items, $target), PHP_EOL;\n}\n",
+            "expected": "3\n3\n0\n0",
+            "hint": "Before the first element, no values have been consumed and the running sum is zero.",
+            "answer": "Restore the statement on line 14 and trace its effect on the result. The initial version misses subarrays that begin at index zero. The corrected version finds [3] and all three target-1 subarrays in [1,-1,1].",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction countSubarrays(array $values, int $target): int\n{\n    $prefixes = [0 => 1];\n    $running = $total = 0;\n    foreach ($values as $value) {\n        $running += $value;\n        $total += $prefixes[$running - $target] ?? 0;\n        $prefixes[$running] = ($prefixes[$running] ?? 0) + 1;\n    }\n\n    return $total;\n}\n\nforeach ([[[1, -1, 1], 1], [[0, 0], 0], [[2, 4], 1], [[], 0]] as [$items, $target]) {\n    echo countSubarrays($items, $target), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "Why add the current prefix after looking up matches?",
+            "hint": "Before the first element, no values have been consumed and the running sum is zero.",
+            "answer": "The count excludes an empty suffix ending at the same position Using current prefix too early can falsely count a zero-length segment for target zero.",
+            "options": [
+                [
+                    "The count excludes an empty suffix ending at the same position",
+                    true,
+                    "Using current prefix too early can falsely count a zero-length segment for target zero."
+                ],
+                [
+                    "It changes all negative values to positives",
+                    false,
+                    "Insertion does not change input values."
+                ],
+                [
+                    "The array would otherwise sort itself",
+                    false,
+                    "Map insertion does not sort the input."
+                ]
+            ],
+            "context": "A ledger scans deltas [2, −2, 2] and needs the number of contiguous segments whose net change is 2."
+        },
+        {
+            "task": "How many contiguous subarrays of [0, 0] sum to 0? List them by index range.",
+            "hint": "The monotonic assumption is false when negatives exist.",
+            "answer": "Expect three: [0, 0], [1, 1], and [0, 1]. Each occurrence of the same prefix sum counts as a separate starting boundary.",
+            "context": "A ledger scans deltas [2, −2, 2] and needs the number of contiguous segments whose net change is 2."
+        }
+    ],
+    "points": [
+        "Initialize prefix frequency 0 to one.",
+        "For each new prefix sum, add frequency(prefix-k) to the answer before recording the new prefix.",
+        "This counts distinct starting boundaries, including subarrays beginning at index zero."
+    ]
+}

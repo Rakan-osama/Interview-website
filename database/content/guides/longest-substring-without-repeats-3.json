@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QTWHENM6R813QBJR326",
+    "intro": "A window of unique bytes can extend until it sees a repeated byte. Move the left edge beyond that byte’s last position only when the old position is inside the current window. The left edge never moves backwards.",
+    "prerequisite": "Trace a tiny example by hand. State what remains true after each iteration, why the algorithm terminates and which input forces the most work.",
+    "previous": [
+        "balanced-brackets-2",
+        "Review Balanced brackets"
+    ],
+    "related": [
+        [
+            "lower-bound-binary-search-4",
+            "Lower-bound binary search",
+            "Fix lower bound so equal values do not force insertion after duplicates."
+        ],
+        [
+            "merge-overlapping-intervals-5",
+            "Merge overlapping intervals",
+            "Keep an enclosing interval when a smaller one is nested inside it."
+        ],
+        [
+            "count-subarrays-with-a-target-sum-6",
+            "Count subarrays with a target sum",
+            "Count target-sum subarrays that start at the first element as well as those later in the list."
+        ]
+    ],
+    "advanced": {
+        "Why does the final a in abba need to keep the existing left boundary?": "Its earlier occurrence is outside the valid suffix already established by the duplicate b. Use the maximum of the current left boundary and the earlier index plus one. Update the best window length afterward."
+    },
+    "ready": [
+        "Repair the longest unique substring calculation for `abba`.",
+        "Why does the final a in abba need to keep the existing left boundary?",
+        "What lets the scan run in expected linear time?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Repair the longest unique substring calculation for `abba`.",
+            "label": "Longest substring without repeats in practice",
+            "walkthrough": [
+                "The initial version returns 3. The corrected version returns 2 because the final window cannot include both bs.",
+                "A recorded position can be older than the current window."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What is the longest unique span length?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An ASCII identifier analyzer reports longest unique span length. It processes `tmmzuxt` while keeping each byte’s last index.",
+            "walkthrough": [
+                "The span mzuxt is valid. The first t lies outside the active window when the last t arrives.",
+                "Consider the alternative “6”. A six-byte span contains both ms.",
+                "When should a repeated byte move the left edge? When its previous position is within the current window. Earlier positions cannot violate the active window."
+            ],
+            "expectedResult": "5",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test reveals an edge that wrongly moves back?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "That is the failure condition for unconditional assignment.",
+                "Consider the alternative “An identifier with every byte distinct”. The repeated-byte branch never runs."
+            ],
+            "expectedResult": "Find a case where a repeated byte’s last position precedes the current left edge",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 10. Repair the longest unique substring calculation for `abba`.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction longestUnique(string $input): int\n{\n    $left = $best = 0;\n    $last = [];\n    for ($right = 0, $length = strlen($input); $right < $length; $right++) {\n        $byte = $input[$right];\n        if (false /* replace this condition */) {\n            $left = max($left, $last[$byte] + 1);\n        }\n        $last[$byte] = $right;\n        $best = max($best, $right - $left + 1);\n    }\n\n    return $best;\n}\n\necho json_encode(array_map('longestUnique', ['abba', 'abcabcbb', '', 'bbbb']), JSON_THROW_ON_ERROR), PHP_EOL;\n",
+            "expected": "[2,3,0,1]",
+            "hint": "A recorded position can be older than the current window.",
+            "answer": "The original condition is isset($last[$byte]). The initial version returns 3. The corrected version returns 2 because the final window cannot include both bs.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction longestUnique(string $input): int\n{\n    $left = $best = 0;\n    $last = [];\n    for ($right = 0, $length = strlen($input); $right < $length; $right++) {\n        $byte = $input[$right];\n        if (isset($last[$byte])) {\n            $left = max($left, $last[$byte] + 1);\n        }\n        $last[$byte] = $right;\n        $best = max($best, $right - $left + 1);\n    }\n\n    return $best;\n}\n\necho json_encode(array_map('longestUnique', ['abba', 'abcabcbb', '', 'bbbb']), JSON_THROW_ON_ERROR), PHP_EOL;\n"
+        },
+        {
+            "task": "What lets the scan run in expected linear time?",
+            "hint": "A recorded position can be older than the current window.",
+            "answer": "The last-position map allows direct movement and each right position is handled once The scan does not enumerate all substrings.",
+            "options": [
+                [
+                    "The last-position map allows direct movement and each right position is handled once",
+                    true,
+                    "The scan does not enumerate all substrings."
+                ],
+                [
+                    "It checks every candidate substring twice",
+                    false,
+                    "Enumeration would take more work."
+                ],
+                [
+                    "It sorts the source bytes in place first",
+                    false,
+                    "Sorting changes contiguous ranges."
+                ]
+            ],
+            "context": "An ASCII identifier analyzer reports longest unique span length. It processes `tmmzuxt` while keeping each byte’s last index."
+        },
+        {
+            "task": "What is the longest no-repeat substring length for \"abba\"? Name one valid longest substring.",
+            "hint": "That is the failure condition for unconditional assignment.",
+            "answer": "Expect length 2. Both \"ab\" and \"ba\" have length 2; an answer of 3 would include a repeated byte.",
+            "context": "An ASCII identifier analyzer reports longest unique span length. It processes `tmmzuxt` while keeping each byte’s last index."
+        }
+    ],
+    "points": [
+        "Track the last index of each byte and a left boundary.",
+        "On a repeated byte, set left to max(left, lastIndex+1), then update the best window length.",
+        "The boundary never moves backward."
+    ]
+}

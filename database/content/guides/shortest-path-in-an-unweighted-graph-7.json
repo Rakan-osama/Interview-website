@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QVBEYCKKMNPPZYF5C7N",
+    "intro": "Breadth-first search uses a queue to discover unweighted paths in increasing number of edges. Keep one predecessor per visited node. LIFO can find a valid route that has more edges.",
+    "prerequisite": "Trace a tiny example by hand. State what remains true after each iteration, why the algorithm terminates and which input forces the most work.",
+    "previous": [
+        "count-subarrays-with-a-target-sum-6",
+        "Review Count subarrays with a target sum"
+    ],
+    "related": [
+        [
+            "minimum-coin-count-8",
+            "Minimum coin count",
+            "Find the minimum number of coins for each reachable nonnegative amount."
+        ],
+        [
+            "deduplicate-events-while-preserving-order-9",
+            "Deduplicate events while preserving order",
+            "Preserve the first received event payload when the same ID appears again."
+        ],
+        [
+            "fixed-window-request-limiter-10",
+            "Fixed-window request limiter",
+            "Reset quota at the start of the next window without sharing counts between users."
+        ]
+    ],
+    "advanced": {
+        "Why can popping the most recently enqueued node break the shortest-path guarantee?": "That makes the traversal depth-first. Use FIFO so nodes at one distance are processed before nodes farther away. Track visited nodes to avoid cycles and return an explicit missing result."
+    },
+    "ready": [
+        "Find a shortest path even when the last enqueued branch leads to a longer route.",
+        "Why can popping the most recently enqueued node break the shortest-path guarantee?",
+        "Why store parent links rather than a copy of every path?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Find a shortest path even when the last enqueued branch leads to a longer route.",
+            "label": "Shortest path in an unweighted graph in practice",
+            "walkthrough": [
+                "The initial version takes A → C → D → E. The corrected version takes A → B → E.",
+                "The frontier must finish an entire distance layer before exploring the next one."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which returned path has the fewest edges?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A diagram has directed unweighted edges S→U,V; U→T; V→W; W→T. The queue enqueues U before V.",
+            "walkthrough": [
+                "It has two edges while the V route has three.",
+                "Consider the alternative “S→V→W→T”. This is valid but longer.",
+                "What guarantees U and V are processed before W? A FIFO frontier. All earlier discovered nodes at the current depth are handled first."
+            ],
+            "expectedResult": "S→U→T",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which result represents a directed graph with no route to T?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Every reachable vertex has been considered.",
+                "Consider the alternative “Return T alone regardless of start”. That is only valid when start equals T."
+            ],
+            "expectedResult": "An explicit absence after the frontier empties",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 11. Find a shortest path even when the last enqueued branch leads to a longer route.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction path(array $graph, string $start, string $goal): ?array\n{\n    $frontier = new SplQueue();\n    $frontier->enqueue($start);\n    $parent = [$start => null];\n    while (!$frontier->isEmpty()) {\n        $node = $frontier->dequeue();\n        if (false /* replace this condition */) {\n            $route = [];\n            for ($at = $node; $at !== null; $at = $parent[$at]) {\n                $route[] = $at;\n            }\n\n            return array_reverse($route);\n        }\n        foreach ($graph[$node] ?? [] as $neighbor) {\n            if (!array_key_exists($neighbor, $parent)) {\n                $frontier->enqueue($neighbor);\n                $parent[$neighbor] = $node;\n            }\n        }\n    }\n\n    return null;\n}\n\n$graph = ['A' => ['B', 'C'], 'B' => ['E'], 'C' => ['D'], 'D' => ['A', 'E']];\nforeach ([['A', 'E'], ['E', 'A'], ['C', 'C']] as [$start, $goal]) {\n    echo json_encode(path($graph, $start, $goal), JSON_THROW_ON_ERROR), PHP_EOL;\n}\n",
+            "expected": "[\"A\",\"B\",\"E\"]\nnull\n[\"C\"]",
+            "hint": "The frontier must finish an entire distance layer before exploring the next one.",
+            "answer": "The original condition is $node === $goal. The initial version takes A → C → D → E. The corrected version takes A → B → E.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction path(array $graph, string $start, string $goal): ?array\n{\n    $frontier = new SplQueue();\n    $frontier->enqueue($start);\n    $parent = [$start => null];\n    while (!$frontier->isEmpty()) {\n        $node = $frontier->dequeue();\n        if ($node === $goal) {\n            $route = [];\n            for ($at = $node; $at !== null; $at = $parent[$at]) {\n                $route[] = $at;\n            }\n\n            return array_reverse($route);\n        }\n        foreach ($graph[$node] ?? [] as $neighbor) {\n            if (!array_key_exists($neighbor, $parent)) {\n                $frontier->enqueue($neighbor);\n                $parent[$neighbor] = $node;\n            }\n        }\n    }\n\n    return null;\n}\n\n$graph = ['A' => ['B', 'C'], 'B' => ['E'], 'C' => ['D'], 'D' => ['A', 'E']];\nforeach ([['A', 'E'], ['E', 'A'], ['C', 'C']] as [$start, $goal]) {\n    echo json_encode(path($graph, $start, $goal), JSON_THROW_ON_ERROR), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "Why store parent links rather than a copy of every path?",
+            "hint": "The frontier must finish an entire distance layer before exploring the next one.",
+            "answer": "Each discovered node needs only one link for reconstruction This avoids extending a full path array for every frontier entry.",
+            "options": [
+                [
+                    "Each discovered node needs only one link for reconstruction",
+                    true,
+                    "This avoids extending a full path array for every frontier entry."
+                ],
+                [
+                    "A target never has multiple incoming edges",
+                    false,
+                    "One selected predecessor is enough despite several incoming edges."
+                ],
+                [
+                    "A path does not depend on order",
+                    false,
+                    "Order and connectivity are essential."
+                ]
+            ],
+            "context": "A diagram has directed unweighted edges S→U,V; U→T; V→W; W→T. The queue enqueues U before V."
+        },
+        {
+            "task": "The graph has routes A → B → D and A → C → E → D. What path length in edges should the unweighted shortest-path test expect?",
+            "hint": "Every reachable vertex has been considered.",
+            "answer": "Expect 2 edges through B. A traversal visiting the C branch first must still find the shorter route.",
+            "context": "A diagram has directed unweighted edges S→U,V; U→T; V→W; W→T. The queue enqueues U before V."
+        }
+    ],
+    "points": [
+        "Use BFS with a FIFO queue, storing distance and marking visited on enqueue.",
+        "Return when the target is reached, or -1 after exhausting reachable vertices.",
+        "Time O(V+E), space O(V) for the reachable graph."
+    ]
+}

@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QV0N1FFREZYT63E3M2Q",
+    "intro": "Lower bound is the first position whose value is at least the target. If none qualifies, return the list length, which is still a valid insertion position. A half-open interval can naturally represent that sentinel.",
+    "prerequisite": "Trace a tiny example by hand. State what remains true after each iteration, why the algorithm terminates and which input forces the most work.",
+    "previous": [
+        "longest-substring-without-repeats-3",
+        "Review Longest substring without repeats"
+    ],
+    "related": [
+        [
+            "merge-overlapping-intervals-5",
+            "Merge overlapping intervals",
+            "Keep an enclosing interval when a smaller one is nested inside it."
+        ],
+        [
+            "count-subarrays-with-a-target-sum-6",
+            "Count subarrays with a target sum",
+            "Count target-sum subarrays that start at the first element as well as those later in the list."
+        ],
+        [
+            "shortest-path-in-an-unweighted-graph-7",
+            "Shortest path in an unweighted graph",
+            "Find a shortest path even when the last enqueued branch leads to a longer route."
+        ]
+    ],
+    "advanced": {
+        "Where should a lower bound for 4 in [1, 4, 4, 9] point?": "To index 1, the first equal value. Move left only when the midpoint value is strictly less than the target. Check an empty list and a target after the last element."
+    },
+    "ready": [
+        "Fix lower bound so equal values do not force insertion after duplicates.",
+        "Where should a lower bound for 4 in [1, 4, 4, 9] point?",
+        "Which invariant describes indices below low?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Fix lower bound so equal values do not force insertion after duplicates.",
+            "label": "Lower-bound binary search in practice",
+            "walkthrough": [
+                "The initial version returns 3. The corrected version returns 1, the first position holding at least 4.",
+                "Only elements strictly below the target are known to lie before the answer."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which offset is returned for score 6?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A sorted leaderboard stores ascending scores [5, 6, 6, 9]. The caller asks where a new score belongs before any equals.",
+            "walkthrough": [
+                "Index 1 is the first place with a value at least 6.",
+                "Consider the alternative “3”. Index 3 is after the existing equal scores.",
+                "What is returned for score 12? 4. The list length is the insertion point after every value."
+            ],
+            "expectedResult": "1",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "How does upper bound differ?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It can skip an entire run of equals.",
+                "Consider the alternative “It returns the last value under the target”. That is a different boundary."
+            ],
+            "expectedResult": "It seeks the first value strictly greater than the target",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 10. Fix lower bound so equal values do not force insertion after duplicates.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction lowerBound(array $values, int $target): int\n{\n    $low = 0;\n    $high = count($values);\n    while ($low < $high) {\n        $mid = $low + intdiv($high - $low, 2);\n        if (false /* replace this condition */) {\n            $low = $mid + 1;\n        } else {\n            $high = $mid;\n        }\n    }\n\n    return $low;\n}\n\n$values = [1, 4, 4, 9];\necho json_encode([lowerBound($values, 4), lowerBound($values, 0), lowerBound($values, 10), lowerBound([], 2)], JSON_THROW_ON_ERROR), PHP_EOL;\n",
+            "expected": "[1,0,4,0]",
+            "hint": "Only elements strictly below the target are known to lie before the answer.",
+            "answer": "The original condition is $values[$mid] < $target. The initial version returns 3. The corrected version returns 1, the first position holding at least 4.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction lowerBound(array $values, int $target): int\n{\n    $low = 0;\n    $high = count($values);\n    while ($low < $high) {\n        $mid = $low + intdiv($high - $low, 2);\n        if ($values[$mid] < $target) {\n            $low = $mid + 1;\n        } else {\n            $high = $mid;\n        }\n    }\n\n    return $low;\n}\n\n$values = [1, 4, 4, 9];\necho json_encode([lowerBound($values, 4), lowerBound($values, 0), lowerBound($values, 10), lowerBound([], 2)], JSON_THROW_ON_ERROR), PHP_EOL;\n"
+        },
+        {
+            "task": "Which invariant describes indices below low?",
+            "hint": "Only elements strictly below the target are known to lie before the answer.",
+            "answer": "Their values are strictly below the target They cannot be the first qualifying entry.",
+            "options": [
+                [
+                    "Their values are strictly below the target",
+                    true,
+                    "They cannot be the first qualifying entry."
+                ],
+                [
+                    "They are all equal to the target",
+                    false,
+                    "Equality belongs on the qualifying side."
+                ],
+                [
+                    "They are in arbitrary order",
+                    false,
+                    "The search assumes sorted input."
+                ]
+            ],
+            "context": "A sorted leaderboard stores ascending scores [5, 6, 6, 9]. The caller asks where a new score belongs before any equals."
+        },
+        {
+            "task": "In [1, 3, 3, 7], what zero-based lower-bound index should the implementation return for 3 and for 9?",
+            "hint": "It can skip an entire run of equals.",
+            "answer": "Expect index 1 for 3, the first matching position. Expect index 4 for 9, the end-of-array insertion position.",
+            "context": "A sorted leaderboard stores ascending scores [5, 6, 6, 9]. The caller asks where a new score belongs before any equals."
+        }
+    ],
+    "points": [
+        "Maintain [low, high) as the candidate interval.",
+        "If nums[mid] is below target, move low to mid+1; otherwise move high to mid.",
+        "At convergence low is the first qualifying index, possibly n."
+    ]
+}

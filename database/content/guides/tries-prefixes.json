@@ -1,0 +1,119 @@
+{
+    "source": "01M94CA9YKARHTEE9FJEH087SA",
+    "intro": "A trie indexes a sequence one symbol at a time. Shared prefixes share paths, and terminal markers distinguish a complete key from a prefix of a longer key.",
+    "prerequisite": "State what grows, which operation you count, and the extra memory you retain. Test an empty input, a typical distribution and a case that forces the longest path.",
+    "previous": [
+        "balanced-search-trees",
+        "Review Binary Search Trees and Balancing"
+    ],
+    "related": [
+        [
+            "balanced-search-trees",
+            "Binary Search Trees and Balancing",
+            "Compare lookup depth after sorted and balanced insertion orders."
+        ],
+        [
+            "hashing-collisions",
+            "Hash Collisions and Load Factors",
+            "Resolve two colliding keys using equality and explain how load factor affects the expected bucket length."
+        ],
+        [
+            "amortized-analysis",
+            "Amortized Analysis and Dynamic Arrays",
+            "Compute resize-copy costs for a doubling array and distinguish amortized from worst-case append."
+        ]
+    ],
+    "advanced": {
+        "Why does the trie find the prefix ca while rejecting ca as an exact key?": "The path reaches a node, but that node has no terminal marker. A prefix query can continue through descendants, while exact lookup checks the terminal flag.",
+        "Verification": "Which exact and prefix queries succeed, and which marker determines the difference? Exact te is absent, exact tea is present and prefix te is present. The terminal marker at tea distinguishes the two exact lookups."
+    },
+    "ready": [
+        "Distinguish reaching a valid prefix from finding an exact key.",
+        "Why does the trie find the prefix ca while rejecting ca as an exact key?",
+        "Why might byte-based and character-based lookup walk different numbers of edges for café?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Distinguish reaching a valid prefix from finding an exact key.",
+            "label": "Tries and Prefix Lookup in practice",
+            "walkthrough": [
+                "Prefix ca exists and leads to three words, but exact key ca is absent because its node is not terminal. Exact car is present even though the path continues to cart.",
+                "Reaching a node proves a prefix exists, not that a whole word was stored. Define whether symbols are bytes or normalized Unicode units."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What lets a dictionary store both car and cart at once?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Store tea and team, but not te. Check exact membership for te and tea, then prefix membership for te.",
+            "walkthrough": [
+                "Records that a complete key ends at a node.",
+                "Consider the alternative “prefix”. An initial sequence shared by one or more keys.",
+                "What path do carbon and cart share before they branch? prefix. An initial sequence shared by one or more keys."
+            ],
+            "expectedResult": "terminal marker",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which input size drives the number of traversed edges during exact lookup?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Exact navigation depends on key length and child lookup cost.",
+                "Consider the alternative “terminal marker”. Records that a complete key ends at a node."
+            ],
+            "expectedResult": "lookup length",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 13. Distinguish reaching a valid prefix from finding an exact key.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfinal class TrieNode\n{\n    public bool $terminal = false;\n    public array $children = [];\n}\n\nfunction descend(TrieNode $root, string $text, bool $create = false): ?TrieNode\n{\n    foreach (str_split($text) as $byte) {\n        if (false /* replace this condition */) {\n            if (!$create) {\n                return null;\n            }\n            $root->children[$byte] = new TrieNode();\n        }\n        $root = $root->children[$byte];\n    }\n\n    return $root;\n}\n\n$root = new TrieNode();\nforeach (['car', 'cart', 'cat'] as $word) {\n    descend($root, $word, true)->terminal = true;\n}\nforeach (['ca', 'car', 'cart', 'cab'] as $text) {\n    $node = descend($root, $text);\n    echo json_encode([$text, $node !== null, $node?->terminal ?? false], JSON_THROW_ON_ERROR), PHP_EOL;\n}\n",
+            "expected": "[\"ca\",true,false]\n[\"car\",true,true]\n[\"cart\",true,true]\n[\"cab\",false,false]",
+            "hint": "Reaching a node proves a prefix exists, not that a whole word was stored. Define whether symbols are bytes or normalized Unicode units.",
+            "answer": "The original condition is !isset($root->children[$byte]). Prefix ca exists and leads to three words, but exact key ca is absent because its node is not terminal. Exact car is present even though the path continues to cart.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfinal class TrieNode\n{\n    public bool $terminal = false;\n    public array $children = [];\n}\n\nfunction descend(TrieNode $root, string $text, bool $create = false): ?TrieNode\n{\n    foreach (str_split($text) as $byte) {\n        if (!isset($root->children[$byte])) {\n            if (!$create) {\n                return null;\n            }\n            $root->children[$byte] = new TrieNode();\n        }\n        $root = $root->children[$byte];\n    }\n\n    return $root;\n}\n\n$root = new TrieNode();\nforeach (['car', 'cart', 'cat'] as $word) {\n    descend($root, $word, true)->terminal = true;\n}\nforeach (['ca', 'car', 'cart', 'cab'] as $text) {\n    $node = descend($root, $text);\n    echo json_encode([$text, $node !== null, $node?->terminal ?? false], JSON_THROW_ON_ERROR), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "Why might byte-based and character-based lookup walk different numbers of edges for café?",
+            "hint": "Reaching a node proves a prefix exists, not that a whole word was stored. Define whether symbols are bytes or normalized Unicode units.",
+            "answer": "symbol unit The byte or character unit used for each transition.",
+            "options": [
+                [
+                    "symbol unit",
+                    true,
+                    "The byte or character unit used for each transition."
+                ],
+                [
+                    "lookup length",
+                    false,
+                    "Exact navigation depends on key length and child lookup cost."
+                ],
+                [
+                    "terminal marker",
+                    false,
+                    "Records that a complete key ends at a node."
+                ]
+            ],
+            "context": "Store tea and team, but not te. Check exact membership for te and tea, then prefix membership for te."
+        },
+        {
+            "task": "Delete tea while keeping team. Which nodes and markers must survive?",
+            "hint": "Exact navigation depends on key length and child lookup cost.",
+            "answer": "Clear the terminal flag for tea and preserve the path through m with its terminal flag. The longer word shares every node of the shorter word.",
+            "context": "Store tea and team, but not te. Check exact membership for te and tea, then prefix membership for te."
+        }
+    ],
+    "points": [
+        "Prefix ca exists and leads to three words, but exact key ca is absent because its node is not terminal.",
+        "Exact car is present even though the path continues to cart.",
+        "Reaching a node proves a prefix exists, not that a whole word was stored."
+    ]
+}

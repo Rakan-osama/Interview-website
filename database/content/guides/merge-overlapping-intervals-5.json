@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QV3B1VY0RMFH680VZP8",
+    "intro": "Sort intervals by start before scanning. A new interval can extend the current merged end but cannot shorten it. Under a closed-interval policy, two intervals sharing an endpoint overlap.",
+    "prerequisite": "Trace a tiny example by hand. State what remains true after each iteration, why the algorithm terminates and which input forces the most work.",
+    "previous": [
+        "lower-bound-binary-search-4",
+        "Review Lower-bound binary search"
+    ],
+    "related": [
+        [
+            "count-subarrays-with-a-target-sum-6",
+            "Count subarrays with a target sum",
+            "Count target-sum subarrays that start at the first element as well as those later in the list."
+        ],
+        [
+            "shortest-path-in-an-unweighted-graph-7",
+            "Shortest path in an unweighted graph",
+            "Find a shortest path even when the last enqueued branch leads to a longer route."
+        ],
+        [
+            "minimum-coin-count-8",
+            "Minimum coin count",
+            "Find the minimum number of coins for each reachable nonnegative amount."
+        ]
+    ],
+    "advanced": {
+        "Why does replacing the current end with the next interval's end lose coverage?": "An overlapping interval can end earlier than the interval that already contains it. Use the maximum endpoint. Decide explicitly whether touching boundaries count as an overlap, especially when representing half-open time intervals."
+    },
+    "ready": [
+        "Keep an enclosing interval when a smaller one is nested inside it.",
+        "Why does replacing the current end with the next interval's end lose coverage?",
+        "What comparison fits half-open ranges if touching must stay separate?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Keep an enclosing interval when a smaller one is nested inside it.",
+            "label": "Merge overlapping intervals in practice",
+            "walkthrough": [
+                "The initial version returns [1,3] and [7,9]. The correction returns [1,9].",
+                "The new endpoint summarizes everything merged so far."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What is the merged output?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A maintenance calendar merges closed time ranges [8,12], [9,10], [11,14], and [17,19].",
+            "walkthrough": [
+                "The nested range does not shrink the first range, which later extends to 14.",
+                "Consider the alternative “[8,10], [11,14], and [17,19]”. The nested range wrongly shrinks the first.",
+                "Why sort by start before merging? Later ranges can be compared with the most recent merged range. Earlier completed ranges end before the next start."
+            ],
+            "expectedResult": "[8,14] and [17,19]",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What is the complexity for arbitrary unsorted input?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Sorting dominates in a comparison-based implementation.",
+                "Consider the alternative “O(n²) because all pairs must be examined”. A sorted scan avoids comparing every pair."
+            ],
+            "expectedResult": "O(n log n) for sorting plus an O(n) merge scan",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 9. Keep an enclosing interval when a smaller one is nested inside it.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction intervals(array $items): array\n{\n    usort($items, static fn (array $a, array $b): int => $a[0] <=> $b[0]);\n    $result = [];\n    foreach ($items as [$start, $end]) {\n        if (true /* replace this condition */) {\n            throw new InvalidArgumentException('Invalid interval');\n        }\n        $last = array_key_last($result);\n        if ($last !== null && $start <= $result[$last][1]) {\n            $result[$last][1] = max($result[$last][1], $end);\n        } else {\n            $result[] = [$start, $end];\n        }\n    }\n\n    return $result;\n}\n\nforeach ([[[1, 8], [2, 3], [7, 9]], [[7, 8], [1, 3], [3, 5]], []] as $items) {\n    echo json_encode(intervals($items), JSON_THROW_ON_ERROR), PHP_EOL;\n}\n",
+            "expected": "[[1,9]]\n[[1,5],[7,8]]\n[]",
+            "hint": "The new endpoint summarizes everything merged so far.",
+            "answer": "The original condition is $start > $end. The initial version returns [1,3] and [7,9]. The correction returns [1,9].",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction intervals(array $items): array\n{\n    usort($items, static fn (array $a, array $b): int => $a[0] <=> $b[0]);\n    $result = [];\n    foreach ($items as [$start, $end]) {\n        if ($start > $end) {\n            throw new InvalidArgumentException('Invalid interval');\n        }\n        $last = array_key_last($result);\n        if ($last !== null && $start <= $result[$last][1]) {\n            $result[$last][1] = max($result[$last][1], $end);\n        } else {\n            $result[] = [$start, $end];\n        }\n    }\n\n    return $result;\n}\n\nforeach ([[[1, 8], [2, 3], [7, 9]], [[7, 8], [1, 3], [3, 5]], []] as $items) {\n    echo json_encode(intervals($items), JSON_THROW_ON_ERROR), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "What comparison fits half-open ranges if touching must stay separate?",
+            "hint": "The new endpoint summarizes everything merged so far.",
+            "answer": "Next start strictly less than the merged end The shared endpoint is outside the interval ending there.",
+            "options": [
+                [
+                    "Next start strictly less than the merged end",
+                    true,
+                    "The shared endpoint is outside the interval ending there."
+                ],
+                [
+                    "Next start less than or equal to the merged end",
+                    false,
+                    "That would merge touching ranges."
+                ],
+                [
+                    "Next end strictly greater than the previous start only",
+                    false,
+                    "That ignores whether the next start reaches the current end."
+                ]
+            ],
+            "context": "A maintenance calendar merges closed time ranges [8,12], [9,10], [11,14], and [17,19]."
+        },
+        {
+            "task": "Merge the closed intervals [1, 9], [2, 3] and [8, 11]. What should the final interval be?",
+            "hint": "Sorting dominates in a comparison-based implementation.",
+            "answer": "Expect [1, 11]. The nested interval leaves the current end at 9, so [8, 11] still overlaps.",
+            "context": "A maintenance calendar merges closed time ranges [8,12], [9,10], [11,14], and [17,19]."
+        }
+    ],
+    "points": [
+        "Sort by start then end and scan once, extending the last merged end when intervals overlap.",
+        "Time O(n log n), output space O(n), with sort implementation overhead separate.",
+        "This function works on a local array value."
+    ]
+}

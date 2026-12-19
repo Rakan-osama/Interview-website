@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QTKHVYEXJ1VFX83DKJ9",
+    "intro": "Frequency counts tell you which bytes appear once. A second pass over the original string tells you which unique byte came first and returns its offset. This contract is ASCII, so a byte offset also identifies a character.",
+    "prerequisite": "Trace a tiny example by hand. State what remains true after each iteration, why the algorithm terminates and which input forces the most work.",
+    "previous": [
+        "two-sum-with-stable-indices-0",
+        "Review Two Sum with stable indices"
+    ],
+    "related": [
+        [
+            "balanced-brackets-2",
+            "Balanced brackets",
+            "Reject an incomplete bracket sequence after scanning all its input."
+        ],
+        [
+            "longest-substring-without-repeats-3",
+            "Longest substring without repeats",
+            "Repair the longest unique substring calculation for `abba`."
+        ],
+        [
+            "lower-bound-binary-search-4",
+            "Lower-bound binary search",
+            "Fix lower bound so equal values do not force insertion after duplicates."
+        ]
+    ],
+    "advanced": {
+        "For swiss, why is returning ord(w) incorrect?": "The first unique byte is w, but the requested value is its original zero-based offset, one. Use byte counts only to decide uniqueness and return the loop index."
+    },
+    "ready": [
+        "Keep the original offset when choosing the first unique byte.",
+        "For swiss, why is returning ord(w) incorrect?",
+        "How much storage can distinct frequency keys require on ASCII input?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Keep the original offset when choosing the first unique byte.",
+            "label": "First non-repeating ASCII byte in practice",
+            "walkthrough": [
+                "The initial version returns the byte code for w. The corrected version returns offset 1.",
+                "`ord()` measures a byte value. The contract asks where the byte appeared."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What should this input return?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A diagnostic ID accepts ASCII only. For `aabbQxQy`, its API should return the offset of the first byte that occurs exactly once.",
+            "walkthrough": [
+                "x is the first byte whose total count is one.",
+                "Consider the alternative “4”. Q occurs twice.",
+                "Why is scanning original order useful after counting? The contract chooses the earliest source position. Frequency alone only identifies eligibility."
+            ],
+            "expectedResult": "5",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "If product requirements change to user-visible Unicode characters, what must be specified?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Byte offsets and visible character positions may differ.",
+                "Consider the alternative “Only increase an integer count limit”. The missing work concerns character boundaries and equivalence."
+            ],
+            "expectedResult": "Grapheme segmentation, equivalence policy, and offset units",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 8. Keep the original offset when choosing the first unique byte.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction firstUniqueByte(string $text): int\n{\n    $counts = count_chars($text, 1);\n    for ($index = 0, $length = strlen($text); $index < $length; $index++) {\n        if (false /* replace this condition */) {\n            return $index;\n        }\n    }\n\n    return -1;\n}\n\nforeach (['swiss', 'aabb', '', 'x'] as $input) {\n    echo firstUniqueByte($input), PHP_EOL;\n}\n",
+            "expected": "1\n-1\n-1\n0",
+            "hint": "`ord()` measures a byte value. The contract asks where the byte appeared.",
+            "answer": "The original condition is $counts[ord($text[$index])] === 1. The initial version returns the byte code for w. The corrected version returns offset 1.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction firstUniqueByte(string $text): int\n{\n    $counts = count_chars($text, 1);\n    for ($index = 0, $length = strlen($text); $index < $length; $index++) {\n        if ($counts[ord($text[$index])] === 1) {\n            return $index;\n        }\n    }\n\n    return -1;\n}\n\nforeach (['swiss', 'aabb', '', 'x'] as $input) {\n    echo firstUniqueByte($input), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "How much storage can distinct frequency keys require on ASCII input?",
+            "hint": "`ord()` measures a byte value. The contract asks where the byte appeared.",
+            "answer": "At most the ASCII alphabet size Input length does not expand the alphabet.",
+            "options": [
+                [
+                    "At most the ASCII alphabet size",
+                    true,
+                    "Input length does not expand the alphabet."
+                ],
+                [
+                    "Always n unique keys",
+                    false,
+                    "Repeated bytes share entries."
+                ],
+                [
+                    "Two keys for every character regardless of input",
+                    false,
+                    "ASCII bytes map to individual codes."
+                ]
+            ],
+            "context": "A diagnostic ID accepts ASCII only. For `aabbQxQy`, its API should return the offset of the first byte that occurs exactly once."
+        },
+        {
+            "task": "The first unique ASCII byte in \"aabbc\" is c. What zero-based offset should the function return?",
+            "hint": "Byte offsets and visible character positions may differ.",
+            "answer": "Expect 4. Returning the byte value or its position in a filtered list would break the offset contract.",
+            "context": "A diagnostic ID accepts ASCII only. For `aabbQxQy`, its API should return the offset of the first byte that occurs exactly once."
+        }
+    ],
+    "points": [
+        "Count byte frequencies, then scan from the start for the first count of one.",
+        "Time O(n), space O(min(n, alphabet size)), bounded by the ASCII alphabet here.",
+        "An index must be defined as byte, code point or grapheme for Unicode; this implementation does not solve grapheme segmentation."
+    ]
+}
