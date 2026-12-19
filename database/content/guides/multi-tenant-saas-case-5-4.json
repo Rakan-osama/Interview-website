@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34RAG3HBGCA0MN97PGD8B",
+    "intro": "Tenant onboarding can span database records, storage, and asynchronous services. Persist an operation with replay-safe steps. Expose readiness only after the essential resources and access controls are verified.",
+    "prerequisite": "Follow the tenant identifier through queries, jobs, cached data and downloads. Repeat a test with equal local identifiers in two tenants.",
+    "previous": [
+        "multi-tenant-saas-case-4-3",
+        "Review Repair a tenant dashboard using shared cache and export identities"
+    ],
+    "related": [
+        [
+            "multi-tenant-saas-case-4-3",
+            "Repair a tenant dashboard using shared cache and export identities",
+            ""
+        ],
+        [
+            "multi-tenant-saas-case-3-2",
+            "Clear tenant context when a worker handler fails",
+            ""
+        ],
+        [
+            "multi-tenant-saas-case-2-1",
+            "Accept workspace selection without trusting its raw header as authorization",
+            ""
+        ]
+    ],
+    "advanced": {
+        "What should a retry do when storage succeeded but the worker never recorded success?": "Inspect or resume the existing operation under its stable identity. Verify the object scope and admin membership before publishing ready. Put unresolved mismatches into a recovery-required state.",
+        "Verification": "Define a provisioning state model and retry contract. Persist initial intent and stable identities, run bounded recoverable stages, verify ownership and access, then mark ready. Retry or reconcile incomplete steps and escalate or clean up according to policy."
+    },
+    "ready": [
+        "Resume a tenant creation after external storage succeeded but its local response was lost.",
+        "What should a retry do when storage succeeded but the worker never recorded success?",
+        "What should cleanup be scoped to?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Resume a tenant creation after external storage succeeded but its local response was lost.",
+            "label": "The original case",
+            "walkthrough": [
+                "Worker reuses the original operation and adopts verified existing resources. The tenant becomes ready only after required steps and access checks pass.",
+                "A durable workflow does not have to redo completed effects after a crash."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "When should the app expose ready?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Workspace creation needs a customer record, private file resources, and validated administrator access. A status flag currently turns ready after the database insert even if other steps have failed.",
+            "walkthrough": [
+                "The ready state should predict a usable tenant.",
+                "Consider the alternative “Immediately after assigning a customer ID”. That does not verify files or access.",
+                "What should a retry do if file provisioning outcome is uncertain? Resolve the existing intended resource using its stable identity. That avoids duplicate resources when a provider already acted."
+            ],
+            "expectedResult": "After all required resources and scoped access are verified",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which drill demonstrates recoverability?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It exercises ambiguous completion and stable step identity.",
+                "Consider the alternative “Only create three tenants successfully from scratch”. No partial state occurs."
+            ],
+            "expectedResult": "Crash after one external step and resume the same persisted operation",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should cleanup be scoped to?",
+            "hint": "A durable workflow does not have to redo completed effects after a crash.",
+            "answer": "Resources and effects owned by that proven provisioning operation Other tenants’ resources must stay intact.",
+            "options": [
+                [
+                    "Resources and effects owned by that proven provisioning operation",
+                    true,
+                    "Other tenants’ resources must stay intact."
+                ],
+                [
+                    "All resources of the same provider type",
+                    false,
+                    "It crosses the operation and tenant boundary."
+                ],
+                [
+                    "Any resource whose creation time matches",
+                    false,
+                    "Time alone does not establish ownership."
+                ]
+            ],
+            "context": "Workspace creation needs a customer record, private file resources, and validated administrator access. A status flag currently turns ready after the database insert even if other steps have failed."
+        },
+        {
+            "task": "Workspace creation timed out after its storage directory was made. What stable value should a retry use to find or create that directory?",
+            "hint": "It exercises ambiguous completion and stable step identity.",
+            "answer": "Use the durable workspace or operation ID as the storage identity so retry reconciles the existing directory.",
+            "context": "Workspace creation needs a customer record, private file resources, and validated administrator access. A status flag currently turns ready after the database insert even if other steps have failed."
+        }
+    ],
+    "points": [
+        "Persist provisioning operation and steps.",
+        "Make each step replay-safe.",
+        "Expose ready only after required evidence."
+    ]
+}

@@ -1,0 +1,107 @@
+{
+    "source": "01M7K34RCC8VKG5S7JBQ30CP57",
+    "intro": "Direct upload sends file bytes directly from a client to object storage. The server still owns authorization, the scoped destination, and final acceptance. An upload acknowledgment only says storage received bytes.",
+    "prerequisite": "Keep incoming files unavailable until the required checks succeed. Trace the transition from intake to publication and the cleanup of rejected or abandoned files.",
+    "related": [
+        [
+            "secure-uploads-case-2-1",
+            "Review image acceptance for a preview service",
+            ""
+        ],
+        [
+            "secure-uploads-case-3-2",
+            "Make a crashed-then-retried file job resolve one output identity",
+            ""
+        ],
+        [
+            "secure-uploads-case-4-3",
+            "Compare link-based access and application streaming for reports with immediate revocation",
+            ""
+        ]
+    ],
+    "advanced": {
+        "When may the uploaded receipt become a usable expense attachment?": "Only after matching the expected object and checking size and supported content under the review policy. Keep the object quarantined while pending. Repeat authorization when serving it.",
+        "Verification": "Write the upload intent and acceptance workflow. Establish actor and expense scope, allocate an opaque key, issue short-lived permission with supported bounds, verify the expected stored object server-side, then process and publish only after approval."
+    },
+    "ready": [
+        "Design direct upload for expense attachments that remain quarantined until approved.",
+        "When may the uploaded receipt become a usable expense attachment?",
+        "Which limits are needed even with a short expiry?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Design direct upload for expense attachments that remain quarantined until approved.",
+            "label": "The original case",
+            "walkthrough": [
+                "Upload is bounded and tied to the authorized expense. The stored object remains private and is accepted only after server-side verification and processing.",
+                "Issuing an upload capability and accepting uploaded content happen at different boundaries."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which identifier may the server accept at completion?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A profile photo is uploaded directly to private object storage. The browser reports success and submits an object identifier. The server tracks authorized upload intents and scan state.",
+            "walkthrough": [
+                "It ties uploaded bytes to the authorized operation.",
+                "Consider the alternative “Any object in the bucket with a matching filename”. A display name does not prove intent or scope.",
+                "What does browser upload success prove? The storage request returned success to the browser. It does not establish application validation or file eligibility."
+            ],
+            "expectedResult": "The exact object allocated in the matching scoped intent",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should the UI show before scan approval?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The state should reflect the file lifecycle.",
+                "Consider the alternative “A normal active attachment with public preview”. It has not passed the acceptance boundary."
+            ],
+            "expectedResult": "A private pending or reviewing state without access to unapproved content",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which limits are needed even with a short expiry?",
+            "hint": "Issuing an upload capability and accepting uploaded content happen at different boundaries.",
+            "answer": "The supported upload scope and size policy plus verification of the actual object A low TTL is not a size or content policy.",
+            "options": [
+                [
+                    "The supported upload scope and size policy plus verification of the actual object",
+                    true,
+                    "A low TTL is not a size or content policy."
+                ],
+                [
+                    "Only the number of uploader components on the page",
+                    false,
+                    "UI components do not constrain storage."
+                ],
+                [
+                    "Only type text supplied by the browser",
+                    false,
+                    "Client metadata is not authoritative content evidence."
+                ]
+            ],
+            "context": "A profile photo is uploaded directly to private object storage. The browser reports success and submits an object identifier. The server tracks authorized upload intents and scan state."
+        },
+        {
+            "task": "A direct upload completes but its scan status is still pending. Should the expense viewer allow download?",
+            "hint": "The state should reflect the file lifecycle.",
+            "answer": "No. Publish only after the scan and intended authorization checks succeed.",
+            "context": "A profile photo is uploaded directly to private object storage. The browser reports success and submits an object identifier. The server tracks authorized upload intents and scan state."
+        }
+    ],
+    "points": [
+        "Create an authorized scoped upload intent.",
+        "Use opaque keys and bounded policies.",
+        "Verify the uploaded object server-side."
+    ]
+}

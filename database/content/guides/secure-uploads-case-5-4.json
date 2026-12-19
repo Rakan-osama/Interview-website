@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34RDWADK69VRM4Z62E4JA",
+    "intro": "Document deletion can affect an original, several derivatives, metadata, and backups. Validate ownership and retention. Track each intended removal and reconcile partial results so the app can block reads without falsely reporting physical cleanup complete.",
+    "prerequisite": "Keep incoming files unavailable until the required checks succeed. Trace the transition from intake to publication and the cleanup of rejected or abandoned files.",
+    "previous": [
+        "secure-uploads-case-4-3",
+        "Review Compare link-based access and application streaming for reports with immediate revocation"
+    ],
+    "related": [
+        [
+            "secure-uploads-case-4-3",
+            "Compare link-based access and application streaming for reports with immediate revocation",
+            ""
+        ],
+        [
+            "secure-uploads-case-3-2",
+            "Make a crashed-then-retried file job resolve one output identity",
+            ""
+        ],
+        [
+            "secure-uploads-case-2-1",
+            "Review image acceptance for a preview service",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Can the system declare deletion complete when the OCR store timed out?": "Hide the document when approved deletion begins, then retain cleanup-pending for the unresolved object. Retry or verify absence by identity. Report completion only when all required stores are reconciled.",
+        "Verification": "Outline the state changes from approved request through complete cleanup. Validate scope, owner and holds. Persist owned object identities and enter deleting. Enforce access policy, process removal with retries, reconcile authoritative storage outcomes and audit completion."
+    },
+    "ready": [
+        "Design a recoverable private document deletion when one derivative store is unavailable.",
+        "Can the system declare deletion complete when the OCR store timed out?",
+        "What does a documented retention hold change?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Design a recoverable private document deletion when one derivative store is unavailable.",
+            "label": "The original case",
+            "walkthrough": [
+                "D82 is hidden once deletion starts. Storage cleanup remains pending until every required owned object’s outcome is verified.",
+                "Application visibility and verified object deletion answer different questions."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What should the cleanup worker target?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An approved deletion for D60 covers a private source file and two generated copies. One copy deletes, the other returns an uncertain timeout. A live neighboring document has a similarly named object.",
+            "walkthrough": [
+                "A similar name does not establish ownership.",
+                "Consider the alternative “Every object with a shared name prefix regardless of owner”. This can delete another tenant’s valid document.",
+                "When should cleanup be called complete? When all required removals are verified under the applicable policy. Timeout leaves an unresolved result."
+            ],
+            "expectedResult": "Only exact managed object identities tied to the approved D60 operation",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which operational check protects against a retry damaging neighbors?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It observes operation scoping under failure.",
+                "Consider the alternative “Verify the common name still appears in UI cache”. Cache contents do not prove object survival."
+            ],
+            "expectedResult": "Retry exact owned identifiers and verify a neighboring document still exists",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What does a documented retention hold change?",
+            "hint": "Application visibility and verified object deletion answer different questions.",
+            "answer": "Whether deletion may begin, or how the request is staged under policy The policy must govern approved removal.",
+            "options": [
+                [
+                    "Whether deletion may begin, or how the request is staged under policy",
+                    true,
+                    "The policy must govern approved removal."
+                ],
+                [
+                    "Only the log severity after deletion already happened",
+                    false,
+                    "Enforce the hold before irreversible effects."
+                ],
+                [
+                    "It lets any requester delete more assets",
+                    false,
+                    "Retention does not extend requester authority."
+                ]
+            ],
+            "context": "An approved deletion for D60 covers a private source file and two generated copies. One copy deletes, the other returns an uncertain timeout. A live neighboring document has a similarly named object."
+        },
+        {
+            "task": "Original bytes have been removed but derivative storage is unavailable. What should the deletion record show?",
+            "hint": "It observes operation scoping under failure.",
+            "answer": "Keep a durable pending-deletion state and retry the outstanding derivative removal.",
+            "context": "An approved deletion for D60 covers a private source file and two generated copies. One copy deletes, the other returns an uncertain timeout. A live neighboring document has a similarly named object."
+        }
+    ],
+    "points": [
+        "Validate ownership and retention requirements.",
+        "Track a deletion operation.",
+        "Delete originals and derivatives safely."
+    ]
+}

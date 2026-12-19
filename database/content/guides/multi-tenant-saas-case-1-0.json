@@ -1,0 +1,107 @@
+{
+    "source": "01M7K34RA2BEW999M7S6V8QGMY",
+    "intro": "In a shared-table application, tenant identity is part of the resource boundary. Scope queries and relationships to the authorized tenant. Storage constraints and database row policies can provide additional enforcement when configured for the actual application role.",
+    "prerequisite": "Follow the tenant identifier through queries, jobs, cached data and downloads. Repeat a test with equal local identifiers in two tenants.",
+    "related": [
+        [
+            "multi-tenant-saas-case-2-1",
+            "Accept workspace selection without trusting its raw header as authorization",
+            ""
+        ],
+        [
+            "multi-tenant-saas-case-3-2",
+            "Clear tenant context when a worker handler fails",
+            ""
+        ],
+        [
+            "multi-tenant-saas-case-4-3",
+            "Repair a tenant dashboard using shared cache and export identities",
+            ""
+        ]
+    ],
+    "advanced": {
+        "How can a note safely refer to customer 18 when two tenants each have that ID?": "Use a composite relationship keyed by tenant and customer. Resolve the trusted tenant first, then use both fields everywhere. Reject relationships that point outside the tenant.",
+        "Verification": "Describe the defense in depth for a tenant-local task object. Resolve actual tenant membership, scope application access, tie task identity and references to the tenant, and consider verified storage policies. Preserve scope in derived and async workflows."
+    },
+    "ready": [
+        "Review CRM data isolation when customer IDs are local to each tenant.",
+        "How can a note safely refer to customer 18 when two tenants each have that ID?",
+        "Which detail matters when relying on PostgreSQL row policy?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Review CRM data isolation when customer IDs are local to each tenant.",
+            "label": "The original case",
+            "walkthrough": [
+                "Both customer IDs coexist, tenant-local notes stay associated, and reads, exports, and derived data observe approved scope.",
+                "Follow parent and child relationships as well as the initial tenant-filtered query."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What logical key can represent task identity?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A project API shares Project and Task tables between tenants. Task numbers are unique within a tenant. Each task must point to a project belonging to that same tenant.",
+            "walkthrough": [
+                "The same number can be legitimate in different tenants.",
+                "Consider the alternative “Local task number alone across all tenants”. It is not globally unique under the stated data model.",
+                "How can the database enforce task-to-project scope? Reference the allowed tenant and project identity together. The composite link prevents a mixed-tenant parent."
+            ],
+            "expectedResult": "Tenant ID plus local task number",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which coverage is needed beyond normal controller tests?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "They can access data outside the usual ORM entry point.",
+                "Consider the alternative “Only ORM shape validation for one tenant”. It can miss all non-web paths."
+            ],
+            "expectedResult": "Tenant-aware workers, raw queries, files and search routes",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which detail matters when relying on PostgreSQL row policy?",
+            "hint": "Follow parent and child relationships as well as the initial tenant-filtered query.",
+            "answer": "Test policy enforcement with the actual application database role and context Privileged roles and owner behavior can differ from normal app enforcement.",
+            "options": [
+                [
+                    "Test policy enforcement with the actual application database role and context",
+                    true,
+                    "Privileged roles and owner behavior can differ from normal app enforcement."
+                ],
+                [
+                    "Only verify the policy exists in migration text",
+                    false,
+                    "It may not govern the runtime role."
+                ],
+                [
+                    "Assume all database readers see the same result",
+                    false,
+                    "Policy can depend on role and setting."
+                ]
+            ],
+            "context": "A project API shares Project and Task tables between tenants. Task numbers are unique within a tenant. Each task must point to a project belonging to that same tenant."
+        },
+        {
+            "task": "Workspace A and B both have customer 17. Which two values must scope a lookup for A's customer?",
+            "hint": "They can access data outside the usual ORM entry point.",
+            "answer": "The authenticated workspace A identity and customer ID 17.",
+            "context": "A project API shares Project and Task tables between tenants. Task numbers are unique within a tenant. Each task must point to a project belonging to that same tenant."
+        }
+    ],
+    "points": [
+        "Verify membership in a trusted request context.",
+        "Scope every read and write to tenant.",
+        "Enforce relationship and uniqueness boundaries."
+    ]
+}

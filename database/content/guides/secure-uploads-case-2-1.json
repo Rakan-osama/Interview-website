@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34RCGTMPCSE1QXP4YV3VB",
+    "intro": "The upload name and declared type are metadata from the client. Content inspection and a supported decoder give stronger evidence for the allowed media type, but processing should still have explicit limits and an isolated serving policy.",
+    "prerequisite": "Keep incoming files unavailable until the required checks succeed. Trace the transition from intake to publication and the cleanup of rejected or abandoned files.",
+    "previous": [
+        "secure-uploads-case-1-0",
+        "Review Design direct upload for expense attachments that remain quarantined until approved"
+    ],
+    "related": [
+        [
+            "secure-uploads-case-3-2",
+            "Make a crashed-then-retried file job resolve one output identity",
+            ""
+        ],
+        [
+            "secure-uploads-case-4-3",
+            "Compare link-based access and application streaming for reports with immediate revocation",
+            ""
+        ],
+        [
+            "secure-uploads-case-5-4",
+            "Design a recoverable private document deletion when one derivative store is unavailable",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Will a text file named vacation.png pass the image pipeline?": "No. Validate the content and require a supported decoded image. Test size, type, dimensions and decoder failure separately. Do not publish the received bytes as the preview.",
+        "Verification": "Describe the layers between upload and serving. Use private quarantine, check policy on stored bytes, verify decodable supported format under bounds, generate known safe output, and authorize serving with expected response metadata."
+    },
+    "ready": [
+        "Review image acceptance for a preview service.",
+        "Will a text file named vacation.png pass the image pipeline?",
+        "When can an approved derivative become visible?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Review image acceptance for a preview service.",
+            "label": "Review image acceptance for a preview service in practice",
+            "walkthrough": [
+                "The mislabeled fixture is rejected. Valid supported images within bounds are processed in a controlled environment and only authorized derivatives are served.",
+                "The decoder contract and the upload byte limit control different risks."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which conclusion follows for the first file?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A photo pipeline accepts only two image formats. It sees a file with a matching extension, but the decoder says its contents are unsupported. Another valid file expands beyond the accepted pixel limit.",
+            "walkthrough": [
+                "Filename alone does not establish image content.",
+                "Consider the alternative “Accept if its client-provided MIME agrees with the extension”. Both are supplied by the client.",
+                "Which policy addresses the second file? Limit decoded dimensions and resource use independently of uploaded byte size. A compressed representation and decoded memory footprint differ."
+            ],
+            "expectedResult": "Reject it because the policy requires supported decoded content",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which regression verifies the scanner is not the sole guard?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "These enforce independent type and resource rules.",
+                "Consider the alternative “Use only an accepted low-resolution picture”. Negative validation paths are untouched."
+            ],
+            "expectedResult": "Use benign wrong-format and over-limit fixtures, and inspect all acceptance outcomes",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "When can an approved derivative become visible?",
+            "hint": "The decoder contract and the upload byte limit control different risks.",
+            "answer": "After the processor produces the expected safe output and access policy allows retrieval Processing success and authorization are separate conditions.",
+            "options": [
+                [
+                    "After the processor produces the expected safe output and access policy allows retrieval",
+                    true,
+                    "Processing success and authorization are separate conditions."
+                ],
+                [
+                    "When the user submits a filename",
+                    false,
+                    "No output exists yet."
+                ],
+                [
+                    "As soon as direct storage responds",
+                    false,
+                    "It has not gone through accepted processing."
+                ]
+            ],
+            "context": "A photo pipeline accepts only two image formats. It sees a file with a matching extension, but the decoder says its contents are unsupported. Another valid file expands beyond the accepted pixel limit."
+        },
+        {
+            "task": "The upload declares image/png but the controlled image decoder rejects its bytes. Should preview generation continue?",
+            "hint": "These enforce independent type and resource rules.",
+            "answer": "Reject the upload or preview. The claimed MIME type alone does not validate image content.",
+            "context": "A photo pipeline accepts only two image formats. It sees a file with a matching extension, but the decoder says its contents are unsupported. Another valid file expands beyond the accepted pixel limit."
+        }
+    ],
+    "points": [
+        "The client controls name and MIME.",
+        "Inspect content under an allowlist policy.",
+        "Limit parser and decompression resources."
+    ]
+}

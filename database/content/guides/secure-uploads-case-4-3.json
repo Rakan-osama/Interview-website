@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34RDP9VSMDWZNM8W02HCQ",
+    "intro": "A signed download link is a temporary capability. The application authorizes issuance, while the storage provider may honor the link until expiry independently of later role changes. Keep credentials out of logs and choose serving based on required revocation behavior.",
+    "prerequisite": "Keep incoming files unavailable until the required checks succeed. Trace the transition from intake to publication and the cleanup of rejected or abandoned files.",
+    "previous": [
+        "secure-uploads-case-3-2",
+        "Review Make a crashed-then-retried file job resolve one output identity"
+    ],
+    "related": [
+        [
+            "secure-uploads-case-5-4",
+            "Design a recoverable private document deletion when one derivative store is unavailable",
+            ""
+        ],
+        [
+            "secure-uploads-case-3-2",
+            "Make a crashed-then-retried file job resolve one output identity",
+            ""
+        ],
+        [
+            "secure-uploads-case-2-1",
+            "Review image acceptance for a preview service",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Does a 10-minute presigned URL meet a requirement to reject the next retrieval after permission is revoked?": "Not by itself. Stream through a private application endpoint that rechecks current access on each new request. Do not put credential-bearing URLs into analytics, and distinguish already-started transfers from new retrieval.",
+        "Verification": "Choose between issuance and per-use authorization for this policy. Use per-request authorization with private object retrieval for the immediate requirement. Where the policy accepts a short independent grant, authorize the issuance and scope, expire and protect the capability."
+    },
+    "ready": [
+        "Compare link-based access and application streaming for reports with immediate revocation.",
+        "Does a 10-minute presigned URL meet a requirement to reject the next retrieval after permission is revoked?",
+        "What issue does a full signed URL in diagnostics create?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Compare link-based access and application streaming for reports with immediate revocation.",
+            "label": "The original case",
+            "walkthrough": [
+                "A private application route with current checks can match the stated immediate requirement for new retrievals. Temporary storage links need a policy that accepts their provider behavior.",
+                "Expiration only sets the grant’s lifetime. It does not necessarily mirror application membership."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Why can the existing link violate the product requirement?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A support app issues temporary direct object links. A tenant manager loses their role while a previously issued link is still within its stated expiry. Product requires immediate revocation on new retrieval.",
+            "walkthrough": [
+                "An application role change does not necessarily reach the provider’s grant decision.",
+                "Consider the alternative “Signed URLs do not have any expiry support”. They can have expiry, but it is a separate boundary.",
+                "What serving model can check current app permission per request? An authorized application download route using private storage. The new request crosses the current policy boundary."
+            ],
+            "expectedResult": "Storage may honor the already issued capability independently until it expires",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test demonstrates actual revocation behavior?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It verifies both semantics and timing.",
+                "Consider the alternative “Only assert all new URLs expire eventually”. That does not measure immediate revocation."
+            ],
+            "expectedResult": "Obtain authorized access, revoke the role, and make another retrieval at the relevant boundary",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What issue does a full signed URL in diagnostics create?",
+            "hint": "Expiration only sets the grant’s lifetime. It does not necessarily mirror application membership.",
+            "answer": "Someone with access to that diagnostic may obtain a valid temporary grant A bearer-style capability needs protection wherever copied.",
+            "options": [
+                [
+                    "Someone with access to that diagnostic may obtain a valid temporary grant",
+                    true,
+                    "A bearer-style capability needs protection wherever copied."
+                ],
+                [
+                    "The provider automatically shortens expiry when the URL is logged",
+                    false,
+                    "Logging does not alter provider expiry."
+                ],
+                [
+                    "The object becomes encrypted under a new key",
+                    false,
+                    "Diagnostic handling does not change the object."
+                ]
+            ],
+            "context": "A support app issues temporary direct object links. A tenant manager loses their role while a previously issued link is still within its stated expiry. Product requires immediate revocation on new retrieval."
+        },
+        {
+            "task": "An already issued link remains valid for ten minutes and the policy requires immediate revocation. Which access path can recheck permission on the next request?",
+            "hint": "It verifies both semantics and timing.",
+            "answer": "Use an application-controlled or equivalent authorization-enforced path that checks permission for each request.",
+            "context": "A support app issues temporary direct object links. A tenant manager loses their role while a previously issued link is still within its stated expiry. Product requires immediate revocation on new retrieval."
+        }
+    ],
+    "points": [
+        "Authorize before issuing the URL.",
+        "Scope and expire the capability.",
+        "Avoid leaking it in logs or analytics."
+    ]
+}

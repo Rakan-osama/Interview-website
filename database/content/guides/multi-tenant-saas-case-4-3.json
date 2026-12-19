@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34RAC3TGDANFBK2BQEH2M",
+    "intro": "Derived data can cross tenant boundaries even when database queries are scoped. Cache keys must represent tenant and relevant policy. Exported files need unique private object identities and current authorization at download.",
+    "prerequisite": "Follow the tenant identifier through queries, jobs, cached data and downloads. Repeat a test with equal local identifiers in two tenants.",
+    "previous": [
+        "multi-tenant-saas-case-3-2",
+        "Review Clear tenant context when a worker handler fails"
+    ],
+    "related": [
+        [
+            "multi-tenant-saas-case-5-4",
+            "Resume a tenant creation after external storage succeeded but its local response was lost",
+            ""
+        ],
+        [
+            "multi-tenant-saas-case-3-2",
+            "Clear tenant context when a worker handler fails",
+            ""
+        ],
+        [
+            "multi-tenant-saas-case-2-1",
+            "Accept workspace selection without trusting its raw header as authorization",
+            ""
+        ]
+    ],
+    "advanced": {
+        "How can two analysts requesting the same date range receive their own reports?": "Use tenant-scoped summary keys and private export records tied to each request. Resolve and authorize the record on retrieval before reading its object. Test that a warmed tenant 4 cache does not serve tenant 9.",
+        "Verification": "Propose the cache and export identity shapes. Scope cache keys by trusted tenant, normalized filters and applicable policy. Use a generated private object per export record and preserve its tenant and purpose for authorized download and cleanup."
+    },
+    "ready": [
+        "Repair a tenant dashboard using shared cache and export identities.",
+        "How can two analysts requesting the same date range receive their own reports?",
+        "What does download authorization need?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Repair a tenant dashboard using shared cache and export identities.",
+            "label": "The original case",
+            "walkthrough": [
+                "Tenant results stay isolated across cache hits and exports. File possession alone does not grant cross-tenant access.",
+                "Follow the identity of results through every derived storage location."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What dimensions should the cache consider?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Two organizations use identical report filters. Their datasets differ. Exports can be generated concurrently, and report access depends on role as well as organization.",
+            "walkthrough": [
+                "Sharing is safe only when the answer is genuinely equivalent.",
+                "Consider the alternative “Only filters because the SQL already contains a tenant filter”. A warm cache can bypass the query entirely.",
+                "Which detail prevents concurrent export overwrite? A distinct generated key for each relevant export identity. The objects no longer share a fixed name."
+            ],
+            "expectedResult": "Tenant and any filters or policy dimensions that change visible results",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test detects a collision hidden on cold cache?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The second request should not reuse A’s result.",
+                "Consider the alternative “Clear all cache before every request”. That removes the overlapping entry."
+            ],
+            "expectedResult": "Warm tenant A then request identical filters as tenant B",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What does download authorization need?",
+            "hint": "Follow the identity of results through every derived storage location.",
+            "answer": "Current user permission on the export’s persisted scoped record An object key only identifies storage.",
+            "options": [
+                [
+                    "Current user permission on the export’s persisted scoped record",
+                    true,
+                    "An object key only identifies storage."
+                ],
+                [
+                    "Only a successful cache hit for the dashboard",
+                    false,
+                    "A report cache does not authorize file retrieval."
+                ],
+                [
+                    "Only possession of an unexpired file name",
+                    false,
+                    "Names do not establish permission."
+                ]
+            ],
+            "context": "Two organizations use identical report filters. Their datasets differ. Exports can be generated concurrently, and report access depends on role as well as organization."
+        },
+        {
+            "task": "Both tenants request export 42. Which value must differentiate their cache and storage identities?",
+            "hint": "The second request should not reuse A’s result.",
+            "answer": "A verified tenant identifier as part of both the cache key and export identity.",
+            "context": "Two organizations use identical report filters. Their datasets differ. Exports can be generated concurrently, and report access depends on role as well as organization."
+        }
+    ],
+    "points": [
+        "Namespace by tenant and relevant query policy.",
+        "Authorize file download independently.",
+        "Avoid shared fixed export object names."
+    ]
+}

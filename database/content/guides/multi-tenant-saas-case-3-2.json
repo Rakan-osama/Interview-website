@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34RA9GBPDDB1WG3QG4EQW",
+    "intro": "Long-lived workers can retain mutable state across jobs. Set trusted context for each operation and clear it on both success and failure. Explicit context passed to the handler can reduce reliance on process-wide state.",
+    "prerequisite": "Follow the tenant identifier through queries, jobs, cached data and downloads. Repeat a test with equal local identifiers in two tenants.",
+    "previous": [
+        "multi-tenant-saas-case-2-1",
+        "Review Accept workspace selection without trusting its raw header as authorization"
+    ],
+    "related": [
+        [
+            "multi-tenant-saas-case-4-3",
+            "Repair a tenant dashboard using shared cache and export identities",
+            ""
+        ],
+        [
+            "multi-tenant-saas-case-5-4",
+            "Resume a tenant creation after external storage succeeded but its local response was lost",
+            ""
+        ],
+        [
+            "multi-tenant-saas-case-2-1",
+            "Accept workspace selection without trusting its raw header as authorization",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Why does cleanup after handler return fail on an exception?": "The exception skips that statement. Pass context explicitly where possible. Otherwise save and restore state around the call with finally, then test consecutive jobs from different tenants."
+    },
+    "ready": [
+        "Clear tenant context when a worker handler fails.",
+        "Why does cleanup after handler return fail on an exception?",
+        "How should B’s authorized context be established?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Clear tenant context when a worker handler fails.",
+            "label": "Clear tenant context when a worker handler fails in practice",
+            "walkthrough": [
+                "The initial version leaves tenant 4 installed after failure. The corrected version clears it and preserves the failure for the caller.",
+                "A line after a throwing handler can be skipped. It needs a guaranteed cleanup boundary."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Why can failure in A matter when B starts?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A long-lived worker processes failed tenant A work, then a tenant B report. The worker’s app container includes a mutable tenant context consumed by both logging and query code.",
+            "walkthrough": [
+                "Worker reuse makes process lifetime longer than job lifetime.",
+                "Consider the alternative “A batch failure always restarts every PHP worker”. The worker may continue after handling the exception.",
+                "Where should cleanup run? On every job exit path, including exceptions. Both successful and failed work must release context."
+            ],
+            "expectedResult": "The same worker process can retain A’s state if cleanup was skipped",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which sequence best tests cross-job risk?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A new process per job may hide the retained state.",
+                "Consider the alternative “Run one authorized B job in a fresh worker”. It does not exercise prior failures."
+            ],
+            "expectedResult": "Run a failing A job and successful B job in the same worker, inspecting state between them",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 9 so the program produces the target output. Clear tenant context when a worker handler fails.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction runScoped(?int &$context, int $tenant, callable $work): int\n{\n    $previous = $context;\n    $context = $tenant;\n    try {\n        /* TODO: restore the missing statement */\n    } finally {\n        $context = $previous;\n    }\n}\n\n$context = null;\ntry {\n    runScoped($context, 4, static fn () => throw new RuntimeException('Import failed'));\n} catch (RuntimeException $error) {\n    echo $error->getMessage(), PHP_EOL;\n}\necho json_encode([$context, runScoped($context, 8, static fn (int $id): int => $id), $context]), PHP_EOL;\n",
+            "expected": "Import failed\n[null,8,null]",
+            "hint": "A line after a throwing handler can be skipped. It needs a guaranteed cleanup boundary.",
+            "answer": "Restore the statement on line 9 and trace its effect on the result. The initial version leaves tenant 4 installed after failure. The corrected version clears it and preserves the failure for the caller.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction runScoped(?int &$context, int $tenant, callable $work): int\n{\n    $previous = $context;\n    $context = $tenant;\n    try {\n        return $work($context);\n    } finally {\n        $context = $previous;\n    }\n}\n\n$context = null;\ntry {\n    runScoped($context, 4, static fn () => throw new RuntimeException('Import failed'));\n} catch (RuntimeException $error) {\n    echo $error->getMessage(), PHP_EOL;\n}\necho json_encode([$context, runScoped($context, 8, static fn (int $id): int => $id), $context]), PHP_EOL;\n"
+        },
+        {
+            "task": "How should B’s authorized context be established?",
+            "hint": "A line after a throwing handler can be skipped. It needs a guaranteed cleanup boundary.",
+            "answer": "From trusted validated job identity, scoped to this execution The handler should resolve an explicit current job scope.",
+            "options": [
+                [
+                    "From trusted validated job identity, scoped to this execution",
+                    true,
+                    "The handler should resolve an explicit current job scope."
+                ],
+                [
+                    "From the last job’s context if the new scope is unavailable",
+                    false,
+                    "Missing context should not fall back to another tenant."
+                ],
+                [
+                    "Only from the route name that originally dispatched it",
+                    false,
+                    "Route names do not identify authorized tenant data."
+                ]
+            ],
+            "context": "A long-lived worker processes failed tenant A work, then a tenant B report. The worker’s app container includes a mutable tenant context consumed by both logging and query code."
+        },
+        {
+            "task": "A worker crashes out of a tenant A handler by throwing. Its next job is for B. What tenant state must it use when serving B?",
+            "hint": "A new process per job may hide the retained state.",
+            "answer": "Only B's verified context. Clear A's context during cleanup regardless of success.",
+            "context": "A long-lived worker processes failed tenant A work, then a tenant B report. The worker’s app container includes a mutable tenant context consumed by both logging and query code."
+        }
+    ],
+    "points": [
+        "Mutable long-lived state survives a job.",
+        "Set trusted tenant context per job.",
+        "Clear context on every success and failure."
+    ]
+}

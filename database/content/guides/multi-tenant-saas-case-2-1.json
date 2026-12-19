@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34RA6G2H0RQFTHDW8KX07",
+    "intro": "A tenant header can tell the server which workspace a user chose. It cannot prove membership. Resolve the requested workspace, verify the actor’s current membership and action authority, and only then propagate tenant context.",
+    "prerequisite": "Follow the tenant identifier through queries, jobs, cached data and downloads. Repeat a test with equal local identifiers in two tenants.",
+    "previous": [
+        "multi-tenant-saas-case-1-0",
+        "Review Review CRM data isolation when customer IDs are local to each tenant"
+    ],
+    "related": [
+        [
+            "multi-tenant-saas-case-3-2",
+            "Clear tenant context when a worker handler fails",
+            ""
+        ],
+        [
+            "multi-tenant-saas-case-4-3",
+            "Repair a tenant dashboard using shared cache and export identities",
+            ""
+        ],
+        [
+            "multi-tenant-saas-case-5-4",
+            "Resume a tenant creation after external storage succeeded but its local response was lost",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Can a W8 editor edit in W4 after setting the selection header to W4?": "No if they are only a viewer in W4. Resolve the selected workspace against server-owned memberships, then apply the action policy. A queued job should carry that trusted workspace and actor context.",
+        "Verification": "Write the trust boundary for workspace selection and propagation. Authenticate the actor, resolve the selected workspace, establish current membership and role for the actual action, and pass only the server-authorized identifiers to downstream work."
+    },
+    "ready": [
+        "Accept workspace selection without trusting its raw header as authorization.",
+        "Can a W8 editor edit in W4 after setting the selection header to W4?",
+        "What if the membership is missing entirely?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Accept workspace selection without trusting its raw header as authorization.",
+            "label": "The original case",
+            "walkthrough": [
+                "The application resolves W4 but denies edit for its viewer. Editor rights in W8 do not transfer into W4.",
+                "A person’s strongest role is not a substitute for the role in the selected workspace."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which role controls the operation?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A user belongs to Workspace A as an owner and Workspace B as a reader. An update request selects B in a header. The app previously reused the user’s strongest global role.",
+            "walkthrough": [
+                "Authority is derived from current membership in the selected workspace.",
+                "Consider the alternative “Owner in A because it is the strongest permission”. That role applies to different data.",
+                "What should a trusted downstream context carry? The validated workspace and actor identity, plus the information required by the policy. The server establishes context before propagation."
+            ],
+            "expectedResult": "Reader in B for this scoped action",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test catches strongest-role leakage?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The actor remains constant while membership scope changes.",
+                "Consider the alternative “Use two anonymous users with no roles”. Neither can express the scope bug."
+            ],
+            "expectedResult": "Compare same actor’s authorized A edit and denied B edit",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What if the membership is missing entirely?",
+            "hint": "A person’s strongest role is not a substitute for the role in the selected workspace.",
+            "answer": "Use the documented deny behavior before any scoped effect Authentication alone does not grant workspace access.",
+            "options": [
+                [
+                    "Use the documented deny behavior before any scoped effect",
+                    true,
+                    "Authentication alone does not grant workspace access."
+                ],
+                [
+                    "Default to the last tenant used by a worker",
+                    false,
+                    "That can use another user’s scope."
+                ],
+                [
+                    "Apply the weakest global role as read access to any tenant",
+                    false,
+                    "There is no membership for this tenant."
+                ]
+            ],
+            "context": "A user belongs to Workspace A as an owner and Workspace B as a reader. An update request selects B in a header. The app previously reused the user’s strongest global role."
+        },
+        {
+            "task": "A signed-in user from A sends a workspace selector for B. What should happen if they lack membership in B?",
+            "hint": "The actor remains constant while membership scope changes.",
+            "answer": "Reject access before a B-scoped query or operation runs.",
+            "context": "A user belongs to Workspace A as an owner and Workspace B as a reader. An update request selects B in a header. The app previously reused the user’s strongest global role."
+        }
+    ],
+    "points": [
+        "The client controls the header.",
+        "Authentication alone does not grant tenant access.",
+        "Resolve and authorize membership server-side."
+    ]
+}

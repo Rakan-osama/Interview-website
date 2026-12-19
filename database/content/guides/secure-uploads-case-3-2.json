@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34RCR0RMNJAKZZ051GK9W",
+    "intro": "A file processor can crash after storing a derivative and before recording local completion. Bind output identity to immutable input identity and pipeline version. Retry can then verify and adopt the same output or rebuild it safely.",
+    "prerequisite": "Keep incoming files unavailable until the required checks succeed. Trace the transition from intake to publication and the cleanup of rejected or abandoned files.",
+    "previous": [
+        "secure-uploads-case-2-1",
+        "Review Review image acceptance for a preview service"
+    ],
+    "related": [
+        [
+            "secure-uploads-case-4-3",
+            "Compare link-based access and application streaming for reports with immediate revocation",
+            ""
+        ],
+        [
+            "secure-uploads-case-5-4",
+            "Design a recoverable private document deletion when one derivative store is unavailable",
+            ""
+        ],
+        [
+            "secure-uploads-case-2-1",
+            "Review image acceptance for a preview service",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Why should a retry avoid an attempt number in the final preview identity?": "It would create a second output for the same input and pipeline. Keep attempt-specific temporary files separate, and use one stable private key for the approved derivative."
+    },
+    "ready": [
+        "Make a crashed-then-retried file job resolve one output identity.",
+        "Why should a retry avoid an attempt number in the final preview identity?",
+        "Which change should create a different derivative identity?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Make a crashed-then-retried file job resolve one output identity.",
+            "label": "The original case",
+            "walkthrough": [
+                "The initial version names two objects for one logical output. The corrected version chooses one identity for both attempts.",
+                "The job attempt is operational evidence but does not describe the derivative bytes."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which key shape lets the retry find the intended output?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A thumbnail worker writes output for a known document content version and pipeline revision, then stops before committing result metadata. A retry is started by a different worker process.",
+            "walkthrough": [
+                "The logical output identity is stable across attempts.",
+                "Consider the alternative “Worker PID and current timestamp”. Retries use different values.",
+                "When is adopting an existing object appropriate? After verifying it belongs to the intended output identity and meets validation requirements. Existence by itself does not establish correct or complete bytes."
+            ],
+            "expectedResult": "Document scope, immutable input version and pipeline revision",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which cleanup needs explicit scoping?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Cleanup should not remove another active version.",
+                "Consider the alternative “Delete all derivatives after every retry regardless of references”. That can delete live data."
+            ],
+            "expectedResult": "Orphaned or stuck output processing for objects not referenced by a live valid operation",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 6 so the program produces the target output. Make a crashed-then-retried file job resolve one output identity.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction previewKey(int $tenant, int $document, int $source, int $pipeline): string\n{\n    /* TODO: restore the missing statement */\n}\nforeach ([[4,40,5,2], [4,40,5,2], [4,40,6,2], [4,40,5,3], [9,40,5,2]] as $request) {\n    echo previewKey(...$request), PHP_EOL;\n}\n",
+            "expected": "tenant/4/preview/40/5/2\ntenant/4/preview/40/5/2\ntenant/4/preview/40/6/2\ntenant/4/preview/40/5/3\ntenant/9/preview/40/5/2",
+            "hint": "The job attempt is operational evidence but does not describe the derivative bytes.",
+            "answer": "Restore the statement on line 6 and trace its effect on the result. The initial version names two objects for one logical output. The corrected version chooses one identity for both attempts.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction previewKey(int $tenant, int $document, int $source, int $pipeline): string\n{\n    return \"tenant/$tenant/preview/$document/$source/$pipeline\";\n}\nforeach ([[4,40,5,2], [4,40,5,2], [4,40,6,2], [4,40,5,3], [9,40,5,2]] as $request) {\n    echo previewKey(...$request), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "Which change should create a different derivative identity?",
+            "hint": "The job attempt is operational evidence but does not describe the derivative bytes.",
+            "answer": "A change to input content version or processing revision It can change expected output.",
+            "options": [
+                [
+                    "A change to input content version or processing revision",
+                    true,
+                    "It can change expected output."
+                ],
+                [
+                    "A retry that is restating the same operation",
+                    false,
+                    "It should target the same logical derivative."
+                ],
+                [
+                    "A rename of an operational alert unrelated to processing",
+                    false,
+                    "It does not alter the output contract."
+                ]
+            ],
+            "context": "A thumbnail worker writes output for a known document content version and pipeline revision, then stops before committing result metadata. A retry is started by a different worker process."
+        },
+        {
+            "task": "A converter writes output and crashes before recording success. What should its retry use to identify the existing derivative?",
+            "hint": "Cleanup should not remove another active version.",
+            "answer": "Use a deterministic output identity tied to the input version and conversion options.",
+            "context": "A thumbnail worker writes output for a known document content version and pipeline revision, then stops before committing result metadata. A retry is started by a different worker process."
+        }
+    ],
+    "points": [
+        "Bind work to object and pipeline version.",
+        "Use deterministic unique output identity.",
+        "Make retries adopt or safely rebuild output."
+    ]
+}
