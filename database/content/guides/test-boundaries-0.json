@@ -1,0 +1,107 @@
+{
+    "source": "01M7K34QNTWAM5K6BNBV5P8TQ3",
+    "intro": "Choose the smallest test boundary that can observe the failure. A pure test can verify arithmetic cheaply. A database integration test can observe a database constraint, and an HTTP feature test can observe routing, validation, and serialized error behavior.",
+    "prerequisite": "Write the smallest fixture that distinguishes correct behavior from a plausible defect. Deliberately change the rule and confirm that the intended assertion catches it.",
+    "related": [
+        [
+            "authorization-matrix-3",
+            "Authorization matrix",
+            "Fill in the authorization matrix and test both outcomes for a support ticket."
+        ],
+        [
+            "concurrent-tests-4",
+            "Concurrent tests",
+            "Turn a flaky seat allocation test into a controlled race for the last seat."
+        ],
+        [
+            "regression-and-test-oracles-5",
+            "Regression and test oracles",
+            "Fix a test that repeats the duplicate-item bug in an invoice grouping function."
+        ]
+    ],
+    "advanced": {
+        "Which test should cover each of pricing, duplicate seat allocation and the API conflict response?": "Use a focused unit test for pricing, a database integration test against the intended storage engine for allocation, and an HTTP feature test for the documented conflict response. Add concurrency tests where transaction interleaving matters.",
+        "Verification": "Allocate the export checks across three levels. Use a pure test for controlled date inputs, a database integration test for uniqueness, and an HTTP feature test for the attachment response contract."
+    },
+    "ready": [
+        "Map three failures in a reservation service to the test boundaries that can observe them.",
+        "Which test should cover each of pricing, duplicate seat allocation and the API conflict response?",
+        "Where should the attachment header be verified?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Map three failures in a reservation service to the test boundaries that can observe them.",
+            "label": "Test boundaries in practice",
+            "walkthrough": [
+                "Arithmetic is covered cheaply, real storage verifies the uniqueness guarantee, and an HTTP test checks the public conflict response.",
+                "Put the real dependency inside the test only when its behavior is part of the assertion."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which boundary should cover date formatting without booting the app?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An export feature has a date formatting policy, a database uniqueness requirement, and a route that must return an attachment header.",
+            "walkthrough": [
+                "It directly observes formatting rules.",
+                "Consider the alternative “A browser journey requiring the full deployment”. It includes many unrelated dependencies.",
+                "Which test increases confidence in the actual uniqueness guarantee? Attempt competing writes against the real schema. The storage engine enforces the rule under its own semantics."
+            ],
+            "expectedResult": "A pure formatter test with controlled inputs",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What makes a private-method assertion fragile?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The test binds itself to the implementation shape.",
+                "Consider the alternative “Private methods always change every day”. Change frequency depends on the codebase."
+            ],
+            "expectedResult": "It can fail during a refactor that preserves public behavior",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Where should the attachment header be verified?",
+            "hint": "Put the real dependency inside the test only when its behavior is part of the assertion.",
+            "answer": "In a feature test through the public route The actual response includes middleware and response building.",
+            "options": [
+                [
+                    "In a feature test through the public route",
+                    true,
+                    "The actual response includes middleware and response building."
+                ],
+                [
+                    "In a formatter test returning a filename",
+                    false,
+                    "That does not check the outgoing header."
+                ],
+                [
+                    "By checking one stored database value",
+                    false,
+                    "The value does not establish how the response is sent."
+                ]
+            ],
+            "context": "An export feature has a date formatting policy, a database uniqueness requirement, and a route that must return an attachment header."
+        },
+        {
+            "task": "Two reservation requests overlap and both may write the final seat. Which test boundary can prove that only one reservation persisted?",
+            "hint": "The test binds itself to the implementation shape.",
+            "answer": "Use an integration test against a database with the real constraint and transaction behavior. A pure unit test cannot observe the competing durable writes.",
+            "context": "An export feature has a date formatting policy, a database uniqueness requirement, and a route that must return an attachment header."
+        }
+    ],
+    "points": [
+        "Unit-test pricing and state rules, feature-test validation/authorization and response contracts, and integration-test database constraints and provider adapters.",
+        "Cover failures and retries as well as the happy path.",
+        "Mock external boundaries deliberately and do not mistake a fully mocked feature test for end-to-end verification."
+    ]
+}

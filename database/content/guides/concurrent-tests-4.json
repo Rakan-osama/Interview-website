@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QP4YN40XX9MC0H19H7C",
+    "intro": "Sleeping makes a race test depend on timing. A barrier lets a test pause both operations at a meaningful checkpoint and release them in a controlled order. Use independent database connections when the contract depends on concurrent transactions.",
+    "prerequisite": "Write the smallest fixture that distinguishes correct behavior from a plausible defect. Deliberately change the rule and confirm that the intended assertion catches it.",
+    "previous": [
+        "authorization-matrix-3",
+        "Review Authorization matrix"
+    ],
+    "related": [
+        [
+            "regression-and-test-oracles-5",
+            "Regression and test oracles",
+            "Fix a test that repeats the duplicate-item bug in an invoice grouping function."
+        ],
+        [
+            "time-dependent-tests-6",
+            "Time-dependent tests",
+            "Correct the boundary for a code that is valid strictly before its expiration time."
+        ],
+        [
+            "performance-regression-tests-7",
+            "Performance regression tests",
+            "Choose a stable test for a product list that loads one extra category query per product."
+        ]
+    ],
+    "advanced": {
+        "How would you make a test for the last seat reliable without sleep-based ordering?": "Use a test-only barrier around the competing requests and the engine the application uses. Wait for both completions with a bounded timeout. Verify exactly one committed reservation and zero remaining capacity. Surface lock errors separately from the expected losing attempt.",
+        "Verification": "Design a deterministic race test for the final stock unit. Commit a one-unit fixture. Start independent operations, block both after the controlled read where appropriate, then release them to contend. Assert final count, reservations, and accepted/rejected outcomes."
+    },
+    "ready": [
+        "Turn a flaky seat allocation test into a controlled race for the last seat.",
+        "How would you make a test for the last seat reliable without sleep-based ordering?",
+        "What should the test assert at the end?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Turn a flaky seat allocation test into a controlled race for the last seat.",
+            "label": "Concurrent tests in practice",
+            "walkthrough": [
+                "The race follows a deliberate interleaving, has bounded waits, and verifies one committed effect.",
+                "Wait for an observed checkpoint instead of inferring progress from elapsed seconds."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What replaces the sleep that assumes both reads finished?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A warehouse has stock=1. Two checkout processes can both read the count before trying to reserve it. The flaky test uses two fixed sleeps.",
+            "walkthrough": [
+                "The test proceeds based on evidence of the interleaving.",
+                "Consider the alternative “A longer fixed sleep”. It is still an assumption about scheduling.",
+                "Why commit the fixture before starting the two workers? Both independent transactions must see the initial stock row. Uncommitted setup can be invisible to other connections."
+            ],
+            "expectedResult": "A barrier that records both reads reached their checkpoints",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What prevents a failed synchronization step from hanging the test suite?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The test can report the stalled checkpoint.",
+                "Consider the alternative “Retry indefinitely until scheduling changes”. Unbounded retries can consume the suite."
+            ],
+            "expectedResult": "Give every barrier and worker join a bounded timeout",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should the test assert at the end?",
+            "hint": "Wait for an observed checkpoint instead of inferring progress from elapsed seconds.",
+            "answer": "One committed reservation and zero remaining units The invariant concerns real persisted effects.",
+            "options": [
+                [
+                    "One committed reservation and zero remaining units",
+                    true,
+                    "The invariant concerns real persisted effects."
+                ],
+                [
+                    "Only that both HTTP requests returned a response",
+                    false,
+                    "Two responses do not establish their effects."
+                ],
+                [
+                    "That worker A has the smaller process ID",
+                    false,
+                    "Process IDs do not decide validity."
+                ]
+            ],
+            "context": "A warehouse has stock=1. Two checkout processes can both read the count before trying to reserve it. The flaky test uses two fixed sleeps."
+        },
+        {
+            "task": "What final database observation shows a controlled two-request reservation test passed?",
+            "hint": "The test can report the stalled checkpoint.",
+            "answer": "Exactly one reservation exists for the last seat after both requests finish. The test should arrange for the requests to overlap before the conflicting write.",
+            "context": "A warehouse has stock=1. Two checkout processes can both read the count before trying to reserve it. The flaky test uses two fixed sleeps."
+        }
+    ],
+    "points": [
+        "Use the production database engine with independent connections/processes.",
+        "Synchronize requests near the contested read/write, assert stock and unique business outcomes after completion, and test retries/deadlocks.",
+        "Keep deterministic coordination rather than relying only on random sleeps; an in-memory unit test cannot prove row-lock behavior."
+    ]
+}

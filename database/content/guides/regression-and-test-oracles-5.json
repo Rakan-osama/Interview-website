@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QP6VPXHZMS1BVJ75J4B",
+    "intro": "A test oracle is what tells the test whether the result is correct. If expected values use the same faulty calculation as production, the test can pass while the behavior is wrong. An independent example can expose the disagreement.",
+    "prerequisite": "Write the smallest fixture that distinguishes correct behavior from a plausible defect. Deliberately change the rule and confirm that the intended assertion catches it.",
+    "previous": [
+        "concurrent-tests-4",
+        "Review Concurrent tests"
+    ],
+    "related": [
+        [
+            "time-dependent-tests-6",
+            "Time-dependent tests",
+            "Correct the boundary for a code that is valid strictly before its expiration time."
+        ],
+        [
+            "performance-regression-tests-7",
+            "Performance regression tests",
+            "Choose a stable test for a product list that loads one extra category query per product."
+        ],
+        [
+            "consumer-driven-api-contract-testing",
+            "Consumer-driven API contract testing",
+            "Fix the provider response while keeping an independently written consumer expectation unchanged."
+        ]
+    ],
+    "advanced": {
+        "Why did a test using count($invoice) as the expected value accept the duplicate-item defect?": "It restated the implementation rather than the billing rule. Use the independently determined expected value of two for tea, tea and milk. Also check an empty list and a list with no duplicates."
+    },
+    "ready": [
+        "Fix a test that repeats the duplicate-item bug in an invoice grouping function.",
+        "Why did a test using count($invoice) as the expected value accept the duplicate-item defect?",
+        "What should happen before the production fix?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Fix a test that repeats the duplicate-item bug in an invoice grouping function.",
+            "label": "Regression and test oracles in practice",
+            "walkthrough": [
+                "The initial version says the incorrect invoice count is correct. The repaired oracle reports that the application result disagrees with the requirement.",
+                "You are repairing the test oracle. The demonstration intentionally leaves the application defect visible."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which expected value is independent?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Discount code should total prices in integer cents and round the final 10% discount once. A regression test computes expected by calling the production calculator a second time.",
+            "walkthrough": [
+                "The oracle expresses the policy without repeating the implementation.",
+                "Consider the alternative “The result returned by calling the same calculator twice”. This tests consistency with itself.",
+                "Which example distinguishes rounding per item from rounding once? Choose line amounts whose fractional discounts produce different totals under the two policies. The competing implementations must disagree to catch the defect."
+            ],
+            "expectedResult": "A manually computed boundary fixture with a specified rounding result",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which future change should keep the test passing?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The test is about public behavior.",
+                "Consider the alternative “Any change of the public rounding policy without suite edits”. The business contract would have changed."
+            ],
+            "expectedResult": "A refactor that preserves the stated rounded total",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 11. Fix a test that repeats the duplicate-item bug in an invoice grouping function.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction billedItems(array $skus): int\n{\n    return count(array_unique($skus, SORT_STRING));\n}\n\n$cases = [[['tea', 'tea', 'milk'], 2], [['tea', 'milk'], 2], [[], 0]];\nforeach ($cases as [$invoice, $expected]) {\n    if (true /* replace this condition */) {\n        throw new RuntimeException('Billing count violates the contract');\n    }\n}\necho 'Fixed cases passed: ', count($cases), PHP_EOL;\necho count($cases[0][0]) === $cases[0][1] ? 'Original survived' : 'Original rejected', PHP_EOL;\n",
+            "expected": "Fixed cases passed: 3\nOriginal rejected",
+            "hint": "You are repairing the test oracle. The demonstration intentionally leaves the application defect visible.",
+            "answer": "The original condition is billedItems($invoice) !== $expected. The initial version says the incorrect invoice count is correct. The repaired oracle reports that the application result disagrees with the requirement.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction billedItems(array $skus): int\n{\n    return count(array_unique($skus, SORT_STRING));\n}\n\n$cases = [[['tea', 'tea', 'milk'], 2], [['tea', 'milk'], 2], [[], 0]];\nforeach ($cases as [$invoice, $expected]) {\n    if (billedItems($invoice) !== $expected) {\n        throw new RuntimeException('Billing count violates the contract');\n    }\n}\necho 'Fixed cases passed: ', count($cases), PHP_EOL;\necho count($cases[0][0]) === $cases[0][1] ? 'Original survived' : 'Original rejected', PHP_EOL;\n"
+        },
+        {
+            "task": "What should happen before the production fix?",
+            "hint": "You are repairing the test oracle. The demonstration intentionally leaves the application defect visible.",
+            "answer": "The independent regression assertion fails with the expected and actual amounts That establishes the test catches the observed defect.",
+            "options": [
+                [
+                    "The independent regression assertion fails with the expected and actual amounts",
+                    true,
+                    "That establishes the test catches the observed defect."
+                ],
+                [
+                    "The test ignores the result until deployment",
+                    false,
+                    "It cannot demonstrate detection."
+                ],
+                [
+                    "The independently computed expected value is changed to the observed result",
+                    false,
+                    "That aligns the test with the bug."
+                ]
+            ],
+            "context": "Discount code should total prices in integer cents and round the final 10% discount once. A regression test computes expected by calling the production calculator a second time."
+        },
+        {
+            "task": "An invoice contains two lines for the same product. Which expected outcome should a literal fixture assert to catch a dropped line?",
+            "hint": "The test is about public behavior.",
+            "answer": "Assert the contract’s exact total quantity or total amount including both valid lines. Compute that known result independently from the production grouping code.",
+            "context": "Discount code should total prices in integer cents and round the final 10% discount once. A regression test computes expected by calling the production calculator a second time."
+        }
+    ],
+    "points": [
+        "Reproduce the failing behavior independently, make the test fail against the old implementation and assert a user-visible invariant.",
+        "Remove mocks that bypass the defect, include the boundary input and run the relevant integration path.",
+        "Review for false positives and ensure the fix does not merely hard-code the fixture."
+    ]
+}

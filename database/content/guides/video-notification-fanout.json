@@ -1,0 +1,90 @@
+{
+    "source": "supplemental:video-notification-fanout",
+    "intro": "One upload can create a burst of independent delivery work.",
+    "prerequisite": "Estimate peak arrivals and sustainable throughput separately. Trace the first growing queue and decide which work can be delayed, rejected or served from a cache.",
+    "previous": [
+        "microservice-service-ownership",
+        "Review Assess a proposed microservice boundary"
+    ],
+    "related": [
+        [
+            "url-shortener-design",
+            "URL shortener and redirect caching",
+            "Size the redirect path and design revocation."
+        ],
+        [
+            "microservice-service-ownership",
+            "Assess a proposed microservice boundary",
+            "Evaluate service data ownership, network failure and deployment autonomy."
+        ],
+        [
+            "service-boundaries-7",
+            "Service boundaries",
+            "Choose a reversible first step for an independently growing report workload."
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "Persist stable recipient and video identities so retries do not duplicate sends."
+    },
+    "ready": [
+        "Design delivery for a channel with two million subscribers.",
+        "What changes when a celebrity upload overwhelms one partition?",
+        "What rate enqueues 120,000 notifications in one minute?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Design delivery for a channel with two million subscribers.",
+            "label": "Video notification fan-out in practice",
+            "walkthrough": [
+                "Assume 20% opt in and delivery should start within a minute.",
+                "The system must enqueue roughly 6,667 recipients per second for one upload.",
+                "Budget each channel separately and reserve capacity for transactional messages."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "Small channel",
+            "purpose": "Ten thousand followers have a 20 percent opt-in rate.",
+            "language": "text",
+            "content": "Compute eligible recipients before sizing the queue.",
+            "expectedResult": "Two thousand intents are needed.",
+            "walkthrough": [
+                "Enqueuing over 20 seconds requires 100 intents per second on average.",
+                "Compute eligible recipients before sizing the queue."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "Hot partition",
+            "purpose": "One million recipients share a single channel key.",
+            "language": "text",
+            "content": "Spread fanout work across independently claimable ranges.",
+            "expectedResult": "Ten equal partitions receive about 100,000 recipients each.",
+            "walkthrough": [
+                "Separate scheduling from actual provider delivery.",
+                "What rate enqueues 120,000 notifications in one minute? At least 2,000 per second on average plus headroom for skew and retries."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "What rate enqueues 120,000 notifications in one minute?",
+            "hint": "Persist stable recipient and video identities so retries do not duplicate sends.",
+            "answer": "At least 2,000 per second on average plus headroom for skew and retries."
+        },
+        {
+            "task": "What changes when a celebrity upload overwhelms one partition?",
+            "hint": "Compute eligible recipients before sizing the queue.",
+            "answer": "Shard by recipient range, checkpoint each shard and schedule fairly across channels. Monitor oldest pending age and provider throttling. For in-app feeds, compare read-time assembly with per-recipient writes."
+        }
+    ],
+    "points": [
+        "Compute eligible recipients before sizing the queue.",
+        "Spread fanout work across independently claimable ranges.",
+        "Estimate peak arrivals and sustainable throughput separately. Trace the first growing queue and decide which work can be delayed, rejected or served from a cache."
+    ]
+}

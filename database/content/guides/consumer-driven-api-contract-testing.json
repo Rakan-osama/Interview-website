@@ -1,0 +1,118 @@
+{
+    "source": "01M8W3M5ZWXSGNWHKG4T4WNTZ5",
+    "intro": "A consumer-driven contract records the part of a response that a real client depends on. Provider verification compares that expectation with the provider’s actual output.",
+    "prerequisite": "Write the smallest fixture that distinguishes correct behavior from a plausible defect. Deliberately change the rule and confirm that the intended assertion catches it.",
+    "previous": [
+        "performance-regression-tests-7",
+        "Review Performance regression tests"
+    ],
+    "related": [
+        [
+            "phpunit-boundary-assertions",
+            "Exercise fee boundaries with PHPUnit",
+            "Use strict assertions below, at and above the waiver threshold."
+        ],
+        [
+            "pest-boundary-dataset",
+            "Express a rule with a Pest dataset",
+            "Exercise three named cases using a strict expectation."
+        ],
+        [
+            "tdd-red-green-refactor",
+            "Drive a threshold with a failing test",
+            "Observe a targeted failure, fix it and verify a refactor preserves behavior."
+        ]
+    ],
+    "advanced": {
+        "The provider renamed orderRef to reference. Should the consumer's verification be edited to accept the rename immediately?": "Keep the consumer expectation unchanged while that client still depends on it. Restore the compatible provider representation or coordinate a versioned migration. Preserve positive and negative fixtures to show exactly what the consumer requires."
+    },
+    "ready": [
+        "Fix the provider response while keeping an independently written consumer expectation unchanged.",
+        "The provider renamed orderRef to reference. Should the consumer's verification be edited to accept the rename immediately?",
+        "What should a matcher enforce here?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Fix the provider response while keeping an independently written consumer expectation unchanged.",
+            "label": "Consumer-driven API contract testing in practice",
+            "walkthrough": [
+                "The initial version verification reports missing orderRef. The corrected version verification reports compatible.",
+                "Regenerating expectations from a changed provider response can bless the incompatibility the test was supposed to detect."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Who establishes the required field expectation in this exercise?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A parcel client requires trackingId as a nonempty string for a ready shipment. The new provider returns trackId and state without trackingId.",
+            "walkthrough": [
+                "The contract captures a real consumer dependency.",
+                "Consider the alternative “The latest implementation snapshot”. That could merely record the incompatible response.",
+                "Where does provider verification run? Against the provider response for the documented interaction. It compares actual behavior with the consumer contract."
+            ],
+            "expectedResult": "The consumer that reads trackingId",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "The verified response has trackId only. What happens?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The required trackingId is absent.",
+                "Consider the alternative “The verifier automatically aliases the names”. No alias is part of the stated contract."
+            ],
+            "expectedResult": "The consumer verification fails",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 11. Fix the provider response while keeping an independently written consumer expectation unchanged.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction provider(string $reference): array\n{\n    return ['orderRef' => $reference, 'state' => 'ready'];\n}\n\nfunction verifyConsumer(array $response): string\n{\n    if (false /* replace this condition */) {\n        return 'Missing or invalid orderRef';\n    }\n\n    return ($response['state'] ?? null) === 'ready' ? 'Compatible' : 'Unexpected state';\n}\n\necho verifyConsumer(provider('order-99')), PHP_EOL;\necho verifyConsumer(['reference' => 'order-99', 'state' => 'ready']), PHP_EOL;\necho verifyConsumer(['orderRef' => 'order-99', 'state' => 'pending']), PHP_EOL;\n",
+            "expected": "Compatible\nMissing or invalid orderRef\nUnexpected state",
+            "hint": "Regenerating expectations from a changed provider response can bless the incompatibility the test was supposed to detect.",
+            "answer": "The original condition is !is_string($response['orderRef'] ?? null) || $response['orderRef'] === ''. The initial version verification reports missing orderRef. The corrected version verification reports compatible.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction provider(string $reference): array\n{\n    return ['orderRef' => $reference, 'state' => 'ready'];\n}\n\nfunction verifyConsumer(array $response): string\n{\n    if (!is_string($response['orderRef'] ?? null) || $response['orderRef'] === '') {\n        return 'Missing or invalid orderRef';\n    }\n\n    return ($response['state'] ?? null) === 'ready' ? 'Compatible' : 'Unexpected state';\n}\n\necho verifyConsumer(provider('order-99')), PHP_EOL;\necho verifyConsumer(['reference' => 'order-99', 'state' => 'ready']), PHP_EOL;\necho verifyConsumer(['orderRef' => 'order-99', 'state' => 'pending']), PHP_EOL;\n"
+        },
+        {
+            "task": "What should a matcher enforce here?",
+            "hint": "Regenerating expectations from a changed provider response can bless the incompatibility the test was supposed to detect.",
+            "answer": "The presence and nonempty string meaning of trackingId The precise sample ID can vary while its required shape stays stable.",
+            "options": [
+                [
+                    "The presence and nonempty string meaning of trackingId",
+                    true,
+                    "The precise sample ID can vary while its required shape stays stable."
+                ],
+                [
+                    "The same literal fixture ID for every shipment",
+                    false,
+                    "That would overspecify this stated consumer need."
+                ],
+                [
+                    "Only that the body contains JSON",
+                    false,
+                    "Valid JSON can still omit or mistype the field."
+                ]
+            ],
+            "context": "A parcel client requires trackingId as a nonempty string for a ready shipment. The new provider returns trackId and state without trackingId."
+        },
+        {
+            "task": "The provider removes trackingId but the consumer reads it. What should the unchanged consumer contract test report?",
+            "hint": "The required trackingId is absent.",
+            "answer": "Provider verification should fail because trackingId is required by the consumer contract. Restore or deliberately version the response before changing the expectation.",
+            "context": "A parcel client requires trackingId as a nonempty string for a ready shipment. The new provider returns trackId and state without trackingId."
+        }
+    ],
+    "points": [
+        "Start from an interaction the consumer performs and record the response keys, types and semantics it actually uses.",
+        "Run the consumer against the contract fixture, then run provider verification against the provider implementation in a known starting state.",
+        "When a renamed field would break a supported consumer, restore the old field or introduce a versioned migration."
+    ]
+}

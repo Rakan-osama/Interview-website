@@ -1,0 +1,119 @@
+{
+    "source": "01M7K34QP1G5PN5HYCM2Q9XW3Y",
+    "intro": "An authorization matrix is a table of principals, resources, actions, and expected outcomes. Each axis matters. Two users with the same role can receive different decisions when one owns the resource and the other belongs to a different workspace.",
+    "prerequisite": "Write the smallest fixture that distinguishes correct behavior from a plausible defect. Deliberately change the rule and confirm that the intended assertion catches it.",
+    "previous": [
+        "test-boundaries-0",
+        "Review Test boundaries"
+    ],
+    "related": [
+        [
+            "concurrent-tests-4",
+            "Concurrent tests",
+            "Turn a flaky seat allocation test into a controlled race for the last seat."
+        ],
+        [
+            "regression-and-test-oracles-5",
+            "Regression and test oracles",
+            "Fix a test that repeats the duplicate-item bug in an invoice grouping function."
+        ],
+        [
+            "time-dependent-tests-6",
+            "Time-dependent tests",
+            "Correct the boundary for a code that is valid strictly before its expiration time."
+        ]
+    ],
+    "advanced": {
+        "Can an assigned responder in another workspace read the ticket?": "No. Apply the workspace boundary before checking assignment or ownership. In the application, attach the rule to a policy and test real request outcomes in addition to the predicate.",
+        "Verification": "Write a minimal matrix covering the approval decision axes. Use assigned same-organization pending as the positive case, then change status, assignment, and organization one at a time. Exercise the read rule separately where allowed states differ."
+    },
+    "ready": [
+        "Fill in the authorization matrix and test both outcomes for a support ticket.",
+        "Can an assigned responder in another workspace read the ticket?",
+        "What must a denied approval test inspect beyond response status?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Fill in the authorization matrix and test both outcomes for a support ticket.",
+            "label": "Authorization matrix in practice",
+            "walkthrough": [
+                "Only the requester and assigned responder in the workspace can read. The stated actors cannot delete. Revoking assignment changes the responder’s read result.",
+                "Ownership, assignment, scope, and operation each change what the case proves."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which pairing isolates organization scope?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An expense reviewer may read assigned expenses and approve only pending assigned expenses in the same organization. The test suite checks one successful approval.",
+            "walkthrough": [
+                "The organization is the changed dimension.",
+                "Consider the alternative “A reviewer and an anonymous caller”. They differ across several conditions.",
+                "Which pair isolates the status requirement for approval? Pending and finalized expenses assigned to the same reviewer. Assignment and caller stay constant."
+            ],
+            "expectedResult": "Two otherwise equivalent reviewers in different organizations",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Why retain positive cases next to negative cases?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Correct behavior needs legitimate actions to succeed.",
+                "Consider the alternative “Positive cases make the denied status optional”. Both sides still have independent assertions."
+            ],
+            "expectedResult": "They catch rules that are too restrictive as well as too permissive",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 18 so the program produces the target output. Fill in the authorization matrix and test both outcomes for a support ticket.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction mayRead(array $actor, array $ticket): bool\n{\n    return $actor['workspace'] === $ticket['workspace']\n        && ($actor['id'] === $ticket['requester'] || $actor['id'] === $ticket['assignee']);\n}\n\nfunction mayDelete(array $actor, array $ticket): bool\n{\n    return false; // The policy in this exercise grants no deletion role.\n}\n\n$ticket = ['workspace' => 19, 'requester' => 7, 'assignee' => 8];\nforeach ([[19, 7], [19, 8], [19, 9], [20, 8]] as [$workspace, $id]) {\n    $actor = ['workspace' => $workspace, 'id' => $id];\n    /* TODO: restore the missing statement */\n}\n",
+            "expected": "[true,false]\n[true,false]\n[false,false]\n[false,false]",
+            "hint": "Ownership, assignment, scope, and operation each change what the case proves.",
+            "answer": "Restore the statement on line 18 and trace its effect on the result. Only the requester and assigned responder in the workspace can read. The stated actors cannot delete. Revoking assignment changes the responder’s read result.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction mayRead(array $actor, array $ticket): bool\n{\n    return $actor['workspace'] === $ticket['workspace']\n        && ($actor['id'] === $ticket['requester'] || $actor['id'] === $ticket['assignee']);\n}\n\nfunction mayDelete(array $actor, array $ticket): bool\n{\n    return false; // The policy in this exercise grants no deletion role.\n}\n\n$ticket = ['workspace' => 19, 'requester' => 7, 'assignee' => 8];\nforeach ([[19, 7], [19, 8], [19, 9], [20, 8]] as [$workspace, $id]) {\n    $actor = ['workspace' => $workspace, 'id' => $id];\n    echo json_encode([mayRead($actor, $ticket), mayDelete($actor, $ticket)], JSON_THROW_ON_ERROR), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "What must a denied approval test inspect beyond response status?",
+            "hint": "Ownership, assignment, scope, and operation each change what the case proves.",
+            "answer": "The payment and approval state remain unchanged Denial should prevent the mutation.",
+            "options": [
+                [
+                    "The payment and approval state remain unchanged",
+                    true,
+                    "Denial should prevent the mutation."
+                ],
+                [
+                    "The browser language setting",
+                    false,
+                    "Language does not establish the persistence result."
+                ],
+                [
+                    "The total number of test files",
+                    false,
+                    "Test inventory does not observe the effect."
+                ]
+            ],
+            "context": "An expense reviewer may read assigned expenses and approve only pending assigned expenses in the same organization. The test suite checks one successful approval."
+        },
+        {
+            "task": "A support agent from the wrong organization requests a ticket update. What do you check in the response and in storage?",
+            "hint": "Correct behavior needs legitimate actions to succeed.",
+            "answer": "Assert rejection by the API’s policy. Confirm the target ticket state remains unchanged.",
+            "context": "An expense reviewer may read assigned expenses and approve only pending assigned expenses in the same organization. The test suite checks one successful approval."
+        }
+    ],
+    "points": [
+        "Create data-driven cases for unauthenticated, allowed, same-tenant denied, cross-tenant and revoked users.",
+        "Test read/update/delete and alternate/bulk routes, assert response plus no unintended mutation, and verify private fields stay hidden.",
+        "Keep policy unit tests and endpoint integration tests complementary."
+    ]
+}

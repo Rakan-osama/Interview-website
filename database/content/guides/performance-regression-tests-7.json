@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QPB28AN19DKWMFT0VXN",
+    "intro": "A performance regression test needs a reproducible signal. Query count is useful for an N+1 bug because increasing the row count also increases the query count. Latency benchmarks complement it under controlled conditions.",
+    "prerequisite": "Write the smallest fixture that distinguishes correct behavior from a plausible defect. Deliberately change the rule and confirm that the intended assertion catches it.",
+    "previous": [
+        "time-dependent-tests-6",
+        "Review Time-dependent tests"
+    ],
+    "related": [
+        [
+            "consumer-driven-api-contract-testing",
+            "Consumer-driven API contract testing",
+            "Fix the provider response while keeping an independently written consumer expectation unchanged."
+        ],
+        [
+            "phpunit-boundary-assertions",
+            "Exercise fee boundaries with PHPUnit",
+            "Use strict assertions below, at and above the waiver threshold."
+        ],
+        [
+            "pest-boundary-dataset",
+            "Express a rule with a Pest dataset",
+            "Exercise three named cases using a strict expectation."
+        ]
+    ],
+    "advanced": {
+        "How can CI catch an N+1 query in a category column without a fragile request-time threshold?": "Render the same list shape for a small and larger fixture while counting queries around the list operation. Assert the bounded query count and category correctness. Use a separate representative benchmark for throughput and latency.",
+        "Verification": "Design a two-size test for an N+1 owner regression. Create small and representative-page datasets. Capture SQL during each request, check the owner-related query count is bounded, and verify each project returns its true owner name."
+    },
+    "ready": [
+        "Choose a stable test for a product list that loads one extra category query per product.",
+        "How can CI catch an N+1 query in a category column without a fragile request-time threshold?",
+        "Why assert owner data as well?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose a stable test for a product list that loads one extra category query per product.",
+            "label": "Performance regression tests in practice",
+            "walkthrough": [
+                "The category query count is bounded as product count grows, and the API still returns the correct category data.",
+                "Count relevant SQL calls only during the operation under test, after fixture setup."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which measurement directly detects the original repeated-query shape?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An API endpoint lists 40 projects with owner names. The team fixed repeated owner queries. A CI test only asserts total time is under 35 ms on shared runners.",
+            "walkthrough": [
+                "The original work grows by a query per row.",
+                "Consider the alternative “Total PHP process startup time”. It does not isolate the changed behavior.",
+                "When should query collection start? After building fixtures, around the endpoint call under test. Setup statements should not dominate the measured signal."
+            ],
+            "expectedResult": "Relevant query count as the project count increases",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which extra test detects memory growth caused by a different change?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Query count alone cannot measure memory consumption.",
+                "Consider the alternative “Lower the query count baseline without measuring memory”. The budgets are different."
+            ],
+            "expectedResult": "A workload benchmark with representative page sizes and memory observations",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why assert owner data as well?",
+            "hint": "Count relevant SQL calls only during the operation under test, after fixture setup.",
+            "answer": "A response that drops owner names could satisfy a low query budget Performance and response correctness both matter.",
+            "options": [
+                [
+                    "A response that drops owner names could satisfy a low query budget",
+                    true,
+                    "Performance and response correctness both matter."
+                ],
+                [
+                    "Response content determines all database timings",
+                    false,
+                    "Timings depend on other factors too."
+                ],
+                [
+                    "Owner checks force the test to use real customers",
+                    false,
+                    "Synthetic fixtures are sufficient."
+                ]
+            ],
+            "context": "An API endpoint lists 40 projects with owner names. The team fixed repeated owner queries. A CI test only asserts total time is under 35 ms on shared runners."
+        },
+        {
+            "task": "Increase the product fixture from 2 to 20 rows. What should the query count prove about category loading?",
+            "hint": "Query count alone cannot measure memory consumption.",
+            "answer": "The number of category queries should not grow in proportion to product count. Also verify each product still has the correct category.",
+            "context": "An API endpoint lists 40 projects with owner names. The team fixed repeated owner queries. A CI test only asserts total time is under 35 ms on shared runners."
+        }
+    ],
+    "points": [
+        "Compare query behavior for one and many orders with related data, asserting bounded query growth rather than exact wall-clock milliseconds.",
+        "Test selected fields and pagination, inspect peak memory where appropriate and keep a separate representative benchmark for latency.",
+        "Avoid tests that pass because no relationships exist."
+    ]
+}

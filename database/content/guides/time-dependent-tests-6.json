@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QP9W743A24W85FH5D0B",
+    "intro": "Time is an input to expiration logic. Pass it through a clock or function argument so the same test can examine one second before expiry, the exact boundary, and one second after.",
+    "prerequisite": "Write the smallest fixture that distinguishes correct behavior from a plausible defect. Deliberately change the rule and confirm that the intended assertion catches it.",
+    "previous": [
+        "regression-and-test-oracles-5",
+        "Review Regression and test oracles"
+    ],
+    "related": [
+        [
+            "performance-regression-tests-7",
+            "Performance regression tests",
+            "Choose a stable test for a product list that loads one extra category query per product."
+        ],
+        [
+            "consumer-driven-api-contract-testing",
+            "Consumer-driven API contract testing",
+            "Fix the provider response while keeping an independently written consumer expectation unchanged."
+        ],
+        [
+            "phpunit-boundary-assertions",
+            "Exercise fee boundaries with PHPUnit",
+            "Use strict assertions below, at and above the waiver threshold."
+        ]
+    ],
+    "advanced": {
+        "Which values should a deterministic expiration test check?": "Check one instant before expiration, the exact expiration, one instant after, and an equivalent instant with a different offset. Pass the current time explicitly so system time and test execution speed cannot change the result."
+    },
+    "ready": [
+        "Correct the boundary for a code that is valid strictly before its expiration time.",
+        "Which values should a deterministic expiration test check?",
+        "Two displayed timezone values describe the same instant. What should happen?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Correct the boundary for a code that is valid strictly before its expiration time.",
+            "label": "Time-dependent tests in practice",
+            "walkthrough": [
+                "The initial version incorrectly returns true at expiry. The corrected version returns true before it and false from the expiry instant onward.",
+                "“Strictly before” tells you whether equality must be accepted."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "How should the test control the boundary timestamp?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A reservation hold is active for every instant strictly earlier than its stored expiry. CI sometimes fails when the test sleeps for one second before checking the boundary.",
+            "walkthrough": [
+                "The test can choose precise inputs without delays.",
+                "Consider the alternative “Sleep longer before each assertion”. It remains timing-based and can overshoot the boundary.",
+                "What result is expected at the exact expiry instant? Inactive, because active means strictly earlier. Equality does not satisfy the requirement."
+            ],
+            "expectedResult": "Inject the clock or pass a fixed instant into the rule",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which case catches an accidental inclusive comparator?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Strict and inclusive comparators disagree at equality.",
+                "Consider the alternative “Only a timestamp five hours earlier”. Both comparators commonly return true."
+            ],
+            "expectedResult": "A fixed case exactly equal to expiry",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 6 so the program produces the target output. Correct the boundary for a code that is valid strictly before its expiration time.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction usable(DateTimeImmutable $now, DateTimeImmutable $expiry): bool\n{\n    /* TODO: restore the missing statement */\n}\n\n$expiry = new DateTimeImmutable('2025-04-12T09:00:00+00:00');\n$cases = [$expiry->modify('-1 second'), $expiry, $expiry->modify('+1 second'), new DateTimeImmutable('2025-04-12T11:00:00+02:00')];\necho json_encode(array_map(static fn (DateTimeImmutable $now): bool => usable($now, $expiry), $cases), JSON_THROW_ON_ERROR), PHP_EOL;\n",
+            "expected": "[true,false,false,false]",
+            "hint": "“Strictly before” tells you whether equality must be accepted.",
+            "answer": "Restore the statement on line 6 and trace its effect on the result. The initial version incorrectly returns true at expiry. The corrected version returns true before it and false from the expiry instant onward.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction usable(DateTimeImmutable $now, DateTimeImmutable $expiry): bool\n{\n    return $now < $expiry;\n}\n\n$expiry = new DateTimeImmutable('2025-04-12T09:00:00+00:00');\n$cases = [$expiry->modify('-1 second'), $expiry, $expiry->modify('+1 second'), new DateTimeImmutable('2025-04-12T11:00:00+02:00')];\necho json_encode(array_map(static fn (DateTimeImmutable $now): bool => usable($now, $expiry), $cases), JSON_THROW_ON_ERROR), PHP_EOL;\n"
+        },
+        {
+            "task": "Two displayed timezone values describe the same instant. What should happen?",
+            "hint": "“Strictly before” tells you whether equality must be accepted.",
+            "answer": "They produce the same result for the expiry comparison The policy compares instants.",
+            "options": [
+                [
+                    "They produce the same result for the expiry comparison",
+                    true,
+                    "The policy compares instants."
+                ],
+                [
+                    "The larger hour on the clock always expires later",
+                    false,
+                    "Offsets affect how an instant is displayed."
+                ],
+                [
+                    "Only the string with a plus sign is accepted",
+                    false,
+                    "String form is incidental to the instant comparison."
+                ]
+            ],
+            "context": "A reservation hold is active for every instant strictly earlier than its stored expiry. CI sometimes fails when the test sleeps for one second before checking the boundary."
+        },
+        {
+            "task": "The code is valid strictly before 10:00:00. What result should the check return at exactly 10:00:00?",
+            "hint": "Strict and inclusive comparators disagree at equality.",
+            "answer": "The code is expired. A fixed clock at the exact boundary catches an inclusive comparison.",
+            "context": "A reservation hold is active for every instant strictly earlier than its stored expiry. CI sometimes fails when the test sleeps for one second before checking the boundary."
+        }
+    ],
+    "points": [
+        "Inject a clock or use framework time travel/freeze helpers.",
+        "Test just before, exactly at and after expiry according to the chosen comparison.",
+        "Restore time state after the test and cover the competing payment-success transition; avoid real sleeps and timezone assumptions."
+    ]
+}

@@ -1,0 +1,90 @@
+{
+    "source": "supplemental:url-shortener-design",
+    "intro": "Redirect traffic and link creation usually need different capacity and consistency decisions.",
+    "prerequisite": "Estimate peak arrivals and sustainable throughput separately. Trace the first growing queue and decide which work can be delayed, rejected or served from a cache.",
+    "previous": [
+        "video-notification-fanout",
+        "Review Video notification fan-out"
+    ],
+    "related": [
+        [
+            "video-notification-fanout",
+            "Video notification fan-out",
+            "Design delivery for a channel with two million subscribers."
+        ],
+        [
+            "microservice-service-ownership",
+            "Assess a proposed microservice boundary",
+            "Evaluate service data ownership, network failure and deployment autonomy."
+        ],
+        [
+            "service-boundaries-7",
+            "Service boundaries",
+            "Choose a reversible first step for an independently growing report workload."
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "Choose cache lifetime and redirect semantics according to the revocation requirement."
+    },
+    "ready": [
+        "Size the redirect path and design revocation.",
+        "Why might invalidating the server cache be insufficient?",
+        "How should concurrent creation handle the same short code?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Size the redirect path and design revocation.",
+            "label": "URL shortener and redirect caching in practice",
+            "walkthrough": [
+                "Assume 100 new links per second and 100 reads per new link.",
+                "Plan for 10,000 redirects per second on average.",
+                "A single popular link can dominate traffic."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "Normal traffic",
+            "purpose": "The service creates 50 links per second with 200 reads per creation.",
+            "language": "text",
+            "content": "Multiply creation rate by the read ratio.",
+            "expectedResult": "Plan for about 10,000 redirects per second.",
+            "walkthrough": [
+                "The redirect path dominates access volume.",
+                "Multiply creation rate by the read ratio."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "Revoked link",
+            "purpose": "A client cached a permanent redirect before removal.",
+            "language": "text",
+            "content": "Account for caches beyond the service boundary.",
+            "expectedResult": "Some clients may keep using the old destination.",
+            "walkthrough": [
+                "A server cache purge cannot invalidate every client copy.",
+                "How should concurrent creation handle the same short code? Enforce a unique mapping and retry allocation without overwriting an existing destination."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "How should concurrent creation handle the same short code?",
+            "hint": "Choose cache lifetime and redirect semantics according to the revocation requirement.",
+            "answer": "Enforce a unique mapping and retry allocation without overwriting an existing destination."
+        },
+        {
+            "task": "Why might invalidating the server cache be insufficient?",
+            "hint": "Multiply creation rate by the read ratio.",
+            "answer": "Browsers and intermediaries can reuse a cached redirect. Use explicit cache directives, test revocation through each layer and keep analytics writes off the redirect path."
+        }
+    ],
+    "points": [
+        "Multiply creation rate by the read ratio.",
+        "Account for caches beyond the service boundary.",
+        "Estimate peak arrivals and sustainable throughput separately. Trace the first growing queue and decide which work can be delayed, rejected or served from a cache."
+    ]
+}

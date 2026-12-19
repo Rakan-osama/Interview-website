@@ -1,0 +1,90 @@
+{
+    "source": "supplemental:microservice-service-ownership",
+    "intro": "An independently deployed service needs an owner for its data, changes and failures.",
+    "prerequisite": "Estimate peak arrivals and sustainable throughput separately. Trace the first growing queue and decide which work can be delayed, rejected or served from a cache.",
+    "previous": [
+        "service-boundaries-7",
+        "Review Service boundaries"
+    ],
+    "related": [
+        [
+            "video-notification-fanout",
+            "Video notification fan-out",
+            "Design delivery for a channel with two million subscribers."
+        ],
+        [
+            "url-shortener-design",
+            "URL shortener and redirect caching",
+            "Size the redirect path and design revocation."
+        ],
+        [
+            "service-boundaries-7",
+            "Service boundaries",
+            "Choose a reversible first step for an independently growing report workload."
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "A module in one application can be cheaper when independent deployment brings little benefit."
+    },
+    "ready": [
+        "Evaluate service data ownership, network failure and deployment autonomy.",
+        "What must a team decide before extracting reporting from checkout?",
+        "Who corrects the accepted order total?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Evaluate service data ownership, network failure and deployment autonomy.",
+            "label": "Assess a proposed microservice boundary in practice",
+            "walkthrough": [
+                "Microservices organize independently deployable capabilities that usually own their data and interfaces.",
+                "A network boundary introduces latency, partial failures, schema evolution and ownership of operations.",
+                "Compare those costs with a modular monolith."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "Reporting extraction",
+            "purpose": "Reports tolerate five minutes of lag.",
+            "language": "text",
+            "content": "Publish changes through an explicit contract.",
+            "expectedResult": "Reporting maintains its own projection.",
+            "walkthrough": [
+                "Read traffic can scale separately from checkout.",
+                "Publish changes through an explicit contract."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "Delayed projection",
+            "purpose": "The reporting consumer stops for ten minutes.",
+            "language": "text",
+            "content": "Define freshness and replay behavior.",
+            "expectedResult": "Show the last processed timestamp and recover the gap.",
+            "walkthrough": [
+                "Do not treat a stale total as current financial authority.",
+                "Who corrects the accepted order total? Checkout owns the correction and communicates it to subscribers."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "Who corrects the accepted order total?",
+            "hint": "A module in one application can be cheaper when independent deployment brings little benefit.",
+            "answer": "Checkout owns the correction and communicates it to subscribers."
+        },
+        {
+            "task": "What must a team decide before extracting reporting from checkout?",
+            "hint": "Publish changes through an explicit contract.",
+            "answer": "Define authoritative data ownership, required freshness, failure behavior and who deploys and operates the integration. Prove the separation addresses a concrete workload or delivery problem."
+        }
+    ],
+    "points": [
+        "Publish changes through an explicit contract.",
+        "Define freshness and replay behavior.",
+        "Estimate peak arrivals and sustainable throughput separately. Trace the first growing queue and decide which work can be delayed, rejected or served from a cache."
+    ]
+}
