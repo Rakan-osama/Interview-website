@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QCX7T3QD7GAQCWSMZ3Y",
+    "intro": "A cursor marks a position in an ordered list. When several rows share a timestamp, the cursor needs a second field to distinguish rows at that timestamp.",
+    "prerequisite": "Write the request and response contract from the consumer’s perspective. Include a rejected request, a repeated request and a client running an older version.",
+    "previous": [
+        "api-versioning-5",
+        "Review API versioning"
+    ],
+    "related": [
+        [
+            "api-filtering-and-sort-allowlists-7",
+            "API filtering and sort allowlists",
+            "Accept only the documented public fields and directions, then return a validated sort specification."
+        ],
+        [
+            "jwt-validation-8",
+            "JWT validation",
+            "Turn the report API’s deployment spec into an explicit validation policy."
+        ],
+        [
+            "oauth2-and-oidc-9",
+            "OAuth2 and OIDC",
+            "Review a sign-in integration and map the identity and API access responsibilities to their intended token types."
+        ]
+    ],
+    "advanced": {
+        "Why can a timestamp-only cursor skip an order?": "Two records can share a timestamp. Add a stable unique tie-breaker such as the ID to both ordering and continuation. Preserve direction and filter scope, and account for data changing between pages."
+    },
+    "ready": [
+        "Continue after the full pair of timestamp and ID without skipping tied rows.",
+        "Why can a timestamp-only cursor skip an order?",
+        "What should the ordered fields provide in combination?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Continue after the full pair of timestamp and ID without skipping tied rows.",
+            "label": "Cursor pagination in practice",
+            "walkthrough": [
+                "The initial version returns IDs [8]. The corrected version returns [6,8].",
+                "A record with equal time and greater ID is still after the cursor."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which values should a forward cursor store?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "ORDER BY created_at ASC, id ASC. Ordered pairs: (10,5), (10,6), (10,9), (12,11). Page size: 2.",
+            "walkthrough": [
+                "The full order is needed to identify its position.",
+                "Consider the alternative “Only created_at”. Equal timestamps would not be distinguished.",
+                "Which comparison includes remaining rows from the same timestamp? created_at > t OR (created_at = t AND id > id_at_cursor). This matches ascending lexicographic order."
+            ],
+            "expectedResult": "Both created_at and id of the final row on the page",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "The first page ends at (10,6). Which IDs are next?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The tied row with a greater ID stays ahead of the cursor.",
+                "Consider the alternative “11 only”. That would skip one tied row."
+            ],
+            "expectedResult": "9 and 11",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 10 so the program produces the target output. Continue after the full pair of timestamp and ID without skipping tied rows.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction afterCursor(array $ordered, int $time, int $id): array\n{\n    $remaining = array_filter(\n        $ordered,\n        static fn (array $row): bool => [$row['time'], $row['id']] > [$time, $id],\n    );\n    /* TODO: restore the missing statement */\n}\n\n$orders = [\n    ['time' => 10, 'id' => 5],\n    ['time' => 10, 'id' => 6],\n    ['time' => 11, 'id' => 8],\n];\nforeach ([[10, 5], [10, 6], [11, 8]] as [$time, $id]) {\n    echo json_encode(afterCursor($orders, $time, $id), JSON_THROW_ON_ERROR), PHP_EOL;\n}\n",
+            "expected": "[6,8]\n[8]\n[]",
+            "hint": "A record with equal time and greater ID is still after the cursor.",
+            "answer": "Restore the statement on line 10 and trace its effect on the result. The initial version returns IDs [8]. The corrected version returns [6,8].",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction afterCursor(array $ordered, int $time, int $id): array\n{\n    $remaining = array_filter(\n        $ordered,\n        static fn (array $row): bool => [$row['time'], $row['id']] > [$time, $id],\n    );\n    return array_column($remaining, 'id');\n}\n\n$orders = [\n    ['time' => 10, 'id' => 5],\n    ['time' => 10, 'id' => 6],\n    ['time' => 11, 'id' => 8],\n];\nforeach ([[10, 5], [10, 6], [11, 8]] as [$time, $id]) {\n    echo json_encode(afterCursor($orders, $time, $id), JSON_THROW_ON_ERROR), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "What should the ordered fields provide in combination?",
+            "hint": "A record with equal time and greater ID is still after the cursor.",
+            "answer": "A deterministic unique order for the query result Ties must be resolvable so the next page has an exact boundary.",
+            "options": [
+                [
+                    "A deterministic unique order for the query result",
+                    true,
+                    "Ties must be resolvable so the next page has an exact boundary."
+                ],
+                [
+                    "A random ordering between pages",
+                    false,
+                    "That would make cursor continuity unreliable."
+                ],
+                [
+                    "A client-selected comparator that can change midstream",
+                    false,
+                    "Changing it changes the meaning of the cursor."
+                ]
+            ],
+            "context": "ORDER BY created_at ASC, id ASC. Ordered pairs: (10,5), (10,6), (10,9), (12,11). Page size: 2."
+        },
+        {
+            "task": "Three rows share time T and are sorted by IDs 10, 11 and 12. After a cursor for (T, 11), which ID must appear next?",
+            "hint": "The tied row with a greater ID stays ahead of the cursor.",
+            "answer": "Expect ID 12. Comparing only the timestamp would skip the remaining row at time T.",
+            "context": "ORDER BY created_at ASC, id ASC. Ordered pairs: (10,5), (10,6), (10,9), (12,11). Page size: 2."
+        }
+    ],
+    "points": [
+        "Use deterministic ordering such as created_at plus id.",
+        "Cursor pagination continues relative to the last ordered tuple and avoids deep offsets for suitable indexed queries.",
+        "Concurrent updates to ordering fields can still move records; define freshness requirements and test ties, deletions and inserts."
+    ]
+}

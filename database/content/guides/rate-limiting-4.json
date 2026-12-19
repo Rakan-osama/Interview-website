@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QCSAFTS7A4NVQQY743Q",
+    "intro": "A rate limit gives a workload a fixed number of admissions within a time window. The key determines which requests share that allowance.",
+    "prerequisite": "Write the request and response contract from the consumer’s perspective. Include a rejected request, a repeated request and a client running an older version.",
+    "previous": [
+        "http-status-and-idempotency-3",
+        "Review HTTP status and idempotency"
+    ],
+    "related": [
+        [
+            "api-versioning-5",
+            "API versioning",
+            "Add amountCents and keep the original v1 total field with the same values and type."
+        ],
+        [
+            "cursor-pagination-6",
+            "Cursor pagination",
+            "Continue after the full pair of timestamp and ID without skipping tied rows."
+        ],
+        [
+            "api-filtering-and-sort-allowlists-7",
+            "API filtering and sort allowlists",
+            "Accept only the documented public fields and directions, then return a validated sort specification."
+        ]
+    ],
+    "advanced": {
+        "One tenant's report limit is exhausted. Should another tenant with the same local user ID be denied?": "Use a key scoped to the feature, tenant and user. Other tenants get independent budgets. Derive identifiers from verified identity and membership, choose a window and handle 429 with useful retry information."
+    },
+    "ready": [
+        "Apply the report limit independently for each tenant and user.",
+        "One tenant's report limit is exhausted. Should another tenant with the same local user ID be denied?",
+        "What happens when the report budget runs out?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Apply the report limit independently for each tenant and user.",
+            "label": "Rate limiting in practice",
+            "walkthrough": [
+                "The initial version denies the second tenant after the first exhausts its budget. The corrected version allows the second tenant.",
+                "Check which parts of the request identify the owner of the reporting budget."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Why do worker-local counters fail this policy?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Reports allow two admissions per user per window. The application runs on two workers and reads an identity established by authentication.",
+            "walkthrough": [
+                "The policy is shared across requests regardless of worker.",
+                "Consider the alternative “They cannot store integers”. The issue is coordination, not representation.",
+                "Which identity should the limit use? The authenticated principal within the tenant and relevant endpoint. The scope should follow the ownership of the quota."
+            ],
+            "expectedResult": "Each worker may enforce its own separate allowance",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "One user runs twice on worker A and then once on worker B in the same window. What should a shared limiter do to the third request?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The total has reached two for that principal.",
+                "Consider the alternative “Allow it because worker B is fresh”. A shared limit cannot depend on the worker."
+            ],
+            "expectedResult": "Limit it",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 8. Apply the report limit independently for each tenant and user.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction admitReport(array &$counts, int $tenant, int $user): bool\n{\n    $key = \"reports:tenant:{$tenant}:user:{$user}\";\n    $count = $counts[$key] ?? 0;\n    if (false /* replace this condition */) {\n        return false;\n    }\n    $counts[$key] = $count + 1;\n\n    return true;\n}\n\n$counts = [];\nforeach ([[1, 7], [1, 7], [1, 7], [1, 8], [2, 7]] as [$tenant, $user]) {\n    echo admitReport($counts, $tenant, $user) ? 'Allowed' : 'Limited', PHP_EOL;\n}\n",
+            "expected": "Allowed\nAllowed\nLimited\nAllowed\nAllowed",
+            "hint": "Check which parts of the request identify the owner of the reporting budget.",
+            "answer": "The original condition is $count >= 2. The initial version denies the second tenant after the first exhausts its budget. The corrected version allows the second tenant.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction admitReport(array &$counts, int $tenant, int $user): bool\n{\n    $key = \"reports:tenant:{$tenant}:user:{$user}\";\n    $count = $counts[$key] ?? 0;\n    if ($count >= 2) {\n        return false;\n    }\n    $counts[$key] = $count + 1;\n\n    return true;\n}\n\n$counts = [];\nforeach ([[1, 7], [1, 7], [1, 7], [1, 8], [2, 7]] as [$tenant, $user]) {\n    echo admitReport($counts, $tenant, $user) ? 'Allowed' : 'Limited', PHP_EOL;\n}\n"
+        },
+        {
+            "task": "What happens when the report budget runs out?",
+            "hint": "Check which parts of the request identify the owner of the reporting budget.",
+            "answer": "Reject further admissions with a documented retry policy The limiter protects the bounded resource and gives clients an actionable outcome.",
+            "options": [
+                [
+                    "Reject further admissions with a documented retry policy",
+                    true,
+                    "The limiter protects the bounded resource and gives clients an actionable outcome."
+                ],
+                [
+                    "Continue all work and log the excess",
+                    false,
+                    "That does not enforce the budget."
+                ],
+                [
+                    "Return cached private reports from another user",
+                    false,
+                    "That changes access and correctness."
+                ]
+            ],
+            "context": "Reports allow two admissions per user per window. The application runs on two workers and reads an identity established by authentication."
+        },
+        {
+            "task": "Tenant A’s user 7 exhausts their quota. The same numeric user ID makes a first request in tenant B. What should the second tenant observe?",
+            "hint": "The total has reached two for that principal.",
+            "answer": "Tenant B’s request is allowed under its independent quota. The rate key must scope user identity by tenant.",
+            "context": "Reports allow two admissions per user per window. The application runs on two workers and reads an identity established by authentication."
+        }
+    ],
+    "points": [
+        "Use endpoint-specific limits backed by a shared store.",
+        "Key authenticated reports by user/tenant and protect login against both account and source abuse without enabling easy lockout attacks.",
+        "Configure trusted proxies, return 429 with retry guidance and observe false positives and distributed abuse."
+    ]
+}

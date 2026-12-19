@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QD7FBP15QJM1HV7RFPJ",
+    "intro": "OAuth authorizes delegated access. OpenID Connect adds an authentication layer and provides an identity result. A client should choose the token that matches the operation it needs.",
+    "prerequisite": "Write the request and response contract from the consumer’s perspective. Include a rejected request, a repeated request and a client running an older version.",
+    "previous": [
+        "jwt-validation-8",
+        "Review JWT validation"
+    ],
+    "related": [
+        [
+            "openapi-contract-validation-in-ci",
+            "OpenAPI Contract Validation in CI",
+            "Catch a response field change to this site’s track catalog in CI."
+        ],
+        [
+            "graphql-fields-and-resource-policy",
+            "Scope access in a GraphQL invoice query",
+            "Trace field selection, current authorization and cost bounds."
+        ],
+        [
+            "rpc-deadlines-and-retries",
+            "Budget a typed RPC call",
+            "Pass remaining deadline and distinguish a read retry from mutation recovery."
+        ]
+    ],
+    "advanced": {
+        "Which token should a scheduling client use for login and which belongs on a request to the scheduling API?": "Verify the ID token for login under the client's OIDC configuration. Send the access token intended for the scheduling API. Use a supported authorization code flow with PKCE, verify the appropriate callback state, and let the API enforce scope and resource ownership.",
+        "Verification": "Explain how sign-in and resource calls use separate trust decisions. Validate the OIDC identity result against the dashboard client configuration and establish its session. Present an appropriately scoped access token to the project API. The API validates the access credential and checks project policy."
+    },
+    "ready": [
+        "Review a sign-in integration and map the identity and API access responsibilities to their intended token types.",
+        "Which token should a scheduling client use for login and which belongs on a request to the scheduling API?",
+        "What is a benefit of using the supported provider library?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Review a sign-in integration and map the identity and API access responsibilities to their intended token types.",
+            "label": "OAuth2 and OIDC in practice",
+            "walkthrough": [
+                "The client validates the ID token for sign-in and the schedule API validates and authorizes its own access credential.",
+                "Ask whether the operation needs to establish a client-side sign-in or authorize access to a resource server."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which token represents authentication to the OIDC client?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A project dashboard uses a provider for sign-in and calls a separate project API. The supported token response includes id_token and access_token.",
+            "walkthrough": [
+                "It carries the provider’s identity result for that client.",
+                "Consider the alternative “Any string returned by the API”. An arbitrary response is not a sign-in assertion.",
+                "Which token should the project API expect as its access credential? An access token intended for the project API. The API enforces its own accepted credential and permissions."
+            ],
+            "expectedResult": "The validated ID token",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "A user signs in successfully but lacks project read permission. What should the project API do?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Authentication alone does not grant project permission.",
+                "Consider the alternative “Allow it because the user exists”. Identity and resource access are separate."
+            ],
+            "expectedResult": "Deny the resource operation",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What is a benefit of using the supported provider library?",
+            "hint": "Ask whether the operation needs to establish a client-side sign-in or authorize access to a resource server.",
+            "answer": "The protocol validation rules can be configured and applied consistently Integration correctness depends on verified protocol details.",
+            "options": [
+                [
+                    "The protocol validation rules can be configured and applied consistently",
+                    true,
+                    "Integration correctness depends on verified protocol details."
+                ],
+                [
+                    "The application can skip authorization afterward",
+                    false,
+                    "Resource access still requires a policy."
+                ],
+                [
+                    "Tokens never expire",
+                    false,
+                    "Library choice does not remove lifetime policy."
+                ]
+            ],
+            "context": "A project dashboard uses a provider for sign-in and calls a separate project API. The supported token response includes id_token and access_token."
+        },
+        {
+            "task": "The sign-in provider returns an ID token for the web client and a reports API access token. Which should the client send to the reports endpoint?",
+            "hint": "Authentication alone does not grant project permission.",
+            "answer": "Send the access token issued for the reports API. The client validates the ID token for sign-in.",
+            "context": "A project dashboard uses a provider for sign-in and calls a separate project API. The supported token response includes id_token and access_token."
+        }
+    ],
+    "points": [
+        "Use a supported authorization-code flow with PKCE as appropriate.",
+        "Validate state and redirect URIs, and validate OIDC ID-token signature, issuer, audience and nonce when used.",
+        "Store provider tokens securely, request minimum scopes and bind accounts safely; access tokens and ID tokens serve different purposes."
+    ]
+}

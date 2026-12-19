@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QCP113RW2VTD18CXBT0",
+    "intro": "Idempotency describes the intended effect of repeating an identical request. Setting a quantity to 4 leaves it at 4 on a retry. Adding 4 twice has two effects.",
+    "prerequisite": "Write the request and response contract from the consumer’s perspective. Include a rejected request, a repeated request and a client running an older version.",
+    "previous": [
+        "safe-updates-2",
+        "Review Safe updates"
+    ],
+    "related": [
+        [
+            "rate-limiting-4",
+            "Rate limiting",
+            "Apply the report limit independently for each tenant and user."
+        ],
+        [
+            "api-versioning-5",
+            "API versioning",
+            "Add amountCents and keep the original v1 total field with the same values and type."
+        ],
+        [
+            "cursor-pagination-6",
+            "Cursor pagination",
+            "Continue after the full pair of timestamp and ID without skipping tied rows."
+        ]
+    ],
+    "advanced": {
+        "The client times out after sending a quantity update. Why is sending the same PUT again safe for quantity?": "Each request sets the same absolute quantity. The intended effect matches one successful request. Guard any separate side effect, such as billing, with its own deduplication and consistency rules. An increment command needs different retry semantics."
+    },
+    "ready": [
+        "Implement a PUT-style set-quantity operation that keeps the same final quantity on retry.",
+        "The client times out after sending a quantity update. Why is sending the same PUT again safe for quantity?",
+        "What does 202 Accepted tell the caller?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Implement a PUT-style set-quantity operation that keeps the same final quantity on retry.",
+            "label": "HTTP status and idempotency in practice",
+            "walkthrough": [
+                "The initial version finishes at 10. The corrected version finishes at 4.",
+                "Read the request field as an absolute value rather than a delta."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What should an identical retry of the shown PUT do?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "PUT /carts/7/quantity {\"quantity\":4}\nPOST /shipping/labels creates a new label\nThe first response may be lost after the server commits.",
+            "walkthrough": [
+                "The request sets the representation to the same value.",
+                "Consider the alternative “Add another 4”. That would be an increment operation.",
+                "What can make a create-label POST safe to retry at the application level? A deduplication key scoped to the caller with a stored result. A retry can return the original result instead of creating a new label."
+            ],
+            "expectedResult": "Leave the quantity at 4",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "A PATCH command increments the stored quantity by 1. It runs twice from quantity 2. What is the result without deduplication?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Each application adds one.",
+                "Consider the alternative “3”. That would require running it only once."
+            ],
+            "expectedResult": "4",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 6. Implement a PUT-style set-quantity operation that keeps the same final quantity on retry.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction putQuantity(int $requested): int\n{\n    if (false /* replace this condition */) {\n        throw new InvalidArgumentException('Quantity must be nonnegative');\n    }\n    return $requested;\n}\n\n$quantity = 2;\nforeach ([4, 4, -1, 0] as $requested) {\n    try {\n        $quantity = putQuantity($requested);\n    } catch (InvalidArgumentException $error) {\n        echo $error->getMessage(), PHP_EOL;\n    }\n    echo 'Quantity: ', $quantity, PHP_EOL;\n}\n",
+            "expected": "Quantity: 4\nQuantity: 4\nQuantity must be nonnegative\nQuantity: 4\nQuantity: 0",
+            "hint": "Read the request field as an absolute value rather than a delta.",
+            "answer": "The original condition is $requested < 0. The initial version finishes at 10. The corrected version finishes at 4.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction putQuantity(int $requested): int\n{\n    if ($requested < 0) {\n        throw new InvalidArgumentException('Quantity must be nonnegative');\n    }\n    return $requested;\n}\n\n$quantity = 2;\nforeach ([4, 4, -1, 0] as $requested) {\n    try {\n        $quantity = putQuantity($requested);\n    } catch (InvalidArgumentException $error) {\n        echo $error->getMessage(), PHP_EOL;\n    }\n    echo 'Quantity: ', $quantity, PHP_EOL;\n}\n"
+        },
+        {
+            "task": "What does 202 Accepted tell the caller?",
+            "hint": "Read the request field as an absolute value rather than a delta.",
+            "answer": "The server accepted the request for processing but has not promised completion A client can track completion through a separate resource or signal.",
+            "options": [
+                [
+                    "The server accepted the request for processing but has not promised completion",
+                    true,
+                    "A client can track completion through a separate resource or signal."
+                ],
+                [
+                    "The requested job already succeeded",
+                    false,
+                    "Acceptance is not completion."
+                ],
+                [
+                    "The client input was invalid",
+                    false,
+                    "Validation failure is a different outcome."
+                ]
+            ],
+            "context": "PUT /carts/7/quantity {\"quantity\":4}\nPOST /shipping/labels creates a new label\nThe first response may be lost after the server commits."
+        },
+        {
+            "task": "Quantity starts at 2. A PUT sets it to 5 but the reply is lost. The caller retries the same PUT. What quantity should storage contain?",
+            "hint": "Each application adds one.",
+            "answer": "Expect 5 after both requests. The operation sets the value rather than adding 5 on every attempt.",
+            "context": "PUT /carts/7/quantity {\"quantity\":4}\nPOST /shipping/labels creates a new label\nThe first response may be lost after the server commits."
+        }
+    ],
+    "points": [
+        "PUT replaces a resource representation, PATCH applies partial changes, and POST commonly creates or triggers work.",
+        "PUT is defined as idempotent; PATCH depends on the patch operation.",
+        "Use idempotency keys for retry-sensitive actions and document response semantics."
+    ]
+}

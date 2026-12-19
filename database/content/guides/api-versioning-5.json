@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QCVE78T5AJP2FEWCCHN",
+    "intro": "An API change must preserve what existing consumers read and what each field means. An additive change can introduce a new field while clients migrate.",
+    "prerequisite": "Write the request and response contract from the consumer’s perspective. Include a rejected request, a repeated request and a client running an older version.",
+    "previous": [
+        "rate-limiting-4",
+        "Review Rate limiting"
+    ],
+    "related": [
+        [
+            "cursor-pagination-6",
+            "Cursor pagination",
+            "Continue after the full pair of timestamp and ID without skipping tied rows."
+        ],
+        [
+            "api-filtering-and-sort-allowlists-7",
+            "API filtering and sort allowlists",
+            "Accept only the documented public fields and directions, then return a validated sort specification."
+        ],
+        [
+            "jwt-validation-8",
+            "JWT validation",
+            "Turn the report API’s deployment spec into an explicit validation policy."
+        ]
+    ],
+    "advanced": {
+        "How would you add amountCents when existing clients expect an integer total in cents?": "Keep total as the same integer value, add amountCents and test old and new consumers. Check whether consumer schemas accept extra properties. Remove the older field only through a documented compatibility and deprecation policy."
+    },
+    "ready": [
+        "Add amountCents and keep the original v1 total field with the same values and type.",
+        "How would you add amountCents when existing clients expect an integer total in cents?",
+        "What should happen before removing the v1 field?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Add amountCents and keep the original v1 total field with the same values and type.",
+            "label": "API versioning in practice",
+            "walkthrough": [
+                "The initial version has only amountCents. The corrected version has total and amountCents.",
+                "Make the new field additive for v1 clients."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which v1 response supports old and new consumers that allow additive fields?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "The current endpoint returns {\"price\": 700}, where price is integer cents. The new client wants {\"priceCents\": 700}.",
+            "walkthrough": [
+                "Old clients retain the same field while new clients can adopt the clearer name.",
+                "Consider the alternative “Replace price with priceCents immediately”. Old consumers can no longer find their expected field.",
+                "Which client assumption could make even an additive field incompatible? Rejection of unknown response fields. Strict consumer validation must be checked explicitly."
+            ],
+            "expectedResult": "Return both price and priceCents as integer cents",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What value should the old client still see at price?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Compatibility includes the old name, type, and unit.",
+                "Consider the alternative “7.00 as decimal dollars”. That changes the unit."
+            ],
+            "expectedResult": "700 as an integer",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 11. Add amountCents and keep the original v1 total field with the same values and type.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction invoiceV1(int $cents): array\n{\n    return ['total' => $cents, 'amountCents' => $cents];\n}\n\nforeach ([0, 1200] as $cents) {\n    $invoice = invoiceV1($cents);\n    if (true /* replace this condition */) {\n        throw new LogicException('Invoice contract changed');\n    }\n    echo json_encode($invoice, JSON_THROW_ON_ERROR), PHP_EOL;\n}\n",
+            "expected": "{\"total\":0,\"amountCents\":0}\n{\"total\":1200,\"amountCents\":1200}",
+            "hint": "Make the new field additive for v1 clients.",
+            "answer": "The original condition is $invoice['total'] !== $cents || $invoice['amountCents'] !== $cents. The initial version has only amountCents. The corrected version has total and amountCents.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction invoiceV1(int $cents): array\n{\n    return ['total' => $cents, 'amountCents' => $cents];\n}\n\nforeach ([0, 1200] as $cents) {\n    $invoice = invoiceV1($cents);\n    if ($invoice['total'] !== $cents || $invoice['amountCents'] !== $cents) {\n        throw new LogicException('Invoice contract changed');\n    }\n    echo json_encode($invoice, JSON_THROW_ON_ERROR), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "What should happen before removing the v1 field?",
+            "hint": "Make the new field additive for v1 clients.",
+            "answer": "Publish and validate a new contract with a migration window Consumers can upgrade and deprecation can be monitored.",
+            "options": [
+                [
+                    "Publish and validate a new contract with a migration window",
+                    true,
+                    "Consumers can upgrade and deprecation can be monitored."
+                ],
+                [
+                    "Remove the old field when tests for the new UI pass",
+                    false,
+                    "That only covers the newest consumer."
+                ],
+                [
+                    "Silently rename the field in storage and response",
+                    false,
+                    "Storage and public schema changes need different treatment."
+                ]
+            ],
+            "context": "The current endpoint returns {\"price\": 700}, where price is integer cents. The new client wants {\"priceCents\": 700}."
+        },
+        {
+            "task": "The v1 response returns {\"price\":700}. A new client reads priceCents. What assertion should stay in the v1 contract test?",
+            "hint": "Compatibility includes the old name, type, and unit.",
+            "answer": "Assert v1 still returns price as integer 700. Adding a new name for other consumers must preserve the v1 field name, value and type.",
+            "context": "The current endpoint returns {\"price\": 700}, where price is integer cents. The new client wants {\"priceCents\": 700}."
+        }
+    ],
+    "points": [
+        "Prefer an additive transition: introduce the new field while preserving the old contract.",
+        "Use an explicit API version when semantics must break, document deprecation and support windows, measure client usage and maintain contract tests for supported versions before removing fields.",
+        "Keep total as the same integer value, add amountCents and test old and new consumers."
+    ]
+}

@@ -1,0 +1,115 @@
+{
+    "source": "01M7K34QCHRF0048V83R7V0FWG",
+    "intro": "An API response is a contract with clients. Build the public representation from deliberately selected fields so it stays stable as internal records evolve.",
+    "prerequisite": "Write the request and response contract from the consumer’s perspective. Include a rejected request, a repeated request and a client running an older version.",
+    "related": [
+        [
+            "safe-updates-2",
+            "Safe updates",
+            "Reject an edit from version 1 when version 2 is already stored, while still allowing an edit based on version 2."
+        ],
+        [
+            "http-status-and-idempotency-3",
+            "HTTP status and idempotency",
+            "Implement a PUT-style set-quantity operation that keeps the same final quantity on retry."
+        ],
+        [
+            "rate-limiting-4",
+            "Rate limiting",
+            "Apply the report limit independently for each tenant and user."
+        ]
+    ],
+    "advanced": {
+        "Why should an order resource distinguish an omitted customer from a loaded null customer?": "Omission means the representation does not include that relationship. A loaded null means the relationship was checked and had no value. Keep internal status fields out of the response and use a stable error format at the API boundary.",
+        "Verification": "Return a stable order representation and preserve the difference between omitted and loaded relationships. The fixed response contains id and total only for the shown record."
+    },
+    "ready": [
+        "Return a stable order representation and preserve the difference between omitted and loaded relationships.",
+        "Why should an order resource distinguish an omitted customer from a loaded null customer?",
+        "Where should navigation information for a paginated list go?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Return a stable order representation and preserve the difference between omitted and loaded relationships.",
+            "label": "API resource and errors in practice",
+            "walkthrough": [
+                "The fixed response contains id and total only for the shown record.",
+                "Build a new response array rather than returning the record."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What belongs in the successful detail response?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "GET /orders/8 returns {id,total}. PATCH /orders/8 rejected a negative quantity. GET /orders lists paginated results.",
+            "walkthrough": [
+                "An explicit representation isolates clients from data-model changes.",
+                "Consider the alternative “Every field on the order model”. Internal fields are not automatically public contract fields.",
+                "What distinguishes the negative-quantity response from a successful resource response? A validation status and structured field errors. The client needs a machine-readable reason tied to the invalid field."
+            ],
+            "expectedResult": "The documented fields such as id and total",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "A list of items has been loaded and is empty. What should a documented loaded-items response return?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The field communicates that the relationship is known to be empty.",
+                "Consider the alternative “Always omit items”. Omission is reserved here for an unloaded relationship."
+            ],
+            "expectedResult": "items: []",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 11. Return a stable order representation and preserve the difference between omitted and loaded relationships.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction orderResource(array $record): array\n{\n    $resource = [\n        'id' => $record['id'],\n        'total_cents' => $record['total'],\n    ];\n\n    if (false /* replace this condition */) {\n        $resource['customer'] = $record['customer'] === null\n            ? null\n            : ['id' => $record['customer']['id']];\n    }\n\n    return $resource;\n}\n\n$order = ['id' => 8, 'total' => 900, 'workflowStatus' => 'ready'];\nforeach ([$order, $order + ['customer' => null], $order + ['customer' => ['id' => 3, 'name' => 'Demo']]] as $record) {\n    echo json_encode(orderResource($record), JSON_THROW_ON_ERROR), PHP_EOL;\n}\n",
+            "expected": "{\"id\":8,\"total_cents\":900}\n{\"id\":8,\"total_cents\":900,\"customer\":null}\n{\"id\":8,\"total_cents\":900,\"customer\":{\"id\":3}}",
+            "hint": "Build a new response array rather than returning the record.",
+            "answer": "The original condition is array_key_exists('customer', $record). The fixed response contains id and total only for the shown record.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction orderResource(array $record): array\n{\n    $resource = [\n        'id' => $record['id'],\n        'total_cents' => $record['total'],\n    ];\n\n    if (array_key_exists('customer', $record)) {\n        $resource['customer'] = $record['customer'] === null\n            ? null\n            : ['id' => $record['customer']['id']];\n    }\n\n    return $resource;\n}\n\n$order = ['id' => 8, 'total' => 900, 'workflowStatus' => 'ready'];\nforeach ([$order, $order + ['customer' => null], $order + ['customer' => ['id' => 3, 'name' => 'Demo']]] as $record) {\n    echo json_encode(orderResource($record), JSON_THROW_ON_ERROR), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "Where should navigation information for a paginated list go?",
+            "hint": "Build a new response array rather than returning the record.",
+            "answer": "In documented pagination links or metadata Clients can continue without guessing how the server paginates.",
+            "options": [
+                [
+                    "In documented pagination links or metadata",
+                    true,
+                    "Clients can continue without guessing how the server paginates."
+                ],
+                [
+                    "In each order’s identifier",
+                    false,
+                    "An ID identifies an order and should not carry list navigation."
+                ],
+                [
+                    "Only inside a server log",
+                    false,
+                    "A client cannot navigate from server-only logs."
+                ]
+            ],
+            "context": "GET /orders/8 returns {id,total}. PATCH /orders/8 rejected a negative quantity. GET /orders lists paginated results."
+        },
+        {
+            "task": "An order row has id, total, and internal workflowStatus. Which one assertion catches returning the persistence row directly?",
+            "hint": "The field communicates that the relationship is known to be empty.",
+            "answer": "Assert workflowStatus is absent from the public order representation. Its presence exposes an internal field outside the response contract.",
+            "context": "GET /orders/8 returns {id,total}. PATCH /orders/8 rejected a negative quantity. GET /orders lists paginated results."
+        }
+    ],
+    "points": [
+        "Use OrderResource with an explicit field allowlist and conditional relationships.",
+        "Return pagination data and links/meta, choose cursor pagination for suitable large ordered datasets, and return 422 with field errors for validation failures.",
+        "Document a stable error envelope and test the contract."
+    ]
+}

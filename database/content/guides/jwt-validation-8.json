@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QD4MQCAZ87PCB76B6W4",
+    "intro": "A JWT contains claims that a verifier can trust only after validating it for the intended application. Successful signature verification does not replace issuer, audience, and lifetime checks.",
+    "prerequisite": "Write the request and response contract from the consumer’s perspective. Include a rejected request, a repeated request and a client running an older version.",
+    "previous": [
+        "api-filtering-and-sort-allowlists-7",
+        "Review API filtering and sort allowlists"
+    ],
+    "related": [
+        [
+            "oauth2-and-oidc-9",
+            "OAuth2 and OIDC",
+            "Review a sign-in integration and map the identity and API access responsibilities to their intended token types."
+        ],
+        [
+            "openapi-contract-validation-in-ci",
+            "OpenAPI Contract Validation in CI",
+            "Catch a response field change to this site’s track catalog in CI."
+        ],
+        [
+            "graphql-fields-and-resource-policy",
+            "Scope access in a GraphQL invoice query",
+            "Trace field selection, current authorization and cost bounds."
+        ]
+    ],
+    "advanced": {
+        "A signature verifies for a token issued for another API. Should the reports API accept it?": "Reject it. Use a maintained verifier configured for the expected issuer, allowed algorithms, issuer-bound keys, reports audience and validity rules. Then check token type and report permissions. Test rejection cases separately from signature checks.",
+        "Verification": "Which fields and inputs should a maintained JWT library receive for this service? Configure expected issuer, audience, approved algorithms, trusted keys, and modest clock tolerance before validating. Obtain permission from a separate resource policy after verification."
+    },
+    "ready": [
+        "Turn the report API’s deployment spec into an explicit validation policy.",
+        "A signature verifies for a token issued for another API. Should the reports API accept it?",
+        "What makes expiry tests repeatable?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Turn the report API’s deployment spec into an explicit validation policy.",
+            "label": "JWT validation in practice",
+            "walkthrough": [
+                "Acceptance requires a trusted signature, expected issuer, intended audience, and valid lifetime, followed by resource authorization.",
+                "List what a signature proves and what application-specific restrictions remain."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Why should the API require its own audience?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A verifier for a scheduling API uses the trusted corporate key set. Approved test fixtures have outcome markers for signature, issuer, audience, and expiry.",
+            "walkthrough": [
+                "Signature validity does not identify the intended service.",
+                "Consider the alternative “The audience contains the private signing key”. It is a claim about recipients.",
+                "Which algorithm policy should the verifier use? The application’s approved verifier configuration. Acceptance should follow trusted policy."
+            ],
+            "expectedResult": "A credential must be intended for the receiver deciding whether to accept it",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "The integration report says signature valid, issuer matches, audience matches, and expired beyond tolerance. What should happen?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "All required checks must pass.",
+                "Consider the alternative “Accept because the signature is good”. An expired credential fails the acceptance policy."
+            ],
+            "expectedResult": "Reject the credential",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What makes expiry tests repeatable?",
+            "hint": "List what a signature proves and what application-specific restrictions remain.",
+            "answer": "A controlled test clock and documented tolerance The test can pick exact instants around the expiry boundary.",
+            "options": [
+                [
+                    "A controlled test clock and documented tolerance",
+                    true,
+                    "The test can pick exact instants around the expiry boundary."
+                ],
+                [
+                    "Waiting until a real token expires during tests",
+                    false,
+                    "That introduces timing dependence."
+                ],
+                [
+                    "Removing expiry validation in every run",
+                    false,
+                    "That would skip the behavior being tested."
+                ]
+            ],
+            "context": "A verifier for a scheduling API uses the trusted corporate key set. Approved test fixtures have outcome markers for signature, issuer, audience, and expiry."
+        },
+        {
+            "task": "The deployment spec names reports-api as the required audience. A valid signed token names billing-api only. What does the verifier do?",
+            "hint": "All required checks must pass.",
+            "answer": "Reject the token before processing the reports request.",
+            "context": "A verifier for a scheduling API uses the trusted corporate key set. Approved test fixtures have outcome markers for signature, issuer, audience, and expiry."
+        }
+    ],
+    "points": [
+        "Verify the signature with a trusted key and allowed algorithm, then validate issuer, audience, expiry and applicable time claims with controlled clock skew.",
+        "Treat roles as claims subject to current authorization policy, protect tokens and define revocation/rotation.",
+        "Never trust a decoded unsigned payload or allow the token to choose arbitrary verification behavior."
+    ]
+}

@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QD07DAZQKQJ9R4DBBYS",
+    "intro": "A public API can expose friendly sort names without exposing storage names. An explicit mapping makes available sorts predictable and keeps identifiers separate from input values.",
+    "prerequisite": "Write the request and response contract from the consumer’s perspective. Include a rejected request, a repeated request and a client running an older version.",
+    "previous": [
+        "cursor-pagination-6",
+        "Review Cursor pagination"
+    ],
+    "related": [
+        [
+            "jwt-validation-8",
+            "JWT validation",
+            "Turn the report API’s deployment spec into an explicit validation policy."
+        ],
+        [
+            "oauth2-and-oidc-9",
+            "OAuth2 and OIDC",
+            "Review a sign-in integration and map the identity and API access responsibilities to their intended token types."
+        ],
+        [
+            "openapi-contract-validation-in-ci",
+            "OpenAPI Contract Validation in CI",
+            "Catch a response field change to this site’s track catalog in CI."
+        ]
+    ],
+    "advanced": {
+        "How should a report endpoint turn a user-supplied sort into a query builder call?": "Lookup the public sort field in a fixed mapping and check the direction. Pass only the resulting approved identifier and keyword to the builder. Return a validation error for unsupported fields and bind filter values."
+    },
+    "ready": [
+        "Accept only the documented public fields and directions, then return a validated sort specification.",
+        "How should a report endpoint turn a user-supplied sort into a query builder call?",
+        "What else should a multi-tenant directory keep in every query?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Accept only the documented public fields and directions, then return a validated sort specification.",
+            "label": "API filtering and sort allowlists in practice",
+            "walkthrough": [
+                "The initial version returns recent. The corrected version returns created_at.",
+                "Use an allowlist keyed by public labels."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "How should sort=recent be interpreted?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An account directory supports sort=name or sort=recent, direction=asc or desc, and an optional city filter.",
+            "walkthrough": [
+                "That decouples the public API from the storage representation.",
+                "Consider the alternative “As any storage field the client picks”. The API contract exposes a bounded set of choices.",
+                "Which values should be bound separately from the query structure? Filter values such as the selected city. The value is data, while the server controls column and operator selection."
+            ],
+            "expectedResult": "Through a predefined mapping from recent to a known storage field",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "The client asks for a sort name outside the documented set. What should the validated endpoint do?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The input cannot be mapped to an allowed sort.",
+                "Consider the alternative “Choose an unrelated internal field”. That makes the interface unpredictable."
+            ],
+            "expectedResult": "Return the documented validation error",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 7. Accept only the documented public fields and directions, then return a validated sort specification.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction sortSpec(string $field, string $direction): array\n{\n    $columns = ['recent' => 'created_at', 'amount' => 'amount_cents'];\n    if (false /* replace this condition */) {\n        throw new InvalidArgumentException('Unsupported sort');\n    }\n    return ['column' => $columns[$field], 'direction' => $direction];\n}\n\nforeach ([['recent', 'desc'], ['amount', 'asc'], ['internal', 'asc'], ['recent', 'sideways']] as [$field, $direction]) {\n    try {\n        echo json_encode(sortSpec($field, $direction), JSON_THROW_ON_ERROR), PHP_EOL;\n    } catch (InvalidArgumentException $error) {\n        echo $error->getMessage(), PHP_EOL;\n    }\n}\n",
+            "expected": "{\"column\":\"created_at\",\"direction\":\"desc\"}\n{\"column\":\"amount_cents\",\"direction\":\"asc\"}\nUnsupported sort\nUnsupported sort",
+            "hint": "Use an allowlist keyed by public labels.",
+            "answer": "The original condition is !isset($columns[$field]) || !in_array($direction, ['asc', 'desc'], true). The initial version returns recent. The corrected version returns created_at.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction sortSpec(string $field, string $direction): array\n{\n    $columns = ['recent' => 'created_at', 'amount' => 'amount_cents'];\n    if (!isset($columns[$field]) || !in_array($direction, ['asc', 'desc'], true)) {\n        throw new InvalidArgumentException('Unsupported sort');\n    }\n    return ['column' => $columns[$field], 'direction' => $direction];\n}\n\nforeach ([['recent', 'desc'], ['amount', 'asc'], ['internal', 'asc'], ['recent', 'sideways']] as [$field, $direction]) {\n    try {\n        echo json_encode(sortSpec($field, $direction), JSON_THROW_ON_ERROR), PHP_EOL;\n    } catch (InvalidArgumentException $error) {\n        echo $error->getMessage(), PHP_EOL;\n    }\n}\n"
+        },
+        {
+            "task": "What else should a multi-tenant directory keep in every query?",
+            "hint": "Use an allowlist keyed by public labels.",
+            "answer": "The server-derived tenant scope Filtering and sorting cannot change which records the principal may see.",
+            "options": [
+                [
+                    "The server-derived tenant scope",
+                    true,
+                    "Filtering and sorting cannot change which records the principal may see."
+                ],
+                [
+                    "Sort direction as the tenant identity",
+                    false,
+                    "Sort direction has no authorization meaning."
+                ],
+                [
+                    "Only the most recently created rows globally",
+                    false,
+                    "That loses the requested record boundary."
+                ]
+            ],
+            "context": "An account directory supports sort=name or sort=recent, direction=asc or desc, and an optional city filter."
+        },
+        {
+            "task": "The endpoint publishes sort keys name and created. What should happen if a caller asks for internal_notes?",
+            "hint": "The input cannot be mapped to an allowed sort.",
+            "answer": "Reject the unsupported sort key before constructing the query. Add a control request for name that uses the approved mapping.",
+            "context": "An account directory supports sort=name or sort=recent, direction=asc or desc, and an optional city filter."
+        }
+    ],
+    "points": [
+        "Map allowed public sort/filter names to known columns and operators.",
+        "Validate directions, types, lengths and page size, parameterize values, enforce tenant scope and index supported queries.",
+        "Reject arbitrary SQL fragments and expensive unsupported combinations; test malicious and oversized input."
+    ]
+}

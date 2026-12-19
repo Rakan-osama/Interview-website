@@ -1,0 +1,119 @@
+{
+    "source": "01M9369ND5ZVABHF5WXVNG87E9",
+    "intro": "An OpenAPI description states what requests and responses consumers can rely on. A description can be syntactically valid while the implementation still returns incompatible data. Check the specification and verify real responses from a running application.",
+    "prerequisite": "Write the request and response contract from the consumer’s perspective. Include a rejected request, a repeated request and a client running an older version.",
+    "previous": [
+        "oauth2-and-oidc-9",
+        "Review OAuth2 and OIDC"
+    ],
+    "related": [
+        [
+            "graphql-fields-and-resource-policy",
+            "Scope access in a GraphQL invoice query",
+            "Trace field selection, current authorization and cost bounds."
+        ],
+        [
+            "rpc-deadlines-and-retries",
+            "Budget a typed RPC call",
+            "Pass remaining deadline and distinguish a read retry from mutation recovery."
+        ],
+        [
+            "http-representation-negotiation",
+            "Negotiate a response representation",
+            "Use Accept, Content-Type and Vary consistently for a report resource."
+        ]
+    ],
+    "advanced": {
+        "Would a contract test catch an accidental change from slug to path in the track catalog?": "Yes, if slug is required in the response schema and the test validates an actual or representative response. Keep an accepted fixture and a negative case. A status code check alone cannot detect the field change.",
+        "Verification": "Design two distinct CI checks for the track catalog API and name what each check proves. Validate the OpenAPI document for valid structure and references. Run the authenticated catalog operation in a fixture environment and match status, JSON content type, and the actual response schema including required slug and lessons."
+    },
+    "ready": [
+        "Catch a response field change to this site’s track catalog in CI.",
+        "Would a contract test catch an accidental change from slug to path in the track catalog?",
+        "Where does required: [slug] belong for this contract?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Catch a response field change to this site’s track catalog in CI.",
+            "label": "OpenAPI Contract Validation in CI in practice",
+            "walkthrough": [
+                "Both descriptions can parse, but the actual response without the required slug fails the contract check.",
+                "A declared property is not required by default. A valid description can also describe an endpoint that behaves differently from its specification."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Why did the specification lint pass despite the missing slug in the service response?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "GET /api/v1/tracks promises data items with a required string slug and array lessons. A refactor returns path instead of slug. The specification lint passes and the test only checks HTTP 200.",
+            "walkthrough": [
+                "The description and application execution provide different evidence.",
+                "Consider the alternative “A 200 response guarantees every documented response field.”. HTTP status alone does not validate a schema.",
+                "Which validation would catch an integer slug? Validate the actual successful response against the operation schema. A required type constrains the actual value."
+            ],
+            "expectedResult": "It validated the description, without comparing the live response to the schema.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should the provider do if existing clients still read slug?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The provider honors the published response contract during migration.",
+                "Consider the alternative “Delete slug and update the description in the same commit.”. That can break consumers using the prior contract."
+            ],
+            "expectedResult": "Keep slug while adding a deliberate migration path for the new field.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 23. Catch a response field change to this site’s track catalog in CI.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nconst TRACK_RESPONSE_SCHEMA = [\n    'type' => 'object',\n    'required' => ['data'],\n    'properties' => [\n        'data' => [\n            'type' => 'array',\n            'items' => [\n                'type' => 'object',\n                'required' => ['slug'],\n                'properties' => ['slug' => ['type' => 'string']],\n            ],\n        ],\n    ],\n];\n\n// Focused check for this fixture. Full contract tests should use a schema validator.\nfunction trackSlugMatches(array $body): bool\n{\n    $itemSchema = TRACK_RESPONSE_SCHEMA['properties']['data']['items'];\n    if (true /* replace this condition */) {\n        return false;\n    }\n    foreach ($body['data'] as $item) {\n        foreach ($itemSchema['required'] as $key) {\n            if (!is_array($item) || !array_key_exists($key, $item)) {\n                return false;\n            }\n            if ($itemSchema['properties'][$key]['type'] === 'string' && !is_string($item[$key])) {\n                return false;\n            }\n        }\n    }\n    return true;\n}\n\nforeach ([\n    ['data' => [['slug' => 'laravel-routing']]],\n    ['data' => [['path' => 'laravel-routing']]],\n    ['data' => [['slug' => 7]]],\n] as $body) {\n    echo trackSlugMatches($body) ? 'Accepted' : 'Contract mismatch', PHP_EOL;\n}\n",
+            "expected": "Accepted\nContract mismatch\nContract mismatch",
+            "hint": "A declared property is not required by default. A valid description can also describe an endpoint that behaves differently from its specification.",
+            "answer": "The original condition is !isset($body['data']) || !is_array($body['data']) || !array_is_list($body['data']). Both descriptions can parse, but the actual response without the required slug fails the contract check.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nconst TRACK_RESPONSE_SCHEMA = [\n    'type' => 'object',\n    'required' => ['data'],\n    'properties' => [\n        'data' => [\n            'type' => 'array',\n            'items' => [\n                'type' => 'object',\n                'required' => ['slug'],\n                'properties' => ['slug' => ['type' => 'string']],\n            ],\n        ],\n    ],\n];\n\n// Focused check for this fixture. Full contract tests should use a schema validator.\nfunction trackSlugMatches(array $body): bool\n{\n    $itemSchema = TRACK_RESPONSE_SCHEMA['properties']['data']['items'];\n    if (!isset($body['data']) || !is_array($body['data']) || !array_is_list($body['data'])) {\n        return false;\n    }\n    foreach ($body['data'] as $item) {\n        foreach ($itemSchema['required'] as $key) {\n            if (!is_array($item) || !array_key_exists($key, $item)) {\n                return false;\n            }\n            if ($itemSchema['properties'][$key]['type'] === 'string' && !is_string($item[$key])) {\n                return false;\n            }\n        }\n    }\n    return true;\n}\n\nforeach ([\n    ['data' => [['slug' => 'laravel-routing']]],\n    ['data' => [['path' => 'laravel-routing']]],\n    ['data' => [['slug' => 7]]],\n] as $body) {\n    echo trackSlugMatches($body) ? 'Accepted' : 'Contract mismatch', PHP_EOL;\n}\n"
+        },
+        {
+            "task": "Where does required: [slug] belong for this contract?",
+            "hint": "A declared property is not required by default. A valid description can also describe an endpoint that behaves differently from its specification.",
+            "answer": "On the schema for each object inside data. It applies to the object with the slug property.",
+            "options": [
+                [
+                    "On the schema for each object inside data.",
+                    true,
+                    "It applies to the object with the slug property."
+                ],
+                [
+                    "On the top-level response object next to data.",
+                    false,
+                    "Slug is nested inside a data item."
+                ],
+                [
+                    "On the string schema for slug itself.",
+                    false,
+                    "Required applies to property names on an enclosing object."
+                ]
+            ],
+            "context": "GET /api/v1/tracks promises data items with a required string slug and array lessons. A refactor returns path instead of slug. The specification lint passes and the test only checks HTTP 200."
+        },
+        {
+            "task": "The contract defines track.id as an integer. A candidate response returns \"42\" as a JSON string. What outcome should schema validation have?",
+            "hint": "The provider honors the published response contract during migration.",
+            "answer": "Fail the build's contract check because a string does not satisfy the integer schema.",
+            "context": "GET /api/v1/tracks promises data items with a required string slug and array lessons. A refactor returns path instead of slug. The specification lint passes and the test only checks HTTP 200."
+        }
+    ],
+    "points": [
+        "A response contract names the status, media type, and acceptable payload for a particular operation.",
+        "Verify the description as a document and exercise the provider in a test environment to verify it produces matching responses.",
+        "Both descriptions can parse, but the actual response without the required slug fails the contract check."
+    ]
+}

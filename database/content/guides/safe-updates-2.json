@@ -1,0 +1,114 @@
+{
+    "source": "01M7K34QCM98CETH1XMRPNG475",
+    "intro": "Optimistic concurrency detects a stale edit using an expected version. The version comparison and write must occur in the same database statement or protected transaction.",
+    "prerequisite": "Write the request and response contract from the consumer’s perspective. Include a rejected request, a repeated request and a client running an older version.",
+    "previous": [
+        "api-resource-and-errors-1",
+        "Review API resource and errors"
+    ],
+    "related": [
+        [
+            "http-status-and-idempotency-3",
+            "HTTP status and idempotency",
+            "Implement a PUT-style set-quantity operation that keeps the same final quantity on retry."
+        ],
+        [
+            "rate-limiting-4",
+            "Rate limiting",
+            "Apply the report limit independently for each tenant and user."
+        ],
+        [
+            "api-versioning-5",
+            "API versioning",
+            "Add amountCents and keep the original v1 total field with the same values and type."
+        ]
+    ],
+    "advanced": {
+        "Two clients edit the same task. Why is checking its version in a separate read insufficient?": "The row can change between the read and the write. Put the row ID, authorization scope and expected version into the guarded update. For an HTTP If-Match precondition, use 412 on failure. An application-defined version conflict can use 409."
+    },
+    "ready": [
+        "Reject an edit from version 1 when version 2 is already stored, while still allowing an edit based on version 2.",
+        "Two clients edit the same task. Why is checking its version in a separate read insufficient?",
+        "What can the client do after learning its version is stale?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Reject an edit from version 1 when version 2 is already stored, while still allowing an edit based on version 2.",
+            "label": "Safe updates in practice",
+            "walkthrough": [
+                "The initial version overwrites Blue with Green. The corrected version keeps Blue after the stale update.",
+                "Add version to the WHERE clause and bind the expected value."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What must remain atomic?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "sql",
+            "content": "UPDATE documents SET title = ?, version = version + 1 WHERE id = ? AND version = ?;\nThe client includes an If-Match header derived from its last read.",
+            "walkthrough": [
+                "A detached comparison leaves a window in which another write can occur.",
+                "Consider the alternative “Reading the title and drawing the edit form”. Those operations may occur long before the write.",
+                "What HTTP status is appropriate if If-Match evaluates false? 412 Precondition Failed. The client supplied a request precondition that no longer holds."
+            ],
+            "expectedResult": "Comparing the expected version and updating the record",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "Version 8 is stored and the predicate expects version 7. How many rows does the UPDATE match?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The expected version differs.",
+                "Consider the alternative “One”. The ID alone is insufficient to match."
+            ],
+            "expectedResult": "Zero",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What can the client do after learning its version is stale?",
+            "hint": "Add version to the WHERE clause and bind the expected value.",
+            "answer": "Reload the current representation and reconcile the intended edit A conditional retry should use an informed merge or user decision.",
+            "options": [
+                [
+                    "Reload the current representation and reconcile the intended edit",
+                    true,
+                    "A conditional retry should use an informed merge or user decision."
+                ],
+                [
+                    "Discard the precondition and overwrite immediately",
+                    false,
+                    "That risks losing someone else’s edit."
+                ],
+                [
+                    "Repeat the same precondition indefinitely",
+                    false,
+                    "The stale version cannot become current through retries alone."
+                ]
+            ],
+            "context": "",
+            "evidence": "UPDATE documents SET title = ?, version = version + 1 WHERE id = ? AND version = ?;\nThe client includes an If-Match header derived from its last read.",
+            "language": "sql"
+        },
+        {
+            "task": "Two callers read version 7. The first update commits version 8. What must happen when the second caller submits version 7?",
+            "hint": "The expected version differs.",
+            "answer": "Reject the stale update with the endpoint’s precondition-failure response. Assert version 8 and the first update’s fields remain intact.",
+            "context": "",
+            "evidence": "UPDATE documents SET title = ?, version = version + 1 WHERE id = ? AND version = ?;\nThe client includes an If-Match header derived from its last read.",
+            "language": "sql"
+        }
+    ],
+    "points": [
+        "Return a version or ETag.",
+        "Require the client to submit the expected version or If-Match, then atomically update only if it matches and increment the version.",
+        "Reject a stale version with 409, or 412 for a failed If-Match precondition, and let the client reconcile."
+    ]
+}
