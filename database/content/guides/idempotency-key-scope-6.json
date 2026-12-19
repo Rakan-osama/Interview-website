@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QEXXY7BMH6V6JMQQY6H",
+    "intro": "Make the logical operation durable at the first accepted request. Scope the idempotency key to the authorized caller and operation, compare a canonical fingerprint, and return the existing identity for matching retries.",
+    "prerequisite": "Draw the two competing transactions on separate timelines. Mark the first durable decision and what a retry observes if the response disappears.",
+    "previous": [
+        "reservation-expiry-5",
+        "Review Reservation expiry"
+    ],
+    "related": [
+        [
+            "ledger-consistency-7",
+            "Ledger consistency",
+            "Keep both charge and refund entries and derive their net amount."
+        ],
+        [
+            "reservation-expiry-5",
+            "Reservation expiry",
+            "Decide how to handle a verified late payment when its old stock allocation has been released."
+        ],
+        [
+            "out-of-order-events-4",
+            "Out-of-order events",
+            "Maintain the last applied provider version and ignore a stale state message."
+        ]
+    ],
+    "advanced": {
+        "What happens when the same key is submitted by a different actor or with a different quantity?": "Different actors have separate key namespaces for this API. The same actor and operation can replay only matching input. Return a conflict on mismatch and keep the first result. State the retention policy so clients know the retry window."
+    },
+    "ready": [
+        "Scope one logical create operation to its actor and replay only the same submitted quantity.",
+        "What happens when the same key is submitted by a different actor or with a different quantity?",
+        "What coordinates two simultaneous first requests on different workers?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Scope one logical create operation to its actor and replay only the same submitted quantity.",
+            "label": "Idempotency key scope in practice",
+            "walkthrough": [
+                "The initial version refuses the second actor’s valid request. The corrected version creates independent results.",
+                "Make the storage key match the scope of the caller-facing guarantee."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What scope should the uniqueness constraint represent?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Two tenants independently send key X for invoice creation. Later the first tenant repeats X with a changed amount.",
+            "walkthrough": [
+                "Independent callers and operation types must not collide.",
+                "Consider the alternative “Only the supplied text”. That merges unrelated callers.",
+                "How should reused X with a changed amount behave? Return the documented conflict for mismatched payload. Replaying a prior result would hide the incompatible request."
+            ],
+            "expectedResult": "The authenticated actor or tenant plus operation and key",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "The original is still running. What should an identical retry receive?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The original logical operation is still unresolved.",
+                "Consider the alternative “A second independent creation”. That defeats idempotency."
+            ],
+            "expectedResult": "The documented pending response or reference to the same operation",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 6. Scope one logical create operation to its actor and replay only the same submitted quantity.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction createItem(array &$operations, int $actor, string $key, int $quantity): string\n{\n    if (true /* replace this condition */) {\n        throw new InvalidArgumentException('Invalid create request');\n    }\n    $scope = json_encode(['create-item', $actor, $key], JSON_THROW_ON_ERROR);\n    if (isset($operations[$scope])) {\n        $old = $operations[$scope];\n\n        return $old['quantity'] === $quantity ? $old['id'] : 'Conflict';\n    }\n    $id = 'item-'.(count($operations) + 1);\n    $operations[$scope] = ['id' => $id, 'quantity' => $quantity];\n\n    return $id;\n}\n\n$operations = [];\nforeach ([[1, 2], [1, 2], [1, 3], [2, 3]] as [$actor, $quantity]) {\n    echo createItem($operations, $actor, 'same-key', $quantity), PHP_EOL;\n}\n",
+            "expected": "item-1\nitem-1\nConflict\nitem-2",
+            "hint": "Make the storage key match the scope of the caller-facing guarantee.",
+            "answer": "The original condition is $quantity <= 0 || $key === ''. The initial version refuses the second actor’s valid request. The corrected version creates independent results.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction createItem(array &$operations, int $actor, string $key, int $quantity): string\n{\n    if ($quantity <= 0 || $key === '') {\n        throw new InvalidArgumentException('Invalid create request');\n    }\n    $scope = json_encode(['create-item', $actor, $key], JSON_THROW_ON_ERROR);\n    if (isset($operations[$scope])) {\n        $old = $operations[$scope];\n\n        return $old['quantity'] === $quantity ? $old['id'] : 'Conflict';\n    }\n    $id = 'item-'.(count($operations) + 1);\n    $operations[$scope] = ['id' => $id, 'quantity' => $quantity];\n\n    return $id;\n}\n\n$operations = [];\nforeach ([[1, 2], [1, 2], [1, 3], [2, 3]] as [$actor, $quantity]) {\n    echo createItem($operations, $actor, 'same-key', $quantity), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "What coordinates two simultaneous first requests on different workers?",
+            "hint": "Make the storage key match the scope of the caller-facing guarantee.",
+            "answer": "A durable atomic claim protected by uniqueness Both workers must observe one logical operation.",
+            "options": [
+                [
+                    "A durable atomic claim protected by uniqueness",
+                    true,
+                    "Both workers must observe one logical operation."
+                ],
+                [
+                    "An application-local array",
+                    false,
+                    "Each worker has its own memory."
+                ],
+                [
+                    "Potentially different random delays",
+                    false,
+                    "Timing does not guarantee exclusivity."
+                ]
+            ],
+            "context": "Two tenants independently send key X for invoice creation. Later the first tenant repeats X with a changed amount."
+        },
+        {
+            "task": "The same user submits the same operation key for quantity 2 and later quantity 3. Should the second request replay the first result?",
+            "hint": "The original logical operation is still unresolved.",
+            "answer": "No. Treat a different quantity as a conflicting reuse of that key.",
+            "context": "Two tenants independently send key X for invoice creation. Later the first tenant repeats X with a changed amount."
+        }
+    ],
+    "points": [
+        "Scope keys by actor and operation, persist a request fingerprint and unique constraint, and reject reuse with a different payload.",
+        "Handle simultaneous first requests atomically, replay a completed result and expose a safe pending state.",
+        "Define retention and provider-key mapping; do not store sensitive payloads unnecessarily."
+    ]
+}

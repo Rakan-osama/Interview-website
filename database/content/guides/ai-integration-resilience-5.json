@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QH6Z5ZQ7KS9BM4YKEGT",
+    "intro": "An AI integration crosses a third-party boundary. An HTTP success and valid JSON do not establish that the returned data matches the application contract.",
+    "prerequisite": "Treat a suggestion as an unverified change. Compare against an independent fixture and examine the diff for changes to input handling, trust boundaries and failure behavior.",
+    "previous": [
+        "untrusted-repository-instructions-4",
+        "Review Untrusted repository instructions"
+    ],
+    "related": [
+        [
+            "untrusted-repository-instructions-4",
+            "Untrusted repository instructions",
+            "Handle a diagnostic note that requests access outside the authorized debugging scope."
+        ],
+        [
+            "ai-generated-tests-3",
+            "AI-generated tests",
+            "Make the test detect a pricing change that applies a discount twice."
+        ],
+        [
+            "use-ai-responsibly-2",
+            "Use AI responsibly",
+            "Choose the next step after an assistant suggests a caching package for a slow endpoint."
+        ]
+    ],
+    "advanced": {
+        "How should the app handle a response that contains valid JSON but a numeric summary?": "The result fails the contract. Return an explicit unavailable state and ensure downstream code does not store or display invalid data as a summary. Apply provider timeouts and bounded retry policies separately from local shape validation."
+    },
+    "ready": [
+        "Treat malformed replies or replies with the wrong result shape as unavailable.",
+        "How should the app handle a response that contains valid JSON but a numeric summary?",
+        "What does queueing slow jobs help with?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Treat malformed replies or replies with the wrong result shape as unavailable.",
+            "label": "AI integration resilience in practice",
+            "walkthrough": [
+                "The initial version accepts an invalid summary. The corrected version reports the result unavailable.",
+                "Check the type and content of the required summary field."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which response can the app treat as a valid result?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A summarizer endpoint expects {\"summary\": string}. Its provider may time out, send invalid JSON, or reply successfully with an unexpected field.",
+            "walkthrough": [
+                "Transport and contract validation are separate.",
+                "Consider the alternative “Any successful HTTP response”. The body can still be unsuitable.",
+                "Which limit bounds how long a single request waits? An explicit request deadline. The application should decide how long it may occupy resources."
+            ],
+            "expectedResult": "A parsed reply that passes the declared shape and content checks",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "The provider returns HTTP 200 with {\"summary\":12}. What should the boundary do under this contract?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The summary must be a string.",
+                "Consider the alternative “Publish 12 as a summary automatically”. That changes the promised format."
+            ],
+            "expectedResult": "Reject it as invalid output",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 11. Treat malformed replies or replies with the wrong result shape as unavailable.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction acceptedSummary(string $reply): ?array\n{\n    try {\n        $value = json_decode($reply, false, 16, JSON_THROW_ON_ERROR);\n    } catch (JsonException) {\n        return null;\n    }\n    if (false /* replace this condition */) {\n        return null;\n    }\n    $summary = trim($value->summary);\n\n    return $summary === '' ? null : ['summary' => $summary];\n}\n\nforeach (['{\"summary\":42}', '{\"summary\":\" \"}', '{\"summary\":', '[]', '{\"summary\":\" Ready \"}'] as $reply) {\n    $result = acceptedSummary($reply);\n    echo $result === null ? 'Unavailable' : json_encode($result, JSON_THROW_ON_ERROR), PHP_EOL;\n}\n",
+            "expected": "Unavailable\nUnavailable\nUnavailable\nUnavailable\n{\"summary\":\"Ready\"}",
+            "hint": "Check the type and content of the required summary field.",
+            "answer": "The original condition is !$value instanceof stdClass || !is_string($value->summary ?? null). The initial version accepts an invalid summary. The corrected version reports the result unavailable.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction acceptedSummary(string $reply): ?array\n{\n    try {\n        $value = json_decode($reply, false, 16, JSON_THROW_ON_ERROR);\n    } catch (JsonException) {\n        return null;\n    }\n    if (!$value instanceof stdClass || !is_string($value->summary ?? null)) {\n        return null;\n    }\n    $summary = trim($value->summary);\n\n    return $summary === '' ? null : ['summary' => $summary];\n}\n\nforeach (['{\"summary\":42}', '{\"summary\":\" \"}', '{\"summary\":', '[]', '{\"summary\":\" Ready \"}'] as $reply) {\n    $result = acceptedSummary($reply);\n    echo $result === null ? 'Unavailable' : json_encode($result, JSON_THROW_ON_ERROR), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "What does queueing slow jobs help with?",
+            "hint": "Check the type and content of the required summary field.",
+            "answer": "Decoupling background work from a short user request The API can report pending instead of blocking indefinitely.",
+            "options": [
+                [
+                    "Decoupling background work from a short user request",
+                    true,
+                    "The API can report pending instead of blocking indefinitely."
+                ],
+                [
+                    "Making every provider response trustworthy",
+                    false,
+                    "Queued responses still need validation."
+                ],
+                [
+                    "Eliminating the need for failure states",
+                    false,
+                    "Background work can still fail."
+                ]
+            ],
+            "context": "A summarizer endpoint expects {\"summary\": string}. Its provider may time out, send invalid JSON, or reply successfully with an unexpected field."
+        },
+        {
+            "task": "A consumer expects a JSON list of finding objects and receives a JSON string. What state should the UI display?",
+            "hint": "The summary must be a string.",
+            "answer": "Treat the result as unavailable or invalid according to the contract. Do not treat the string as a finding list.",
+            "context": "A summarizer endpoint expects {\"summary\": string}. Its provider may time out, send invalid JSON, or reply successfully with an unexpected field."
+        }
+    ],
+    "points": [
+        "Set request deadlines, input/output limits and per-user quotas.",
+        "Validate structured output against a schema, treat generated text as untrusted, redact sensitive input and queue slow work.",
+        "Retry only appropriate transient failures with bounded backoff, track cost/latency and offer a safe fallback without granting the model authority over actions."
+    ]
+}

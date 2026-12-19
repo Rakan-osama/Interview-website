@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QH0T07CAP8415S5FV6F",
+    "intro": "A test oracle defines what should happen independently of what the implementation currently does. A test that computes both sides with the same code can agree with a defect.",
+    "prerequisite": "Treat a suggestion as an unverified change. Compare against an independent fixture and examine the diff for changes to input handling, trust boundaries and failure behavior.",
+    "previous": [
+        "use-ai-responsibly-2",
+        "Review Use AI responsibly"
+    ],
+    "related": [
+        [
+            "untrusted-repository-instructions-4",
+            "Untrusted repository instructions",
+            "Handle a diagnostic note that requests access outside the authorized debugging scope."
+        ],
+        [
+            "ai-integration-resilience-5",
+            "AI integration resilience",
+            "Treat malformed replies or replies with the wrong result shape as unavailable."
+        ],
+        [
+            "use-ai-responsibly-2",
+            "Use AI responsibly",
+            "Choose the next step after an assistant suggests a caching package for a slow endpoint."
+        ]
+    ],
+    "advanced": {
+        "How can you tell whether a generated discount test would catch applying the discount twice?": "Use explicit expected prices. Evaluate a double-discount mutation and verify that the assertion rejects it. Keep assertions independent of the implementation under test, and include meaningful boundaries."
+    },
+    "ready": [
+        "Make the test detect a pricing change that applies a discount twice.",
+        "How can you tell whether a generated discount test would catch applying the discount twice?",
+        "What does injecting a simple known defect tell you?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Make the test detect a pricing change that applies a discount twice.",
+            "label": "AI-generated tests in practice",
+            "walkthrough": [
+                "The initial version accepts the mutant. The corrected version rejects the mutant while accepting the correct function.",
+                "Write the expected result directly from 1000 minus one 100 discount."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What does the shown comparison establish for a deterministic implementation?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A generated test executes total() twice with the same order and compares the two return values. Requirement: total includes a fee exactly once.",
+            "walkthrough": [
+                "It does not establish the fee was calculated correctly.",
+                "Consider the alternative “The fee is applied exactly once”. The expected side repeats the same logic.",
+                "Where should the expected total come from? An independently derived result for a known fixture. The expected value should follow the requirement rather than the subject."
+            ],
+            "expectedResult": "The same input produces the same result",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "The correct total is 1,050, but a mutant returns 1,100 twice. What happens to the generated test?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The two actual results are identical.",
+                "Consider the alternative “It fails because the fixture knows 1,050”. The test never uses that independent value."
+            ],
+            "expectedResult": "It passes",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 7. Make the test detect a pricing change that applies a discount twice.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction matchesContract(callable $applyDiscount): bool\n{\n    foreach ([[1000, 900], [100, 0], [50, 0]] as [$input, $expected]) {\n        if (false /* replace this condition */) {\n            return false;\n        }\n    }\n\n    return true;\n}\n\n$correct = static fn (int $amount): int => max(0, $amount - 100);\n$doubleDiscount = static fn (int $amount): int => max(0, $amount - 200);\necho matchesContract($correct) ? 'Correct passes' : 'Correct rejected', PHP_EOL;\necho matchesContract($doubleDiscount) ? 'Fault survived' : 'Fault detected', PHP_EOL;\n",
+            "expected": "Correct passes\nFault detected",
+            "hint": "Write the expected result directly from 1000 minus one 100 discount.",
+            "answer": "The original condition is $applyDiscount($input) !== $expected. The initial version accepts the mutant. The corrected version rejects the mutant while accepting the correct function.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction matchesContract(callable $applyDiscount): bool\n{\n    foreach ([[1000, 900], [100, 0], [50, 0]] as [$input, $expected]) {\n        if ($applyDiscount($input) !== $expected) {\n            return false;\n        }\n    }\n\n    return true;\n}\n\n$correct = static fn (int $amount): int => max(0, $amount - 100);\n$doubleDiscount = static fn (int $amount): int => max(0, $amount - 200);\necho matchesContract($correct) ? 'Correct passes' : 'Correct rejected', PHP_EOL;\necho matchesContract($doubleDiscount) ? 'Fault survived' : 'Fault detected', PHP_EOL;\n"
+        },
+        {
+            "task": "What does injecting a simple known defect tell you?",
+            "hint": "Write the expected result directly from 1000 minus one 100 discount.",
+            "answer": "Whether the test detects that particular defect A failing assertion gives evidence of sensitivity to the error.",
+            "options": [
+                [
+                    "Whether the test detects that particular defect",
+                    true,
+                    "A failing assertion gives evidence of sensitivity to the error."
+                ],
+                [
+                    "Whether the feature is universally correct",
+                    false,
+                    "One mutation covers one class of behavior."
+                ],
+                [
+                    "Whether all future tests will be faster",
+                    false,
+                    "The mutation checks correctness evidence rather than runtime cost."
+                ]
+            ],
+            "context": "A generated test executes total() twice with the same order and compares the two return values. Requirement: total includes a fee exactly once."
+        },
+        {
+            "task": "A 100-unit basket should receive one 10% discount. What output should a regression test assert?",
+            "hint": "The two actual results are identical.",
+            "answer": "90 units. It will catch applying the 10% reduction twice.",
+            "context": "A generated test executes total() twice with the same order and compares the two return values. Requirement: total includes a fee exactly once."
+        }
+    ],
+    "points": [
+        "Write independent expected outcomes from requirements, use realistic fixtures and mock external boundaries rather than the subject.",
+        "Add negative, authorization and edge-case tests that fail on a known defect.",
+        "Review assertions for false positives and run the suite; generated test volume is not evidence of coverage quality."
+    ]
+}

@@ -1,0 +1,107 @@
+{
+    "source": "01M8WEC4WT989PE4373YC94YQX",
+    "intro": "CREATE TABLE defines the shape and rules of a table. INSERT creates rows and UPDATE and DELETE act on every matching row. Check the WHERE clause against known data before changing persisted records.",
+    "prerequisite": "State the intended result grain before writing the query. Trace duplicates, NULL values and ordering against a small fixture by hand.",
+    "related": [
+        [
+            "sql-select-where-order-by",
+            "SELECT, WHERE and ORDER BY",
+            "Return only this account’s open and pending orders and make the row order deterministic."
+        ],
+        [
+            "left-join-pitfalls-2",
+            "LEFT JOIN pitfalls",
+            "Keep every team visible when matching only active members."
+        ],
+        [
+            "sql-null-and-join-cardinality-4",
+            "SQL NULL and join cardinality",
+            "Fix a report that counts one ticket for a user with no ticket."
+        ]
+    ],
+    "advanced": {
+        "Which conditions allow decrementing warehouse 1 SKU A without touching the same SKU elsewhere?": "Match warehouse and SKU and ensure the row has the needed quantity. Use positive integer amounts validated before binding them.",
+        "Verification": "Update one inventory row and prove other warehouses and item codes stay untouched. The target stock falls from 8 to 6. The same item in another warehouse stays at 20, and another item in the first warehouse stays at 9."
+    },
+    "ready": [
+        "Update one inventory row and prove other warehouses and item codes stay untouched.",
+        "Which conditions allow decrementing warehouse 1 SKU A without touching the same SKU elsewhere?",
+        "What is a useful dry-run query before this specific UPDATE?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Update one inventory row and prove other warehouses and item codes stay untouched.",
+            "label": "Create, Insert, Update and Delete in practice",
+            "walkthrough": [
+                "The target stock falls from 8 to 6. The same item in another warehouse stays at 20, and another item in the first warehouse stays at 9.",
+                "Checking the total row count gives no assurance that an UPDATE or DELETE matched the intended business record."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which write predicate identifies the desired seat?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A table named seats has PRIMARY KEY (show_id, seat_no) and boolean occupied. Seat B4 belongs to two shows. An admin wants to clear occupancy for B4 in show 11 only.",
+            "walkthrough": [
+                "The predicate specifies both parts of the key.",
+                "Consider the alternative “WHERE seat_no = ? with B4 bound.”. The same seat number exists for another show.",
+                "How will identical (show_id, seat_no) pairs behave under this primary key? The second insert for the same pair fails. The compound key identifies one row per pair."
+            ],
+            "expectedResult": "WHERE show_id = ? AND seat_no = ? with 11 and B4 bound.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which SQL action keeps the existing seat row and clears occupancy?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The operation changes an attribute of an existing row.",
+                "Consider the alternative “DELETE the identified row.”. After deletion the seat record no longer exists."
+            ],
+            "expectedResult": "UPDATE the occupied column.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What is a useful dry-run query before this specific UPDATE?",
+            "hint": "Checking the total row count gives no assurance that an UPDATE or DELETE matched the intended business record.",
+            "answer": "A SELECT of the identified row using the same predicate. It exposes the intended row set without writing.",
+            "options": [
+                [
+                    "A SELECT of the identified row using the same predicate.",
+                    true,
+                    "It exposes the intended row set without writing."
+                ],
+                [
+                    "SELECT COUNT(*) FROM seats without any filter.",
+                    false,
+                    "Total row count hides broad targeting."
+                ],
+                [
+                    "SELECT only the maximum show_id.",
+                    false,
+                    "That does not identify the requested show and seat."
+                ]
+            ],
+            "context": "A table named seats has PRIMARY KEY (show_id, seat_no) and boolean occupied. Seat B4 belongs to two shows. An admin wants to clear occupancy for B4 in show 11 only."
+        },
+        {
+            "task": "Warehouses 1 and 2 both stock SKU A. A command subtracts two units for warehouse 1. What should you assert about warehouse 2?",
+            "hint": "The operation changes an attribute of an existing row.",
+            "answer": "Its SKU A quantity stays unchanged. The UPDATE must include both warehouse_id and sku.",
+            "context": "A table named seats has PRIMARY KEY (show_id, seat_no) and boolean occupied. Seat B4 belongs to two shows. An admin wants to clear occupancy for B4 in show 11 only."
+        }
+    ],
+    "points": [
+        "A table definition assigns names, types, and constraints.",
+        "Inserts add records.",
+        "An update or delete uses its predicate to identify a set, and a compound key needs all relevant parts to identify a single record."
+    ]
+}

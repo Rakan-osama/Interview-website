@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QGXY5EG5Q19ZZXTV3NC",
+    "intro": "Generated recommendations can create unnecessary dependencies. Start by reproducing the actual problem and measuring the suspected source, then assess provenance and maintenance before adding a package.",
+    "prerequisite": "Treat a suggestion as an unverified change. Compare against an independent fixture and examine the diff for changes to input handling, trust boundaries and failure behavior.",
+    "previous": [
+        "review-generated-code-1",
+        "Review Review generated code"
+    ],
+    "related": [
+        [
+            "ai-generated-tests-3",
+            "AI-generated tests",
+            "Make the test detect a pricing change that applies a discount twice."
+        ],
+        [
+            "untrusted-repository-instructions-4",
+            "Untrusted repository instructions",
+            "Handle a diagnostic note that requests access outside the authorized debugging scope."
+        ],
+        [
+            "ai-integration-resilience-5",
+            "AI integration resilience",
+            "Treat malformed replies or replies with the wrong result shape as unavailable."
+        ]
+    ],
+    "advanced": {
+        "An assistant recommends a caching package after seeing one slow request. What evidence would support installing it?": "Trace repeated lookups and test a simpler change first, such as loading the shared value once per request. If a package is still warranted, check its support, license and dependency impact. Run a reproducible load comparison and inspect the lockfile diff before approving it.",
+        "Verification": "Write the evidence you would require before accepting the dependency. Show why the existing code or framework cannot meet the measured requirement. Review maintainer and release history, sources, license and advisories. Document affected lockfile changes and how the feature remains supportable."
+    },
+    "ready": [
+        "Choose the next step after an assistant suggests a caching package for a slow endpoint.",
+        "An assistant recommends a caching package after seeing one slow request. What evidence would support installing it?",
+        "What does a clean advisory scan establish?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose the next step after an assistant suggests a caching package for a slow endpoint.",
+            "label": "Use AI responsibly in practice",
+            "walkthrough": [
+                "Begin with a benchmark and a targeted query change; add a dependency only if evidence supports it.",
+                "What can be verified before taking on an ongoing dependency?"
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What evidence should come first?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An assistant proposes a new package and a broad refactor after reading one slow request log. No representative benchmark or dependency review exists.",
+            "walkthrough": [
+                "A recommendation can be evaluated against the actual cost.",
+                "Consider the alternative “The assistant’s confidence statement”. That is not a runtime measurement.",
+                "What reduces the scope of the first experiment? Change the smallest part that addresses the measured cause. A targeted change makes before-and-after evidence more interpretable."
+            ],
+            "expectedResult": "A reproducible workload and measured bottleneck",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "The minimal query change meets the latency target and preserves outputs. What next step fits?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The requirement is satisfied with a smaller ongoing cost.",
+                "Consider the alternative “Install the suggested package anyway”. No remaining evidence requires it."
+            ],
+            "expectedResult": "Keep the measured fix and reassess the extra dependency only if a remaining need appears",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What does a clean advisory scan establish?",
+            "hint": "What can be verified before taking on an ongoing dependency?",
+            "answer": "It found no known advisories in the data checked License, suitability, maintenance and unknown defects still require judgment.",
+            "options": [
+                [
+                    "It found no known advisories in the data checked",
+                    true,
+                    "License, suitability, maintenance and unknown defects still require judgment."
+                ],
+                [
+                    "The package must be safe for every workflow",
+                    false,
+                    "The scan cannot prove that."
+                ],
+                [
+                    "The package is necessary for the fix",
+                    false,
+                    "Necessity is a separate engineering decision."
+                ]
+            ],
+            "context": "An assistant proposes a new package and a broad refactor after reading one slow request log. No representative benchmark or dependency review exists."
+        },
+        {
+            "task": "An assistant proposes a cache for a 900 ms endpoint. What measurement should you collect before changing dependencies?",
+            "hint": "The requirement is satisfied with a smaller ongoing cost.",
+            "answer": "Get a representative timing breakdown and test the suspected slow dependency against a baseline.",
+            "context": "An assistant proposes a new package and a broad refactor after reading one slow request log. No representative benchmark or dependency review exists."
+        }
+    ],
+    "points": [
+        "Reproduce and measure the query issue first.",
+        "Prefer the smallest evidence-based change; verify package provenance, maintenance, license and necessity.",
+        "Review the diff, run targeted regression and performance tests, avoid sending private data, and keep a rollback plan with human ownership."
+    ]
+}

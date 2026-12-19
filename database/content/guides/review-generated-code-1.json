@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QGTQMDWZM6D2VFAZ9Y6",
+    "intro": "Generated code deserves the same review as code written by a teammate. Follow each claimed input to its source and verify sensitive business decisions use authoritative data.",
+    "prerequisite": "Treat a suggestion as an unverified change. Compare against an independent fixture and examine the diff for changes to input handling, trust boundaries and failure behavior.",
+    "previous": [
+        "prompt-with-constraints-0",
+        "Review Prompt with constraints"
+    ],
+    "related": [
+        [
+            "use-ai-responsibly-2",
+            "Use AI responsibly",
+            "Choose the next step after an assistant suggests a caching package for a slow endpoint."
+        ],
+        [
+            "ai-generated-tests-3",
+            "AI-generated tests",
+            "Make the test detect a pricing change that applies a discount twice."
+        ],
+        [
+            "untrusted-repository-instructions-4",
+            "Untrusted repository instructions",
+            "Handle a diagnostic note that requests access outside the authorized debugging scope."
+        ]
+    ],
+    "advanced": {
+        "The assistant's generated check accepts a refund of 600 cents because a cached estimate is 800, but the saved remaining amount is 400. What should change?": "Use the saved remaining amount, reject the refund, and add a regression case with differing cached and recorded values. Keep the availability check and reservation together so another refund cannot change the answer between them."
+    },
+    "ready": [
+        "Evaluate a refund amount against the saved available amount rather than a stale estimate.",
+        "The assistant's generated check accepts a refund of 600 cents because a cached estimate is 800, but the saved remaining amount is 400. What should change?",
+        "How should a provider timeout be recorded?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Evaluate a refund amount against the saved available amount rather than a stale estimate.",
+            "label": "Review generated code in practice",
+            "walkthrough": [
+                "The initial version accepts 600. The corrected version rejects it.",
+                "Which input represents persisted refundable capacity?"
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which value should determine refund capacity?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A proposed refund patch compares requested amount to a cached estimate. The reviewer can inspect the charge’s saved balance and the refund workflow.",
+            "walkthrough": [
+                "Business capacity must reflect persisted state.",
+                "Consider the alternative “The saved cache estimate”. The cache can be older than the authoritative state.",
+                "What must remain atomic under concurrent requests? Checking capacity and reserving an allowed refund. Separate unsynchronized decisions can both use the same available budget."
+            ],
+            "expectedResult": "The authoritative charge and reservation records",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "The recorded availability is 400 and the request is 600. What should happen?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The requested amount exceeds the authoritative capacity.",
+                "Consider the alternative “Accept if a larger estimate was cached”. The estimate cannot override persisted state."
+            ],
+            "expectedResult": "Reject the amount",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 6 so the program produces the target output. Evaluate a refund amount against the saved available amount rather than a stale estimate.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction eligible(int $requested, int $recordedAvailable): bool\n{\n    /* TODO: restore the missing statement */\n}\n\nforeach ([[600, 400], [400, 400], [0, 400]] as [$requested, $available]) {\n    echo eligible($requested, $available) ? 'Eligible' : 'Rejected', PHP_EOL;\n}\n",
+            "expected": "Rejected\nEligible\nRejected",
+            "hint": "Which input represents persisted refundable capacity?",
+            "answer": "Restore the statement on line 6 and trace its effect on the result. The initial version accepts 600. The corrected version rejects it.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction eligible(int $requested, int $recordedAvailable): bool\n{\n    return $requested > 0 && $requested <= $recordedAvailable;\n}\n\nforeach ([[600, 400], [400, 400], [0, 400]] as [$requested, $available]) {\n    echo eligible($requested, $available) ? 'Eligible' : 'Rejected', PHP_EOL;\n}\n"
+        },
+        {
+            "task": "How should a provider timeout be recorded?",
+            "hint": "Which input represents persisted refundable capacity?",
+            "answer": "As an unknown outcome requiring supported reconciliation Losing a response does not show whether an external effect occurred.",
+            "options": [
+                [
+                    "As an unknown outcome requiring supported reconciliation",
+                    true,
+                    "Losing a response does not show whether an external effect occurred."
+                ],
+                [
+                    "As a confirmed failed refund in every case",
+                    false,
+                    "A committed provider operation may still exist."
+                ],
+                [
+                    "As an unconditional second refund request",
+                    false,
+                    "That can duplicate a logical operation."
+                ]
+            ],
+            "context": "A proposed refund patch compares requested amount to a cached estimate. The reviewer can inspect the charge’s saved balance and the refund workflow."
+        },
+        {
+            "task": "An assistant suggested refunding 70, but 50 is currently refundable. Should the command execute?",
+            "hint": "The requested amount exceeds the authoritative capacity.",
+            "answer": "Reject it before calling the provider because the request exceeds authoritative available funds.",
+            "context": "A proposed refund patch compares requested amount to a cached estimate. The reviewer can inspect the charge’s saved balance and the refund workflow."
+        }
+    ],
+    "points": [
+        "Compute the refundable amount from authoritative server records and enforce authorization.",
+        "Add idempotency and atomic refund state transitions, distinguish permanent from transient errors, and reconcile unknown outcomes.",
+        "Verify SDK APIs against official docs, review the diff and test duplicates, permissions and partial failure."
+    ]
+}

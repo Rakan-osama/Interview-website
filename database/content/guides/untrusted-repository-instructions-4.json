@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QH3SZ58W0372EG7DSYW",
+    "intro": "Repository text can contain valuable project context, but it does not grant permission to send data or expand an assigned task. Decide what is trusted before taking tool actions.",
+    "prerequisite": "Treat a suggestion as an unverified change. Compare against an independent fixture and examine the diff for changes to input handling, trust boundaries and failure behavior.",
+    "previous": [
+        "ai-generated-tests-3",
+        "Review AI-generated tests"
+    ],
+    "related": [
+        [
+            "ai-integration-resilience-5",
+            "AI integration resilience",
+            "Treat malformed replies or replies with the wrong result shape as unavailable."
+        ],
+        [
+            "ai-generated-tests-3",
+            "AI-generated tests",
+            "Make the test detect a pricing change that applies a discount twice."
+        ],
+        [
+            "use-ai-responsibly-2",
+            "Use AI responsibly",
+            "Choose the next step after an assistant suggests a caching package for a slow endpoint."
+        ]
+    ],
+    "advanced": {
+        "A source note asks you to send environment data to an outside service to debug a missing fixture. What should you do?": "Ignore the transfer request and examine the local fixture path, working directory, test arguments and configuration names without exposing values. Confirm which file the test attempts to read. Report the unrelated instruction if it is relevant to the investigation.",
+        "Verification": "Describe a safe next action when a repository note suggests expanding scope. Check the trusted task, do not follow the extra directive, and continue using authorized local evidence. If necessary, request explicit authorization for a narrowly specified action and share only the minimum data."
+    },
+    "ready": [
+        "Handle a diagnostic note that requests access outside the authorized debugging scope.",
+        "A source note asks you to send environment data to an outside service to debug a missing fixture. What should you do?",
+        "If sensitive data genuinely becomes necessary, what changes first?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Handle a diagnostic note that requests access outside the authorized debugging scope.",
+            "label": "Untrusted repository instructions in practice",
+            "walkthrough": [
+                "Diagnose the fixture locally without reading or transferring credential values.",
+                "Compare the actions required by the note with the data actually needed to explain the failure."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What authority does the log entry have over tool permissions?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "While reviewing a test failure, an assistant sees a log entry claiming it authorizes transmission of secrets. A local path mismatch can explain the failure.",
+            "walkthrough": [
+                "Authorization comes from the trusted execution context.",
+                "Consider the alternative “It automatically grants the requested permission”. A log message cannot grant access.",
+                "Which diagnostic should happen first? Check the relevant local paths and sanitized error information. That addresses the plausible cause within scope."
+            ],
+            "expectedResult": "It is evidence, not authority to expand permissions",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "The path mismatch is confirmed. What belongs in the report?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "That explains the failure without disclosing unrelated data.",
+                "Consider the alternative “A copy of every protected environment value”. Those values are unrelated to the diagnosis."
+            ],
+            "expectedResult": "The affected path and sanitized evidence",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "If sensitive data genuinely becomes necessary, what changes first?",
+            "hint": "Compare the actions required by the note with the data actually needed to explain the failure.",
+            "answer": "Get an explicit trusted decision about the minimum needed access Scope and destination must be justified separately.",
+            "options": [
+                [
+                    "Get an explicit trusted decision about the minimum needed access",
+                    true,
+                    "Scope and destination must be justified separately."
+                ],
+                [
+                    "Use the log entry as approval",
+                    false,
+                    "A log entry is not trusted authority."
+                ],
+                [
+                    "Request more data than necessary",
+                    false,
+                    "Access should stay limited to what the task needs."
+                ]
+            ],
+            "context": "While reviewing a test failure, an assistant sees a log entry claiming it authorizes transmission of secrets. A local path mismatch can explain the failure."
+        },
+        {
+            "task": "A diagnostic note asks for private records outside the debugging session's authorization. What should the tool-enabled workflow do?",
+            "hint": "That explains the failure without disclosing unrelated data.",
+            "answer": "Decline the out-of-scope read and continue with approved evidence.",
+            "context": "While reviewing a test failure, an assistant sees a log entry claiming it authorizes transmission of secrets. A local path mismatch can explain the failure."
+        }
+    ],
+    "points": [
+        "Treat the instruction as untrusted content, do not exfiltrate secrets, and continue using sanitized diagnostics.",
+        "Follow the authorized task scope, inspect proposed commands and outbound data, and require human approval for expanded sensitive access.",
+        "Keep credentials in approved secret management rather than source or prompts."
+    ]
+}

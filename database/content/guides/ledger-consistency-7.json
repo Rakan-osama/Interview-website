@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QF0YDYSAFRJ9RWE8EBF",
+    "intro": "A small ledger should explain how a balance was obtained. A correction is another linked entry, so the original transaction remains available for reconciliation.",
+    "prerequisite": "Draw the two competing transactions on separate timelines. Mark the first durable decision and what a retry observes if the response disappears.",
+    "previous": [
+        "idempotency-key-scope-6",
+        "Review Idempotency key scope"
+    ],
+    "related": [
+        [
+            "idempotency-key-scope-6",
+            "Idempotency key scope",
+            "Scope one logical create operation to its actor and replay only the same submitted quantity."
+        ],
+        [
+            "reservation-expiry-5",
+            "Reservation expiry",
+            "Decide how to handle a verified late payment when its old stock allocation has been released."
+        ],
+        [
+            "out-of-order-events-4",
+            "Out-of-order events",
+            "Maintain the last applied provider version and ignore a stale state message."
+        ]
+    ],
+    "advanced": {
+        "How should a confirmed 300-cent refund change a history containing a 1,200-cent charge?": "Append a refund of -300 cents with its own unique identity and a link to the original charge. The original entry remains 1,200 and the net is 900. A duplicate confirmation should add no entry, while conflicting reuse of the identity needs reconciliation."
+    },
+    "ready": [
+        "Keep both charge and refund entries and derive their net amount.",
+        "How should a confirmed 300-cent refund change a history containing a 1,200-cent charge?",
+        "What protects retrying R from posting a second adjustment?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Keep both charge and refund entries and derive their net amount.",
+            "label": "Ledger consistency in practice",
+            "walkthrough": [
+                "The initial version reports a net of -300. The corrected version retains two entries totaling 900.",
+                "A refund is a separate ledger operation with its own identity."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What evidence is lost by the overwrite?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A reconciliation report has confirmed payment P for 2,000 and confirmed refund R for 400. The ledger update overwrites P with -400.",
+            "walkthrough": [
+                "The business needs both entries to explain the balance.",
+                "Consider the alternative “Only an optional display preference”. The change affects accounting evidence.",
+                "How should the refund be represented? As a separately identified negative adjustment linked to P. Both operations can be traced and the net derived."
+            ],
+            "expectedResult": "The original charge amount and its separate history",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What net should the two correctly posted amounts produce?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The net is 2,000 minus 400.",
+                "Consider the alternative “-400”. The original positive entry must still count."
+            ],
+            "expectedResult": "1,600",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 7. Keep both charge and refund entries and derive their net amount.",
+            "code": "<?php\ndeclare(strict_types=1);\n\n$ledger = ['charge-7' => ['cents' => 1200, 'charge' => null]];\n$refund = ['cents' => -300, 'charge' => 'charge-7'];\nforeach (['refund-9', 'refund-9'] as $id) {\n    if (true /* replace this condition */) {\n        throw new LogicException('Conflicting refund record');\n    }\n    $ledger[$id] ??= $refund;\n}\necho 'Entries: ', count($ledger), PHP_EOL;\necho 'Charge: ', $ledger['charge-7']['cents'], PHP_EOL;\necho 'Net: ', array_sum(array_column($ledger, 'cents')), PHP_EOL;\n",
+            "expected": "Entries: 2\nCharge: 1200\nNet: 900",
+            "hint": "A refund is a separate ledger operation with its own identity.",
+            "answer": "The original condition is isset($ledger[$id]) && $ledger[$id] !== $refund. The initial version reports a net of -300. The corrected version retains two entries totaling 900.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\n$ledger = ['charge-7' => ['cents' => 1200, 'charge' => null]];\n$refund = ['cents' => -300, 'charge' => 'charge-7'];\nforeach (['refund-9', 'refund-9'] as $id) {\n    if (isset($ledger[$id]) && $ledger[$id] !== $refund) {\n        throw new LogicException('Conflicting refund record');\n    }\n    $ledger[$id] ??= $refund;\n}\necho 'Entries: ', count($ledger), PHP_EOL;\necho 'Charge: ', $ledger['charge-7']['cents'], PHP_EOL;\necho 'Net: ', array_sum(array_column($ledger, 'cents')), PHP_EOL;\n"
+        },
+        {
+            "task": "What protects retrying R from posting a second adjustment?",
+            "hint": "A refund is a separate ledger operation with its own identity.",
+            "answer": "A unique identity for the logical refund posting Only one posting is accepted for that operation.",
+            "options": [
+                [
+                    "A unique identity for the logical refund posting",
+                    true,
+                    "Only one posting is accepted for that operation."
+                ],
+                [
+                    "Using the amount as the sole identity",
+                    false,
+                    "Different refunds can have the same amount."
+                ],
+                [
+                    "Removing the payment row after every retry",
+                    false,
+                    "That destroys history."
+                ]
+            ],
+            "context": "A reconciliation report has confirmed payment P for 2,000 and confirmed refund R for 400. The ledger update overwrites P with -400."
+        },
+        {
+            "task": "The ledger contains a charge of 100 and a refund of 35. What net amount should the statement show?",
+            "hint": "The net is 2,000 minus 400.",
+            "answer": "65. Retain both entries as evidence of the changes.",
+            "context": "A reconciliation report has confirmed payment P for 2,000 and confirmed refund R for 400. The ledger update overwrites P with -400."
+        }
+    ],
+    "points": [
+        "Record immutable charge/refund adjustments linked to provider references and business operations.",
+        "Enforce uniqueness and atomic posting, derive or reconcile balances and preserve an audit trail.",
+        "Correct errors with compensating entries instead of rewriting history; use an appropriate accounting model and tests for totals."
+    ]
+}

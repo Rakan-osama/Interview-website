@@ -1,0 +1,107 @@
+{
+    "source": "01M7K34QGQ9YC27N51GC3J0YTB",
+    "intro": "A useful coding prompt describes the behavior a change must guarantee and the evidence that would prove it. Provide enough project context to reason about the boundary.",
+    "prerequisite": "Treat a suggestion as an unverified change. Compare against an independent fixture and examine the diff for changes to input handling, trust boundaries and failure behavior.",
+    "related": [
+        [
+            "review-generated-code-1",
+            "Review generated code",
+            "Evaluate a refund amount against the saved available amount rather than a stale estimate."
+        ],
+        [
+            "use-ai-responsibly-2",
+            "Use AI responsibly",
+            "Choose the next step after an assistant suggests a caching package for a slow endpoint."
+        ],
+        [
+            "ai-generated-tests-3",
+            "AI-generated tests",
+            "Make the test detect a pricing change that applies a discount twice."
+        ]
+    ],
+    "advanced": {
+        "How would you make a vague request to make a webhook production ready testable?": "Name the existing verifier and receipt table, specify when an invoice action can occur, and ask for duplicate, invalid-signature and rollback tests using synthetic data. Keep the phase's deployment constraints and report test outcomes.",
+        "Verification": "Write a short implementation brief for the notification change. Name the current transaction and queue integration. Require a durable per-order receipt identity, after-commit dispatch, idempotent processing, and tests for rollback and repeat delivery. Keep the scope bounded to relevant files and fixtures."
+    },
+    "ready": [
+        "Rewrite a vague webhook request into an engineering task with constraints and acceptance checks.",
+        "How would you make a vague request to make a webhook production ready testable?",
+        "Which fixture should be included in the prompt?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Rewrite a vague webhook request into an engineering task with constraints and acceptance checks.",
+            "label": "Prompt with constraints in practice",
+            "walkthrough": [
+                "The prompt specifies the allowed files, authoritative boundary, required behavior, and how to verify it.",
+                "Write the acceptance criteria before asking for the implementation."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which information makes the request concrete?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An assistant is asked to fix order notifications. The feature already has a database transaction and a queue. A single committed order should cause one customer-visible receipt.",
+            "walkthrough": [
+                "These facts specify the implementation context and correctness requirement.",
+                "Consider the alternative “Only a desired confidence level”. Confidence alone does not define behavior.",
+                "What is a useful acceptance test to specify? Roll back the order and assert no receipt; replay the committed event and assert one receipt. That covers the important boundaries."
+            ],
+            "expectedResult": "The current handler, transaction boundary, queue contract, and expected duplicate behavior",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "A duplicate event is delivered after the first receipt is committed. What should the acceptance check observe?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The duplicate represents the already handled logical event.",
+                "Consider the alternative “Two receipts”. That repeats the business effect."
+            ],
+            "expectedResult": "One total receipt",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which fixture should be included in the prompt?",
+            "hint": "Write the acceptance criteria before asking for the implementation.",
+            "answer": "A sanitized or synthetic example that retains the relevant structure It gives the assistant usable context without real customer data.",
+            "options": [
+                [
+                    "A sanitized or synthetic example that retains the relevant structure",
+                    true,
+                    "It gives the assistant usable context without real customer data."
+                ],
+                [
+                    "Every recent customer payload",
+                    false,
+                    "That exceeds the task and can disclose sensitive data."
+                ],
+                [
+                    "A screenshot with no inputs or outputs",
+                    false,
+                    "That may not specify what the code must handle."
+                ]
+            ],
+            "context": "An assistant is asked to fix order notifications. The feature already has a database transaction and a queue. A single committed order should cause one customer-visible receipt."
+        },
+        {
+            "task": "The task is “make invoice webhooks reliable.” What should a duplicate-delivery acceptance test assert for two notifications with the same ID?",
+            "hint": "The duplicate represents the already handled logical event.",
+            "answer": "Exactly one logical invoice effect is persisted.",
+            "context": "An assistant is asked to fix order notifications. The feature already has a database transaction and a queue. A single committed order should cause one customer-visible receipt."
+        }
+    ],
+    "points": [
+        "Provide framework version, relevant routes/schema and sanitized provider examples.",
+        "Specify signature verification, unique event IDs, atomic state transitions, idempotent side effects and HTTP responses.",
+        "Ask for concurrency and duplicate-event tests, document assumptions, and exclude credentials and customer data."
+    ]
+}
