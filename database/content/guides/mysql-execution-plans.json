@@ -1,0 +1,97 @@
+{
+    "source": "01M9PMAKW3XN8XHMX8WQBN03Z3",
+    "intro": "An estimated plan expresses the optimizer's cost-based choices. An instrumented execution compares those predictions to the work actually performed. Cost units are estimates and cannot be read as elapsed milliseconds.",
+    "prerequisite": "Record rows examined, rows returned and latency for representative parameters. A plan that serves a rare value efficiently may behave differently on a common one.",
+    "previous": [
+        "connection-pool-pressure-9",
+        "Review Connection pool pressure"
+    ],
+    "related": [
+        [
+            "mysql-join-sort",
+            "Join strategies and sorting costs",
+            ""
+        ],
+        [
+            "mysql-optimizer-statistics",
+            "Selectivity, histograms and plan drift",
+            ""
+        ],
+        [
+            "connection-pool-pressure-9",
+            "Connection pool pressure",
+            "Identify why requests are delayed and choose the first controlled concurrency change."
+        ]
+    ],
+    "advanced": {
+        "An inner lookup averages 40 rows across 100 loops while the estimate was two per loop. What does that tell you?": "The inner node returned roughly 4,000 rows across loops. At the same loop count the estimate implied about 200. Check the predicates and statistics before proposing an index. Runtime plan commands execute the query, so use an appropriate read-only workload."
+    },
+    "ready": [
+        "How many matching inner rows does the training trace imply?",
+        "An inner lookup averages 40 rows across 100 loops while the estimate was two per loop. What does that tell you?",
+        "Should you sum every reported iterator duration to obtain total time?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "How many matching inner rows does the training trace imply?",
+            "label": "MySQL execution plans and MariaDB ANALYZE in practice",
+            "walkthrough": [
+                "About 4000 across all invocations, compared with 200 predicted at the same loop count. Multiply average rows per invocation by loops. The mismatch is twentyfold and can dominate downstream work.",
+                "Estimated rows, actual rows per loop and total rows processed describe different quantities."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Choosing an approach",
+            "purpose": "Training trace for arithmetic only. An outer iterator returns 100 rows. The inner lookup estimates 2 matches and observes an average of 40 rows per loop over 100 loops. Which command can inspect the proposed query without running the SELECT result pipeline?",
+            "language": "sql",
+            "content": "SELECT id,created_at FROM orders WHERE tenant_id=7 AND status='paid' AND created_at>='2026-01-01' ORDER BY created_at DESC,id DESC LIMIT 50",
+            "walkthrough": [
+                "An estimated plan can show key choice and ordering work but cannot establish measured runtime or actual selectivity.",
+                "What is the engine difference for actual execution statistics? MySQL 8.4 uses EXPLAIN ANALYZE. MariaDB provides ANALYZE SELECT with fields such as r_rows and r_filtered."
+            ],
+            "expectedResult": "Use plain EXPLAIN for the estimated access plan.",
+            "run": "guided",
+            "trap": "Estimated rows, actual rows per loop and total rows processed describe different quantities."
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "Training trace for arithmetic only. An outer iterator returns 100 rows. The inner lookup estimates 2 matches and observes an average of 40 rows per loop over 100 loops. Why could the proposed feed index satisfy the requested ordering?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The date range bounds the scan. ID still breaks ties. Check the plan for a sort and verify the ordered results match the baseline.",
+                "What evidence would justify keeping the composite index? Compare chosen key, examined rows, loops, sort operations and repeated warm latency under the same data distribution."
+            ],
+            "expectedResult": "Equality fixes tenant and status while the remaining date and unique ID keys can be scanned in reverse order.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "How many matching inner rows does the training trace imply?",
+            "hint": "Estimated rows, actual rows per loop and total rows processed describe different quantities.",
+            "answer": "About 4000 across all invocations, compared with 200 predicted at the same loop count. Multiply average rows per invocation by loops. The mismatch is twentyfold and can dominate downstream work.",
+            "context": "Training trace for arithmetic only. An outer iterator returns 100 rows. The inner lookup estimates 2 matches and observes an average of 40 rows per loop over 100 loops.",
+            "evidence": "SELECT id,created_at FROM orders WHERE tenant_id=7 AND status='paid' AND created_at>='2026-01-01' ORDER BY created_at DESC,id DESC LIMIT 50",
+            "language": "sql"
+        },
+        {
+            "task": "Should you sum every reported iterator duration to obtain total time?",
+            "hint": "Compare chosen key, examined rows, loops, sort operations and repeated warm latency under the same data distribution.",
+            "answer": "No. Parent timings can include work performed by descendants. Use the root iterator and independent client timing for end-to-end interpretation. Inspect lower nodes to isolate unexpected work.",
+            "context": "Training trace for arithmetic only. An outer iterator returns 100 rows. The inner lookup estimates 2 matches and observes an average of 40 rows per loop over 100 loops.",
+            "evidence": "SELECT id,created_at FROM orders WHERE tenant_id=7 AND status='paid' AND created_at>='2026-01-01' ORDER BY created_at DESC,id DESC LIMIT 50",
+            "language": "sql"
+        }
+    ],
+    "points": [
+        "About 4000 across all invocations, compared with 200 predicted at the same loop count.",
+        "Multiply average rows per invocation by loops.",
+        "The mismatch is twentyfold and can dominate downstream work."
+    ]
+}

@@ -1,0 +1,111 @@
+{
+    "source": "01M8WF2ZQ1HEVSTTJZM4HTARED",
+    "intro": "A partial index contains only rows satisfying a predicate. It can help when a hot query targets a small, stable subset of a large table. PostgreSQL needs to recognize that the query’s conditions imply the index predicate.",
+    "prerequisite": "Record rows examined, rows returned and latency for representative parameters. A plan that serves a rare value efficiently may behave differently on a common one.",
+    "previous": [
+        "isolation-levels-5",
+        "Review Isolation levels"
+    ],
+    "related": [
+        [
+            "sql-indexed-date-ranges-and-query-plans",
+            "Indexed Date Ranges and Query Plans",
+            "Preserve the exact day’s rows while letting SQLite seek through the timestamp index."
+        ],
+        [
+            "slow-query-investigation-6",
+            "Slow query investigation",
+            "Find the dominant component and choose an experiment that verifies it."
+        ],
+        [
+            "soft-deletes-and-uniqueness-7",
+            "Soft deletes and uniqueness",
+            "Allow slug reuse after soft deletion, while still rejecting two active rows with the same slug."
+        ]
+    ],
+    "advanced": {
+        "How would you index a queue where only one percent of records are ready?": "Consider a partial index on ready_at and id restricted to state = 'ready'. Its ordering matches the dequeue query. Keep the ready condition visible to the planner and measure update overhead as rows enter and leave the subset.",
+        "Verification": "Propose the SQL change and rollout evidence for the queued-job dispatcher. Use a fixed queued predicate and bind the deadline. Create the partial index on due time and stable ID. Verify result identities and inspect estimates, actual rows, buffers, and write impact on a realistic fixture before rollout."
+    },
+    "ready": [
+        "Choose a compact PostgreSQL index for consistently ordered due work.",
+        "How would you index a queue where only one percent of records are ready?",
+        "Which information should be checked before adopting the partial index?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose a compact PostgreSQL index for consistently ordered due work.",
+            "label": "Partial Indexes and Prepared Query Plans in practice",
+            "walkthrough": [
+                "An index on (ready_at, id) WHERE state = ready can support the hot query without indexing the other states.",
+                "The fact that current callers usually bind one popular status does not mean a reusable generic plan can assume that status."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Why might the generic plan omit the partial index?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A partial PostgreSQL index stores (run_at, id) WHERE status = 'queued'. The dispatcher normally looks at queued jobs. A generic prepared query has WHERE status = $1 AND run_at <= $2 ORDER BY run_at, id LIMIT 50.",
+            "walkthrough": [
+                "A partial index covers only the predicate-defined subset.",
+                "Consider the alternative “Indexes cannot have two sort columns.”. Composite indexes support ordered keys.",
+                "What expresses the hot dispatcher query’s invariant if it only ever requests queued jobs? Keep status = queued as a fixed SQL condition and bind the due time. The fixed equality matches the partial index predicate."
+            ],
+            "expectedResult": "The planner cannot establish that every possible status parameter implies queued.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which run would show actual row and buffer counts for this read?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "ANALYZE executes the read and buffer reporting shows accesses.",
+                "Consider the alternative “EXPLAIN without ANALYZE only.”. That can show estimates but not actual row counts."
+            ],
+            "expectedResult": "EXPLAIN (ANALYZE, BUFFERS) with representative data.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which information should be checked before adopting the partial index?",
+            "hint": "The fact that current callers usually bind one popular status does not mean a reusable generic plan can assume that status.",
+            "answer": "Real status distribution, query frequency, and how often rows enter and leave the subset. The benefit and write cost depend on actual workload.",
+            "options": [
+                [
+                    "Real status distribution, query frequency, and how often rows enter and leave the subset.",
+                    true,
+                    "The benefit and write cost depend on actual workload."
+                ],
+                [
+                    "Only the length of the index name.",
+                    false,
+                    "Index naming does not determine cost."
+                ],
+                [
+                    "Only whether one query ran faster once in a tiny fixture.",
+                    false,
+                    "That is weak evidence for production."
+                ]
+            ],
+            "context": "A partial PostgreSQL index stores (run_at, id) WHERE status = 'queued'. The dispatcher normally looks at queued jobs. A generic prepared query has WHERE status = $1 AND run_at <= $2 ORDER BY run_at, id LIMIT 50."
+        },
+        {
+            "task": "A PostgreSQL query always filters WHERE state = 'due' and orders by run_at, id. Which index keys and predicate support that access pattern?",
+            "hint": "ANALYZE executes the read and buffer reporting shows accesses.",
+            "answer": "Use (run_at, id) with WHERE state = 'due', then inspect the representative plan.",
+            "context": "A partial PostgreSQL index stores (run_at, id) WHERE status = 'queued'. The dispatcher normally looks at queued jobs. A generic prepared query has WHERE status = $1 AND run_at <= $2 ORDER BY run_at, id LIMIT 50."
+        }
+    ],
+    "points": [
+        "A partial index holds entries only for rows satisfying an index predicate.",
+        "The planner may use it when it can infer that every row relevant to the planned query also satisfies that predicate.",
+        "An index on (ready_at, id) WHERE state = ready can support the hot query without indexing the other states."
+    ]
+}

@@ -1,0 +1,97 @@
+{
+    "source": "01M9PMAKWEAFGP772MYAKD77NA",
+    "intro": "A join combines matching rows, while a sort imposes result order. MySQL can probe an index for each outer row or build a hash structure for an eligible join. Output ordering requires an explicit contract.",
+    "prerequisite": "Record rows examined, rows returned and latency for representative parameters. A plan that serves a rare value efficiently may behave differently on a common one.",
+    "previous": [
+        "mysql-execution-plans",
+        "Review MySQL execution plans and MariaDB ANALYZE"
+    ],
+    "related": [
+        [
+            "mysql-optimizer-statistics",
+            "Selectivity, histograms and plan drift",
+            ""
+        ],
+        [
+            "mysql-execution-plans",
+            "MySQL execution plans and MariaDB ANALYZE",
+            ""
+        ],
+        [
+            "connection-pool-pressure-9",
+            "Connection pool pressure",
+            "Identify why requests are delayed and choose the first controlled concurrency change."
+        ]
+    ],
+    "advanced": {
+        "Why might (customer_id, created_at, id) help each lookup yet still leave a sort for the tenant's newest 20 orders?": "Reading one range per customer gives locally ordered groups. The groups are not automatically in global date order. Compare access paths with EXPLAIN and include a unique tie-breaker. If you persist tenant_id on orders to support a tenant-specific date index, protect its consistency."
+    },
+    "ready": [
+        "Why might an index ordered by customer and date still require a sort?",
+        "Why might (customer_id, created_at, id) help each lookup yet still leave a sort for the tenant's newest 20 orders?",
+        "How do you distinguish a sort from a disk spill?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Why might an index ordered by customer and date still require a sort?",
+            "label": "Join strategies and sorting costs in practice",
+            "walkthrough": [
+                "Each customer range is locally sorted, but concatenating ranges does not produce global date order. Two customers with interleaved order dates expose the error. Verify the returned top 20 against an explicitly sorted reference.",
+                "Using filesort names an extra ordering operation. The name alone does not establish physical disk writes."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Choosing an approach",
+            "purpose": "A tenant report joins 10000 customers with two million orders. The top 20 orders are requested by date. Small tenants have only three customers. What makes indexed nested loops attractive for a tiny tenant?",
+            "language": "sql",
+            "content": "SELECT o.id FROM customers c JOIN orders o ON o.customer_id=c.id WHERE c.tenant_id=7 ORDER BY o.created_at DESC,o.id DESC LIMIT 20",
+            "walkthrough": [
+                "Check both rows per lookup and probe count. A cheap lookup multiplied by thousands of rows may become expensive.",
+                "What does a hash join trade for fewer repeated scans? The build side consumes memory to organize join keys before probing."
+            ],
+            "expectedResult": "Only a few customer IDs need probes into the orders index.",
+            "run": "guided",
+            "trap": "Using filesort names an extra ordering operation. The name alone does not establish physical disk writes."
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "A tenant report joins 10000 customers with two million orders. The top 20 orders are requested by date. Small tenants have only three customers. Does LIMIT 20 guarantee only 20 matching rows were read?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Check rows entering the sort and compare them with the final output cardinality.",
+                "Which access path is better for a tenant with three customers? A few indexed probes may outperform a global reverse scan that rejects almost every order."
+            ],
+            "expectedResult": "No. A sort can inspect many candidates before retaining the top results.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why might an index ordered by customer and date still require a sort?",
+            "hint": "Using filesort names an extra ordering operation. The name alone does not establish physical disk writes.",
+            "answer": "Each customer range is locally sorted, but concatenating ranges does not produce global date order. Two customers with interleaved order dates expose the error. Verify the returned top 20 against an explicitly sorted reference.",
+            "context": "A tenant report joins 10000 customers with two million orders. The top 20 orders are requested by date. Small tenants have only three customers.",
+            "evidence": "SELECT o.id FROM customers c JOIN orders o ON o.customer_id=c.id WHERE c.tenant_id=7 ORDER BY o.created_at DESC,o.id DESC LIMIT 20",
+            "language": "sql"
+        },
+        {
+            "task": "How do you distinguish a sort from a disk spill?",
+            "hint": "A few indexed probes may outperform a global reverse scan that rejects almost every order.",
+            "answer": "Inspect sort diagnostics and per-session Sort_merge_passes changes during controlled runs. Avoid inferring spill from the filesort label alone. Isolate the query and correlate observed I/O with the sort workload.",
+            "context": "A tenant report joins 10000 customers with two million orders. The top 20 orders are requested by date. Small tenants have only three customers.",
+            "evidence": "SELECT o.id FROM customers c JOIN orders o ON o.customer_id=c.id WHERE c.tenant_id=7 ORDER BY o.created_at DESC,o.id DESC LIMIT 20",
+            "language": "sql"
+        }
+    ],
+    "points": [
+        "Each customer range is locally sorted, but concatenating ranges does not produce global date order.",
+        "Two customers with interleaved order dates expose the error.",
+        "Verify the returned top 20 against an explicitly sorted reference."
+    ]
+}

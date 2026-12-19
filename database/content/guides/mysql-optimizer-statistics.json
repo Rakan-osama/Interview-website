@@ -1,0 +1,97 @@
+{
+    "source": "01M9PMAKWPHB07GXKHQJ0Y9SGR",
+    "intro": "An optimizer estimates how many rows survive each operation using statistics. Histograms describe column value distributions. A stale sample or an unmodeled correlation can make an apparently cheap plan expensive.",
+    "prerequisite": "Record rows examined, rows returned and latency for representative parameters. A plan that serves a rare value efficiently may behave differently on a common one.",
+    "previous": [
+        "mysql-join-sort",
+        "Review Join strategies and sorting costs"
+    ],
+    "related": [
+        [
+            "mysql-join-sort",
+            "Join strategies and sorting costs",
+            ""
+        ],
+        [
+            "mysql-execution-plans",
+            "MySQL execution plans and MariaDB ANALYZE",
+            ""
+        ],
+        [
+            "connection-pool-pressure-9",
+            "Connection pool pressure",
+            "Identify why requests are delayed and choose the first controlled concurrency change."
+        ]
+    ],
+    "advanced": {
+        "Why might a report for tenant 7 perform differently from the global failure-rate estimate?": "Compare estimate and observed rows at each operator. Tenant-specific skew can invalidate an independence assumption. Refresh stale statistics if warranted, then test a candidate composite index and inspect representative tenants before deciding."
+    },
+    "ready": [
+        "How would you locate the first meaningful estimation error?",
+        "Why might a report for tenant 7 perform differently from the global failure-rate estimate?",
+        "When should a forced index be reconsidered?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "How would you locate the first meaningful estimation error?",
+            "label": "Selectivity, histograms and plan drift in practice",
+            "walkthrough": [
+                "Compare estimated and actual rows at each iterator on a safe fixture, starting near the scans. An early underestimate multiplies work in later joins. Record parameter values, loop counts and data distribution.",
+                "Multiplying independent selectivities assumes the status distribution inside a tenant matches the global population."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Choosing an approach",
+            "purpose": "Tenant 7 owns one percent of rows but accounts for half of the failed payments. Across the whole table only two percent of payments fail. What would an independence estimate predict on one million rows?",
+            "language": "sql",
+            "content": "SELECT id FROM payments WHERE tenant_id=7 AND status='failed'",
+            "walkthrough": [
+                "That estimate uses only the two global frequencies. It ignores which tenants generated the failures.",
+                "How many failures actually belong to tenant 7 in this fixture? 10000, because half of 20000 failed payments are attributed to that tenant."
+            ],
+            "expectedResult": "About 200 rows from one million multiplied by 0.01 and 0.02.",
+            "run": "guided",
+            "trap": "Multiplying independent selectivities assumes the status distribution inside a tenant matches the global population."
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "Tenant 7 owns one percent of rows but accounts for half of the failed payments. Across the whole table only two percent of payments fail. How can you request a status histogram on MySQL 8.4?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Inspect INFORMATION_SCHEMA.COLUMN_STATISTICS and compare plans. MariaDB statistics management follows a different syntax and lifecycle.",
+                "Why might accurate individual histograms still miss this query? Single-column distributions do not encode the joint tenant and status relationship."
+            ],
+            "expectedResult": "On a disposable fixture run ANALYZE TABLE payments UPDATE HISTOGRAM ON status WITH 64 BUCKETS.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "How would you locate the first meaningful estimation error?",
+            "hint": "Multiplying independent selectivities assumes the status distribution inside a tenant matches the global population.",
+            "answer": "Compare estimated and actual rows at each iterator on a safe fixture, starting near the scans. An early underestimate multiplies work in later joins. Record parameter values, loop counts and data distribution.",
+            "context": "Tenant 7 owns one percent of rows but accounts for half of the failed payments. Across the whole table only two percent of payments fail.",
+            "evidence": "SELECT id FROM payments WHERE tenant_id=7 AND status='failed'",
+            "language": "sql"
+        },
+        {
+            "task": "When should a forced index be reconsidered?",
+            "hint": "Single-column distributions do not encode the joint tenant and status relationship.",
+            "answer": "Whenever distribution, workload or available indexes change enough to invalidate its original measurements. Keep a baseline across rare and frequent values, record the original reason for the hint and retest after refresh or upgrade.",
+            "context": "Tenant 7 owns one percent of rows but accounts for half of the failed payments. Across the whole table only two percent of payments fail.",
+            "evidence": "SELECT id FROM payments WHERE tenant_id=7 AND status='failed'",
+            "language": "sql"
+        }
+    ],
+    "points": [
+        "Compare estimated and actual rows at each iterator on a safe fixture, starting near the scans.",
+        "An early underestimate multiplies work in later joins.",
+        "Record parameter values, loop counts and data distribution."
+    ]
+}

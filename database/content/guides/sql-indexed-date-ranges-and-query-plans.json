@@ -1,0 +1,111 @@
+{
+    "source": "01M8WEC56RANEYF9A29VX4D4Y0",
+    "intro": "An index on a timestamp can seek a range. Applying a function to every stored timestamp can make an ordinary index unusable for those bounds. A half-open range includes the start and excludes the next period’s start.",
+    "prerequisite": "Record rows examined, rows returned and latency for representative parameters. A plan that serves a rare value efficiently may behave differently on a common one.",
+    "previous": [
+        "postgresql-partial-indexes",
+        "Review Partial Indexes and Prepared Query Plans"
+    ],
+    "related": [
+        [
+            "slow-query-investigation-6",
+            "Slow query investigation",
+            "Find the dominant component and choose an experiment that verifies it."
+        ],
+        [
+            "soft-deletes-and-uniqueness-7",
+            "Soft deletes and uniqueness",
+            "Allow slug reuse after soft deletion, while still rejecting two active rows with the same slug."
+        ],
+        [
+            "optimistic-versus-pessimistic-locking-8",
+            "Optimistic versus pessimistic locking",
+            "Choose a strategy for long human editing and a separate strategy for a short, contested reservation."
+        ]
+    ],
+    "advanced": {
+        "How do you replace date(created_at) while retaining the final fractional second of the day?": "Use created_at >= start AND created_at < next_start. For a business-local date, compute those boundaries in the named zone before converting to storage units. Check the plan and test both boundaries.",
+        "Verification": "Preserve the exact day’s rows while letting SQLite seek through the timestamp index. The result remains 2 and 3. The SQLite plan changes from SCAN to SEARCH for the indexed timestamp."
+    },
+    "ready": [
+        "Preserve the exact day’s rows while letting SQLite seek through the timestamp index.",
+        "How do you replace date(created_at) while retaining the final fractional second of the day?",
+        "Under what workload might PostgreSQL still prefer a sequential scan?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Preserve the exact day’s rows while letting SQLite seek through the timestamp index.",
+            "label": "Indexed Date Ranges and Query Plans in practice",
+            "walkthrough": [
+                "The result remains 2 and 3. The SQLite plan changes from SCAN to SEARCH for the indexed timestamp.",
+                "Replacing a business day with an assumed duration of 24 hours can yield an incorrect result during seasonal clock changes."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "How should the caller derive the two timestamp parameters?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "PostgreSQL events.created_at is timestamptz and has a B-tree index. A report for a business day in Europe/Berlin applies DATE(created_at AT TIME ZONE 'Europe/Berlin'). A test plan scans many event rows.",
+            "walkthrough": [
+                "The consecutive local boundaries can be fewer or more than 24 hours apart.",
+                "Consider the alternative “Convert the opening midnight and add exactly 24 hours.”. That can be wrong during a clock change.",
+                "Which predicate uses the plain indexed event column for the intended bounded lookup? created_at >= :start AND created_at < :end. The column remains eligible for the range operation and adjacent windows are disjoint."
+            ],
+            "expectedResult": "Convert each of the two local calendar midnights to an instant.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which plan evidence shows a range is used as an actual index condition?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "An index condition defines which index entries qualify.",
+                "Consider the alternative “The query text contains the table name.”. That is unrelated to how the executor reads the table."
+            ],
+            "expectedResult": "Index Cond lists the timestamp bounds on the relevant index scan.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Under what workload might PostgreSQL still prefer a sequential scan?",
+            "hint": "Replacing a business day with an assumed duration of 24 hours can yield an incorrect result during seasonal clock changes.",
+            "answer": "When most rows match the selected range. A large fraction of the table may be cheaper to read sequentially.",
+            "options": [
+                [
+                    "When most rows match the selected range.",
+                    true,
+                    "A large fraction of the table may be cheaper to read sequentially."
+                ],
+                [
+                    "When a range predicate has both endpoints.",
+                    false,
+                    "Valid bounds can be index conditions."
+                ],
+                [
+                    "Only when the index has been deleted.",
+                    false,
+                    "The planner can choose a scan with the index present."
+                ]
+            ],
+            "context": "PostgreSQL events.created_at is timestamptz and has a B-tree index. A report for a business day in Europe/Berlin applies DATE(created_at AT TIME ZONE 'Europe/Berlin'). A test plan scans many event rows."
+        },
+        {
+            "task": "A report uses created_at >= start AND created_at < end. Should a row whose timestamp is exactly end appear in this report?",
+            "hint": "An index condition defines which index entries qualify.",
+            "answer": "Exclude it. The upper boundary is exclusive, so the row can belong to the next consecutive reporting interval.",
+            "context": "PostgreSQL events.created_at is timestamptz and has a B-tree index. A report for a business day in Europe/Berlin applies DATE(created_at AT TIME ZONE 'Europe/Berlin'). A test plan scans many event rows."
+        }
+    ],
+    "points": [
+        "A B-tree over a timestamp supports sorting and bounded lookups of stored timestamp values.",
+        "Choosing a compatible predicate can let the engine navigate directly to relevant keys.",
+        "A half-open interval makes adjacent reports disjoint at the boundary."
+    ]
+}

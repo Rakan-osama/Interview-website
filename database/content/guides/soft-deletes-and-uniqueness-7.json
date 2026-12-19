@@ -1,0 +1,110 @@
+{
+    "source": "01M7K34QE1VEBBMGXMV1RRBW8Z",
+    "intro": "A soft-deleted record still exists. If the business lets a new active item reuse its slug, the database constraint must enforce uniqueness among active rows.",
+    "prerequisite": "Record rows examined, rows returned and latency for representative parameters. A plan that serves a rare value efficiently may behave differently on a common one.",
+    "previous": [
+        "slow-query-investigation-6",
+        "Review Slow query investigation"
+    ],
+    "related": [
+        [
+            "optimistic-versus-pessimistic-locking-8",
+            "Optimistic versus pessimistic locking",
+            "Choose a strategy for long human editing and a separate strategy for a short, contested reservation."
+        ],
+        [
+            "connection-pool-pressure-9",
+            "Connection pool pressure",
+            "Identify why requests are delayed and choose the first controlled concurrency change."
+        ],
+        [
+            "mysql-execution-plans",
+            "MySQL execution plans and MariaDB ANALYZE",
+            ""
+        ]
+    ],
+    "advanced": {
+        "A slug was reused after a soft delete. What should happen when someone restores the older record?": "Reject the restore if both would be active with the same slug. Let a database constraint arbitrate concurrent writes. Return a conflict or require a deliberate rename. On MariaDB, evaluate a unique generated active key after verifying its version and collation semantics."
+    },
+    "ready": [
+        "Allow slug reuse after soft deletion, while still rejecting two active rows with the same slug.",
+        "A slug was reused after a soft delete. What should happen when someone restores the older record?",
+        "What must restore do when the archived row’s handle is already in use?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Allow slug reuse after soft deletion, while still rejecting two active rows with the same slug.",
+            "label": "Soft deletes and uniqueness in practice",
+            "walkthrough": [
+                "The initial version rejects reuse. The corrected version permits reuse and rejects duplicate active rows and conflicting restores.",
+                "Apply the uniqueness rule to the active-row predicate."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Where does the invariant need enforcement under concurrent creates?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Inventory handles may be reused after an item is archived. Two active items with the same handle are forbidden. Restoring an archived item can conflict.",
+            "walkthrough": [
+                "Two writers can both pass a separate application pre-check.",
+                "Consider the alternative “Only the form validator”. The form cannot coordinate concurrent transactions.",
+                "What does a partial index predicate select in this policy? Rows that are currently active. Uniqueness applies to the namespace that the policy defines."
+            ],
+            "expectedResult": "An engine-appropriate database constraint",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "One archived row has handle h and no active item uses it. Should a new active row with h be accepted under this policy?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Archived rows do not reserve the active namespace.",
+                "Consider the alternative “No, archiving always reserves names”. That is a different business policy."
+            ],
+            "expectedResult": "Yes",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What must restore do when the archived row’s handle is already in use?",
+            "hint": "Apply the uniqueness rule to the active-row predicate.",
+            "answer": "Report a conflict and preserve the current active row Restore must respect the same invariant as creation.",
+            "options": [
+                [
+                    "Report a conflict and preserve the current active row",
+                    true,
+                    "Restore must respect the same invariant as creation."
+                ],
+                [
+                    "Activate both because one is older",
+                    false,
+                    "That violates active uniqueness."
+                ],
+                [
+                    "Overwrite the current item silently",
+                    false,
+                    "That would discard an unrelated incumbent."
+                ]
+            ],
+            "context": "Inventory handles may be reused after an item is archived. Two active items with the same handle are forbidden. Restoring an archived item can conflict."
+        },
+        {
+            "task": "An archived item used slug oak. A new active item now uses oak in the same account. What should happen when the older item is restored?",
+            "hint": "Archived rows do not reserve the active namespace.",
+            "answer": "Reject restoration while the active item owns the slug. Assert that neither item changes unexpectedly.",
+            "context": "Inventory handles may be reused after an item is archived. Two active items with the same handle are forbidden. Restoring an archived item can conflict."
+        }
+    ],
+    "points": [
+        "Choose whether the identity remains reserved or can be reused.",
+        "Align application validation and database constraints with that policy using an engine-supported strategy, and define restore conflicts.",
+        "Test delete, re-registration and restore concurrently; do not assume adding nullable deleted_at to a unique index behaves uniformly."
+    ]
+}

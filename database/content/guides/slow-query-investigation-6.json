@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QDYVZEYEDTG1TN4JYBX",
+    "intro": "Endpoint latency can grow even when the database is fast. Compare request and component timings for the same slow request before changing indexes.",
+    "prerequisite": "Record rows examined, rows returned and latency for representative parameters. A plan that serves a rare value efficiently may behave differently on a common one.",
+    "previous": [
+        "sql-indexed-date-ranges-and-query-plans",
+        "Review Indexed Date Ranges and Query Plans"
+    ],
+    "related": [
+        [
+            "soft-deletes-and-uniqueness-7",
+            "Soft deletes and uniqueness",
+            "Allow slug reuse after soft deletion, while still rejecting two active rows with the same slug."
+        ],
+        [
+            "optimistic-versus-pessimistic-locking-8",
+            "Optimistic versus pessimistic locking",
+            "Choose a strategy for long human editing and a separate strategy for a short, contested reservation."
+        ],
+        [
+            "connection-pool-pressure-9",
+            "Connection pool pressure",
+            "Identify why requests are delayed and choose the first controlled concurrency change."
+        ]
+    ],
+    "advanced": {
+        "The request is slow but its query takes 35 ms. What should you test first?": "Test a smaller projection or bounded page while holding filters and data constant. Collect repeated request traces and compare serialization duration, response size and end-to-end latency. Check that the public representation still satisfies its contract.",
+        "Verification": "Prioritize an investigation and state what change would invalidate your hypothesis. Check the pool and transaction lifetimes first because the trace is dominated by acquisition wait. If representative slow requests show negligible acquisition wait but high execution time, investigate query plans instead."
+    },
+    "ready": [
+        "Find the dominant component and choose an experiment that verifies it.",
+        "The request is slow but its query takes 35 ms. What should you test first?",
+        "How should you compare a change to the baseline?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Find the dominant component and choose an experiment that verifies it.",
+            "label": "Slow query investigation in practice",
+            "walkthrough": [
+                "The first experiment reduces serialization and payload size while preserving the public response fields.",
+                "Compare components from the same trace. Percentiles computed over separate populations do not add up."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which measured component dominates this trace?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Report trace: connection wait 480 ms, SQL execution 30 ms, object mapping 40 ms, response write 20 ms.",
+            "walkthrough": [
+                "480 ms is larger than each other component.",
+                "Consider the alternative “SQL execution”. The measured SQL execution is just 30 ms.",
+                "What evidence should you collect before changing an index? Pool occupancy, transaction duration, and execution-plan measurements. Those data distinguish waiting for a connection from executing SQL."
+            ],
+            "expectedResult": "Waiting for a database connection",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "If SQL execution drops from 30 ms to 15 ms and everything else remains fixed, how much does the shown request save?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Only that component improved by 15 ms.",
+                "Consider the alternative “480 ms”. The measured pool wait did not change."
+            ],
+            "expectedResult": "15 ms",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "How should you compare a change to the baseline?",
+            "hint": "Compare components from the same trace. Percentiles computed over separate populations do not add up.",
+            "answer": "Replay a representative load and compare the component and request distributions Like-for-like runs show whether the suspected bottleneck moved.",
+            "options": [
+                [
+                    "Replay a representative load and compare the component and request distributions",
+                    true,
+                    "Like-for-like runs show whether the suspected bottleneck moved."
+                ],
+                [
+                    "Use a single request from a quiet environment",
+                    false,
+                    "That hides load-dependent contention."
+                ],
+                [
+                    "Add unrelated p95 figures to reconstruct a single p95",
+                    false,
+                    "Independent percentiles cannot be combined that way."
+                ]
+            ],
+            "context": "Report trace: connection wait 480 ms, SQL execution 30 ms, object mapping 40 ms, response write 20 ms."
+        },
+        {
+            "task": "An endpoint spends 600 ms waiting for a query and 30 ms serializing the result. Which change should a controlled latency experiment target first?",
+            "hint": "Only that component improved by 15 ms.",
+            "answer": "Target the database query and compare end-to-end timing and query plan with the same inputs.",
+            "context": "Report trace: connection wait 480 ms, SQL execution 30 ms, object mapping 40 ms, response write 20 ms."
+        }
+    ],
+    "points": [
+        "Break down p95 latency into database, network, application and serialization time.",
+        "Inspect slow query plans, rows scanned, result size, index use and lock waits on representative data.",
+        "Measure memory and external calls, change one bottleneck at a time and compare before/after metrics."
+    ]
+}

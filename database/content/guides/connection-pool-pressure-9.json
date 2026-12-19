@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QE6B9K0640YP0F3FM88",
+    "intro": "Connection pressure is a queueing problem when requests wait for a free database connection. Separate acquisition time from SQL execution time before increasing capacity.",
+    "prerequisite": "Record rows examined, rows returned and latency for representative parameters. A plan that serves a rare value efficiently may behave differently on a common one.",
+    "previous": [
+        "optimistic-versus-pessimistic-locking-8",
+        "Review Optimistic versus pessimistic locking"
+    ],
+    "related": [
+        [
+            "mysql-execution-plans",
+            "MySQL execution plans and MariaDB ANALYZE",
+            ""
+        ],
+        [
+            "mysql-join-sort",
+            "Join strategies and sorting costs",
+            ""
+        ],
+        [
+            "mysql-optimizer-statistics",
+            "Selectivity, histograms and plan drift",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Should you raise the database connection limit as the first fix for the reported pool pressure?": "First move unrelated export waits outside the transaction and set a measured worker cap that leaves capacity for other traffic. Verify acquisition latency, transaction age and throughput before changing server limits.",
+        "Verification": "Propose a controlled change for the upload workflow. Limit worker concurrency and separate the short database update from remote processing. Use a durable status or retryable job to coordinate later completion. Verify database and API headroom before adjusting pool sizes."
+    },
+    "ready": [
+        "Identify why requests are delayed and choose the first controlled concurrency change.",
+        "Should you raise the database connection limit as the first fix for the reported pool pressure?",
+        "Before increasing the pool limit, what else should be assessed?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Identify why requests are delayed and choose the first controlled concurrency change.",
+            "label": "Connection pool pressure in practice",
+            "walkthrough": [
+                "Lower acquisition wait by reducing the rate and duration of connection holds, while checking report throughput.",
+                "Ask what retains a connection while the database itself is idle."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which bottleneck do the figures primarily show?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "During uploads: pool 12/12 active, acquire p95 500 ms, SQL p95 18 ms. Workers hold connections while waiting for remote file processing.",
+            "walkthrough": [
+                "The pool is full and acquisition time is far higher than execution time.",
+                "Consider the alternative “Executing the measured database statement”. Its p95 is small relative to acquisition wait.",
+                "What change first shortens connection hold time? Finish the transaction before waiting on remote processing. That releases the connection from the long wait when the design permits it."
+            ],
+            "expectedResult": "Waiting to acquire a connection",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "If SQL gets 5 ms faster but acquisition wait stays at 500 ms, what will still dominate the slow requests?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The largest wait is unchanged.",
+                "Consider the alternative “The smaller SQL execution component”. It remains far below the acquisition wait."
+            ],
+            "expectedResult": "Connection acquisition",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Before increasing the pool limit, what else should be assessed?",
+            "hint": "Ask what retains a connection while the database itself is idle.",
+            "answer": "The database server budget and aggregate connections across app processes Per-process changes can raise total load beyond a server’s capacity.",
+            "options": [
+                [
+                    "The database server budget and aggregate connections across app processes",
+                    true,
+                    "Per-process changes can raise total load beyond a server’s capacity."
+                ],
+                [
+                    "Only the HTTP response format",
+                    false,
+                    "The format does not determine connection capacity."
+                ],
+                [
+                    "The total number of browser tabs in a test",
+                    false,
+                    "That does not establish the server-side resource budget."
+                ]
+            ],
+            "context": "During uploads: pool 12/12 active, acquire p95 500 ms, SQL p95 18 ms. Workers hold connections while waiting for remote file processing."
+        },
+        {
+            "task": "Workers spend most of their time waiting for database connections while the database is saturated. What worker-count change should you try first in a controlled experiment?",
+            "hint": "The largest wait is unchanged.",
+            "answer": "Reduce concurrent workers, then measure connection wait, completion throughput, and queue age together.",
+            "context": "During uploads: pool 12/12 active, acquire p95 500 ms, SQL p95 18 ms. Workers hold connections while waiting for remote file processing."
+        }
+    ],
+    "points": [
+        "Measure active connections, waits, transaction duration, I/O and query latency.",
+        "Bound worker concurrency and batch size, optimize queries and use pooling compatible with the driver/deployment where needed.",
+        "Apply backpressure and load-test; simply raising connection limits or worker count may worsen contention."
+    ]
+}

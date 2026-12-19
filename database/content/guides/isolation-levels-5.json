@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QDV8043E6DSB3TKEQEV",
+    "intro": "Isolation controls what a transaction can observe when other transactions run. In PostgreSQL, Read Committed takes a fresh snapshot for each ordinary SELECT. Repeatable Read keeps a stable snapshot, which helps multi-query reports. A business write may still need a specific coordination strategy.",
+    "prerequisite": "Record rows examined, rows returned and latency for representative parameters. A plan that serves a rare value efficiently may behave differently on a common one.",
+    "previous": [
+        "deadlocks-4",
+        "Review Deadlocks"
+    ],
+    "related": [
+        [
+            "postgresql-partial-indexes",
+            "Partial Indexes and Prepared Query Plans",
+            "Choose a compact PostgreSQL index for consistently ordered due work."
+        ],
+        [
+            "sql-indexed-date-ranges-and-query-plans",
+            "Indexed Date Ranges and Query Plans",
+            "Preserve the exact day’s rows while letting SQLite seek through the timestamp index."
+        ],
+        [
+            "slow-query-investigation-6",
+            "Slow query investigation",
+            "Find the dominant component and choose an experiment that verifies it."
+        ]
+    ],
+    "advanced": {
+        "Which PostgreSQL isolation level keeps two reads consistent while another transaction commits an insert?": "Use Repeatable Read for a stable snapshot. Start the transaction before the first query and keep both reads on that connection. Use Serializable when the job must also reason about outcomes equivalent to serial execution, and handle serialization failures where relevant.",
+        "Verification": "Pick an isolation policy for a report that combines two related totals. Use one appropriately short Repeatable Read transaction if both totals must reflect a single PostgreSQL snapshot. If the report needs only one query, consider combining them in one statement instead."
+    },
+    "ready": [
+        "Choose a PostgreSQL read isolation level for two comparisons that must share a snapshot.",
+        "Which PostgreSQL isolation level keeps two reads consistent while another transaction commits an insert?",
+        "What should a long-lived consistent report consider?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose a PostgreSQL read isolation level for two comparisons that must share a snapshot.",
+            "label": "Isolation levels in practice",
+            "walkthrough": [
+                "Read Committed can return 12 then 13. Repeatable Read gives 12 then 12 for the supplied ordinary reads.",
+                "Identify when the snapshot starts relative to B’s commit."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "At Read Committed, when is the second plain SELECT’s snapshot taken?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "PostgreSQL: transaction X performs a SELECT, transaction Y changes the row and commits, then X performs the same plain SELECT.",
+            "walkthrough": [
+                "Each ordinary statement obtains its own view at this level.",
+                "Consider the alternative “When X first connected to the database”. A connection can run many transactions and statements.",
+                "Which reads are assumed in this exercise? Plain SELECT statements. Locking reads and writes may have different behavior."
+            ],
+            "expectedResult": "At the start of the second statement",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "The first value is 30. Y commits 35 before X’s second SELECT. What does X read at PostgreSQL Repeatable Read?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "X’s previously established snapshot does not include the later update.",
+                "Consider the alternative “35”. That is the newer committed state outside X’s snapshot."
+            ],
+            "expectedResult": "30",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should a long-lived consistent report consider?",
+            "hint": "Identify when the snapshot starts relative to B’s commit.",
+            "answer": "The cost of keeping a transaction snapshot open A long snapshot can increase database operational overhead.",
+            "options": [
+                [
+                    "The cost of keeping a transaction snapshot open",
+                    true,
+                    "A long snapshot can increase database operational overhead."
+                ],
+                [
+                    "That it necessarily locks every table row",
+                    false,
+                    "That is not implied by the chosen read pattern."
+                ],
+                [
+                    "That commits from other transactions become impossible",
+                    false,
+                    "They can still commit."
+                ]
+            ],
+            "context": "PostgreSQL: transaction X performs a SELECT, transaction Y changes the row and commits, then X performs the same plain SELECT."
+        },
+        {
+            "task": "Two reconciliation queries should see one transaction snapshot even when another session commits between them. Which PostgreSQL isolation level provides that snapshot?",
+            "hint": "X’s previously established snapshot does not include the later update.",
+            "answer": "REPEATABLE READ provides one transaction snapshot for ordinary reads in this scenario.",
+            "context": "PostgreSQL: transaction X performs a SELECT, transaction Y changes the row and commits, then X performs the same plain SELECT."
+        }
+    ],
+    "points": [
+        "It depends on the database, isolation level and read type.",
+        "READ COMMITTED may see newly committed data across statements; REPEATABLE READ often provides a consistent snapshot for ordinary reads, with engine-specific behavior for locks.",
+        "Define the invariant, choose locking or conditional writes and test against the production engine."
+    ]
+}

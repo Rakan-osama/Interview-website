@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QE3W4ZTT514Q91YMESJ",
+    "intro": "Optimistic locking detects conflicts at write time. Pessimistic locking reserves a row while a transaction makes its decision. Choose based on contention, acceptable waiting, and how long the decision takes.",
+    "prerequisite": "Record rows examined, rows returned and latency for representative parameters. A plan that serves a rare value efficiently may behave differently on a common one.",
+    "previous": [
+        "soft-deletes-and-uniqueness-7",
+        "Review Soft deletes and uniqueness"
+    ],
+    "related": [
+        [
+            "connection-pool-pressure-9",
+            "Connection pool pressure",
+            "Identify why requests are delayed and choose the first controlled concurrency change."
+        ],
+        [
+            "mysql-execution-plans",
+            "MySQL execution plans and MariaDB ANALYZE",
+            ""
+        ],
+        [
+            "mysql-join-sort",
+            "Join strategies and sorting costs",
+            ""
+        ]
+    ],
+    "advanced": {
+        "How would you protect a long editor session and a contested allocation worker?": "Compare the version at save time for the editor and offer recovery from conflicts. For a contested reservation, use an atomic guarded update or lock the relevant rows while evaluating and committing the rule. Keep external calls outside the locked region.",
+        "Verification": "Propose an implementation and justify the strategy for both flows. Use a versioned conditional update for the settings editor. Keep the reservation decision inside a short transaction that locks or conditionally updates the capacity record. Report rejected operations explicitly and keep external work outside the lock."
+    },
+    "ready": [
+        "Choose a strategy for long human editing and a separate strategy for a short, contested reservation.",
+        "How would you protect a long editor session and a contested allocation worker?",
+        "What is a cost of optimistic locking under frequent collisions?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose a strategy for long human editing and a separate strategy for a short, contested reservation.",
+            "label": "Optimistic versus pessimistic locking in practice",
+            "walkthrough": [
+                "Use optimistic checks for edits and short database coordination for the contested claim.",
+                "Separate time spent with a user from the duration of a database transaction."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which policy fits the settings window?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A settings page has a five-minute edit window. A reservation worker must claim one available seat in a short database transaction.",
+            "walkthrough": [
+                "The edit waits outside the database transaction.",
+                "Consider the alternative “Lock the row until the browser session ends”. That can block writers for an unpredictable interval.",
+                "If a worker uses a row lock, what controls contention? A short transaction with the required predicate and updates only. Locks are held for the critical database decision."
+            ],
+            "expectedResult": "Per-save optimistic version check",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Two workers compete for one seat. What must a correct coordination test observe?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The finite capacity is the invariant under concurrent execution.",
+                "Consider the alternative “Exactly two accepted claims”. That exceeds available capacity."
+            ],
+            "expectedResult": "At most one committed claim",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What is a cost of optimistic locking under frequent collisions?",
+            "hint": "Separate time spent with a user from the duration of a database transaction.",
+            "answer": "More conflicts and potential retries Work can be rejected at the final write boundary.",
+            "options": [
+                [
+                    "More conflicts and potential retries",
+                    true,
+                    "Work can be rejected at the final write boundary."
+                ],
+                [
+                    "Every row is locked during the user’s entire edit",
+                    false,
+                    "That is not the optimistic approach described."
+                ],
+                [
+                    "No client ever sees a conflict",
+                    false,
+                    "Conflict reporting is explicit."
+                ]
+            ],
+            "context": "A settings page has a five-minute edit window. A reservation worker must claim one available seat in a short database transaction."
+        },
+        {
+            "task": "A human edit may stay open for ten minutes. What should compare on save to reject a stale update without holding the row lock for those ten minutes?",
+            "hint": "The finite capacity is the invariant under concurrent execution.",
+            "answer": "Compare a row version or matching update token atomically in the write.",
+            "context": "A settings page has a five-minute edit window. A reservation worker must claim one available seat in a short database transaction."
+        }
+    ],
+    "points": [
+        "Use a version in an atomic conditional update to detect conflicts without holding a long lock, then surface or retry appropriately.",
+        "Use row locks in short transactions when coordination is required under contention.",
+        "Measure wait/deadlock rates and test both conflict paths; external effects still need idempotency."
+    ]
+}
