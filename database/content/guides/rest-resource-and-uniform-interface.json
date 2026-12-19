@@ -1,0 +1,90 @@
+{
+    "source": "supplemental:rest-resource-and-uniform-interface",
+    "intro": "A URI identifies a resource while messages carry representations of its state.",
+    "prerequisite": "Write the request and response contract from the consumer’s perspective. Include a rejected request, a repeated request and a client running an older version.",
+    "previous": [
+        "http-representation-negotiation",
+        "Review Negotiate a response representation"
+    ],
+    "related": [
+        [
+            "http-representation-negotiation",
+            "Negotiate a response representation",
+            "Use Accept, Content-Type and Vary consistently for a report resource."
+        ],
+        [
+            "rpc-deadlines-and-retries",
+            "Budget a typed RPC call",
+            "Pass remaining deadline and distinguish a read retry from mutation recovery."
+        ],
+        [
+            "graphql-fields-and-resource-policy",
+            "Scope access in a GraphQL invoice query",
+            "Trace field selection, current authorization and cost bounds."
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "State the effects of retries explicitly for operations that create new resources."
+    },
+    "ready": [
+        "Use stable resource identifiers and standard method semantics with stateless requests.",
+        "How does an invoice URI differ from the JSON returned by a GET?",
+        "Does a JSON response alone make an interface RESTful?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Use stable resource identifiers and standard method semantics with stateless requests.",
+            "label": "Model an invoice resource in REST in practice",
+            "walkthrough": [
+                "REST describes constraints including client-server separation, a uniform interface, stateless requests and cache semantics.",
+                "An invoice URI identifies a resource.",
+                "Its representation can change as the underlying state changes."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "Read an invoice",
+            "purpose": "Two clients request invoice 7 in different formats.",
+            "language": "text",
+            "content": "Keep identity stable across supported representations.",
+            "expectedResult": "Both responses describe invoice 7.",
+            "walkthrough": [
+                "The media type changes how the same resource is encoded.",
+                "Keep identity stable across supported representations."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "Retry a replacement",
+            "purpose": "A client repeats an identical complete PUT after a lost response.",
+            "language": "text",
+            "content": "Design repeated replacements to have the same intended effect.",
+            "expectedResult": "The resource ends in the requested state.",
+            "walkthrough": [
+                "A repeated request need not produce the same response status.",
+                "Does a JSON response alone make an interface RESTful? No. Consider resource identity, method semantics, stateless requests and cache controls."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "Does a JSON response alone make an interface RESTful?",
+            "hint": "State the effects of retries explicitly for operations that create new resources.",
+            "answer": "No. Consider resource identity, method semantics, stateless requests and cache controls."
+        },
+        {
+            "task": "How does an invoice URI differ from the JSON returned by a GET?",
+            "hint": "Keep identity stable across supported representations.",
+            "answer": "The URI identifies the resource. The body is one representation of its current state. A different negotiated representation can use the same URI."
+        }
+    ],
+    "points": [
+        "Keep identity stable across supported representations.",
+        "Design repeated replacements to have the same intended effect.",
+        "Write the request and response contract from the consumer’s perspective. Include a rejected request, a repeated request and a client running an older version."
+    ]
+}

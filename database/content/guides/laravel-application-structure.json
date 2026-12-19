@@ -1,0 +1,115 @@
+{
+    "source": "01M8WF2YTR0XQ2C08JZEC4G153",
+    "intro": "Laravel starts at a different entry point for browser traffic and console commands. Both load the same application. Put HTTP input handling near controllers, application logic in an ordinary service, and schema changes in migrations.",
+    "prerequisite": "Trace the route, middleware, resolved dependencies, use case and outgoing response. Identify where a request-scoped value first becomes trusted.",
+    "related": [
+        [
+            "trace-a-request-0",
+            "Trace a request",
+            "Run the request through both middleware layers and verify their order around the handler."
+        ],
+        [
+            "laravel-service-provider-lifecycle",
+            "Laravel Service Provider Lifecycle",
+            "Fix provider initialization that starts a registry before another provider registers its dependency."
+        ],
+        [
+            "modular-laravel-design-5",
+            "Modular Laravel design",
+            "Extract an order-to-inventory boundary from a controller that writes both modules’ records."
+        ]
+    ],
+    "advanced": {
+        "Where would you place a report export that both a web route and an Artisan command can invoke?": "Put the export work in a plain application class. The HTTP controller authorizes the request and constructs the download. The command parses CLI input and invokes the same class. Keep schema creation in migrations.",
+        "Verification": "Sketch the files you would touch and each responsibility for the billing change. Add a migration for the period column. Declare a route and use a controller for HTTP authorization, validation, and response mapping. Implement or register the console command separately. Call the same billing service under app from both callers."
+    },
+    "ready": [
+        "Find the directory and entry point for each responsibility in a new report export.",
+        "Where would you place a report export that both a web route and an Artisan command can invoke?",
+        "What should both billing entry points have in common?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Find the directory and entry point for each responsibility in a new report export.",
+            "label": "Laravel Application Structure in practice",
+            "walkthrough": [
+                "The entry file can continue booting Laravel without report-specific rules. HTTP and console use the same export service, and table creation happens through migrations.",
+                "Putting feature operations in public/index.php makes the front controller depend on one feature and may make console behavior diverge."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Where should the team place the new period-column change?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Billing supports an HTTP POST and a CLI command for recalculating an account’s total. The app introduces a missing period column, and the developer has put the write and DDL in public/index.php.",
+            "walkthrough": [
+                "The schema can then be versioned and applied separately.",
+                "Consider the alternative “In public/index.php before loading Laravel.”. This ties DDL to every matching HTTP start and omits console startup.",
+                "What should public/index.php be responsible for in this design? Starting the Laravel HTTP application and handing it the request. It is an entry point shared by the application’s HTTP features."
+            ],
+            "expectedResult": "A migration under database/migrations.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Where should browser response formatting live?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The shared service can return the domain result.",
+                "Consider the alternative “In the migration that adds period.”. Migrations manage schema rather than responses."
+            ],
+            "expectedResult": "In the HTTP controller or an HTTP response adapter.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 14 so the program produces the target output. Find the directory and entry point for each responsibility in a new report export.",
+            "code": "<?php\ndeclare(strict_types=1);\n\n// app/Actions/ReportRows.php in an application. Inline here for CLI execution.\nfinal class ReportRows\n{\n    public function export(array $reports): string\n    {\n        $rows = array_map(\n            static fn (array $report): array => ['id' => $report['id'], 'title' => $report['title']],\n            $reports,\n        );\n\n        /* TODO: restore the missing statement */\n    }\n}\n\necho (new ReportRows())->export([\n    ['id' => 7, 'title' => 'Quarterly totals', 'internal_status' => 'draft'],\n]), PHP_EOL;\n",
+            "expected": "[{\"id\":7,\"title\":\"Quarterly totals\"}]",
+            "hint": "Putting feature operations in public/index.php makes the front controller depend on one feature and may make console behavior diverge.",
+            "answer": "Restore the statement on line 14 and trace its effect on the result. The entry file can continue booting Laravel without report-specific rules. HTTP and console use the same export service, and table creation happens through migrations.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\n// app/Actions/ReportRows.php in an application. Inline here for CLI execution.\nfinal class ReportRows\n{\n    public function export(array $reports): string\n    {\n        $rows = array_map(\n            static fn (array $report): array => ['id' => $report['id'], 'title' => $report['title']],\n            $reports,\n        );\n\n        return json_encode($rows, JSON_THROW_ON_ERROR);\n    }\n}\n\necho (new ReportRows())->export([\n    ['id' => 7, 'title' => 'Quarterly totals', 'internal_status' => 'draft'],\n]), PHP_EOL;\n"
+        },
+        {
+            "task": "What should both billing entry points have in common?",
+            "hint": "Putting feature operations in public/index.php makes the front controller depend on one feature and may make console behavior diverge.",
+            "answer": "The same application service for the recalculation. It centralizes the business rule while boundaries handle caller details.",
+            "options": [
+                [
+                    "The same application service for the recalculation.",
+                    true,
+                    "It centralizes the business rule while boundaries handle caller details."
+                ],
+                [
+                    "An HTTP Request instance even from a scheduled command.",
+                    false,
+                    "The console action should not have to create a browser request."
+                ],
+                [
+                    "A copy of the SQL statement in both places.",
+                    false,
+                    "Duplicated rules can drift."
+                ]
+            ],
+            "context": "Billing supports an HTTP POST and a CLI command for recalculating an account’s total. The app introduces a missing period column, and the developer has put the write and DDL in public/index.php."
+        },
+        {
+            "task": "The HTTP action validates and accepts an export, and a worker generates it. Which Laravel application directory should contain the queued export class?",
+            "hint": "The shared service can return the domain result.",
+            "answer": "Place the queued job in app/Jobs under the application convention.",
+            "context": "Billing supports an HTTP POST and a CLI command for recalculating an account’s total. The app introduces a missing period column, and the developer has put the write and DDL in public/index.php."
+        }
+    ],
+    "points": [
+        "An entry point starts the framework for a particular interface.",
+        "Route and command adapters translate caller input.",
+        "The application operation can be shared while database schema changes run through a separate migration path."
+    ]
+}

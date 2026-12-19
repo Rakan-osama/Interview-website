@@ -1,0 +1,90 @@
+{
+    "source": "supplemental:graphql-fields-and-resource-policy",
+    "intro": "A valid query can request a field that this particular caller must never see.",
+    "prerequisite": "Write the request and response contract from the consumer’s perspective. Include a rejected request, a repeated request and a client running an older version.",
+    "previous": [
+        "openapi-contract-validation-in-ci",
+        "Review OpenAPI Contract Validation in CI"
+    ],
+    "related": [
+        [
+            "rpc-deadlines-and-retries",
+            "Budget a typed RPC call",
+            "Pass remaining deadline and distinguish a read retry from mutation recovery."
+        ],
+        [
+            "http-representation-negotiation",
+            "Negotiate a response representation",
+            "Use Accept, Content-Type and Vary consistently for a report resource."
+        ],
+        [
+            "rest-resource-and-uniform-interface",
+            "Model an invoice resource in REST",
+            "Use stable resource identifiers and standard method semantics with stateless requests."
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "Apply access rules before batching and partition caches by visibility scope."
+    },
+    "ready": [
+        "Trace field selection, current authorization and cost bounds.",
+        "Does schema validation grant access to invoice 42?",
+        "Two tenants have invoice number 42. What belongs in the resolver lookup?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Trace field selection, current authorization and cost bounds.",
+            "label": "Scope access in a GraphQL invoice query in practice",
+            "walkthrough": [
+                "GraphQL validates selected fields and arguments against a schema.",
+                "The resolver still checks whether the actor can access an invoice.",
+                "Apply bounds to nested or repeated work, and instrument query cost and resolver latency."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "Owned invoice",
+            "purpose": "An authenticated member requests an invoice belonging to their workspace.",
+            "language": "text",
+            "content": "Scope lookup to the caller’s accessible records.",
+            "expectedResult": "Return permitted invoice fields.",
+            "walkthrough": [
+                "Check the invoice relationship before resolving nested payment data.",
+                "Scope lookup to the caller’s accessible records."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "Nested access",
+            "purpose": "A permitted project links to invoices owned by a different team.",
+            "language": "text",
+            "content": "Check nested resources independently.",
+            "expectedResult": "Restrict the invoice field according to the API contract.",
+            "walkthrough": [
+                "Permission to view a project does not imply permission to see every related invoice.",
+                "Two tenants have invoice number 42. What belongs in the resolver lookup? Include the authorized tenant and invoice number, then enforce the resource policy."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "Two tenants have invoice number 42. What belongs in the resolver lookup?",
+            "hint": "Apply access rules before batching and partition caches by visibility scope.",
+            "answer": "Include the authorized tenant and invoice number, then enforce the resource policy."
+        },
+        {
+            "task": "Does schema validation grant access to invoice 42?",
+            "hint": "Scope lookup to the caller’s accessible records.",
+            "answer": "The application policy must resolve the invoice and enforce current access for that resource."
+        }
+    ],
+    "points": [
+        "Scope lookup to the caller’s accessible records.",
+        "Check nested resources independently.",
+        "Write the request and response contract from the consumer’s perspective. Include a rejected request, a repeated request and a client running an older version."
+    ]
+}

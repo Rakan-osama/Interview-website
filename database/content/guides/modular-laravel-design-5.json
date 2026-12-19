@@ -1,0 +1,119 @@
+{
+    "source": "01M7K34QTCGRJGR6DPXST54D8K",
+    "intro": "A module owns a business capability and makes a small set of operations available to others. Application interfaces and service container bindings let you use a module without depending on every internal class or table it owns.",
+    "prerequisite": "Trace the route, middleware, resolved dependencies, use case and outgoing response. Identify where a request-scoped value first becomes trusted.",
+    "previous": [
+        "laravel-service-provider-lifecycle",
+        "Review Laravel Service Provider Lifecycle"
+    ],
+    "related": [
+        [
+            "laravel-architecture-exam",
+            "Laravel Architecture Exam",
+            "Trace a request from the front controller and extract a use case that both web and console callers can run."
+        ],
+        [
+            "mvc-request-to-view",
+            "Trace a Laravel MVC request",
+            "Separate HTTP orchestration, business state and Blade presentation."
+        ],
+        [
+            "laravel-service-provider-lifecycle",
+            "Laravel Service Provider Lifecycle",
+            "Fix provider initialization that starts a registry before another provider registers its dependency."
+        ]
+    ],
+    "advanced": {
+        "Which module should own the available-stock rule when web and phone orders share inventory?": "Inventory should own the rule and expose a reservation operation. Order callers reuse that operation. A real shared store must enforce the stock check and decrement atomically, and the workflow needs a transaction or a defined consistency policy.",
+        "Verification": "Sketch the caller, public operation, and owning module. The caller submits a typed slot reservation request. Dispatch owns allocation and storage and returns a defined outcome. The caller handles refusal or ambiguity according to agreed consistency policy."
+    },
+    "ready": [
+        "Extract an order-to-inventory boundary from a controller that writes both modules’ records.",
+        "Which module should own the available-stock rule when web and phone orders share inventory?",
+        "Which design choice requires agreement across modules?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Extract an order-to-inventory boundary from a controller that writes both modules’ records.",
+            "label": "Modular Laravel design in practice",
+            "walkthrough": [
+                "Both callers use the same reservation contract and stock policy. Orders no longer needs inventory schema details.",
+                "Ask which module can change its table design without changing the other caller’s business operation."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which design gives Dispatch ownership of its invariant?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Two modules update dispatch schedules directly in a third module’s tables. The dispatch team needs to change its representation of booked slots without coordinating unrelated controllers.",
+            "walkthrough": [
+                "Callers rely on business behavior instead of table shape.",
+                "Consider the alternative “Let each caller duplicate slot availability checks”. That spreads the policy and can cause inconsistent rules.",
+                "What belongs in the interface result? An explicit reservation success or expected refusal useful to the caller. It communicates business outcomes without storage details."
+            ],
+            "expectedResult": "Expose a reservation operation and keep slot storage within Dispatch",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "How do you test that a backing storage refactor is safe for callers?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The old behavior should remain observable through the module boundary.",
+                "Consider the alternative “Check the new tables have shorter names”. The name length says nothing about behavior."
+            ],
+            "expectedResult": "Run the same application-level reservation contract against the changed implementation",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 15. Extract an order-to-inventory boundary from a controller that writes both modules’ records.",
+            "code": "<?php\ndeclare(strict_types=1);\n\ninterface InventoryReservations\n{\n    public function reserve(int $quantity): bool;\n}\n\nfinal class DemoInventory implements InventoryReservations\n{\n    public function __construct(private int $stock) {}\n\n    public function reserve(int $quantity): bool\n    {\n        if (false /* replace this condition */) {\n            return false;\n        }\n        $this->stock -= $quantity;\n\n        return true;\n    }\n}\n\nfinal class PlaceOrder\n{\n    public function __construct(private InventoryReservations $inventory) {}\n\n    public function execute(int $quantity): string\n    {\n        return $this->inventory->reserve($quantity) ? 'Reserved' : 'Insufficient stock';\n    }\n}\n\n$orders = new PlaceOrder(new DemoInventory(3));\necho 'Web: ', $orders->execute(2), PHP_EOL;\necho 'Phone: ', $orders->execute(2), PHP_EOL;\necho 'Phone: ', $orders->execute(1), PHP_EOL;\n",
+            "expected": "Web: Reserved\nPhone: Insufficient stock\nPhone: Reserved",
+            "hint": "Ask which module can change its table design without changing the other caller’s business operation.",
+            "answer": "The original condition is $quantity < 1 || $quantity > $this->stock. Both callers use the same reservation contract and stock policy. Orders no longer needs inventory schema details.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\ninterface InventoryReservations\n{\n    public function reserve(int $quantity): bool;\n}\n\nfinal class DemoInventory implements InventoryReservations\n{\n    public function __construct(private int $stock) {}\n\n    public function reserve(int $quantity): bool\n    {\n        if ($quantity < 1 || $quantity > $this->stock) {\n            return false;\n        }\n        $this->stock -= $quantity;\n\n        return true;\n    }\n}\n\nfinal class PlaceOrder\n{\n    public function __construct(private InventoryReservations $inventory) {}\n\n    public function execute(int $quantity): string\n    {\n        return $this->inventory->reserve($quantity) ? 'Reserved' : 'Insufficient stock';\n    }\n}\n\n$orders = new PlaceOrder(new DemoInventory(3));\necho 'Web: ', $orders->execute(2), PHP_EOL;\necho 'Phone: ', $orders->execute(2), PHP_EOL;\necho 'Phone: ', $orders->execute(1), PHP_EOL;\n"
+        },
+        {
+            "task": "Which design choice requires agreement across modules?",
+            "hint": "Ask which module can change its table design without changing the other caller’s business operation.",
+            "answer": "How failed or uncertain reservations affect the caller’s own change and retry An interface alone does not define consistency across business operations.",
+            "options": [
+                [
+                    "How failed or uncertain reservations affect the caller’s own change and retry",
+                    true,
+                    "An interface alone does not define consistency across business operations."
+                ],
+                [
+                    "The casing of internal table column names",
+                    false,
+                    "Internal names can vary if the contract holds."
+                ],
+                [
+                    "The number of private helpers in Dispatch",
+                    false,
+                    "That is an implementation detail."
+                ]
+            ],
+            "context": "Two modules update dispatch schedules directly in a third module’s tables. The dispatch team needs to change its representation of booked slots without coordinating unrelated controllers."
+        },
+        {
+            "task": "Order placement needs to reserve inventory. What result should a controller test observe without directly writing inventory rows?",
+            "hint": "The old behavior should remain observable through the module boundary.",
+            "answer": "Assert the controller calls the inventory application operation with the correct order and item identity and responds to its outcome. Inventory owns the actual reservation persistence.",
+            "context": "Two modules update dispatch schedules directly in a third module’s tables. The dispatch team needs to change its representation of booked slots without coordinating unrelated controllers."
+        }
+    ],
+    "points": [
+        "Group code by cohesive business capabilities with explicit application actions and contracts at boundaries.",
+        "Keep controllers thin, domain rules testable and shared primitives small; define transaction/data ownership and avoid cyclic module dependencies.",
+        "Start in one deployable app and extract only when operational needs justify it."
+    ]
+}

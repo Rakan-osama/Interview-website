@@ -1,0 +1,119 @@
+{
+    "source": "01M8WEC3EEHMMHWH6F983XYSTA",
+    "intro": "Laravel sets up framework services before it handles an HTTP request. The controller is an entry point into your application, so keeping use cases callable outside HTTP lets a CLI command or scheduled job use the same behavior.",
+    "prerequisite": "Trace the route, middleware, resolved dependencies, use case and outgoing response. Identify where a request-scoped value first becomes trusted.",
+    "previous": [
+        "modular-laravel-design-5",
+        "Review Modular Laravel design"
+    ],
+    "related": [
+        [
+            "mvc-request-to-view",
+            "Trace a Laravel MVC request",
+            "Separate HTTP orchestration, business state and Blade presentation."
+        ],
+        [
+            "modular-laravel-design-5",
+            "Modular Laravel design",
+            "Extract an order-to-inventory boundary from a controller that writes both modules’ records."
+        ],
+        [
+            "laravel-service-provider-lifecycle",
+            "Laravel Service Provider Lifecycle",
+            "Fix provider initialization that starts a registry before another provider registers its dependency."
+        ]
+    ],
+    "advanced": {
+        "How can an Artisan command produce the same export as an authenticated HTTP request?": "Give both entry points the same report action and make identity or authorized scope explicit in its inputs. Protect the route and command independently. Convert the shared result to a download or CLI output at the respective boundary.",
+        "Verification": "Draw the boundary between the Laravel web request and the invoice-sending use case. Show how finance automation can call it. Resolve shared dependencies at application startup. Authenticate and authorize the web request, then invoke the use case with invoice and account IDs. Authorize the console caller independently and pass the same typed data into the same use case."
+    },
+    "ready": [
+        "Trace a request from the front controller and extract a use case that both web and console callers can run.",
+        "How can an Artisan command produce the same export as an authenticated HTTP request?",
+        "Which layer should turn a duplicate-send result into HTTP 409?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Trace a request from the front controller and extract a use case that both web and console callers can run.",
+            "label": "Laravel Architecture Exam in practice",
+            "walkthrough": [
+                "The export receives an explicit account ID and period from either entry point. HTTP owns the response status and Artisan owns its exit status.",
+                "The operation needs an account and a period. Cookies, redirects, and response objects belong to the HTTP adapter."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Where should the mail implementation be registered for both entry points?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An invoice-sending feature is used by an authenticated web route and by finance automation. The current controller also configures the mail binding inside __invoke(). Journal entries created by a console run must follow the same rules.",
+            "walkthrough": [
+                "A framework provider can register the dependency before either caller resolves it.",
+                "Consider the alternative “In the route’s controller action.”. The console path does not enter that action.",
+                "Which input makes the shared use case easiest to call from both paths? An authorized account ID and an invoice ID. Those business inputs work in both contexts."
+            ],
+            "expectedResult": "In a provider used during bootstrapping.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should be shared between the web and console tests?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The use case should preserve its business invariants.",
+                "Consider the alternative “The same HTTP status code.”. There is no HTTP response in the console path."
+            ],
+            "expectedResult": "The same observable journal and invoice rules.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 19 so the program produces the target output. Trace a request from the front controller and extract a use case that both web and console callers can run.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfinal class ExportQuarter\n{\n    public function rows(string $quarter, array $reports): array\n    {\n        return array_values(array_filter(\n            $reports,\n            static fn (array $report): bool => $report['quarter'] === $quarter,\n        ));\n    }\n}\n\n$reports = [\n    ['quarter' => '2026-Q1', 'total' => 900],\n    ['quarter' => '2026-Q2', 'total' => 700],\n];\n/* TODO: restore the missing statement */\n$downloadBody = json_encode($action->rows('2026-Q1', $reports), JSON_THROW_ON_ERROR);\n$consoleRows = count($action->rows('2026-Q1', $reports));\necho $downloadBody, PHP_EOL;\necho $consoleRows, ' row', PHP_EOL;\n",
+            "expected": "[{\"quarter\":\"2026-Q1\",\"total\":900}]\n1 row",
+            "hint": "The operation needs an account and a period. Cookies, redirects, and response objects belong to the HTTP adapter.",
+            "answer": "Restore the statement on line 19 and trace its effect on the result. The export receives an explicit account ID and period from either entry point. HTTP owns the response status and Artisan owns its exit status.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfinal class ExportQuarter\n{\n    public function rows(string $quarter, array $reports): array\n    {\n        return array_values(array_filter(\n            $reports,\n            static fn (array $report): bool => $report['quarter'] === $quarter,\n        ));\n    }\n}\n\n$reports = [\n    ['quarter' => '2026-Q1', 'total' => 900],\n    ['quarter' => '2026-Q2', 'total' => 700],\n];\n$action = new ExportQuarter();\n$downloadBody = json_encode($action->rows('2026-Q1', $reports), JSON_THROW_ON_ERROR);\n$consoleRows = count($action->rows('2026-Q1', $reports));\necho $downloadBody, PHP_EOL;\necho $consoleRows, ' row', PHP_EOL;\n"
+        },
+        {
+            "task": "Which layer should turn a duplicate-send result into HTTP 409?",
+            "hint": "The operation needs an account and a period. Cookies, redirects, and response objects belong to the HTTP adapter.",
+            "answer": "The HTTP adapter. It translates the shared outcome into web protocol details.",
+            "options": [
+                [
+                    "The HTTP adapter.",
+                    true,
+                    "It translates the shared outcome into web protocol details."
+                ],
+                [
+                    "The shared invoice operation.",
+                    false,
+                    "Console callers need a different representation."
+                ],
+                [
+                    "The mail service provider.",
+                    false,
+                    "Providers establish application dependencies."
+                ]
+            ],
+            "context": "An invoice-sending feature is used by an authenticated web route and by finance automation. The current controller also configures the mail binding inside __invoke(). Journal entries created by a console run must follow the same rules."
+        },
+        {
+            "task": "What evidence would convince you the two invoice entry points stay consistent after a later refactor?",
+            "hint": "The use case should preserve its business invariants.",
+            "answer": "Execute independent feature tests with the same persisted fixture and verify each entry point obeys the same journal and duplicate-send requirements. Assert each caller’s own outward response.",
+            "context": "An invoice-sending feature is used by an authenticated web route and by finance automation. The current controller also configures the mail binding inside __invoke(). Journal entries created by a console run must follow the same rules."
+        }
+    ],
+    "points": [
+        "The HTTP entry point that passes a request to the bootstrapped application.",
+        "A bootstrap component that registers or initializes framework services.",
+        "The operation that coordinates domain behavior for a user or automation."
+    ]
+}

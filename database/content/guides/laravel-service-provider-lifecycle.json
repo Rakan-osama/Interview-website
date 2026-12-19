@@ -1,0 +1,111 @@
+{
+    "source": "01M8WF2YVZSDT6F3TEJDASDBJZ",
+    "intro": "Providers help bootstrap the Laravel application. Their register phase declares what the container can resolve. Their boot phase is for setup that needs services already registered by other providers.",
+    "prerequisite": "Trace the route, middleware, resolved dependencies, use case and outgoing response. Identify where a request-scoped value first becomes trusted.",
+    "previous": [
+        "trace-a-request-0",
+        "Review Trace a request"
+    ],
+    "related": [
+        [
+            "modular-laravel-design-5",
+            "Modular Laravel design",
+            "Extract an order-to-inventory boundary from a controller that writes both modules’ records."
+        ],
+        [
+            "laravel-architecture-exam",
+            "Laravel Architecture Exam",
+            "Trace a request from the front controller and extract a use case that both web and console callers can run."
+        ],
+        [
+            "mvc-request-to-view",
+            "Trace a Laravel MVC request",
+            "Separate HTTP orchestration, business state and Blade presentation."
+        ]
+    ],
+    "advanced": {
+        "Why can resolving a registry during register fail even though another provider binds it?": "The registry provider may not have registered yet. Declare bindings during register and move registry initialization to boot. When using deferred providers, declare the services they provide so the container can load their bindings on demand.",
+        "Verification": "Lay out the corrected provider methods and explain their sequence. MetricsProvider::register declares the binding. AnalyticsProvider::register remains limited to adding any required bindings. AnalyticsProvider::boot attaches the collector using the available Metrics dependency."
+    },
+    "ready": [
+        "Fix provider initialization that starts a registry before another provider registers its dependency.",
+        "Why can resolving a registry during register fail even though another provider binds it?",
+        "What does a provider’s lazy binding closure contribute?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Fix provider initialization that starts a registry before another provider registers its dependency.",
+            "label": "Laravel Service Provider Lifecycle in practice",
+            "walkthrough": [
+                "The audit registry is resolved after providers register their bindings, and the export is attached once for the application instance.",
+                "An eager resolution in register can fail even though the same interface resolves after application startup."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Where should AnalyticsProvider add a collector that needs Metrics?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "AnalyticsProvider resolves Metrics during register() to add a collector. MetricsProvider binds the Metrics interface in its own register(). Changing provider sequence causes startup errors before an HTTP route executes.",
+            "walkthrough": [
+                "Bindings from other providers are available in the boot phase.",
+                "Consider the alternative “In register() before MetricsProvider runs.”. The interface may still be unresolved.",
+                "Where should MetricsProvider define the interface binding? In register(). The binding can be declared before initialization that uses it."
+            ],
+            "expectedResult": "In boot(), after service registration.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which check would demonstrate the collector is attached at the right lifecycle boundary?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It exercises actual registration and boot phases.",
+                "Consider the alternative “Search for the collector name in a source file.”. Its presence does not establish that registration ran."
+            ],
+            "expectedResult": "Boot the application and resolve Metrics, then verify the collector is active before running an entry point.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What does a provider’s lazy binding closure contribute?",
+            "hint": "An eager resolution in register can fail even though the same interface resolves after application startup.",
+            "answer": "It can delay constructing the implementation until the service is resolved. Registration can declare the dependency without eagerly using it.",
+            "options": [
+                [
+                    "It can delay constructing the implementation until the service is resolved.",
+                    true,
+                    "Registration can declare the dependency without eagerly using it."
+                ],
+                [
+                    "It guarantees provider registration order never matters in any code.",
+                    false,
+                    "Eager work may still depend on registration timing."
+                ],
+                [
+                    "It triggers controller actions automatically after boot.",
+                    false,
+                    "It defines how to construct the requested service."
+                ]
+            ],
+            "context": "AnalyticsProvider resolves Metrics during register() to add a collector. MetricsProvider binds the Metrics interface in its own register(). Changing provider sequence causes startup errors before an HTTP route executes."
+        },
+        {
+            "task": "Provider X needs a binding another provider registers. In which lifecycle method should X consume the binding?",
+            "hint": "It exercises actual registration and boot phases.",
+            "answer": "Use boot(), which runs after the application providers have been registered.",
+            "context": "AnalyticsProvider resolves Metrics during register() to add a collector. MetricsProvider binds the Metrics interface in its own register(). Changing provider sequence causes startup errors before an HTTP route executes."
+        }
+    ],
+    "points": [
+        "During bootstrapping, Laravel registers providers before invoking their boot methods.",
+        "Container binding definitions belong in the registration phase.",
+        "Setup that needs another provider’s registered service can then run in boot."
+    ]
+}

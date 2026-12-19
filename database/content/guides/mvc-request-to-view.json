@@ -1,0 +1,90 @@
+{
+    "source": "supplemental:mvc-request-to-view",
+    "intro": "Follow the same business result from HTTP input to two different presentations.",
+    "prerequisite": "Trace the route, middleware, resolved dependencies, use case and outgoing response. Identify where a request-scoped value first becomes trusted.",
+    "previous": [
+        "laravel-architecture-exam",
+        "Review Laravel Architecture Exam"
+    ],
+    "related": [
+        [
+            "laravel-architecture-exam",
+            "Laravel Architecture Exam",
+            "Trace a request from the front controller and extract a use case that both web and console callers can run."
+        ],
+        [
+            "modular-laravel-design-5",
+            "Modular Laravel design",
+            "Extract an order-to-inventory boundary from a controller that writes both modules’ records."
+        ],
+        [
+            "laravel-service-provider-lifecycle",
+            "Laravel Service Provider Lifecycle",
+            "Fix provider initialization that starts a registry before another provider registers its dependency."
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "Test grouping independently and test escaping or CSV formatting at each outer boundary."
+    },
+    "ready": [
+        "Separate HTTP orchestration, business state and Blade presentation.",
+        "Where should a grouping rule shared by a page and an export live?",
+        "Where should a currency symbol be added?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Separate HTTP orchestration, business state and Blade presentation.",
+            "label": "Trace a Laravel MVC request in practice",
+            "walkthrough": [
+                "Middleware prepares trusted request context.",
+                "The controller coordinates the operation and response.",
+                "A service, model or query component can own reusable grouping and data rules."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "Monthly page",
+            "purpose": "A web page groups sales by the company’s local date.",
+            "language": "text",
+            "content": "Keep the grouping rule independent of HTML.",
+            "expectedResult": "The view receives already grouped totals.",
+            "walkthrough": [
+                "A controller passes validated dates and company context to the reporting operation.",
+                "Keep the grouping rule independent of HTML."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "CSV export",
+            "purpose": "Finance asks for exactly the same totals as the page.",
+            "language": "text",
+            "content": "Reuse the reporting operation across delivery formats.",
+            "expectedResult": "The CSV formatter writes the same groups.",
+            "walkthrough": [
+                "Switch the representation without rewriting the date boundary.",
+                "Where should a currency symbol be added? Format it in the presenter or view while keeping monetary quantities numeric in the operation."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "Where should a currency symbol be added?",
+            "hint": "Test grouping independently and test escaping or CSV formatting at each outer boundary.",
+            "answer": "Format it in the presenter or view while keeping monetary quantities numeric in the operation."
+        },
+        {
+            "task": "Where should a grouping rule shared by a page and an export live?",
+            "hint": "Keep the grouping rule independent of HTML.",
+            "answer": "Share a model or service operation between both entry points. The controller handles the request and Blade presents the result."
+        }
+    ],
+    "points": [
+        "Keep the grouping rule independent of HTML.",
+        "Reuse the reporting operation across delivery formats.",
+        "Trace the route, middleware, resolved dependencies, use case and outgoing response. Identify where a request-scoped value first becomes trusted."
+    ]
+}

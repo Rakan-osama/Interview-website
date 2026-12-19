@@ -1,0 +1,90 @@
+{
+    "source": "supplemental:rpc-deadlines-and-retries",
+    "intro": "A deadline is a shared time budget consumed by waiting, work and retries.",
+    "prerequisite": "Write the request and response contract from the consumer’s perspective. Include a rejected request, a repeated request and a client running an older version.",
+    "previous": [
+        "graphql-fields-and-resource-policy",
+        "Review Scope access in a GraphQL invoice query"
+    ],
+    "related": [
+        [
+            "http-representation-negotiation",
+            "Negotiate a response representation",
+            "Use Accept, Content-Type and Vary consistently for a report resource."
+        ],
+        [
+            "rest-resource-and-uniform-interface",
+            "Model an invoice resource in REST",
+            "Use stable resource identifiers and standard method semantics with stateless requests."
+        ],
+        [
+            "graphql-fields-and-resource-policy",
+            "Scope access in a GraphQL invoice query",
+            "Trace field selection, current authorization and cost bounds."
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "Retry only safe or deduplicated operations and propagate cancellation."
+    },
+    "ready": [
+        "Pass remaining deadline and distinguish a read retry from mutation recovery.",
+        "A caller has 80 ms left. How should it invoke a downstream RPC?",
+        "A payment RPC times out after acceptance. What should the caller do?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Pass remaining deadline and distinguish a read retry from mutation recovery.",
+            "label": "Budget a typed RPC call in practice",
+            "walkthrough": [
+                "An RPC contract specifies operations and request and response types.",
+                "Each downstream call should use the remaining time budget or a tighter one.",
+                "A timed-out mutation may have committed already."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "Downstream call",
+            "purpose": "A request has 120 ms left and must reserve 20 ms to build a response.",
+            "language": "text",
+            "content": "Subtract local work from the remaining budget.",
+            "expectedResult": "Offer at most 100 ms downstream.",
+            "walkthrough": [
+                "A longer timeout cannot help the original caller finish on time.",
+                "Subtract local work from the remaining budget."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "Retry decision",
+            "purpose": "A first attempt consumes 85 ms of that 100 ms.",
+            "language": "text",
+            "content": "Account for backoff and minimum useful service time.",
+            "expectedResult": "Skip a retry that needs 30 ms.",
+            "walkthrough": [
+                "Only 15 ms remains even before backoff.",
+                "A payment RPC times out after acceptance. What should the caller do? Reconcile by the stable operation ID before attempting another charge."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "A payment RPC times out after acceptance. What should the caller do?",
+            "hint": "Retry only safe or deduplicated operations and propagate cancellation.",
+            "answer": "Reconcile by the stable operation ID before attempting another charge."
+        },
+        {
+            "task": "A caller has 80 ms left. How should it invoke a downstream RPC?",
+            "hint": "Subtract local work from the remaining budget.",
+            "answer": "Pass the remaining budget, account for dispatch overhead, and keep any retry within that deadline."
+        }
+    ],
+    "points": [
+        "Subtract local work from the remaining budget.",
+        "Account for backoff and minimum useful service time.",
+        "Write the request and response contract from the consumer’s perspective. Include a rejected request, a repeated request and a client running an older version."
+    ]
+}

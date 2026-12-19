@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QBVFRG3181SJ2P2540Z",
+    "intro": "Middleware wraps the operation it protects. A request travels into the handler through the middleware, and its response travels back through those same layers.",
+    "prerequisite": "Trace the route, middleware, resolved dependencies, use case and outgoing response. Identify where a request-scoped value first becomes trusted.",
+    "previous": [
+        "laravel-application-structure",
+        "Review Laravel Application Structure"
+    ],
+    "related": [
+        [
+            "laravel-service-provider-lifecycle",
+            "Laravel Service Provider Lifecycle",
+            "Fix provider initialization that starts a registry before another provider registers its dependency."
+        ],
+        [
+            "modular-laravel-design-5",
+            "Modular Laravel design",
+            "Extract an order-to-inventory boundary from a controller that writes both modules’ records."
+        ],
+        [
+            "laravel-architecture-exam",
+            "Laravel Architecture Exam",
+            "Trace a request from the front controller and extract a use case that both web and console callers can run."
+        ]
+    ],
+    "advanced": {
+        "What is the execution order when two middleware layers wrap a handler?": "The outer layer enters first and exits last. If a layer returns without calling next, the downstream layers and the handler are skipped. Use a pipeline test for ordering, and a route test for framework registration.",
+        "Verification": "Run the request through both middleware layers and verify their order around the handler. The repaired trace is outer in, inner in, handler, inner out, outer out."
+    },
+    "ready": [
+        "Run the request through both middleware layers and verify their order around the handler.",
+        "What is the execution order when two middleware layers wrap a handler?",
+        "How should a test prove a middleware layer ran?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Run the request through both middleware layers and verify their order around the handler.",
+            "label": "Trace a request in practice",
+            "walkthrough": [
+                "The repaired trace is outer in, inner in, handler, inner out, outer out.",
+                "Compare calling the destination directly with passing it to Pipeline::then."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which operation receives the request after Audit calls next?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Audit middleware wraps Timing middleware, which wraps an Orders handler. Each middleware logs before and after calling next.",
+            "walkthrough": [
+                "The pipeline advances to the next layer.",
+                "Consider the alternative “The response serializer”. The inner handler has not produced a response yet.",
+                "Which step runs last after the handler returns? Audit’s after step. The first middleware is the outermost wrapper."
+            ],
+            "expectedResult": "Timing middleware",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Audit stops before calling next. How many handler invocations should the trace contain?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "An early response short-circuits the rest of the pipeline.",
+                "Consider the alternative “One”. The pipeline only invokes the destination if reached."
+            ],
+            "expectedResult": "Zero",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "How should a test prove a middleware layer ran?",
+            "hint": "Compare calling the destination directly with passing it to Pipeline::then.",
+            "answer": "Assert an observable header or recorded event A successful handler response alone does not prove the layer ran.",
+            "options": [
+                [
+                    "Assert an observable header or recorded event",
+                    true,
+                    "A successful handler response alone does not prove the layer ran."
+                ],
+                [
+                    "Assert only that the URL exists",
+                    false,
+                    "Routing can work without that middleware."
+                ],
+                [
+                    "Assert the class file is present",
+                    false,
+                    "Loading a class is different from using it."
+                ]
+            ],
+            "context": "Audit middleware wraps Timing middleware, which wraps an Orders handler. Each middleware logs before and after calling next."
+        },
+        {
+            "task": "The request enters Log then Auth middleware and reaches the handler. Which middleware sees the response first on the way out?",
+            "hint": "An early response short-circuits the rest of the pipeline.",
+            "answer": "Auth sees the response first. The response unwinds the inner middleware before returning to Log.",
+            "context": "Audit middleware wraps Timing middleware, which wraps an Orders handler. Each middleware logs before and after calling next."
+        }
+    ],
+    "points": [
+        "public/index.php loads the autoloader and application bootstrap.",
+        "The HTTP handling pipeline bootstraps the framework, registers then boots service providers, runs middleware, resolves the route and controller through the container, and sends the response back through middleware.",
+        "The repaired trace is outer in, inner in, handler, inner out, outer out."
+    ]
+}

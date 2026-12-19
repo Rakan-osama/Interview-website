@@ -1,0 +1,90 @@
+{
+    "source": "supplemental:http-representation-negotiation",
+    "intro": "One resource can have several representations selected for different clients.",
+    "prerequisite": "Write the request and response contract from the consumer’s perspective. Include a rejected request, a repeated request and a client running an older version.",
+    "previous": [
+        "rpc-deadlines-and-retries",
+        "Review Budget a typed RPC call"
+    ],
+    "related": [
+        [
+            "rest-resource-and-uniform-interface",
+            "Model an invoice resource in REST",
+            "Use stable resource identifiers and standard method semantics with stateless requests."
+        ],
+        [
+            "rpc-deadlines-and-retries",
+            "Budget a typed RPC call",
+            "Pass remaining deadline and distinguish a read retry from mutation recovery."
+        ],
+        [
+            "graphql-fields-and-resource-policy",
+            "Scope access in a GraphQL invoice query",
+            "Trace field selection, current authorization and cost bounds."
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "Document the response when none of the requested formats are available."
+    },
+    "ready": [
+        "Use Accept, Content-Type and Vary consistently for a report resource.",
+        "What prevents a cache from serving a CSV representation to a JSON client?",
+        "Can Content-Type alone separate cached variants?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Use Accept, Content-Type and Vary consistently for a report resource.",
+            "label": "Negotiate a response representation in practice",
+            "walkthrough": [
+                "A client can indicate acceptable response media types with Accept.",
+                "A server that negotiates a representation labels the selected media type with Content-Type.",
+                "Include Vary: Accept when a cacheable response depends on that request header."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "CSV download",
+            "purpose": "A report request accepts text/csv.",
+            "language": "text",
+            "content": "Choose a supported representation from the request preferences.",
+            "expectedResult": "Send CSV with the correct Content-Type.",
+            "walkthrough": [
+                "The response describes the bytes actually returned.",
+                "Choose a supported representation from the request preferences."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "Shared cache",
+            "purpose": "A second caller requests JSON at the same URL.",
+            "language": "text",
+            "content": "Include representation selection in cache variation.",
+            "expectedResult": "Use Vary on Accept when that header selects the format.",
+            "walkthrough": [
+                "A CSV response should not satisfy a JSON-only request.",
+                "Can Content-Type alone separate cached variants? No. It describes a response. Variation tells caches which request fields distinguish representations."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "Can Content-Type alone separate cached variants?",
+            "hint": "Document the response when none of the requested formats are available.",
+            "answer": "No. It describes a response. Variation tells caches which request fields distinguish representations."
+        },
+        {
+            "task": "What prevents a cache from serving a CSV representation to a JSON client?",
+            "hint": "Choose a supported representation from the request preferences.",
+            "answer": "The response includes Vary: Accept and the cache keys reuse on the relevant header. Each representation has its own correct Content-Type."
+        }
+    ],
+    "points": [
+        "Choose a supported representation from the request preferences.",
+        "Include representation selection in cache variation.",
+        "Write the request and response contract from the consumer’s perspective. Include a rejected request, a repeated request and a client running an older version."
+    ]
+}
