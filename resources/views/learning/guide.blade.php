@@ -18,6 +18,22 @@
             <a href="{{ route('lessons.show',[$track->slug,$guide['previous'][0]]) }}">{{ $guide['previous'][1] }}</a>
         @endif
     </div>
+    <details class="mt-3 guide-syllabus">
+        <summary>Full topic map · {{ $track->title }} ({{ $navigation->count() }} lessons)</summary>
+        <p class="small muted mt-2">This lesson covers one part of the track. Explore the other topics here, including lessons you’ve already completed.</p>
+        <ol>
+            @foreach($navigation as $topic)
+                <li>
+                    @if($topic->slug === $lesson->slug)
+                        <strong aria-current="page">{{ $topic->title }} · Here</strong>
+                    @else
+                        <a href="{{ route('lessons.show',[$track->slug,$topic->slug]) }}">{{ $topic->title }}</a>
+                    @endif
+                    @if($topic->finished)<i class="bi bi-check-circle" aria-label="Completed"></i>@endif
+                </li>
+            @endforeach
+        </ol>
+    </details>
 </section>
 <section class="concept-panel">
     <h2 id="principles">Core ideas</h2>
@@ -38,7 +54,7 @@
     <section class="concept-panel guide-case" id="case-{{ $example['id'] }}">
         <div class="guide-kicker">Example {{ $loop->iteration }} of {{ $loop->count }} · {{ $example['run']==='guided' ? 'Guided' : 'Interactive' }}</div>
         <h2>{{ $example['label'] }}</h2>
-        <p>{{ $example['purpose'] }}</p>
+        @if(!isset($example['contextFrom']))<p>{{ $example['purpose'] }}</p>@endif
         @include('learning.example')
         <strong>Step by step</strong>
         <ol class="guide-steps">
@@ -57,7 +73,7 @@
     @include('lesson-context')
     <h3>Explore next</h3>
     <ul>@foreach($guide['related'] as [$slug,$title,$why])
-        <li><a href="{{ route('lessons.show',[$track->slug,$slug]) }}">{{ $title }}</a> · {{ $why }}</li>
+        <li><a href="{{ route('lessons.show',[$track->slug,$slug]) }}">{{ $title }}</a>@if($why) · {{ $why }}@endif</li>
     @endforeach</ul>
 </section>
 @include('learning.checks')

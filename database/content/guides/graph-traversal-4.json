@@ -1,0 +1,119 @@
+{
+    "source": "01M7K34QSGNTVP1GVASQDB4NYS",
+    "intro": "Breadth-first search explores nodes by distance in edges and can find a shortest route in an unweighted graph. Depth-first search follows a branch before backtracking. Both need visited tracking when cycles are possible.",
+    "prerequisite": "State what grows, which operation you count, and the extra memory you retain. Test an empty input, a typical distribution and a case that forces the longest path.",
+    "previous": [
+        "heap-for-top-k-3",
+        "Review Heap for top K"
+    ],
+    "related": [
+        [
+            "choosing-storage-structures-5",
+            "Choosing storage structures",
+            "Choose storage for a catalog with frequent ID lookups, rare sorted downloads, and updates."
+        ],
+        [
+            "tree-traversal-and-recursion-6",
+            "Tree traversal and recursion",
+            "Restore sorted output from an in-order traversal of a binary search tree."
+        ],
+        [
+            "linked-list-cycle-detection-7",
+            "Linked-list cycle detection",
+            "Fix the two-pointer algorithm so it detects cycles and leaves ordinary lists unmarked."
+        ]
+    ],
+    "advanced": {
+        "How does the search avoid cycling between A and B and recover the fewest-hop route to E?": "Add each node only once. The first discovery fixes its shortest hop distance in this graph. Follow predecessor links back from E to A. In the fixture the path through C has fewer edges than the path through B and D.",
+        "Verification": "Describe BFS for the requested short path and explain termination. Add the start to a queue and mark it visited. Pop nodes in arrival order, add unvisited neighbors, and record their parents. Stop at the target or when the queue empties."
+    },
+    "ready": [
+        "Find the fewest-hop route and explain how the traversal handles a cycle.",
+        "How does the search avoid cycling between A and B and recover the fewest-hop route to E?",
+        "How is the discovered path recovered?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Find the fewest-hop route and explain how the traversal handles a cycle.",
+            "label": "Graph traversal in practice",
+            "walkthrough": [
+                "BFS returns A → C → E in two edges. DFS can first reach E through B and D in three.",
+                "The order in which nodes are first reached matters for reconstructing a shortest path."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which traversal guarantees a two-edge first result here?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A workflow map contains an unweighted cycle and two routes to Done. The route via X has four edges and appears first in adjacency order. The route via Y has two edges.",
+            "walkthrough": [
+                "It explores all nearer levels first.",
+                "Consider the alternative “Depth-first search with the stated adjacency order”. The first discovered route can be longer.",
+                "When should a node usually be marked visited for this BFS? When first added to the frontier. That prevents enqueuing it repeatedly through different parents."
+            ],
+            "expectedResult": "Breadth-first search with a FIFO frontier",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What changes if edges carry different passage costs?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Breadth-first search treats edges equally.",
+                "Consider the alternative “All shortest paths use exactly the same number of nodes as before”. A cheap longer route may win."
+            ],
+            "expectedResult": "Fewest hops may differ from least cost",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 11. Find the fewest-hop route and explain how the traversal handles a cycle.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction shortestRoute(array $neighbors, string $start, string $goal): array\n{\n    $queue = new SplQueue();\n    $queue->enqueue($start);\n    $parent = [$start => null];\n    while (!$queue->isEmpty()) {\n        $node = $queue->dequeue();\n        if (false /* replace this condition */) {\n            $path = [];\n            for ($step = $node; $step !== null; $step = $parent[$step]) {\n                $path[] = $step;\n            }\n\n            return array_reverse($path);\n        }\n        foreach ($neighbors[$node] ?? [] as $next) {\n            if (!array_key_exists($next, $parent)) {\n                $parent[$next] = $node;\n                $queue->enqueue($next);\n            }\n        }\n    }\n\n    return [];\n}\n\n$graph = ['A' => ['B', 'C'], 'B' => ['A', 'D'], 'C' => ['E'], 'D' => ['E'], 'E' => []];\necho json_encode(shortestRoute($graph, 'A', 'E'), JSON_THROW_ON_ERROR), PHP_EOL;\necho json_encode(shortestRoute($graph, 'E', 'A'), JSON_THROW_ON_ERROR), PHP_EOL;\n",
+            "expected": "[\"A\",\"C\",\"E\"]\n[]",
+            "hint": "The order in which nodes are first reached matters for reconstructing a shortest path.",
+            "answer": "The original condition is $node === $goal. BFS returns A → C → E in two edges. DFS can first reach E through B and D in three.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction shortestRoute(array $neighbors, string $start, string $goal): array\n{\n    $queue = new SplQueue();\n    $queue->enqueue($start);\n    $parent = [$start => null];\n    while (!$queue->isEmpty()) {\n        $node = $queue->dequeue();\n        if ($node === $goal) {\n            $path = [];\n            for ($step = $node; $step !== null; $step = $parent[$step]) {\n                $path[] = $step;\n            }\n\n            return array_reverse($path);\n        }\n        foreach ($neighbors[$node] ?? [] as $next) {\n            if (!array_key_exists($next, $parent)) {\n                $parent[$next] = $node;\n                $queue->enqueue($next);\n            }\n        }\n    }\n\n    return [];\n}\n\n$graph = ['A' => ['B', 'C'], 'B' => ['A', 'D'], 'C' => ['E'], 'D' => ['E'], 'E' => []];\necho json_encode(shortestRoute($graph, 'A', 'E'), JSON_THROW_ON_ERROR), PHP_EOL;\necho json_encode(shortestRoute($graph, 'E', 'A'), JSON_THROW_ON_ERROR), PHP_EOL;\n"
+        },
+        {
+            "task": "How is the discovered path recovered?",
+            "hint": "The order in which nodes are first reached matters for reconstructing a shortest path.",
+            "answer": "Walk first-predecessor links from target back to start Each previously recorded link describes one discovery edge.",
+            "options": [
+                [
+                    "Walk first-predecessor links from target back to start",
+                    true,
+                    "Each previously recorded link describes one discovery edge."
+                ],
+                [
+                    "Sort visited node names alphabetically",
+                    false,
+                    "Visit order and alphabetical order are not path ancestry."
+                ],
+                [
+                    "Use visit counts as node identifiers",
+                    false,
+                    "Counts do not retain the graph route."
+                ]
+            ],
+            "context": "A workflow map contains an unweighted cycle and two routes to Done. The route via X has four edges and appears first in adjacency order. The route via Y has two edges."
+        },
+        {
+            "task": "A connects to B and C. B connects to A and D. C connects to D. How many hops does breadth-first search report from A to D?",
+            "hint": "Breadth-first search treats edges equally.",
+            "answer": "Two. Mark nodes as visited when queued so the cycle back to A adds no work.",
+            "context": "A workflow map contains an unweighted cycle and two routes to Done. The route via X has four edges and appears first in adjacency order. The route via Y has two edges."
+        }
+    ],
+    "points": [
+        "Represent vertices and edges with adjacency lists and track visited nodes for reachability, giving O(V+E) time.",
+        "BFS finds shortest paths in unweighted graphs; DFS suits depth exploration.",
+        "Detect directed cycles with active/finished states or topological processing, and test disconnected components and self-loops."
+    ]
+}

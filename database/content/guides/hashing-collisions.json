@@ -1,0 +1,119 @@
+{
+    "source": "01M94CA9WBFC10JFWJCEYNERPK",
+    "intro": "A hash table maps keys to buckets and resolves collisions between keys sharing a bucket. Expected constant-time lookup depends on hashing and load assumptions; a hash value alone is not key identity.",
+    "prerequisite": "State what grows, which operation you count, and the extra memory you retain. Test an empty input, a typical distribution and a case that forces the longest path.",
+    "previous": [
+        "amortized-analysis",
+        "Review Amortized Analysis and Dynamic Arrays"
+    ],
+    "related": [
+        [
+            "balanced-search-trees",
+            "Binary Search Trees and Balancing",
+            "Compare lookup depth after sorted and balanced insertion orders."
+        ],
+        [
+            "tries-prefixes",
+            "Tries and Prefix Lookup",
+            "Distinguish reaching a valid prefix from finding an exact key."
+        ],
+        [
+            "amortized-analysis",
+            "Amortized Analysis and Dynamic Arrays",
+            "Compute resize-copy costs for a doubling array and distinguish amortized from worst-case append."
+        ]
+    ],
+    "advanced": {
+        "Why is matching a bucket insufficient to look up a key?": "Different keys can hash to the same bucket. Compare the requested key with each entry's key. With chained buckets and a well-distributed hash, average lookup cost depends on load factor; a single long chain can still cost linear time.",
+        "Verification": "Calculate occupancy per bucket and trace retrieval of the second colliding key. The load factor is 6/8=0.75. Compare full keys inside bucket 3 to return the second key value without overwriting the first."
+    },
+    "ready": [
+        "Resolve two colliding keys using equality and explain how load factor affects the expected bucket length.",
+        "Why is matching a bucket insufficient to look up a key?",
+        "How can bucket 17 retain both customers without overwriting either entry?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Resolve two colliding keys using equality and explain how load factor affects the expected bucket length.",
+            "label": "Hash Collisions and Load Factors in practice",
+            "walkthrough": [
+                "B remains a distinct entry even though A has the same hash. Compare actual keys after choosing the bucket. Three entries in four buckets give load factor 0.75.",
+                "Do not overwrite an entry solely because its hash matches, or claim worst-case constant lookup for an unconstrained collision chain."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What happened when two unrelated customer IDs landed in bucket 17?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Six distinct keys occupy eight buckets. Two keys share bucket 3 and have different values. Retrieve the second key.",
+            "walkthrough": [
+                "Different keys map to the same bucket.",
+                "Consider the alternative “load factor”. Number of stored entries divided by bucket count.",
+                "Which measure rises when entries double but the number of buckets stays fixed? load factor. Number of stored entries divided by bucket count."
+            ],
+            "expectedResult": "collision",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which operation must redistribute keys when the bucket count changes?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Redistribute entries when the bucket arrangement changes.",
+                "Consider the alternative “collision”. Different keys map to the same bucket."
+            ],
+            "expectedResult": "rehashing",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 14. Resolve two colliding keys using equality and explain how load factor affects the expected bucket length.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction bucket(string $key): int\n{\n    return ord($key[0]) % 4;\n}\n\nfunction lookup(array $table, string $key): array\n{\n    $probes = 0;\n    foreach ($table[bucket($key)] ?? [] as [$stored, $value]) {\n        $probes++;\n        if (false /* replace this condition */) {\n            return [$value, $probes];\n        }\n    }\n\n    return [null, $probes];\n}\n\n$table = [];\nforeach ([['A', 15], ['E', 20], ['C', 30]] as [$key, $value]) {\n    $table[bucket($key)][] = [$key, $value];\n}\necho json_encode(lookup($table, 'E'), JSON_THROW_ON_ERROR), PHP_EOL;\necho json_encode(lookup($table, 'I'), JSON_THROW_ON_ERROR), PHP_EOL;\necho 'Load: ', 3 / 4, PHP_EOL;\n",
+            "expected": "[20,2]\n[null,2]\nLoad: 0.75",
+            "hint": "Do not overwrite an entry solely because its hash matches, or claim worst-case constant lookup for an unconstrained collision chain.",
+            "answer": "The original condition is $stored === $key. B remains a distinct entry even though A has the same hash. Compare actual keys after choosing the bucket. Three entries in four buckets give load factor 0.75.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction bucket(string $key): int\n{\n    return ord($key[0]) % 4;\n}\n\nfunction lookup(array $table, string $key): array\n{\n    $probes = 0;\n    foreach ($table[bucket($key)] ?? [] as [$stored, $value]) {\n        $probes++;\n        if ($stored === $key) {\n            return [$value, $probes];\n        }\n    }\n\n    return [null, $probes];\n}\n\n$table = [];\nforeach ([['A', 15], ['E', 20], ['C', 30]] as [$key, $value]) {\n    $table[bucket($key)][] = [$key, $value];\n}\necho json_encode(lookup($table, 'E'), JSON_THROW_ON_ERROR), PHP_EOL;\necho json_encode(lookup($table, 'I'), JSON_THROW_ON_ERROR), PHP_EOL;\necho 'Load: ', 3 / 4, PHP_EOL;\n"
+        },
+        {
+            "task": "How can bucket 17 retain both customers without overwriting either entry?",
+            "hint": "Do not overwrite an entry solely because its hash matches, or claim worst-case constant lookup for an unconstrained collision chain.",
+            "answer": "chaining Store multiple entries in a bucket and compare their keys.",
+            "options": [
+                [
+                    "chaining",
+                    true,
+                    "Store multiple entries in a bucket and compare their keys."
+                ],
+                [
+                    "rehashing",
+                    false,
+                    "Redistribute entries when the bucket arrangement changes."
+                ],
+                [
+                    "collision",
+                    false,
+                    "Different keys map to the same bucket."
+                ]
+            ],
+            "context": "Six distinct keys occupy eight buckets. Two keys share bucket 3 and have different values. Retrieve the second key."
+        },
+        {
+            "task": "A chained table doubles from eight buckets to sixteen. Six keys all have the same full hash. What improves?",
+            "hint": "Redistribute entries when the bucket arrangement changes.",
+            "answer": "Load falls to 0.375 but the chain still has six keys. Recomputing the bucket from identical hashes puts them together again.",
+            "context": "Six distinct keys occupy eight buckets. Two keys share bucket 3 and have different values. Retrieve the second key."
+        }
+    ],
+    "points": [
+        "B remains a distinct entry even though A has the same hash.",
+        "Compare actual keys after choosing the bucket.",
+        "Three entries in four buckets give load factor 0.75."
+    ]
+}

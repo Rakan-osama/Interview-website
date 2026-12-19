@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QSA57F0DYDD5N7617MX",
+    "intro": "Binary search discards half the remaining range using a consistent sorted order. Document whether duplicate matches may return any index or must return a boundary. To find the first match, retain equality as a candidate and continue searching left.",
+    "prerequisite": "State what grows, which operation you count, and the extra memory you retain. Test an empty input, a typical distribution and a case that forces the longest path.",
+    "previous": [
+        "stack-versus-queue-1",
+        "Review Stack versus queue"
+    ],
+    "related": [
+        [
+            "heap-for-top-k-3",
+            "Heap for top K",
+            "Keep the three largest scores without sorting or storing the entire stream."
+        ],
+        [
+            "graph-traversal-4",
+            "Graph traversal",
+            "Find the fewest-hop route and explain how the traversal handles a cycle."
+        ],
+        [
+            "choosing-storage-structures-5",
+            "Choosing storage structures",
+            "Choose storage for a catalog with frequent ID lookups, rare sorted downloads, and updates."
+        ]
+    ],
+    "advanced": {
+        "Why does returning at the first matching midpoint fail to return the earliest duplicate?": "The midpoint may fall in the middle of the block of equal values. On greater or equal move the upper boundary left. On less move the lower boundary right. Validate equality once the boundaries meet."
+    },
+    "ready": [
+        "Fix binary search to return the first matching offset in a sorted list.",
+        "Why does returning at the first matching midpoint fail to return the earliest duplicate?",
+        "Why use mid−1 for the new upper bound after equality?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Fix binary search to return the first matching offset in a sorted list.",
+            "label": "Binary search requirements in practice",
+            "walkthrough": [
+                "The initial version prints offset 2. The corrected version prints offset 1 and returns -1 when no target exists.",
+                "The first match can be earlier than the midpoint. Keep the candidate while excluding the current midpoint from the next interval."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which precondition justifies discarding half the range?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A time index stores numeric timestamps in ascending order. Duplicates are possible. Its API must return the earliest array offset for an exact target.",
+            "walkthrough": [
+                "The ordering gives evidence about the discarded half.",
+                "Consider the alternative “Timestamps are unique”. The contract allows duplicates.",
+                "When the midpoint matches, which work remains? Remember the match and examine lower offsets for an earlier match. Equality proves a candidate rather than the first occurrence."
+            ],
+            "expectedResult": "Timestamps are sorted according to the same comparison used by the search",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which fixture catches first-match versus any-match?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Returning at the midpoint can choose a later duplicate.",
+                "Consider the alternative “A one-element match”. The only match is also the first."
+            ],
+            "expectedResult": "A sorted array with repeated matches around the initial midpoint",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 10. Fix binary search to return the first matching offset in a sorted list.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction firstIndex(array $sorted, int $target): int\n{\n    $low = 0;\n    $high = count($sorted);\n    while ($low < $high) {\n        $mid = $low + intdiv($high - $low, 2);\n        if (false /* replace this condition */) {\n            $low = $mid + 1;\n        } else {\n            $high = $mid;\n        }\n    }\n\n    return ($sorted[$low] ?? null) === $target ? $low : -1;\n}\n\n$list = [1, 4, 4, 4, 9];\necho json_encode([firstIndex($list, 4), firstIndex($list, 9), firstIndex($list, 3), firstIndex([], 4)], JSON_THROW_ON_ERROR), PHP_EOL;\n",
+            "expected": "[1,4,-1,-1]",
+            "hint": "The first match can be earlier than the midpoint. Keep the candidate while excluding the current midpoint from the next interval.",
+            "answer": "The original condition is $sorted[$mid] < $target. The initial version prints offset 2. The corrected version prints offset 1 and returns -1 when no target exists.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction firstIndex(array $sorted, int $target): int\n{\n    $low = 0;\n    $high = count($sorted);\n    while ($low < $high) {\n        $mid = $low + intdiv($high - $low, 2);\n        if ($sorted[$mid] < $target) {\n            $low = $mid + 1;\n        } else {\n            $high = $mid;\n        }\n    }\n\n    return ($sorted[$low] ?? null) === $target ? $low : -1;\n}\n\n$list = [1, 4, 4, 4, 9];\necho json_encode([firstIndex($list, 4), firstIndex($list, 9), firstIndex($list, 3), firstIndex([], 4)], JSON_THROW_ON_ERROR), PHP_EOL;\n"
+        },
+        {
+            "task": "Why use mid−1 for the new upper bound after equality?",
+            "hint": "The first match can be earlier than the midpoint. Keep the candidate while excluding the current midpoint from the next interval.",
+            "answer": "The current midpoint has already been recorded, and the search must shrink The change prevents revisiting the same endpoint.",
+            "options": [
+                [
+                    "The current midpoint has already been recorded, and the search must shrink",
+                    true,
+                    "The change prevents revisiting the same endpoint."
+                ],
+                [
+                    "It adds the midpoint as an unexamined value",
+                    false,
+                    "The midpoint was already checked."
+                ],
+                [
+                    "It assumes all duplicates are to the right",
+                    false,
+                    "This moves left to find the first one."
+                ]
+            ],
+            "context": "A time index stores numeric timestamps in ascending order. Duplicates are possible. Its API must return the earliest array offset for an exact target."
+        },
+        {
+            "task": "In [2, 4, 4, 9], what should a first-match search for 4 and then for 7 return?",
+            "hint": "Returning at the midpoint can choose a later duplicate.",
+            "answer": "Return index 1 for 4 and the documented missing result for 7.",
+            "context": "A time index stores numeric timestamps in ascending order. Duplicates are possible. Its API must return the earliest array offset for an exact target."
+        }
+    ],
+    "points": [
+        "Binary search requires a sorted sequence or monotonic predicate.",
+        "Maintain a clear interval invariant, compute mid safely and shrink the interval every iteration.",
+        "Define the not-found result and duplicate policy, test empty/singleton/boundary cases, and distinguish O(log n) search from any prior sorting cost."
+    ]
+}

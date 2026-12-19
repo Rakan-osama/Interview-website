@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QS784BR6ECJDD0291GW",
+    "intro": "A queue removes the oldest item first. A stack removes the newest first. Choose the order from the requirement. Pending print jobs usually need FIFO; undo history usually needs LIFO.",
+    "prerequisite": "State what grows, which operation you count, and the extra memory you retain. Test an empty input, a typical distribution and a case that forces the longest path.",
+    "previous": [
+        "complexity-analysis-0",
+        "Review Complexity analysis"
+    ],
+    "related": [
+        [
+            "binary-search-requirements-2",
+            "Binary search requirements",
+            "Fix binary search to return the first matching offset in a sorted list."
+        ],
+        [
+            "heap-for-top-k-3",
+            "Heap for top K",
+            "Keep the three largest scores without sorting or storing the entire stream."
+        ],
+        [
+            "graph-traversal-4",
+            "Graph traversal",
+            "Find the fewest-hop route and explain how the traversal handles a cycle."
+        ]
+    ],
+    "advanced": {
+        "Why does popping from the tail reverse the processing order of jobs A, B and C?": "Removing the tail implements last-in, first-out behavior. Add with enqueue and remove with dequeue to preserve arrival order. Real distributed queues may have different ordering guarantees under concurrency and retries."
+    },
+    "ready": [
+        "Fix print job ordering using PHP’s SPL queue.",
+        "Why does popping from the tail reverse the processing order of jobs A, B and C?",
+        "Why include a duplicate task label in a queue test?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Fix print job ordering using PHP’s SPL queue.",
+            "label": "Stack versus queue in practice",
+            "walkthrough": [
+                "The initial version prints C, B, A. The corrected version prints A, B, C.",
+                "Both ends are accessible through SplQueue’s inherited operations. Use its queue-specific removal method."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which task comes out first under FIFO?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A support desk receives tasks J4, J5, and J6 in that order. Separately, editing an existing reply supports undo for two changes applied consecutively.",
+            "walkthrough": [
+                "J4 was enqueued first.",
+                "Consider the alternative “J6”. J6 is newest.",
+                "Which order suits normal undo? Undo the most recent edit first. Stack order reverses the applied sequence."
+            ],
+            "expectedResult": "J4",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What if jobs must use priority rather than arrival alone?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Priority changes the removal policy.",
+                "Consider the alternative “Use a stack for every priority case”. Recency is not a general priority order."
+            ],
+            "expectedResult": "Choose a priority structure and specify how ties should behave",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 6 so the program produces the target output. Fix print job ordering using PHP’s SPL queue.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction printOrder(array $jobs): array\n{\n    /* TODO: restore the missing statement */\n    foreach ($jobs as $job) {\n        $queue->enqueue($job);\n    }\n\n    $result = [];\n    while (!$queue->isEmpty()) {\n        $result[] = $queue->dequeue();\n    }\n\n    return $result;\n}\n\necho json_encode(printOrder(['A', 'B', 'C']), JSON_THROW_ON_ERROR), PHP_EOL;\necho json_encode(printOrder([]), JSON_THROW_ON_ERROR), PHP_EOL;\n",
+            "expected": "[\"A\",\"B\",\"C\"]\n[]",
+            "hint": "Both ends are accessible through SplQueue’s inherited operations. Use its queue-specific removal method.",
+            "answer": "Restore the statement on line 6 and trace its effect on the result. The initial version prints C, B, A. The corrected version prints A, B, C.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction printOrder(array $jobs): array\n{\n    $queue = new SplQueue();\n    foreach ($jobs as $job) {\n        $queue->enqueue($job);\n    }\n\n    $result = [];\n    while (!$queue->isEmpty()) {\n        $result[] = $queue->dequeue();\n    }\n\n    return $result;\n}\n\necho json_encode(printOrder(['A', 'B', 'C']), JSON_THROW_ON_ERROR), PHP_EOL;\necho json_encode(printOrder([]), JSON_THROW_ON_ERROR), PHP_EOL;\n"
+        },
+        {
+            "task": "Why include a duplicate task label in a queue test?",
+            "hint": "Both ends are accessible through SplQueue’s inherited operations. Use its queue-specific removal method.",
+            "answer": "Each enqueue is a separate arrival unless the business has a deduplication rule Labels can repeat while jobs remain distinct.",
+            "options": [
+                [
+                    "Each enqueue is a separate arrival unless the business has a deduplication rule",
+                    true,
+                    "Labels can repeat while jobs remain distinct."
+                ],
+                [
+                    "Duplicates always indicate one corrupt job",
+                    false,
+                    "Equality of labels alone does not establish identity."
+                ],
+                [
+                    "Queue order depends on labels being unique",
+                    false,
+                    "FIFO depends on enqueue order."
+                ]
+            ],
+            "context": "A support desk receives tasks J4, J5, and J6 in that order. Separately, editing an existing reply supports undo for two changes applied consecutively."
+        },
+        {
+            "task": "Jobs A and B are enqueued in that order. What must the first two dequeue results be?",
+            "hint": "Priority changes the removal policy.",
+            "answer": "A, then B. Arrivals keep FIFO order.",
+            "context": "A support desk receives tasks J4, J5, and J6 in that order. Separately, editing an existing reply supports undo for two changes applied consecutively."
+        }
+    ],
+    "points": [
+        "Use a stack for undo and a queue for BFS.",
+        "Use SplQueue or a head index for repeated dequeue operations instead of repeatedly shifting large arrays.",
+        "A distributed job queue has persistence/retry/concurrency semantics beyond an in-memory FIFO; define ordering expectations explicitly."
+    ]
+}

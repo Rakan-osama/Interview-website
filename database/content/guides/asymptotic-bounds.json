@@ -1,0 +1,119 @@
+{
+    "source": "01M94CA9SN1677WMXPZ6R2Z4KN",
+    "intro": "Big O gives an asymptotic upper bound, Omega a lower bound and Theta a tight bound. Best, average and worst cases describe which inputs are measured; they are separate from the bound notation.",
+    "prerequisite": "State what grows, which operation you count, and the extra memory you retain. Test an empty input, a typical distribution and a case that forces the longest path.",
+    "previous": [
+        "linked-list-cycle-detection-7",
+        "Review Linked-list cycle detection"
+    ],
+    "related": [
+        [
+            "amortized-analysis",
+            "Amortized Analysis and Dynamic Arrays",
+            "Compute resize-copy costs for a doubling array and distinguish amortized from worst-case append."
+        ],
+        [
+            "hashing-collisions",
+            "Hash Collisions and Load Factors",
+            "Resolve two colliding keys using equality and explain how load factor affects the expected bucket length."
+        ],
+        [
+            "balanced-search-trees",
+            "Binary Search Trees and Balancing",
+            "Compare lookup depth after sorted and balanced insertion orders."
+        ]
+    ],
+    "advanced": {
+        "Are O, ? and ? interchangeable names for worst, best and average cases?": "No. They are upper, lower and tight bounds on a chosen cost function. State the case and assumptions first. The worst and uniform-match expected costs here are both ?(n), and the best cost is ?(1).",
+        "Verification": "Count policy checks and give a tight growth bound as the request count doubles. The work is 8n, so the tight bound is Theta(n). The inner range is constant even though the source contains nested loops."
+    },
+    "ready": [
+        "Measure the best, worst and expected comparison counts of a linear membership scan.",
+        "Are O, ? and ? interchangeable names for worst, best and average cases?",
+        "How do you distinguish finding the target first from finding it last?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Measure the best, worst and expected comparison counts of a linear membership scan.",
+            "label": "Asymptotic Bounds and Best, Average, Worst Cases in practice",
+            "walkthrough": [
+                "The best case is Theta(1). Worst-case work is Theta(n), and uniform successful lookup also has Theta(n) expected work. Saying O(n) does not mean the program always makes n comparisons.",
+                "Do not confuse a worst-case input with the definition of Big O, or treat an asymptotic upper bound as an exact duration."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which guarantee is still true if a linear scan is described as O(n²)?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "For each of n requests, inspect exactly 8 policy entries. All eight are checked even if an earlier match exists.",
+            "walkthrough": [
+                "O(f(n)) bounds growth above up to constants for sufficiently large inputs.",
+                "Consider the alternative “tight bound”. Theta(f(n)) bounds growth above and below up to constants.",
+                "Which bound captures both upper and lower growth for a loop visiting every element once? tight bound. Theta(f(n)) bounds growth above and below up to constants."
+            ],
+            "expectedResult": "upper bound",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What quantity needs a stated probability distribution over possible inputs?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Average cost requires an explicit probability model over inputs.",
+                "Consider the alternative “upper bound”. O(f(n)) bounds growth above up to constants for sufficiently large inputs."
+            ],
+            "expectedResult": "expected work",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 9. Measure the best, worst and expected comparison counts of a linear membership scan.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction comparisons(array $values, int $target): int\n{\n    $checks = 0;\n    foreach ($values as $value) {\n        $checks++;\n        if (false /* replace this condition */) {\n            break;\n        }\n    }\n\n    return $checks;\n}\n\n$values = [2, 4, 6, 8];\n$uniform = array_map(static fn (int $target): int => comparisons($values, $target), $values);\necho json_encode([comparisons($values, 2), comparisons($values, 8), comparisons($values, 9), array_sum($uniform) / count($uniform)], JSON_THROW_ON_ERROR), PHP_EOL;\n",
+            "expected": "[1,4,4,2.5]",
+            "hint": "Do not confuse a worst-case input with the definition of Big O, or treat an asymptotic upper bound as an exact duration.",
+            "answer": "The original condition is $value === $target. The best case is Theta(1). Worst-case work is Theta(n), and uniform successful lookup also has Theta(n) expected work. Saying O(n) does not mean the program always makes n comparisons.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction comparisons(array $values, int $target): int\n{\n    $checks = 0;\n    foreach ($values as $value) {\n        $checks++;\n        if ($value === $target) {\n            break;\n        }\n    }\n\n    return $checks;\n}\n\n$values = [2, 4, 6, 8];\n$uniform = array_map(static fn (int $target): int => comparisons($values, $target), $values);\necho json_encode([comparisons($values, 2), comparisons($values, 8), comparisons($values, 9), array_sum($uniform) / count($uniform)], JSON_THROW_ON_ERROR), PHP_EOL;\n"
+        },
+        {
+            "task": "How do you distinguish finding the target first from finding it last?",
+            "hint": "Do not confuse a worst-case input with the definition of Big O, or treat an asymptotic upper bound as an exact duration.",
+            "answer": "input case Best or worst selects inputs of the same size before measuring work.",
+            "options": [
+                [
+                    "input case",
+                    true,
+                    "Best or worst selects inputs of the same size before measuring work."
+                ],
+                [
+                    "expected work",
+                    false,
+                    "Average cost requires an explicit probability model over inputs."
+                ],
+                [
+                    "upper bound",
+                    false,
+                    "O(f(n)) bounds growth above up to constants for sufficiently large inputs."
+                ]
+            ],
+            "context": "For each of n requests, inspect exactly 8 policy entries. All eight are checked even if an earlier match exists."
+        },
+        {
+            "task": "Request i now checks i entries, starting at 1. How many checks do n requests perform?",
+            "hint": "Average cost requires an explicit probability model over inputs.",
+            "answer": "The total is n(n+1)/2, or Theta(n²). Pair ascending and descending copies of the sum. Each of n pairs totals n+1.",
+            "context": "For each of n requests, inspect exactly 8 policy entries. All eight are checked even if an earlier match exists."
+        }
+    ],
+    "points": [
+        "The best case is Theta(1).",
+        "Worst-case work is Theta(n), and uniform successful lookup also has Theta(n) expected work.",
+        "Saying O(n) does not mean the program always makes n comparisons."
+    ]
+}

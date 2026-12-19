@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QSD7CY4RNVR0C5RYPWH",
+    "intro": "For the largest k items in a stream, keep a min-heap with at most k items. The root is the smallest retained item, so it is the only retained candidate that a larger incoming item needs to replace.",
+    "prerequisite": "State what grows, which operation you count, and the extra memory you retain. Test an empty input, a typical distribution and a case that forces the longest path.",
+    "previous": [
+        "binary-search-requirements-2",
+        "Review Binary search requirements"
+    ],
+    "related": [
+        [
+            "graph-traversal-4",
+            "Graph traversal",
+            "Find the fewest-hop route and explain how the traversal handles a cycle."
+        ],
+        [
+            "choosing-storage-structures-5",
+            "Choosing storage structures",
+            "Choose storage for a catalog with frequent ID lookups, rare sorted downloads, and updates."
+        ],
+        [
+            "tree-traversal-and-recursion-6",
+            "Tree traversal and recursion",
+            "Restore sorted output from an in-order traversal of a binary search tree."
+        ]
+    ],
+    "advanced": {
+        "Why does replacing the smallest retained score every time lose a valid top score?": "Only replace it when the new score is strictly greater. Otherwise the old heap still contains a valid top-k multiset. Fill the initial k slots, handle k = 0 and drain the heap in reverse if descending output is needed."
+    },
+    "ready": [
+        "Keep the three largest scores without sorting or storing the entire stream.",
+        "Why does replacing the smallest retained score every time lose a valid top score?",
+        "What is the usual heap memory use?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Keep the three largest scores without sorting or storing the entire stream.",
+            "label": "Heap for top K in practice",
+            "walkthrough": [
+                "The initial version loses a top score when a smaller score arrives. The corrected version retains 99, 90, and 87.",
+                "Compare the incoming value with the current smallest member of the winning set."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which structure keeps the replacement candidate at its root?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A monitoring job keeps the largest 20 response times from a stream of one million samples. It retains measurements independently even when values tie.",
+            "walkthrough": [
+                "The minimum retained sample is the threshold candidate.",
+                "Consider the alternative “An unbounded max-heap of all samples”. It stores the entire stream.",
+                "A new sample is smaller than the retained minimum. What happens? Discard it. There are already 20 samples at least as large."
+            ],
+            "expectedResult": "A min-heap containing at most 20 samples",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What if the product needs the 20 largest distinct values?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The stated behavior changes from selecting occurrences to selecting values.",
+                "Consider the alternative “Assume a heap automatically removes duplicates”. A heap can store equal items."
+            ],
+            "expectedResult": "Add an explicit uniqueness rule and test how duplicates affect the retained set",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 6. Keep the three largest scores without sorting or storing the entire stream.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction largest(iterable $scores, int $k): array\n{\n    if (false /* replace this condition */) {\n        return [];\n    }\n    $heap = new SplMinHeap();\n    foreach ($scores as $score) {\n        if ($heap->count() < $k) {\n            $heap->insert($score);\n        } elseif ($score > $heap->top()) {\n            $heap->extract();\n            $heap->insert($score);\n        }\n    }\n    $result = [];\n    while (!$heap->isEmpty()) {\n        $result[] = $heap->extract();\n    }\n\n    return array_reverse($result);\n}\n\n$scores = (static function (): Generator { yield from [99, 90, 87, 1, 2, 90]; })();\necho json_encode(largest($scores, 3), JSON_THROW_ON_ERROR), PHP_EOL;\necho json_encode(largest([9, 4], 5), JSON_THROW_ON_ERROR), PHP_EOL;\necho json_encode(largest([9], 0), JSON_THROW_ON_ERROR), PHP_EOL;\n",
+            "expected": "[99,90,90]\n[9,4]\n[]",
+            "hint": "Compare the incoming value with the current smallest member of the winning set.",
+            "answer": "The original condition is $k <= 0. The initial version loses a top score when a smaller score arrives. The corrected version retains 99, 90, and 87.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction largest(iterable $scores, int $k): array\n{\n    if ($k <= 0) {\n        return [];\n    }\n    $heap = new SplMinHeap();\n    foreach ($scores as $score) {\n        if ($heap->count() < $k) {\n            $heap->insert($score);\n        } elseif ($score > $heap->top()) {\n            $heap->extract();\n            $heap->insert($score);\n        }\n    }\n    $result = [];\n    while (!$heap->isEmpty()) {\n        $result[] = $heap->extract();\n    }\n\n    return array_reverse($result);\n}\n\n$scores = (static function (): Generator { yield from [99, 90, 87, 1, 2, 90]; })();\necho json_encode(largest($scores, 3), JSON_THROW_ON_ERROR), PHP_EOL;\necho json_encode(largest([9, 4], 5), JSON_THROW_ON_ERROR), PHP_EOL;\necho json_encode(largest([9], 0), JSON_THROW_ON_ERROR), PHP_EOL;\n"
+        },
+        {
+            "task": "What is the usual heap memory use?",
+            "hint": "Compare the incoming value with the current smallest member of the winning set.",
+            "answer": "O(k) Only the winning set is retained.",
+            "options": [
+                [
+                    "O(k)",
+                    true,
+                    "Only the winning set is retained."
+                ],
+                [
+                    "O(n) regardless of k",
+                    false,
+                    "The design bounds retained samples by k."
+                ],
+                [
+                    "O(1) for any arbitrary k",
+                    false,
+                    "The retained set grows with k."
+                ]
+            ],
+            "context": "A monitoring job keeps the largest 20 response times from a stream of one million samples. It retains measurements independently even when values tie."
+        },
+        {
+            "task": "The retained scores are 90, 80, 70. What should be retained after reading 75?",
+            "hint": "The stated behavior changes from selecting occurrences to selecting values.",
+            "answer": "90, 80, 75. Replace the retained minimum, 70.",
+            "context": "A monitoring job keeps the largest 20 response times from a stream of one million samples. It retains measurements independently even when values tie."
+        }
+    ],
+    "points": [
+        "Count frequencies in a map, then maintain a min-heap of size K over U distinct keys for O(n + U log K) time and O(U + K) space.",
+        "Define tie ordering.",
+        "For unbounded cardinality, use external aggregation or an explicitly approximate algorithm with documented error bounds."
+    ]
+}

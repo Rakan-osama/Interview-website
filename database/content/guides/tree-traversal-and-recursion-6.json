@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QSNB7VQB17A5K16KZQP",
+    "intro": "A recursive traversal needs a base case and progress toward it. Visit order depends on where the current value is handled relative to the child calls. In-order traversal visits the left side before the current value.",
+    "prerequisite": "State what grows, which operation you count, and the extra memory you retain. Test an empty input, a typical distribution and a case that forces the longest path.",
+    "previous": [
+        "choosing-storage-structures-5",
+        "Review Choosing storage structures"
+    ],
+    "related": [
+        [
+            "linked-list-cycle-detection-7",
+            "Linked-list cycle detection",
+            "Fix the two-pointer algorithm so it detects cycles and leaves ordinary lists unmarked."
+        ],
+        [
+            "asymptotic-bounds",
+            "Asymptotic Bounds and Best, Average, Worst Cases",
+            "Measure the best, worst and expected comparison counts of a linear membership scan."
+        ],
+        [
+            "amortized-analysis",
+            "Amortized Analysis and Dynamic Arrays",
+            "Compute resize-copy costs for a doubling array and distinguish amortized from worst-case append."
+        ]
+    ],
+    "advanced": {
+        "Which traversal returns sorted values for a binary search tree, and what does it require?": "Visit left, node, right, and assume each subtree obeys the search-tree rule. Runtime visits each node once; the traversal stack depends on height. Consider an explicit stack for highly skewed or externally supplied trees."
+    },
+    "ready": [
+        "Restore sorted output from an in-order traversal of a binary search tree.",
+        "Which traversal returns sorted values for a binary search tree, and what does it require?",
+        "What can make recursive call depth O(n)?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Restore sorted output from an in-order traversal of a binary search tree.",
+            "label": "Tree traversal and recursion in practice",
+            "walkthrough": [
+                "The initial version returns [5,2,4,9]. The corrected version returns [2,4,5,9].",
+                "Recursive calls visit the correct subtrees. Inspect the position of the current node in the result."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which visit order yields the requested result?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A correct binary search tree holds 10 at the root, 3 and 7 on its left side, and 12 on the right. An export must produce sorted values.",
+            "walkthrough": [
+                "The search-tree ordering makes this in-order traversal sorted.",
+                "Consider the alternative “Current value, left subtree, right subtree”. This emits the parent before smaller descendants.",
+                "What is the empty-subtree base case? Return no values. There is no node to process or recurse on."
+            ],
+            "expectedResult": "Left subtree, current value, right subtree",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Why can repeated array merging be expensive?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A real implementation may do more work than just visiting nodes.",
+                "Consider the alternative “An empty subtree always copies the entire input tree”. The empty case simply returns."
+            ],
+            "expectedResult": "It can copy subtree results multiple times",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 6. Restore sorted output from an in-order traversal of a binary search tree.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction values(?array $node): Generator\n{\n    if (false /* replace this condition */) {\n        return;\n    }\n    yield from values($node['left']);\n    yield $node['value'];\n    yield from values($node['right']);\n}\n\nfunction node(int $value, ?array $left = null, ?array $right = null): array\n{\n    return compact('value', 'left', 'right');\n}\n\n$tree = node(5, node(2, null, node(4)), node(9));\necho json_encode(iterator_to_array(values($tree), false), JSON_THROW_ON_ERROR), PHP_EOL;\necho json_encode(iterator_to_array(values(null), false), JSON_THROW_ON_ERROR), PHP_EOL;\n",
+            "expected": "[2,4,5,9]\n[]",
+            "hint": "Recursive calls visit the correct subtrees. Inspect the position of the current node in the result.",
+            "answer": "The original condition is $node === null. The initial version returns [5,2,4,9]. The corrected version returns [2,4,5,9].",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction values(?array $node): Generator\n{\n    if ($node === null) {\n        return;\n    }\n    yield from values($node['left']);\n    yield $node['value'];\n    yield from values($node['right']);\n}\n\nfunction node(int $value, ?array $left = null, ?array $right = null): array\n{\n    return compact('value', 'left', 'right');\n}\n\n$tree = node(5, node(2, null, node(4)), node(9));\necho json_encode(iterator_to_array(values($tree), false), JSON_THROW_ON_ERROR), PHP_EOL;\necho json_encode(iterator_to_array(values(null), false), JSON_THROW_ON_ERROR), PHP_EOL;\n"
+        },
+        {
+            "task": "What can make recursive call depth O(n)?",
+            "hint": "Recursive calls visit the correct subtrees. Inspect the position of the current node in the result.",
+            "answer": "A highly skewed tree with one child on each level Its height can equal the number of nodes.",
+            "options": [
+                [
+                    "A highly skewed tree with one child on each level",
+                    true,
+                    "Its height can equal the number of nodes."
+                ],
+                [
+                    "A single node tree with n equal to one million",
+                    false,
+                    "One node cannot have that height."
+                ],
+                [
+                    "A perfectly balanced tree",
+                    false,
+                    "Its height grows logarithmically."
+                ]
+            ],
+            "context": "A correct binary search tree holds 10 at the root, 3 and 7 on its left side, and 12 on the right. An export must produce sorted values."
+        },
+        {
+            "task": "A search tree has root 8, left child 3, and right child 10. What must in-order traversal emit?",
+            "hint": "A real implementation may do more work than just visiting nodes.",
+            "answer": "3, 8, 10. Visit left, then the node, then right.",
+            "context": "A correct binary search tree holds 10 at the root, 3 and 7 on its left side, and 12 on the right. An export must produce sorted values."
+        }
+    ],
+    "points": [
+        "Return on a null node, traverse left, visit the node and traverse right.",
+        "Time O(n), auxiliary stack O(h); a skewed tree has height n.",
+        "Use an explicit stack for depth limits, validate whether the input is truly a tree and test empty, singleton and skewed shapes."
+    ]
+}

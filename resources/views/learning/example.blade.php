@@ -19,10 +19,26 @@
     @endif
     <details><summary>PHP integration and raw output</summary>
 @endif
-@if($example['run'] !== 'guided')
+@if(isset($example['contextFrom']))
+    @php($prior = collect($content['artifacts'])->firstWhere('id',$example['contextFrom']))
+    <div class="guide-evidence mb-3">
+        <a href="#case-{{ $prior['id'] }}"><i class="bi bi-arrow-up"></i> Revisit the earlier case</a>
+        @if($prior['language']==='text')
+            <p class="preserve mb-0">{{ $prior['content'] }}</p>
+        @else
+            <details><summary>Show input</summary>
+                <x-code-block :language="$prior['language']" :code="$prior['content']" label="Case input" />
+            </details>
+        @endif
+    </div>
+    @if($example['purpose'] !== 'Check the consequence before reading the explanation.')
+        <p>{{ $example['purpose'] }}</p>
+    @endif
+@elseif($example['run'] !== 'guided')
     <x-learning.runner :code="$source" :language="$example['run']" :label="$example['label']" :expected="$example['expectedResult']" />
 @elseif(\App\Support\CodeLanguage::mode($language,$source))
     <x-code-block :scratch="true" :language="$language" :label="$example['label']" :code="$source" />
+    <p class="small muted">Guided example · Editing changes your local copy. The result below describes the original source.</p>
 @else
     <p class="guide-evidence preserve">{{ $source }}</p>
 @endif

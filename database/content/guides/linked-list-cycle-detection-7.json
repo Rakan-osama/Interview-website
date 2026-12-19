@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QSS4QRMNYTNZTAES9DF",
+    "intro": "A linked-list cycle is a repeated node identity. Floyd’s method moves one pointer one node per step and the other pointer two. On an acyclic list the fast pointer reaches the end. Inside a cycle the pointers eventually meet.",
+    "prerequisite": "State what grows, which operation you count, and the extra memory you retain. Test an empty input, a typical distribution and a case that forces the longest path.",
+    "previous": [
+        "tree-traversal-and-recursion-6",
+        "Review Tree traversal and recursion"
+    ],
+    "related": [
+        [
+            "asymptotic-bounds",
+            "Asymptotic Bounds and Best, Average, Worst Cases",
+            "Measure the best, worst and expected comparison counts of a linear membership scan."
+        ],
+        [
+            "amortized-analysis",
+            "Amortized Analysis and Dynamic Arrays",
+            "Compute resize-copy costs for a doubling array and distinguish amortized from worst-case append."
+        ],
+        [
+            "hashing-collisions",
+            "Hash Collisions and Load Factors",
+            "Resolve two colliding keys using equality and explain how load factor affects the expected bucket length."
+        ]
+    ],
+    "advanced": {
+        "Why is it incorrect for both pointers to advance one link at a time?": "They start together and would stay together, falsely reporting a cycle. Use different speeds so they can meet again only if the fast pointer can lap the slow pointer on a cycle. Test a repeated value in distinct nodes."
+    },
+    "ready": [
+        "Fix the two-pointer algorithm so it detects cycles and leaves ordinary lists unmarked.",
+        "Why is it incorrect for both pointers to advance one link at a time?",
+        "What does reaching the end of the fast path mean?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Fix the two-pointer algorithm so it detects cycles and leaves ordinary lists unmarked.",
+            "label": "Linked-list cycle detection in practice",
+            "walkthrough": [
+                "The initial version flags the normal list because the pointers always stay together. The corrected version detects cycles by identity and returns false for normal lists.",
+                "The pointers start on the same node. They become informative only after advancing at different rates."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What kind of comparison detects a repeated node?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Nodes store a status code that can repeat. A list validator uses two pointers and sometimes reports a cycle on a regular list with duplicate status codes.",
+            "walkthrough": [
+                "Distinct nodes may contain equal values.",
+                "Consider the alternative “Equality of status code only”. Repeated values are legal without a cycle.",
+                "How should the fast pointer advance? Two links at a time with a null guard. Relative movement allows detection while safely handling the end."
+            ],
+            "expectedResult": "Identity comparison of the node objects",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which simple fixture catches comparing the values instead of nodes?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It separates identity from value equality.",
+                "Consider the alternative “Only a one-node self-cycle”. Both comparison methods could detect it."
+            ],
+            "expectedResult": "A noncyclic list of distinct objects with the same value",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 17. Fix the two-pointer algorithm so it detects cycles and leaves ordinary lists unmarked.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfinal class LinkNode\n{\n    public ?LinkNode $next = null;\n\n    public function __construct(public int $value) {}\n}\n\nfunction hasCycle(?LinkNode $head): bool\n{\n    $slow = $fast = $head;\n    while ($fast !== null && $fast->next !== null) {\n        $slow = $slow->next;\n        $fast = $fast->next->next;\n        if (false /* replace this condition */) {\n            return true;\n        }\n    }\n\n    return false;\n}\n\n$plain = new LinkNode(7);\n$plain->next = new LinkNode(7);\n$cycle = new LinkNode(1);\n$cycle->next = new LinkNode(2);\n$cycle->next->next = $cycle;\n$self = new LinkNode(3);\n$self->next = $self;\necho json_encode([hasCycle($plain), hasCycle($cycle), hasCycle($self), hasCycle(null)], JSON_THROW_ON_ERROR), PHP_EOL;\n",
+            "expected": "[false,true,true,false]",
+            "hint": "The pointers start on the same node. They become informative only after advancing at different rates.",
+            "answer": "The original condition is $slow === $fast. The initial version flags the normal list because the pointers always stay together. The corrected version detects cycles by identity and returns false for normal lists.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfinal class LinkNode\n{\n    public ?LinkNode $next = null;\n\n    public function __construct(public int $value) {}\n}\n\nfunction hasCycle(?LinkNode $head): bool\n{\n    $slow = $fast = $head;\n    while ($fast !== null && $fast->next !== null) {\n        $slow = $slow->next;\n        $fast = $fast->next->next;\n        if ($slow === $fast) {\n            return true;\n        }\n    }\n\n    return false;\n}\n\n$plain = new LinkNode(7);\n$plain->next = new LinkNode(7);\n$cycle = new LinkNode(1);\n$cycle->next = new LinkNode(2);\n$cycle->next->next = $cycle;\n$self = new LinkNode(3);\n$self->next = $self;\necho json_encode([hasCycle($plain), hasCycle($cycle), hasCycle($self), hasCycle(null)], JSON_THROW_ON_ERROR), PHP_EOL;\n"
+        },
+        {
+            "task": "What does reaching the end of the fast path mean?",
+            "hint": "The pointers start on the same node. They become informative only after advancing at different rates.",
+            "answer": "The followed list has no cycle A reachable cycle would not have an ending link.",
+            "options": [
+                [
+                    "The followed list has no cycle",
+                    true,
+                    "A reachable cycle would not have an ending link."
+                ],
+                [
+                    "A cycle with even length was found",
+                    false,
+                    "A cycle still never reaches null."
+                ],
+                [
+                    "The slow pointer must already have failed a value comparison",
+                    false,
+                    "Value comparison is irrelevant."
+                ]
+            ],
+            "context": "Nodes store a status code that can repeat. A list validator uses two pointers and sometimes reports a cycle on a regular list with duplicate status codes."
+        },
+        {
+            "task": "One list ends A to B to null. A second list points from B back to A. Which has a cycle?",
+            "hint": "It separates identity from value equality.",
+            "answer": "Only the second. Its slow and fast pointers can meet while both are on the cycle.",
+            "context": "Nodes store a status code that can repeat. A list validator uses two pointers and sometimes reports a cycle on a regular list with duplicate status codes."
+        }
+    ],
+    "points": [
+        "Advance slow by one and fast by two while fast and its next node exist.",
+        "Compare node identity, not stored value; a meeting implies a cycle.",
+        "Time O(n), space O(1)."
+    ]
+}

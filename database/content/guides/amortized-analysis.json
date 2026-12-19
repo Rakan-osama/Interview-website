@@ -1,0 +1,119 @@
+{
+    "source": "01M94CA9V5BJR88PAXGWPQ5JFY",
+    "intro": "Amortized analysis bounds total work across an operation sequence without assuming random inputs. Doubling a dynamic array occasionally copies many elements, but total copying over n appends is linear.",
+    "prerequisite": "State what grows, which operation you count, and the extra memory you retain. Test an empty input, a typical distribution and a case that forces the longest path.",
+    "previous": [
+        "asymptotic-bounds",
+        "Review Asymptotic Bounds and Best, Average, Worst Cases"
+    ],
+    "related": [
+        [
+            "hashing-collisions",
+            "Hash Collisions and Load Factors",
+            "Resolve two colliding keys using equality and explain how load factor affects the expected bucket length."
+        ],
+        [
+            "balanced-search-trees",
+            "Binary Search Trees and Balancing",
+            "Compare lookup depth after sorted and balanced insertion orders."
+        ],
+        [
+            "tries-prefixes",
+            "Tries and Prefix Lookup",
+            "Distinguish reaching a valid prefix from finding an exact key."
+        ]
+    ],
+    "advanced": {
+        "How can an append be linear in the worst case yet constant amortized?": "Occasional resizes copy many elements, but later resizes are far apart. Summing capacities 1, 2, 4 and so on gives less than twice the final number of elements copied over a prefix. The example models capacity explicitly and does not describe the internals of PHP arrays.",
+        "Verification": "How many existing elements move before and during append 17? Reconcile the spike with the sequence cost. The first 16 appends copy 1+2+4+8=15 existing elements. Append 17 copies another 16; the occasional expensive resize is consistent with linear total sequence work."
+    },
+    "ready": [
+        "Compute resize-copy costs for a doubling array and distinguish amortized from worst-case append.",
+        "How can an append be linear in the worst case yet constant amortized?",
+        "Why does doubling capacity avoid copying the whole array on every append?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Compute resize-copy costs for a doubling array and distinguish amortized from worst-case append.",
+            "label": "Amortized Analysis and Dynamic Arrays in practice",
+            "walkthrough": [
+                "For nine appends, resizing copies 1+2+4+8=15 existing elements. Across n appends the geometric sum is less than 2n, giving O(1) amortized append despite individual O(n) resizes.",
+                "Amortized constant time does not promise constant latency for every append and does not depend on a random average case."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Choosing an approach",
+            "purpose": "How can occasional expensive copies coexist with constant cost per append over a sequence?",
+            "language": "text",
+            "content": "Capacity doubles from 1. Append 16 items, then append item 17. Count existing-element copies separately from the new item writes.",
+            "walkthrough": [
+                "Total sequence work divided by the number of operations.",
+                "Consider the alternative “resize”. Allocate a larger backing store and copy existing elements.",
+                "Which operation moves existing entries when an array runs out of space? resize. Allocate a larger backing store and copy existing elements."
+            ],
+            "expectedResult": "amortized cost",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which guarantee is missing if one individual append can still stall a request?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A per-operation maximum is distinct from a sequence-average bound.",
+                "Consider the alternative “amortized cost”. Total sequence work divided by the number of operations."
+            ],
+            "expectedResult": "latency bound",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 9. Compute resize-copy costs for a doubling array and distinguish amortized from worst-case append.",
+            "code": "<?php\ndeclare(strict_types=1);\n\n$capacity = 1;\n$size = 0;\n$copies = 0;\n$resizeCosts = [];\nfor ($append = 1; $append <= 10; $append++) {\n    if (false /* replace this condition */) {\n        $resizeCosts[] = $size;\n        $copies += $size;\n        $capacity *= 2;\n    }\n    $size++;\n}\necho json_encode([$resizeCosts, $copies, $copies + $size], JSON_THROW_ON_ERROR), PHP_EOL;\n",
+            "expected": "[[1,2,4,8],15,25]",
+            "hint": "Amortized constant time does not promise constant latency for every append and does not depend on a random average case.",
+            "answer": "The original condition is $size === $capacity. For nine appends, resizing copies 1+2+4+8=15 existing elements. Across n appends the geometric sum is less than 2n, giving O(1) amortized append despite individual O(n) resizes.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\n$capacity = 1;\n$size = 0;\n$copies = 0;\n$resizeCosts = [];\nfor ($append = 1; $append <= 10; $append++) {\n    if ($size === $capacity) {\n        $resizeCosts[] = $size;\n        $copies += $size;\n        $capacity *= 2;\n    }\n    $size++;\n}\necho json_encode([$resizeCosts, $copies, $copies + $size], JSON_THROW_ON_ERROR), PHP_EOL;\n"
+        },
+        {
+            "task": "Why does doubling capacity avoid copying the whole array on every append?",
+            "hint": "Amortized constant time does not promise constant latency for every append and does not depend on a random average case.",
+            "answer": "geometric growth Multiply capacity rather than increasing it by one each time.",
+            "options": [
+                [
+                    "geometric growth",
+                    true,
+                    "Multiply capacity rather than increasing it by one each time."
+                ],
+                [
+                    "latency bound",
+                    false,
+                    "A per-operation maximum is distinct from a sequence-average bound."
+                ],
+                [
+                    "amortized cost",
+                    false,
+                    "Total sequence work divided by the number of operations."
+                ]
+            ],
+            "context": "Capacity doubles from 1. Append 16 items, then append item 17. Count existing-element copies separately from the new item writes."
+        },
+        {
+            "task": "What changes if a full array grows by one slot each time instead of doubling?",
+            "hint": "A per-operation maximum is distinct from a sequence-average bound.",
+            "answer": "Appending n items from capacity one now requires n(n−1)/2 existing-item copies. Every append after the first copies the entire previous array. The average copy cost grows linearly.",
+            "context": "Capacity doubles from 1. Append 16 items, then append item 17. Count existing-element copies separately from the new item writes."
+        }
+    ],
+    "points": [
+        "For nine appends, resizing copies 1+2+4+8=15 existing elements.",
+        "Across n appends the geometric sum is less than 2n, giving O(1) amortized append despite individual O(n) resizes.",
+        "Amortized constant time does not promise constant latency for every append and does not depend on a random average case."
+    ]
+}

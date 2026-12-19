@@ -1,0 +1,119 @@
+{
+    "source": "01M7K34QSK8XECJCY7M5Q6R76P",
+    "intro": "Choose storage by frequent operations. An ordered list gives useful traversal, while a map keyed by stable ID can avoid repeated full scans. A secondary index or extra ordering step can support a separate ordering requirement.",
+    "prerequisite": "State what grows, which operation you count, and the extra memory you retain. Test an empty input, a typical distribution and a case that forces the longest path.",
+    "previous": [
+        "graph-traversal-4",
+        "Review Graph traversal"
+    ],
+    "related": [
+        [
+            "tree-traversal-and-recursion-6",
+            "Tree traversal and recursion",
+            "Restore sorted output from an in-order traversal of a binary search tree."
+        ],
+        [
+            "linked-list-cycle-detection-7",
+            "Linked-list cycle detection",
+            "Fix the two-pointer algorithm so it detects cycles and leaves ordinary lists unmarked."
+        ],
+        [
+            "asymptotic-bounds",
+            "Asymptotic Bounds and Best, Average, Worst Cases",
+            "Measure the best, worst and expected comparison counts of a linear membership scan."
+        ]
+    ],
+    "advanced": {
+        "What structure fits frequent ID lookups and occasional sorted catalog downloads?": "Keep an ID-keyed map or database primary-key index for reads and updates. Sort a separate export projection by display name and ID. Consider a secondary index or materialized projection only if measurements justify the update cost.",
+        "Verification": "Propose a storage design and give the workload reason. Use the stable-ID map for frequent access and replace records by key. Sort a snapshot for rare exports with deterministic ties. Measure before paying for a maintained secondary order."
+    },
+    "ready": [
+        "Choose storage for a catalog with frequent ID lookups, rare sorted downloads, and updates.",
+        "What structure fits frequent ID lookups and occasional sorted catalog downloads?",
+        "When is a maintained secondary order more attractive?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Choose storage for a catalog with frequent ID lookups, rare sorted downloads, and updates.",
+            "label": "Choosing storage structures in practice",
+            "walkthrough": [
+                "Store by stable ID. Preserve distinct items with identical names, and decide how to order exports using measured export frequency and required latency.",
+                "A field can be useful for sorting yet unsuitable as the only identity key."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What makes a suitable primary in-memory map key?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A report registry is updated every second and is read mostly by report ID. Monthly exports sort by title. Duplicate titles are allowed.",
+            "walkthrough": [
+                "It identifies one existing report even if the title changes.",
+                "Consider the alternative “Current title only”. Titles can match or change.",
+                "What makes sorting on export reasonable here? Exports are rare and frequent updates do not need to maintain sorted order. Work is deferred to the operation that requires it."
+            ],
+            "expectedResult": "Stable report ID",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should a workload test include?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The choice trades off behavior and multiple costs.",
+                "Consider the alternative “Sort only an empty collection”. It misses performance and correctness at scale."
+            ],
+            "expectedResult": "Realistic lookups, updates, exports, duplicates, and memory use",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 8 so the program produces the target output. Choose storage for a catalog with frequent ID lookups, rare sorted downloads, and updates.",
+            "code": "<?php\ndeclare(strict_types=1);\n\n$items = [8 => 'Mint', 4 => 'Tea', 2 => 'Mint'];\n$items[4] = 'Chamomile';\necho $items[4], PHP_EOL;\n\n/* TODO: restore the missing statement */\nusort($ids, static fn (int $left, int $right): int => strcmp($items[$left], $items[$right]) ?: $left <=> $right);\necho json_encode($ids, JSON_THROW_ON_ERROR), PHP_EOL;\n",
+            "expected": "Chamomile\n[4,2,8]",
+            "hint": "A field can be useful for sorting yet unsuitable as the only identity key.",
+            "answer": "Restore the statement on line 8 and trace its effect on the result. Store by stable ID. Preserve distinct items with identical names, and decide how to order exports using measured export frequency and required latency.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\n$items = [8 => 'Mint', 4 => 'Tea', 2 => 'Mint'];\n$items[4] = 'Chamomile';\necho $items[4], PHP_EOL;\n\n$ids = array_keys($items);\nusort($ids, static fn (int $left, int $right): int => strcmp($items[$left], $items[$right]) ?: $left <=> $right);\necho json_encode($ids, JSON_THROW_ON_ERROR), PHP_EOL;\n"
+        },
+        {
+            "task": "When is a maintained secondary order more attractive?",
+            "hint": "A field can be useful for sorting yet unsuitable as the only identity key.",
+            "answer": "When range or sorted reads are frequent or have tight latency requirements Faster reads can justify indexing costs.",
+            "options": [
+                [
+                    "When range or sorted reads are frequent or have tight latency requirements",
+                    true,
+                    "Faster reads can justify indexing costs."
+                ],
+                [
+                    "When the application has no requirement to read in order",
+                    false,
+                    "The index would primarily add maintenance cost."
+                ],
+                [
+                    "Whenever a display title uses two words",
+                    false,
+                    "Title length alone does not decide the workload."
+                ]
+            ],
+            "context": "A report registry is updated every second and is read mostly by report ID. Monthly exports sort by title. Duplicate titles are allowed."
+        },
+        {
+            "task": "A catalog reads products by exact ID on every request and exports sorted data nightly. Which lookup structure should serve the request path?",
+            "hint": "The choice trades off behavior and multiple costs.",
+            "answer": "Use a hash map keyed by product ID and sort the export snapshot separately.",
+            "context": "A report registry is updated every second and is read mostly by report ID. Monthly exports sort by title. Duplicate titles are allowed."
+        }
+    ],
+    "points": [
+        "Use a hash map for repeated exact lookups over bounded in-memory data, a sorted array for ordered/range access with infrequent changes, and a database index for persistent shared queries.",
+        "Compare construction/update costs, key semantics and memory, and benchmark with representative workloads rather than only asymptotic labels.",
+        "Preserve distinct items with identical names, and decide how to order exports using measured export frequency and required latency."
+    ]
+}
