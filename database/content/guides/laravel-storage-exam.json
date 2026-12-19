@@ -1,0 +1,111 @@
+{
+    "source": "01M8WEMEG5WA8PJXP88GYC4F1K",
+    "intro": "A filesystem disk defines where Laravel reads and writes files. File visibility and object ownership are separate. Downloads should check ownership before returning a file or issuing a temporary URL.",
+    "prerequisite": "Separate the application’s file identity from the storage path. Check how a missing object, failed write and unauthorized read are reported.",
+    "previous": [
+        "resource-cleanup-5",
+        "Review Resource cleanup"
+    ],
+    "related": [
+        [
+            "resource-cleanup-5",
+            "Resource cleanup",
+            "Close a temporary export stream even when encoding an item fails."
+        ],
+        [
+            "private-storage-downloads-0",
+            "Private storage downloads",
+            "Design the download boundary for a document whose access can be revoked at any time."
+        ],
+        [
+            "upload-validation-1",
+            "Upload validation",
+            "Write upload acceptance criteria for meeting notes submitted as PDFs."
+        ]
+    ],
+    "advanced": {
+        "How would you replace a public invoice URL while keeping authorized downloads usable?": "Store accepted files on a private disk, save a generated object key with the invoice record, and use an authorization-checked download action. Handle storage and database failures explicitly. Verify the authorized response and the denial for another workspace.",
+        "Verification": "Design a private report download flow with short-lived URLs. Load the report record through the authorized account scope, check the action, and ask the correct filesystem disk for a short-lived URL tied to that report’s stored key. Return an appropriate failure without issuing a URL for a missing or foreign record."
+    },
+    "ready": [
+        "Replace a public access path with a private, authorized download for uploaded invoices.",
+        "How would you replace a public invoice URL while keeping authorized downloads usable?",
+        "How should a preview test verify unauthorized access?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Replace a public access path with a private, authorized download for uploaded invoices.",
+            "label": "Laravel Filesystem Exam in practice",
+            "walkthrough": [
+                "The invoice has a retrievable private object key, and only the owning account can obtain a download through the intended application boundary.",
+                "An object key is a storage identifier. It does not itself establish whether a requester is allowed to obtain the object."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which check should occur before issuing the temporary URL?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A private report is stored at reports/7/r913.pdf. An endpoint issues a signed download URL after looking up report ID. Account 9 guesses the report ID, which belongs to account 7. The disk supports temporary URLs.",
+            "walkthrough": [
+                "The URL may be sufficient to fetch the object until expiry.",
+                "Consider the alternative “Only check the object’s PDF extension.”. File type is irrelevant to ownership.",
+                "What should the database store for future retrieval? A generated storage key and the owning report identity. The application can resolve the current disk policy after authorization."
+            ],
+            "expectedResult": "Authorize the requester against the owning report record.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should cleanup check before deleting old temporary objects?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Age alone can remove active objects.",
+                "Consider the alternative “Delete everything whose filename includes an account number.”. Naming does not identify abandoned state."
+            ],
+            "expectedResult": "An authoritative object lifecycle or reference and a retry-safe deletion policy.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "How should a preview test verify unauthorized access?",
+            "hint": "An object key is a storage identifier. It does not itself establish whether a requester is allowed to obtain the object.",
+            "answer": "Check a foreign caller receives no signed URL or file body. The denial must block both supported access paths.",
+            "options": [
+                [
+                    "Check a foreign caller receives no signed URL or file body.",
+                    true,
+                    "The denial must block both supported access paths."
+                ],
+                [
+                    "Verify that the HTML button is hidden.",
+                    false,
+                    "The endpoint might still issue a URL."
+                ],
+                [
+                    "Verify account 7 can fetch its file.",
+                    false,
+                    "This covers only the success case."
+                ]
+            ],
+            "context": "A private report is stored at reports/7/r913.pdf. An endpoint issues a signed download URL after looking up report ID. Account 9 guesses the report ID, which belongs to account 7. The disk supports temporary URLs."
+        },
+        {
+            "task": "How do you verify authorized use, expiration, and cleanup with a test fixture?",
+            "hint": "Age alone can remove active objects.",
+            "answer": "Check an owner receives the expected object before expiry and a foreign account receives no URL. Use the real URL-signing mechanism in an integration test for expiry. Verify cleanup removes only unreferenced temporary records and objects.",
+            "context": "A private report is stored at reports/7/r913.pdf. An endpoint issues a signed download URL after looking up report ID. Account 9 guesses the report ID, which belongs to account 7. The disk supports temporary URLs."
+        }
+    ],
+    "points": [
+        "A Laravel filesystem configuration for a specific storage target.",
+        "A storage-relative identifier for an object.",
+        "A storage policy that prevents ordinary public access."
+    ]
+}

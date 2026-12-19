@@ -1,0 +1,96 @@
+{
+    "source": "01M7K34QMZG3MT2CG9BB4FZCQN",
+    "intro": "Mail is rendered later by a worker that may have a different default language. Resolve the recipient’s locale explicitly and use it for subject and body. Translation placeholders identify values that each language can position in its own way.",
+    "prerequisite": "Separate the translation key from its language-specific representation. Check missing keys, plural forms and placeholder substitution.",
+    "related": [
+        [
+            "laravel-localization-exam",
+            "Laravel Localization Exam",
+            "Render an account notification in the recipient’s locale even when a queue worker uses the default locale."
+        ]
+    ],
+    "advanced": {
+        "How do you keep a French receipt from changing the next recipient's subject language?": "Resolve each subject using its recipient locale and configured fallback. Avoid mutating the translator default when an explicit locale parameter suffices."
+    },
+    "ready": [
+        "Fix a Laravel translation fixture so each recipient gets the correct subject even when the worker default is English.",
+        "How do you keep a French receipt from changing the next recipient's subject language?",
+        "Why use a translation placeholder for the recipient name?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Fix a Laravel translation fixture so each recipient gets the correct subject even when the worker default is English.",
+            "label": "Mail templates and localization in practice",
+            "walkthrough": [
+                "The initial version renders both subjects in English. The corrected version renders the French subject in French and retains the English fallback.",
+                "Inspect the locale parameter already present at the boundary of the rendering function."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What couples subject and body to the correct recipient?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A queued delivery sends booking updates in German and English from one worker. The subject comes from the recipient’s locale, while the body currently uses whichever locale the worker last set.",
+            "walkthrough": [
+                "The same delivery should use one language decision.",
+                "Consider the alternative “Use the locale of the last processed job for the body”. Job order varies and recipients can use different languages.",
+                "Which consecutive-job test catches retained locale? Process a German recipient immediately followed by an English recipient in the same worker. The second output reveals persistent locale state."
+            ],
+            "expectedResult": "Render both under the same explicitly resolved locale",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "A translation key is absent in the selected language. What should a release check verify?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "This exercises the missing-key path users can encounter.",
+                "Consider the alternative “The test picks a random key that exists in both locales”. That avoids the intended failure condition."
+            ],
+            "expectedResult": "The configured fallback renders readable subject and body values",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why use a translation placeholder for the recipient name?",
+            "hint": "Inspect the locale parameter already present at the boundary of the rendering function.",
+            "answer": "Each translation can place the name where it reads naturally Concatenation can force one language’s grammar onto all translations.",
+            "options": [
+                [
+                    "Each translation can place the name where it reads naturally",
+                    true,
+                    "Concatenation can force one language’s grammar onto all translations."
+                ],
+                [
+                    "It makes the message provider understand every local language",
+                    false,
+                    "The application renders the translation before sending."
+                ],
+                [
+                    "It guarantees a fallback language for all messages",
+                    false,
+                    "Fallback is independently configured."
+                ]
+            ],
+            "context": "A queued delivery sends booking updates in German and English from one worker. The subject comes from the recipient’s locale, while the body currently uses whichever locale the worker last set."
+        },
+        {
+            "task": "A French recipient’s receipt is followed by an English recipient’s receipt in the same worker. Which locale should each subject use?",
+            "hint": "This exercises the missing-key path users can encounter.",
+            "answer": "The first subject uses French and the second uses English. The recipient locale must be applied per job, with no leak between deliveries.",
+            "context": "A queued delivery sends booking updates in German and English from one worker. The subject comes from the recipient’s locale, while the body currently uses whichever locale the worker last set."
+        }
+    ],
+    "points": [
+        "Carry or resolve an explicit recipient locale and use the notification/mail localization API.",
+        "Format dates and money with the business/recipient timezone and currency, translate keys and fallbacks, and avoid leaking locale state across jobs.",
+        "Render-test Arabic/English and missing translations."
+    ]
+}

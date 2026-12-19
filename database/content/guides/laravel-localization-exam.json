@@ -1,0 +1,101 @@
+{
+    "source": "01M8WEMEH2YATXG1WAW4PH3N6M",
+    "intro": "Localization picks a supported language for a request or notification. Translation keys stay stable in code while the text and plural rules change with the selected locale.",
+    "prerequisite": "Separate the translation key from its language-specific representation. Check missing keys, plural forms and placeholder substitution.",
+    "previous": [
+        "mail-templates-and-localization-3",
+        "Review Mail templates and localization"
+    ],
+    "related": [
+        [
+            "mail-templates-and-localization-3",
+            "Mail templates and localization",
+            "Fix a Laravel translation fixture so each recipient gets the correct subject even when the worker default is English."
+        ]
+    ],
+    "advanced": {
+        "Why does appending items fail for a notification localized to French?": "It hard-codes English wording and plural structure outside the translation. Use a translated message covering the supported counts and recipient locale.",
+        "Verification": "Specify how location-independent queued reminders can still choose the right language and plural form. Carry the recipient’s locale or obtain it when rendering under the desired product semantics. Use locale-specific translation and plural handling with the actual count, then ensure locale context is scoped or restored."
+    },
+    "ready": [
+        "Render an account notification in the recipient’s locale even when a queue worker uses the default locale.",
+        "Why does appending items fail for a notification localized to French?",
+        "How can missing finance.reminder be handled consistently?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Render an account notification in the recipient’s locale even when a queue worker uses the default locale.",
+            "label": "Laravel Localization Exam in practice",
+            "walkthrough": [
+                "The recipient sees a French heading and the proper translated singular or plural form.",
+                "A queued message may be rendered outside the request in which the preference was first read."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Where should the reminder get its locale?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A nightly reminder is rendered for an English recipient and then an Arabic recipient in a long-running worker. finance.reminder is missing in one locale. A count of invoices must obey the selected locale’s plural rules.",
+            "walkthrough": [
+                "The render must follow the recipient’s context.",
+                "Consider the alternative “From the worker’s most recent recipient.”. That makes output depend on processing order.",
+                "What should the application use for count-dependent text? A translation using the locale’s plural rules and the real invoice count. Languages can have different plural boundaries."
+            ],
+            "expectedResult": "From the intended recipient’s supported language preference.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What verification catches a locale leaking into later jobs?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The scenario observes whether request-scoped state gets reset.",
+                "Consider the alternative “Render one reminder in a fresh process.”. That cannot reproduce cross-job leakage."
+            ],
+            "expectedResult": "Render consecutive reminders for users with different languages in one process.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "How can missing finance.reminder be handled consistently?",
+            "hint": "A queued message may be rendered outside the request in which the preference was first read.",
+            "answer": "Use the declared fallback locale and explicitly test the gap. A predictable fallback avoids inconsistent behavior.",
+            "options": [
+                [
+                    "Use the declared fallback locale and explicitly test the gap.",
+                    true,
+                    "A predictable fallback avoids inconsistent behavior."
+                ],
+                [
+                    "Pick a random installed language.",
+                    false,
+                    "The result changes unpredictably."
+                ],
+                [
+                    "Change the stable translation key everywhere to the English sentence.",
+                    false,
+                    "That does not verify that the chosen locale has text."
+                ]
+            ],
+            "context": "A nightly reminder is rendered for an English recipient and then an Arabic recipient in a long-running worker. finance.reminder is missing in one locale. A count of invoices must obey the selected locale’s plural rules."
+        },
+        {
+            "task": "Give tests for missing translation and multiple recipients on the same worker.",
+            "hint": "The scenario observes whether request-scoped state gets reset.",
+            "answer": "Render a known missing key and assert the documented fallback. Render two different locales sequentially with representative counts and assert each output uses its expected language and plural form.",
+            "context": "A nightly reminder is rendered for an English recipient and then an Arabic recipient in a long-running worker. finance.reminder is missing in one locale. A count of invoices must obey the selected locale’s plural rules."
+        }
+    ],
+    "points": [
+        "A language and regional context for translated output.",
+        "A stable lookup name for a message.",
+        "The locale’s rule for choosing message forms based on a count."
+    ]
+}

@@ -1,0 +1,102 @@
+{
+    "source": "01M7K34QT5NY5769MGZRZ77N3E",
+    "intro": "HTTP resilience uses bounded timeouts, explicit retry conditions, and a cap on total work. Laravel’s HTTP client lets you control connection and response timing and which failures warrant retry. A mutation can need a stable idempotency key before retry is safe.",
+    "prerequisite": "Budget connection and response time separately. Distinguish a transport failure from a valid HTTP response with an unsuccessful status.",
+    "related": [
+        [
+            "http-fakes-2",
+            "HTTP fakes",
+            "Tighten a permissive quote-provider fake that returns success for any URL."
+        ],
+        [
+            "laravel-http-client-exam",
+            "Laravel HTTP Client Exam",
+            "Prevent duplicate fulfillment when an outbound POST has an ambiguous result."
+        ]
+    ],
+    "advanced": {
+        "Which errors can the caller retry while waiting for a parcel creation response?": "Retry eligible failures only within the overall deadline and with the original provider key and equivalent request, where the documented guarantee covers that retry. Reconcile ambiguous outcomes when the guarantee is unavailable or expired.",
+        "Verification": "Define the policy for provider reads and ambiguous writes. Allow selected transient read retries within the deadline. For mutations, use the supported stable identity or reconcile before retries. Return permanent failures directly."
+    },
+    "ready": [
+        "Design a retry policy for a shipping quote read and a parcel creation mutation.",
+        "Which errors can the caller retry while waiting for a parcel creation response?",
+        "What does a retry count cap fail to bound on its own?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Design a retry policy for a shipping quote read and a parcel creation mutation.",
+            "label": "HTTP client resilience in practice",
+            "walkthrough": [
+                "Permanent validation errors return without retry. Eligible retries fit the deadline. Repeated parcel creation attempts use the same logical key.",
+                "The endpoint’s action and provider outcome both affect retry safety."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which result should bypass identical retries?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A provider call reads return eligibility, and a separate call creates the return. All failures are currently retried three times. One bad request gets four 422 results. One write timeout might already have created a return.",
+            "walkthrough": [
+                "The next identical call is not expected to fix invalid data.",
+                "Consider the alternative “A transient network error on a read under budget”. That can be eligible for a bounded retry.",
+                "What allows a safe retry of the ambiguous write under provider support? Reuse the logical return’s stable idempotency key. The provider can treat attempts as belonging to one operation."
+            ],
+            "expectedResult": "A permanent validation 422 for the same payload",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test verifies the retry classifier?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "This exercises both sides of the eligibility decision.",
+                "Consider the alternative “Change the provider URL and never run the test”. That provides no runtime evidence."
+            ],
+            "expectedResult": "Fake permanent 422 and check exactly one request, then fake an eligible transient error",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What does a retry count cap fail to bound on its own?",
+            "hint": "The endpoint’s action and provider outcome both affect retry safety.",
+            "answer": "Total elapsed time from call duration and backoff A few attempts can still exceed the full deadline.",
+            "options": [
+                [
+                    "Total elapsed time from call duration and backoff",
+                    true,
+                    "A few attempts can still exceed the full deadline."
+                ],
+                [
+                    "The number of attempts",
+                    false,
+                    "The cap constrains attempts directly."
+                ],
+                [
+                    "The meaning of HTTP response headers",
+                    false,
+                    "The cap does not redefine HTTP semantics."
+                ]
+            ],
+            "context": "A provider call reads return eligibility, and a separate call creates the return. All failures are currently retried three times. One bad request gets four 422 results. One write timeout might already have created a return."
+        },
+        {
+            "task": "The parcel provider may have created the parcel but its reply was lost. What should a retry check before creating another parcel?",
+            "hint": "This exercises both sides of the eligibility decision.",
+            "answer": "Use the same supported idempotency identity or reconcile by the original operation reference. Do not assume the timeout means no parcel was created.",
+            "context": "A provider call reads return eligibility, and a separate call creates the return. All failures are currently retried three times. One bad request gets four 422 results. One write timeout might already have created a return."
+        }
+    ],
+    "points": [
+        "Use an adapter with connection/request deadlines, validated response shape and domain error mapping.",
+        "Handle rate limits and Retry-After, retry only transient failures within a budget and use idempotency for writes.",
+        "Redact logs, fake HTTP in tests and retain a separate provider contract check."
+    ]
+}

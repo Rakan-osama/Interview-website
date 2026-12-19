@@ -1,0 +1,102 @@
+{
+    "source": "01M7K34QNWZ75NR6QGBSB08YB2",
+    "intro": "A fixture factory helps declare the minimum valid record. Explicit attributes show what the test actually depends on. Test isolation resets state so individual tests do not depend on execution order.",
+    "prerequisite": "Choose the boundary the test must cross. A fake verifies an interaction while an integration check verifies the real serialization and persistence behavior.",
+    "related": [
+        [
+            "laravel-testing-exam",
+            "Laravel Testing Exam",
+            "Make an invoice feature test verify authorization and durable data independently of global test execution order."
+        ],
+        [
+            "laravel-seeders-and-factories",
+            "Separate application seed data from test factories",
+            "Maintain reusable baseline data and create isolated test records with explicit states."
+        ]
+    ],
+    "advanced": {
+        "Why can a correctly written factory still participate in a flaky suite?": "A factory creates a record. Data from another test can still change a global assertion when the suite shares unreset state.",
+        "Verification": "Redesign the fixture with the smallest data set that verifies filtering. Create two invoices in the same organization with explicit paid and unpaid states, plus a paid invoice in another organization. Reset storage per test and assert exact matching identity."
+    },
+    "ready": [
+        "Remove order dependence from a test that assumes it owns all active projects.",
+        "Why can a correctly written factory still participate in a flaky suite?",
+        "What assertion is strongest for an organization-scoped list?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Remove order dependence from a test that assumes it owns all active projects.",
+            "label": "Factories and isolation in practice",
+            "walkthrough": [
+                "B passes alone and in reordered or parallel runs, and the test states explicitly which records should match.",
+                "Separate the factory’s hidden default from the earlier test’s persisted data."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What makes the invoice example self-explanatory?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A test expects one paid invoice. It uses a generic factory, a live shared Redis namespace, and global counts. The test passes alone and fails intermittently with parallel execution.",
+            "walkthrough": [
+                "These are inputs to the behavior being tested.",
+                "Consider the alternative “Rely on the factory’s current first state”. That implicit contract can change.",
+                "What must be isolated beyond SQL? The external cache namespace used by each test process. Rows can be isolated while Redis keys still collide."
+            ],
+            "expectedResult": "Specify paid state and organization explicitly in the factory call",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which execution pattern helps detect residual order dependence?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "These expose hidden dependencies in different ways.",
+                "Consider the alternative “Only run the suite in its existing order”. A stable order may hide accidental setup."
+            ],
+            "expectedResult": "Run the test alone, reordered, and with isolated parallel workers",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What assertion is strongest for an organization-scoped list?",
+            "hint": "Separate the factory’s hidden default from the earlier test’s persisted data.",
+            "answer": "The response contains the specific matching invoice and excludes the known nonmatching invoices It proves filtering and identity.",
+            "options": [
+                [
+                    "The response contains the specific matching invoice and excludes the known nonmatching invoices",
+                    true,
+                    "It proves filtering and identity."
+                ],
+                [
+                    "The application returned one invoice from anywhere",
+                    false,
+                    "It can return the wrong invoice with the same count."
+                ],
+                [
+                    "The database is nonempty",
+                    false,
+                    "That does not observe the feature’s query."
+                ]
+            ],
+            "context": "A test expects one paid invoice. It uses a generic factory, a live shared Redis namespace, and global counts. The test passes alone and fails intermittently with parallel execution."
+        },
+        {
+            "task": "Another test creates an active project for a different organization. What assertion should the visible-projects test use?",
+            "hint": "These expose hidden dependencies in different ways.",
+            "answer": "Assert the expected project ID for the acting organization and exclude the other organization’s project. Do not compare against a global active count.",
+            "context": "A test expects one paid invoice. It uses a generic factory, a live shared Redis namespace, and global counts. The test passes alone and fails intermittently with parallel execution."
+        }
+    ],
+    "points": [
+        "Look for order dependence in database fixtures, cache, static variables, environment, time and files.",
+        "Use factories with explicit relevant state, isolate or reset external stores and freeze time where needed.",
+        "Run in varied order and parallel safely, keeping assertions independent of incidental IDs or timestamps."
+    ]
+}

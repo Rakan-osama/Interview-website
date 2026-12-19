@@ -1,0 +1,106 @@
+{
+    "source": "01M8WEMEJ7VWSQCDZTF1GVWYQC",
+    "intro": "The HTTP client distinguishes connection failures from HTTP responses. Timeouts bound a single call, and retry decisions should reflect what the remote endpoint promises about repeated requests.",
+    "prerequisite": "Budget connection and response time separately. Distinguish a transport failure from a valid HTTP response with an unsuccessful status.",
+    "previous": [
+        "http-fakes-2",
+        "Review HTTP fakes"
+    ],
+    "related": [
+        [
+            "http-fakes-2",
+            "HTTP fakes",
+            "Tighten a permissive quote-provider fake that returns success for any URL."
+        ],
+        [
+            "http-client-resilience-3",
+            "HTTP client resilience",
+            "Design a retry policy for a shipping quote read and a parcel creation mutation."
+        ]
+    ],
+    "advanced": {
+        "What goes wrong if every retry creates a fresh key?": "The provider can interpret each attempt as an independent shipment. Reuse one stable identity for equivalent retries where the contract supports it.",
+        "Verification": "Define different retry policies for the quote and reservation calls. Allow bounded retries for quote retrieval on selected transient failures, honoring provider throttling when the deadline permits. For an ambiguous reservation without provider deduplication, reconcile by operation reference or require a safe provider contract before repeating the write."
+    },
+    "ready": [
+        "Prevent duplicate fulfillment when an outbound POST has an ambiguous result.",
+        "What goes wrong if every retry creates a fresh key?",
+        "What protects the total quote wait time when retries are allowed?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Prevent duplicate fulfillment when an outbound POST has an ambiguous result.",
+            "label": "Laravel HTTP Client Exam in practice",
+            "walkthrough": [
+                "Each retry represents the same shipment operation. If the provider cannot confirm it, the app records the uncertainty for reconciliation.",
+                "A client timeout is evidence that a reply did not arrive in time. It does not prove that the server did no work."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "How should the quote operation respond to a 429 within its retry budget?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A pricing adapter calls GET /quote. It receives 429 with Retry-After, then the provider can recover. The same client also sends POST /reserve, which has no provider-side deduplication and can create a real reservation.",
+            "walkthrough": [
+                "A rate limit can recover and the deadline limits user waiting.",
+                "Consider the alternative “Retry instantly in a tight loop.”. That can compound the rate limit.",
+                "What does a timeout on POST /reserve prove about the reservation? The client does not know whether it was created. The provider may have acted before the response was lost."
+            ],
+            "expectedResult": "Wait as directed when feasible and retry within the deadline.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "How can a test tell whether a request used the correct provider path?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "That exercises the client’s intended contract.",
+                "Consider the alternative “Stub all outbound URLs with a successful result.”. A wildcard can hide a malformed path."
+            ],
+            "expectedResult": "Fake the expected path and assert the captured method and URL.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What protects the total quote wait time when retries are allowed?",
+            "hint": "A client timeout is evidence that a reply did not arrive in time. It does not prove that the server did no work.",
+            "answer": "An overall operation deadline alongside per-call timeouts. Several individually bounded calls can still exceed the caller’s budget.",
+            "options": [
+                [
+                    "An overall operation deadline alongside per-call timeouts.",
+                    true,
+                    "Several individually bounded calls can still exceed the caller’s budget."
+                ],
+                [
+                    "Only a connect timeout.",
+                    false,
+                    "Waiting for replies and backoff also consume time."
+                ],
+                [
+                    "A new correlation ID for each call.",
+                    false,
+                    "Tracing does not limit duration."
+                ]
+            ],
+            "context": "A pricing adapter calls GET /quote. It receives 429 with Retry-After, then the provider can recover. The same client also sends POST /reserve, which has no provider-side deduplication and can create a real reservation."
+        },
+        {
+            "task": "What would you assert in a fake HTTP sequence and an integration test?",
+            "hint": "That exercises the client’s intended contract.",
+            "answer": "Sequence throttle and success for the quote, checking attempts and captured request details. In an integration fixture, verify deadline enforcement and provider state after an ambiguous reservation instead of relying on response codes alone.",
+            "context": "A pricing adapter calls GET /quote. It receives 429 with Retry-After, then the provider can recover. The same client also sends POST /reserve, which has no provider-side deduplication and can create a real reservation."
+        }
+    ],
+    "points": [
+        "Upper bound on establishing a network connection.",
+        "A bound on waiting for the remote HTTP operation.",
+        "A limit on repeated work and waiting for one logical operation."
+    ]
+}

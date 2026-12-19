@@ -1,0 +1,96 @@
+{
+    "source": "01M7K34QN8RE5K1J7K381GDG4X",
+    "intro": "A command has a contract with two audiences. People need clear output, while scripts need a reliable exit status. A dry run should report the intended changes without performing them.",
+    "prerequisite": "Define the command’s input contract, observable output and process status. Check whether a scheduler can distinguish an empty result from a failure.",
+    "related": [
+        [
+            "laravel-artisan-exam",
+            "Laravel Artisan Exam",
+            "Make a repair command preview affected rows and signal failure with a nonzero exit status."
+        ]
+    ],
+    "advanced": {
+        "How do you test that reminder preview does not write and a failed write reaches the shell?": "Pass a writer that records calls. Assert zero writes during preview, one successful write when applied, and a nonzero exit status when the writer cannot complete. Keep messages clear for the operator."
+    },
+    "ready": [
+        "Repair a reminder command so preview mode and a failed write have distinct outcomes.",
+        "How do you test that reminder preview does not write and a failed write reaches the shell?",
+        "Which separation makes the command easiest to test?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Repair a reminder command so preview mode and a failed write have distinct outcomes.",
+            "label": "Artisan command design in practice",
+            "walkthrough": [
+                "The initial version calls the writer during preview and reports success after failure. The repair does neither.",
+                "Inspect each branch’s effects and exit code separately."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which action belongs in the preview path?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A nightly `catalog:refresh` command supports `--dry-run`. It prints “refresh planned” but writes new records, and the scheduler reports success after a write failure.",
+            "walkthrough": [
+                "Operators use preview to assess the proposed effects.",
+                "Consider the alternative “Write the new records before printing”. The preview would modify persisted state.",
+                "How should the scheduler detect a write failure? Through a nonzero command exit status. Automation can read the status directly."
+            ],
+            "expectedResult": "Calculate and report planned changes without writes",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test genuinely exercises dry-run safety?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The test proves a meaningful preview avoids writes.",
+                "Consider the alternative “Run preview with an empty catalog only”. There is no potential change to test."
+            ],
+            "expectedResult": "Run preview with valid changes and assert the target data is unchanged",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which separation makes the command easiest to test?",
+            "hint": "Inspect each branch’s effects and exit code separately.",
+            "answer": "Keep argument handling and console output in the command, persistence in a callable service Tests can control business outcomes and verify effects.",
+            "options": [
+                [
+                    "Keep argument handling and console output in the command, persistence in a callable service",
+                    true,
+                    "Tests can control business outcomes and verify effects."
+                ],
+                [
+                    "Invoke a second hidden console process for all writes",
+                    false,
+                    "It adds indirection and makes service behavior harder to observe."
+                ],
+                [
+                    "Write state while declaring the command signature",
+                    false,
+                    "Declaration precedes the user’s explicit invocation."
+                ]
+            ],
+            "context": "A nightly `catalog:refresh` command supports `--dry-run`. It prints “refresh planned” but writes new records, and the scheduler reports success after a write failure."
+        },
+        {
+            "task": "A reminder command runs in preview mode, then separately fails during a real write. Which side effect and exit code should you verify?",
+            "hint": "The test proves a meaningful preview avoids writes.",
+            "answer": "Preview causes no write or queued effect. A real write failure returns a nonzero exit code.",
+            "context": "A nightly `catalog:refresh` command supports `--dry-run`. It prints “refresh planned” but writes new records, and the scheduler reports success after a write failure."
+        }
+    ],
+    "points": [
+        "Define validated arguments, dry-run and bounded batches; use a stable cursor and checkpoint.",
+        "Make updates idempotent with database constraints, report progress and meaningful exit codes, and support graceful interruption.",
+        "Test restart behavior and run with controlled production load and observability."
+    ]
+}

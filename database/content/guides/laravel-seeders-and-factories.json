@@ -1,0 +1,85 @@
+{
+    "source": "supplemental:laravel-seeders-and-factories",
+    "intro": "Stable reference data and per-test entities have different lifetimes.",
+    "prerequisite": "Choose the boundary the test must cross. A fake verifies an interaction while an integration check verifies the real serialization and persistence behavior.",
+    "previous": [
+        "laravel-testing-exam",
+        "Review Laravel Testing Exam"
+    ],
+    "related": [
+        [
+            "laravel-testing-exam",
+            "Laravel Testing Exam",
+            "Make an invoice feature test verify authorization and durable data independently of global test execution order."
+        ],
+        [
+            "factories-and-isolation-1",
+            "Factories and isolation",
+            "Remove order dependence from a test that assumes it owns all active projects."
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "Avoid relying on a generated numeric ID or random value for a boundary assertion."
+    },
+    "ready": [
+        "Maintain reusable baseline data and create isolated test records with explicit states.",
+        "How can an invoice test reuse real reference states without sharing invoice fixtures with other tests?",
+        "How should a test create an invoice exactly at a fee threshold?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Maintain reusable baseline data and create isolated test records with explicit states.",
+            "label": "Separate application seed data from test factories in practice",
+            "walkthrough": [
+                "Seeders establish intentional baseline records such as reference statuses.",
+                "Make repeated runs deterministic using stable keys and suitable database constraints.",
+                "Factories create test or development records with explicit states and relationships under a testing boundary."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "Reference states",
+            "purpose": "A setup routine runs twice against the same status catalog.",
+            "language": "text",
+            "content": "Match by a stable unique status code.",
+            "expectedResult": "One paid status remains.",
+            "walkthrough": [
+                "A repeatable update avoids duplicate reference rows.",
+                "Match by a stable unique status code."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "Independent invoices",
+            "purpose": "Two tests require paid invoices.",
+            "language": "text",
+            "content": "Build independent entities with explicit factory states.",
+            "expectedResult": "Each test changes only its own invoice.",
+            "walkthrough": [
+                "Both can refer to the same stable paid code.",
+                "How should a test create an invoice exactly at a fee threshold? Override the factory amount explicitly and use a known status from the reference catalog."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "How should a test create an invoice exactly at a fee threshold?",
+            "hint": "Avoid relying on a generated numeric ID or random value for a boundary assertion.",
+            "answer": "Override the factory amount explicitly and use a known status from the reference catalog."
+        },
+        {
+            "task": "How can an invoice test reuse real reference states without sharing invoice fixtures with other tests?",
+            "hint": "Match by a stable unique status code.",
+            "answer": "Seed stable reference values on the isolated testing database and use factories inside the test for its actor, invoice and relationship data."
+        }
+    ],
+    "points": [
+        "Match by a stable unique status code.",
+        "Build independent entities with explicit factory states.",
+        "Choose the boundary the test must cross. A fake verifies an interaction while an integration check verifies the real serialization and persistence behavior."
+    ]
+}

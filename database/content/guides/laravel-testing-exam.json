@@ -1,0 +1,106 @@
+{
+    "source": "01M8WEMEK77MVJZXQYM3BBS1ZP",
+    "intro": "A Laravel feature test can exercise routing, authentication and persistence together. Build data with explicit factory states so the test describes the business rule instead of relying on hidden defaults.",
+    "prerequisite": "Choose the boundary the test must cross. A fake verifies an interaction while an integration check verifies the real serialization and persistence behavior.",
+    "previous": [
+        "factories-and-isolation-1",
+        "Review Factories and isolation"
+    ],
+    "related": [
+        [
+            "laravel-seeders-and-factories",
+            "Separate application seed data from test factories",
+            "Maintain reusable baseline data and create isolated test records with explicit states."
+        ],
+        [
+            "factories-and-isolation-1",
+            "Factories and isolation",
+            "Remove order dependence from a test that assumes it owns all active projects."
+        ]
+    ],
+    "advanced": {
+        "Why is a 200 response and a total count of one insufficient?": "It does not establish which invoice changed or verify that the correct actor was allowed to change it. Assert persistence for the created invoice and exercise denial separately.",
+        "Verification": "Sketch the fixture and assertions for one authorized ticket archive and one cross-tenant denial. Create a known unarchived ticket associated with one tenant, then act as its authorized member and assert that ticket is archived. For a separate isolated fixture, act as another tenant and assert the expected denial and unchanged target record."
+    },
+    "ready": [
+        "Make an invoice feature test verify authorization and durable data independently of global test execution order.",
+        "Why is a 200 response and a total count of one insufficient?",
+        "Which assertion should follow the foreign tenant’s request?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Make an invoice feature test verify authorization and durable data independently of global test execution order.",
+            "label": "Laravel Testing Exam in practice",
+            "walkthrough": [
+                "The test passes in isolation and in a suite and proves the expected write or absence of write for each caller.",
+                "Assert the named fixture’s fields. A global count and status alone can hide the wrong invoice or a missing write."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What belongs in the factory setup for the authorized ticket test?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A Laravel test for archiving a ticket builds a random ticket and sends a request as a factory-created user. It only asserts a redirect. The owner should succeed. A different tenant should leave the ticket untouched.",
+            "walkthrough": [
+                "It establishes the success precondition.",
+                "Consider the alternative “Whichever tenant the ticket factory chooses by default.”. The default may change or produce foreign records.",
+                "What does assertRedirect alone prove? The response redirected to a location if one was asserted. The response alone does not prove the intended state change."
+            ],
+            "expectedResult": "An explicit relationship between the acting user’s tenant and the ticket.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Why choose an HTTP feature test here?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The observed failure can occur between these components.",
+                "Consider the alternative “Because it guarantees every edge case of the policy is covered.”. The fixture still determines which cases are covered."
+            ],
+            "expectedResult": "It exercises the route, policy, and actual persistence path together.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which assertion should follow the foreign tenant’s request?",
+            "hint": "Assert the named fixture’s fields. A global count and status alone can hide the wrong invoice or a missing write.",
+            "answer": "The target ticket still has its original archive state. A denial is only safe when the forbidden effect did not occur.",
+            "options": [
+                [
+                    "The target ticket still has its original archive state.",
+                    true,
+                    "A denial is only safe when the forbidden effect did not occur."
+                ],
+                [
+                    "Another test still runs afterward.",
+                    false,
+                    "Test order is unrelated to ticket state."
+                ],
+                [
+                    "The current tenant has at least one ticket.",
+                    false,
+                    "That does not prove what happened to the target."
+                ]
+            ],
+            "context": "A Laravel test for archiving a ticket builds a random ticket and sends a request as a factory-created user. It only asserts a redirect. The owner should succeed. A different tenant should leave the ticket untouched."
+        },
+        {
+            "task": "Describe a check that detects suite-order dependence in archive tests.",
+            "hint": "The observed failure can occur between these components.",
+            "answer": "Run each example alone and alongside tests using other tickets. Repeat in a different or parallelized order with isolated data. Avoid asserting global counts that depend on unrelated fixtures.",
+            "context": "A Laravel test for archiving a ticket builds a random ticket and sends a request as a factory-created user. It only asserts a redirect. The owner should succeed. A different tenant should leave the ticket untouched."
+        }
+    ],
+    "points": [
+        "A test that drives the application through a real framework boundary.",
+        "Explicit fixture attributes representing a named business condition.",
+        "Reset behavior preventing other tests from changing the fixture’s assumptions."
+    ]
+}

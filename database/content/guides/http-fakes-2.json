@@ -1,0 +1,106 @@
+{
+    "source": "01M7K34QNZH18DXT49AFDKH89T",
+    "intro": "An HTTP fake lets tests control the remote result. Strong integration tests also assert the outgoing method, URL, and relevant payload. Bound the fake to expected requests and reject unexpected network calls.",
+    "prerequisite": "Budget connection and response time separately. Distinguish a transport failure from a valid HTTP response with an unsuccessful status.",
+    "previous": [
+        "http-client-resilience-3",
+        "Review HTTP client resilience"
+    ],
+    "related": [
+        [
+            "laravel-http-client-exam",
+            "Laravel HTTP Client Exam",
+            "Prevent duplicate fulfillment when an outbound POST has an ambiguous result."
+        ],
+        [
+            "http-client-resilience-3",
+            "HTTP client resilience",
+            "Design a retry policy for a shipping quote read and a parcel creation mutation."
+        ]
+    ],
+    "advanced": {
+        "What should prove the adapter uses the intended provider contract?": "Assert POST, the exact configured quote URL and expected payload shape. Reject unmatched outbound requests and inspect the mapped response for a provider 429.",
+        "Verification": "Outline a success test with both sides of the boundary. Fake only the allowed endpoint with a valid hold response. Prevent stray calls. Assert the recorded POST, SKU, and quantity and verify the visible hold state."
+    },
+    "ready": [
+        "Tighten a permissive quote-provider fake that returns success for any URL.",
+        "What should prove the adapter uses the intended provider contract?",
+        "Which separate case checks handling of a provider outage?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Tighten a permissive quote-provider fake that returns success for any URL.",
+            "label": "HTTP fakes in practice",
+            "walkthrough": [
+                "A wrong URL, method, or missing field fails the test. The success and rate-limit outcomes are both verified.",
+                "Control the remote response and inspect the request that led to it."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which assertion catches a changed HTTP verb?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "The inventory provider accepts `POST /holds` with sku and quantity. Application tests fake all URLs with one successful response and only check that a local hold is shown.",
+            "walkthrough": [
+                "Remote success from the fake alone does not constrain method.",
+                "Consider the alternative “Assert the local hold label”. A permissive fake can still produce that label.",
+                "How should unknown outbound URLs behave in this suite? Fail before making a network request. This exposes unexpected integrations without contacting a real system."
+            ],
+            "expectedResult": "Assert the captured request used POST",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What does this fake-based test establish?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The behavior comes from controlled fixtures and request inspection.",
+                "Consider the alternative “The real provider currently accepts all request variants”. The provider is not contacted by this test."
+            ],
+            "expectedResult": "The app builds and handles requests according to the modeled contract",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which separate case checks handling of a provider outage?",
+            "hint": "Control the remote response and inspect the request that led to it.",
+            "answer": "Return a fake 503 and assert the local failure contract It makes the error deterministic.",
+            "options": [
+                [
+                    "Return a fake 503 and assert the local failure contract",
+                    true,
+                    "It makes the error deterministic."
+                ],
+                [
+                    "Run the same successful fixture twice",
+                    false,
+                    "The failure branch remains untested."
+                ],
+                [
+                    "Check the spelling of the provider alias",
+                    false,
+                    "Naming gives no evidence about runtime behavior."
+                ]
+            ],
+            "context": "The inventory provider accepts `POST /holds` with sku and quantity. Application tests fake all URLs with one successful response and only check that a local hold is shown."
+        },
+        {
+            "task": "The quote client accidentally changes its configured request path. What should the fake and test assertion check to catch that mistake?",
+            "hint": "The behavior comes from controlled fixtures and request inspection.",
+            "answer": "Limit the fake to the expected destination and assert the captured request method and path. A success fake for every URL can hide the bad wiring.",
+            "context": "The inventory provider accepts `POST /holds` with sku and quantity. Application tests fake all URLs with one successful response and only check that a local hold is shown."
+        }
+    ],
+    "points": [
+        "Fake success, error, timeout and malformed responses; assert URL, headers, body and call count without leaking credentials.",
+        "Prevent stray requests.",
+        "Keep a separate contract/sandbox integration check for provider compatibility and verify official docs; do not fake the adapter method under test."
+    ]
+}
