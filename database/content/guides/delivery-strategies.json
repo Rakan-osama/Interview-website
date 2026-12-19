@@ -1,0 +1,111 @@
+{
+    "source": "01M80FTQN3MMVN3JC7Y8031BTD",
+    "intro": "A rolling deployment replaces instances in batches. Blue/green keeps two environments and switches traffic between them. A canary exposes a small cohort first and compares its outcomes with the current release before expanding.",
+    "prerequisite": "Trace a reviewed revision into a uniquely identifiable artifact. Verify which checks ran and how a deployment can return to a known good artifact.",
+    "previous": [
+        "compose-service-topology",
+        "Review Docker Compose Networks, Volumes, and Service Dependencies"
+    ],
+    "related": [
+        [
+            "actions-execution-model",
+            "GitHub Actions Events, Jobs, Dependencies, Matrix, and Concurrency",
+            "Fix a build and test workflow that assumes job order and shared files."
+        ],
+        [
+            "cache-artifact-promotion",
+            "Dependency Caches, Build Artifacts, and Immutable Promotion",
+            "Change a deployment from rebuild-per-environment to promoting the tested package."
+        ],
+        [
+            "quality-gates",
+            "Quality Gates: Tests, Linting, Static Analysis, and Security Scans",
+            "Catch duplicate charges with a targeted test and prevent the pipeline from treating failures as green."
+        ]
+    ],
+    "advanced": {
+        "How do you react when the first cohort exceeds the agreed error budget?": "Halt expansion and restore the previous compatible revision for that cohort. Verify recovery and preserve cohort measurements.",
+        "Verification": "State when a rollout controller should hold versus stop for this policy. Hold while the canary has fewer than 800 requests. Stop once it has enough observations and exceeds the gap threshold. Record both sample sizes and rates."
+    },
+    "ready": [
+        "Use a failing cohort to stop an unsafe rollout and preserve a route back to the old application.",
+        "How do you react when the first cohort exceeds the agreed error budget?",
+        "What does blue/green switching require here?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Use a failing cohort to stop an unsafe rollout and preserve a route back to the old application.",
+            "label": "CI, Continuous Delivery, and Continuous Deployment in practice",
+            "walkthrough": [
+                "The gap is 2.90 percentage points, so stop expansion. An additive migration and delayed cleanup preserve the previous version’s ability to serve.",
+                "Compare rates by version, and consider what returning traffic to the previous version actually needs."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What should the rollout controller do with this cohort?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Control has 18 failures / 9,000 requests. Canary has 9 / 1,000. Stop after at least 800 canary requests if the gap is over 0.4 percentage points. A new writer still populates both old and new fields.",
+            "walkthrough": [
+                "The sample minimum is met and the threshold exceeded.",
+                "Consider the alternative “Expand because the fleet rate is 0.27%.”. The aggregate hides the canary regression.",
+                "What makes the previous reader safer during the rollback window? The new writer keeps its required old field populated. Shared data stays readable by both versions."
+            ],
+            "expectedResult": "Stop expansion because the gap is 0.7 percentage points.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Why check each cohort against a contemporaneous control?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Comparing at the same time helps isolate release-specific change.",
+                "Consider the alternative “A control guarantees identical user traffic in every experiment.”. Cohort selection still matters."
+            ],
+            "expectedResult": "Shared external disturbances can affect both versions.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What does blue/green switching require here?",
+            "hint": "Compare rates by version, and consider what returning traffic to the previous version actually needs.",
+            "answer": "A compatible shared database or an explicit data cutover plan. Switching traffic does not undo database changes.",
+            "options": [
+                [
+                    "A compatible shared database or an explicit data cutover plan.",
+                    true,
+                    "Switching traffic does not undo database changes."
+                ],
+                [
+                    "Dropping the old column during the switch.",
+                    false,
+                    "That can break the old environment on rollback."
+                ],
+                [
+                    "Exactly ten percent traffic forever.",
+                    false,
+                    "That is not the defining behavior of blue/green."
+                ]
+            ],
+            "context": "Control has 18 failures / 9,000 requests. Canary has 9 / 1,000. Stop after at least 800 canary requests if the gap is over 0.4 percentage points. A new writer still populates both old and new fields."
+        },
+        {
+            "task": "A canary creates a record before rollback. What should the restored app version demonstrate with that record?",
+            "hint": "Comparing at the same time helps isolate release-specific change.",
+            "answer": "It can read and process the canary-written record under the supported data contract. A successful process restart alone does not prove rollback safety.",
+            "context": "Control has 18 failures / 9,000 requests. Canary has 9 / 1,000. Stop after at least 800 canary requests if the gap is over 0.4 percentage points. A new writer still populates both old and new fields."
+        }
+    ],
+    "points": [
+        "Continuous integration validates small changes frequently.",
+        "Continuous delivery keeps every accepted revision releasable through an automated pipeline, while continuous deployment automatically promotes every qualified revision to production without a manual release decision.",
+        "CI is the feedback and integration discipline; delivery is the ability to deploy on demand; deployment is the policy of automatically releasing."
+    ]
+}

@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QRDKKWECD6BD9V4XH0B",
+    "intro": "Metrics summarize how much and how often. Logs record discrete events and useful context. Traces connect stages of one operation. Use each signal for the question it can answer and keep high-cardinality identifiers out of metric labels.",
+    "prerequisite": "Start with one reproducible symptom and a known good revision. Follow a request identifier across logs and verify a proposed fix with the same input.",
+    "previous": [
+        "debugging-a-500-0",
+        "Review Debugging a 500"
+    ],
+    "related": [
+        [
+            "git-revert-versus-reset-2",
+            "Git revert versus reset",
+            "Select the undo method for a bad shared commit with good work after it."
+        ],
+        [
+            "code-review-3",
+            "Code review",
+            "Review a batch counter whose early return skips valid later rows."
+        ],
+        [
+            "incident-mitigation-4",
+            "Incident mitigation",
+            "Choose a mitigation for a checkout incident affecting one newly enabled region."
+        ]
+    ],
+    "advanced": {
+        "What can you infer from a p95 spike, five sampled traces and one cache-miss log?": "A template-service delay is a useful lead. Compare the route's latency by build or cache state and sample across the affected period. Correlate additional traces with cache logs before assigning causality or estimating the share affected.",
+        "Verification": "Build an investigation sequence for this latency jump. Confirm rate, affected queues and version, sample relevant traces for time attribution, correlate safe log details, then measure the suspected cache outcome on a broader population."
+    },
+    "ready": [
+        "Correlate a rate spike, a slow trace span, and a few detailed log events.",
+        "What can you infer from a p95 spike, five sampled traces and one cache-miss log?",
+        "What graph would help verify the hypothesis at population scale?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Correlate a rate spike, a slow trace span, and a few detailed log events.",
+            "label": "Metrics versus logs versus traces in practice",
+            "walkthrough": [
+                "The signals support a cache-miss hypothesis for sampled requests. A population-level comparison can show whether that mechanism explains the service-wide change.",
+                "Be explicit about what a single request can and cannot say about the whole request rate."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which signal establishes population-level latency over time?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A queue’s processing latency rises, and two sampled traces show a storage wait. A detailed log says one request used a cold cache. You need to decide whether cold cache is widespread enough to explain the incident.",
+            "walkthrough": [
+                "Aggregated distribution supports percentiles and comparisons.",
+                "Consider the alternative “One slow span”. It represents one traced operation.",
+                "Which signal shows where a specific job spent time? Its trace and timed spans. The trace describes connected stages of that operation."
+            ],
+            "expectedResult": "A queue processing latency histogram",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What does one correlated cache-miss log establish?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The log provides event detail for that operation.",
+                "Consider the alternative “Every observed slow request had that same cause”. One example does not establish prevalence."
+            ],
+            "expectedResult": "That a particular operation recorded a cache miss",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What graph would help verify the hypothesis at population scale?",
+            "hint": "Be explicit about what a single request can and cannot say about the whole request rate.",
+            "answer": "Cache outcome rates and latency grouped by outcome and version The comparison can establish prevalence and association.",
+            "options": [
+                [
+                    "Cache outcome rates and latency grouped by outcome and version",
+                    true,
+                    "The comparison can establish prevalence and association."
+                ],
+                [
+                    "One metric label for every raw job ID",
+                    false,
+                    "This creates high cardinality and does not efficiently answer the population question."
+                ],
+                [
+                    "The team’s weekly commit count",
+                    false,
+                    "It does not measure cache behavior."
+                ]
+            ],
+            "context": "A queue’s processing latency rises, and two sampled traces show a storage wait. A detailed log says one request used a cold cache. You need to decide whether cold cache is widespread enough to explain the incident."
+        },
+        {
+            "task": "Metrics show a latency spike, and a sampled trace isolates pricing. Which shared identifier can link precise request logs to that trace?",
+            "hint": "The log provides event detail for that operation.",
+            "answer": "Use the trace ID attached to the logs and trace spans.",
+            "context": "A queue’s processing latency rises, and two sampled traces show a storage wait. A detailed log says one request used a cold cache. You need to decide whether cold cache is widespread enough to explain the incident."
+        }
+    ],
+    "points": [
+        "Measure latency percentiles, error rate, throughput and saturation.",
+        "Use structured logs with correlation IDs for specific failures and distributed traces for dependency timing.",
+        "Track queue lag and payment outcomes, keep metric label cardinality bounded and alert on user impact rather than every exception."
+    ]
+}

@@ -1,0 +1,115 @@
+{
+    "source": "01M7K34QRA95CJ23G34CXNSPY2",
+    "intro": "A 500 is a symptom, not a cause. Use a request ID to connect a user-visible error to the relevant server event. Find the smallest deterministic example that distinguishes your hypothesis and write a regression before changing code.",
+    "prerequisite": "Start with one reproducible symptom and a known good revision. Follow a request identifier across logs and verify a proposed fix with the same input.",
+    "related": [
+        [
+            "metrics-versus-logs-versus-traces-1",
+            "Metrics versus logs versus traces",
+            "Correlate a rate spike, a slow trace span, and a few detailed log events."
+        ],
+        [
+            "git-revert-versus-reset-2",
+            "Git revert versus reset",
+            "Select the undo method for a bad shared commit with good work after it."
+        ],
+        [
+            "code-review-3",
+            "Code review",
+            "Review a batch counter whose early return skips valid later rows."
+        ]
+    ],
+    "advanced": {
+        "Why does checkout raise a TypeError only in the affected fixture, and what behavior should replace it?": "The lookup can return null, while the fee calculator requires a rule. Check for the missing case before calculating, retain the open cart, and return the documented 422. Also test the configured-rule success case.",
+        "Verification": "State a causal hypothesis and the patch boundary. A missing report template reaches a renderer that requires a valid Template. Detect the known absence before rendering, map it to 409, and retain safe diagnostics for unexpected failures."
+    },
+    "ready": [
+        "Diagnose why checkout fails when the shipping rule is absent.",
+        "Why does checkout raise a TypeError only in the affected fixture, and what behavior should replace it?",
+        "How can adjacent server events be tied to the request?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Diagnose why checkout fails when the shipping rule is absent.",
+            "label": "Debugging a 500 in practice",
+            "walkthrough": [
+                "The absent rule gives the promised 422 with the cart open. A valid rule continues to create a checkout.",
+                "Anchor the diagnosis on correlated request c-17 before interpreting other log lines."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which event first supports the hypothesis?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An export route gives 500 for an account with no report template. The trace shows a template lookup returns null, then the renderer expects a Template. A configured account succeeds. Missing template should return 409.",
+            "walkthrough": [
+                "It precedes the type error on the same request.",
+                "Consider the alternative “A separate successful export has a large response”. It provides no evidence about the failing path.",
+                "What is the smallest appropriate change? Handle absent template according to the domain contract before rendering. The caller receives 409 for the known condition."
+            ],
+            "expectedResult": "The failing request’s template lookup returns no result",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which pair verifies the change?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It covers the repaired and unaffected paths.",
+                "Consider the alternative “Assert every request now has smaller latency”. The defect concerns behavior rather than speed."
+            ],
+            "expectedResult": "Assert 409 without file creation for missing template and normal success for a valid template",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 6. Diagnose why checkout fails when the shipping rule is absent.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction checkout(array &$cart, ?int $shippingFeeCents): int\n{\n    if (false /* replace this condition */) {\n        return 422;\n    }\n    $cart['total'] = $cart['subtotal'] + $shippingFeeCents;\n    $cart['state'] = 'submitted';\n\n    return 201;\n}\n\n$cart = ['subtotal' => 1200, 'state' => 'open'];\necho json_encode([checkout($cart, null), $cart], JSON_THROW_ON_ERROR), PHP_EOL;\necho json_encode([checkout($cart, 250), $cart], JSON_THROW_ON_ERROR), PHP_EOL;\n",
+            "expected": "[422,{\"subtotal\":1200,\"state\":\"open\"}]\n[201,{\"subtotal\":1200,\"state\":\"submitted\",\"total\":1450}]",
+            "hint": "Anchor the diagnosis on correlated request c-17 before interpreting other log lines.",
+            "answer": "The original condition is $shippingFeeCents === null. The absent rule gives the promised 422 with the cart open. A valid rule continues to create a checkout.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction checkout(array &$cart, ?int $shippingFeeCents): int\n{\n    if ($shippingFeeCents === null) {\n        return 422;\n    }\n    $cart['total'] = $cart['subtotal'] + $shippingFeeCents;\n    $cart['state'] = 'submitted';\n\n    return 201;\n}\n\n$cart = ['subtotal' => 1200, 'state' => 'open'];\necho json_encode([checkout($cart, null), $cart], JSON_THROW_ON_ERROR), PHP_EOL;\necho json_encode([checkout($cart, 250), $cart], JSON_THROW_ON_ERROR), PHP_EOL;\n"
+        },
+        {
+            "task": "How can adjacent server events be tied to the request?",
+            "hint": "Anchor the diagnosis on correlated request c-17 before interpreting other log lines.",
+            "answer": "Use a carried request or trace identifier It attributes signals across the same operation.",
+            "options": [
+                [
+                    "Use a carried request or trace identifier",
+                    true,
+                    "It attributes signals across the same operation."
+                ],
+                [
+                    "Match only the timestamp rounded to the minute",
+                    false,
+                    "Concurrent requests can share that timestamp."
+                ],
+                [
+                    "Compare the letter count in each log message",
+                    false,
+                    "Message size does not identify the operation."
+                ]
+            ],
+            "context": "An export route gives 500 for an account with no report template. The trace shows a template lookup returns null, then the renderer expects a Template. A configured account succeeds. Missing template should return 409."
+        },
+        {
+            "task": "Checkout reaches pricing with no shipping rule for region X. What should its regression test expect before payment calls?",
+            "hint": "It covers the repaired and unaffected paths.",
+            "answer": "A defined unsupported-region error and zero payment calls.",
+            "context": "An export route gives 500 for an account with no report template. The trace shows a template lookup returns null, then the renderer expects a Template. A configured account succeeds. Missing template should return 409."
+        }
+    ],
+    "points": [
+        "Correlate failing requests with release, tenant, inputs and dependency traces without exposing secrets.",
+        "Inspect structured exceptions and query/dependency timings, reproduce with sanitized fixtures and compare working/failing cases.",
+        "Apply a minimal mitigation, add a regression test and verify error rate after release."
+    ]
+}

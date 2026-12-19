@@ -1,0 +1,111 @@
+{
+    "source": "01M80FTQR8S161FEKGH871TWC8",
+    "intro": "A pull request can propose code and can change what its tests execute. Treat that code as untrusted until it crosses the repository’s review boundary. Separate that execution from jobs holding deployment credentials.",
+    "prerequisite": "Trace a reviewed revision into a uniquely identifiable artifact. Verify which checks ran and how a deployment can return to a known good artifact.",
+    "previous": [
+        "quality-gates",
+        "Review Quality Gates: Tests, Linting, Static Analysis, and Security Scans"
+    ],
+    "related": [
+        [
+            "trusted-container-release",
+            "Container Publishing: Tags, Digests, SBOMs, Provenance, and Safe Rollout",
+            "Repair a container release that verifies one artifact and deploys whichever image a tag currently points to."
+        ],
+        [
+            "quality-gates",
+            "Quality Gates: Tests, Linting, Static Analysis, and Security Scans",
+            "Catch duplicate charges with a targeted test and prevent the pipeline from treating failures as green."
+        ],
+        [
+            "cache-artifact-promotion",
+            "Dependency Caches, Build Artifacts, and Immutable Promotion",
+            "Change a deployment from rebuild-per-environment to promoting the tested package."
+        ]
+    ],
+    "advanced": {
+        "Should a privileged workflow check out and execute an unreviewed PR head to generate its release candidate?": "Keep execution of proposed code inside the low-privilege verification environment. Build the release from the reviewed revision and grant only the identity and permissions needed for publication.",
+        "Verification": "Describe the authority flow from review to cloud deployment. Review and merge through protected branches. The trusted workflow enters the approved environment, requests a short-lived identity, and can assume only the scoped role when provider claim checks pass."
+    },
+    "ready": [
+        "Turn a broad CI permission design into test-only PR jobs and narrowly authorized release jobs.",
+        "Should a privileged workflow check out and execute an unreviewed PR head to generate its release candidate?",
+        "Which condition distinguishes authorized cloud access here?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Turn a broad CI permission design into test-only PR jobs and narrowly authorized release jobs.",
+            "label": "The original case",
+            "walkthrough": [
+                "The PR job can run tests with read-only content access on an isolated runner. Only the trusted, approved deployment job can obtain a narrowly scoped release identity.",
+                "Check both what the workflow can request and what the credential provider is willing to issue."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which permission set fits the contributed-code test job?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An external PR changes application tests. The proposed pipeline uses one runner pool for PR and deployment. Only the production job needs cloud access, and deployment is restricted to the production environment.",
+            "walkthrough": [
+                "Tests can read source without inheriting deployment authority.",
+                "Consider the alternative “Contents write for all jobs because deployment sometimes pushes metadata.”. The PR job does not need that permission.",
+                "What makes a full action commit SHA different from a moving major-version tag? It selects a reviewed immutable commit identity. Git commit IDs identify specific content history."
+            ],
+            "expectedResult": "Read-only repository contents when needed, with no release credentials.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What is a reason to use isolated runner environments for the two job classes?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Shared state can cross an otherwise protected trust boundary.",
+                "Consider the alternative “Separate runners automatically validate every permission.”. Permission policy is still required."
+            ],
+            "expectedResult": "PR execution should not share persistent state with deployment.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which condition distinguishes authorized cloud access here?",
+            "hint": "Check both what the workflow can request and what the credential provider is willing to issue.",
+            "answer": "The trust policy requires the approved production deployment subject and audience. The provider validates the intended identity and use.",
+            "options": [
+                [
+                    "The trust policy requires the approved production deployment subject and audience.",
+                    true,
+                    "The provider validates the intended identity and use."
+                ],
+                [
+                    "Any request from any workflow in the repository.",
+                    false,
+                    "That is broader than the authorized environment."
+                ],
+                [
+                    "The step name contains production.",
+                    false,
+                    "A display name does not establish trusted identity."
+                ]
+            ],
+            "context": "An external PR changes application tests. The proposed pipeline uses one runner pool for PR and deployment. Only the production job needs cloud access, and deployment is restricted to the production environment."
+        },
+        {
+            "task": "An untrusted pull request runs tests. What should an acceptance check establish about release credentials in that job?",
+            "hint": "Shared state can cross an otherwise protected trust boundary.",
+            "answer": "The PR job cannot access release credentials or publish artifacts with production authority. Verify the separate trusted release job has only the permissions it needs.",
+            "context": "An external PR changes application tests. The proposed pipeline uses one runner pool for PR and deployment. Only the production job needs cloud access, and deployment is restricted to the production environment."
+        }
+    ],
+    "points": [
+        "CI workflows execute attacker-influenced code near source, tokens, artifacts, and deployment authority.",
+        "Secure workflows minimize token permissions, pin third-party actions, separate untrusted pull requests, protect secrets, and prefer short-lived OIDC credentials.",
+        "Workflow security treats event payloads, branch content, action code, caches, artifacts, and runners as trust boundaries."
+    ]
+}

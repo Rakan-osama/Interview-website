@@ -1,0 +1,111 @@
+{
+    "source": "01M80FTQQ94QN7FQ3QSDZCAPHG",
+    "intro": "A useful quality gate ties a required check to a failure customers would feel. Checks at different boundaries answer different questions. A unit test can validate math while an integration test verifies how a real database commits the result.",
+    "prerequisite": "Trace a reviewed revision into a uniquely identifiable artifact. Verify which checks ran and how a deployment can return to a known good artifact.",
+    "previous": [
+        "cache-artifact-promotion",
+        "Review Dependency Caches, Build Artifacts, and Immutable Promotion"
+    ],
+    "related": [
+        [
+            "workflow-security",
+            "Workflow Security: Permissions, Pinned Actions, Secrets, OIDC, and Fork Threats",
+            "Turn a broad CI permission design into test-only PR jobs and narrowly authorized release jobs."
+        ],
+        [
+            "trusted-container-release",
+            "Container Publishing: Tags, Digests, SBOMs, Provenance, and Safe Rollout",
+            "Repair a container release that verifies one artifact and deploys whichever image a tag currently points to."
+        ],
+        [
+            "cache-artifact-promotion",
+            "Dependency Caches, Build Artifacts, and Immutable Promotion",
+            "Change a deployment from rebuild-per-environment to promoting the tested package."
+        ]
+    ],
+    "advanced": {
+        "What test would catch duplicate charge intent during consecutive delivery of the same checkout event?": "Replay the event against a representative database and verify that the stable operation identity resolves to one persisted charge intent. Check concurrent handling as well when that execution path exists.",
+        "Verification": "Write a test outline for the overlapping delivery case. Use two independent clients, synchronize their start or critical point, send the same event ID, and query the real database after completion. Assert one durable row and expected replay behavior."
+    },
+    "ready": [
+        "Catch duplicate charges with a targeted test and prevent the pipeline from treating failures as green.",
+        "What test would catch duplicate charge intent during consecutive delivery of the same checkout event?",
+        "Which test storage is most appropriate for the observed race?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Catch duplicate charges with a targeted test and prevent the pipeline from treating failures as green.",
+            "label": "The original case",
+            "walkthrough": [
+                "Two concurrent requests with the same key lead to one durable charge. If the integration check observes two effects, the required check fails.",
+                "An HTTP reply count can differ from the number of committed business effects."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which invariant should this integration gate assert?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A webhook persists receipts by event ID. Sequential tests are green. The same event delivered concurrently creates two inbox records against PostgreSQL. The pipeline allows the failing integration job.",
+            "walkthrough": [
+                "It targets the observed concurrency defect.",
+                "Consider the alternative “Exactly two distinct HTTP response bodies.”. Responses do not establish the persistence invariant.",
+                "What pipeline change makes the observed regression block integration? Require the named integration check and propagate its failure. Both branch policy and exit status must enforce the gate."
+            ],
+            "expectedResult": "One durable inbox record per event ID after overlapping deliveries.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should happen when the database fixture fails to initialize?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The invariant could not be verified.",
+                "Consider the alternative “The check passes because it ran zero tests.”. That creates a misleading green result."
+            ],
+            "expectedResult": "The required check fails and reports the fixture error.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which test storage is most appropriate for the observed race?",
+            "hint": "An HTTP reply count can differ from the number of committed business effects.",
+            "answer": "An isolated real PostgreSQL instance with representative constraints. Locking and uniqueness need the actual database semantics.",
+            "options": [
+                [
+                    "An isolated real PostgreSQL instance with representative constraints.",
+                    true,
+                    "Locking and uniqueness need the actual database semantics."
+                ],
+                [
+                    "An array in each test process.",
+                    false,
+                    "Separate arrays cannot demonstrate shared transaction behavior."
+                ],
+                [
+                    "A mock that always reports the operation succeeded.",
+                    false,
+                    "The result is assumed rather than exercised."
+                ]
+            ],
+            "context": "A webhook persists receipts by event ID. Sequential tests are green. The same event delivered concurrently creates two inbox records against PostgreSQL. The pipeline allows the failing integration job."
+        },
+        {
+            "task": "Inject a fixture that records two charges for one operation. What should the required test and the release gate each do?",
+            "hint": "The invariant could not be verified.",
+            "answer": "The test fails on the duplicate effect. The required gate blocks publishing or merging the failed candidate.",
+            "context": "A webhook persists receipts by event ID. Sequential tests are green. The same event delivered concurrently creates two inbox records against PostgreSQL. The pipeline allows the failing integration job."
+        }
+    ],
+    "points": [
+        "A useful quality gate provides fast, reproducible evidence about a defined risk.",
+        "Layered tests, formatting, linting, type analysis, dependency review, secret detection, and image scanning should block only on actionable, owned policies.",
+        "Quality gates are automated acceptance conditions attached to the exact revision or artifact."
+    ]
+}

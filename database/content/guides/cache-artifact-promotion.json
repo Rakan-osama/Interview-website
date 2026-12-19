@@ -1,0 +1,111 @@
+{
+    "source": "01M80FTQPJWMJHZGBP1EAYXFB6",
+    "intro": "A dependency cache speeds repeat work and can miss at any time. A release artifact is an output selected for deployment. Building again from the same commit can produce different bytes because inputs or tooling may differ.",
+    "prerequisite": "Trace a reviewed revision into a uniquely identifiable artifact. Verify which checks ran and how a deployment can return to a known good artifact.",
+    "previous": [
+        "actions-execution-model",
+        "Review GitHub Actions Events, Jobs, Dependencies, Matrix, and Concurrency"
+    ],
+    "related": [
+        [
+            "quality-gates",
+            "Quality Gates: Tests, Linting, Static Analysis, and Security Scans",
+            "Catch duplicate charges with a targeted test and prevent the pipeline from treating failures as green."
+        ],
+        [
+            "workflow-security",
+            "Workflow Security: Permissions, Pinned Actions, Secrets, OIDC, and Fork Threats",
+            "Turn a broad CI permission design into test-only PR jobs and narrowly authorized release jobs."
+        ],
+        [
+            "trusted-container-release",
+            "Container Publishing: Tags, Digests, SBOMs, Provenance, and Safe Rollout",
+            "Repair a container release that verifies one artifact and deploys whichever image a tag currently points to."
+        ]
+    ],
+    "advanced": {
+        "Which value should an approved deployment store so it can identify the exact tested image later?": "Store the verified digest together with run and source metadata. Retain the artifact or registry content under a release lifecycle policy.",
+        "Verification": "Explain how to build once when staging and production use different runtime settings. Keep runtime settings external to the package. Promote the same digest while supplying each environment’s configuration through its runtime deployment mechanism."
+    },
+    "ready": [
+        "Change a deployment from rebuild-per-environment to promoting the tested package.",
+        "Which value should an approved deployment store so it can identify the exact tested image later?",
+        "Which input should participate in the PHP dependency download cache key?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Change a deployment from rebuild-per-environment to promoting the tested package.",
+            "label": "The original case",
+            "walkthrough": [
+                "Production deploys the approved bytes with digest A. A cache miss only slows dependency installation.",
+                "A cache entry is an optimization. The approved artifact has its own durable identity and retention policy."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which deployment satisfies the exact-promotion requirement for build 711?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Build 711 produced package digest X. Staging validated X. A second build of the same commit produced Y. The dependency cache has expired and the store still retains X.",
+            "walkthrough": [
+                "X identifies the package that passed staging.",
+                "Consider the alternative “Deploy Y because its commit is the same.”. The bytes are different.",
+                "What should happen on the next dependency cache miss? Install from locked inputs and continue if verification succeeds. Correctness survives an empty cache."
+            ],
+            "expectedResult": "Retrieve the retained artifact and confirm digest X.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should the deploy job do if the expected digest disagrees with the download?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The approval applies to different bytes.",
+                "Consider the alternative “Accept it if the downloaded archive opens.”. A readable archive may still be different."
+            ],
+            "expectedResult": "Block deployment and investigate the identity mismatch.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which input should participate in the PHP dependency download cache key?",
+            "hint": "A cache entry is an optimization. The approved artifact has its own durable identity and retention policy.",
+            "answer": "The Composer lockfile hash, along with platform and tool identity. Dependency changes and relevant environment changes get separate keys.",
+            "options": [
+                [
+                    "The Composer lockfile hash, along with platform and tool identity.",
+                    true,
+                    "Dependency changes and relevant environment changes get separate keys."
+                ],
+                [
+                    "Only a timestamp that changes during every step.",
+                    false,
+                    "It prevents useful reuse."
+                ],
+                [
+                    "Only the release approver’s username.",
+                    false,
+                    "That does not describe dependency inputs."
+                ]
+            ],
+            "context": "Build 711 produced package digest X. Staging validated X. A second build of the same commit produced Y. The dependency cache has expired and the store still retains X."
+        },
+        {
+            "task": "Staging tested an artifact with digest A. What evidence shows production received those tested bytes?",
+            "hint": "The approval applies to different bytes.",
+            "answer": "Compare the deployed artifact digest with A and require equality. A cache hit concerns build inputs and does not prove the identity of the deployed bytes.",
+            "context": "Build 711 produced package digest X. Staging validated X. A second build of the same commit produced Y. The dependency cache has expired and the store still retains X."
+        }
+    ],
+    "points": [
+        "A dependency cache is an untrusted performance optimization keyed by inputs; a build artifact is a tested release candidate with identity and retention.",
+        "Safe delivery promotes one immutable artifact instead of rebuilding separately for each environment.",
+        "Caches may be restored by partial keys and can disappear without affecting correctness."
+    ]
+}

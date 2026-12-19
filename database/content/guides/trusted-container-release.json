@@ -1,0 +1,111 @@
+{
+    "source": "01M80FTQSBZ06VXFGJFTVW51CJ",
+    "intro": "An image digest identifies content. Provenance records where and how those bytes were built. An SBOM lists components. A trusted release checks the image identity and builder policy before it changes production.",
+    "prerequisite": "Trace a reviewed revision into a uniquely identifiable artifact. Verify which checks ran and how a deployment can return to a known good artifact.",
+    "previous": [
+        "workflow-security",
+        "Review Workflow Security: Permissions, Pinned Actions, Secrets, OIDC, and Fork Threats"
+    ],
+    "related": [
+        [
+            "workflow-security",
+            "Workflow Security: Permissions, Pinned Actions, Secrets, OIDC, and Fork Threats",
+            "Turn a broad CI permission design into test-only PR jobs and narrowly authorized release jobs."
+        ],
+        [
+            "quality-gates",
+            "Quality Gates: Tests, Linting, Static Analysis, and Security Scans",
+            "Catch duplicate charges with a targeted test and prevent the pipeline from treating failures as green."
+        ],
+        [
+            "cache-artifact-promotion",
+            "Dependency Caches, Build Artifacts, and Immutable Promotion",
+            "Change a deployment from rebuild-per-environment to promoting the tested package."
+        ]
+    ],
+    "advanced": {
+        "What prevents a deploy job from pulling a different image through a mutable tag after verification?": "Verify and deploy the same approved digest. Keep registry references and verification metadata with rollout evidence.",
+        "Verification": "Write a release verification sequence that blocks substitution of D8. Resolve the approved digest, verify the attestation subject and builder identity for D7, pass release policy checks on D7, deploy the digest directly, and verify what runs."
+    },
+    "ready": [
+        "Repair a container release that verifies one artifact and deploys whichever image a tag currently points to.",
+        "What prevents a deploy job from pulling a different image through a mutable tag after verification?",
+        "What does the SBOM for D7 directly provide?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Repair a container release that verifies one artifact and deploys whichever image a tag currently points to.",
+            "label": "The original case",
+            "walkthrough": [
+                "Only digest A has the shown attestation and staging evidence. A deployment of B is denied until separately approved.",
+                "The attestation’s subject must match the bytes presented to the policy."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which image reference belongs in the planned rollout?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "The release manifest approves digest D7. A valid attestation exists for D7 under the expected build workflow. Tag live now points to D8. A compatible previously approved image D6 remains in the registry.",
+            "walkthrough": [
+                "The policy evidence identifies D7.",
+                "Consider the alternative “The live tag with an always-pull policy.”. It currently resolves to D8.",
+                "What else must a verification policy check beyond a valid signature? Expected provenance identity and subject digest. A valid attestation must apply to this artifact and the approved builder."
+            ],
+            "expectedResult": "The registry image reference pinned to D7.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What makes D6 usable for the planned rollback?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Rollback needs both identity and operational compatibility.",
+                "Consider the alternative “It used the same moving live tag at one time.”. The tag does not preserve exact bytes."
+            ],
+            "expectedResult": "It remains available, approved, and compatible with the current environment and data.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What does the SBOM for D7 directly provide?",
+            "hint": "The attestation’s subject must match the bytes presented to the policy.",
+            "answer": "An inventory of components reported for D7. That inventory supports separate policy decisions.",
+            "options": [
+                [
+                    "An inventory of components reported for D7.",
+                    true,
+                    "That inventory supports separate policy decisions."
+                ],
+                [
+                    "Proof every component is free of vulnerabilities.",
+                    false,
+                    "Inventory alone does not perform that assessment."
+                ],
+                [
+                    "Proof the deployment used D7.",
+                    false,
+                    "Runtime digest evidence is needed for that."
+                ]
+            ],
+            "context": "The release manifest approves digest D7. A valid attestation exists for D7 under the expected build workflow. Tag live now points to D8. A compatible previously approved image D6 remains in the registry."
+        },
+        {
+            "task": "The old release image is the rollback target. What identity and availability checks must pass before deployment?",
+            "hint": "Rollback needs both identity and operational compatibility.",
+            "answer": "Verify the exact immutable digest and confirm the environment can pull that image. A mutable tag alone is insufficient.",
+            "context": "The release manifest approves digest D7. A valid attestation exists for D7 under the expected build workflow. Tag live now points to D8. A compatible previously approved image D6 remains in the registry."
+        }
+    ],
+    "points": [
+        "A trusted container release binds reviewed source, build instructions, dependencies, an SBOM, provenance evidence, and scan results to one immutable digest, then rolls that digest out progressively with health gates and a tested rollback path.",
+        "Tags are mutable names; a registry digest is the immutable content identity.",
+        "An SBOM inventories components, while provenance attests how and from which source an artifact was built."
+    ]
+}

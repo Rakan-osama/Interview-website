@@ -1,0 +1,111 @@
+{
+    "source": "01M80FTQNVSR6YZ3MFHWV7TC02",
+    "intro": "An Actions workflow starts on an event. A job runs steps on its own runner. Files from an earlier step can be used by later steps in the same job. A different job needs an explicit handoff.",
+    "prerequisite": "Trace a reviewed revision into a uniquely identifiable artifact. Verify which checks ran and how a deployment can return to a known good artifact.",
+    "previous": [
+        "delivery-strategies",
+        "Review CI, Continuous Delivery, and Continuous Deployment"
+    ],
+    "related": [
+        [
+            "cache-artifact-promotion",
+            "Dependency Caches, Build Artifacts, and Immutable Promotion",
+            "Change a deployment from rebuild-per-environment to promoting the tested package."
+        ],
+        [
+            "quality-gates",
+            "Quality Gates: Tests, Linting, Static Analysis, and Security Scans",
+            "Catch duplicate charges with a targeted test and prevent the pipeline from treating failures as green."
+        ],
+        [
+            "workflow-security",
+            "Workflow Security: Permissions, Pinned Actions, Secrets, OIDC, and Fork Threats",
+            "Turn a broad CI permission design into test-only PR jobs and narrowly authorized release jobs."
+        ]
+    ],
+    "advanced": {
+        "Why did the test job fail to find an output even though its build job was listed earlier?": "Declaration order supplies neither a dependency nor shared files. Declare the dependency and transfer the required output explicitly.",
+        "Verification": "Repair the workflow for a generated JSON report and identify the two contracts. Declare needs for successful ordering. Upload the report from compile and download it in evaluate for byte transfer. Pass the expected digest or build identifier as a job output."
+    },
+    "ready": [
+        "Fix a build and test workflow that assumes job order and shared files.",
+        "Why did the test job fail to find an output even though its build job was listed earlier?",
+        "Which handoff fits a short build identifier?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Fix a build and test workflow that assumes job order and shared files.",
+            "label": "The original case",
+            "walkthrough": [
+                "verify begins after successful build and reads the exact build artifact for that workflow run.",
+                "A declared dependency controls order. The runner workspace still belongs to its job."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What guarantee does needs: compile provide by default?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "compile and evaluate are jobs in the same push run. compile creates report.json. evaluate needs the file and the originating build identity. It currently only declares needs: compile.",
+            "walkthrough": [
+                "needs expresses job dependencies and failure gating.",
+                "Consider the alternative “The runner filesystem is shared after compile.”. Job ordering does not share files.",
+                "Which handoff should carry report.json itself? Upload and download a workflow artifact in the same run. Artifacts transfer files across jobs."
+            ],
+            "expectedResult": "evaluate waits for successful completion of compile.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What evidence differentiates artifact verification from rebuilding?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It checks identity of bytes from the first job.",
+                "Consider the alternative “The two jobs run the same tool name.”. The tool can produce different bytes."
+            ],
+            "expectedResult": "The receiver compares the file digest with the producer’s recorded digest.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which handoff fits a short build identifier?",
+            "hint": "A declared dependency controls order. The runner workspace still belongs to its job.",
+            "answer": "A step output mapped to a job output and read through needs. A small scalar fits the outputs interface.",
+            "options": [
+                [
+                    "A step output mapped to a job output and read through needs.",
+                    true,
+                    "A small scalar fits the outputs interface."
+                ],
+                [
+                    "A local variable assigned in compile with no output mapping.",
+                    false,
+                    "It ends with that shell process."
+                ],
+                [
+                    "The workspace path as the build identifier.",
+                    false,
+                    "That is a path convention, not a build identity."
+                ]
+            ],
+            "context": "compile and evaluate are jobs in the same push run. compile creates report.json. evaluate needs the file and the originating build identity. It currently only declares needs: compile."
+        },
+        {
+            "task": "Make the build job fail before it uploads its artifact. What should the dependent test or publish job do?",
+            "hint": "It checks identity of bytes from the first job.",
+            "answer": "Skip the dependent job or fail at its explicit artifact check. It must not continue using missing or leftover files.",
+            "context": "compile and evaluate are jobs in the same push run. compile creates report.json. evaluate needs the file and the originating build identity. It currently only declares needs: compile."
+        }
+    ],
+    "points": [
+        "GitHub Actions maps repository events to workflows, jobs, and steps.",
+        "Job dependencies form a directed graph, matrices create controlled variants, and concurrency groups prevent obsolete or conflicting runs from consuming capacity or deploying simultaneously.",
+        "A workflow is a versioned YAML program triggered by events."
+    ]
+}

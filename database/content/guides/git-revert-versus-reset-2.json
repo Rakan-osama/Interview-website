@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QRFP2GCDEG5CZERVFTK",
+    "intro": "Git revert records a new commit that undoes a previous change while keeping the existing graph. Reset moves the current branch or index according to mode. A bad commit already on a shared branch usually calls for a reviewed revert.",
+    "prerequisite": "Start with one reproducible symptom and a known good revision. Follow a request identifier across logs and verify a proposed fix with the same input.",
+    "previous": [
+        "metrics-versus-logs-versus-traces-1",
+        "Review Metrics versus logs versus traces"
+    ],
+    "related": [
+        [
+            "code-review-3",
+            "Code review",
+            "Review a batch counter whose early return skips valid later rows."
+        ],
+        [
+            "incident-mitigation-4",
+            "Incident mitigation",
+            "Choose a mitigation for a checkout incident affecting one newly enabled region."
+        ],
+        [
+            "linux-and-process-basics-5",
+            "Linux and process basics",
+            "Explain a worker incident from queue symptoms and supervisor output."
+        ]
+    ],
+    "advanced": {
+        "How do you undo bad commit B while retaining a valid later commit C and published ancestry?": "Revert B on top of C. If B and C touch the same code, resolve the revert conflict so C's intended behavior remains. Verify the history and both behavior checks before publishing the resulting commit.",
+        "Verification": "Describe how to undo the shared tax patch while keeping the docs. Identify T, apply a revert on a review branch from the shared tip, resolve any conflicts, and verify both tax behavior and D’s preserved changes before merging."
+    },
+    "ready": [
+        "Select the undo method for a bad shared commit with good work after it.",
+        "How do you undo bad commit B while retaining a valid later commit C and published ancestry?",
+        "What if T conflicts with a later patch?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Select the undo method for a bad shared commit with good work after it.",
+            "label": "Git revert versus reset in practice",
+            "walkthrough": [
+                "The result contains a new undo commit after C. The fee is corrected and the valid notice is retained.",
+                "The task changes the contents introduced by B while preserving the identity and ancestry of published commits."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which operation fits the published history requirement?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A pushed tax change T is wrong. A documentation commit D follows it on a branch teammates have fetched. The team needs a normal patch restoring previous tax results and preserving D.",
+            "walkthrough": [
+                "It preserves both original commit identities and undoes the chosen effect.",
+                "Consider the alternative “Reset shared history to the parent of T”. That also removes D from the branch’s reachable tip.",
+                "Which evidence verifies D remains in history? D is an ancestor of the new branch tip. It remains part of the published graph."
+            ],
+            "expectedResult": "Revert T in a new commit after D",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "When can moving a branch through reset make sense?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The operation can be appropriate within a local branch workflow.",
+                "Consider the alternative “Whenever published history must keep all commit IDs”. Moving a published branch changes its ancestry relationship."
+            ],
+            "expectedResult": "For intentional local history changes before publication, after checking working state",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What if T conflicts with a later patch?",
+            "hint": "The task changes the contents introduced by B while preserving the identity and ancestry of published commits.",
+            "answer": "Resolve the conflict while preserving the intended later behavior and test the merge of effects Undo interacts with current code, which may have evolved.",
+            "options": [
+                [
+                    "Resolve the conflict while preserving the intended later behavior and test the merge of effects",
+                    true,
+                    "Undo interacts with current code, which may have evolved."
+                ],
+                [
+                    "Remove all later patches unconditionally",
+                    false,
+                    "That violates the preservation requirement."
+                ],
+                [
+                    "Mark conflict resolved before inspecting the files",
+                    false,
+                    "That can leave the wrong outcome."
+                ]
+            ],
+            "context": "A pushed tax change T is wrong. A documentation commit D follows it on a branch teammates have fetched. The team needs a normal patch restoring previous tax results and preserving D."
+        },
+        {
+            "task": "A broken published commit is followed by a good shared commit. Which operation should add the inverse change to the branch?",
+            "hint": "The operation can be appropriate within a local branch workflow.",
+            "answer": "Use git revert on the broken commit and resolve any conflicts while preserving the later work.",
+            "context": "A pushed tax change T is wrong. A documentation commit D follows it on a branch teammates have fetched. The team needs a normal patch restoring previous tax results and preserving D."
+        }
+    ],
+    "points": [
+        "Prefer git revert for a published shared commit, review the resulting diff and run relevant checks.",
+        "Coordinate merge-commit reverts carefully, account for already-applied schema/data effects and deploy the validated correction.",
+        "Use reset for appropriate local history changes without rewriting shared work unexpectedly."
+    ]
+}

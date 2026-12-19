@@ -1,0 +1,111 @@
+{
+    "source": "01M80FTQMDQ7ZZGPV7HJVEKGV1",
+    "intro": "Service names are DNS names on a Compose network. Localhost inside the web container means that web container. Startup order determines which process starts first. Readiness determines when it can serve useful requests.",
+    "prerequisite": "Trace a reviewed revision into a uniquely identifiable artifact. Verify which checks ran and how a deployment can return to a known good artifact.",
+    "previous": [
+        "container-runtime-safety",
+        "Review Container Runtime Security, Configuration, Signals, and Health"
+    ],
+    "related": [
+        [
+            "delivery-strategies",
+            "CI, Continuous Delivery, and Continuous Deployment",
+            "Use a failing cohort to stop an unsafe rollout and preserve a route back to the old application."
+        ],
+        [
+            "actions-execution-model",
+            "GitHub Actions Events, Jobs, Dependencies, Matrix, and Concurrency",
+            "Fix a build and test workflow that assumes job order and shared files."
+        ],
+        [
+            "cache-artifact-promotion",
+            "Dependency Caches, Build Artifacts, and Immutable Promotion",
+            "Change a deployment from rebuild-per-environment to promoting the tested package."
+        ]
+    ],
+    "advanced": {
+        "Why does configuring the database as localhost fail when Compose starts a separate database container?": "Localhost resolves within the caller container. Use the database service name on the private network and configure readiness and reconnect behavior separately.",
+        "Verification": "Differentiate the connection failure expected at boot from the one after replacement. Wrong host or port stays wrong even after database readiness. An existing socket can fail when a healthy replacement appears, so recover by opening a new connection through service DNS."
+    },
+    "ready": [
+        "Fix the app database address and handle both initial boot and a later database restart.",
+        "Why does configuring the database as localhost fail when Compose starts a separate database container?",
+        "What should stale database sockets do after replacement?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Fix the app database address and handle both initial boot and a later database restart.",
+            "label": "The original case",
+            "walkthrough": [
+                "The api connects to db:5432. A database health check can gate startup, and the app can recover from a later replaced connection.",
+                "15432 is the port mapped on the host. Peers use the listening port in the database container."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which address should the api use?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "api and store are on the default Compose network. store listens at 5432, published as 15432. A database replacement changes its container IP and closes established connections.",
+            "walkthrough": [
+                "The service name resolves within the Compose network and peers use the container port.",
+                "Consider the alternative “localhost:15432”. That targets the api container itself.",
+                "What does service_healthy contribute before api startup? It waits for the configured dependency health check to pass. Startup is gated on the selected health signal."
+            ],
+            "expectedResult": "store:5432",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "When can the host port mapping be removed?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Internal routing uses the service address and container port.",
+                "Consider the alternative “Whenever a health check is enabled.”. Health checking does not determine host access needs."
+            ],
+            "expectedResult": "When access is needed only by peers on the Compose network.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should stale database sockets do after replacement?",
+            "hint": "15432 is the port mapped on the host. Peers use the listening port in the database container.",
+            "answer": "Close and reconnect by service name under a bounded retry policy. New connections can resolve the replacement instance.",
+            "options": [
+                [
+                    "Close and reconnect by service name under a bounded retry policy.",
+                    true,
+                    "New connections can resolve the replacement instance."
+                ],
+                [
+                    "Reconnect indefinitely without delay or a deadline.",
+                    false,
+                    "That can overload clients and the recovering database."
+                ],
+                [
+                    "Continue querying the old connection until the original IP returns.",
+                    false,
+                    "The original connection may never come back."
+                ]
+            ],
+            "context": "api and store are on the default Compose network. store listens at 5432, published as 15432. A database replacement changes its container IP and closes established connections."
+        },
+        {
+            "task": "The app passes its first database read. Restart the database and wait until it is healthy. What should a second app request prove?",
+            "hint": "Internal routing uses the service address and container port.",
+            "answer": "The second request succeeds without restarting the app. This exercises replacement of a stale connection, which a startup-only check misses.",
+            "context": "api and store are on the default Compose network. store listens at 5432, published as 15432. A database replacement changes its container IP and closes established connections."
+        }
+    ],
+    "points": [
+        "Compose defines a reproducible multi-service environment with DNS-based service discovery, explicit networks, durable named volumes, health-aware dependencies, and role-specific commands.",
+        "It models topology but does not replace application-level retries or migrations.",
+        "Services join project networks and resolve one another by service name."
+    ]
+}
