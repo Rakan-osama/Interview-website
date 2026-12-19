@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFK818PZJ272FZ6XEEVBA",
+    "intro": "Strong authentication depends on enrollment, normal use, and account recovery. Passkeys use a public-key credential bound to the relying party. Protect account changes and recovery so weaker fallback does not defeat the intended assurance.",
+    "prerequisite": "Separate user identity, client identity and delegated permissions. Verify audience, lifetime and revocation behavior with the intended authentication mechanism.",
+    "previous": [
+        "refresh-rotation-revocation",
+        "Review Refresh Token Rotation, Revocation and Logout"
+    ],
+    "related": [
+        [
+            "refresh-rotation-revocation",
+            "Refresh Token Rotation, Revocation and Logout",
+            "Decide what to do when a rotated credential is presented again."
+        ],
+        [
+            "openid-connect",
+            "OAuth vs OpenID Connect",
+            "Review a sign-in flow that tries to reuse the wrong token for API access."
+        ],
+        [
+            "authorization-code-pkce",
+            "Authorization Code Flow with PKCE",
+            "Review a native-client login integration for complete binding and error handling."
+        ]
+    ],
+    "advanced": {
+        "What should happen when a caller knows the username and claims to have lost the only passkey?": "Guide them through the approved verification path. Bind a replacement only after verifying independent recovery evidence to the required assurance level.",
+        "Verification": "Propose a recovery contract with safe user feedback. Define the accepted evidence, time limits and staff roles if applicable. After approved recovery, bind new credentials through a verified enrollment, apply revocation and record safe notifications and audit events."
+    },
+    "ready": [
+        "Review recovery for an employee who loses their only enrolled passkey.",
+        "What should happen when a caller knows the username and claims to have lost the only passkey?",
+        "What should verified recovery decide about old access?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Review recovery for an employee who loses their only enrolled passkey.",
+            "label": "MFA, Passkeys and Account Recovery in practice",
+            "walkthrough": [
+                "Recovery provides a verified path without making a sensitive account change based solely on a weaker unexpected signal. Actions are scoped and auditable.",
+                "Compare the guarantees of fallback and credential changes with the requirements of ordinary sign-in."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which boundary must enforce the stronger requirement?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A protected account uses passkeys. Adding a new credential currently requires only that someone still has an ordinary signed-in session. The product requires stronger verification for authenticator changes.",
+            "walkthrough": [
+                "It changes future account authority.",
+                "Consider the alternative “Only the page that explains passkeys”. Documentation does not enforce the action.",
+                "Why review the fallback recovery independently? A weak fallback can provide an alternate path to the same privileged account. Normal authentication strength is only one path."
+            ],
+            "expectedResult": "The server operation that enrolls or removes a credential",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test validates the feature’s actual assurance?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "This verifies both denial and legitimate recovery.",
+                "Consider the alternative “Only demonstrate normal passkey sign-in once”. It skips the alternative path under review."
+            ],
+            "expectedResult": "Try enrollment and recovery without the required proof, then with approved evidence and inspect durable state",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should verified recovery decide about old access?",
+            "hint": "Compare the guarantees of fallback and credential changes with the requirements of ordinary sign-in.",
+            "answer": "Apply the defined revocation and notification policy for sessions and credentials Recovery can indicate prior access no longer meets policy.",
+            "options": [
+                [
+                    "Apply the defined revocation and notification policy for sessions and credentials",
+                    true,
+                    "Recovery can indicate prior access no longer meets policy."
+                ],
+                [
+                    "Leave every old grant active forever",
+                    false,
+                    "That may preserve inappropriate authority."
+                ],
+                [
+                    "Delete all account history for audit privacy",
+                    false,
+                    "Lifecycle changes should remain traceable under retention policy."
+                ]
+            ],
+            "context": "A protected account uses passkeys. Adding a new credential currently requires only that someone still has an ordinary signed-in session. The product requires stronger verification for authenticator changes."
+        },
+        {
+            "task": "An employee loses their sole passkey. Should a support agent enroll a replacement based on a username alone?",
+            "hint": "This verifies both denial and legitimate recovery.",
+            "answer": "No. Complete the organization's approved recovery verification before enrollment and review active credentials according to policy.",
+            "context": "A protected account uses passkeys. Adding a new credential currently requires only that someone still has an ordinary signed-in session. The product requires stronger verification for authenticator changes."
+        }
+    ],
+    "points": [
+        "Recovery provides a verified path without making a sensitive account change based solely on a weaker unexpected signal.",
+        "Actions are scoped and auditable.",
+        "State the safe recovery goal and the approved identity proof needed."
+    ]
+}

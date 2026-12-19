@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFK74W73QPHD2PH5TNP87",
+    "intro": "OAuth delegates access. The authorization server issues tokens for a client acting with granted authority. The resource server accepts access tokens intended for its API. Refresh tokens go back to the authorization server to obtain updated access tokens.",
+    "prerequisite": "Separate user identity, client identity and delegated permissions. Verify audience, lifetime and revocation behavior with the intended authentication mechanism.",
+    "previous": [
+        "jwt-validation",
+        "Review JWT, JWS, JWE and Safe Validation"
+    ],
+    "related": [
+        [
+            "authorization-code-pkce",
+            "Authorization Code Flow with PKCE",
+            "Review a native-client login integration for complete binding and error handling."
+        ],
+        [
+            "openid-connect",
+            "OAuth vs OpenID Connect",
+            "Review a sign-in flow that tries to reuse the wrong token for API access."
+        ],
+        [
+            "refresh-rotation-revocation",
+            "Refresh Token Rotation, Revocation and Logout",
+            "Decide what to do when a rotated credential is presented again."
+        ]
+    ],
+    "advanced": {
+        "Which system receives the refresh token during renewal?": "Send it to the authorization server's token endpoint. Present the scoped access token to the resource server for invoice reads.",
+        "Verification": "Explain each role and where the two tokens go. The user owns the protected data, the client requests authorized access, the authorization server issues tokens, and the resource server serves eligible requests. The access token goes to the resource server; the refresh token goes only to the issuer."
+    },
+    "ready": [
+        "Assign OAuth responsibilities in a reporting integration.",
+        "Which system receives the refresh token during renewal?",
+        "Can the access token change a task in an otherwise matching tenant?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Assign OAuth responsibilities in a reporting integration.",
+            "label": "OAuth 2.0 Roles, Scopes and Tokens in practice",
+            "walkthrough": [
+                "Each service receives only the credential types intended for its role. Read delegation does not allow unrelated invoice mutations.",
+                "A client’s access request is part of a delegation flow; it does not make the client the ultimate owner of user data."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Where should the client present the refresh token?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A task client receives a short-lived tasks.read access token and a refresh token. A resource endpoint requires tasks.write to alter a task, and access to that particular tenant must also be authorized.",
+            "walkthrough": [
+                "That server issues replacement access tokens.",
+                "Consider the alternative “Every API that received an access token”. A resource API is not the refresh endpoint.",
+                "What determines who issues the access token? The trusted configured authorization server. The client asks for delegation but does not mint trusted grant decisions."
+            ],
+            "expectedResult": "The authorization server’s token endpoint under the supported flow",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What additional check is still required for an eligible read?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Delegated scope does not automatically grant every object.",
+                "Consider the alternative “Only that the client requested consent once”. Consent does not replace object policy."
+            ],
+            "expectedResult": "The resource’s own authorization for the task and tenant",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Can the access token change a task in an otherwise matching tenant?",
+            "hint": "A client’s access request is part of a delegation flow; it does not make the client the ultimate owner of user data.",
+            "answer": "No, its granted scope covers reads only Object scope and operation scope both have to pass.",
+            "options": [
+                [
+                    "No, its granted scope covers reads only",
+                    true,
+                    "Object scope and operation scope both have to pass."
+                ],
+                [
+                    "Yes, because tenant membership makes all scopes equivalent",
+                    false,
+                    "Tenant scope does not grant write authority."
+                ],
+                [
+                    "Yes after sending the refresh token to the task mutation endpoint",
+                    false,
+                    "Refresh credentials do not authorize API writes."
+                ]
+            ],
+            "context": "A task client receives a short-lived tasks.read access token and a refresh token. A resource endpoint requires tasks.write to alter a task, and access to that particular tenant must also be authorized."
+        },
+        {
+            "task": "A reporting client needs an access token for the reports API. Which OAuth role issues it?",
+            "hint": "Delegated scope does not automatically grant every object.",
+            "answer": "The authorization server issues the token. The reports API is the resource server.",
+            "context": "A task client receives a short-lived tasks.read access token and a refresh token. A resource endpoint requires tasks.write to alter a task, and access to that particular tenant must also be authorized."
+        }
+    ],
+    "points": [
+        "Each service receives only the credential types intended for its role.",
+        "Read delegation does not allow unrelated invoice mutations.",
+        "Name the resource owner, client, authorization server and resource server."
+    ]
+}

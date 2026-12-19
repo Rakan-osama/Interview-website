@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFK6KKM6C7CQQX2P32M9Z",
+    "intro": "An opaque session cookie references server state. A bearer API token carries authority by possession and can be opaque or self-contained. Select the transport by client and threat model, then specify scope, expiration, storage and revocation.",
+    "prerequisite": "Separate user identity, client identity and delegated permissions. Verify audience, lifetime and revocation behavior with the intended authentication mechanism.",
+    "previous": [
+        "server-side-sessions",
+        "Review Server-side Sessions and Secure Cookies"
+    ],
+    "related": [
+        [
+            "jwt-validation",
+            "JWT, JWS, JWE and Safe Validation",
+            "Evaluate three synthetic verifier outcomes for an invoice API."
+        ],
+        [
+            "oauth-roles-and-tokens",
+            "OAuth 2.0 Roles, Scopes and Tokens",
+            "Assign OAuth responsibilities in a reporting integration."
+        ],
+        [
+            "authorization-code-pkce",
+            "Authorization Code Flow with PKCE",
+            "Review a native-client login integration for complete binding and error handling."
+        ]
+    ],
+    "advanced": {
+        "Can a partner read credential authorize changes to an invoice?": "The write requires its own allowed action. Deny it and evaluate invoice ownership even when a read credential is valid.",
+        "Verification": "Explain the design options for configurable revocation. Use central session or token state, a version or denylist check, introspection, or limited lifetimes consistent with the risk and latency target. Test actual rejection across serving nodes."
+    },
+    "ready": [
+        "Choose how to serve a first-party web app and a partner integration.",
+        "Can a partner read credential authorize changes to an invoice?",
+        "What should determine the partner’s ability to write?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose how to serve a first-party web app and a partner integration.",
+            "label": "Sessions vs Opaque Tokens vs JWT in practice",
+            "walkthrough": [
+                "Browser sessions support normal managed logout. Partner uses separately revocable scoped service access and cannot mutate invoices.",
+                "A claim of immediate revocation needs a way to enforce it at the resource boundary."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Why does the existing validation miss the new requirement?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An API validates signed self-contained access tokens locally for an hour. Product now requires revoking a particular integration’s access within one minute. A first-party browser uses server-side sessions.",
+            "walkthrough": [
+                "The validation path does not consult newer revocation state.",
+                "Consider the alternative “A signature cannot verify a token’s contents”. It verifies authenticity under the configured key.",
+                "Which change can support the stricter cutoff? A resource-side revocation lookup or reliably short credential lifetime aligned to the requirement. The serving boundary needs current authority or a sufficiently bounded capability."
+            ],
+            "expectedResult": "An otherwise valid token can keep passing local verification until expiry",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test proves the new cutoff?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It measures enforcement rather than management UI state.",
+                "Consider the alternative “Only test a token after its old one-hour expiry”. That leaves the shorter promised cutoff untested."
+            ],
+            "expectedResult": "Revoke a valid credential and try again under a controlled clock before and after the required interval",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should determine the partner’s ability to write?",
+            "hint": "A claim of immediate revocation needs a way to enforce it at the resource boundary.",
+            "answer": "Its verified granted scope and the resource/action policy A bearer credential grants only agreed operations.",
+            "options": [
+                [
+                    "Its verified granted scope and the resource/action policy",
+                    true,
+                    "A bearer credential grants only agreed operations."
+                ],
+                [
+                    "Whether the service sends a browser Referer",
+                    false,
+                    "Header context does not grant API writes."
+                ],
+                [
+                    "Whether the partner shares a client ID with another integration",
+                    false,
+                    "That does not authorize this action."
+                ]
+            ],
+            "context": "An API validates signed self-contained access tokens locally for an hour. Product now requires revoking a particular integration’s access within one minute. A first-party browser uses server-side sessions."
+        },
+        {
+            "task": "A partner integration only reads invoices. Which permission is sufficient for its API credential?",
+            "hint": "It measures enforcement rather than management UI state.",
+            "answer": "A scoped invoice-read access token for the intended API.",
+            "context": "An API validates signed self-contained access tokens locally for an hour. Product now requires revoking a particular integration’s access within one minute. A first-party browser uses server-side sessions."
+        }
+    ],
+    "points": [
+        "Browser sessions support normal managed logout.",
+        "Partner uses separately revocable scoped service access and cannot mutate invoices.",
+        "Choose appropriate frontend and service credential transport."
+    ]
+}

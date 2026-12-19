@@ -1,0 +1,107 @@
+{
+    "source": "01M7RMFKDDV2XGJG2XDFT08M5N",
+    "intro": "Start with what you protect, who can act, and where inputs cross into systems with different authority. Turn the highest-impact trust transitions into named controls with observable acceptance tests.",
+    "prerequisite": "Describe the asset, trust boundary and required protection. Add a negative test showing that an unauthorized outcome is prevented and observable.",
+    "related": [
+        [
+            "broken-access-control",
+            "A01 Broken Access Control",
+            "Design an access decision for refund requests that vary by role and amount."
+        ],
+        [
+            "security-misconfiguration",
+            "A02 Security Misconfiguration",
+            "Review a release configuration with debug output and overly broad service permissions."
+        ],
+        [
+            "supply-chain-failures",
+            "A03 Software Supply Chain Failures",
+            "Review a build with a floating base image and an unreviewed dependency change."
+        ]
+    ],
+    "advanced": {
+        "Where is the authorization decision made if a user loses the finance role after the report is generated?": "Enforce current permissions when the user starts a new download. If previously issued links must also stop working immediately, enforce access on each fetch or use a revocable authorization mechanism.",
+        "Verification": "A report job says tenant A, but its report record belongs to B. What should it do before reading the report body? Reject the mismatched resource ownership before loading the body or writing an export. Record a scoped failure for investigation."
+    },
+    "ready": [
+        "Threat-model a private report shared across application, worker, and storage.",
+        "Where is the authorization decision made if a user loses the finance role after the report is generated?",
+        "Which rule protects tenant report retrieval?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Threat-model a private report shared across application, worker, and storage.",
+            "label": "Threat Modeling and Trust Boundaries in practice",
+            "walkthrough": [
+                "The model identifies which component enforces tenant selection, worker reads, private storage, and current retrieval authority.",
+                "Follow one invoice from authoritative row to its generated copies."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What should the data-flow review include?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An import tool accepts spreadsheets, validates data in a worker, and shares a private rejection report. Support can approve repair of rejected rows but cannot read other tenants’ reports.",
+            "walkthrough": [
+                "These are separate classes of authority.",
+                "Consider the alternative “Only the route where users select files”. It misses later data transfers.",
+                "What makes an identified risk actionable? A named control, enforcement boundary, owner, and verifying test. The team can observe whether the design addresses it."
+            ],
+            "expectedResult": "Submitted file, worker, rejection data, storage and authorized retrieval",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which check should recur after changing the worker?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "New paths can alter previous controls.",
+                "Consider the alternative “Check only whether the old threat model exists”. Existence does not verify new behavior."
+            ],
+            "expectedResult": "Verify the new flow maintains tenant data scope and private output",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which rule protects tenant report retrieval?",
+            "hint": "Follow one invoice from authoritative row to its generated copies.",
+            "answer": "Current scoped permission on the report record The file store should not independently broaden authorization.",
+            "options": [
+                [
+                    "Current scoped permission on the report record",
+                    true,
+                    "The file store should not independently broaden authorization."
+                ],
+                [
+                    "A private cache hit with no scope validation",
+                    false,
+                    "Previously cached state can belong elsewhere."
+                ],
+                [
+                    "A successful upload from any tenant",
+                    false,
+                    "Upload authority does not authorize all retrieval."
+                ]
+            ],
+            "context": "An import tool accepts spreadsheets, validates data in a worker, and shares a private rejection report. Support can approve repair of rejected rows but cannot read other tenants’ reports."
+        },
+        {
+            "task": "A worker deposits a tenant-private report in object storage. Which check must happen before an authenticated browser gets a download link?",
+            "hint": "New paths can alter previous controls.",
+            "answer": "Confirm the user's current permission for that exact tenant and report before creating a scoped short-lived link.",
+            "context": "An import tool accepts spreadsheets, validates data in a worker, and shares a private rejection report. Support can approve repair of rejected rows but cannot read other tenants’ reports."
+        }
+    ],
+    "points": [
+        "The model identifies which component enforces tenant selection, worker reads, private storage, and current retrieval authority.",
+        "Mark the assets and scope of each actor.",
+        "Mark each trust boundary and name its expected control."
+    ]
+}

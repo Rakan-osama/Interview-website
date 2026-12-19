@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFKDRN4WJQSE02JKV5JAE",
+    "intro": "Authorization applies to each object and action on the server. An admin screen can hide buttons but cannot enforce API permissions. Use a clear default-deny rule and test the business effect, not just an HTTP result.",
+    "prerequisite": "Describe the asset, trust boundary and required protection. Add a negative test showing that an unauthorized outcome is prevented and observable.",
+    "previous": [
+        "threat-modeling",
+        "Review Threat Modeling and Trust Boundaries"
+    ],
+    "related": [
+        [
+            "security-misconfiguration",
+            "A02 Security Misconfiguration",
+            "Review a release configuration with debug output and overly broad service permissions."
+        ],
+        [
+            "supply-chain-failures",
+            "A03 Software Supply Chain Failures",
+            "Review a build with a floating base image and an unreviewed dependency change."
+        ],
+        [
+            "cryptographic-failures",
+            "A04 Cryptographic Failures",
+            "Choose the protection and key lifecycle for three stored values."
+        ]
+    ],
+    "advanced": {
+        "Can a manager from tenant B or a view-only support user in tenant A request an A refund under 100?": "Only tenant A's authorized manager can request it under the fixture rule. Support may view status and a tenant B manager has no authority over tenant A.",
+        "Verification": "Write the server-side archive decision. Authenticate, resolve within trusted resource scope, require archive authority and the acceptable state, and commit the guarded action only on success."
+    },
+    "ready": [
+        "Design an access decision for refund requests that vary by role and amount.",
+        "Can a manager from tenant B or a view-only support user in tenant A request an A refund under 100?",
+        "Which fixture isolates tenant scope?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Design an access decision for refund requests that vary by role and amount.",
+            "label": "A01 Broken Access Control in practice",
+            "walkthrough": [
+                "Only scoped authorized actions create a refund intent. Denied mutations leave money and records unchanged.",
+                "The user’s role is scoped to the actual business object and requested action."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which rule determines archive authority?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A team may archive its draft by permission, but a reviewer only reads it. The same draft is available through web and mobile API views.",
+            "walkthrough": [
+                "Viewing and archiving are distinct grants.",
+                "Consider the alternative “Read access plus ownership of a related comment”. That does not authorize archiving the draft.",
+                "Where should enforcement live? In the authoritative server path used by every entry point. UI choices only communicate the policy."
+            ],
+            "expectedResult": "Scoped permission for the archive action and current draft state",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which assertion catches an unexpected partial write?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Status alone cannot show effects.",
+                "Consider the alternative “Only assert a forbidden response”. A write might have occurred before denial."
+            ],
+            "expectedResult": "Draft remains unchanged and no activity event is created for a denial",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which fixture isolates tenant scope?",
+            "hint": "The user’s role is scoped to the actual business object and requested action.",
+            "answer": "Same role and state, but compare the actor’s own team with another The resource scope is the changed condition.",
+            "options": [
+                [
+                    "Same role and state, but compare the actor’s own team with another",
+                    true,
+                    "The resource scope is the changed condition."
+                ],
+                [
+                    "Change role and state together",
+                    false,
+                    "A denial then gives weak attribution."
+                ],
+                [
+                    "Use two actors from the same team and keep the same role",
+                    false,
+                    "It does not vary tenant."
+                ]
+            ],
+            "context": "A team may archive its draft by permission, but a reviewer only reads it. The same draft is available through web and mobile API views."
+        },
+        {
+            "task": "A support role may approve up to 50 cents in this fixture. It submits a 70-cent approval. What should the endpoint do?",
+            "hint": "Status alone cannot show effects.",
+            "answer": "Deny the approval without committing an approval record or financial action.",
+            "context": "A team may archive its draft by permission, but a reviewer only reads it. The same draft is available through web and mobile API views."
+        }
+    ],
+    "points": [
+        "Only scoped authorized actions create a refund intent.",
+        "Denied mutations leave money and records unchanged.",
+        "Define actor, tenant, action, and amount conditions."
+    ]
+}

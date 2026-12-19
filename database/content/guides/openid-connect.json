@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFK7G6KG3AR4T9KAYBAPH",
+    "intro": "OpenID Connect adds identity information to an OAuth flow. The relying client validates an ID token as evidence of sign-in. A protected API uses an access token intended for that resource and its own authorization checks.",
+    "prerequisite": "Separate user identity, client identity and delegated permissions. Verify audience, lifetime and revocation behavior with the intended authentication mechanism.",
+    "previous": [
+        "authorization-code-pkce",
+        "Review Authorization Code Flow with PKCE"
+    ],
+    "related": [
+        [
+            "refresh-rotation-revocation",
+            "Refresh Token Rotation, Revocation and Logout",
+            "Decide what to do when a rotated credential is presented again."
+        ],
+        [
+            "mfa-passkeys-recovery",
+            "MFA, Passkeys and Account Recovery",
+            "Review recovery for an employee who loses their only enrolled passkey."
+        ],
+        [
+            "authorization-code-pkce",
+            "Authorization Code Flow with PKCE",
+            "Review a native-client login integration for complete binding and error handling."
+        ]
+    ],
+    "advanced": {
+        "A valid ID token has web-client as audience. Which credential should the client send to reports-api?": "Present the access token issued for reports-api with reports.read. Use the ID token when deciding whether the sign-in response is valid for web-client.",
+        "Verification": "Explain how OIDC identity and OAuth API access differ in this product. The relying client validates ID-token evidence and maps issuer and subject to a local actor. The invoice API validates its own access credential, scope and business policy."
+    },
+    "ready": [
+        "Review a sign-in flow that tries to reuse the wrong token for API access.",
+        "A valid ID token has web-client as audience. Which credential should the client send to reports-api?",
+        "What is a stable federated account identifier?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Review a sign-in flow that tries to reuse the wrong token for API access.",
+            "label": "OAuth vs OpenID Connect in practice",
+            "walkthrough": [
+                "The client establishes sign-in from validated identity evidence. The reports API accepts only a valid access credential for its audience and supported scopes.",
+                "An ID token is about the sign-in at the relying client. The API has a different token contract."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What is the primary role of the ID token?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A user completes OIDC sign-in to client portal-1 and there receives an ID token. The invoices API requires an access token for audience invoices and scope invoice.read.",
+            "walkthrough": [
+                "The client validates it according to OIDC.",
+                "Consider the alternative “Authorize every API endpoint in the company”. APIs have separate access-token contracts.",
+                "Which credential belongs at the invoices API? A valid intended access token with the required scope. The resource checks a token intended for it."
+            ],
+            "expectedResult": "Convey verified identity claims to its relying client under the sign-in flow",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What does a successful sign-in fail to establish for the business object?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Object authorization is still required.",
+                "Consider the alternative “That a relying client received identity evidence”. That is what validated sign-in established."
+            ],
+            "expectedResult": "That the signed-in user may read the particular invoice",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What is a stable federated account identifier?",
+            "hint": "An ID token is about the sign-in at the relying client. The API has a different token contract.",
+            "answer": "The verified issuer and subject pair Subject identity is defined within its issuer context.",
+            "options": [
+                [
+                    "The verified issuer and subject pair",
+                    true,
+                    "Subject identity is defined within its issuer context."
+                ],
+                [
+                    "Current email address alone",
+                    false,
+                    "Email can change or be reused depending on policy."
+                ],
+                [
+                    "Only the client-facing user display name",
+                    false,
+                    "It can be shared by unrelated users."
+                ]
+            ],
+            "context": "A user completes OIDC sign-in to client portal-1 and there receives an ID token. The invoices API requires an access token for audience invoices and scope invoice.read."
+        },
+        {
+            "task": "The sign-in client has ID reports-web while the received ID token names only another-web. Should it establish a sign-in session?",
+            "hint": "Object authorization is still required.",
+            "answer": "Reject it. The client's identifier must be included in the ID token audience.",
+            "context": "A user completes OIDC sign-in to client portal-1 and there receives an ID token. The invoices API requires an access token for audience invoices and scope invoice.read."
+        }
+    ],
+    "points": [
+        "The client establishes sign-in from validated identity evidence.",
+        "The reports API accepts only a valid access credential for its audience and supported scopes.",
+        "Assign each token to its correct recipient."
+    ]
+}

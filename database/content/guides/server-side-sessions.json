@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFK6C89Y7CVFGEGESNTM9",
+    "intro": "A browser session cookie normally identifies state held on the server. At login, renew the session identifier. When a session is revoked, the server-side state must stop authorizing relevant requests across all web replicas.",
+    "prerequisite": "Separate user identity, client identity and delegated permissions. Verify audience, lifetime and revocation behavior with the intended authentication mechanism.",
+    "previous": [
+        "authentication-vs-authorization",
+        "Review Authentication vs Authorization"
+    ],
+    "related": [
+        [
+            "sessions-vs-tokens",
+            "Sessions vs Opaque Tokens vs JWT",
+            "Choose how to serve a first-party web app and a partner integration."
+        ],
+        [
+            "jwt-validation",
+            "JWT, JWS, JWE and Safe Validation",
+            "Evaluate three synthetic verifier outcomes for an invoice API."
+        ],
+        [
+            "oauth-roles-and-tokens",
+            "OAuth 2.0 Roles, Scopes and Tokens",
+            "Assign OAuth responsibilities in a reporting integration."
+        ]
+    ],
+    "advanced": {
+        "How do you prove that the shared store enforces single-session sign-out?": "Exercise the same session on different replicas, sign out on a third, then replay its old cookie. Check a second independent session separately.",
+        "Verification": "Describe the lifecycle from login to logout across replicas. Renew the identifier when establishing privilege, keep shared authoritative state, and invalidate the exact requested session at sign-out. Document expiry and all-sessions revocation separately."
+    },
+    "ready": [
+        "Verify single-session sign-out on a three-replica web application.",
+        "How do you prove that the shared store enforces single-session sign-out?",
+        "What tests multi-replica behavior most directly?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Verify single-session sign-out on a three-replica web application.",
+            "label": "Server-side Sessions and Secure Cookies in practice",
+            "walkthrough": [
+                "Every replica rejects revoked A. B remains valid under the distinct-session policy.",
+                "Deleting one browser cookie is only local feedback. Verify the server no longer accepts its session identity."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What action enforces sign-out even if the old cookie is submitted again?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Browser session K1 signs in on worker A and later signs out on B. Both workers use shared storage. K2 belongs to a second device and should remain signed in.",
+            "walkthrough": [
+                "Cookie clearing alone does not revoke the stored session.",
+                "Consider the alternative “Only issue an expired cookie in the sign-out response”. A previous copy can still be presented.",
+                "Why rotate session identity at successful authentication? The authenticated privilege starts under a fresh identifier. It separates pre-login identity from the new privilege."
+            ],
+            "expectedResult": "Invalidate K1 at the server’s authoritative shared session boundary",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What independent protection applies to cookie-authenticated mutations?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Browser attachment of cookies requires a clear request-intent policy.",
+                "Consider the alternative “Only relying on presence of an HTTP-only cookie”. That controls script access, not all cross-site request behavior."
+            ],
+            "expectedResult": "CSRF checks appropriate to the application’s session flow",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What tests multi-replica behavior most directly?",
+            "hint": "Deleting one browser cookie is only local feedback. Verify the server no longer accepts its session identity.",
+            "answer": "Replay the old K1 cookie against each replica after revocation A single logout response does not prove every deployment path shares state.",
+            "options": [
+                [
+                    "Replay the old K1 cookie against each replica after revocation",
+                    true,
+                    "A single logout response does not prove every deployment path shares state."
+                ],
+                [
+                    "Confirm only B returned a good redirect",
+                    false,
+                    "It does not cover future requests."
+                ],
+                [
+                    "Compare K1 and K2 after clearing cookies from both clients",
+                    false,
+                    "It removes the credential needed to test server revocation."
+                ]
+            ],
+            "context": "Browser session K1 signs in on worker A and later signs out on B. Both workers use shared storage. K2 belongs to a second device and should remain signed in."
+        },
+        {
+            "task": "Sign-out on replica one destroys the shared session. What should replica three do when presented with the old session cookie?",
+            "hint": "Browser attachment of cookies requires a clear request-intent policy.",
+            "answer": "Treat it as unauthenticated because the server-side session is gone.",
+            "context": "Browser session K1 signs in on worker A and later signs out on B. Both workers use shared storage. K2 belongs to a second device and should remain signed in."
+        }
+    ],
+    "points": [
+        "Every replica rejects revoked A.",
+        "B remains valid under the distinct-session policy.",
+        "Choose shared server storage for session state across the replicas."
+    ]
+}

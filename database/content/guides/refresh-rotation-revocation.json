@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFK7VDCMJ4B9131YR0SYM",
+    "intro": "Refresh rotation replaces a consumed credential and preserves its relationship to the token family. Replay of a replaced token can indicate compromise. Handle races through atomic state and a documented family response.",
+    "prerequisite": "Separate user identity, client identity and delegated permissions. Verify audience, lifetime and revocation behavior with the intended authentication mechanism.",
+    "previous": [
+        "openid-connect",
+        "Review OAuth vs OpenID Connect"
+    ],
+    "related": [
+        [
+            "mfa-passkeys-recovery",
+            "MFA, Passkeys and Account Recovery",
+            "Review recovery for an employee who loses their only enrolled passkey."
+        ],
+        [
+            "openid-connect",
+            "OAuth vs OpenID Connect",
+            "Review a sign-in flow that tries to reuse the wrong token for API access."
+        ],
+        [
+            "authorization-code-pkce",
+            "Authorization Code Flow with PKCE",
+            "Review a native-client login integration for complete binding and error handling."
+        ]
+    ],
+    "advanced": {
+        "What should the client expect once its refresh family is revoked?": "Further refresh requests fail for that family and the client needs a new authorization grant. Already issued access tokens follow the resource server's documented invalidation and expiry behavior.",
+        "Verification": "Describe token family, successor, and compromise states. Durably tie the predecessor and successor together and only accept the currently permitted refresh state. Detect reuse according to the provider’s policy and revoke/recover the affected family."
+    },
+    "ready": [
+        "Decide what to do when a rotated credential is presented again.",
+        "What should the client expect once its refresh family is revoked?",
+        "Which gap can remain for access already issued?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Decide what to do when a rotated credential is presented again.",
+            "label": "Refresh Token Rotation, Revocation and Logout in practice",
+            "walkthrough": [
+                "R1 stays unusable; detected reuse follows the family-revocation policy. Issued access tokens are handled under their separate lifecycle rules.",
+                "Rotation controls future refresh. Already issued access credentials may have a different cutoff."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What is the status of X1 after replacement?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A service replaces refresh X1 with X2 when renewing access. The same X1 appears in a later request outside any permitted grace. This deployment revokes the affected family on reuse.",
+            "walkthrough": [
+                "The successor represents the live refresh state.",
+                "Consider the alternative “Still current until X2 expires”. That weakens one-time rotation.",
+                "What should happen to the affected family after detected reuse under the rule? Revoke or disable it and require the documented recovery. The deployment has chosen a specific compromise response."
+            ],
+            "expectedResult": "Consumed and unavailable for ordinary reuse",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What test checks atomicity of rotation?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A race must not create multiple active descendants contrary to policy.",
+                "Consider the alternative “Run two unrelated token families in order”. They do not access the same rotation state."
+            ],
+            "expectedResult": "Submit two requests for the same refresh state and inspect the allowed successor outcomes",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which gap can remain for access already issued?",
+            "hint": "Rotation controls future refresh. Already issued access credentials may have a different cutoff.",
+            "answer": "Access tokens may still be accepted until expiry absent resource-side revocation checks Issuer refresh controls do not automatically reach off-line validation.",
+            "options": [
+                [
+                    "Access tokens may still be accepted until expiry absent resource-side revocation checks",
+                    true,
+                    "Issuer refresh controls do not automatically reach off-line validation."
+                ],
+                [
+                    "Every access token is automatically erased from resources",
+                    false,
+                    "No such distributed guarantee is given."
+                ],
+                [
+                    "Blocking refresh necessarily changes access-token scopes immediately",
+                    false,
+                    "Scopes may remain in already-issued credentials."
+                ]
+            ],
+            "context": "A service replaces refresh X1 with X2 when renewing access. The same X1 appears in a later request outside any permitted grace. This deployment revokes the affected family on reuse."
+        },
+        {
+            "task": "A rotated refresh token already marked invalid is presented again. What does the configured rotation-based replay policy revoke?",
+            "hint": "A race must not create multiple active descendants contrary to policy.",
+            "answer": "Revoke the active refresh token for the same grant and require fresh authorization.",
+            "context": "A service replaces refresh X1 with X2 when renewing access. The same X1 appears in a later request outside any permitted grace. This deployment revokes the affected family on reuse."
+        }
+    ],
+    "points": [
+        "R1 stays unusable; detected reuse follows the family-revocation policy.",
+        "Issued access tokens are handled under their separate lifecycle rules.",
+        "Describe the durable state of R1 and R2 after rotation."
+    ]
+}

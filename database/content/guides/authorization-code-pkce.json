@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFK7AP5PNZ4W4Z1M9WBCA",
+    "intro": "Authorization Code with PKCE binds the later token exchange to the authorization attempt. The client creates a verifier, sends its S256 challenge during authorization, and presents the original verifier to exchange the code.",
+    "prerequisite": "Separate user identity, client identity and delegated permissions. Verify audience, lifetime and revocation behavior with the intended authentication mechanism.",
+    "previous": [
+        "oauth-roles-and-tokens",
+        "Review OAuth 2.0 Roles, Scopes and Tokens"
+    ],
+    "related": [
+        [
+            "openid-connect",
+            "OAuth vs OpenID Connect",
+            "Review a sign-in flow that tries to reuse the wrong token for API access."
+        ],
+        [
+            "refresh-rotation-revocation",
+            "Refresh Token Rotation, Revocation and Logout",
+            "Decide what to do when a rotated credential is presented again."
+        ],
+        [
+            "mfa-passkeys-recovery",
+            "MFA, Passkeys and Account Recovery",
+            "Review recovery for an employee who loses their only enrolled passkey."
+        ]
+    ],
+    "advanced": {
+        "What should the client do if the callback state differs from its pending attempt?": "Stop that flow and discard the response. Match a legitimate callback to its original verifier and issuer before attempting the exchange.",
+        "Verification": "Describe code, challenge, verifier, and callback lifecycle. Use a fresh verifier for the initiating attempt, send its S256 challenge, validate the returned flow context, and redeem the short-lived code with that original verifier at the trusted token endpoint."
+    },
+    "ready": [
+        "Review a native-client login integration for complete binding and error handling.",
+        "What should the client do if the callback state differs from its pending attempt?",
+        "Should a successful state check remove the need for PKCE exchange verification?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Review a native-client login integration for complete binding and error handling.",
+            "label": "Authorization Code Flow with PKCE in practice",
+            "walkthrough": [
+                "The legitimate exchange succeeds only with the bound verifier and valid callback context. Mismatched attempts do not create a session.",
+                "State binds request/callback context; PKCE binds the authorization code to its intended verifier."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which verifier belongs in the code exchange for A?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Two sign-in attempts are pending. The client receives a code for attempt A and still holds distinct verifiers A and B. It also checks response state and issuer metadata.",
+            "walkthrough": [
+                "Its challenge was bound to authorization attempt A.",
+                "Consider the alternative “Verifier B because it is newer”. B does not match A’s registered challenge.",
+                "Which step should receive the S256 challenge? The authorization request before the callback. The issuer records the binding for later verification."
+            ],
+            "expectedResult": "The original verifier A",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should happen to a mismatched callback?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The result is not bound to the expected request.",
+                "Consider the alternative “Silently apply it to the most recent attempt”. That can assign the wrong authenticated context."
+            ],
+            "expectedResult": "Fail the attempt without creating an authenticated session",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Should a successful state check remove the need for PKCE exchange verification?",
+            "hint": "State binds request/callback context; PKCE binds the authorization code to its intended verifier.",
+            "answer": "No, the binding checks cover different steps State and verifier checks enforce different flow context.",
+            "options": [
+                [
+                    "No, the binding checks cover different steps",
+                    true,
+                    "State and verifier checks enforce different flow context."
+                ],
+                [
+                    "Yes, state proves the client can redeem the code in every flow",
+                    false,
+                    "Correct returned state does not prove verifier ownership."
+                ],
+                [
+                    "Yes, if callback and token endpoints are on the same hostname",
+                    false,
+                    "Deployment topology does not change the protocol check."
+                ]
+            ],
+            "context": "Two sign-in attempts are pending. The client receives a code for attempt A and still holds distinct verifiers A and B. It also checks response state and issuer metadata."
+        },
+        {
+            "task": "A native client redeems a code with a verifier that does not match the original PKCE challenge. What should the token endpoint return?",
+            "hint": "The result is not bound to the expected request.",
+            "answer": "Reject the exchange without issuing tokens.",
+            "context": "Two sign-in attempts are pending. The client receives a code for attempt A and still holds distinct verifiers A and B. It also checks response state and issuer metadata."
+        }
+    ],
+    "points": [
+        "The legitimate exchange succeeds only with the bound verifier and valid callback context.",
+        "Mismatched attempts do not create a session.",
+        "Place the challenge and verifier in the correct steps."
+    ]
+}

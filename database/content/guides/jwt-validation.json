@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFK6VTGDC3WC3T9FERE9K",
+    "intro": "A decoded JWT is only data until verified. Resource servers validate allowed algorithms, trusted key and issuer, audience or token type, lifetime and operation scope. Use an established verifier and explicit trust configuration.",
+    "prerequisite": "Separate user identity, client identity and delegated permissions. Verify audience, lifetime and revocation behavior with the intended authentication mechanism.",
+    "previous": [
+        "sessions-vs-tokens",
+        "Review Sessions vs Opaque Tokens vs JWT"
+    ],
+    "related": [
+        [
+            "oauth-roles-and-tokens",
+            "OAuth 2.0 Roles, Scopes and Tokens",
+            "Assign OAuth responsibilities in a reporting integration."
+        ],
+        [
+            "authorization-code-pkce",
+            "Authorization Code Flow with PKCE",
+            "Review a native-client login integration for complete binding and error handling."
+        ],
+        [
+            "openid-connect",
+            "OAuth vs OpenID Connect",
+            "Review a sign-in flow that tries to reuse the wrong token for API access."
+        ]
+    ],
+    "advanced": {
+        "A trusted issuer signed a token for profile-api. Can invoices-api accept it?": "The resource server must reject a token whose audience excludes it. Signature verification establishes integrity under the expected key, while audience identifies the intended recipient.",
+        "Verification": "List the validation chain before a business decision. Configure trusted issuer, keys and algorithms. Verify signature and required type, audience and time claims. Then check action scope and resource ownership."
+    },
+    "ready": [
+        "Evaluate three synthetic verifier outcomes for an invoice API.",
+        "A trusted issuer signed a token for profile-api. Can invoices-api accept it?",
+        "Why make allowed algorithms explicit?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Evaluate three synthetic verifier outcomes for an invoice API.",
+            "label": "JWT, JWS, JWE and Safe Validation in practice",
+            "walkthrough": [
+                "Only A passes token checks for read. Actual invoice access still needs resource authorization.",
+                "A recognized signer can issue many tokens intended for different relying services."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What should happen with the billing-api token?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "The orders resource expects access tokens for orders-api from issuer I1. A compatible verified token for billing-api reaches it. Another token targets orders-api with only orders.read scope.",
+            "walkthrough": [
+                "Signature and issuer do not grant this resource’s authority.",
+                "Consider the alternative “Accept because the issuer matches”. Audience is still required.",
+                "What can the orders.read token authorize? Only eligible reads after the relevant object permission checks. Scope is necessary and still does not imply ownership."
+            ],
+            "expectedResult": "Reject it because the audience does not match",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which fixture shows the distinction between validity and use?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The cryptographic test passes but resource policy rejects it.",
+                "Consider the alternative “A malformed string that never reaches a verifier”. It tests syntax instead."
+            ],
+            "expectedResult": "A known correctly verified token for a different audience or token type",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why make allowed algorithms explicit?",
+            "hint": "A recognized signer can issue many tokens intended for different relying services.",
+            "answer": "Verification follows server trust configuration rather than flexible token instructions Inputs should not redefine how they are trusted.",
+            "options": [
+                [
+                    "Verification follows server trust configuration rather than flexible token instructions",
+                    true,
+                    "Inputs should not redefine how they are trusted."
+                ],
+                [
+                    "To allow every algorithm from the issuer automatically",
+                    false,
+                    "The resource requires bounded choices."
+                ],
+                [
+                    "To skip key validation after successful decoding",
+                    false,
+                    "Decoding does not verify a signature."
+                ]
+            ],
+            "context": "The orders resource expects access tokens for orders-api from issuer I1. A compatible verified token for billing-api reaches it. Another token targets orders-api with only orders.read scope."
+        },
+        {
+            "task": "The signature and expiration validate, but a JWT has audience storefront while the resource expects invoices. Should the resource accept it?",
+            "hint": "The cryptographic test passes but resource policy rejects it.",
+            "answer": "Reject it because the intended audience does not match.",
+            "context": "The orders resource expects access tokens for orders-api from issuer I1. A compatible verified token for billing-api reaches it. Another token targets orders-api with only orders.read scope."
+        }
+    ],
+    "points": [
+        "Only A passes token checks for read.",
+        "Actual invoice access still needs resource authorization.",
+        "Apply identity, token kind, resource audience, time and scope separately."
+    ]
+}
