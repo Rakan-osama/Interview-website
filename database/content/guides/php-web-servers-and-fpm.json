@@ -1,0 +1,90 @@
+{
+    "source": "supplemental:php-web-servers-and-fpm",
+    "intro": "The server handling an HTTP connection and the runtime executing PHP may be separate processes.",
+    "prerequisite": "Check the active PHP version, execution context and loaded extensions before drawing conclusions from a local experiment. CLI and web workers can start with different settings.",
+    "previous": [
+        "php-cli-streams-and-status",
+        "Review Use CLI streams and an exit status"
+    ],
+    "related": [
+        [
+            "php-configuration-and-lifecycle",
+            "Inspect PHP configuration across SAPIs",
+            "Distinguish CLI, web and long-running process settings and their reload boundaries."
+        ],
+        [
+            "zend-zval-copy",
+            "Zend Engine zvals and copy-on-write",
+            "Predict when array updates become visible through another variable."
+        ],
+        [
+            "php-cli-streams-and-status",
+            "Use CLI streams and an exit status",
+            "Produce machine-readable output and signal invalid input to the calling shell."
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "Apache with an embedded PHP module has a different process model from an FPM deployment."
+    },
+    "ready": [
+        "Identify document roots, PHP handler boundaries and readiness checks in a deployment.",
+        "Which process executes Laravel when NGINX forwards a PHP request to an FPM socket?",
+        "Does adding a Laravel route change how a directly served public image is read?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Identify document roots, PHP handler boundaries and readiness checks in a deployment.",
+            "label": "Trace a PHP request through Apache or FastCGI in practice",
+            "walkthrough": [
+                "A web server serves public assets and dispatches PHP requests to a configured handler.",
+                "Apache can use an in-process PHP module or proxy PHP requests to a FastCGI service.",
+                "NGINX commonly forwards eligible scripts to an FPM listener; FPM manages PHP workers within pools."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "Static asset",
+            "purpose": "A browser requests a public stylesheet.",
+            "language": "text",
+            "content": "Match public static files before application dispatch.",
+            "expectedResult": "The web server returns the CSS.",
+            "walkthrough": [
+                "No PHP worker is required for this request.",
+                "Match public static files before application dispatch."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "Worker saturation",
+            "purpose": "Every FPM worker is busy while a dynamic request arrives.",
+            "language": "text",
+            "content": "Worker capacity bounds concurrent PHP execution.",
+            "expectedResult": "The request can wait or time out.",
+            "walkthrough": [
+                "Measure the queue separately from controller execution time.",
+                "Does adding a Laravel route change how a directly served public image is read? No. A web server that serves the existing file directly bypasses the application router."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "Does adding a Laravel route change how a directly served public image is read?",
+            "hint": "Apache with an embedded PHP module has a different process model from an FPM deployment.",
+            "answer": "No. A web server that serves the existing file directly bypasses the application router."
+        },
+        {
+            "task": "Which process executes Laravel when NGINX forwards a PHP request to an FPM socket?",
+            "hint": "Match public static files before application dispatch.",
+            "answer": "A worker in the configured FPM pool handles the script. NGINX owns the client-facing HTTP connection and transfers request parameters and the body through FastCGI."
+        }
+    ],
+    "points": [
+        "Match public static files before application dispatch.",
+        "Worker capacity bounds concurrent PHP execution.",
+        "Check the active PHP version, execution context and loaded extensions before drawing conclusions from a local experiment. CLI and web workers can start with different settings."
+    ]
+}

@@ -1,0 +1,120 @@
+{
+    "source": "01M7K34QAZMEZSYBSBAE1G1X7H",
+    "intro": "Polymorphism lets one caller use different implementations through the same operation. PHP dispatches an interface or parent method to the actual object, letting the caller depend on shared behavior.",
+    "prerequisite": "List the legal states and observable operations before choosing visibility or inheritance. Test what another caller can do through the public contract.",
+    "previous": [
+        "php-oop-method-overrides",
+        "Review Inheritance"
+    ],
+    "related": [
+        [
+            "oop-solid-1-exam",
+            "Object-Oriented Programming Exam",
+            "Explain how visibility, immutable state and interface substitution preserve a caller’s contract."
+        ],
+        [
+            "php-oop-method-overrides",
+            "Inheritance",
+            "Extend the invoice label while retaining the parent formatter’s identifier and padding rules."
+        ],
+        [
+            "what-is-abstraction-0",
+            "Abstraction",
+            "Translate carrier-specific status codes into outcomes that a checkout service can act on."
+        ]
+    ],
+    "advanced": {
+        "A batch can contain additional formatter implementations later. What must change in the loop?": "The loop can keep calling the interface. New formatters need to honor its argument and return types and its behavioral contract. Check the contract on each implementation rather than branching on its class name."
+    },
+    "ready": [
+        "Render a mixed batch through interchangeable formatters without branching on concrete class names.",
+        "A batch can contain additional formatter implementations later. What must change in the loop?",
+        "What must all writers agree on?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Render a mixed batch through interchangeable formatters without branching on concrete class names.",
+            "label": "Polymorphism in practice",
+            "walkthrough": [
+                "Both objects satisfy the same narrow role. The call chooses the implementation based on the actual object.",
+                "Abstraction defines the role visible to callers. Inheritance can share implementation and supply one route to specialization. PHP interfaces also support polymorphic code for unrelated classes. A tiny fixed case distinction can be expressed directly until variation earns a shared role."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What determines which encode body runs?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "php",
+            "content": "function serializeRow(Writer $writer, array $row): string { return $writer->encode($row); }",
+            "walkthrough": [
+                "The interface permits the call and the actual object supplies the method.",
+                "Consider the alternative “The alphabetical order of class names”. Dispatch depends on the object, not class-name ordering.",
+                "How should a third writer be introduced? Implement Writer and inject it into the caller. The existing call path can use any conforming writer."
+            ],
+            "expectedResult": "The runtime implementation of $writer",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "JsonWriter returns {\"x\":1} for the row. What does serializeRow return with this writer?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The caller returns the selected implementation’s result.",
+                "Consider the alternative “A CSV line”. A different adapter would be needed."
+            ],
+            "expectedResult": "{\"x\":1}",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 21 so the program produces the target output. Render a mixed batch through interchangeable formatters without branching on concrete class names.",
+            "code": "<?php\ndeclare(strict_types=1);\n\ninterface Formatter\n{\n    public function render(int $value): string;\n}\n\nfinal class Brackets implements Formatter\n{\n    public function render(int $value): string { return \"[$value]\"; }\n}\n\nfinal class Braces implements Formatter\n{\n    public function render(int $value): string { return '{'.$value.'}'; }\n}\n\nfunction show(Formatter $formatter, int $value): void\n{\n    /* TODO: restore the missing statement */\n}\n\nforeach ([new Brackets(), new Braces()] as $formatter) {\n    show($formatter, 7);\n}\n",
+            "expected": "[7]\n{7}",
+            "hint": "Abstraction defines the role visible to callers. Inheritance can share implementation and supply one route to specialization. PHP interfaces also support polymorphic code for unrelated classes. A tiny fixed case distinction can be expressed directly until variation earns a shared role.",
+            "answer": "Restore the statement on line 21 and trace its effect on the result. Both objects satisfy the same narrow role. The call chooses the implementation based on the actual object.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\ninterface Formatter\n{\n    public function render(int $value): string;\n}\n\nfinal class Brackets implements Formatter\n{\n    public function render(int $value): string { return \"[$value]\"; }\n}\n\nfinal class Braces implements Formatter\n{\n    public function render(int $value): string { return '{'.$value.'}'; }\n}\n\nfunction show(Formatter $formatter, int $value): void\n{\n    echo $formatter->render($value), PHP_EOL;\n}\n\nforeach ([new Brackets(), new Braces()] as $formatter) {\n    show($formatter, 7);\n}\n"
+        },
+        {
+            "task": "What must all writers agree on?",
+            "hint": "Abstraction defines the role visible to callers. Inheritance can share implementation and supply one route to specialization. PHP interfaces also support polymorphic code for unrelated classes. A tiny fixed case distinction can be expressed directly until variation earns a shared role.",
+            "answer": "The method signature and promised output/error semantics Interchangeability involves observable behavior as well as types.",
+            "options": [
+                [
+                    "The method signature and promised output/error semantics",
+                    true,
+                    "Interchangeability involves observable behavior as well as types."
+                ],
+                [
+                    "The same private buffering strategy",
+                    false,
+                    "Internal implementation can vary."
+                ],
+                [
+                    "The same exact output string for every format",
+                    false,
+                    "Different formats can intentionally produce different representations."
+                ]
+            ],
+            "context": "",
+            "evidence": "function serializeRow(Writer $writer, array $row): string { return $writer->encode($row); }",
+            "language": "php"
+        },
+        {
+            "task": "Describe a polymorphic design for this export workflow and show how you would verify it.",
+            "hint": "The caller returns the selected implementation’s result.",
+            "answer": "Define a shared formatter accepting the agreed row shape and returning a formatted string. Choose the implementation from configuration before invoking the export workflow. Verify empty input and row order for both implementations, with assertions on their distinct encodings.",
+            "context": "Export receives one selected formatter through configuration. Both TSV and JSON must process an empty list and preserve the order of two rows."
+        }
+    ],
+    "points": [
+        "Specify common results and failures at the boundary and choose the implementation at the composition point.",
+        "Revisit the contract if callers need concrete-type checks for ordinary behavior.",
+        "A caller sends encode() to an Encoder."
+    ]
+}

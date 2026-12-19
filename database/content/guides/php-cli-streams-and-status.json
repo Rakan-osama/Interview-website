@@ -1,0 +1,90 @@
+{
+    "source": "supplemental:php-cli-streams-and-status",
+    "intro": "A command has one channel for data, another for diagnostics and a separate process result.",
+    "prerequisite": "Check the active PHP version, execution context and loaded extensions before drawing conclusions from a local experiment. CLI and web workers can start with different settings.",
+    "previous": [
+        "xdebug-breakpoints-and-profiling",
+        "Review Choose Xdebug debugging or profiling"
+    ],
+    "related": [
+        [
+            "php-web-servers-and-fpm",
+            "Trace a PHP request through Apache or FastCGI",
+            "Identify document roots, PHP handler boundaries and readiness checks in a deployment."
+        ],
+        [
+            "php-configuration-and-lifecycle",
+            "Inspect PHP configuration across SAPIs",
+            "Distinguish CLI, web and long-running process settings and their reload boundaries."
+        ],
+        [
+            "zend-zval-copy",
+            "Zend Engine zvals and copy-on-write",
+            "Predict when array updates become visible through another variable."
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "Keep stdout machine-readable even when verbose diagnostics are enabled."
+    },
+    "ready": [
+        "Produce machine-readable output and signal invalid input to the calling shell.",
+        "How should a pipe consumer distinguish success from malformed input?",
+        "What should happen for the digit string 0?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Produce machine-readable output and signal invalid input to the calling shell.",
+            "label": "Use CLI streams and an exit status in practice",
+            "walkthrough": [
+                "A PHP CLI command can read input from STDIN, send data to STDOUT and send diagnostics to STDERR.",
+                "Use a defined exit status so automation can branch without parsing errors.",
+                "Run the saved file through the CLI so its standard input remains available to the script."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "Valid input",
+            "purpose": "A pipe supplies 17 followed by a newline.",
+            "language": "text",
+            "content": "Read and validate the complete record.",
+            "expectedResult": "Write a count to standard output and exit successfully.",
+            "walkthrough": [
+                "The next command can parse the result without removing log messages.",
+                "Read and validate the complete record."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "Missing input",
+            "purpose": "The input stream reaches its end immediately.",
+            "language": "text",
+            "content": "Distinguish end of input from the valid string zero.",
+            "expectedResult": "Report the missing record on standard error and exit nonzero.",
+            "walkthrough": [
+                "The caller can branch on status without parsing diagnostic text.",
+                "What should happen for the digit string 0? Accept the count if zero is permitted. A loose false check can reject it incorrectly."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should happen for the digit string 0?",
+            "hint": "Keep stdout machine-readable even when verbose diagnostics are enabled.",
+            "answer": "Accept the count if zero is permitted. A loose false check can reject it incorrectly."
+        },
+        {
+            "task": "How should a pipe consumer distinguish success from malformed input?",
+            "hint": "Read and validate the complete record.",
+            "answer": "Read the exit status. On success stdout contains only the requested result. On failure stderr carries the diagnostic."
+        }
+    ],
+    "points": [
+        "Read and validate the complete record.",
+        "Distinguish end of input from the valid string zero.",
+        "Check the active PHP version, execution context and loaded extensions before drawing conclusions from a local experiment. CLI and web workers can start with different settings."
+    ]
+}

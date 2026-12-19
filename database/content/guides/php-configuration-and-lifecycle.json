@@ -1,0 +1,90 @@
+{
+    "source": "supplemental:php-configuration-and-lifecycle",
+    "intro": "Configuration depends on which PHP process loads it and when that process starts.",
+    "prerequisite": "Check the active PHP version, execution context and loaded extensions before drawing conclusions from a local experiment. CLI and web workers can start with different settings.",
+    "previous": [
+        "php-web-servers-and-fpm",
+        "Review Trace a PHP request through Apache or FastCGI"
+    ],
+    "related": [
+        [
+            "zend-zval-copy",
+            "Zend Engine zvals and copy-on-write",
+            "Predict when array updates become visible through another variable."
+        ],
+        [
+            "php-web-servers-and-fpm",
+            "Trace a PHP request through Apache or FastCGI",
+            "Identify document roots, PHP handler boundaries and readiness checks in a deployment."
+        ],
+        [
+            "php-cli-streams-and-status",
+            "Use CLI streams and an exit status",
+            "Produce machine-readable output and signal invalid input to the calling shell."
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "Keep configuration diagnostics private and expose only the setting needed for troubleshooting."
+    },
+    "ready": [
+        "Distinguish CLI, web and long-running process settings and their reload boundaries.",
+        "Why can php --ini report a different setting from a request served through Apache?",
+        "Why can editing an unused ini file have no effect?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Distinguish CLI, web and long-running process settings and their reload boundaries.",
+            "label": "Inspect PHP configuration across SAPIs in practice",
+            "walkthrough": [
+                "PHP reads configuration from SAPI-dependent locations and may also scan additional INI files.",
+                "Find the effective file and options in the actual serving process.",
+                "A CLI run starts a fresh process."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "CLI change",
+            "purpose": "A new terminal command reads a modified CLI configuration.",
+            "language": "text",
+            "content": "A fresh process reads its startup settings.",
+            "expectedResult": "The new invocation sees the changed value.",
+            "walkthrough": [
+                "Check the loaded file from that same PHP executable.",
+                "A fresh process reads its startup settings."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "Web process",
+            "purpose": "An Apache worker is still running after a startup setting changes.",
+            "language": "text",
+            "content": "Persistent workers can retain old settings.",
+            "expectedResult": "Verify after the appropriate controlled reload.",
+            "walkthrough": [
+                "Check the web runtime independently from the shell.",
+                "Why can editing an unused ini file have no effect? The running SAPI may load another file or override the value with a later configuration entry."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why can editing an unused ini file have no effect?",
+            "hint": "Keep configuration diagnostics private and expose only the setting needed for troubleshooting.",
+            "answer": "The running SAPI may load another file or override the value with a later configuration entry."
+        },
+        {
+            "task": "Why can php --ini report a different setting from a request served through Apache?",
+            "hint": "A fresh process reads its startup settings.",
+            "answer": "The CLI and Apache handler can load different configuration files or per-directory overrides. Measure effective settings in both contexts and apply the required reload for the changed handler."
+        }
+    ],
+    "points": [
+        "A fresh process reads its startup settings.",
+        "Persistent workers can retain old settings.",
+        "Check the active PHP version, execution context and loaded extensions before drawing conclusions from a local experiment. CLI and web workers can start with different settings."
+    ]
+}

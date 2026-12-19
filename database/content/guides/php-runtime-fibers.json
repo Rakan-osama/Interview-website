@@ -1,0 +1,97 @@
+{
+    "source": "01M9PMAK3DBMMMRXZPC34P11VW",
+    "intro": "A PHP Fiber owns a suspendable call stack. Suspending transfers control to its caller and resuming returns a value to the suspension point. Scheduling and nonblocking I/O remain responsibilities of the runtime around it.",
+    "prerequisite": "Check the active PHP version, execution context and loaded extensions before drawing conclusions from a local experiment. CLI and web workers can start with different settings.",
+    "previous": [
+        "static-analysis-5",
+        "Review Static analysis"
+    ],
+    "related": [
+        [
+            "xdebug-breakpoints-and-profiling",
+            "Choose Xdebug debugging or profiling",
+            "Use a breakpoint for state inspection and a triggered profile for call costs."
+        ],
+        [
+            "php-cli-streams-and-status",
+            "Use CLI streams and an exit status",
+            "Produce machine-readable output and signal invalid input to the calling shell."
+        ],
+        [
+            "php-web-servers-and-fpm",
+            "Trace a PHP request through Apache or FastCGI",
+            "Identify document roots, PHP handler boundaries and readiness checks in a deployment."
+        ]
+    ],
+    "advanced": {
+        "A fiber starts, suspends with 7, then resumes with 5 and doubles the resumed value. What are the three observable values?": "start returns 7, resume returns null because execution terminates, and getReturn returns 10. Fibers supply cooperative control transfer. Scheduling asynchronous I/O still needs an event loop or another coordination layer."
+    },
+    "ready": [
+        "Which value is printed and what does resume return?",
+        "A fiber starts, suspends with 7, then resumes with 5 and doubles the resumed value. What are the three observable values?",
+        "How do you handle failure during a resumed operation?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Which value is printed and what does resume return?",
+            "label": "Fibers, suspension and worker lifetimes in practice",
+            "walkthrough": [
+                "The program prints 10. The terminating resume returns null. The suspended expression receives 5, so the function returns twice that value. Read a terminated Fiber result with getReturn.",
+                "Wrapping a blocking database call in a Fiber still occupies the executing thread while that call waits."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Choosing an approach",
+            "purpose": "PHP 8.1 or later. Trace a worker that pauses to obtain an external result. No event loop is installed. What is the difference between a Fiber and an OS thread?",
+            "language": "php",
+            "content": "$f = new Fiber(fn() => 2 * Fiber::suspend(7)); $out = $f->start(); $resumed = $f->resume(5); echo $f->getReturn();",
+            "walkthrough": [
+                "CPU-heavy code without suspension prevents peers in the same event loop from progressing.",
+                "What does start return in the example? The value 7 passed to suspend reaches the caller of start."
+            ],
+            "expectedResult": "Fibers cooperate by suspending explicitly. The OS can schedule threads independently.",
+            "run": "guided",
+            "trap": "Wrapping a blocking database call in a Fiber still occupies the executing thread while that call waits."
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "PHP 8.1 or later. Trace a worker that pauses to obtain an external result. No event loop is installed. How would you overlap two network requests?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "An ordinary blocking client prevents the loop from dispatching other ready work. Test with two controlled delayed endpoints.",
+                "Why can two suspended jobs observe the wrong tenant? Their stacks are separate but static fields and shared services remain process-wide."
+            ],
+            "expectedResult": "Start nonblocking requests, register readiness with an event loop and suspend each task until its operation is ready.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which value is printed and what does resume return?",
+            "hint": "Wrapping a blocking database call in a Fiber still occupies the executing thread while that call waits.",
+            "answer": "The program prints 10. The terminating resume returns null. The suspended expression receives 5, so the function returns twice that value. Read a terminated Fiber result with getReturn.",
+            "context": "PHP 8.1 or later. Trace a worker that pauses to obtain an external result. No event loop is installed.",
+            "evidence": "$f = new Fiber(fn() => 2 * Fiber::suspend(7)); $out = $f->start(); $resumed = $f->resume(5); echo $f->getReturn();",
+            "language": "php"
+        },
+        {
+            "task": "How do you handle failure during a resumed operation?",
+            "hint": "Their stacks are separate but static fields and shared services remain process-wide.",
+            "answer": "Handle the exception around resume and put resource cleanup in a finally block inside the task. Define cancellation and timeouts at the scheduler boundary. Verify that a failed job releases its connection and a subsequent job can proceed.",
+            "context": "PHP 8.1 or later. Trace a worker that pauses to obtain an external result. No event loop is installed.",
+            "evidence": "$f = new Fiber(fn() => 2 * Fiber::suspend(7)); $out = $f->start(); $resumed = $f->resume(5); echo $f->getReturn();",
+            "language": "php"
+        }
+    ],
+    "points": [
+        "The program prints 10.",
+        "The terminating resume returns null.",
+        "The suspended expression receives 5, so the function returns twice that value."
+    ]
+}

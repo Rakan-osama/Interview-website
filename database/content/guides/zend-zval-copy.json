@@ -1,0 +1,98 @@
+{
+    "source": "supplemental:zend-zval-copy",
+    "intro": "A copied PHP array and the objects referenced from it can have different sharing behavior.",
+    "prerequisite": "Check the active PHP version, execution context and loaded extensions before drawing conclusions from a local experiment. CLI and web workers can start with different settings.",
+    "previous": [
+        "php-configuration-and-lifecycle",
+        "Review Inspect PHP configuration across SAPIs"
+    ],
+    "related": [
+        [
+            "php-configuration-and-lifecycle",
+            "Inspect PHP configuration across SAPIs",
+            "Distinguish CLI, web and long-running process settings and their reload boundaries."
+        ],
+        [
+            "php-web-servers-and-fpm",
+            "Trace a PHP request through Apache or FastCGI",
+            "Identify document roots, PHP handler boundaries and readiness checks in a deployment."
+        ],
+        [
+            "php-cli-streams-and-status",
+            "Use CLI streams and an exit status",
+            "Produce machine-readable output and signal invalid input to the calling shell."
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "Choose immutable values or an explicit copy policy for mutable nested graphs."
+    },
+    "ready": [
+        "Predict when array updates become visible through another variable.",
+        "Why can an object mutation leak through the copy?",
+        "Will replacing the entire object entry in the copied array affect the original entry?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Predict when array updates become visible through another variable.",
+            "label": "Zend Engine zvals and copy-on-write in practice",
+            "walkthrough": [
+                "The Zend Engine represents a PHP value in a zval.",
+                "Array values may share a reference-counted backing store until a write separates them.",
+                "A PHP reference explicitly aliases the variable."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "Scalar element",
+            "purpose": "Copy an array containing an integer and update the copy.",
+            "language": "text",
+            "content": "A write can separate shared array storage.",
+            "expectedResult": "The original scalar remains unchanged.",
+            "walkthrough": [
+                "The copied array can now hold a different value.",
+                "A write can separate shared array storage."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "Nested object",
+            "purpose": "Both arrays contain the same object handle.",
+            "language": "text",
+            "content": "Copying the outer array does not clone its objects.",
+            "expectedResult": "Changing an object property is visible through both arrays.",
+            "walkthrough": [
+                "Both entries still identify the same object.",
+                "Complete line 6 so the program produces the target output. Predict when array updates become visible through another variable. Restore the statement on line 6 and trace its effect on the result. The Zend Engine represents a PHP value in a zval."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 6 so the program produces the target output. Predict when array updates become visible through another variable.",
+            "code": "<?php\n$first = [1];\n$copy = $first;\n$alias =& $first;\n$alias[] = 2;\n/* TODO: restore the missing statement */",
+            "expected": "[[1,2],[1]]",
+            "hint": "Array values may share a reference-counted backing store until a write separates them.",
+            "answer": "Restore the statement on line 6 and trace its effect on the result. The Zend Engine represents a PHP value in a zval.",
+            "solution": "<?php\n$first = [1];\n$copy = $first;\n$alias =& $first;\n$alias[] = 2;\necho json_encode([$first, $copy]);"
+        },
+        {
+            "task": "Will replacing the entire object entry in the copied array affect the original entry?",
+            "hint": "Choose immutable values or an explicit copy policy for mutable nested graphs.",
+            "answer": "No for ordinary array entries. Replacing an entry differs from mutating the shared object."
+        },
+        {
+            "task": "Why can an object mutation leak through the copy?",
+            "hint": "A write can separate shared array storage.",
+            "answer": "Both arrays can hold the same object handle. Replace that element with an independent object or design immutable values when updates must be isolated."
+        }
+    ],
+    "points": [
+        "A write can separate shared array storage.",
+        "Copying the outer array does not clone its objects.",
+        "Check the active PHP version, execution context and loaded extensions before drawing conclusions from a local experiment. CLI and web workers can start with different settings."
+    ]
+}

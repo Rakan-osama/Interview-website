@@ -1,0 +1,90 @@
+{
+    "source": "supplemental:xdebug-breakpoints-and-profiling",
+    "intro": "Debugging follows a particular path. Profiling accounts for where a whole workload spends time.",
+    "prerequisite": "Check the active PHP version, execution context and loaded extensions before drawing conclusions from a local experiment. CLI and web workers can start with different settings.",
+    "previous": [
+        "php-runtime-fibers",
+        "Review Fibers, suspension and worker lifetimes"
+    ],
+    "related": [
+        [
+            "php-cli-streams-and-status",
+            "Use CLI streams and an exit status",
+            "Produce machine-readable output and signal invalid input to the calling shell."
+        ],
+        [
+            "php-web-servers-and-fpm",
+            "Trace a PHP request through Apache or FastCGI",
+            "Identify document roots, PHP handler boundaries and readiness checks in a deployment."
+        ],
+        [
+            "php-configuration-and-lifecycle",
+            "Inspect PHP configuration across SAPIs",
+            "Distinguish CLI, web and long-running process settings and their reload boundaries."
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "Repeat timing without instrumentation to check the real improvement."
+    },
+    "ready": [
+        "Use a breakpoint for state inspection and a triggered profile for call costs.",
+        "Which tool fits a correct but slow report?",
+        "A report spends 4 seconds in 400 repeated fetches. What should you measure after batching?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Use a breakpoint for state inspection and a triggered profile for call costs.",
+            "label": "Choose Xdebug debugging or profiling in practice",
+            "walkthrough": [
+                "Xdebug mode controls which capabilities are active.",
+                "Step debugging pauses at selected code and reveals control flow and local values.",
+                "Profiling records call costs for later analysis."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "Wrong discount",
+            "purpose": "A premium customer gets the ordinary price.",
+            "language": "text",
+            "content": "Pause at the point where the pricing branch is selected.",
+            "expectedResult": "Inspect the tier and the branch taken.",
+            "walkthrough": [
+                "Compare the observed value with the input before stepping into the calculator.",
+                "Pause at the point where the pricing branch is selected."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "Slow export",
+            "purpose": "Three hundred lookups each take 8 ms.",
+            "language": "text",
+            "content": "Aggregate repeated costs before ranking functions.",
+            "expectedResult": "Lookups contribute about 2.4 seconds of serial time.",
+            "walkthrough": [
+                "A single fast call can dominate an entire workload when repeated.",
+                "A report spends 4 seconds in 400 repeated fetches. What should you measure after batching? Compare query count, identical exported rows and total uninstrumented elapsed time."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "A report spends 4 seconds in 400 repeated fetches. What should you measure after batching?",
+            "hint": "Repeat timing without instrumentation to check the real improvement.",
+            "answer": "Compare query count, identical exported rows and total uninstrumented elapsed time."
+        },
+        {
+            "task": "Which tool fits a correct but slow report?",
+            "hint": "Pause at the point where the pricing branch is selected.",
+            "answer": "Profile a representative report, inspect expensive call paths, and measure the result of a change without profiler overhead."
+        }
+    ],
+    "points": [
+        "Pause at the point where the pricing branch is selected.",
+        "Aggregate repeated costs before ranking functions.",
+        "Check the active PHP version, execution context and loaded extensions before drawing conclusions from a local experiment. CLI and web workers can start with different settings."
+    ]
+}

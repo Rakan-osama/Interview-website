@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QHSYXX2QFJ5WK6ZJ7HF",
+    "intro": "A test can miss a branch it never exercises. Static analysis reads code and types so it can report a return mismatch even when CI tests only the normal branch.",
+    "prerequisite": "Check the active PHP version, execution context and loaded extensions before drawing conclusions from a local experiment. CLI and web workers can start with different settings.",
+    "previous": [
+        "opcache-and-processes-4",
+        "Review OPcache and processes"
+    ],
+    "related": [
+        [
+            "php-runtime-fibers",
+            "Fibers, suspension and worker lifetimes",
+            ""
+        ],
+        [
+            "xdebug-breakpoints-and-profiling",
+            "Choose Xdebug debugging or profiling",
+            "Use a breakpoint for state inspection and a triggered profile for call costs."
+        ],
+        [
+            "php-cli-streams-and-status",
+            "Use CLI streams and an exit status",
+            "Produce machine-readable output and signal invalid input to the calling shell."
+        ]
+    ],
+    "advanced": {
+        "Why is returning the string 'missing' from a function typed ?int a defect even if successful lookups work?": "It violates the return type on one branch and can fail at runtime. Return null, check with strict comparison, and run both an analyzer and focused tests for existing, missing and zero-valued keys."
+    },
+    "ready": [
+        "Make the missing-record branch agree with a nullable integer return contract.",
+        "Why is returning the string 'missing' from a function typed ?int a defect even if successful lookups work?",
+        "Why add a runtime test after fixing the static finding?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Make the missing-record branch agree with a nullable integer return contract.",
+            "label": "Static analysis in practice",
+            "walkthrough": [
+                "The initial version prints TypeError for a missing record. The fixed lookup prints null.",
+                "Use the value the declared nullable contract already permits."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What useful issue can the analyzer report?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A new function declares ?string but returns false when a certain feature flag is disabled. The existing tests only run with the flag enabled.",
+            "walkthrough": [
+                "It can compare declared and inferred return types without running that branch.",
+                "Consider the alternative “The exact production request volume”. Static analysis does not measure workload.",
+                "How should a baseline be used during adoption? Record existing findings while blocking new ones and reducing the old list. The baseline supports gradual progress without ignoring all future findings."
+            ],
+            "expectedResult": "An incompatible return in the disabled branch",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "If the disabled branch returns null, does it fit ?string?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Nullable string admits string or null.",
+                "Consider the alternative “No, it admits only true or false”. Booleans do not define this declaration."
+            ],
+            "expectedResult": "Yes",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 7 so the program produces the target output. Make the missing-record branch agree with a nullable integer return contract.",
+            "code": "<?php\ndeclare(strict_types=1);\n\n/** @param array<string,int> $map */\nfunction lookupId(array $map, string $name): ?int\n{\n    /* TODO: restore the missing statement */\n}\n\n$map = ['note' => 4, 'zero' => 0];\nforeach (['note', 'unknown', 'zero'] as $name) {\n    echo json_encode(lookupId($map, $name), JSON_THROW_ON_ERROR), PHP_EOL;\n}\n",
+            "expected": "4\nnull\n0",
+            "hint": "Use the value the declared nullable contract already permits.",
+            "answer": "Restore the statement on line 7 and trace its effect on the result. The initial version prints TypeError for a missing record. The fixed lookup prints null.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\n/** @param array<string,int> $map */\nfunction lookupId(array $map, string $name): ?int\n{\n    return $map[$name] ?? null;\n}\n\n$map = ['note' => 4, 'zero' => 0];\nforeach (['note', 'unknown', 'zero'] as $name) {\n    echo json_encode(lookupId($map, $name), JSON_THROW_ON_ERROR), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "Why add a runtime test after fixing the static finding?",
+            "hint": "Use the value the declared nullable contract already permits.",
+            "answer": "To prove the intended disabled-feature behavior, including its meaning to callers A type-compatible result could still be semantically wrong.",
+            "options": [
+                [
+                    "To prove the intended disabled-feature behavior, including its meaning to callers",
+                    true,
+                    "A type-compatible result could still be semantically wrong."
+                ],
+                [
+                    "Because analysis changes application output",
+                    false,
+                    "Analysis reports issues without executing the feature."
+                ],
+                [
+                    "Only to make the file longer",
+                    false,
+                    "The test should exercise a meaningful boundary."
+                ]
+            ],
+            "context": "A new function declares ?string but returns false when a certain feature flag is disabled. The existing tests only run with the flag enabled."
+        },
+        {
+            "task": "A finder declares ?int. On a missing record, should the test assert 0, null, or false?",
+            "hint": "Nullable string admits string or null.",
+            "answer": "Assert null. Zero is an integer and can be a real result under a different contract.",
+            "context": "A new function declares ?string but returns false when a certain feature flag is disabled. The existing tests only run with the flag enabled."
+        }
+    ],
+    "points": [
+        "Run static analysis in CI with accurate types and a managed baseline, progressively reducing suppressions.",
+        "It can catch inconsistent returns, nullability and invalid calls across unexecuted paths.",
+        "Keep behavioral, integration and concurrency tests because analysis cannot prove business correctness or external system behavior."
+    ]
+}

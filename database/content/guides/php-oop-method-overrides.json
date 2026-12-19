@@ -1,0 +1,118 @@
+{
+    "source": "01M8WEC391H9RZGFDXQNJ1BMQ5",
+    "intro": "Inheritance lets a PHP subclass extend a parent type and inherit accessible behavior. Use it for a genuine specialization whose objects can satisfy the parent contract in every caller.",
+    "prerequisite": "List the legal states and observable operations before choosing visibility or inheritance. Test what another caller can do through the public contract.",
+    "previous": [
+        "what-is-abstraction-0",
+        "Review Abstraction"
+    ],
+    "related": [
+        [
+            "runtime-polymorphism-8",
+            "Polymorphism",
+            "Render a mixed batch through interchangeable formatters without branching on concrete class names."
+        ],
+        [
+            "oop-solid-1-exam",
+            "Object-Oriented Programming Exam",
+            "Explain how visibility, immutable state and interface substitution preserve a caller’s contract."
+        ],
+        [
+            "what-is-abstraction-0",
+            "Abstraction",
+            "Translate carrier-specific status codes into outcomes that a checkout service can act on."
+        ]
+    ],
+    "advanced": {
+        "How can a credit invoice change its prefix while preserving the standard zero-padded identifier?": "Centralize formatting in the parent and override a narrow prefix hook. Keep parent initialization intact when a child introduces its own constructor. Use composition if format rules need independent variation."
+    },
+    "ready": [
+        "Extend the invoice label while retaining the parent formatter’s identifier and padding rules.",
+        "How can a credit invoice change its prefix while preserving the standard zero-padded identifier?",
+        "Why could protected format(int $id) in SpecialReport fail?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Extend the invoice label while retaining the parent formatter’s identifier and padding rules.",
+            "label": "Inheritance in practice",
+            "walkthrough": [
+                "The child specializes the prefix. The parent retains the identity and the formatting rule.",
+                "A subclass fits when it is a valid kind of the parent and the shared workflow is stable. When shipping fees or formats vary independently, pass in a collaborator. That lets features vary independently and avoids a class per combination."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "How should SpecialReport reuse the existing formatting?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Report::format(int $id): string is public. SpecialReport extends Report and replaces format with a public override. Report also declares a final protected method named prefix.",
+            "walkthrough": [
+                "That explicitly invokes the base implementation.",
+                "Consider the alternative “Call $this->format($id) inside the override with the same inputs.”. That reaches the override again and recurses.",
+                "Can the child replace the protected prefix method? No. Its final declaration forbids overriding. Visibility controls access, while final prevents replacement."
+            ],
+            "expectedResult": "Call parent::format($id) and append its qualifier.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What does #[Override] detect if the parent format method is removed?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The attribute makes that mistake an error.",
+                "Consider the alternative “The child’s formatted result is too short.”. The attribute does not inspect output."
+            ],
+            "expectedResult": "The child declaration no longer overrides an inherited method.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 8. Extend the invoice label while retaining the parent formatter’s identifier and padding rules.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nabstract class Invoice\n{\n    public function __construct(private int $id)\n    {\n        if (false /* replace this condition */) {\n            throw new InvalidArgumentException('Invalid invoice ID');\n        }\n    }\n\n    final public function label(): string\n    {\n        return sprintf('%s-%06d', $this->prefix(), $this->id);\n    }\n\n    abstract protected function prefix(): string;\n}\n\nfinal class SaleInvoice extends Invoice\n{\n    protected function prefix(): string { return 'IN'; }\n}\n\nfinal class CreditInvoice extends Invoice\n{\n    public function __construct(int $id, private string $reason)\n    {\n        parent::__construct($id);\n    }\n\n    protected function prefix(): string { return 'CR'; }\n}\n\nforeach ([new SaleInvoice(37), new CreditInvoice(37, 'Returned item')] as $invoice) {\n    echo $invoice->label(), PHP_EOL;\n}\ntry {\n    new CreditInvoice(0, 'Returned item');\n} catch (InvalidArgumentException $error) {\n    echo $error->getMessage(), PHP_EOL;\n}\n",
+            "expected": "IN-000037\nCR-000037\nInvalid invoice ID",
+            "hint": "A subclass fits when it is a valid kind of the parent and the shared workflow is stable. When shipping fees or formats vary independently, pass in a collaborator. That lets features vary independently and avoids a class per combination.",
+            "answer": "The original condition is $id < 1. The child specializes the prefix. The parent retains the identity and the formatting rule.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nabstract class Invoice\n{\n    public function __construct(private int $id)\n    {\n        if ($id < 1) {\n            throw new InvalidArgumentException('Invalid invoice ID');\n        }\n    }\n\n    final public function label(): string\n    {\n        return sprintf('%s-%06d', $this->prefix(), $this->id);\n    }\n\n    abstract protected function prefix(): string;\n}\n\nfinal class SaleInvoice extends Invoice\n{\n    protected function prefix(): string { return 'IN'; }\n}\n\nfinal class CreditInvoice extends Invoice\n{\n    public function __construct(int $id, private string $reason)\n    {\n        parent::__construct($id);\n    }\n\n    protected function prefix(): string { return 'CR'; }\n}\n\nforeach ([new SaleInvoice(37), new CreditInvoice(37, 'Returned item')] as $invoice) {\n    echo $invoice->label(), PHP_EOL;\n}\ntry {\n    new CreditInvoice(0, 'Returned item');\n} catch (InvalidArgumentException $error) {\n    echo $error->getMessage(), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "Why could protected format(int $id) in SpecialReport fail?",
+            "hint": "A subclass fits when it is a valid kind of the parent and the shared workflow is stable. When shipping fees or formats vary independently, pass in a collaborator. That lets features vary independently and avoids a class per combination.",
+            "answer": "It narrows the inherited public method’s visibility. Callers must still be able to use the public contract.",
+            "options": [
+                [
+                    "It narrows the inherited public method’s visibility.",
+                    true,
+                    "Callers must still be able to use the public contract."
+                ],
+                [
+                    "All protected methods are forbidden in subclasses.",
+                    false,
+                    "A child can declare protected methods within the relevant visibility rules."
+                ],
+                [
+                    "The method has an int parameter.",
+                    false,
+                    "The parameter agrees with the original."
+                ]
+            ],
+            "context": "Report::format(int $id): string is public. SpecialReport extends Report and replaces format with a public override. Report also declares a final protected method named prefix."
+        },
+        {
+            "task": "Review this inheritance choice and propose an extension point or a collaborator.",
+            "hint": "The attribute makes that mistake an error.",
+            "answer": "Identify file format and export limits as independent axes of variation. Keep the shared export workflow and put varying decisions behind formatter and limit collaborators. Test both formats under each limit and assert the common export guarantees in every combination.",
+            "context": "A report needs JSON and CSV formatting. Reports also need standard or premium export limits. The proposal adds four report subclasses and overrides export() in each."
+        }
+    ],
+    "points": [
+        "Run a parent-contract test against every subclass.",
+        "Verify required results, accepted inputs and failure behavior, plus the one behavior that the subclass is allowed to customize.",
+        "A public method may be called from outside the object, and a protected member is available inside the family."
+    ]
+}

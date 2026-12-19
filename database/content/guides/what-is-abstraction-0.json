@@ -1,0 +1,120 @@
+{
+    "source": "01M7K34QB68K0FBNKPC1XK5JW0",
+    "intro": "Abstraction exposes the behavior the caller needs while keeping implementation details behind a useful boundary. A PHP interface documents operations and types. The contract also describes outcomes and failure behavior that method signatures cannot express.",
+    "prerequisite": "List the legal states and observable operations before choosing visibility or inheritance. Test what another caller can do through the public contract.",
+    "previous": [
+        "encapsulation-and-invariants-3",
+        "Review Encapsulation"
+    ],
+    "related": [
+        [
+            "php-oop-method-overrides",
+            "Inheritance",
+            "Extend the invoice label while retaining the parent formatter’s identifier and padding rules."
+        ],
+        [
+            "runtime-polymorphism-8",
+            "Polymorphism",
+            "Render a mixed batch through interchangeable formatters without branching on concrete class names."
+        ],
+        [
+            "oop-solid-1-exam",
+            "Object-Oriented Programming Exam",
+            "Explain how visibility, immutable state and interface substitution preserve a caller’s contract."
+        ]
+    ],
+    "advanced": {
+        "Where should a checkout service learn that a carrier represents capacity with code C01?": "Teach that detail to the carrier adapter. Keep checkout decisions expressed in stable outcomes and test unknown codes, including when a vendor quietly adds a new value."
+    },
+    "ready": [
+        "Translate carrier-specific status codes into outcomes that a checkout service can act on.",
+        "Where should a checkout service learn that a carrier represents capacity with code C01?",
+        "When can an unknown code be returned as a named unknown state?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Translate carrier-specific status codes into outcomes that a checkout service can act on.",
+            "label": "Abstraction in practice",
+            "walkthrough": [
+                "The checkout function sees a decision. Provider payloads and network behavior stay behind the contract.",
+                "A method returning bool still needs a definition for true and false. An ambiguous timeout deserves its own outcome when the provider may have committed. Test the same contract with a fake and with the concrete adapter, including invalid input and failure cases."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What information should a caller of status($id) need?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "php",
+            "content": "$dashboard = $repository->getRawRow($id); // status_code uses D for done and Q for queued",
+            "walkthrough": [
+                "The abstraction exposes meaning while hiding storage encoding.",
+                "Consider the alternative “The raw column names of every adapter”. That couples all callers to storage.",
+                "If a new adapter uses numeric codes, where should that translation occur? In the new adapter or its mapper. The public status contract can stay stable."
+            ],
+            "expectedResult": "The possible domain status values",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "The old adapter returns a row with status_code D. What should the stable status API expose?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It translates the old storage representation to the domain term.",
+                "Consider the alternative “D”. That would expose the adapter encoding."
+            ],
+            "expectedResult": "done",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 40 so the program produces the target output. Translate carrier-specific status codes into outcomes that a checkout service can act on.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nenum Availability\n{\n    case Available;\n    case Unavailable;\n    case NeedsReview;\n}\n\ninterface CarrierStatus\n{\n    public function availability(): Availability;\n}\n\nfinal class CarrierCode implements CarrierStatus\n{\n    public function __construct(private string $code) {}\n\n    public function availability(): Availability\n    {\n        return match ($this->code) {\n            'C01' => Availability::Available,\n            'C02' => Availability::Unavailable,\n            default => Availability::NeedsReview,\n        };\n    }\n}\n\nfunction checkoutMessage(CarrierStatus $carrier): string\n{\n    return match ($carrier->availability()) {\n        Availability::Available => 'Offer delivery',\n        Availability::Unavailable => 'Offer pickup',\n        Availability::NeedsReview => 'Check delivery availability',\n    };\n}\n\nforeach (['C01', 'C02', 'C99'] as $code) {\n    /* TODO: restore the missing statement */\n}\n",
+            "expected": "Offer delivery\nOffer pickup\nCheck delivery availability",
+            "hint": "A method returning bool still needs a definition for true and false. An ambiguous timeout deserves its own outcome when the provider may have committed. Test the same contract with a fake and with the concrete adapter, including invalid input and failure cases.",
+            "answer": "Restore the statement on line 40 and trace its effect on the result. The checkout function sees a decision. Provider payloads and network behavior stay behind the contract.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nenum Availability\n{\n    case Available;\n    case Unavailable;\n    case NeedsReview;\n}\n\ninterface CarrierStatus\n{\n    public function availability(): Availability;\n}\n\nfinal class CarrierCode implements CarrierStatus\n{\n    public function __construct(private string $code) {}\n\n    public function availability(): Availability\n    {\n        return match ($this->code) {\n            'C01' => Availability::Available,\n            'C02' => Availability::Unavailable,\n            default => Availability::NeedsReview,\n        };\n    }\n}\n\nfunction checkoutMessage(CarrierStatus $carrier): string\n{\n    return match ($carrier->availability()) {\n        Availability::Available => 'Offer delivery',\n        Availability::Unavailable => 'Offer pickup',\n        Availability::NeedsReview => 'Check delivery availability',\n    };\n}\n\nforeach (['C01', 'C02', 'C99'] as $code) {\n    echo checkoutMessage(new CarrierCode($code)), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "When can an unknown code be returned as a named unknown state?",
+            "hint": "A method returning bool still needs a definition for true and false. An ambiguous timeout deserves its own outcome when the provider may have committed. Test the same contract with a fake and with the concrete adapter, including invalid input and failure cases.",
+            "answer": "When the public contract documents that outcome Callers can handle a defined alternative predictably.",
+            "options": [
+                [
+                    "When the public contract documents that outcome",
+                    true,
+                    "Callers can handle a defined alternative predictably."
+                ],
+                [
+                    "Whenever errors should disappear",
+                    false,
+                    "An unknown code may still require diagnostics."
+                ],
+                [
+                    "Only after making the field public",
+                    false,
+                    "Visibility is unrelated to the mapping decision."
+                ]
+            ],
+            "context": "",
+            "evidence": "$dashboard = $repository->getRawRow($id); // status_code uses D for done and Q for queued",
+            "language": "php"
+        },
+        {
+            "task": "Propose an abstraction for calculating delivery quotes and describe the behavior callers can expect.",
+            "hint": "It translates the old storage representation to the domain term.",
+            "answer": "Define a quote operation around checkout inputs and outcomes with explicit currency and precision. Translate carrier-specific fields inside the implementation and keep diagnostics separate from decisions. Use contract tests for a normal quote, unsupported delivery, and a temporary service error.",
+            "context": "Checkout reads carrier response fields rateCents, statusCode, and requestId. It must show an amount or give a clear unavailable result."
+        }
+    ],
+    "points": [
+        "Use it when callers need a shared role across implementations or the boundary needs explicit substitution.",
+        "A stable single implementation may need only a clear public method.",
+        "Checkout needs an outcome it can use to decide whether to issue a receipt."
+    ]
+}
