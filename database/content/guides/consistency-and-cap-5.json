@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QGE53TEVJHVY2QQ9HTW",
+    "intro": "During a network partition, nodes cannot always coordinate. A distributed read/write service cannot promise both a linearizable result and a successful response from all non-failing nodes for every operation under that partition.",
+    "prerequisite": "Estimate peak arrivals and sustainable throughput separately. Trace the first growing queue and decide which work can be delayed, rejected or served from a cache.",
+    "previous": [
+        "backpressure-4",
+        "Review Backpressure"
+    ],
+    "related": [
+        [
+            "file-upload-architecture-6",
+            "File upload architecture",
+            "Design the states from upload intent through verified availability for user documents."
+        ],
+        [
+            "service-boundaries-7",
+            "Service boundaries",
+            "Choose a reversible first step for an independently growing report workload."
+        ],
+        [
+            "microservice-service-ownership",
+            "Assess a proposed microservice boundary",
+            "Evaluate service data ownership, network failure and deployment autonomy."
+        ]
+    ],
+    "advanced": {
+        "Should the isolated region accept an account deduction and serve the public catalogue?": "Keep deductions on the authoritative side or return an explicit temporary failure. A public catalogue can serve a stale snapshot if the API permits it and indicates freshness where needed. CAP availability is a formal response guarantee under the assumed failure model.",
+        "Verification": "Specify the degraded behavior for quota writes and help reads. Route quota writes to authoritative coordination and decline or explicitly defer when it cannot be reached. Serve help snapshots only within a defined staleness policy and publish clear degraded outcomes."
+    },
+    "ready": [
+        "Choose explicit degraded behavior for a credit-limit write and a public catalogue read.",
+        "Should the isolated region accept an account deduction and serve the public catalogue?",
+        "Why does eventual reconciliation not make stale quota decisions linearizable?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose explicit degraded behavior for a credit-limit write and a public catalogue read.",
+            "label": "Consistency and CAP in practice",
+            "walkthrough": [
+                "Do not confirm an uncertain credit write. Serve catalogue snapshots only under the documented staleness policy.",
+                "Ask what can go wrong if each operation sees only an old value."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which operation needs a strong current-state decision?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Two site regions cannot communicate. One site updates a finite quota. The other receives a quota-changing request and a help-center read.",
+            "walkthrough": [
+                "Independent acceptance against old state could exceed the invariant.",
+                "Consider the alternative “Reading an explicitly stale-tolerant help page”. That operation can use its documented freshness budget.",
+                "How should the disconnected site respond if it cannot coordinate the quota change? Reject or defer without falsely promising a committed change. It protects the invariant rather than acknowledging uncertain work as complete."
+            ],
+            "expectedResult": "Changing the finite quota",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "If a stale-tolerant help page has a valid local snapshot, can it be served?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "That operation trades strict freshness for responsiveness.",
+                "Consider the alternative “No, no route can respond during any partition”. Different operations may choose different degraded behavior."
+            ],
+            "expectedResult": "Yes, within its documented degraded policy",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why does eventual reconciliation not make stale quota decisions linearizable?",
+            "hint": "Ask what can go wrong if each operation sees only an old value.",
+            "answer": "Clients may already have observed incompatible results during the partition Later convergence does not change the earlier history.",
+            "options": [
+                [
+                    "Clients may already have observed incompatible results during the partition",
+                    true,
+                    "Later convergence does not change the earlier history."
+                ],
+                [
+                    "Reconciliation cannot ever update remote data",
+                    false,
+                    "Remote data can converge after communication returns."
+                ],
+                [
+                    "Linearizability concerns only latency",
+                    false,
+                    "It concerns observable ordering and consistency."
+                ]
+            ],
+            "context": "Two site regions cannot communicate. One site updates a finite quota. The other receives a quota-changing request and a help-center read."
+        },
+        {
+            "task": "The authoritative credit service is unreachable. What should happen to a credit-limit write and a cached public catalogue read?",
+            "hint": "That operation trades strict freshness for responsiveness.",
+            "answer": "Reject or defer the write because its rule cannot be checked. Serve the cached catalogue within its stated freshness policy.",
+            "context": "Two site regions cannot communicate. One site updates a finite quota. The other receives a quota-changing request and a help-center read."
+        }
+    ],
+    "points": [
+        "Under a network partition, a distributed service cannot guarantee both linearizable consistency and availability for every request.",
+        "Decide per operation: payments may reject or defer uncertain writes, while a catalog may tolerate stale reads.",
+        "State the partition model, user-visible behavior and recovery/reconciliation plan."
+    ]
+}

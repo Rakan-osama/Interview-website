@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QGM6CJZ4SD556PW1PCM",
+    "intro": "A service boundary changes deployment, ownership and failure handling. A module boundary can clarify who owns data and behavior before a network and operational boundary is added.",
+    "prerequisite": "Estimate peak arrivals and sustainable throughput separately. Trace the first growing queue and decide which work can be delayed, rejected or served from a cache.",
+    "previous": [
+        "file-upload-architecture-6",
+        "Review File upload architecture"
+    ],
+    "related": [
+        [
+            "microservice-service-ownership",
+            "Assess a proposed microservice boundary",
+            "Evaluate service data ownership, network failure and deployment autonomy."
+        ],
+        [
+            "video-notification-fanout",
+            "Video notification fan-out",
+            "Design delivery for a channel with two million subscribers."
+        ],
+        [
+            "url-shortener-design",
+            "URL shortener and redirect caching",
+            "Size the redirect path and design revocation."
+        ]
+    ],
+    "advanced": {
+        "Reports saturate application CPU. What should the team try before splitting orders and billing?": "Measure report CPU and response size, then isolate expensive report work behind its existing module boundary or cap its concurrency. Keep the shared local order and billing transaction while it serves the required consistency. Design a separate service only if evidence supports independent ownership or deployment.",
+        "Verification": "Propose an incremental design and one evidence-based trigger for making it a service. Move notification execution to its own worker pool behind a stable intent contract, then measure. Consider service extraction if independent deployment or ownership becomes a recurring, demonstrated constraint that worker scaling cannot solve."
+    },
+    "ready": [
+        "Choose a reversible first step for an independently growing report workload.",
+        "Reports saturate application CPU. What should the team try before splitting orders and billing?",
+        "What is an added cost if the subsystem becomes a separate service?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose a reversible first step for an independently growing report workload.",
+            "label": "Service boundaries in practice",
+            "walkthrough": [
+                "Start with an explicit report module and separately scaled workers, then reassess extraction against measured goals.",
+                "Identify which dependency or scaling problem would actually be solved by splitting all three services now."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What evidence supports separating execution first?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A notification subsystem has a different scaling profile, but shares a release with the commerce app. There is no current need for independent data ownership.",
+            "walkthrough": [
+                "Independent workers can address that pressure with less coordination change.",
+                "Consider the alternative “Every module must have a remote API”. Modules can have local boundaries.",
+                "Which boundary should be made explicit first? The notification intent contract and its owner. Stable inputs and owned outcomes support either local or remote execution."
+            ],
+            "expectedResult": "Notification runtime load grows independently of commerce web traffic",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "Peak load is solved by a separately scaled worker and independent deployment is still unnecessary. What is the sensible next decision?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The measured problem is addressed without additional topology.",
+                "Consider the alternative “Split every module anyway”. There is no new evidence justifying the cost."
+            ],
+            "expectedResult": "Keep the successful boundary and revisit extraction when requirements change",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What is an added cost if the subsystem becomes a separate service?",
+            "hint": "Identify which dependency or scaling problem would actually be solved by splitting all three services now.",
+            "answer": "Network failure handling and distributed deployment coordination Cross-process dependencies can fail and evolve independently.",
+            "options": [
+                [
+                    "Network failure handling and distributed deployment coordination",
+                    true,
+                    "Cross-process dependencies can fail and evolve independently."
+                ],
+                [
+                    "Guaranteed elimination of integration tests",
+                    false,
+                    "Contracts need even more explicit verification."
+                ],
+                [
+                    "No need for shared observability",
+                    false,
+                    "Distributed changes benefit from better correlation."
+                ]
+            ],
+            "context": "A notification subsystem has a different scaling profile, but shares a release with the commerce app. There is no current need for independent data ownership."
+        },
+        {
+            "task": "At equal report throughput, which two measurements show moving reports out of web workers actually helped?",
+            "hint": "The measured problem is addressed without additional topology.",
+            "answer": "Measure the web endpoint’s tail latency and report completion throughput. Improved page latency with a falling completion rate would not establish improvement.",
+            "context": "A notification subsystem has a different scaling profile, but shares a release with the commerce app. There is no current need for independent data ownership."
+        }
+    ],
+    "points": [
+        "Start with a modular monolith and explicit domain boundaries unless independent scaling, ownership or deployment needs justify extraction.",
+        "Measure bottlenecks, define data ownership and contracts, and budget for observability, retries and distributed consistency.",
+        "Extract one bounded capability with a reversible migration rather than splitting every model."
+    ]
+}

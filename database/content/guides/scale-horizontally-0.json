@@ -1,0 +1,107 @@
+{
+    "source": "01M7K34QFYTWRANXMJTPH81V71",
+    "intro": "Horizontal scaling adds interchangeable application instances. Requests can reach different instances, so the state a later request depends on needs a shared home.",
+    "prerequisite": "Estimate peak arrivals and sustainable throughput separately. Trace the first growing queue and decide which work can be delayed, rejected or served from a cache.",
+    "related": [
+        [
+            "reliable-queues-1",
+            "Reliable queues",
+            "Generate at most one invoice per order even if a job is delivered twice."
+        ],
+        [
+            "read-replicas-2",
+            "Read replicas",
+            "Read a just-written setting from the primary while keeping stale-tolerant catalogue reads on the replica."
+        ],
+        [
+            "database-partitioning-3",
+            "Database partitioning",
+            "Recommend an approach for range-based retention while leaving cross-customer writes on the existing database."
+        ]
+    ],
+    "advanced": {
+        "What breaks when the next cart request reaches another server, and how would you verify the fix?": "Move session state to an accessible store with consistent application key configuration, and keep invoices in accessible private storage. Switch servers during an authenticated cart and download test. Add application capacity after measuring the saturated tier.",
+        "Verification": "Sketch how to move from one app instance to three without losing state. Move request session state and generated files to shared services, retain stable references, and configure each instance the same way. Test cross-node requests and worker replacement before ramping traffic."
+    },
+    "ready": [
+        "Make the cart and invoice download survive routing to a different application instance.",
+        "What breaks when the next cart request reaches another server, and how would you verify the fix?",
+        "What should a scale test observe beyond app CPU?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Make the cart and invoice download survive routing to a different application instance.",
+            "label": "Scale horizontally in practice",
+            "walkthrough": [
+                "Any healthy application instance reads the same session and finds the same invoice metadata.",
+                "List the data that must survive routing to another instance or replacing a worker."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Why can a valid download be missing on two instances?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An export API appends report metadata to a database but keeps the generated file on local disk. A load balancer distributes download requests across three replaceable app instances.",
+            "walkthrough": [
+                "Shared metadata does not make local files shared.",
+                "Consider the alternative “The database identifier changes with every node”. The scenario says metadata is already shared.",
+                "Where should generated files live? In shared durable storage addressed by a stable object reference. Each healthy instance can retrieve the same object."
+            ],
+            "expectedResult": "The file bytes exist only on the instance that wrote them",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "Instance A is replaced after its export completes. What should happen to a properly persisted export?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Durable shared storage survives replacing an app node.",
+                "Consider the alternative “It must be regenerated for every download”. The output is already persisted."
+            ],
+            "expectedResult": "It stays available through another healthy instance",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should a scale test observe beyond app CPU?",
+            "hint": "List the data that must survive routing to another instance or replacing a worker.",
+            "answer": "Downstream pool waits and completed work Extra application concurrency can saturate shared dependencies.",
+            "options": [
+                [
+                    "Downstream pool waits and completed work",
+                    true,
+                    "Extra application concurrency can saturate shared dependencies."
+                ],
+                [
+                    "Only the number of instance names",
+                    false,
+                    "Instance count does not prove throughput."
+                ],
+                [
+                    "Whether instance A remains permanently selected",
+                    false,
+                    "That hides portability instead of proving it."
+                ]
+            ],
+            "context": "An export API appends report metadata to a database but keeps the generated file on local disk. A load balancer distributes download requests across three replaceable app instances."
+        },
+        {
+            "task": "A user adds an item on app instance A. The next request is routed to B with the same session. What should the integration test assert?",
+            "hint": "Durable shared storage survives replacing an app node.",
+            "answer": "Instance B returns the same item under the same cart identity. Force the requests onto different instances so sticky routing cannot hide local state.",
+            "context": "An export API appends report metadata to a database but keeps the generated file on local disk. A load balancer distributes download requests across three replaceable app instances."
+        }
+    ],
+    "points": [
+        "Use a load balancer and stateless app instances, shared Redis sessions/cache and object storage for uploads.",
+        "Run independent queue workers, coordinate scheduler execution, share secrets safely and monitor database capacity, p95 latency, errors and queue lag before adding replicas or other complexity.",
+        "Any healthy application instance reads the same session and finds the same invoice metadata."
+    ]
+}

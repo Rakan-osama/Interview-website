@@ -1,0 +1,118 @@
+{
+    "source": "01M99N0Y3N8SCS5YDKMGQXZT2R",
+    "intro": "Choose design patterns for a fulfillment service with interchangeable algorithms, vendor APIs, protected data, and asynchronous work. Justify the simplest fit and verify its behavior.",
+    "prerequisite": "Name the change the design must absorb. Compare the current implementation with the smallest alternative that isolates that change, including how many callers would need edits.",
+    "previous": [
+        "repository-trade-offs-3",
+        "Review Repository"
+    ],
+    "related": [
+        [
+            "repository-trade-offs-3",
+            "Repository",
+            "Return only the requested account?s unpaid invoices and preserve scope in every repository implementation."
+        ],
+        [
+            "chain-of-responsibility",
+            "Chain of Responsibility",
+            "Route a support request to its first eligible handler and make unmatched requests visible."
+        ],
+        [
+            "state",
+            "State",
+            "Keep delivery terminal and reject or safely absorb a repeated shipping event."
+        ]
+    ],
+    "advanced": {
+        "An export action accepts one contract. A vendor exposes a different interface. You also need to count export attempts. Which changes belong in separate objects?": "Translate the vendor interface in an adapter. Let the caller supply the format strategy through the export contract. Wrap the chosen implementation in a decorator to observe calls and preserve output and errors.",
+        "Verification": "Describe where Observer and Decorator belong and how you would test duplicates and errors. Use a committed event with independent observers for analytics and email, and define replay identity where needed. Wrap the gateway using its existing interface, delegate once per call, and keep caller results and exceptions intact. Test repeated event delivery and one timing record per attempted call, including a failed gateway operation."
+    },
+    "ready": [
+        "Choose how to vary export formats, adapt a foreign interface and record operations without changing callers.",
+        "An export action accepts one contract. A vendor exposes a different interface. You also need to count export attempts. Which changes belong in separate objects?",
+        "Which choices fit the two behaviors?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Choose how to vary export formats, adapt a foreign interface and record operations without changing callers.",
+            "label": "Design Patterns Exam in practice",
+            "walkthrough": [
+                "Each answer should connect the design choice to evidence from its scenario.",
+                "A pattern or principle name alone gives the reviewer no evidence about the design."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which combination addresses both concerns?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "PDF and CSV exporters share validation steps and each supplies a writer. The export specification has grouped optional filters and requires at least one selected field.",
+            "walkthrough": [
+                "The first variation is product creation by creator subtype. The second is incremental setup of one product.",
+                "Consider the alternative “Builder alone for every writer and the common export workflow.”. Configuring a specification does not provide the creator extension point.",
+                "Where do Adapter and Facade belong? Adapt the carrier to the quote contract and place workflow coordination behind a fulfillment facade. Adapter translates one contract. Facade presents a cohesive workflow across collaborating components."
+            ],
+            "expectedResult": "Factory Method for selecting the writer within the export workflow and Builder for the validated specification.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which structure models both pieces?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "An HTTP request goes through identity and tenant checks before it can enqueue CancelShipment for execution.",
+            "walkthrough": [
+                "The chain can short-circuit before enqueueing. The command represents the business intent the handler executes.",
+                "Consider the alternative “An event named CancelShipment that assumes shipping was cancelled.”. The business action may still be rejected. The input is a request to act."
+            ],
+            "expectedResult": "An ordered responsibility chain for the entry checks, and a command for the cancellation request.",
+            "run": "guided"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 13 so the program produces the target output. Choose how to vary export formats, adapt a foreign interface and record operations without changing callers.",
+            "code": "<?php\ndeclare(strict_types=1);\n\ninterface ExportFormat\n{\n    public function encode(array $row): string;\n}\n\nfinal class JsonExport implements ExportFormat\n{\n    public function encode(array $row): string\n    {\n        /* TODO: restore the missing statement */\n    }\n}\n\nfinal class RecordingExport implements ExportFormat\n{\n    private int $attempts = 0;\n\n    public function __construct(private ExportFormat $inner) {}\n\n    public function encode(array $row): string\n    {\n        $this->attempts++;\n\n        return $this->inner->encode($row);\n    }\n\n    public function attempts(): int\n    {\n        return $this->attempts;\n    }\n}\n\n$export = new RecordingExport(new JsonExport());\necho $export->encode(['title' => 'Quarterly report']), PHP_EOL;\necho 'Attempts: ', $export->attempts(), PHP_EOL;\n",
+            "expected": "{\"title\":\"Quarterly report\"}\nAttempts: 1",
+            "hint": "A pattern or principle name alone gives the reviewer no evidence about the design.",
+            "answer": "Restore the statement on line 13 and trace its effect on the result. Each answer should connect the design choice to evidence from its scenario.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\ninterface ExportFormat\n{\n    public function encode(array $row): string;\n}\n\nfinal class JsonExport implements ExportFormat\n{\n    public function encode(array $row): string\n    {\n        return json_encode($row, JSON_THROW_ON_ERROR);\n    }\n}\n\nfinal class RecordingExport implements ExportFormat\n{\n    private int $attempts = 0;\n\n    public function __construct(private ExportFormat $inner) {}\n\n    public function encode(array $row): string\n    {\n        $this->attempts++;\n\n        return $this->inner->encode($row);\n    }\n\n    public function attempts(): int\n    {\n        return $this->attempts;\n    }\n}\n\n$export = new RecordingExport(new JsonExport());\necho $export->encode(['title' => 'Quarterly report']), PHP_EOL;\necho 'Attempts: ', $export->attempts(), PHP_EOL;\n"
+        },
+        {
+            "task": "Which choices fit the two behaviors?",
+            "hint": "A pattern or principle name alone gives the reviewer no evidence about the design.",
+            "answer": "Strategy for the selected formula and State for the lifecycle action. Formula selection comes from outside. Guarded phases govern shipping behavior.",
+            "options": [
+                [
+                    "Strategy for the selected formula and State for the lifecycle action.",
+                    true,
+                    "Formula selection comes from outside. Guarded phases govern shipping behavior."
+                ],
+                [
+                    "State for both, because the rate choice is passed as input.",
+                    false,
+                    "Policy selection alone does not imply a managed lifecycle transition."
+                ],
+                [
+                    "Strategy for both, choosing a new shipment object on every retry.",
+                    false,
+                    "That does not protect the existing shipment state and its transition rules."
+                ]
+            ],
+            "context": "A caller chooses a shipping rate formula. An order's ship() action changes behavior after payment, shipment and delivery."
+        },
+        {
+            "task": "Propose a domain access contract and a proxy. Which rules belong in each?",
+            "hint": "The chain can short-circuit before enqueueing. The command represents the business intent the handler executes.",
+            "answer": "Define a Repository operation for an active agreement scoped to an account, with explicit missing and ordering semantics as applicable. Use a protection or lazy proxy to validate authority before establishing a costly storage client. Verify retrieval scope against two accounts and assert a forbidden request triggers zero initialization or reads.",
+            "context": "An invoicing workflow retrieves active agreements for the authenticated account. Access is forbidden for contractors, and the storage client is costly to initialize."
+        }
+    ],
+    "points": [
+        "Choose or assemble a product through a clear construction boundary.",
+        "Control the contract and responsibility of collaborating objects.",
+        "Organize algorithms, commands, events and lifecycle changes."
+    ]
+}

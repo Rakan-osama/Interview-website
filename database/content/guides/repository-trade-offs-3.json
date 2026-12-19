@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QFEW5S7BTTE6T02K2A6",
+    "intro": "Repository provides a domain-oriented interface for retrieving and storing entities or aggregates. It can isolate persistence details when a domain workflow benefits from stable access semantics.",
+    "prerequisite": "Name the change the design must absorb. Compare the current implementation with the smallest alternative that isolates that change, including how many callers would need edits.",
+    "previous": [
+        "chain-of-responsibility",
+        "Review Chain of Responsibility"
+    ],
+    "related": [
+        [
+            "design-patterns-7-exam",
+            "Design Patterns Exam",
+            "Choose how to vary export formats, adapt a foreign interface and record operations without changing callers."
+        ],
+        [
+            "chain-of-responsibility",
+            "Chain of Responsibility",
+            "Route a support request to its first eligible handler and make unmatched requests visible."
+        ],
+        [
+            "state",
+            "State",
+            "Keep delivery terminal and reject or safely absorb a repeated shipping event."
+        ]
+    ],
+    "advanced": {
+        "When does an unpaid-invoice repository justify a layer over Eloquent?": "Use it when a durable business-level query contract or multiple backing stores justify the boundary. Test account filtering and paid-state rules across implementations. If a model query is sufficient, the additional layer may provide little benefit.",
+        "Verification": "Repair the unpaid-invoice repository so every result belongs to the requested account. Account 1 receives invoice IDs 12 and 23, account 2 receives ID 19, and account 3 receives an empty list."
+    },
+    "ready": [
+        "Return only the requested account?s unpaid invoices and preserve scope in every repository implementation.",
+        "When does an unpaid-invoice repository justify a layer over Eloquent?",
+        "What should a repository test validate?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Return only the requested account?s unpaid invoices and preserve scope in every repository implementation.",
+            "label": "Repository in practice",
+            "walkthrough": [
+                "The use case receives domain results through a common interface. A SQL implementation must use matching scope and semantics.",
+                "Specify missing records, sort order, transactional guarantees and any scope rules. Ensure the database implementation and test substitute agree. Use integration tests for query behavior and tests of the real transaction boundary."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What is a useful shared abstraction here?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A scheduler, API, and exporter need pending subscriptions strictly scoped to the current account and sorted by renewal date. Existing code repeats its predicate in each caller.",
+            "walkthrough": [
+                "This centralizes rules that must remain consistent.",
+                "Consider the alternative “One wrapper for every ORM method”. Generic wrappers do not express the policy.",
+                "Which dependency can most straightforwardly remain a direct ORM call? A simple single-use application query with no repeated domain policy. The extra abstraction would contribute little there."
+            ],
+            "expectedResult": "A named pending-renewals query with the business scope and ordering",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "Account 4 has pending rows A and C and one settled row, while account 7 has pending B. What should this query return for 4?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The query filters both account and pending state.",
+                "Consider the alternative “A, B, and C”. That mixes two accounts."
+            ],
+            "expectedResult": "A and C in renewal order",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should a repository test validate?",
+            "hint": "Specify missing records, sort order, transactional guarantees and any scope rules. Ensure the database implementation and test substitute agree. Use integration tests for query behavior and tests of the real transaction boundary.",
+            "answer": "Behavior against seeded records and stable public results The test should prove scope and ordering, not only delegated method calls.",
+            "options": [
+                [
+                    "Behavior against seeded records and stable public results",
+                    true,
+                    "The test should prove scope and ordering, not only delegated method calls."
+                ],
+                [
+                    "The exact whitespace of generated SQL only",
+                    false,
+                    "Formatting does not prove its result."
+                ],
+                [
+                    "Public access to every ORM table",
+                    false,
+                    "The shared query should keep a bounded purpose."
+                ]
+            ],
+            "context": "A scheduler, API, and exporter need pending subscriptions strictly scoped to the current account and sorted by renewal date. Existing code repeats its predicate in each caller."
+        },
+        {
+            "task": "Choose an access boundary for each request and give a verification case.",
+            "hint": "The query filters both account and pending state.",
+            "answer": "Use a direct scoped query for presentation-oriented product pagination when it stays simple. Provide a billing-focused lookup with explicit account, active status and missing-record behavior. Test two accounts with identical local identifiers and verify the billing result always belongs to the requesting account.",
+            "context": "An admin page filters and paginates product rows. A billing workflow must fetch the active billing agreement for a customer and use it without loading another customer's agreement."
+        }
+    ],
+    "points": [
+        "Use a direct query when the access is simple, framework-specific and has no meaningful domain boundary.",
+        "Keep tenant scoping and verification explicit.",
+        "An unpaidInvoiceIdsForAccount operation names which invoices a use case needs and can enforce the scope at the persistence boundary."
+    ]
+}

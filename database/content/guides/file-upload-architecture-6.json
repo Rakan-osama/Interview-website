@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QGHF8EK9AA3AZ9CWTXZ",
+    "intro": "Direct upload moves file bytes from the client to object storage. The application still owns the intent, authorization, and decision about when an uploaded object can be used.",
+    "prerequisite": "Estimate peak arrivals and sustainable throughput separately. Trace the first growing queue and decide which work can be delayed, rejected or served from a cache.",
+    "previous": [
+        "consistency-and-cap-5",
+        "Review Consistency and CAP"
+    ],
+    "related": [
+        [
+            "service-boundaries-7",
+            "Service boundaries",
+            "Choose a reversible first step for an independently growing report workload."
+        ],
+        [
+            "microservice-service-ownership",
+            "Assess a proposed microservice boundary",
+            "Evaluate service data ownership, network failure and deployment autonomy."
+        ],
+        [
+            "video-notification-fanout",
+            "Video notification fan-out",
+            "Design delivery for a channel with two million subscribers."
+        ]
+    ],
+    "advanced": {
+        "When is an uploaded document ready to associate with a private record?": "Authorize intent and create a pending record. Verify completion, check size and content against policy, quarantine where needed, then finalize the association. Protect access and expire abandoned uploads. A transfer URL says nothing about the final file's validity.",
+        "Verification": "Describe the endpoint responsibilities without routing every file byte through the application. Authorize the intent, assign an object reference, and issue a scoped upload grant. When completion is reported, validate against the stored intent and actual object, then scan and approve as required. Keep downloads independently authorized."
+    },
+    "ready": [
+        "Design the states from upload intent through verified availability for user documents.",
+        "When is an uploaded document ready to associate with a private record?",
+        "When should a record point to a usable attachment?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Design the states from upload intent through verified availability for user documents.",
+            "label": "File upload architecture in practice",
+            "walkthrough": [
+                "An object becomes usable only after the owned intent, upload, and verification steps have succeeded.",
+                "Find the state transition that occurs before the upload is actually verified."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What should be persisted before sending the upload grant?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A private records app plans direct attachment uploads. At issue time the application knows the record owner and storage object key. Approval requires actual object verification.",
+            "walkthrough": [
+                "Completion can be reconciled to an authoritative expected upload.",
+                "Consider the alternative “An approval flag that is already true”. Issuing the grant does not establish verification.",
+                "What does a presigned upload grant prove once issued? The holder can perform its scoped operation within the grant’s constraints. It does not demonstrate that the operation happened or the content is safe."
+            ],
+            "expectedResult": "The authorized pending intent and server-owned object reference",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "The client never sends file bytes. What state should the intent remain in until expiry or cleanup?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "There is no stored object to approve.",
+                "Consider the alternative “Verified”. Verification cannot succeed without a valid object."
+            ],
+            "expectedResult": "Pending",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "When should a record point to a usable attachment?",
+            "hint": "Find the state transition that occurs before the upload is actually verified.",
+            "answer": "After verifying the object and passing the required approval checks Availability follows evidence rather than the client’s claim.",
+            "options": [
+                [
+                    "After verifying the object and passing the required approval checks",
+                    true,
+                    "Availability follows evidence rather than the client’s claim."
+                ],
+                [
+                    "Immediately when the upload grant is issued",
+                    false,
+                    "That is still a pending intent."
+                ],
+                [
+                    "Only after every unrelated upload finishes",
+                    false,
+                    "Each intent has its own verification state."
+                ]
+            ],
+            "context": "A private records app plans direct attachment uploads. At issue time the application knows the record owner and storage object key. Approval requires actual object verification."
+        },
+        {
+            "task": "A file has been uploaded and scanning is still pending. Should the download endpoint return its file bytes or a download link?",
+            "hint": "There is no stored object to approve.",
+            "answer": "Neither should be available before the file is verified. Assert the public or authorized download path does not expose the pending object.",
+            "context": "A private records app plans direct attachment uploads. At issue time the application knows the record owner and storage object key. Approval requires actual object verification."
+        }
+    ],
+    "points": [
+        "Authorize an upload intent, issue a short-lived scoped signed URL and upload directly to object storage.",
+        "Validate final object size/type and ownership, scan or quarantine where required and store metadata separately.",
+        "Limit quotas, protect private downloads and clean up abandoned uploads."
+    ]
+}

@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QG7BB1B9SNYV3DWH2K7",
+    "intro": "Replicas, table partitions, and shards address different bottlenecks. Use the observed workload to choose which physical layout is worth testing.",
+    "prerequisite": "Estimate peak arrivals and sustainable throughput separately. Trace the first growing queue and decide which work can be delayed, rejected or served from a cache.",
+    "previous": [
+        "read-replicas-2",
+        "Review Read replicas"
+    ],
+    "related": [
+        [
+            "backpressure-4",
+            "Backpressure",
+            "Choose an admission rate and overload response that lets the queue drain while protecting accepted work."
+        ],
+        [
+            "consistency-and-cap-5",
+            "Consistency and CAP",
+            "Choose explicit degraded behavior for a credit-limit write and a public catalogue read."
+        ],
+        [
+            "file-upload-architecture-6",
+            "File upload architecture",
+            "Design the states from upload intent through verified availability for user documents."
+        ]
+    ],
+    "advanced": {
+        "Does a monthly retention bottleneck justify sharding customers across database servers?": "Try date-range partitioning on the existing engine if date-aligned retention and pruning fit the measured workload. Rehearse migration, date routing, retention and locks in a copy. Plan global keys and backup recovery before detaching or deleting old partitions.",
+        "Verification": "Propose an experiment and state when you would choose a replica instead. Prototype monthly partitions and compare plans and retention operations. If read traffic rather than retention dominates and permits stale reads, benchmark a replica against that separate requirement."
+    },
+    "ready": [
+        "Recommend an approach for range-based retention while leaving cross-customer writes on the existing database.",
+        "Does a monthly retention bottleneck justify sharding customers across database servers?",
+        "What would justify revisiting sharding later?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Recommend an approach for range-based retention while leaving cross-customer writes on the existing database.",
+            "label": "Database partitioning in practice",
+            "walkthrough": [
+                "Test partitions on event_date for the time-aligned workload before considering a more distributed write architecture.",
+                "Identify the cost driving this investigation and the key the workload already uses."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which approach most directly matches the time-based purge?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A large audit table is queried for the most recent day and purged by calendar month. Another team proposes tenant sharding solely to speed the monthly purge.",
+            "walkthrough": [
+                "The expired ranges can align with physical partitions.",
+                "Consider the alternative “Tenant sharding alone”. Time ranges may still span all tenant shards.",
+                "What must the query do for date pruning to be useful? Use predicates the planner can relate to partition boundaries. Otherwise more partitions may still need examination."
+            ],
+            "expectedResult": "Range partitioning by the date used for retention",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "A query only touches this month’s range and the planner prunes the old partitions. Which work should fall?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The optimizer can skip partitions outside the predicate range.",
+                "Consider the alternative “Authorizing the user at the API layer”. Partitioning does not change authentication or authorization."
+            ],
+            "expectedResult": "Scanning rows in older partitions",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What would justify revisiting sharding later?",
+            "hint": "Identify the cost driving this investigation and the key the workload already uses.",
+            "answer": "A measured need to distribute write capacity or data ownership beyond one database Sharding brings cross-shard costs and needs a concrete reason.",
+            "options": [
+                [
+                    "A measured need to distribute write capacity or data ownership beyond one database",
+                    true,
+                    "Sharding brings cross-shard costs and needs a concrete reason."
+                ],
+                [
+                    "A naming preference for tables",
+                    false,
+                    "Names do not justify topology changes."
+                ],
+                [
+                    "One modest read slowdown without measurements",
+                    false,
+                    "Investigate the actual source of the slowdown first."
+                ]
+            ],
+            "context": "A large audit table is queried for the most recent day and purged by calendar month. Another team proposes tenant sharding solely to speed the monthly purge."
+        },
+        {
+            "task": "The operation drops the partition for January. Which two fixture rows should you inspect immediately afterward?",
+            "hint": "The optimizer can skip partitions outside the predicate range.",
+            "answer": "Assert January’s expired row is gone and a row in February’s retained partition still exists.",
+            "context": "A large audit table is queried for the most recent day and purged by calendar month. Another team proposes tenant sharding solely to speed the monthly purge."
+        }
+    ],
+    "points": [
+        "Replicas can offload suitable reads with lag trade-offs; partitioning can aid pruning and retention for aligned queries; sharding distributes data and write load across independent databases.",
+        "Measure first and account for routing, cross-shard joins/transactions, hot keys and operational cost before adding complexity.",
+        "Test partitions on event_date for the time-aligned workload before considering a more distributed write architecture."
+    ]
+}

@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QG4FSCBVGD7V0ZDA8KS",
+    "intro": "A replica can serve an older committed value while it catches up. Choose the read source based on what the user needs to observe in that operation.",
+    "prerequisite": "Estimate peak arrivals and sustainable throughput separately. Trace the first growing queue and decide which work can be delayed, rejected or served from a cache.",
+    "previous": [
+        "reliable-queues-1",
+        "Review Reliable queues"
+    ],
+    "related": [
+        [
+            "database-partitioning-3",
+            "Database partitioning",
+            "Recommend an approach for range-based retention while leaving cross-customer writes on the existing database."
+        ],
+        [
+            "backpressure-4",
+            "Backpressure",
+            "Choose an admission rate and overload response that lets the queue drain while protecting accepted work."
+        ],
+        [
+            "consistency-and-cap-5",
+            "Consistency and CAP",
+            "Choose explicit degraded behavior for a credit-limit write and a public catalogue read."
+        ]
+    ],
+    "advanced": {
+        "Where should a page read the preference just saved by the same user?": "Read the writer or use a proven causal mechanism until that write is visible. Stale-tolerant catalogue reads can use a replica. Define the behavior for both same-request and later requests, and test under injected lag."
+    },
+    "ready": [
+        "Read a just-written setting from the primary while keeping stale-tolerant catalogue reads on the replica.",
+        "Where should a page read the preference just saved by the same user?",
+        "What reads are good replica candidates here?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Read a just-written setting from the primary while keeping stale-tolerant catalogue reads on the replica.",
+            "label": "Read replicas in practice",
+            "walkthrough": [
+                "The initial version shows old-after-save. The corrected version shows new-after-save.",
+                "Let the caller state whether this read must observe the authoritative change."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which source should the immediate confirmation read use if it must show the change?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A user changes a profile setting, gets a success response, and opens settings via a second HTTP request. The secondary database still has the old value.",
+            "walkthrough": [
+                "The user needs a freshness guarantee for this operation.",
+                "Consider the alternative “Any replica chosen without measuring lag”. It may not have applied the recent change.",
+                "Does Laravel sticky guarantee the same primary routing for the second independent request? No, the built-in behavior is scoped to the request cycle. A cross-request guarantee needs another policy."
+            ],
+            "expectedResult": "The primary or a replica proven caught up to the required version",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "The primary stores v4 while a replica still has v3. What can a standard read sent to that replica return?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It uses the replica state currently available.",
+                "Consider the alternative “Always v4”. The replica has not yet caught up."
+            ],
+            "expectedResult": "v3",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 8 so the program produces the target output. Read a just-written setting from the primary while keeping stale-tolerant catalogue reads on the replica.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction preference(array $writer, array $reader, string $key, bool $requiresFresh): ?string\n{\n    $source = $requiresFresh ? $writer : $reader;\n\n    /* TODO: restore the missing statement */\n}\n\n$writer = ['setting' => 'new', 'catalogue' => 'latest'];\n$reader = ['setting' => 'old', 'catalogue' => 'previous'];\necho preference($writer, $reader, 'setting', true), PHP_EOL;\necho preference($writer, $reader, 'catalogue', false), PHP_EOL;\n",
+            "expected": "new\nprevious",
+            "hint": "Let the caller state whether this read must observe the authoritative change.",
+            "answer": "Restore the statement on line 8 and trace its effect on the result. The initial version shows old-after-save. The corrected version shows new-after-save.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction preference(array $writer, array $reader, string $key, bool $requiresFresh): ?string\n{\n    $source = $requiresFresh ? $writer : $reader;\n\n    return $source[$key] ?? null;\n}\n\n$writer = ['setting' => 'new', 'catalogue' => 'latest'];\n$reader = ['setting' => 'old', 'catalogue' => 'previous'];\necho preference($writer, $reader, 'setting', true), PHP_EOL;\necho preference($writer, $reader, 'catalogue', false), PHP_EOL;\n"
+        },
+        {
+            "task": "What reads are good replica candidates here?",
+            "hint": "Let the caller state whether this read must observe the authoritative change.",
+            "answer": "Views whose product contract tolerates bounded staleness Replica use should follow the semantics of the read.",
+            "options": [
+                [
+                    "Views whose product contract tolerates bounded staleness",
+                    true,
+                    "Replica use should follow the semantics of the read."
+                ],
+                [
+                    "Every read immediately following a successful write",
+                    false,
+                    "Some of those need read-after-write guarantees."
+                ],
+                [
+                    "Queries that require performing a write",
+                    false,
+                    "Reads and writes have distinct routing needs."
+                ]
+            ],
+            "context": "A user changes a profile setting, gets a success response, and opens settings via a second HTTP request. The secondary database still has the old value."
+        },
+        {
+            "task": "A settings write changes old to new while the replica still holds old. The same user reads immediately. Which result must they receive?",
+            "hint": "It uses the replica state currently available.",
+            "answer": "They must see new. Keep the replica deliberately behind in the fixture to verify the consistency policy rather than replication speed.",
+            "context": "A user changes a profile setting, gets a success response, and opens settings via a second HTTP request. The secondary database still has the old value."
+        }
+    ],
+    "points": [
+        "Replication lag causes stale reads.",
+        "Route consistency-sensitive reads to the primary; Laravel sticky reads can help within the same request after a write, but do not guarantee consistency across subsequent requests.",
+        "Monitor lag and design an explicit read-after-write policy; replicas do not scale writes."
+    ]
+}

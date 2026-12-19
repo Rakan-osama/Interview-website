@@ -1,0 +1,110 @@
+{
+    "source": "01M7K34QG1XZ7VNWR8EZT9TDG5",
+    "intro": "A retrying queue may deliver one job more than once. The business operation needs a durable identity so multiple deliveries do not create multiple results.",
+    "prerequisite": "Estimate peak arrivals and sustainable throughput separately. Trace the first growing queue and decide which work can be delayed, rejected or served from a cache.",
+    "previous": [
+        "scale-horizontally-0",
+        "Review Scale horizontally"
+    ],
+    "related": [
+        [
+            "read-replicas-2",
+            "Read replicas",
+            "Read a just-written setting from the primary while keeping stale-tolerant catalogue reads on the replica."
+        ],
+        [
+            "database-partitioning-3",
+            "Database partitioning",
+            "Recommend an approach for range-based retention while leaving cross-customer writes on the existing database."
+        ],
+        [
+            "backpressure-4",
+            "Backpressure",
+            "Choose an admission rate and overload response that lets the queue drain while protecting accepted work."
+        ]
+    ],
+    "advanced": {
+        "What happens when the worker has recorded an invoice and is terminated before acknowledging work?": "The same job may run again. Reuse the order's durable identity, and let a unique constraint arbitrate writes. Persist the invoice before acknowledgment. Handle separate side effects with a durable workflow and idempotent delivery."
+    },
+    "ready": [
+        "Generate at most one invoice per order even if a job is delivered twice.",
+        "What happens when the worker has recorded an invoice and is terminated before acknowledging work?",
+        "What should happen to repeated transient failures?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Generate at most one invoice per order even if a job is delivered twice.",
+            "label": "Reliable queues in practice",
+            "walkthrough": [
+                "The initial version prints 2. The corrected version prints 1.",
+                "Count logical invoices rather than worker deliveries."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What should identify the business work?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An invoice worker can commit its output and exit before the queue records an acknowledgement. The queue then offers the same order again.",
+            "walkthrough": [
+                "The identity must survive queue redelivery.",
+                "Consider the alternative “A new random value per worker invocation”. That changes on retry.",
+                "Why should the processing timeout be shorter than retry_after in the shown Laravel configuration? A stuck worker should stop before the same job becomes eligible for another worker. This reduces overlapping processing windows."
+            ],
+            "expectedResult": "The stable logical invoice operation for that order",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "The first execution commits its invoice but never acknowledges it. What should delivery two do?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The output already exists for that logical operation.",
+                "Consider the alternative “Generate an independent second invoice”. That duplicates the business outcome."
+            ],
+            "expectedResult": "Find or safely reuse the same committed invoice",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should happen to repeated transient failures?",
+            "hint": "Count logical invoices rather than worker deliveries.",
+            "answer": "Use bounded retries with backoff and expose the unresolved outcome The system can recover without hiding perpetual failures.",
+            "options": [
+                [
+                    "Use bounded retries with backoff and expose the unresolved outcome",
+                    true,
+                    "The system can recover without hiding perpetual failures."
+                ],
+                [
+                    "Retry immediately forever",
+                    false,
+                    "That can overwhelm dependencies."
+                ],
+                [
+                    "Report success when the handler throws",
+                    false,
+                    "That hides unresolved work."
+                ]
+            ],
+            "context": "An invoice worker can commit its output and exit before the queue records an acknowledgement. The queue then offers the same order again."
+        },
+        {
+            "task": "A worker commits the invoice for order 41 and stops before acknowledging the job. The queue delivers it again. How many invoice rows should remain?",
+            "hint": "The output already exists for that logical operation.",
+            "answer": "Exactly one invoice for order 41 remains. The second delivery must find or reuse the durable invoice identity.",
+            "context": "An invoice worker can commit its output and exit before the queue records an acknowledgement. The queue then offers the same order again."
+        }
+    ],
+    "points": [
+        "Make the job idempotent with a persisted unique business key and atomic state changes.",
+        "Configure bounded retries, backoff and timeouts with retry_after longer than processing timeout.",
+        "Track failed jobs and queue lag, alert operators, and use after-commit dispatch or an outbox as needed."
+    ]
+}

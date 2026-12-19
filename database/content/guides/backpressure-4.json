@@ -1,0 +1,119 @@
+{
+    "source": "01M7K34QGB3WJBXBCT0BQTTQE4",
+    "intro": "Backpressure is a signal that tells upstream work to slow down. A queue absorbs bursts temporarily, but sustained arrivals above the processing rate grow a backlog and raise latency.",
+    "prerequisite": "Estimate peak arrivals and sustainable throughput separately. Trace the first growing queue and decide which work can be delayed, rejected or served from a cache.",
+    "previous": [
+        "database-partitioning-3",
+        "Review Database partitioning"
+    ],
+    "related": [
+        [
+            "consistency-and-cap-5",
+            "Consistency and CAP",
+            "Choose explicit degraded behavior for a credit-limit write and a public catalogue read."
+        ],
+        [
+            "file-upload-architecture-6",
+            "File upload architecture",
+            "Design the states from upload intent through verified availability for user documents."
+        ],
+        [
+            "service-boundaries-7",
+            "Service boundaries",
+            "Choose a reversible first step for an independently growing report workload."
+        ]
+    ],
+    "advanced": {
+        "How long does the queue fill under the observed excess rate, and how can it recover?": "With 800 free slots and a net addition of 400 per second, the modeled time to full is two seconds. Admitting 400 per second against 500 completions per second drains 100 per second. Measure queue age and adapt as capacity changes.",
+        "Verification": "The queue grows because arrivals exceed worker throughput. Which rate must admission stay below while draining the backlog? Admission must stay below sustainable processing throughput during the drain. That leaves capacity to process queued work."
+    },
+    "ready": [
+        "Choose an admission rate and overload response that lets the queue drain while protecting accepted work.",
+        "How long does the queue fill under the observed excess rate, and how can it recover?",
+        "Which metric helps distinguish a healthy short burst from stalled accepted work?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Choose an admission rate and overload response that lets the queue drain while protecting accepted work.",
+            "label": "Backpressure in practice",
+            "walkthrough": [
+                "The original policy fills the queue in two seconds. A 450-per-second admission cap drains the initial backlog in 24 seconds if the completion rate stays at 500.",
+                "Compare incoming jobs to successful completions first. Then use the signed difference to calculate how long the available capacity lasts."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What signal most directly tells whether the backlog can drain?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Image rendering: 800 new jobs/second, 400 completed/second, 600 pending, capacity 1,800. Producers retry timed-out calls immediately.",
+            "walkthrough": [
+                "The difference gives the approximate pending growth or drain rate.",
+                "Consider the alternative “Only the number of configured workers”. Some workers may be blocked or failing.",
+                "What should overload handling do when the buffer is near capacity? Limit admissions and tell deferred producers to retry with backoff. That bounds pending work and reduces retry amplification."
+            ],
+            "expectedResult": "Admitted rate compared with successful completion rate",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "At the shown steady rates, how long until the buffer fills?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The 1,200 spare slots are used at 400 jobs per second.",
+                "Consider the alternative “One and a half seconds”. That ignores the 400 jobs completed every second."
+            ],
+            "expectedResult": "Three seconds",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 10 so the program produces the target output. Choose an admission rate and overload response that lets the queue drain while protecting accepted work.",
+            "code": "<?php\ndeclare(strict_types=1);\n\n$pending = 1200;\n$capacity = 2000;\n$arrivals = 900;\n$completions = 500;\n$admitted = 400;\necho 'Seconds to full: ', ($capacity - $pending) / ($arrivals - $completions), PHP_EOL;\n/* TODO: restore the missing statement */\n",
+            "expected": "Seconds to full: 2\nSeconds to drain: 12",
+            "hint": "Compare incoming jobs to successful completions first. Then use the signed difference to calculate how long the available capacity lasts.",
+            "answer": "Restore the statement on line 10 and trace its effect on the result. The original policy fills the queue in two seconds. A 450-per-second admission cap drains the initial backlog in 24 seconds if the completion rate stays at 500.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\n$pending = 1200;\n$capacity = 2000;\n$arrivals = 900;\n$completions = 500;\n$admitted = 400;\necho 'Seconds to full: ', ($capacity - $pending) / ($arrivals - $completions), PHP_EOL;\necho 'Seconds to drain: ', $pending / ($completions - $admitted), PHP_EOL;\n"
+        },
+        {
+            "task": "Which metric helps distinguish a healthy short burst from stalled accepted work?",
+            "hint": "Compare incoming jobs to successful completions first. Then use the signed difference to calculate how long the available capacity lasts.",
+            "answer": "Age of the oldest pending job It reveals whether accepted work is waiting longer even when the total count alone looks modest.",
+            "options": [
+                [
+                    "Age of the oldest pending job",
+                    true,
+                    "It reveals whether accepted work is waiting longer even when the total count alone looks modest."
+                ],
+                [
+                    "The application version string",
+                    false,
+                    "It does not describe queue behavior."
+                ],
+                [
+                    "The largest file name length",
+                    false,
+                    "It does not measure scheduling delay."
+                ]
+            ],
+            "context": "Image rendering: 800 new jobs/second, 400 completed/second, 600 pending, capacity 1,800. Producers retry timed-out calls immediately."
+        },
+        {
+            "task": "During a controlled burst, what two queue observations distinguish useful throttling from dropping work already accepted?",
+            "hint": "The 1,200 spare slots are used at 400 jobs per second.",
+            "answer": "Backlog falls after admission is capped, and every previously accepted job still has a recorded outcome.",
+            "context": "Image rendering: 800 new jobs/second, 400 completed/second, 600 pending, capacity 1,800. Producers retry timed-out calls immediately."
+        }
+    ],
+    "points": [
+        "Bound producer rate and batch sizes, monitor oldest job age and queue depth, and scale workers within downstream capacity.",
+        "Isolate critical queues, apply quotas or admission control and make retries bounded with jitter.",
+        "Avoid adding workers until the database and provider rate limits are understood."
+    ]
+}
