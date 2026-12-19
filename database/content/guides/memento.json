@@ -1,0 +1,118 @@
+{
+    "source": "01M7RMFKTPZ56028WD97HST5XT",
+    "intro": "A Memento captures enough private state to restore an earlier valid value. The caretaker stores the snapshot while the originator controls capturing and restoring it. Copy mutable state or use immutable snapshot values so later edits cannot change earlier history.",
+    "prerequisite": "Name the change the design must absorb. Compare the current implementation with the smallest alternative that isolates that change, including how many callers would need edits.",
+    "previous": [
+        "mediator",
+        "Review Mediator"
+    ],
+    "related": [
+        [
+            "template-method",
+            "Template Method",
+            "Build previews before publishing them regardless of output format."
+        ],
+        [
+            "visitor",
+            "Visitor",
+            "Dispatch text and headings to their correct operation-specific methods."
+        ],
+        [
+            "strategy",
+            "Strategy",
+            "Price a shipment with different delivery policies and make the selected policy explicit at checkout."
+        ]
+    ],
+    "advanced": {
+        "Why can restoring a title alone leave the draft inconsistent?": "The revision is part of this draft's local snapshot. Restore the whole intended state together. Keep external version tokens and auditing outside the rewindable draft state."
+    },
+    "ready": [
+        "Restore the title and local revision of a draft from its saved snapshot.",
+        "Why can restoring a title alone leave the draft inconsistent?",
+        "What risk arises with complex mutable children?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Restore the title and local revision of a draft from its saved snapshot.",
+            "label": "Memento in practice",
+            "walkthrough": [
+                "The initial version restores the title but leaves the revision from a later edit. The corrected version restores both saved values.",
+                "A snapshot represents a coherent known state, not one field selected by the caretaker."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What should normal undo restore?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An editor supports undo of a local draft. Each snapshot follows a specific document revision and includes content and selection. A separate system has already sent a notification after one edit.",
+            "walkthrough": [
+                "Its relevant fields should agree as one coherent state.",
+                "Consider the alternative “Only the most recently edited field for every snapshot”. That can create a combination that never existed.",
+                "What responsibility belongs to the caretaker? Store and select the appropriate snapshot without independently editing it. The originator defines correct capture and restore."
+            ],
+            "expectedResult": "The document state represented by the chosen saved snapshot",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which regression demonstrates complete restoration?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It detects partial snapshots and partial restores.",
+                "Consider the alternative “Only test a content value already equal to the snapshot”. That does not verify actual restoration."
+            ],
+            "expectedResult": "Edit several related fields and restore a prior revision, then compare the complete expected state",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 19 so the program produces the target output. Restore the title and local revision of a draft from its saved snapshot.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfinal readonly class DraftSnapshot\n{\n    public function __construct(public string $title, public int $revision) {}\n}\nfinal class Draft\n{\n    public function __construct(private string $title, private int $revision) {}\n    public function rename(string $title): void { $this->title = $title; $this->revision++; }\n    public function snapshot(): DraftSnapshot { return new DraftSnapshot($this->title, $this->revision); }\n    public function restore(DraftSnapshot $snapshot): void\n    {\n        $this->title = $snapshot->title;\n        $this->revision = $snapshot->revision;\n    }\n}\n/* TODO: restore the missing statement */\n$before = $draft->snapshot();\n$draft->rename('Revised');\n$after = $draft->snapshot();\n$draft->restore($before);\n$restored = $draft->snapshot();\necho json_encode([$before, $after, $restored], JSON_THROW_ON_ERROR), PHP_EOL;",
+            "expected": "[{\"title\":\"Plan\",\"revision\":1},{\"title\":\"Revised\",\"revision\":2},{\"title\":\"Plan\",\"revision\":1}]",
+            "hint": "A snapshot represents a coherent known state, not one field selected by the caretaker.",
+            "answer": "Restore the statement on line 19 and trace its effect on the result. The initial version restores the title but leaves the revision from a later edit. The corrected version restores both saved values.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfinal readonly class DraftSnapshot\n{\n    public function __construct(public string $title, public int $revision) {}\n}\nfinal class Draft\n{\n    public function __construct(private string $title, private int $revision) {}\n    public function rename(string $title): void { $this->title = $title; $this->revision++; }\n    public function snapshot(): DraftSnapshot { return new DraftSnapshot($this->title, $this->revision); }\n    public function restore(DraftSnapshot $snapshot): void\n    {\n        $this->title = $snapshot->title;\n        $this->revision = $snapshot->revision;\n    }\n}\n$draft = new Draft('Plan', 1);\n$before = $draft->snapshot();\n$draft->rename('Revised');\n$after = $draft->snapshot();\n$draft->restore($before);\n$restored = $draft->snapshot();\necho json_encode([$before, $after, $restored], JSON_THROW_ON_ERROR), PHP_EOL;"
+        },
+        {
+            "task": "What risk arises with complex mutable children?",
+            "hint": "A snapshot represents a coherent known state, not one field selected by the caretaker.",
+            "answer": "The snapshot can be changed indirectly through shared references Independent values or copies preserve prior state.",
+            "options": [
+                [
+                    "The snapshot can be changed indirectly through shared references",
+                    true,
+                    "Independent values or copies preserve prior state."
+                ],
+                [
+                    "All copies retain exact separate mutable state by definition",
+                    false,
+                    "Shallow copying does not guarantee child independence."
+                ],
+                [
+                    "Only external callbacks can change them",
+                    false,
+                    "Local shared references can also do so."
+                ]
+            ],
+            "context": "An editor supports undo of a local draft. Each snapshot follows a specific document revision and includes content and selection. A separate system has already sent a notification after one edit."
+        },
+        {
+            "task": "The saved draft is titled May at revision 4. After changing it to June at revision 5, which values should Restore return?",
+            "hint": "It detects partial snapshots and partial restores.",
+            "answer": "May and revision 4. Both fields belong to the saved snapshot.",
+            "context": "An editor supports undo of a local draft. Each snapshot follows a specific document revision and includes content and selection. A separate system has already sent a notification after one edit."
+        }
+    ],
+    "points": [
+        "Capture a draft, rename it and increment its revision.",
+        "Restore both captured fields.",
+        "The revision is part of this draft's local snapshot."
+    ]
+}

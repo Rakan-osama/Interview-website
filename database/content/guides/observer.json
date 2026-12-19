@@ -1,0 +1,118 @@
+{
+    "source": "01M7RMFKTZZ8RHXW870P00GY7X",
+    "intro": "Observer lets a publisher notify registered subscribers when a domain event occurs. Subscribers own their reactions and the publisher can release a new subscriber from knowledge of the original workflow.",
+    "prerequisite": "Name the change the design must absorb. Compare the current implementation with the smallest alternative that isolates that change, including how many callers would need edits.",
+    "previous": [
+        "strategy",
+        "Review Strategy"
+    ],
+    "related": [
+        [
+            "command",
+            "Command",
+            "Dispatch the requested operation with enough immutable input to replay it after a worker restart."
+        ],
+        [
+            "state",
+            "State",
+            "Keep delivery terminal and reject or safely absorb a repeated shipping event."
+        ],
+        [
+            "chain-of-responsibility",
+            "Chain of Responsibility",
+            "Route a support request to its first eligible handler and make unmatched requests visible."
+        ]
+    ],
+    "advanced": {
+        "Should a failed email listener stop the audit subscriber from seeing an issued event?": "For independent work, isolate subscriber failure and make it visible for retry. If a later step requires earlier success, represent the order as a workflow instead. Publish persisted events after commit and use a durable delivery design if losing the notification is unacceptable."
+    },
+    "ready": [
+        "Notify each subscriber once per publication and define how a subscriber failure affects the others.",
+        "Should a failed email listener stop the audit subscriber from seeing an issued event?",
+        "Which addition supports recoverable user messaging?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Notify each subscriber once per publication and define how a subscriber failure affects the others.",
+            "label": "Observer in practice",
+            "walkthrough": [
+                "Both registered listeners react to the same fact, and the publisher does not choose their effects.",
+                "Decide how sync failures propagate or isolate workers for async reactions. At-least-once delivery can repeat events. Use a business or event identity and enforce idempotency where effects need it. Avoid hidden ordering dependencies between independent observers."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which design responsibility belongs to the publisher?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A completed export notifies metrics, audit, and user messaging subscribers. User messaging must retry on independent provider failure. The others should not be missed merely because one callback fails.",
+            "walkthrough": [
+                "Subscribers independently react to that event.",
+                "Consider the alternative “Know how every subscriber stores its own data”. That couples publisher to implementations.",
+                "What does ordinary synchronous Observer fail to guarantee? Durable retry and isolation from subscriber failure. An in-process callback can be interrupted or can throw."
+            ],
+            "expectedResult": "Emit the defined event without owning subscriber-specific work",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "How should one structured regression test fan-out?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A single successful observer is insufficient evidence.",
+                "Consider the alternative “Assert the event occurred without checking listeners”. It cannot detect dropped subscribers."
+            ],
+            "expectedResult": "Publish one event and observe delivery to each expected listener exactly as defined",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 24 so the program produces the target output. Notify each subscriber once per publication and define how a subscriber failure affects the others.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfinal class IssuedEvents\n{\n    private array $listeners = [];\n\n    public function register(string $name, callable $listener): void\n    {\n        $this->listeners[$name] = $listener;\n    }\n\n    public function issued(int $id): array\n    {\n        $failed = [];\n        foreach ($this->listeners as $name => $listener) {\n            try {\n                $listener($id);\n            } catch (RuntimeException $error) {\n                $failed[$name] = $error->getMessage();\n            }\n        }\n\n        /* TODO: restore the missing statement */\n    }\n}\n\n$events = new IssuedEvents();\n$events->register('email', static fn () => throw new RuntimeException('Unavailable'));\n$audit = static function (int $id): void {\n    echo 'audit:', $id, PHP_EOL;\n};\n$events->register('audit', $audit);\n$events->register('audit', $audit);\n$failed = $events->issued(41);\necho 'Failed: ', implode(', ', array_keys($failed)), PHP_EOL;\n",
+            "expected": "audit:41\nFailed: email",
+            "hint": "Decide how sync failures propagate or isolate workers for async reactions. At-least-once delivery can repeat events. Use a business or event identity and enforce idempotency where effects need it. Avoid hidden ordering dependencies between independent observers.",
+            "answer": "Restore the statement on line 24 and trace its effect on the result. Both registered listeners react to the same fact, and the publisher does not choose their effects.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfinal class IssuedEvents\n{\n    private array $listeners = [];\n\n    public function register(string $name, callable $listener): void\n    {\n        $this->listeners[$name] = $listener;\n    }\n\n    public function issued(int $id): array\n    {\n        $failed = [];\n        foreach ($this->listeners as $name => $listener) {\n            try {\n                $listener($id);\n            } catch (RuntimeException $error) {\n                $failed[$name] = $error->getMessage();\n            }\n        }\n\n        return $failed;\n    }\n}\n\n$events = new IssuedEvents();\n$events->register('email', static fn () => throw new RuntimeException('Unavailable'));\n$audit = static function (int $id): void {\n    echo 'audit:', $id, PHP_EOL;\n};\n$events->register('audit', $audit);\n$events->register('audit', $audit);\n$failed = $events->issued(41);\necho 'Failed: ', implode(', ', array_keys($failed)), PHP_EOL;\n"
+        },
+        {
+            "task": "Which addition supports recoverable user messaging?",
+            "hint": "Decide how sync failures propagate or isolate workers for async reactions. At-least-once delivery can repeat events. Use a business or event identity and enforce idempotency where effects need it. Avoid hidden ordering dependencies between independent observers.",
+            "answer": "Durable committed delivery intent and a replay-safe worker It survives process loss and tracks the external effect.",
+            "options": [
+                [
+                    "Durable committed delivery intent and a replay-safe worker",
+                    true,
+                    "It survives process loss and tracks the external effect."
+                ],
+                [
+                    "Put all side effects directly inside the observer registration function",
+                    false,
+                    "Registration behavior is not durable delivery."
+                ],
+                [
+                    "Ignore every failure while marking messages sent",
+                    false,
+                    "This misstates the effect."
+                ]
+            ],
+            "context": "A completed export notifies metrics, audit, and user messaging subscribers. User messaging must retry on independent provider failure. The others should not be missed merely because one callback fails."
+        },
+        {
+            "task": "Design the event and listener boundaries here and verify a crash and retry case.",
+            "hint": "A single successful observer is insufficient evidence.",
+            "answer": "Name one event for the committed fact and describe which data subscribers receive. Persist durable delivery intent in the document transaction and give each consumer an event identity for safe replay. Test rollback, crash after commit, and delivery of the same event twice.",
+            "context": "An issued document triggers delivery and analytics. The document and its issue record are saved in one transaction. The process may stop immediately after commit."
+        }
+    ],
+    "points": [
+        "A listener can start before the write commits if the job is dispatched too early.",
+        "Use an appropriate after-commit or durable delivery mechanism and test rollback.",
+        "After an invoice is issued, an event can inform a receipt listener and an analytics listener."
+    ]
+}

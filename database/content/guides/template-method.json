@@ -1,0 +1,118 @@
+{
+    "source": "01M7RMFKVK4THZANBH2D53W8YB",
+    "intro": "Template Method keeps a workflow sequence in a shared superclass and lets subclasses implement selected steps. Keep invariant steps in the template so customizations do not silently skip prerequisites.",
+    "prerequisite": "Name the change the design must absorb. Compare the current implementation with the smallest alternative that isolates that change, including how many callers would need edits.",
+    "previous": [
+        "memento",
+        "Review Memento"
+    ],
+    "related": [
+        [
+            "visitor",
+            "Visitor",
+            "Dispatch text and headings to their correct operation-specific methods."
+        ],
+        [
+            "strategy",
+            "Strategy",
+            "Price a shipment with different delivery policies and make the selected policy explicit at checkout."
+        ],
+        [
+            "observer",
+            "Observer",
+            "Notify each subscriber once per publication and define how a subscriber failure affects the others."
+        ]
+    ],
+    "advanced": {
+        "Which details should the subclass be allowed to change?": "Let subclasses vary formatting while the base owns normalization, validation and the sequence. Choose composition when callers need to vary several independent workflow steps at runtime."
+    },
+    "ready": [
+        "Build previews before publishing them regardless of output format.",
+        "Which details should the subclass be allowed to change?",
+        "How does Strategy differ in common use?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Build previews before publishing them regardless of output format.",
+            "label": "Template Method in practice",
+            "walkthrough": [
+                "The initial version formats the original padded input. The corrected version formats the normalized output and preserves the shared sequence.",
+                "A preparation step matters only if later steps use its result."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What belongs in the template?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An importer always parses and validates first, then applies vendor-specific transformation, then commits a record. Vendors must not override validation and commit order.",
+            "walkthrough": [
+                "Every subtype retains the workflow contract.",
+                "Consider the alternative “Only vendor-specific field mapping”. That is the variation point.",
+                "Which step is a suitable hook? Vendor-specific transformation of already validated data. It is the intended behavior variation."
+            ],
+            "expectedResult": "The invariant parse, validate, transform, and commit sequence",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What test detects a subclass receiving the wrong data stage?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The correct hook boundary changes the observable output.",
+                "Consider the alternative “Use only one already normalized value”. The starter might pass."
+            ],
+            "expectedResult": "Use input whose parsed or normalized representation differs and check subclass output",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 8 so the program produces the target output. Build previews before publishing them regardless of output format.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nabstract class Preview\n{\n    final public function create(string $input): array\n    {\n        /* TODO: restore the missing statement */\n        $events = ['prepared'];\n        if ($normalized === '') { return ['rejected', '', $events]; }\n        $output = $this->format($normalized);\n        $events[] = 'formatted';\n        $events[] = 'published';\n        return ['ready', $output, $events];\n    }\n    abstract protected function format(string $ready): string;\n}\nfinal class UpperPreview extends Preview\n{\n    protected function format(string $ready): string { return strtoupper($ready); }\n}\nfinal class TextPreview extends Preview\n{\n    protected function format(string $ready): string { return $ready; }\n}\n$upper = new UpperPreview();\n$text = new TextPreview();\necho json_encode($upper->create('  draft  ')), PHP_EOL;\necho json_encode($text->create('  draft  ')), PHP_EOL;\necho json_encode($text->create('  ')), PHP_EOL;",
+            "expected": "[\"ready\",\"DRAFT\",[\"prepared\",\"formatted\",\"published\"]]\n[\"ready\",\"draft\",[\"prepared\",\"formatted\",\"published\"]]\n[\"rejected\",\"\",[\"prepared\"]]",
+            "hint": "A preparation step matters only if later steps use its result.",
+            "answer": "Restore the statement on line 8 and trace its effect on the result. The initial version formats the original padded input. The corrected version formats the normalized output and preserves the shared sequence.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nabstract class Preview\n{\n    final public function create(string $input): array\n    {\n        $normalized = trim($input);\n        $events = ['prepared'];\n        if ($normalized === '') { return ['rejected', '', $events]; }\n        $output = $this->format($normalized);\n        $events[] = 'formatted';\n        $events[] = 'published';\n        return ['ready', $output, $events];\n    }\n    abstract protected function format(string $ready): string;\n}\nfinal class UpperPreview extends Preview\n{\n    protected function format(string $ready): string { return strtoupper($ready); }\n}\nfinal class TextPreview extends Preview\n{\n    protected function format(string $ready): string { return $ready; }\n}\n$upper = new UpperPreview();\n$text = new TextPreview();\necho json_encode($upper->create('  draft  ')), PHP_EOL;\necho json_encode($text->create('  draft  ')), PHP_EOL;\necho json_encode($text->create('  ')), PHP_EOL;"
+        },
+        {
+            "task": "How does Strategy differ in common use?",
+            "hint": "A preparation step matters only if later steps use its result.",
+            "answer": "It typically composes a separate interchangeable calculation rather than overriding steps in a shared algorithm Template Method usually fixes a superclass skeleton.",
+            "options": [
+                [
+                    "It typically composes a separate interchangeable calculation rather than overriding steps in a shared algorithm",
+                    true,
+                    "Template Method usually fixes a superclass skeleton."
+                ],
+                [
+                    "It cannot reuse a common interface",
+                    false,
+                    "Shared algorithm contracts are typical."
+                ],
+                [
+                    "Template Method never allows overriding anything",
+                    false,
+                    "Selected steps are intentionally specialized."
+                ]
+            ],
+            "context": "An importer always parses and validates first, then applies vendor-specific transformation, then commits a record. Vendors must not override validation and commit order."
+        },
+        {
+            "task": "A PDF export starts with no preview. In what order should a spy see preview building and publishing?",
+            "hint": "The correct hook boundary changes the observable output.",
+            "answer": "Build the preview before publishing. The format-specific implementation preserves this workflow.",
+            "context": "An importer always parses and validates first, then applies vendor-specific transformation, then commits a record. Vendors must not override validation and commit order."
+        }
+    ],
+    "points": [
+        "Run two subclasses through the shared template.",
+        "Pass the prepared result to the subtype’s formatting step.",
+        "Let subclasses vary formatting while the base owns normalization, validation and the sequence."
+    ]
+}

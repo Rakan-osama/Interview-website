@@ -1,0 +1,118 @@
+{
+    "source": "01M7RMFKS7KFA1G118MYQMGP20",
+    "intro": "A Mediator coordinates related components so they do not call one another directly. It receives a component event and applies a workflow rule. Keep independent component behavior outside the coordinator.",
+    "prerequisite": "Name the change the design must absorb. Compare the current implementation with the smallest alternative that isolates that change, including how many callers would need edits.",
+    "previous": [
+        "iterator",
+        "Review Iterator"
+    ],
+    "related": [
+        [
+            "memento",
+            "Memento",
+            "Restore the title and local revision of a draft from its saved snapshot."
+        ],
+        [
+            "template-method",
+            "Template Method",
+            "Build previews before publishing them regardless of output format."
+        ],
+        [
+            "visitor",
+            "Visitor",
+            "Dispatch text and headings to their correct operation-specific methods."
+        ]
+    ],
+    "advanced": {
+        "Should the product and terms controls independently enable the submit button?": "Let the mediator recompute the rule after either event. The resulting state is true only when both inputs are true. This is a UI rule. Submit processing still has to validate both inputs on the server."
+    },
+    "ready": [
+        "Derive the form?s submit state from selected products and accepted terms together.",
+        "Should the product and terms controls independently enable the submit button?",
+        "What is a common maintenance risk?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Derive the form?s submit state from selected products and accepted terms together.",
+            "label": "Mediator in practice",
+            "walkthrough": [
+                "The initial version allows submission after either event. The corrected version requires both positive states.",
+                "Each control reports its own state. The combined rule is the mediator’s job."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Where should cross-control decisions live?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A profile dialog has a country field and a region picker. The available regions depend on country. The submit control also depends on region and validation status.",
+            "walkthrough": [
+                "Controls can remain reusable and independent.",
+                "Consider the alternative “Each control calls all other controls directly”. It introduces cross-component coupling.",
+                "What should the country control report? A country-changed event or state through the agreed interface. It need not know each downstream widget."
+            ],
+            "expectedResult": "A focused mediator coordinating control events and related view rules",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test detects stale region after a country change?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The dependency and response are exercised together.",
+                "Consider the alternative “Only test the picker with its initial values”. The cross-control event does not occur."
+            ],
+            "expectedResult": "Select country and region, change country, then assert the old region and submit state are correctly reset",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 12 so the program produces the target output. Derive the form?s submit state from selected products and accepted terms together.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfinal class CheckoutMediator\n{\n    private bool $selected = false;\n    private bool $accepted = false;\n    public function productChanged(bool $selected): void { $this->selected = $selected; }\n    public function termsChanged(bool $accepted): void { $this->accepted = $accepted; }\n    public function canSubmit(): bool { return $this->selected && $this->accepted; }\n}\n/* TODO: restore the missing statement */\n$initial = $form->canSubmit();\n$form->termsChanged(true);\n$termsOnly = $form->canSubmit();\n$form->productChanged(true);\n$both = $form->canSubmit();\n$form->termsChanged(false);\n$productOnly = $form->canSubmit();\necho json_encode([$initial, $termsOnly, $both, $productOnly]), PHP_EOL;",
+            "expected": "[false,false,true,false]",
+            "hint": "Each control reports its own state. The combined rule is the mediator’s job.",
+            "answer": "Restore the statement on line 12 and trace its effect on the result. The initial version allows submission after either event. The corrected version requires both positive states.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfinal class CheckoutMediator\n{\n    private bool $selected = false;\n    private bool $accepted = false;\n    public function productChanged(bool $selected): void { $this->selected = $selected; }\n    public function termsChanged(bool $accepted): void { $this->accepted = $accepted; }\n    public function canSubmit(): bool { return $this->selected && $this->accepted; }\n}\n$form = new CheckoutMediator();\n$initial = $form->canSubmit();\n$form->termsChanged(true);\n$termsOnly = $form->canSubmit();\n$form->productChanged(true);\n$both = $form->canSubmit();\n$form->termsChanged(false);\n$productOnly = $form->canSubmit();\necho json_encode([$initial, $termsOnly, $both, $productOnly]), PHP_EOL;"
+        },
+        {
+            "task": "What is a common maintenance risk?",
+            "hint": "Each control reports its own state. The combined rule is the mediator’s job.",
+            "answer": "A mediator becomes a large owner of unrelated workflows Coordinators still need clear responsibility boundaries.",
+            "options": [
+                [
+                    "A mediator becomes a large owner of unrelated workflows",
+                    true,
+                    "Coordinators still need clear responsibility boundaries."
+                ],
+                [
+                    "Independent components can no longer be unit-tested",
+                    false,
+                    "They can retain narrow testable interfaces."
+                ],
+                [
+                    "Runtime callbacks must never carry values",
+                    false,
+                    "Events often include meaningful state."
+                ]
+            ],
+            "context": "A profile dialog has a country field and a region picker. The available regions depend on country. The submit control also depends on region and validation status."
+        },
+        {
+            "task": "A product is selected while terms remain unchecked. What submit state should the mediator compute?",
+            "hint": "The dependency and response are exercised together.",
+            "answer": "Disabled. Both conditions must hold to enable submission.",
+            "context": "A profile dialog has a country field and a region picker. The available regions depend on country. The submit control also depends on region and validation status."
+        }
+    ],
+    "points": [
+        "Set terms true while no product is selected.",
+        "Require both controls before allowing submission.",
+        "Let the mediator recompute the rule after either event."
+    ]
+}

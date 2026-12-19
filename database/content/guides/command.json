@@ -1,0 +1,118 @@
+{
+    "source": "01M7RMFKQR7VM299SE1BSYA4XP",
+    "intro": "Command represents a request to perform an action as a value or object. A handler or receiver owns execution, so callers can invoke, validate, or route that request consistently.",
+    "prerequisite": "Name the change the design must absorb. Compare the current implementation with the smallest alternative that isolates that change, including how many callers would need edits.",
+    "previous": [
+        "observer",
+        "Review Observer"
+    ],
+    "related": [
+        [
+            "state",
+            "State",
+            "Keep delivery terminal and reject or safely absorb a repeated shipping event."
+        ],
+        [
+            "chain-of-responsibility",
+            "Chain of Responsibility",
+            "Route a support request to its first eligible handler and make unmatched requests visible."
+        ],
+        [
+            "repository-trade-offs-3",
+            "Repository",
+            "Return only the requested account?s unpaid invoices and preserve scope in every repository implementation."
+        ]
+    ],
+    "advanced": {
+        "What should a queued cancellation retain to survive a worker restart?": "Persist a versioned command type, order identifier and appropriate operation or authorization context. Reconstruct only supported types. A real handler must manage authorization and idempotency using durable state and transactional boundaries."
+    },
+    "ready": [
+        "Dispatch the requested operation with enough immutable input to replay it after a worker restart.",
+        "What should a queued cancellation retain to survive a worker restart?",
+        "What protects a real retry that applies a write?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Dispatch the requested operation with enough immutable input to replay it after a worker restart.",
+            "label": "Command in practice",
+            "walkthrough": [
+                "The invoker calls the selected command. Each command owns the representation of the request and its execution contract.",
+                "For queued commands, persist stable identifiers and authorize at the execution boundary when authority can change. Keep the current state guard in the handler and make duplicate submissions safe where required."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which object captures the requested action?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A button creates either an `Archive` or a `Publish` request for a specific record. Both can run later. The worker needs to remain independent of each operation’s receiver details.",
+            "walkthrough": [
+                "It can travel independently of the trigger.",
+                "Consider the alternative “A general UI event with no target identity”. It may lack the information needed later.",
+                "What does the invoker need to know? The command execution contract. Business implementation lives behind the command."
+            ],
+            "expectedResult": "A command with stable action parameters and an execution interface",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What distinguishes this from choosing a Strategy?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A strategy generally supplies an interchangeable algorithm for an ongoing task.",
+                "Consider the alternative “Commands cannot receive values”. The request often includes parameters."
+            ],
+            "expectedResult": "The command represents a requested operation with its inputs and lifecycle",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 16. Dispatch the requested operation with enough immutable input to replay it after a worker restart.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfinal readonly class CancelOrder\n{\n    public function __construct(public int $orderId) {}\n\n    public function serialize(): string\n    {\n        return json_encode(['type' => 'cancel-v1', 'orderId' => $this->orderId], JSON_THROW_ON_ERROR);\n    }\n\n    public static function replay(string $message): self\n    {\n        $data = json_decode($message, true, flags: JSON_THROW_ON_ERROR);\n        if (false /* replace this condition */) {\n            throw new InvalidArgumentException('Unsupported command');\n        }\n\n        return new self($data['orderId']);\n    }\n}\n\nfunction handle(CancelOrder $command, array &$orders): string\n{\n    $id = $command->orderId;\n    if (($orders[$id] ?? null) === 'cancelled') {\n        return \"already-cancelled:$id\";\n    }\n    if (($orders[$id] ?? null) !== 'open') {\n        throw new LogicException('Order cannot be cancelled');\n    }\n    $orders[$id] = 'cancelled';\n\n    return \"cancelled:$id\";\n}\n\n$message = (new CancelOrder(41))->serialize();\n$orders = [41 => 'open'];\necho handle(CancelOrder::replay($message), $orders), PHP_EOL;\necho handle(CancelOrder::replay($message), $orders), PHP_EOL;\ntry {\n    CancelOrder::replay('{\"type\":\"unknown\",\"orderId\":41}');\n} catch (InvalidArgumentException $error) {\n    echo $error->getMessage(), PHP_EOL;\n}\n",
+            "expected": "cancelled:41\nalready-cancelled:41\nUnsupported command",
+            "hint": "For queued commands, persist stable identifiers and authorize at the execution boundary when authority can change. Keep the current state guard in the handler and make duplicate submissions safe where required.",
+            "answer": "The original condition is ($data['type'] ?? null) !== 'cancel-v1' || !is_int($data['orderId'] ?? null) || $data['orderId'] < 1. The invoker calls the selected command. Each command owns the representation of the request and its execution contract.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfinal readonly class CancelOrder\n{\n    public function __construct(public int $orderId) {}\n\n    public function serialize(): string\n    {\n        return json_encode(['type' => 'cancel-v1', 'orderId' => $this->orderId], JSON_THROW_ON_ERROR);\n    }\n\n    public static function replay(string $message): self\n    {\n        $data = json_decode($message, true, flags: JSON_THROW_ON_ERROR);\n        if (($data['type'] ?? null) !== 'cancel-v1' || !is_int($data['orderId'] ?? null) || $data['orderId'] < 1) {\n            throw new InvalidArgumentException('Unsupported command');\n        }\n\n        return new self($data['orderId']);\n    }\n}\n\nfunction handle(CancelOrder $command, array &$orders): string\n{\n    $id = $command->orderId;\n    if (($orders[$id] ?? null) === 'cancelled') {\n        return \"already-cancelled:$id\";\n    }\n    if (($orders[$id] ?? null) !== 'open') {\n        throw new LogicException('Order cannot be cancelled');\n    }\n    $orders[$id] = 'cancelled';\n\n    return \"cancelled:$id\";\n}\n\n$message = (new CancelOrder(41))->serialize();\n$orders = [41 => 'open'];\necho handle(CancelOrder::replay($message), $orders), PHP_EOL;\necho handle(CancelOrder::replay($message), $orders), PHP_EOL;\ntry {\n    CancelOrder::replay('{\"type\":\"unknown\",\"orderId\":41}');\n} catch (InvalidArgumentException $error) {\n    echo $error->getMessage(), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "What protects a real retry that applies a write?",
+            "hint": "For queued commands, persist stable identifiers and authorize at the execution boundary when authority can change. Keep the current state guard in the handler and make duplicate submissions safe where required.",
+            "answer": "A durable semantic operation identity and guarded receiver effect The Command pattern alone does not make effects safe to repeat.",
+            "options": [
+                [
+                    "A durable semantic operation identity and guarded receiver effect",
+                    true,
+                    "The Command pattern alone does not make effects safe to repeat."
+                ],
+                [
+                    "An interface with a common method name only",
+                    false,
+                    "Identical signatures do not promise idempotence."
+                ],
+                [
+                    "Recreate a new identity on each attempt",
+                    false,
+                    "That can produce duplicate effects."
+                ]
+            ],
+            "context": "A button creates either an `Archive` or a `Publish` request for a specific record. Both can run later. The worker needs to remain independent of each operation’s receiver details."
+        },
+        {
+            "task": "Explain the command API, handler checks, and a retry test.",
+            "hint": "A strategy generally supplies an interchangeable algorithm for an ongoing task.",
+            "answer": "Define the command using reservation identity and enough actor context to evaluate authority. Put authorization, expiry and the cancellable-state guard in the handler. Replay the operation and verify capacity is released once and both callers use the same business rule.",
+            "context": "A support panel and scheduled cleanup both request cancellation of expired reservations. A worker can receive the command twice."
+        }
+    ],
+    "points": [
+        "CancelOrder expresses an intent.",
+        "OrderCancelled asserts a transition already happened.",
+        "A CancelOrder command carries the target order and required actor context."
+    ]
+}

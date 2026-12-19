@@ -1,0 +1,118 @@
+{
+    "source": "01M7RMFKVB2H607QY0VC3SM3D9",
+    "intro": "Strategy makes interchangeable algorithms available behind a common operation. The caller chooses a policy and invokes it without carrying each algorithm’s branching logic.",
+    "prerequisite": "Name the change the design must absorb. Compare the current implementation with the smallest alternative that isolates that change, including how many callers would need edits.",
+    "previous": [
+        "visitor",
+        "Review Visitor"
+    ],
+    "related": [
+        [
+            "observer",
+            "Observer",
+            "Notify each subscriber once per publication and define how a subscriber failure affects the others."
+        ],
+        [
+            "command",
+            "Command",
+            "Dispatch the requested operation with enough immutable input to replay it after a worker restart."
+        ],
+        [
+            "state",
+            "State",
+            "Keep delivery terminal and reject or safely absorb a repeated shipping event."
+        ]
+    ],
+    "advanced": {
+        "When is a Strategy useful for carrier pricing, and when is a switch enough?": "Use strategies when algorithms evolve independently, have dependencies or need isolated tests. A stable pair of short local cases may fit a match expression. In either case, reject unsupported choices and validate the input."
+    },
+    "ready": [
+        "Price a shipment with different delivery policies and make the selected policy explicit at checkout.",
+        "When is a Strategy useful for carrier pricing, and when is a switch enough?",
+        "What contract should all strategies preserve?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Price a shipment with different delivery policies and make the selected policy explicit at checkout.",
+            "label": "Strategy in practice",
+            "walkthrough": [
+                "The selected algorithm changes the price while checkout always invokes the same contract.",
+                "Two fixed cases may be readable in one conditional. A policy that recurs in multiple callers or changes independently often benefits from explicit separation. Different operational phases suggest a state model rather than independent algorithm selection."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which code should own a volume formula?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A pricing service supports fixed discount and volume discount. Both take the same validated order from checkout and return integer cents. The selected policy can vary by agreed merchant configuration.",
+            "walkthrough": [
+                "The rest of the checkout need not hardcode every formula.",
+                "Consider the alternative “The command that schedules an unrelated export”. It has a different responsibility.",
+                "Where should selection normally occur? At the composition or policy boundary that knows the approved configuration. Pricing consumes an explicit policy selection."
+            ],
+            "expectedResult": "The configured volume strategy behind the shared discount contract",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test detects reverting to a hardcoded policy?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "An ignored strategy would produce the same result.",
+                "Consider the alternative “Compare cases that both intentionally return zero”. They cannot distinguish policy selection."
+            ],
+            "expectedResult": "Run the same order under two approved policies whose outcomes differ",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 19. Price a shipment with different delivery policies and make the selected policy explicit at checkout.",
+            "code": "<?php\ndeclare(strict_types=1);\n\ninterface Rate\n{\n    public function quote(int $kg): int;\n}\nfinal class StandardRate implements Rate\n{\n    public function quote(int $kg): int { return 200 + 50 * $kg; }\n}\nfinal class ExpressRate implements Rate\n{\n    public function quote(int $kg): int { return 400 + 80 * $kg; }\n}\n\nfunction checkoutRate(string $option, int $kg): int\n{\n    if (true /* replace this condition */) {\n        throw new InvalidArgumentException('Invalid parcel weight');\n    }\n    $rate = match ($option) {\n        'standard' => new StandardRate(),\n        'express' => new ExpressRate(),\n        default => throw new InvalidArgumentException('Unsupported rate'),\n    };\n\n    return $rate->quote($kg);\n}\n\nforeach (['standard', 'express', 'unknown'] as $option) {\n    try {\n        echo checkoutRate($option, 3), PHP_EOL;\n    } catch (InvalidArgumentException $error) {\n        echo $error->getMessage(), PHP_EOL;\n    }\n}\n",
+            "expected": "350\n640\nUnsupported rate",
+            "hint": "Two fixed cases may be readable in one conditional. A policy that recurs in multiple callers or changes independently often benefits from explicit separation. Different operational phases suggest a state model rather than independent algorithm selection.",
+            "answer": "The original condition is $kg < 1 || $kg > 25. The selected algorithm changes the price while checkout always invokes the same contract.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\ninterface Rate\n{\n    public function quote(int $kg): int;\n}\nfinal class StandardRate implements Rate\n{\n    public function quote(int $kg): int { return 200 + 50 * $kg; }\n}\nfinal class ExpressRate implements Rate\n{\n    public function quote(int $kg): int { return 400 + 80 * $kg; }\n}\n\nfunction checkoutRate(string $option, int $kg): int\n{\n    if ($kg < 1 || $kg > 25) {\n        throw new InvalidArgumentException('Invalid parcel weight');\n    }\n    $rate = match ($option) {\n        'standard' => new StandardRate(),\n        'express' => new ExpressRate(),\n        default => throw new InvalidArgumentException('Unsupported rate'),\n    };\n\n    return $rate->quote($kg);\n}\n\nforeach (['standard', 'express', 'unknown'] as $option) {\n    try {\n        echo checkoutRate($option, 3), PHP_EOL;\n    } catch (InvalidArgumentException $error) {\n        echo $error->getMessage(), PHP_EOL;\n    }\n}\n"
+        },
+        {
+            "task": "What contract should all strategies preserve?",
+            "hint": "Two fixed cases may be readable in one conditional. A policy that recurs in multiple callers or changes independently often benefits from explicit separation. Different operational phases suggest a state model rather than independent algorithm selection.",
+            "answer": "Accepted inputs, amount units, and documented validation or result meaning Interchangeability needs behavioral compatibility.",
+            "options": [
+                [
+                    "Accepted inputs, amount units, and documented validation or result meaning",
+                    true,
+                    "Interchangeability needs behavioral compatibility."
+                ],
+                [
+                    "The same numerical result for every order",
+                    false,
+                    "Algorithms can intentionally price differently."
+                ],
+                [
+                    "The same internal implementation",
+                    false,
+                    "Their purpose is to vary implementation."
+                ]
+            ],
+            "context": "A pricing service supports fixed discount and volume discount. Both take the same validated order from checkout and return integer cents. The selected policy can vary by agreed merchant configuration."
+        },
+        {
+            "task": "Propose a strategy contract for this API and explain validation.",
+            "hint": "An ignored strategy would produce the same result.",
+            "answer": "Define one rate operation with explicit inputs, output units and supported boundaries. Choose the strategy at the request boundary through an explicit registry. Verify each algorithm independently and test an unknown strategy selection.",
+            "context": "A quote API supports weekend and weekday pricing for the same delivery request. A third pricing mode is expected, and its quotes must use integer minor units."
+        }
+    ],
+    "points": [
+        "State behavior changes with an object's current phase and guarded transitions.",
+        "Strategy communicates an externally selected policy.",
+        "A parcel needs a price."
+    ]
+}

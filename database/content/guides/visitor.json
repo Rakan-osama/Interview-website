@@ -1,0 +1,118 @@
+{
+    "source": "01M7RMFKVV8VQH9B2G5G2B2ZGH",
+    "intro": "Visitor moves new operations across a relatively stable set of element types into separate visitor implementations. Each element accepts a visitor and directs it to the type-specific visit method. Adding a new element type can then require changing visitor contracts.",
+    "prerequisite": "Name the change the design must absorb. Compare the current implementation with the smallest alternative that isolates that change, including how many callers would need edits.",
+    "previous": [
+        "template-method",
+        "Review Template Method"
+    ],
+    "related": [
+        [
+            "strategy",
+            "Strategy",
+            "Price a shipment with different delivery policies and make the selected policy explicit at checkout."
+        ],
+        [
+            "observer",
+            "Observer",
+            "Notify each subscriber once per publication and define how a subscriber failure affects the others."
+        ],
+        [
+            "command",
+            "Command",
+            "Dispatch the requested operation with enough immutable input to replay it after a worker restart."
+        ]
+    ],
+    "advanced": {
+        "Why does heading rendering fail if Heading.accept calls the visitor's paragraph method?": "The node selects the wrong operation. Route headings to heading and paragraphs to paragraph. This supports adding operations when the node types are stable."
+    },
+    "ready": [
+        "Dispatch text and headings to their correct operation-specific methods.",
+        "Why does heading rendering fail if Heading.accept calls the visitor's paragraph method?",
+        "What cost appears when adding a new element kind?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Dispatch text and headings to their correct operation-specific methods.",
+            "label": "Visitor in practice",
+            "walkthrough": [
+                "The initial version renders the heading as a paragraph. The corrected version dispatches by concrete element type while preserving the independent operation.",
+                "The element identifies its own type when calling back to the visitor."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What owns the rendering logic if using a Visitor?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Document elements are Heading, List, and Paragraph. Several different operations render, count, or analyze the same stable element types. Each operation has different behavior per element type.",
+            "walkthrough": [
+                "Element types delegate the external operation.",
+                "Consider the alternative “One giant element superclass that knows every possible analysis”. New operations would modify the element hierarchy.",
+                "What should a List element do on accept? Call the list-specific visitor method. It dispatches using its concrete element type."
+            ],
+            "expectedResult": "A rendering visitor with a method for each supported element",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test catches dispatch to the wrong method?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "This checks both dimensions.",
+                "Consider the alternative “Only compare two visitors on one paragraph”. A mistaken heading path can remain untested."
+            ],
+            "expectedResult": "Run several visitors over several distinct node types and verify type-specific results",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 30 so the program produces the target output. Dispatch text and headings to their correct operation-specific methods.",
+            "code": "<?php\ndeclare(strict_types=1);\n\ninterface Node { public function accept(NodeVisitor $visitor): string; }\ninterface NodeVisitor\n{\n    public function heading(string $text): string;\n    public function paragraph(string $text): string;\n}\nfinal readonly class Heading implements Node\n{\n    public function __construct(private string $text) {}\n    public function accept(NodeVisitor $visitor): string { return $visitor->heading($this->text); }\n}\nfinal readonly class Paragraph implements Node\n{\n    public function __construct(private string $text) {}\n    public function accept(NodeVisitor $visitor): string { return $visitor->paragraph($this->text); }\n}\nfinal class RenderVisitor implements NodeVisitor\n{\n    public function heading(string $text): string { return '# '.$text; }\n    public function paragraph(string $text): string { return $text; }\n}\nfinal class OutlineVisitor implements NodeVisitor\n{\n    public function heading(string $text): string { return 'title:'.$text; }\n    public function paragraph(string $text): string { return ''; }\n}\n/* TODO: restore the missing statement */\n$body = new Paragraph('Details');\n$render = new RenderVisitor();\n$outline = new OutlineVisitor();\necho json_encode([$heading->accept($render), $body->accept($render), $heading->accept($outline), $body->accept($outline)]), PHP_EOL;",
+            "expected": "[\"# Plan\",\"Details\",\"title:Plan\",\"\"]",
+            "hint": "The element identifies its own type when calling back to the visitor.",
+            "answer": "Restore the statement on line 30 and trace its effect on the result. The initial version renders the heading as a paragraph. The corrected version dispatches by concrete element type while preserving the independent operation.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\ninterface Node { public function accept(NodeVisitor $visitor): string; }\ninterface NodeVisitor\n{\n    public function heading(string $text): string;\n    public function paragraph(string $text): string;\n}\nfinal readonly class Heading implements Node\n{\n    public function __construct(private string $text) {}\n    public function accept(NodeVisitor $visitor): string { return $visitor->heading($this->text); }\n}\nfinal readonly class Paragraph implements Node\n{\n    public function __construct(private string $text) {}\n    public function accept(NodeVisitor $visitor): string { return $visitor->paragraph($this->text); }\n}\nfinal class RenderVisitor implements NodeVisitor\n{\n    public function heading(string $text): string { return '# '.$text; }\n    public function paragraph(string $text): string { return $text; }\n}\nfinal class OutlineVisitor implements NodeVisitor\n{\n    public function heading(string $text): string { return 'title:'.$text; }\n    public function paragraph(string $text): string { return ''; }\n}\n$heading = new Heading('Plan');\n$body = new Paragraph('Details');\n$render = new RenderVisitor();\n$outline = new OutlineVisitor();\necho json_encode([$heading->accept($render), $body->accept($render), $heading->accept($outline), $body->accept($outline)]), PHP_EOL;"
+        },
+        {
+            "task": "What cost appears when adding a new element kind?",
+            "hint": "The element identifies its own type when calling back to the visitor.",
+            "answer": "The visitor contract and relevant visitors may all need updates The pattern favors stable element types and changing operations.",
+            "options": [
+                [
+                    "The visitor contract and relevant visitors may all need updates",
+                    true,
+                    "The pattern favors stable element types and changing operations."
+                ],
+                [
+                    "It requires rewriting all unrelated storage records",
+                    false,
+                    "Type interface changes do not inherently change storage."
+                ],
+                [
+                    "Every existing visitor automatically knows the new type’s rules",
+                    false,
+                    "The desired behavior must be defined."
+                ]
+            ],
+            "context": "Document elements are Heading, List, and Paragraph. Several different operations render, count, or analyze the same stable element types. Each operation has different behavior per element type."
+        },
+        {
+            "task": "A report contains one heading followed by one text element. In which order should visitor methods run?",
+            "hint": "This checks both dimensions.",
+            "answer": "Visit the heading with the heading method, then visit the text with the text method.",
+            "context": "Document elements are Heading, List, and Paragraph. Several different operations render, count, or analyze the same stable element types. Each operation has different behavior per element type."
+        }
+    ],
+    "points": [
+        "Run a rendering visitor over a title and a paragraph.",
+        "Call the heading-specific visit method from Heading.",
+        "The node selects the wrong operation."
+    ]
+}

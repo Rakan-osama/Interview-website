@@ -1,0 +1,118 @@
+{
+    "source": "01M7RMFKRTNEEHEGAKTAJC20QD",
+    "intro": "An Iterator exposes traversal without exposing collection storage. A reusable iterable usually creates a fresh traversal state for each iteration. A stored advancing cursor can make a second caller inherit the first caller’s position.",
+    "prerequisite": "Name the change the design must absorb. Compare the current implementation with the smallest alternative that isolates that change, including how many callers would need edits.",
+    "previous": [
+        "interpreter",
+        "Review Interpreter"
+    ],
+    "related": [
+        [
+            "mediator",
+            "Mediator",
+            "Derive the form?s submit state from selected products and accepted terms together."
+        ],
+        [
+            "memento",
+            "Memento",
+            "Restore the title and local revision of a draft from its saved snapshot."
+        ],
+        [
+            "template-method",
+            "Template Method",
+            "Build previews before publishing them regardless of output format."
+        ]
+    ],
+    "advanced": {
+        "Why does the second traversal start at B when both callers share the same iterator?": "They share current position. Return a new iterator if the collection supports independent traversals. If a source cannot replay or fork cheaply, document that constraint in its API."
+    },
+    "ready": [
+        "Make two traversals of a report collection independent.",
+        "Why does the second traversal start at B when both callers share the same iterator?",
+        "What should a one-shot source communicate?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Make two traversals of a report collection independent.",
+            "label": "Iterator in practice",
+            "walkthrough": [
+                "The initial version returns the same advanced cursor. The corrected version creates independent cursors over the same underlying values.",
+                "Change collection construction and lookup together so there is no stored global cursor."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "How should the collection support both consumers?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A collection needs two consumers to traverse its same record set simultaneously without exposing how rows are stored. One consumer may pause in the middle.",
+            "walkthrough": [
+                "Each consumer controls its own current position.",
+                "Consider the alternative “Store a single global cursor and advance it on either read”. Their positions interfere.",
+                "What should the interface promise about order? Document any stable order useful to its consumers. The representation can vary while the traversal contract stays defined."
+            ],
+            "expectedResult": "Each traversal receives independent iterator state",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test exposes a shared iterator?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The second cursor must start at its own position.",
+                "Consider the alternative “Only iterate over the collection after manually rewinding the shared cursor”. That can hide interference."
+            ],
+            "expectedResult": "Advance the first cursor and inspect a second cursor before it advances",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 9 so the program produces the target output. Make two traversals of a report collection independent.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfinal class ReportRows implements IteratorAggregate\n{\n    public function __construct(private array $rows) {}\n    public function getIterator(): Traversable { return new ArrayIterator($this->rows); }\n}\n/* TODO: restore the missing statement */\n$first = $reports->getIterator();\n$first->next();\n$second = $reports->getIterator();\necho json_encode([$first->current(), $second->current()], JSON_THROW_ON_ERROR), PHP_EOL;\n$second->next();\n$second->next();\necho json_encode([$first->current(), $second->current()], JSON_THROW_ON_ERROR), PHP_EOL;",
+            "expected": "[\"B\",\"A\"]\n[\"B\",\"C\"]",
+            "hint": "Change collection construction and lookup together so there is no stored global cursor.",
+            "answer": "Restore the statement on line 9 and trace its effect on the result. The initial version returns the same advanced cursor. The corrected version creates independent cursors over the same underlying values.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfinal class ReportRows implements IteratorAggregate\n{\n    public function __construct(private array $rows) {}\n    public function getIterator(): Traversable { return new ArrayIterator($this->rows); }\n}\n$reports = new ReportRows(['A', 'B', 'C']);\n$first = $reports->getIterator();\n$first->next();\n$second = $reports->getIterator();\necho json_encode([$first->current(), $second->current()], JSON_THROW_ON_ERROR), PHP_EOL;\n$second->next();\n$second->next();\necho json_encode([$first->current(), $second->current()], JSON_THROW_ON_ERROR), PHP_EOL;"
+        },
+        {
+            "task": "What should a one-shot source communicate?",
+            "hint": "Change collection construction and lookup together so there is no stored global cursor.",
+            "answer": "Traversal limitations and whether it can be repeated Not every stream can provide independent fresh traversals.",
+            "options": [
+                [
+                    "Traversal limitations and whether it can be repeated",
+                    true,
+                    "Not every stream can provide independent fresh traversals."
+                ],
+                [
+                    "Assume every streaming source supports random access",
+                    false,
+                    "It may only move forward."
+                ],
+                [
+                    "Cache all data implicitly without a memory policy",
+                    false,
+                    "That can violate bounded memory goals."
+                ]
+            ],
+            "context": "A collection needs two consumers to traverse its same record set simultaneously without exposing how rows are stored. One consumer may pause in the middle."
+        },
+        {
+            "task": "Iterator A consumes rows 1 and 2. Iterator B is newly created from the same collection. What is B's first row?",
+            "hint": "The second cursor must start at its own position.",
+            "answer": "Row 1. Each iterator owns its own position.",
+            "context": "A collection needs two consumers to traverse its same record set simultaneously without exposing how rows are stored. One consumer may pause in the middle."
+        }
+    ],
+    "points": [
+        "Obtain one iterator and advance it once.",
+        "Ask the collection for a fresh iterator each time.",
+        "They share current position."
+    ]
+}

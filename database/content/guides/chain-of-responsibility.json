@@ -1,0 +1,118 @@
+{
+    "source": "01M7RMFKQB67P6PKF7HJ7KJAGD",
+    "intro": "Chain of Responsibility passes a request through ordered handlers. Each handler can process it, forward it, or stop the chain according to its contract.",
+    "prerequisite": "Name the change the design must absorb. Compare the current implementation with the smallest alternative that isolates that change, including how many callers would need edits.",
+    "previous": [
+        "state",
+        "Review State"
+    ],
+    "related": [
+        [
+            "repository-trade-offs-3",
+            "Repository",
+            "Return only the requested account?s unpaid invoices and preserve scope in every repository implementation."
+        ],
+        [
+            "design-patterns-7-exam",
+            "Design Patterns Exam",
+            "Choose how to vary export formats, adapt a foreign interface and record operations without changing callers."
+        ],
+        [
+            "state",
+            "State",
+            "Keep delivery terminal and reject or safely absorb a repeated shipping event."
+        ]
+    ],
+    "advanced": {
+        "What happens when both a billing handler and a general handler accept a ticket?": "The first eligible handler wins. Register specific handlers before broad ones and record unmatched requests. Choose direct routing if a fixed lookup already describes the contract."
+    },
+    "ready": [
+        "Route a support request to its first eligible handler and make unmatched requests visible.",
+        "What happens when both a billing handler and a general handler accept a ticket?",
+        "What changes if all handlers must see the operation?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Route a support request to its first eligible handler and make unmatched requests visible.",
+            "label": "Chain of Responsibility in practice",
+            "walkthrough": [
+                "Each handler may return null to forward. The chain has a visible fallback.",
+                "Use a recording handler or callable to trace ordering, arguments, and effects. Test accepted, rejected, and unmatched requests. Add an explicit final handler where the caller needs a stable fallback response."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which behavior enforces the policy?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Applicants can be routed to a required manual-review handler first, followed by an ordinary verification handler. Both can match one applicant; only one owns the case.",
+            "walkthrough": [
+                "The priority list determines one owner.",
+                "Consider the alternative “Run all matching handlers and choose the last”. Lower priority could replace review.",
+                "What represents passing responsibility? An explicit not-handled result. It distinguishes a skipped handler from a handled response."
+            ],
+            "expectedResult": "Stop on the first handling result",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test proves first priority matters?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Both compete for ownership in this fixture.",
+                "Consider the alternative “Use one request that only matches the first”. First and last can agree."
+            ],
+            "expectedResult": "Use one request matching both the first and second handlers",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 6 so the program produces the target output. Route a support request to its first eligible handler and make unmatched requests visible.",
+            "code": "<?php\nfunction route(string $ticket, array $handlers): string {\n    foreach ($handlers as $handler) {\n        if (($result = $handler($ticket)) !== null) return $result;\n    }\n    /* TODO: restore the missing statement */\n}\n$handlers = [fn (string $ticket) => $ticket === 'billing' ? 'finance' : null,\n             fn (string $ticket) => $ticket === 'login' ? 'identity' : null,\n             fn (string $ticket) => in_array($ticket, ['billing', 'general'], true) ? 'support' : null];\nforeach (['billing', 'login', 'general', 'other'] as $ticket) {\n    echo route($ticket, $handlers), PHP_EOL;\n}",
+            "expected": "finance\nidentity\nsupport\nunassigned",
+            "hint": "Use a recording handler or callable to trace ordering, arguments, and effects. Test accepted, rejected, and unmatched requests. Add an explicit final handler where the caller needs a stable fallback response.",
+            "answer": "Restore the statement on line 6 and trace its effect on the result. Each handler may return null to forward. The chain has a visible fallback.",
+            "solution": "<?php\nfunction route(string $ticket, array $handlers): string {\n    foreach ($handlers as $handler) {\n        if (($result = $handler($ticket)) !== null) return $result;\n    }\n    return 'unassigned';\n}\n$handlers = [fn (string $ticket) => $ticket === 'billing' ? 'finance' : null,\n             fn (string $ticket) => $ticket === 'login' ? 'identity' : null,\n             fn (string $ticket) => in_array($ticket, ['billing', 'general'], true) ? 'support' : null];\nforeach (['billing', 'login', 'general', 'other'] as $ticket) {\n    echo route($ticket, $handlers), PHP_EOL;\n}"
+        },
+        {
+            "task": "What changes if all handlers must see the operation?",
+            "hint": "Use a recording handler or callable to trace ordering, arguments, and effects. Test accepted, rejected, and unmatched requests. Add an explicit final handler where the caller needs a stable fallback response.",
+            "answer": "Define an intentionally continuing pipeline instead of this stop-on-handled contract The needed control flow is different.",
+            "options": [
+                [
+                    "Define an intentionally continuing pipeline instead of this stop-on-handled contract",
+                    true,
+                    "The needed control flow is different."
+                ],
+                [
+                    "Keep the early return and assume remaining handlers ran",
+                    false,
+                    "They cannot run after return."
+                ],
+                [
+                    "Select handlers randomly",
+                    false,
+                    "Order and coverage remain unspecified."
+                ]
+            ],
+            "context": "Applicants can be routed to a required manual-review handler first, followed by an ordinary verification handler. Both can match one applicant; only one owns the case."
+        },
+        {
+            "task": "Define the ordering and test for this API request chain.",
+            "hint": "Both compete for ownership in this fixture.",
+            "answer": "Place identity resolution before tenant authorization and both before the route mutates data. Define explicit responses and short-circuit rejected requests. Record execution order for an allowed request and verify zero route calls after each rejection.",
+            "context": "A request passes through identity lookup, tenant authorization and route execution. Unknown identity and forbidden tenant require separate responses."
+        }
+    ],
+    "points": [
+        "Return a rejection at that link.",
+        "Later handlers that mutate protected resources should receive zero calls.",
+        "A support chain may stop at the first handler that can handle a ticket."
+    ]
+}

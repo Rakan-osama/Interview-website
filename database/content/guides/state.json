@@ -1,0 +1,118 @@
+{
+    "source": "01M7RMFKV6ZJCKAA9BP4225KKY",
+    "intro": "State changes an object's behavior as its lifecycle state changes. Explicit transitions define which commands are allowed in each phase and what evidence is needed to move forward.",
+    "prerequisite": "Name the change the design must absorb. Compare the current implementation with the smallest alternative that isolates that change, including how many callers would need edits.",
+    "previous": [
+        "command",
+        "Review Command"
+    ],
+    "related": [
+        [
+            "chain-of-responsibility",
+            "Chain of Responsibility",
+            "Route a support request to its first eligible handler and make unmatched requests visible."
+        ],
+        [
+            "repository-trade-offs-3",
+            "Repository",
+            "Return only the requested account?s unpaid invoices and preserve scope in every repository implementation."
+        ],
+        [
+            "design-patterns-7-exam",
+            "Design Patterns Exam",
+            "Choose how to vary export formats, adapt a foreign interface and record operations without changing callers."
+        ]
+    ],
+    "advanced": {
+        "A repeated shipping event arrives after delivery. What should happen?": "Preserve Delivered and report that the transition did not apply. Use a concurrency guard in persistent state so competing workers cannot both apply effects. Replay handling should distinguish an already-applied event from a genuinely invalid progression."
+    },
+    "ready": [
+        "Keep delivery terminal and reject or safely absorb a repeated shipping event.",
+        "A repeated shipping event arrives after delivery. What should happen?",
+        "What protects a real terminal transition under concurrent requests?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Keep delivery terminal and reject or safely absorb a repeated shipping event.",
+            "label": "State in practice",
+            "walkthrough": [
+                "Shipping is allowed once from Paid. A repeated call leaves the current state alone.",
+                "When concurrent workers operate on the same record, check and update the persisted state atomically. Record side effects or their delivery intent with the transition when they must happen once. Verify out-of-order and duplicate commands."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which object decides how Submit behaves now?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A submission may be Draft or Published. Submit from Draft may publish once; Submit from Published returns its existing outcome without sending another notification.",
+            "walkthrough": [
+                "Behavior depends on the submission’s state.",
+                "Consider the alternative “A construction factory that only selects the initial type”. The object can evolve after construction.",
+                "What differentiates this from swapping Strategy? State changes as part of the lifecycle and defines legal transitions. Strategy commonly selects an algorithm for existing work."
+            ],
+            "expectedResult": "The current lifecycle state through the agreed transition contract",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test catches illegal terminal behavior?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The terminal behavior must differ from initial success.",
+                "Consider the alternative “Only run the ordinary Draft flow once”. It never exercises the terminal case."
+            ],
+            "expectedResult": "Run the same operation against an already completed instance",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 27. Keep delivery terminal and reject or safely absorb a repeated shipping event.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nenum Stage\n{\n    case Paid;\n    case Shipped;\n    case Delivered;\n}\n\nfinal class Order\n{\n    private Stage $stage = Stage::Paid;\n\n    public function ship(): bool\n    {\n        return $this->advance(Stage::Paid, Stage::Shipped);\n    }\n\n    public function deliver(): bool\n    {\n        return $this->advance(Stage::Shipped, Stage::Delivered);\n    }\n\n    private function advance(Stage $from, Stage $to): bool\n    {\n        if (false /* replace this condition */) {\n            return false;\n        }\n        $this->stage = $to;\n\n        return true;\n    }\n\n    public function stage(): Stage\n    {\n        return $this->stage;\n    }\n}\n\n$order = new Order();\nforeach ([$order->ship(), $order->deliver(), $order->ship()] as $applied) {\n    echo json_encode($applied), PHP_EOL;\n}\necho $order->stage()->name, PHP_EOL;\n",
+            "expected": "true\ntrue\nfalse\nDelivered",
+            "hint": "When concurrent workers operate on the same record, check and update the persisted state atomically. Record side effects or their delivery intent with the transition when they must happen once. Verify out-of-order and duplicate commands.",
+            "answer": "The original condition is $this->stage !== $from. Shipping is allowed once from Paid. A repeated call leaves the current state alone.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nenum Stage\n{\n    case Paid;\n    case Shipped;\n    case Delivered;\n}\n\nfinal class Order\n{\n    private Stage $stage = Stage::Paid;\n\n    public function ship(): bool\n    {\n        return $this->advance(Stage::Paid, Stage::Shipped);\n    }\n\n    public function deliver(): bool\n    {\n        return $this->advance(Stage::Shipped, Stage::Delivered);\n    }\n\n    private function advance(Stage $from, Stage $to): bool\n    {\n        if ($this->stage !== $from) {\n            return false;\n        }\n        $this->stage = $to;\n\n        return true;\n    }\n\n    public function stage(): Stage\n    {\n        return $this->stage;\n    }\n}\n\n$order = new Order();\nforeach ([$order->ship(), $order->deliver(), $order->ship()] as $applied) {\n    echo json_encode($applied), PHP_EOL;\n}\necho $order->stage()->name, PHP_EOL;\n"
+        },
+        {
+            "task": "What protects a real terminal transition under concurrent requests?",
+            "hint": "When concurrent workers operate on the same record, check and update the persisted state atomically. Record side effects or their delivery intent with the transition when they must happen once. Verify out-of-order and duplicate commands.",
+            "answer": "A guarded durable transition and one-time effect identity Two threads can see the same old state otherwise.",
+            "options": [
+                [
+                    "A guarded durable transition and one-time effect identity",
+                    true,
+                    "Two threads can see the same old state otherwise."
+                ],
+                [
+                    "Using objects alone without checking storage boundaries",
+                    false,
+                    "Object types do not coordinate distinct workers."
+                ],
+                [
+                    "Assign a unique new notification per request",
+                    false,
+                    "This would permit duplicates."
+                ]
+            ],
+            "context": "A submission may be Draft or Published. Submit from Draft may publish once; Submit from Published returns its existing outcome without sending another notification."
+        },
+        {
+            "task": "Model this lifecycle and identify a regression test.",
+            "hint": "The terminal behavior must differ from initial success.",
+            "answer": "Define permitted transitions and reject Publish from Draft. Make the Approved-to-Published transition authoritative and produce notification intent once. Test out-of-order and duplicate Publish commands and verify the final state and notification total.",
+            "context": "A document starts Draft, moves to Approved, and then Published. A job may try to publish before approval or publish twice. Notifications follow publication."
+        }
+    ],
+    "points": [
+        "Use them when several operations have meaningful state-specific behavior.",
+        "A small enum with a clear transition function can be simpler to inspect.",
+        "An order can ship when paid, and delivery closes the shipment workflow."
+    ]
+}
