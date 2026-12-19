@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R3QJRY16YEJX9JB9RH2",
+    "intro": "A pending state is operable when someone owns its deadline, alerts describe actionable age or failure, retries preserve identity, and stakeholders can reconcile uncertain outcomes without editing data blindly.",
+    "prerequisite": "Start with the user-visible promise. Map the authoritative write, the observable result and the recovery action if delivery fails after commit.",
+    "previous": [
+        "feature-controller-case-4-3",
+        "Review Review a two-session interleaving for a slot with one remaining unit"
+    ],
+    "related": [
+        [
+            "feature-controller-case-4-3",
+            "Review a two-session interleaving for a slot with one remaining unit",
+            ""
+        ],
+        [
+            "feature-controller-case-3-2",
+            "Require a live hold before booking confirmation and make duplicate paid notifications harmless",
+            ""
+        ],
+        [
+            "feature-controller-case-2-1",
+            "Repair checkout that holds a seat lock while asking a gateway to charge",
+            ""
+        ]
+    ],
+    "advanced": {
+        "What should operations do with 22 pending payments older than 15 minutes?": "Check the age distribution and provider status. Reconcile using the stable references with bounded concurrency and retries. Expose status to support and record ownership and escalation for cases still indeterminate.",
+        "Verification": "Write a brief on-call procedure for an unexpectedly old pending record. Identify the record and stable reference, observe local state and provider status, apply the approved repeatable reconciliation, audit the outcome, and escalate unresolved cases."
+    },
+    "ready": [
+        "Draft the operations criteria for payment-intent records stuck in pending.",
+        "What should operations do with 22 pending payments older than 15 minutes?",
+        "Which alert detail helps the receiver act?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Draft the operations criteria for payment-intent records stuck in pending.",
+            "label": "The original case",
+            "walkthrough": [
+                "An on-call owner can identify old entries, check provider state, and reconcile or escalate safely. The audit trail shows how each case ended.",
+                "Pending is a real state with a deadline, not a label that hides the lack of an outcome."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which signal identifies a specific stale-work problem?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A delivery-confirmation workflow owns pending records. Backlog count stays 12 for ten minutes, but the oldest unconfirmed record grows from 30 seconds to 11 minutes. Normal completion takes under one minute.",
+            "walkthrough": [
+                "Flat count can hide records that never progress.",
+                "Consider the alternative “The count alone with no time dimension”. It does not show how long an item has been pending.",
+                "What should a safe recovery runbook start from? Look up the original durable operation identity and confirmed provider outcome. Actions must reconcile the same logical operation."
+            ],
+            "expectedResult": "Age of the oldest pending record compared with its completion objective",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which result verifies recovery rather than mere alert silence?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Both metrics and individual state matter.",
+                "Consider the alternative “Disable the alert rule”. That changes notification, not state."
+            ],
+            "expectedResult": "Pending age returns below threshold and affected records have verified final outcomes",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which alert detail helps the receiver act?",
+            "hint": "Pending is a real state with a deadline, not a label that hides the lack of an outcome.",
+            "answer": "The affected state, age threshold, owner, and link to an approved runbook The alert connects signal to an actionable response.",
+            "options": [
+                [
+                    "The affected state, age threshold, owner, and link to an approved runbook",
+                    true,
+                    "The alert connects signal to an actionable response."
+                ],
+                [
+                    "Only a fleet-wide uptime number",
+                    false,
+                    "It does not identify the pending workflow."
+                ],
+                [
+                    "The complete underlying customer payload",
+                    false,
+                    "Extra data can be sensitive and is not needed for routing the alert."
+                ]
+            ],
+            "context": "A delivery-confirmation workflow owns pending records. Backlog count stays 12 for ten minutes, but the oldest unconfirmed record grows from 30 seconds to 11 minutes. Normal completion takes under one minute."
+        },
+        {
+            "task": "A pending payment aged past the review threshold with no verified result. What should the first recovery lookup use?",
+            "hint": "Both metrics and individual state matter.",
+            "answer": "Use the original provider intent reference to retrieve the authoritative outcome.",
+            "context": "A delivery-confirmation workflow owns pending records. Backlog count stays 12 for ten minutes, but the oldest unconfirmed record grows from 30 seconds to 11 minutes. Normal completion takes under one minute."
+        }
+    ],
+    "points": [
+        "Owner and expected completion deadline.",
+        "Age metrics and actionable alerts.",
+        "Safe reconciliation and retry policy."
+    ]
+}

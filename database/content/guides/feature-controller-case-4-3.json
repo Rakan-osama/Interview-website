@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R3K396QKE8ATRZ6NZAP",
+    "intro": "An oversell guarantee must hold where the competing writes meet. A shared conditional update can grant a hold only while capacity remains. Include holds and confirmations in the authoritative capacity calculation and expire holds consistently.",
+    "prerequisite": "Start with the user-visible promise. Map the authoritative write, the observable result and the recovery action if delivery fails after commit.",
+    "previous": [
+        "feature-controller-case-3-2",
+        "Review Require a live hold before booking confirmation and make duplicate paid notifications harmless"
+    ],
+    "related": [
+        [
+            "feature-controller-case-5-4",
+            "Draft the operations criteria for payment-intent records stuck in pending",
+            ""
+        ],
+        [
+            "feature-controller-case-3-2",
+            "Require a live hold before booking confirmation and make duplicate paid notifications harmless",
+            ""
+        ],
+        [
+            "feature-controller-case-2-1",
+            "Repair checkout that holds a seat lock while asking a gateway to charge",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Why does a final remaining value of zero fail to prove the slot was allocated once?": "Both writers can choose success from a stale value and each write zero. Enforce a single atomic admission decision. Verify one hold and one decrement in a controlled two-connection test.",
+        "Verification": "Define the capacity invariant and a guarded write boundary. Active holds plus confirmations cannot exceed the slot capacity. Reserve capacity under a shared conditional write or lock and record the matching hold atomically."
+    },
+    "ready": [
+        "Review a two-session interleaving for a slot with one remaining unit.",
+        "Why does a final remaining value of zero fail to prove the slot was allocated once?",
+        "What should expiry and a late callback compete on?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Review a two-session interleaving for a slot with one remaining unit.",
+            "label": "The original case",
+            "walkthrough": [
+                "One hold succeeds and one receives unavailable. The durable count and hold records agree under the chosen guard.",
+                "Check both the capacity counter and every record that occupies a unit."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What does a zero-row capacity update mean?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "For a single slot, an update uses `remaining=remaining-1 WHERE slot_id=? AND remaining>0`. Creating the resulting hold happens in the same transaction. Two buyers request the last place.",
+            "walkthrough": [
+                "The current conditional guard did not allow the change.",
+                "Consider the alternative “It acquired a free unit without changing remaining”. A successful allocation must have its intended atomic effect.",
+                "Why create the hold in the same transaction? A failed hold insert must not leave capacity consumed without a matching hold. The counter and occupant are one state change."
+            ],
+            "expectedResult": "This request did not acquire a unit",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which evidence detects the lost-occupancy bug in the starter?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Either count alone can miss disagreement.",
+                "Consider the alternative “Assert only that the counter is not negative”. The counter can be zero while two holds exist."
+            ],
+            "expectedResult": "Assert both remaining capacity and number of committed active holds",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should expiry and a late callback compete on?",
+            "hint": "Check both the capacity counter and every record that occupies a unit.",
+            "answer": "The current authoritative hold state under a guarded transition Each decision must observe or serialize the same relevant state.",
+            "options": [
+                [
+                    "The current authoritative hold state under a guarded transition",
+                    true,
+                    "Each decision must observe or serialize the same relevant state."
+                ],
+                [
+                    "The first front-end timer that fires",
+                    false,
+                    "Browser timers do not establish committed state."
+                ],
+                [
+                    "The textual sort order of provider references",
+                    false,
+                    "That ordering does not define allocation authority."
+                ]
+            ],
+            "context": "For a single slot, an update uses `remaining=remaining-1 WHERE slot_id=? AND remaining>0`. Creating the resulting hold happens in the same transaction. Two buyers request the last place."
+        },
+        {
+            "task": "Two sessions target a slot with one unit. What should the second session observe after the first allocation commits?",
+            "hint": "Either count alone can miss disagreement.",
+            "answer": "No remaining capacity and a controlled reservation rejection.",
+            "context": "For a single slot, an update uses `remaining=remaining-1 WHERE slot_id=? AND remaining>0`. Creating the resulting hold happens in the same transaction. Two buyers request the last place."
+        }
+    ],
+    "points": [
+        "State the exact capacity invariant.",
+        "Use a shared database guard.",
+        "Run overlapping transactions on the target database."
+    ]
+}

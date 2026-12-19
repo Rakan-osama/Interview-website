@@ -1,0 +1,107 @@
+{
+    "source": "01M7K34R3VQGN2JK2RR96D4SZM",
+    "intro": "A capacity check is only reliable if it still holds when the hold commits. Serialize changes through a stable shared resource, even when the query for existing holds returns no rows.",
+    "prerequisite": "Keep the seat or capacity identity stable across holds and payments. Draw a timeline of expiry, reassignment and late payment before deciding who owns capacity.",
+    "related": [
+        [
+            "booking-case-2-1",
+            "Resolve a captured payment after the original allocation was reassigned",
+            ""
+        ],
+        [
+            "booking-case-3-2",
+            "Allow adjacent appointments while rejecting real overlaps",
+            ""
+        ],
+        [
+            "booking-case-4-3",
+            "Plan one safe move when another operation wants to swap in the opposite direction",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Why should the booking path avoid using an empty hold lookup as its sole guard?": "There may be no row the two transactions can contend on under the intended configuration. Guard a stable seat or capacity row, or use one constrained allocation slot per seat. Preserve strict request identity for retries.",
+        "Verification": "Describe the locking, insertion, and retry order. Lock the stable session guard, resolve the previously recorded operation if any, check current availability, and commit the hold and capacity effect together. Return an explicit losing outcome to other operations."
+    },
+    "ready": [
+        "Protect the final seat when two requests both see an empty hold table.",
+        "Why should the booking path avoid using an empty hold lookup as its sole guard?",
+        "Which write must be consistent with the capacity effect?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Protect the final seat when two requests both see an empty hold table.",
+            "label": "The original case",
+            "walkthrough": [
+                "Exactly one logical hold commits. A retry of its ID returns the recorded hold instead of consuming another seat.",
+                "The session row exists even when its child holds do not."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which row gives both transactions a common lock target?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A conference has an available last seat. Its hold lookup is empty when two independent transactions begin. The team uses a stable session row and scoped operation keys.",
+            "walkthrough": [
+                "It exists regardless of current holds.",
+                "Consider the alternative “A newly inserted hold row owned by each caller”. The two callers would lock different rows.",
+                "When should remaining capacity be evaluated? After acquiring the shared guard within the mutation transaction. That prevents acceptance based on a stale check."
+            ],
+            "expectedResult": "The specific session’s stable row",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which assertion detects both retries and oversell?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It catches duplicate logical effects and excessive allocation.",
+                "Consider the alternative “Verify both requests reached the controller”. Arrival says nothing about allocation."
+            ],
+            "expectedResult": "After competing and replayed requests, inspect the exact distinct committed holds",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which write must be consistent with the capacity effect?",
+            "hint": "The session row exists even when its child holds do not.",
+            "answer": "The hold record and its operation identity The allocation and authoritative occupant must agree.",
+            "options": [
+                [
+                    "The hold record and its operation identity",
+                    true,
+                    "The allocation and authoritative occupant must agree."
+                ],
+                [
+                    "Only the request log record",
+                    false,
+                    "It does not represent a committed hold."
+                ],
+                [
+                    "An unrelated session’s availability cache",
+                    false,
+                    "The invariant is scoped to this session."
+                ]
+            ],
+            "context": "A conference has an available last seat. Its hold lookup is empty when two independent transactions begin. The team uses a stable session row and scoped operation keys."
+        },
+        {
+            "task": "Two requests both see no holds and both want the single remaining seat. How many holds may become active?",
+            "hint": "It catches duplicate logical effects and excessive allocation.",
+            "answer": "One. Protect the scarce seat with a locked or atomic reservation and an appropriate database constraint.",
+            "context": "A conference has an available last seat. Its hold lookup is empty when two independent transactions begin. The team uses a stable session row and scoped operation keys."
+        }
+    ],
+    "points": [
+        "Lock a stable shared session guard.",
+        "Validate current active holds and confirmed capacity.",
+        "Persist hold and capacity effect atomically."
+    ]
+}

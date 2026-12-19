@@ -1,0 +1,90 @@
+{
+    "source": "supplemental:ddd-bounded-context-translation",
+    "intro": "The same event has different meanings to shipping and billing.",
+    "prerequisite": "Assign each rule to the component that can enforce it. Have one component own the write and document how other components learn about the change.",
+    "previous": [
+        "cqrs-event-sourcing",
+        "Review CQRS versus Event Sourcing"
+    ],
+    "related": [
+        [
+            "clean-architecture-dependency-rule",
+            "Apply Clean Architecture's dependency rule",
+            "Keep use-case policy independent of web, database and provider adapters."
+        ],
+        [
+            "cqrs-event-sourcing",
+            "CQRS versus Event Sourcing",
+            "Explain and verify CQRS versus Event Sourcing using the supplied trace."
+        ],
+        [
+            "ports-adapters",
+            "Ports and Adapters Architecture",
+            "Explain and verify Ports and Adapters Architecture using the supplied trace."
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "Preserve correlation between incoming events and local outcomes for reconciliation."
+    },
+    "ready": [
+        "Model fulfillment and billing language separately and enforce billing's invariant.",
+        "Does ParcelShipped directly make an invoice paid?",
+        "When can billing mark the invoice paid?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Model fulfillment and billing language separately and enforce billing's invariant.",
+            "label": "Translate events across bounded contexts in practice",
+            "walkthrough": [
+                "A bounded context defines where a particular model and language apply.",
+                "Fulfillment describes whether a parcel shipped.",
+                "Billing describes capture and ledger state."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "Parcel handed over",
+            "purpose": "Fulfillment emits a shipment event with an order reference.",
+            "language": "text",
+            "content": "Translate external vocabulary into a local business request.",
+            "expectedResult": "Billing requests a capture.",
+            "walkthrough": [
+                "Shipping can report dispatch but cannot confirm receipt of funds.",
+                "Translate external vocabulary into a local business request."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "Repeated dispatch",
+            "purpose": "The same shipment event arrives after a relay retry.",
+            "language": "text",
+            "content": "Deduplicate on stable event identity.",
+            "expectedResult": "Only one logical capture intent exists.",
+            "walkthrough": [
+                "Check the stored mapping before creating a new intent.",
+                "When can billing mark the invoice paid? After verified payment success and a durable local transition, independently of delivery status."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "When can billing mark the invoice paid?",
+            "hint": "Preserve correlation between incoming events and local outcomes for reconciliation.",
+            "answer": "After verified payment success and a durable local transition, independently of delivery status."
+        },
+        {
+            "task": "Does ParcelShipped directly make an invoice paid?",
+            "hint": "Translate external vocabulary into a local business request.",
+            "answer": "It can prompt a billing action. Billing verifies its own evidence before updating payment state."
+        }
+    ],
+    "points": [
+        "Translate external vocabulary into a local business request.",
+        "Deduplicate on stable event identity.",
+        "Assign each rule to the component that can enforce it. Have one component own the write and document how other components learn about the change."
+    ]
+}

@@ -1,0 +1,107 @@
+{
+    "source": "01M7K34R3AX40ZAF5X6XTZPE8S",
+    "intro": "Before writing a controller, describe the customer outcome, actors, authoritative state, and failure rules. For paid capacity, settle when a place becomes held, when payment confirms it, when the hold expires, and what happens if a payment result arrives late.",
+    "prerequisite": "Start with the user-visible promise. Map the authoritative write, the observable result and the recovery action if delivery fails after commit.",
+    "related": [
+        [
+            "feature-controller-case-2-1",
+            "Repair checkout that holds a seat lock while asking a gateway to charge",
+            ""
+        ],
+        [
+            "feature-controller-case-3-2",
+            "Require a live hold before booking confirmation and make duplicate paid notifications harmless",
+            ""
+        ],
+        [
+            "feature-controller-case-4-3",
+            "Review a two-session interleaving for a slot with one remaining unit",
+            ""
+        ]
+    ],
+    "advanced": {
+        "What states should a prepaid workshop booking expose?": "Track held, expired and confirmed allocations separately from pending, captured and reconciled payments. A hold occupies capacity and expires at a defined instant. Confirm in a transaction after independently verifying payment, and resolve any late capture explicitly.",
+        "Verification": "Write the main paid-booking requirements you would agree before schema design. Define actors and authoritative outcomes, when holds consume capacity, how payment moves a booking, expiry and late results, duplicate handling, and support ownership. Give acceptance examples for each."
+    },
+    "ready": [
+        "Write a small feature design for reserving a prepaid workshop seat.",
+        "What states should a prepaid workshop booking expose?",
+        "Which unresolved decision is exposed by an accepted payment after hold expiry?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Write a small feature design for reserving a prepaid workshop seat.",
+            "label": "The original case",
+            "walkthrough": [
+                "The design says precisely what is accepted, who owns each decision, and how normal, expired and uncertain results are reconciled.",
+                "Write decisions the schema needs to represent before choosing columns or routes."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which requirement should be settled before choosing tables?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A museum sells timed entry for 30 visitors. A slot hold is valid for six minutes, payment completes asynchronously, and customer support handles ambiguous callbacks.",
+            "walkthrough": [
+                "The schema must represent the authoritative reservation rules.",
+                "Consider the alternative “Only whether the controller should use singular or plural names”. Naming does not resolve capacity or payment behavior.",
+                "Which actor may report payment but should not solely own capacity? The payment provider. It owns payment status, while the booking system decides allocation."
+            ],
+            "expectedResult": "Which states consume capacity and what payment can confirm from each state",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which acceptance check proves the critical overlap behavior?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It checks actual allocatable state where conflict matters.",
+                "Consider the alternative “Only load a fully booked screen”. The overlap is never exercised."
+            ],
+            "expectedResult": "Compete for the last capacity and inspect committed holds/confirmations",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which unresolved decision is exposed by an accepted payment after hold expiry?",
+            "hint": "Write decisions the schema needs to represent before choosing columns or routes.",
+            "answer": "Whether to refund or reconcile the payment without exceeding capacity The late confirmation crosses the expiry and payment boundaries.",
+            "options": [
+                [
+                    "Whether to refund or reconcile the payment without exceeding capacity",
+                    true,
+                    "The late confirmation crosses the expiry and payment boundaries."
+                ],
+                [
+                    "Whether the slot must always reopen publicly",
+                    false,
+                    "Its capacity may already have been assigned."
+                ],
+                [
+                    "Whether to convert a timeout into a confirmed charge immediately",
+                    false,
+                    "A timeout does not confirm a payment."
+                ]
+            ],
+            "context": "A museum sells timed entry for 30 visitors. A slot hold is valid for six minutes, payment completes asynchronously, and customer support handles ambiguous callbacks."
+        },
+        {
+            "task": "Two buyers select the only remaining workshop seat within the same second. What result should a load test assert?",
+            "hint": "It checks actual allocatable state where conflict matters.",
+            "answer": "At most one active allocation for the seat, regardless of which buyer wins.",
+            "context": "A museum sells timed entry for 30 visitors. A slot hold is valid for six minutes, payment completes asynchronously, and customer support handles ambiguous callbacks."
+        }
+    ],
+    "points": [
+        "Define actors, scope and assumptions.",
+        "State capacity and fulfillment invariants.",
+        "Specify states, guards and ownership."
+    ]
+}

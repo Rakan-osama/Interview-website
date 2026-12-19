@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R3YNRXPW4GXGSP9R4BA",
+    "intro": "A hold and a payment are distinct facts. When a hold expires, another customer may legally receive the allocation. A verified late payment for the expired hold must enter a refund or review path without stealing another booking.",
+    "prerequisite": "Keep the seat or capacity identity stable across holds and payments. Draw a timeline of expiry, reassignment and late payment before deciding who owns capacity.",
+    "previous": [
+        "booking-case-1-0",
+        "Review Protect the final seat when two requests both see an empty hold table"
+    ],
+    "related": [
+        [
+            "booking-case-3-2",
+            "Allow adjacent appointments while rejecting real overlaps",
+            ""
+        ],
+        [
+            "booking-case-4-3",
+            "Plan one safe move when another operation wants to swap in the opposite direction",
+            ""
+        ],
+        [
+            "booking-case-5-4",
+            "Build a recovery checklist from a status snapshot",
+            ""
+        ]
+    ],
+    "advanced": {
+        "What should happen after A's money is captured but B has the seat?": "Keep B's seat intact. Try a fresh allocation only under the stated policy. Otherwise create one refund intent and reconcile the original refund if its response is lost. Keep an audit trail and an operator path.",
+        "Verification": "Write the states and next actions for the two customers. Keep the later valid booking confirmed or held. Record the former customer’s verified charge as paid but unallocated and route one linked refund or review. Reconcile any unknown provider result by stable reference."
+    },
+    "ready": [
+        "Resolve a captured payment after the original allocation was reassigned.",
+        "What should happen after A's money is captured but B has the seat?",
+        "What can the refund timeout tell the application?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Resolve a captured payment after the original allocation was reassigned.",
+            "label": "The original case",
+            "walkthrough": [
+                "B keeps the seat. A is recorded as paid but unallocated and has one linked refund or review resolution.",
+                "The callback changes what you know about the payment. It cannot restore a previously lost allocation by itself."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What happens to the current valid allocation?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A ferry boarding space was reassigned after a hold expired. A confirmed late charge for the original purchaser arrives twice. The first refund attempt times out after the provider may have accepted it.",
+            "walkthrough": [
+                "The expired hold lost its capacity independently of payment.",
+                "Consider the alternative “It returns to the original shopper automatically”. That violates the later valid allocation.",
+                "What should the two callbacks create? One logical late-payment resolution linked to the charge. They report the same underlying payment."
+            ],
+            "expectedResult": "It remains assigned to the later accepted booking",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which check protects both sides of the incident?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "This examines allocation and money separately.",
+                "Consider the alternative “Only assert a refund response eventually had status 200”. That does not check duplicate or allocation effects."
+            ],
+            "expectedResult": "Verify the later booking persists and the original charge resolves without repeated effects",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What can the refund timeout tell the application?",
+            "hint": "The callback changes what you know about the payment. It cannot restore a previously lost allocation by itself.",
+            "answer": "The outcome is uncertain and should be reconciled using the stable provider operation The provider may have accepted it before the timeout.",
+            "options": [
+                [
+                    "The outcome is uncertain and should be reconciled using the stable provider operation",
+                    true,
+                    "The provider may have accepted it before the timeout."
+                ],
+                [
+                    "The provider definitely did not accept it",
+                    false,
+                    "The missing response is insufficient."
+                ],
+                [
+                    "The original reservation is now valid again",
+                    false,
+                    "The timeout does not change allocation."
+                ]
+            ],
+            "context": "A ferry boarding space was reassigned after a hold expired. A confirmed late charge for the original purchaser arrives twice. The first refund attempt times out after the provider may have accepted it."
+        },
+        {
+            "task": "The original hold expired and its seat now belongs to a different customer. Should a late payment override the current allocation?",
+            "hint": "This examines allocation and money separately.",
+            "answer": "No. Preserve the new allocation and reconcile the late payment through refund or explicit resolution.",
+            "context": "A ferry boarding space was reassigned after a hold expired. A confirmed late charge for the original purchaser arrives twice. The first refund attempt times out after the provider may have accepted it."
+        }
+    ],
+    "points": [
+        "Keep B allocation intact.",
+        "Treat A as paid but unallocated.",
+        "Start one linked refund or review workflow."
+    ]
+}

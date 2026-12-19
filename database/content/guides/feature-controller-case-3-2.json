@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34R3G91MR6NBDJGE1AR99",
+    "intro": "A transition contract checks the current state, authority, and business guards before deciding the new state. A duplicate valid notification may be a stable no-op, but an expired booking cannot be confirmed by the ordinary path.",
+    "prerequisite": "Start with the user-visible promise. Map the authoritative write, the observable result and the recovery action if delivery fails after commit.",
+    "previous": [
+        "feature-controller-case-2-1",
+        "Review Repair checkout that holds a seat lock while asking a gateway to charge"
+    ],
+    "related": [
+        [
+            "feature-controller-case-4-3",
+            "Review a two-session interleaving for a slot with one remaining unit",
+            ""
+        ],
+        [
+            "feature-controller-case-5-4",
+            "Draft the operations criteria for payment-intent records stuck in pending",
+            ""
+        ],
+        [
+            "feature-controller-case-2-1",
+            "Repair checkout that holds a seat lock while asking a gateway to charge",
+            ""
+        ]
+    ],
+    "advanced": {
+        "How should the handler respond to paid notifications for held, already confirmed and expired bookings?": "On a live hold, atomically confirm and record one confirmation intent. On confirmed, return the existing result. On expired, preserve allocation state and route captured funds through reconciliation."
+    },
+    "ready": [
+        "Require a live hold before booking confirmation and make duplicate paid notifications harmless.",
+        "How should the handler respond to paid notifications for held, already confirmed and expired bookings?",
+        "Which data should the transition validate before accepting the event?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Require a live hold before booking confirmation and make duplicate paid notifications harmless.",
+            "label": "The original case",
+            "walkthrough": [
+                "The initial version confirms an expired booking. The corrected version sends that outcome to the late-payment path and reports repeated confirmation without a second effect.",
+                "Payment validity is necessary. Check whether the current booking state also allows confirmation."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What should an expired ticket do on a late, verified charge?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A verified asynchronous payment references a particular held ticket. The ticket may be active, expired, or already confirmed. The team will run two callback workers concurrently.",
+            "walkthrough": [
+                "Payment is valid but the ordinary capacity guard is no longer satisfied.",
+                "Consider the alternative “Confirm it because payment verification covers capacity”. Payment status is independent of allocation rights.",
+                "What must happen when two workers try the allowed transition at once? Atomic state and effect guards allow one new confirmation. A read-only check by both workers can race."
+            ],
+            "expectedResult": "Keep its expired booking state and route the charge to explicit reconciliation",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which regression distinguishes valid repeat and illegal new confirmation?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The two undesired paths have different outcomes.",
+                "Consider the alternative “Send a signed callback only once”. It avoids repeats and invalid states."
+            ],
+            "expectedResult": "Replay the same verified notification and inspect one emitted logical effect, then test verified late payment",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 15 so the program produces the target output. Require a live hold before booking confirmation and make duplicate paid notifications harmless.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction confirm(string $state, bool $verified, int $now, int $expires): array\n{\n    return match (true) {\n        !$verified => [$state, 'Reject payment evidence'],\n        $state === 'confirmed' => [$state, 'Replay'],\n        $state === 'held' && $now < $expires => ['confirmed', 'Record confirmation'],\n        default => [$state === 'held' ? 'expired' : $state, 'Reconcile payment'],\n    };\n}\n\nforeach ([['held', true, 9], ['confirmed', true, 11], ['held', true, 10], ['held', false, 9]] as [$state, $verified, $now]) {\n    /* TODO: restore the missing statement */\n}\n",
+            "expected": "[\"confirmed\",\"Record confirmation\"]\n[\"confirmed\",\"Replay\"]\n[\"expired\",\"Reconcile payment\"]\n[\"held\",\"Reject payment evidence\"]",
+            "hint": "Payment validity is necessary. Check whether the current booking state also allows confirmation.",
+            "answer": "Restore the statement on line 15 and trace its effect on the result. The initial version confirms an expired booking. The corrected version sends that outcome to the late-payment path and reports repeated confirmation without a second effect.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction confirm(string $state, bool $verified, int $now, int $expires): array\n{\n    return match (true) {\n        !$verified => [$state, 'Reject payment evidence'],\n        $state === 'confirmed' => [$state, 'Replay'],\n        $state === 'held' && $now < $expires => ['confirmed', 'Record confirmation'],\n        default => [$state === 'held' ? 'expired' : $state, 'Reconcile payment'],\n    };\n}\n\nforeach ([['held', true, 9], ['confirmed', true, 11], ['held', true, 10], ['held', false, 9]] as [$state, $verified, $now]) {\n    echo json_encode(confirm($state, $verified, $now, 10), JSON_THROW_ON_ERROR), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "Which data should the transition validate before accepting the event?",
+            "hint": "Payment validity is necessary. Check whether the current booking state also allows confirmation.",
+            "answer": "Verified provider identity, booking reference, amount/currency and current state as applicable The event must match this authorized operation and its guards.",
+            "options": [
+                [
+                    "Verified provider identity, booking reference, amount/currency and current state as applicable",
+                    true,
+                    "The event must match this authorized operation and its guards."
+                ],
+                [
+                    "Only whether an event field says paid",
+                    false,
+                    "A status field alone does not establish authority or matching data."
+                ],
+                [
+                    "Only whether the callback arrived before the next web request",
+                    false,
+                    "Request ordering is not a verification rule."
+                ]
+            ],
+            "context": "A verified asynchronous payment references a particular held ticket. The ticket may be active, expired, or already confirmed. The team will run two callback workers concurrently."
+        },
+        {
+            "task": "The same paid notification arrives twice while the hold is valid. How many booking confirmations should commit?",
+            "hint": "The two undesired paths have different outcomes.",
+            "answer": "One. Deduplicate the logical transition and require a valid hold.",
+            "context": "A verified asynchronous payment references a particular held ticket. The ticket may be active, expired, or already confirmed. The team will run two callback workers concurrently."
+        }
+    ],
+    "points": [
+        "Allowed current state and command.",
+        "Authorization and business guards.",
+        "Atomic next state and effects."
+    ]
+}

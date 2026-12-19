@@ -1,0 +1,111 @@
+{
+    "source": "01M94CACPYXE4JGNDRMKWCHFAA",
+    "intro": "CQRS separates the model used to change state from the model used to read it. Event sourcing stores an authoritative sequence of domain events from which state is reconstructed. Either can be used without the other.",
+    "prerequisite": "Assign each rule to the component that can enforce it. Have one component own the write and document how other components learn about the change.",
+    "previous": [
+        "ports-adapters",
+        "Review Ports and Adapters Architecture"
+    ],
+    "related": [
+        [
+            "ddd-bounded-context-translation",
+            "Translate events across bounded contexts",
+            "Model fulfillment and billing language separately and enforce billing's invariant."
+        ],
+        [
+            "clean-architecture-dependency-rule",
+            "Apply Clean Architecture's dependency rule",
+            "Keep use-case policy independent of web, database and provider adapters."
+        ],
+        [
+            "ports-adapters",
+            "Ports and Adapters Architecture",
+            "Explain and verify Ports and Adapters Architecture using the supplied trace."
+        ]
+    ],
+    "advanced": {
+        "Orders remain authoritative in a table and a reporting view updates asynchronously. What can you infer?": "The system has a separate read projection. That alone cannot establish event sourcing. Check whether events are retained as the authoritative history and support reconstitution of order state.",
+        "Verification": "Which architectural property does replay establish and which model separation remains unproven? The service can be event sourced without using separate command and query models. Evaluate the actual authoritative history and model separation independently."
+    },
+    "ready": [
+        "Explain and verify CQRS versus Event Sourcing using the supplied trace.",
+        "Orders remain authoritative in a table and a reporting view updates asynchronously. What can you infer?",
+        "What ordered history can reconstruct an aggregate from accepted facts?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Explain and verify CQRS versus Event Sourcing using the supplied trace.",
+            "label": "CQRS versus Event Sourcing in practice",
+            "walkthrough": [
+                "This is a separated read model and may be CQRS, but it is not event sourcing. Event sourcing requires an authoritative event stream, compatible replay and a policy for reconstructing state and handling schema evolution.",
+                "Publishing an integration event or maintaining a projection does not make an application event sourced."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What expresses an intent to reserve inventory that may still be rejected?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A service keeps an authoritative event stream and rebuilds current state from it, but reads and writes use the same in-memory domain model.",
+            "walkthrough": [
+                "A request to change state that may be rejected.",
+                "Consider the alternative “query model”. A representation optimized for reading.",
+                "What structure serves a precomputed stock display without enforcing writes? query model. A representation optimized for reading."
+            ],
+            "expectedResult": "command",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What processing step turns new reservation events into a dashboard balance?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Derived state computed from source changes or events.",
+                "Consider the alternative “command”. A request to change state that may be rejected."
+            ],
+            "expectedResult": "projection",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What ordered history can reconstruct an aggregate from accepted facts?",
+            "hint": "Publishing an integration event or maintaining a projection does not make an application event sourced.",
+            "answer": "event stream An ordered authoritative record of accepted domain facts.",
+            "options": [
+                [
+                    "event stream",
+                    true,
+                    "An ordered authoritative record of accepted domain facts."
+                ],
+                [
+                    "projection",
+                    false,
+                    "Derived state computed from source changes or events."
+                ],
+                [
+                    "command",
+                    false,
+                    "A request to change state that may be rejected."
+                ]
+            ],
+            "context": "A service keeps an authoritative event stream and rebuilds current state from it, but reads and writes use the same in-memory domain model."
+        },
+        {
+            "task": "A write service overwrites current rows and builds a separate search projection from change notifications. Is it event sourced?",
+            "hint": "Derived state computed from source changes or events.",
+            "answer": "It can use separate command and query models without event sourcing. Current rows remain authoritative and the notifications need not form a complete history.",
+            "context": "A service keeps an authoritative event stream and rebuilds current state from it, but reads and writes use the same in-memory domain model."
+        }
+    ],
+    "points": [
+        "This is a separated read model and may be CQRS, but it is not event sourcing.",
+        "Event sourcing requires an authoritative event stream, compatible replay and a policy for reconstructing state and handling schema evolution.",
+        "Publishing an integration event or maintaining a projection does not make an application event sourced."
+    ]
+}

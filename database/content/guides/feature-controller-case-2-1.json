@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R3D3PN6PWPS7JT1WSQN",
+    "intro": "A local database cannot roll a separate provider’s operation back. Holding local locks during a slow network call can also exhaust capacity. Persist the intent and outbox together, send through a worker, and distinguish an uncertain timeout from a known rejection.",
+    "prerequisite": "Start with the user-visible promise. Map the authoritative write, the observable result and the recovery action if delivery fails after commit.",
+    "previous": [
+        "feature-controller-case-1-0",
+        "Review Write a small feature design for reserving a prepaid workshop seat"
+    ],
+    "related": [
+        [
+            "feature-controller-case-3-2",
+            "Require a live hold before booking confirmation and make duplicate paid notifications harmless",
+            ""
+        ],
+        [
+            "feature-controller-case-4-3",
+            "Review a two-session interleaving for a slot with one remaining unit",
+            ""
+        ],
+        [
+            "feature-controller-case-5-4",
+            "Draft the operations criteria for payment-intent records stuck in pending",
+            ""
+        ]
+    ],
+    "advanced": {
+        "How should checkout make a payment timeout recoverable without holding a seat lock?": "Persist the hold and payment attempt in a short transaction. Contact the provider with the stored operation key outside that transaction. Treat an ambiguous result as pending and reconcile the existing attempt.",
+        "Verification": "Give a sequence for order, outbox, provider, and response handling. Persist pending order and outbox atomically. Process committed work with a stable provider key. Mark known outcomes and reconcile ambiguous responses without allocating a second operation."
+    },
+    "ready": [
+        "Repair checkout that holds a seat lock while asking a gateway to charge.",
+        "How should checkout make a payment timeout recoverable without holding a seat lock?",
+        "What should the retry use to address an ambiguous acceptance?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Repair checkout that holds a seat lock while asking a gateway to charge.",
+            "label": "The original case",
+            "walkthrough": [
+                "Reservation state and payment intent commit together. A worker uses the stable reference, and uncertainty can be reconciled without silently charging again.",
+                "Shorten the lock lifetime but keep the ability to recover from a crash between transaction and payment delivery."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What did the local rollback undo?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An application calls a payment gateway inside a database transaction. The provider accepted a request, but the local client timed out and rolled back the order.",
+            "walkthrough": [
+                "The provider owns its independent payment state.",
+                "Consider the alternative “The provider charge automatically”. There is no shared transaction between the two.",
+                "What should be persisted atomically before sending? The pending order and durable payment intent or outbox record. A worker can recover the intended operation after local commit."
+            ],
+            "expectedResult": "Participating database changes only",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What critical effect is improved by removing the network call from the transaction?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Other reservations no longer wait for provider latency under that lock.",
+                "Consider the alternative “The provider is guaranteed never to time out”. External failures can still happen."
+            ],
+            "expectedResult": "Local locks are held for a bounded local write rather than remote wait",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should the retry use to address an ambiguous acceptance?",
+            "hint": "Shorten the lock lifetime but keep the ability to recover from a crash between transaction and payment delivery.",
+            "answer": "The stable provider identity and the defined replay or status lookup It lets the system resolve the original operation.",
+            "options": [
+                [
+                    "The stable provider identity and the defined replay or status lookup",
+                    true,
+                    "It lets the system resolve the original operation."
+                ],
+                [
+                    "A fresh payment identity for every timeout",
+                    false,
+                    "It can create a second logical payment."
+                ],
+                [
+                    "The order’s temporary UI view ID",
+                    false,
+                    "A display identifier does not establish provider operation identity."
+                ]
+            ],
+            "context": "An application calls a payment gateway inside a database transaction. The provider accepted a request, but the local client timed out and rolled back the order."
+        },
+        {
+            "task": "Seat allocation is stored in a locked transaction. When should the external charge request happen if the hold can be committed first?",
+            "hint": "Other reservations no longer wait for provider latency under that lock.",
+            "answer": "After committing and releasing the lock, using a stable payment operation identity tied to the hold.",
+            "context": "An application calls a payment gateway inside a database transaction. The provider accepted a request, but the local client timed out and rolled back the order."
+        }
+    ],
+    "points": [
+        "The provider is outside the local transaction.",
+        "Avoid network calls while holding locks.",
+        "Persist intent and outbox atomically."
+    ]
+}

@@ -1,0 +1,90 @@
+{
+    "source": "supplemental:clean-architecture-dependency-rule",
+    "intro": "Separate the policy deciding what should happen from the mechanism that performs it.",
+    "prerequisite": "Assign each rule to the component that can enforce it. Have one component own the write and document how other components learn about the change.",
+    "previous": [
+        "ddd-bounded-context-translation",
+        "Review Translate events across bounded contexts"
+    ],
+    "related": [
+        [
+            "ddd-bounded-context-translation",
+            "Translate events across bounded contexts",
+            "Model fulfillment and billing language separately and enforce billing's invariant."
+        ],
+        [
+            "cqrs-event-sourcing",
+            "CQRS versus Event Sourcing",
+            "Explain and verify CQRS versus Event Sourcing using the supplied trace."
+        ],
+        [
+            "ports-adapters",
+            "Ports and Adapters Architecture",
+            "Explain and verify Ports and Adapters Architecture using the supplied trace."
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "Keep provider-specific objects outside internal business contracts."
+    },
+    "ready": [
+        "Keep use-case policy independent of web, database and provider adapters.",
+        "How can a use case call a payment provider while dependencies point inward?",
+        "Where should the SDK payment response be converted to a domain result?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Keep use-case policy independent of web, database and provider adapters.",
+            "label": "Apply Clean Architecture's dependency rule in practice",
+            "walkthrough": [
+                "Clean Architecture places business rules and use cases inside boundaries, with interface adapters and infrastructure outside.",
+                "Source dependencies point toward the policies that should survive framework or storage changes.",
+                "Put required interfaces at the inner boundary so an outer adapter can depend on that abstraction."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "Payment adapter",
+            "purpose": "Checkout needs a charge operation.",
+            "language": "text",
+            "content": "Define the capability in the application layer.",
+            "expectedResult": "An infrastructure adapter implements the port.",
+            "walkthrough": [
+                "The use case depends on the interface rather than an SDK type.",
+                "Define the capability in the application layer."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "Provider replacement",
+            "purpose": "A new provider reports a different timeout error.",
+            "language": "text",
+            "content": "Translate external results at the boundary.",
+            "expectedResult": "The core still receives an uncertain payment outcome.",
+            "walkthrough": [
+                "Reconciliation logic remains independent of provider exceptions.",
+                "Where should the SDK payment response be converted to a domain result? In the adapter that knows both the external protocol and the internal contract."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "Where should the SDK payment response be converted to a domain result?",
+            "hint": "Keep provider-specific objects outside internal business contracts.",
+            "answer": "In the adapter that knows both the external protocol and the internal contract."
+        },
+        {
+            "task": "How can a use case call a payment provider while dependencies point inward?",
+            "hint": "Define the capability in the application layer.",
+            "answer": "Define the operation contract inside the use-case boundary and implement it in an outer adapter. Compose the adapter at the outer application boundary."
+        }
+    ],
+    "points": [
+        "Define the capability in the application layer.",
+        "Translate external results at the boundary.",
+        "Assign each rule to the component that can enforce it. Have one component own the write and document how other components learn about the change."
+    ]
+}
