@@ -1,0 +1,119 @@
+{
+    "source": "01M7K34QQ0C6N19NPBHC8BTAXH",
+    "intro": "Normalize facts that have one current owner, such as a customer’s preferred contact name. Snapshot facts that a historical document promises to preserve, such as the billing name and price when an invoice was issued.",
+    "prerequisite": "Name the fact represented by a single row. Decide which combinations are unique, which relationships are optional and which changes must commit together.",
+    "previous": [
+        "schema-invariants-0",
+        "Review Schema invariants"
+    ],
+    "related": [
+        [
+            "sql-injection-boundaries-4",
+            "SQL injection boundaries",
+            "Build a safe, predictable lookup query contract for known product sort controls."
+        ],
+        [
+            "transactions-and-external-effects-5",
+            "Transactions and external effects",
+            "Repair an order flow that sends a confirmation for an order that later rolls back."
+        ],
+        [
+            "foreign-key-deletion-policy-8",
+            "Foreign key deletion policy",
+            "Assign deletion rules separately to payment evidence, draft rows, and an optional assignment."
+        ]
+    ],
+    "advanced": {
+        "Should changing the customer's legal name alter an already issued invoice?": "Preserve the issued invoice's accepted name and line amounts. Open checkout can read the current profile and catalogue before issuing a new snapshot. Resolve corrections through the applicable invoice workflow instead of recomputing history from live data.",
+        "Verification": "A customer changes their address after an invoice is issued. Which address should reprinting that invoice use? Use the address captured on issuance. Reprinting an authorized document must preserve the recorded historical facts."
+    },
+    "ready": [
+        "Decide which data should follow the current customer record and which belongs to the issued invoice.",
+        "Should changing the customer's legal name alter an already issued invoice?",
+        "What is one alternative to copying every issued field into the quote row?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Decide which data should follow the current customer record and which belongs to the issued invoice.",
+            "label": "Normalization versus snapshots in practice",
+            "walkthrough": [
+                "Checkout sees current values. Reprinting invoice 301 yields the issued billing name and prices while retaining the customer identity link.",
+                "Ask whether readers need the current value or the value as promised when the document was issued."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which values should a reopened issued quote retain?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An issued quote has a guaranteed price and offer wording for 30 days. Product prices and wording can change every day. Customers can also update their preferred display name.",
+            "walkthrough": [
+                "They are promises about a past event.",
+                "Consider the alternative “Today’s catalog amount and wording”. They may change the original offer.",
+                "How should a current greeting resolve the preferred name? Read the authoritative current customer profile. The greeting requests current information."
+            ],
+            "expectedResult": "The guaranteed amount and the wording from its version at issue",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test distinguishes snapshots from live references?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The historical read must observe original terms despite the changes.",
+                "Consider the alternative “Read the quote twice before changing any data”. Both designs can return the same values."
+            ],
+            "expectedResult": "Issue a quote, change current catalog price and wording, and reopen the same quote",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 15 so the program produces the target output. Decide which data should follow the current customer record and which belongs to the issued invoice.",
+            "code": "<?php\ndeclare(strict_types=1);\n\n$customer = ['legal_name' => 'Market Studio'];\n$priceCents = 1200;\n\n$invoice = [\n    'billing_name' => $customer['legal_name'],\n    'unit_cents' => $priceCents,\n];\n$customer['legal_name'] = 'Market Studio Services';\n$priceCents = 1450;\n\necho json_encode($invoice, JSON_THROW_ON_ERROR), PHP_EOL;\n/* TODO: restore the missing statement */\n",
+            "expected": "{\"billing_name\":\"Market Studio\",\"unit_cents\":1200}\n{\"checkout_name\":\"Market Studio Services\",\"unit_cents\":1450}",
+            "hint": "Ask whether readers need the current value or the value as promised when the document was issued.",
+            "answer": "Restore the statement on line 15 and trace its effect on the result. Checkout sees current values. Reprinting invoice 301 yields the issued billing name and prices while retaining the customer identity link.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\n$customer = ['legal_name' => 'Market Studio'];\n$priceCents = 1200;\n\n$invoice = [\n    'billing_name' => $customer['legal_name'],\n    'unit_cents' => $priceCents,\n];\n$customer['legal_name'] = 'Market Studio Services';\n$priceCents = 1450;\n\necho json_encode($invoice, JSON_THROW_ON_ERROR), PHP_EOL;\necho json_encode(['checkout_name' => $customer['legal_name'], 'unit_cents' => $priceCents], JSON_THROW_ON_ERROR), PHP_EOL;\n"
+        },
+        {
+            "task": "What is one alternative to copying every issued field into the quote row?",
+            "hint": "Ask whether readers need the current value or the value as promised when the document was issued.",
+            "answer": "Reference a retained immutable version that can reproduce the offer The version preserves past information with a different representation.",
+            "options": [
+                [
+                    "Reference a retained immutable version that can reproduce the offer",
+                    true,
+                    "The version preserves past information with a different representation."
+                ],
+                [
+                    "Use the mutable product row with a date in the UI",
+                    false,
+                    "The date label does not recover older values."
+                ],
+                [
+                    "Retain only the current wording in an untracked cache",
+                    false,
+                    "The historical version can disappear."
+                ]
+            ],
+            "context": "An issued quote has a guaranteed price and offer wording for 30 days. Product prices and wording can change every day. Customers can also update their preferred display name."
+        },
+        {
+            "task": "The customer address changes from A to B. Which value should an existing invoice show, and which value should the current customer page show?",
+            "hint": "The historical read must observe original terms despite the changes.",
+            "answer": "The issued invoice shows A. The live customer page shows B.",
+            "context": "An issued quote has a guaranteed price and offer wording for 30 days. Product prices and wording can change every day. Customers can also update their preferred display name."
+        }
+    ],
+    "points": [
+        "Normalize current customer and product entities for consistency, but snapshot the billing address, description and accepted prices needed by the historical invoice.",
+        "Define immutable facts and correction policy, avoid accidental updates through joins and test that later profile/catalog edits do not rewrite history.",
+        "Checkout sees current values."
+    ]
+}

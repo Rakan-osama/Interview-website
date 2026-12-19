@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QQB059BRVJVM6V4JF8P",
+    "intro": "A database transaction covers participating database writes. An email provider or payment gateway has its own state. Commit a durable record of intended external work alongside the business change, and design the worker for uncertain results and retries.",
+    "prerequisite": "Name the fact represented by a single row. Decide which combinations are unique, which relationships are optional and which changes must commit together.",
+    "previous": [
+        "sql-injection-boundaries-4",
+        "Review SQL injection boundaries"
+    ],
+    "related": [
+        [
+            "foreign-key-deletion-policy-8",
+            "Foreign key deletion policy",
+            "Assign deletion rules separately to payment evidence, draft rows, and an optional assignment."
+        ],
+        [
+            "data-modeling-temporal-history",
+            "Temporal pricing and audit history",
+            ""
+        ],
+        [
+            "sql-injection-boundaries-4",
+            "SQL injection boundaries",
+            "Build a safe, predictable lookup query contract for known product sort controls."
+        ]
+    ],
+    "advanced": {
+        "How does an outbox prevent a confirmation from referring to an order that never committed?": "Record the order and the outbox row atomically and send externally only from the committed outbox. Persist processing state and use a stable delivery identity where supported. This fixture verifies the database boundary without sending mail.",
+        "Verification": "Describe the commitment and retry boundaries. Commit order and outbox record together. Deliver after commit through a worker. Acknowledge after an understood provider result and preserve the key and retry state for ambiguous results."
+    },
+    "ready": [
+        "Repair an order flow that sends a confirmation for an order that later rolls back.",
+        "How does an outbox prevent a confirmation from referring to an order that never committed?",
+        "Which value should provider retries reuse?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Repair an order flow that sends a confirmation for an order that later rolls back.",
+            "label": "Transactions and external effects in practice",
+            "walkthrough": [
+                "A rollback removes both order and outbox event. A successful commit leaves a durable event that can be retried with an appropriate delivery identity.",
+                "Move the external side effect across the commit boundary without losing the intention when a process dies."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What demonstrates the gap in the current sequence?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A purchase commits to SQL and then schedules a confirmation. The application process disappears between those steps. The provider supports stable idempotency keys.",
+            "walkthrough": [
+                "A process crash can lose the in-memory handoff.",
+                "Consider the alternative “The database must roll back every completed purchase”. The database already committed.",
+                "What should the purchase transaction record? The purchase and outbox event in the same transaction. They commit or roll back together."
+            ],
+            "expectedResult": "The database purchase exists without durable evidence of remaining notification work",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What happens to the outbox event when the purchase write rolls back?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The worker has no committed event to deliver.",
+                "Consider the alternative “It gets sent before SQL checks finish”. Delivery should consume committed work."
+            ],
+            "expectedResult": "The event is rolled back as part of the same transaction",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which value should provider retries reuse?",
+            "hint": "Move the external side effect across the commit boundary without losing the intention when a process dies.",
+            "answer": "A stable idempotency key for the logical delivery Repeated attempts should refer to the same effect.",
+            "options": [
+                [
+                    "A stable idempotency key for the logical delivery",
+                    true,
+                    "Repeated attempts should refer to the same effect."
+                ],
+                [
+                    "A new timestamp as identity on every retry",
+                    false,
+                    "This could represent a new delivery each time."
+                ],
+                [
+                    "The worker’s memory address",
+                    false,
+                    "It changes between attempts."
+                ]
+            ],
+            "context": "A purchase commits to SQL and then schedules a confirmation. The application process disappears between those steps. The provider supports stable idempotency keys."
+        },
+        {
+            "task": "The database commits an order, then the process stops before sending its confirmation. What persisted record lets a worker recover?",
+            "hint": "The worker has no committed event to deliver.",
+            "answer": "A pending outbox record with a stable operation identity lets a worker recover the dispatch. It should commit with the order.",
+            "context": "A purchase commits to SQL and then schedules a confirmation. The application process disappears between those steps. The provider supports stable idempotency keys."
+        }
+    ],
+    "points": [
+        "Keep local invariants in one short transaction and publish durable intent via an outbox when required.",
+        "Execute external effects idempotently with retries and reconciliation; use compensating actions for multi-step workflows rather than pretending rollback can reverse a sent email or captured payment.",
+        "A rollback removes both order and outbox event."
+    ]
+}

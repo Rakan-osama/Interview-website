@@ -1,0 +1,119 @@
+{
+    "source": "01M7K34QQEPWRR1RY79K8KTVNV",
+    "intro": "A replica can improve availability but may copy a destructive change. Backups and retained logs let you reconstruct a past state. Recovery point objective is acceptable data loss. Recovery time objective is acceptable outage duration.",
+    "prerequisite": "Separate logical correctness from the physical access path. Consider the pages read, the versions visible and the state recoverable after interruption.",
+    "previous": [
+        "crash-recovery-and-durability-3",
+        "Review Crash recovery and durability"
+    ],
+    "related": [
+        [
+            "mysql-innodb-index-structure",
+            "InnoDB clustered and secondary indexes",
+            ""
+        ],
+        [
+            "mysql-buffer-pool",
+            "InnoDB buffer pool and I/O pressure",
+            ""
+        ],
+        [
+            "nosql-storage-model-choice",
+            "Choose a storage model for a workload",
+            "Choose document, key-value and relational storage from query and consistency needs."
+        ]
+    ],
+    "advanced": {
+        "The last safe point is 14:06:20, the delete is at 14:06:30, and service was down from 14:07 to 14:42. Which targets were met?": "The safe point is ten seconds before the destructive change, within the exercise's 60-second recovery point target. The 35-minute service outage exceeds the 30-minute recovery time target by five minutes. Confirm recovered data before counting the service as restored.",
+        "Verification": "Sketch a recovery drill for a logical delete. Pick and document a recovery target before the delete, restore isolated data and retained logs to that point, verify critical rows and application behavior, and measure restoration through service recovery."
+    },
+    "ready": [
+        "Use a restore drill timeline to decide which recovery objectives were met.",
+        "The last safe point is 14:06:20, the delete is at 14:06:30, and service was down from 14:07 to 14:42. Which targets were met?",
+        "Which evidence makes a backup useful for this incident?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Use a restore drill timeline to decide which recovery objectives were met.",
+            "label": "Backups, replicas and recovery in practice",
+            "walkthrough": [
+                "The 10-second recovery-point gap meets the target. The 35-minute outage exceeds the recovery time target.",
+                "Measure the data-loss window and elapsed unavailability using different timestamps."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which objective was missed?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An accidental bulk update occurs at 10:30:00 and reaches all replicas. A restore selects 10:29:40. The service resumes 26 minutes after the outage began. Targets are 10 seconds RPO and 30 minutes RTO.",
+            "walkthrough": [
+                "The recovered point is 20 seconds before the change, exceeding the 10-second target.",
+                "Consider the alternative “Only the recovery time target”. The observed 26 minutes is within 30 minutes.",
+                "Why is switching to the current replica insufficient? The replica also applied the mistaken update. Availability copies can reflect the same bad logical state."
+            ],
+            "expectedResult": "The recovery-point target",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What must be established before cutover?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Restore success at the database command level is only one checkpoint.",
+                "Consider the alternative “The restored database has the same name as production”. Naming does not prove correct contents."
+            ],
+            "expectedResult": "Critical records, consistency, and app behavior match the chosen recovery point",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 4 so the program produces the target output. Use a restore drill timeline to decide which recovery objectives were met.",
+            "code": "<?php\ndeclare(strict_types=1);\n\n/* TODO: restore the missing statement */\n$restoredThrough = new DateTimeImmutable('2026-12-13T14:06:20Z');\n$down = new DateTimeImmutable('2026-12-13T14:07:00Z');\n$up = new DateTimeImmutable('2026-12-13T14:42:00Z');\n$lag = $delete->getTimestamp() - $restoredThrough->getTimestamp();\n$outage = $up->getTimestamp() - $down->getTimestamp();\necho 'Recovery point: ', $lag, ' seconds ', $lag <= 60 ? 'pass' : 'fail', PHP_EOL;\necho 'Recovery time: ', $outage, ' seconds ', $outage <= 1800 ? 'pass' : 'fail', PHP_EOL;\n",
+            "expected": "Recovery point: 10 seconds pass\nRecovery time: 2100 seconds fail",
+            "hint": "Measure the data-loss window and elapsed unavailability using different timestamps.",
+            "answer": "Restore the statement on line 4 and trace its effect on the result. The 10-second recovery-point gap meets the target. The 35-minute outage exceeds the recovery time target.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\n$delete = new DateTimeImmutable('2026-12-13T14:06:30Z');\n$restoredThrough = new DateTimeImmutable('2026-12-13T14:06:20Z');\n$down = new DateTimeImmutable('2026-12-13T14:07:00Z');\n$up = new DateTimeImmutable('2026-12-13T14:42:00Z');\n$lag = $delete->getTimestamp() - $restoredThrough->getTimestamp();\n$outage = $up->getTimestamp() - $down->getTimestamp();\necho 'Recovery point: ', $lag, ' seconds ', $lag <= 60 ? 'pass' : 'fail', PHP_EOL;\necho 'Recovery time: ', $outage, ' seconds ', $outage <= 1800 ? 'pass' : 'fail', PHP_EOL;\n"
+        },
+        {
+            "task": "Which evidence makes a backup useful for this incident?",
+            "hint": "Measure the data-loss window and elapsed unavailability using different timestamps.",
+            "answer": "A validated restore to a known pre-update point The exercise must prove the required recovery state is achievable.",
+            "options": [
+                [
+                    "A validated restore to a known pre-update point",
+                    true,
+                    "The exercise must prove the required recovery state is achievable."
+                ],
+                [
+                    "A backup job that emits a successful log only",
+                    false,
+                    "That does not demonstrate data can be recovered."
+                ],
+                [
+                    "The newest replica has the same data",
+                    false,
+                    "That data already contains the incorrect update."
+                ]
+            ],
+            "context": "An accidental bulk update occurs at 10:30:00 and reaches all replicas. A restore selects 10:29:40. The service resumes 26 minutes after the outage began. Targets are 10 seconds RPO and 30 minutes RTO."
+        },
+        {
+            "task": "A restore drill starts at 10:00 and serves a verified correct read at 10:18. What recovery time should the drill record?",
+            "hint": "Restore success at the database command level is only one checkpoint.",
+            "answer": "Record 18 minutes. Measure until the service is usable and verified with the intended data, including restore and validation.",
+            "context": "An accidental bulk update occurs at 10:30:00 and reaches all replicas. A restore selects 10:29:40. The service resumes 26 minutes after the outage began. Targets are 10 seconds RPO and 30 minutes RTO."
+        }
+    ],
+    "points": [
+        "A replica can replicate destructive changes, so keep independent backups and point-in-time recovery capability as required.",
+        "RPO defines acceptable data loss; RTO defines recovery time.",
+        "Test restores into an isolated environment, verify integrity and permissions, and measure recovery against those objectives."
+    ]
+}

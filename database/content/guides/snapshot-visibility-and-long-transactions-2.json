@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QZ9BGFZ6XNK251FY03Z",
+    "intro": "MVCC keeps row versions so transactions can read a consistent view. PostgreSQL Read Committed acquires a fresh snapshot per statement. Repeatable Read can retain its earlier view across statements. Holding snapshots open can keep older versions needed for visibility.",
+    "prerequisite": "Separate logical correctness from the physical access path. Consider the pages read, the versions visible and the state recoverable after interruption.",
+    "previous": [
+        "choose-an-index-from-a-workload-1",
+        "Review Choose an index from a workload"
+    ],
+    "related": [
+        [
+            "crash-recovery-and-durability-3",
+            "Crash recovery and durability",
+            "Read crash-recovery evidence and distinguish recoverable data from an acknowledgment at a weaker durability setting."
+        ],
+        [
+            "backups-replicas-and-recovery-6",
+            "Backups, replicas and recovery",
+            "Use a restore drill timeline to decide which recovery objectives were met."
+        ],
+        [
+            "mysql-innodb-index-structure",
+            "InnoDB clustered and secondary indexes",
+            ""
+        ]
+    ],
+    "advanced": {
+        "A long report still sees 20 after an update commits 35. Does this prove that the writer failed?": "No. The old reader is using its earlier snapshot. Compare with a fresh transaction before investigating lost writes. Keep snapshots only as long as the consistency contract requires, since old snapshots can delay cleanup of obsolete row versions.",
+        "Verification": "Explain how a report can need Repeatable Read and still require operational limits. It can need an internally consistent view across multiple statements, but the transaction should have a bounded lifetime to avoid holding older versions or resources longer than intended."
+    },
+    "ready": [
+        "Explain why a long report sees an old price after a separate transaction succeeds.",
+        "A long report still sees 20 after an update commits 35. Does this prove that the writer failed?",
+        "What cost can repeated idle, long snapshots create?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Explain why a long report sees an old price after a separate transaction succeeds.",
+            "label": "Snapshot visibility and long transactions in practice",
+            "walkthrough": [
+                "A’s Repeatable Read view remains stable. A later Read Committed statement can see B’s committed price. Long snapshots can hold back cleanup of older rows they still need.",
+                "Choose the view by transaction/isolation semantics, then trace commits in timestamp order."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What should A see on the repeated read?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Under PostgreSQL Repeatable Read, A reads 12 before B commits an update to 15. A makes the same read again after B commits. A does not modify the row.",
+            "walkthrough": [
+                "Its snapshot was established before B committed.",
+                "Consider the alternative “15 from B in every isolation level”. This isolation keeps an earlier snapshot.",
+                "What can the same sequence yield at Read Committed? A later statement can see 15. Each statement takes a fresh applicable view."
+            ],
+            "expectedResult": "12 from its retained view",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What test setup verifies isolation independently?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The test creates real concurrent snapshot boundaries.",
+                "Consider the alternative “One connection without an open transaction”. This cannot simulate two distinct transaction views."
+            ],
+            "expectedResult": "Two separate connections with intentionally ordered reads, writes, and commit",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What cost can repeated idle, long snapshots create?",
+            "hint": "Choose the view by transaction/isolation semantics, then trace commits in timestamp order.",
+            "answer": "Retention of row versions that a still-active view can need Reclaiming them too early would break visibility.",
+            "options": [
+                [
+                    "Retention of row versions that a still-active view can need",
+                    true,
+                    "Reclaiming them too early would break visibility."
+                ],
+                [
+                    "Directly deleting newly committed rows",
+                    false,
+                    "Read views do not delete newer rows."
+                ],
+                [
+                    "Automatic upgrades to a different database engine",
+                    false,
+                    "Snapshots are engine behavior."
+                ]
+            ],
+            "context": "Under PostgreSQL Repeatable Read, A reads 12 before B commits an update to 15. A makes the same read again after B commits. A does not modify the row."
+        },
+        {
+            "task": "Session A has already read price 100 in a repeatable snapshot. Session B commits price 120. What values should A’s next read and a fresh transaction observe?",
+            "hint": "The test creates real concurrent snapshot boundaries.",
+            "answer": "A still reads 100 from its established snapshot. A fresh transaction sees 120 from the committed update.",
+            "context": "Under PostgreSQL Repeatable Read, A reads 12 before B commits an update to 15. A makes the same read again after B commits. A does not modify the row."
+        }
+    ],
+    "points": [
+        "Inspect database engine, isolation level and query type before judging correctness.",
+        "Snapshot reads may legitimately see an older committed view; locking reads can differ.",
+        "Measure version cleanup/storage pressure and locks from long transactions, choose the needed consistency and test on the production engine."
+    ]
+}

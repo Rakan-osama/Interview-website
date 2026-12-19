@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QQ91SXG8AJ447VR0ZRM",
+    "intro": "A prepared statement binds data values separately from SQL text. Identifiers and sort directions are part of SQL syntax. Map a small set of allowed UI sort keys to fixed query clauses and bind the actual search values.",
+    "prerequisite": "Name the fact represented by a single row. Decide which combinations are unique, which relationships are optional and which changes must commit together.",
+    "previous": [
+        "normalization-versus-snapshots-1",
+        "Review Normalization versus snapshots"
+    ],
+    "related": [
+        [
+            "transactions-and-external-effects-5",
+            "Transactions and external effects",
+            "Repair an order flow that sends a confirmation for an order that later rolls back."
+        ],
+        [
+            "foreign-key-deletion-policy-8",
+            "Foreign key deletion policy",
+            "Assign deletion rules separately to payment evidence, draft rows, and an optional assignment."
+        ],
+        [
+            "data-modeling-temporal-history",
+            "Temporal pricing and audit history",
+            ""
+        ]
+    ],
+    "advanced": {
+        "How do you support two public sort values and a product name containing an apostrophe?": "Resolve the sort to an approved constant and bind the name as data. Reject unrecognized sort tokens. Keep any tenant or visibility constraints in the same query before selecting results.",
+        "Verification": "The API accepts public sort name. Which part is selected from an allowlist, and which input does a prepared statement bind? Map the public sort name to an approved column. Bind filter values through the prepared statement."
+    },
+    "ready": [
+        "Build a safe, predictable lookup query contract for known product sort controls.",
+        "How do you support two public sort values and a product name containing an apostrophe?",
+        "What does an apostrophe-name fixture check?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Build a safe, predictable lookup query contract for known product sort controls.",
+            "label": "SQL injection boundaries in practice",
+            "walkthrough": [
+                "The name matches exactly, each supported sort produces its intended order, and an unrecognized key follows explicit policy.",
+                "Match a UI key to a known clause. The application never needs to interpret arbitrary SQL instructions from the caller."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "How should the exact display name be passed?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A customer lookup takes an exact display name and a sort enum. The two supported sort modes are “alphabetical” and “recently_added”.",
+            "walkthrough": [
+                "The driver treats it as data.",
+                "Consider the alternative “As a generated column identifier”. A name value is not a column name.",
+                "How should the query select the sort expression? Map each allowed enum to a fixed clause in code. Only supported syntax choices then reach the SQL builder."
+            ],
+            "expectedResult": "As a value binding in a prepared statement",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should an unsupported enum do?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Behavior stays within approved query shapes.",
+                "Consider the alternative “Execute whatever text the enum supplies”. The input falls outside the contract."
+            ],
+            "expectedResult": "Use the documented default or respond with a validation error",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What does an apostrophe-name fixture check?",
+            "hint": "Match a UI key to a known clause. The application never needs to interpret arbitrary SQL instructions from the caller.",
+            "answer": "A normal name with punctuation remains a valid data value Punctuation should not change the structure of the query.",
+            "options": [
+                [
+                    "A normal name with punctuation remains a valid data value",
+                    true,
+                    "Punctuation should not change the structure of the query."
+                ],
+                [
+                    "Every possible database dialect returns the same collation order",
+                    false,
+                    "An exact-value fixture does not test collation across engines."
+                ],
+                [
+                    "A new dynamic sort can never be added",
+                    false,
+                    "The allowlist can be extended deliberately."
+                ]
+            ],
+            "context": "A customer lookup takes an exact display name and a sort enum. The two supported sort modes are “alphabetical” and “recently_added”."
+        },
+        {
+            "task": "What should happen when the lookup receives sort=internal_notes and a valid product filter?",
+            "hint": "Behavior stays within approved query shapes.",
+            "answer": "Reject the unsupported sort field before building the query. Keep the valid product filter unchanged in a separate positive test.",
+            "context": "A customer lookup takes an exact display name and a sort enum. The two supported sort modes are “alphabetical” and “recently_added”."
+        }
+    ],
+    "points": [
+        "Bind all values and map user-facing sort/filter choices to fixed known identifiers and operators.",
+        "Never concatenate raw user SQL fragments.",
+        "Restrict database privileges, limit query cost and test malicious payloads; prepared statements do not parameterize arbitrary table names or SQL syntax."
+    ]
+}

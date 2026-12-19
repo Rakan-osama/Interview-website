@@ -1,0 +1,107 @@
+{
+    "source": "01M7K34QZ2RZ9GBE1QPQPR412P",
+    "intro": "A functional dependency says one set of fields determines another. If employee ID determines current team, copying the team name into every time entry risks inconsistent updates. Store the current fact at its owner and keep historical copies only when the product requires them.",
+    "prerequisite": "Separate logical correctness from the physical access path. Consider the pages read, the versions visible and the state recoverable after interruption.",
+    "related": [
+        [
+            "choose-an-index-from-a-workload-1",
+            "Choose an index from a workload",
+            "Choose an index for a tenant’s newest orders and measure the resulting plan."
+        ],
+        [
+            "snapshot-visibility-and-long-transactions-2",
+            "Snapshot visibility and long transactions",
+            "Explain why a long report sees an old price after a separate transaction succeeds."
+        ],
+        [
+            "crash-recovery-and-durability-3",
+            "Crash recovery and durability",
+            "Read crash-recovery evidence and distinguish recoverable data from an acknowledgment at a weaker durability setting."
+        ]
+    ],
+    "advanced": {
+        "Why do two expenses with department ID four show inconsistent current names?": "The current name was stored in multiple rows, so a partial update created an anomaly. Normalize the department record and use a foreign key. Resolve existing discrepancies before migrating.",
+        "Verification": "Model the classroom relationship and the approved-history requirement. Relate sessions to the classroom identity and resolve its current name through the relationship. Store an explicit issued name or immutable version for approved historical data."
+    },
+    "ready": [
+        "Identify the source of conflicting department names in an expense sheet.",
+        "Why do two expenses with department ID four show inconsistent current names?",
+        "What should retain the old printed name?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Identify the source of conflicting department names in an expense sheet.",
+            "label": "Functional dependencies and anomalies in practice",
+            "walkthrough": [
+                "Department 4 has one current name. Its rename is one write, and expenses use the current name through their reference.",
+                "Changes to a fact are easier to keep consistent when the fact has one authoritative owner."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Where does the current classroom name belong?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A school stores classroom name with each course session. Classroom ID determines its current name. A room rename updated only half the sessions. Current views must show the new name, while approved historical room listings preserve the name printed at approval.",
+            "walkthrough": [
+                "The current name is determined once by that ID.",
+                "Consider the alternative “On every session as independently editable current data”. Duplicates can diverge after updates.",
+                "Which anomaly does a partial rename expose? An update anomaly across duplicated facts. The copies now disagree about the same current fact."
+            ],
+            "expectedResult": "On the classroom record keyed by its ID",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which check demonstrates successful normalization?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It tests the intended authoritative link.",
+                "Consider the alternative “Verify the current view still displays conflicting names for one room”. That indicates the anomaly remains."
+            ],
+            "expectedResult": "Change one current classroom row and verify all relevant current sessions reflect it",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should retain the old printed name?",
+            "hint": "Changes to a fact are easier to keep consistent when the fact has one authoritative owner.",
+            "answer": "An explicit historical snapshot or immutable version for the approved document Its requirement is about the name at approval.",
+            "options": [
+                [
+                    "An explicit historical snapshot or immutable version for the approved document",
+                    true,
+                    "Its requirement is about the name at approval."
+                ],
+                [
+                    "Every current classroom record",
+                    false,
+                    "That would prevent it from representing the current name."
+                ],
+                [
+                    "An arbitrary result from a mutable cache",
+                    false,
+                    "It does not guarantee historical recovery."
+                ]
+            ],
+            "context": "A school stores classroom name with each course session. Classroom ID determines its current name. A room rename updated only half the sessions. Current views must show the new name, while approved historical room listings preserve the name printed at approval."
+        },
+        {
+            "task": "Department 7 is renamed from Sales to Revenue. What names should a live directory and a historical expense snapshot show?",
+            "hint": "It tests the intended authoritative link.",
+            "answer": "The live directory shows Revenue. A historical expense snapshot keeps Sales if its contract preserves the name seen at approval.",
+            "context": "A school stores classroom name with each course session. Classroom ID determines its current name. A room rename updated only half the sessions. Current views must show the new name, while approved historical room listings preserve the name printed at approval."
+        }
+    ],
+    "points": [
+        "Identify the product and supplier keys and functional dependencies.",
+        "Separate supplier facts to avoid inconsistent updates, insertion constraints and deletion anomalies.",
+        "Preserve intentional historical snapshots where required, enforce foreign keys and evaluate query trade-offs."
+    ]
+}

@@ -1,0 +1,97 @@
+{
+    "source": "01M9PMAKSNS4668DTJ4ZT8K0F2",
+    "intro": "Temporal pricing separates when a price applies from when the system learned about it. A committed sale can also carry its own immutable accepted price to reproduce the actual customer agreement.",
+    "prerequisite": "Name the fact represented by a single row. Decide which combinations are unique, which relationships are optional and which changes must commit together.",
+    "previous": [
+        "foreign-key-deletion-policy-8",
+        "Review Foreign key deletion policy"
+    ],
+    "related": [
+        [
+            "foreign-key-deletion-policy-8",
+            "Foreign key deletion policy",
+            "Assign deletion rules separately to payment evidence, draft rows, and an optional assignment."
+        ],
+        [
+            "transactions-and-external-effects-5",
+            "Transactions and external effects",
+            "Repair an order flow that sends a confirmation for an order that later rolls back."
+        ],
+        [
+            "sql-injection-boundaries-4",
+            "SQL injection boundaries",
+            "Build a safe, predictable lookup query contract for known product sort controls."
+        ]
+    ],
+    "advanced": {
+        "Why does a July export show 120 for a product purchased in May, and what does a later correction to 95 change?": "The join uses today's product value rather than the amount accepted by the May order. Export the captured order line for that question. If reporting past list prices, ask for effective date and either corrected knowledge or recorded-as-of date explicitly."
+    },
+    "ready": [
+        "Why does the proposed export return 120?",
+        "Why does a July export show 120 for a product purchased in May, and what does a later correction to 95 change?",
+        "What audit record would you keep for a correction?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Why does the proposed export return 120?",
+            "label": "Temporal pricing and audit history in practice",
+            "walkthrough": [
+                "It joins a past order to the current product row without considering time. Read the order line snapshot for billed revenue. A price history join answers a different question about the list price.",
+                "Rebuilding invoices from a mutable catalog silently changes what earlier customers appear to have paid."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Choosing an approach",
+            "purpose": "A product costs 100 until June 1 UTC and 120 afterwards. A May order is exported in July. In August an analyst corrects the historical list price to 95. Which price belongs on the original invoice?",
+            "language": "sql",
+            "content": "SELECT o.id,p.current_price FROM orders o JOIN products p ON p.id=o.product_id",
+            "walkthrough": [
+                "A later correction to the catalog does not itself change the contract with the customer.",
+                "When is valid time insufficient? When a report must reproduce what was known before a retroactive correction."
+            ],
+            "expectedResult": "Use the agreed amount of 100 captured when the sale completed.",
+            "run": "guided",
+            "trap": "Rebuilding invoices from a mutable catalog silently changes what earlier customers appear to have paid."
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "A product costs 100 until June 1 UTC and 120 afterwards. A May order is exported in July. In August an analyst corrects the historical list price to 95. How should adjacent pricing intervals handle midnight?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Test the last instant before the change and the exact change instant using the same time zone and precision.",
+                "How should overlapping price versions be detected? Require exactly one matching price for each order instant."
+            ],
+            "expectedResult": "Use an inclusive start and exclusive end, so the June 1 boundary belongs only to the second interval.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why does the proposed export return 120?",
+            "hint": "Rebuilding invoices from a mutable catalog silently changes what earlier customers appear to have paid.",
+            "answer": "It joins a past order to the current product row without considering time. Read the order line snapshot for billed revenue. A price history join answers a different question about the list price.",
+            "context": "A product costs 100 until June 1 UTC and 120 afterwards. A May order is exported in July. In August an analyst corrects the historical list price to 95.",
+            "evidence": "SELECT o.id,p.current_price FROM orders o JOIN products p ON p.id=o.product_id",
+            "language": "sql"
+        },
+        {
+            "task": "What audit record would you keep for a correction?",
+            "hint": "Require exactly one matching price for each order instant.",
+            "answer": "Record the prior and new amounts, effective interval, actor, reason and recording time. Use a new correction record. Verify a historical report as known in July still returns the prior catalog value.",
+            "context": "A product costs 100 until June 1 UTC and 120 afterwards. A May order is exported in July. In August an analyst corrects the historical list price to 95.",
+            "evidence": "SELECT o.id,p.current_price FROM orders o JOIN products p ON p.id=o.product_id",
+            "language": "sql"
+        }
+    ],
+    "points": [
+        "It joins a past order to the current product row without considering time.",
+        "Read the order line snapshot for billed revenue.",
+        "A price history join answers a different question about the list price."
+    ]
+}

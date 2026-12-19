@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QZC1VCYKY6X10JTXDRH",
+    "intro": "Write-ahead logging records changes before affected data pages need to reach durable storage. Recovery can replay logged changes. Whether a recently acknowledged write survives depends on the engine’s acknowledgment, flushing, storage, and replication guarantees.",
+    "prerequisite": "Separate logical correctness from the physical access path. Consider the pages read, the versions visible and the state recoverable after interruption.",
+    "previous": [
+        "snapshot-visibility-and-long-transactions-2",
+        "Review Snapshot visibility and long transactions"
+    ],
+    "related": [
+        [
+            "backups-replicas-and-recovery-6",
+            "Backups, replicas and recovery",
+            "Use a restore drill timeline to decide which recovery objectives were met."
+        ],
+        [
+            "mysql-innodb-index-structure",
+            "InnoDB clustered and secondary indexes",
+            ""
+        ],
+        [
+            "mysql-buffer-pool",
+            "InnoDB buffer pool and I/O pressure",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Both table pages are dirty after two acknowledgments. What determines which writes survive?": "Check the durability policy and whether WAL reached durable storage. The locally synchronous commit is recoverable under the stated working-storage assumptions. The asynchronous commit can be lost if its WAL was still buffered. Keep this separate from remote replication guarantees.",
+        "Verification": "Explain the difference between local crash recovery and disaster failover. A local database can replay WAL that survived locally. A promoted replica can only recover what it has received and persisted under its policy. Define both guarantees explicitly."
+    },
+    "ready": [
+        "Read crash-recovery evidence and distinguish recoverable data from an acknowledgment at a weaker durability setting.",
+        "Both table pages are dirty after two acknowledgments. What determines which writes survive?",
+        "What should a failover drill compare?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Read crash-recovery evidence and distinguish recoverable data from an acknowledgment at a weaker durability setting.",
+            "label": "Crash recovery and durability in practice",
+            "walkthrough": [
+                "A can be recovered from flushed WAL if durable storage survives. B may be lost if WAL had not become durable. Replicated durability needs additional policy and evidence.",
+                "Ask what had actually reached durable storage at acknowledgment."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What additional fact is needed for that claim?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A service acknowledges acceptance after a locally durable database commit. Later it fails over to an asynchronous remote replica. Operators assume the last acknowledged write is necessarily present there.",
+            "walkthrough": [
+                "Local guarantees do not establish remote progress.",
+                "Consider the alternative “The database table has an integer primary key”. This is unrelated to replication acknowledgment.",
+                "Why can table pages be dirty after a durable commit? Durable WAL can preserve the change before the corresponding pages flush. Recovery can replay it."
+            ],
+            "expectedResult": "The relevant WAL reached the replica’s required durable state before acknowledgment or failover",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which setting deserves explicit review if acknowledged loss is unacceptable?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "They control when success can be reported relative to persistence.",
+                "Consider the alternative “Process working directory”. It is unrelated to replication policy."
+            ],
+            "expectedResult": "Commit and replication acknowledgment requirements",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should a failover drill compare?",
+            "hint": "Ask what had actually reached durable storage at acknowledgment.",
+            "answer": "Acknowledged business operations and their outcomes on the promoted replica This observes data loss at the actual boundary.",
+            "options": [
+                [
+                    "Acknowledged business operations and their outcomes on the promoted replica",
+                    true,
+                    "This observes data loss at the actual boundary."
+                ],
+                [
+                    "Only the count of remaining containers",
+                    false,
+                    "Container counts do not show the recovered transactions."
+                ],
+                [
+                    "Only how quickly the DNS name changed",
+                    false,
+                    "Routing speed does not prove data integrity."
+                ]
+            ],
+            "context": "A service acknowledges acceptance after a locally durable database commit. Later it fails over to an asynchronous remote replica. Operators assume the last acknowledged write is necessarily present there."
+        },
+        {
+            "task": "The client log confirms transactions 1 to 20 before a test crash. Recovery returns rows 1 to 18. How many acknowledged writes were lost?",
+            "hint": "They control when success can be reported relative to persistence.",
+            "answer": "Two confirmed writes were lost, IDs 19 and 20. Compare durable recovered records with the external acknowledgment record.",
+            "context": "A service acknowledges acceptance after a locally durable database commit. Later it fails over to an asynchronous remote replica. Operators assume the last acknowledged write is necessarily present there."
+        }
+    ],
+    "points": [
+        "Verify log flushing/durability settings, storage assumptions, replication acknowledgment and failover behavior.",
+        "Define acceptable RPO and RTO, test restore and controlled failover, and confirm what a successful commit acknowledgment covers.",
+        "A lagging asynchronous replica may not contain every acknowledged primary write."
+    ]
+}

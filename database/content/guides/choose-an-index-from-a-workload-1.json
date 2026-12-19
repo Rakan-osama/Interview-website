@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QZ6DZ5W3H146GGRBBF9",
+    "intro": "An index should serve frequent query predicates and requested order. With a B-tree, equality on the leading column can isolate a subset before scanning a range or ordered portion of the next column. Verify candidate indexes on representative distributions.",
+    "prerequisite": "Separate logical correctness from the physical access path. Consider the pages read, the versions visible and the state recoverable after interruption.",
+    "previous": [
+        "functional-dependencies-and-anomalies-0",
+        "Review Functional dependencies and anomalies"
+    ],
+    "related": [
+        [
+            "snapshot-visibility-and-long-transactions-2",
+            "Snapshot visibility and long transactions",
+            "Explain why a long report sees an old price after a separate transaction succeeds."
+        ],
+        [
+            "crash-recovery-and-durability-3",
+            "Crash recovery and durability",
+            "Read crash-recovery evidence and distinguish recoverable data from an acknowledgment at a weaker durability setting."
+        ],
+        [
+            "backups-replicas-and-recovery-6",
+            "Backups, replicas and recovery",
+            "Use a restore drill timeline to decide which recovery objectives were met."
+        ]
+    ],
+    "advanced": {
+        "Why can one index on tenant and another on time perform differently from a combined index?": "The combined index narrows to a tenant before scanning recent timestamps. The optimizer can then read that range in order. Test representative tenants and write cost. The fixture measures SQLite, and production MariaDB or MySQL still needs its own plan evidence.",
+        "Verification": "Propose a candidate and explain why its column order fits. Start with warehouse ID equality, then shipment time for the range and ordering. Inspect the actual plan and compare with alternatives against the production-like workload."
+    },
+    "ready": [
+        "Choose an index for a tenant’s newest orders and measure the resulting plan.",
+        "Why can one index on tenant and another on time perform differently from a combined index?",
+        "Which index cost matters in write-heavy workloads?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose an index for a tenant’s newest orders and measure the resulting plan.",
+            "label": "Choose an index from a workload in practice",
+            "walkthrough": [
+                "A B-tree starting with tenant_id then created_at is a candidate for this shape. The execution plan and representative measurements decide whether to keep it.",
+                "Treat an index as a workload hypothesis, not an order to the optimizer."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which B-tree is a good initial candidate?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A shipment lookup uses warehouse_id equality, time range, and descending time order for its first 20 results. Warehouses differ greatly in size.",
+            "walkthrough": [
+                "It provides the equality prefix followed by ordered/range access.",
+                "Consider the alternative “(random flag, location label)”. Neither is part of the query shape.",
+                "Why run tests for a small and large warehouse? Selectivity and chosen plans can vary with the data distribution. A single easy case can hide work on common inputs."
+            ],
+            "expectedResult": "(warehouse_id, shipped_at)",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which comparison gives useful plan evidence?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Measurements reflect executed work.",
+                "Consider the alternative “Only the index name alphabetically”. Naming does not establish access behavior."
+            ],
+            "expectedResult": "Actual rows, buffers, sort behavior, and timing with representative parameters",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which index cost matters in write-heavy workloads?",
+            "hint": "Treat an index as a workload hypothesis, not an order to the optimizer.",
+            "answer": "Storage and maintenance overhead on inserts and updates Writes may modify index entries.",
+            "options": [
+                [
+                    "Storage and maintenance overhead on inserts and updates",
+                    true,
+                    "Writes may modify index entries."
+                ],
+                [
+                    "The number of keyboard shortcuts available to operators",
+                    false,
+                    "That is unrelated to database work."
+                ],
+                [
+                    "A guarantee that reads always slow down",
+                    false,
+                    "The goal is to improve relevant reads."
+                ]
+            ],
+            "context": "A shipment lookup uses warehouse_id equality, time range, and descending time order for its first 20 results. Warehouses differ greatly in size."
+        },
+        {
+            "task": "An index trial leaves the target read plan unchanged and increases write latency. What evidence would support removing it?",
+            "hint": "Measurements reflect executed work.",
+            "answer": "Validate that representative reads gain no benefit and the write regression is repeatable. Check other important queries for use of the candidate before removal.",
+            "context": "A shipment lookup uses warehouse_id equality, time range, and descending time order for its first 20 results. Warehouses differ greatly in size."
+        }
+    ],
+    "points": [
+        "Use representative data and EXPLAIN with actual runtime information where safe.",
+        "Evaluate composite key order, equality/range predicates, selectivity, sorting and covering trade-offs.",
+        "Compare rows scanned, I/O and latency plus insert/update cost, and test skewed tenants and changing statistics before keeping the index."
+    ]
+}

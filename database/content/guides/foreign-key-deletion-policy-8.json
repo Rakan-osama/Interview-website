@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QQK8EN88BXT6DN9G6Y4",
+    "intro": "A foreign key prevents a child from referencing a nonexistent parent. The parent deletion action expresses domain ownership. Cascade can remove dependent records, restrict can preserve referenced parents, and set null can represent an optional relationship.",
+    "prerequisite": "Name the fact represented by a single row. Decide which combinations are unique, which relationships are optional and which changes must commit together.",
+    "previous": [
+        "transactions-and-external-effects-5",
+        "Review Transactions and external effects"
+    ],
+    "related": [
+        [
+            "data-modeling-temporal-history",
+            "Temporal pricing and audit history",
+            ""
+        ],
+        [
+            "transactions-and-external-effects-5",
+            "Transactions and external effects",
+            "Repair an order flow that sends a confirmation for an order that later rolls back."
+        ],
+        [
+            "sql-injection-boundaries-4",
+            "SQL injection boundaries",
+            "Build a safe, predictable lookup query contract for known product sort controls."
+        ]
+    ],
+    "advanced": {
+        "Why should payment evidence, draft items and an optional coordinator have different foreign-key policies?": "Payment evidence has an independent retention purpose, so restrict deleting the referenced record until the retention model permits it. Cascade owned disposable draft items. Set a nullable coordinator reference to null if the project can remain unassigned.",
+        "Verification": "Choose constraints for the three given relationships. Cascade only disposable owned drafts, retain required evidence and the relevant historical identity, and detach optional nullable assignments with SET NULL."
+    },
+    "ready": [
+        "Assign deletion rules separately to payment evidence, draft rows, and an optional assignment.",
+        "Why should payment evidence, draft items and an optional coordinator have different foreign-key policies?",
+        "How should mandatory evidence influence parent deletion?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Assign deletion rules separately to payment evidence, draft rows, and an optional assignment.",
+            "label": "Foreign key deletion policy in practice",
+            "walkthrough": [
+                "Evidence stays intact, deleting a disposable draft removes its dependent items, and removing a coordinator leaves a valid unassigned project.",
+                "Follow the child’s business lifetime and decide whether it can exist without that exact parent."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which relation is the strongest candidate for CASCADE?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A team owns disposable draft preferences. Incident reports must retain responsibility evidence. An optional on-call alias may become NULL if its contact record leaves.",
+            "walkthrough": [
+                "The child lifetime ends with the parent under the stated policy.",
+                "Consider the alternative “Responsibility evidence on incident reports”. Those records have an independent retention requirement.",
+                "What does `SET NULL` require for this assignment? A nullable foreign key column and a meaningful unassigned state. A null update must be allowed by both schema and domain."
+            ],
+            "expectedResult": "Draft preferences owned entirely by the deleted team",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which observation proves a cascade has not crossed its intended boundary?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It measures both the allowed effect and the protected data.",
+                "Consider the alternative “Check only the parent delete status”. A successful status does not reveal effects on relations."
+            ],
+            "expectedResult": "Verify the intended child rows disappear while independently retained rows remain intact",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "How should mandatory evidence influence parent deletion?",
+            "hint": "Follow the child’s business lifetime and decide whether it can exist without that exact parent.",
+            "answer": "Block removal while referenced or preserve the required historical identity through an explicit policy The evidence must remain valid according to retention requirements.",
+            "options": [
+                [
+                    "Block removal while referenced or preserve the required historical identity through an explicit policy",
+                    true,
+                    "The evidence must remain valid according to retention requirements."
+                ],
+                [
+                    "Cascade every relation by default",
+                    false,
+                    "This can delete required evidence."
+                ],
+                [
+                    "Retry the same destructive action continuously",
+                    false,
+                    "Retry does not resolve retention requirements."
+                ]
+            ],
+            "context": "A team owns disposable draft preferences. Incident reports must retain responsibility evidence. An optional on-call alias may become NULL if its contact record leaves."
+        },
+        {
+            "task": "A failed deletion must preserve attached payment evidence. Which database assertion proves the policy actually held?",
+            "hint": "It measures both the allowed effect and the protected data.",
+            "answer": "Assert the restricted parent row and its payment rows still exist after the rejected deletion. A failure message alone is insufficient.",
+            "context": "A team owns disposable draft preferences. Incident reports must retain responsibility evidence. An optional on-call alias may become NULL if its contact record leaves."
+        }
+    ],
+    "points": [
+        "Use cascade only for truly dependent disposable data.",
+        "Restrict deletion or preserve/anonymize historical orders according to business and retention requirements, and define soft-delete/restore behavior.",
+        "Enforce referential integrity in the database and test deletion of customers with active and completed financial records."
+    ]
+}
