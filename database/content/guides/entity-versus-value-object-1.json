@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34QZQ5M9KG5HFN9FWSKXD",
+    "intro": "An entity has continuity through changes to its fields, usually expressed by an identity. A value object is equal to another when their relevant values match. Comparing PHP object identity with `===` does not compare business values.",
+    "prerequisite": "Assign each rule to the component that can enforce it. Have one component own the write and document how other components learn about the change.",
+    "previous": [
+        "a-services-folder-is-not-architecture-0",
+        "Review A services folder is not architecture"
+    ],
+    "related": [
+        [
+            "aggregate-boundary-under-contention-2",
+            "Aggregate boundary under contention",
+            "Draw a reservation aggregate that prevents assigning the last seat twice."
+        ],
+        [
+            "dry-versus-wrong-abstraction-3",
+            "DRY versus wrong abstraction",
+            "Untangle a shared fee function whose boolean switches represent distinct rules."
+        ],
+        [
+            "architecture-decision-with-evidence-4",
+            "Architecture decision with evidence",
+            "Draft a decision for a report generator with a small team and growing workloads."
+        ]
+    ],
+    "advanced": {
+        "Should two independently constructed EUR 12.00 price objects be considered equal?": "Yes, under this contract. Compare both amount and currency rather than references. A USD price of the same amount is different. Define comparisons only within the correct domain and handle exchange explicitly."
+    },
+    "ready": [
+        "Give a price value object equality that accounts for amount and currency.",
+        "Should two independently constructed EUR 12.00 price objects be considered equal?",
+        "What helps prevent invalid changes to an existing range?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Give a price value object equality that accounts for amount and currency.",
+            "label": "Entity versus value object in practice",
+            "walkthrough": [
+                "The initial version says separately created equal prices differ. The corrected version compares their relevant values.",
+                "The price does not need a generated identity. Its amount and currency together define equivalence."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which concept identifies the reservation across the edit?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A trip reservation retains the same reservation ID after the departure date is rescheduled. The reservation contains a date range whose equality should compare its start and end.",
+            "walkthrough": [
+                "Other attributes can change without creating a different reservation.",
+                "Consider the alternative “The original departure date alone”. Rescheduling would change that field.",
+                "Which fields define range equality in the scenario? Start and end, interpreted under the specified date policy. The two values define the range."
+            ],
+            "expectedResult": "Entity identity through the reservation ID",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test exercises range value equality?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It detects accidental memory-identity comparison.",
+                "Consider the alternative “Compare one instance to itself only”. Both comparison strategies pass."
+            ],
+            "expectedResult": "Compare distinct instances with the same start and end",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 8. Give a price value object equality that accounts for amount and currency.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfinal readonly class Price\n{\n    public function __construct(public int $minorUnits, public string $currency)\n    {\n        if (true /* replace this condition */) {\n            throw new InvalidArgumentException('Unsupported currency');\n        }\n    }\n\n    public function sameAs(self $other): bool\n    {\n        return $this->minorUnits === $other->minorUnits && $this->currency === $other->currency;\n    }\n}\n\n$base = new Price(1200, 'EUR');\nforeach ([new Price(1200, 'EUR'), new Price(1200, 'USD'), new Price(1300, 'EUR')] as $candidate) {\n    echo $base->sameAs($candidate) ? 'Same' : 'Different', PHP_EOL;\n}\n",
+            "expected": "Same\nDifferent\nDifferent",
+            "hint": "The price does not need a generated identity. Its amount and currency together define equivalence.",
+            "answer": "The original condition is !in_array($currency, ['EUR', 'USD'], true). The initial version says separately created equal prices differ. The corrected version compares their relevant values.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfinal readonly class Price\n{\n    public function __construct(public int $minorUnits, public string $currency)\n    {\n        if (!in_array($currency, ['EUR', 'USD'], true)) {\n            throw new InvalidArgumentException('Unsupported currency');\n        }\n    }\n\n    public function sameAs(self $other): bool\n    {\n        return $this->minorUnits === $other->minorUnits && $this->currency === $other->currency;\n    }\n}\n\n$base = new Price(1200, 'EUR');\nforeach ([new Price(1200, 'EUR'), new Price(1200, 'USD'), new Price(1300, 'EUR')] as $candidate) {\n    echo $base->sameAs($candidate) ? 'Same' : 'Different', PHP_EOL;\n}\n"
+        },
+        {
+            "task": "What helps prevent invalid changes to an existing range?",
+            "hint": "The price does not need a generated identity. Its amount and currency together define equivalence.",
+            "answer": "Validate at construction and create a new valid range when dates change Callers cannot mutate one endpoint and leave invalid state.",
+            "options": [
+                [
+                    "Validate at construction and create a new valid range when dates change",
+                    true,
+                    "Callers cannot mutate one endpoint and leave invalid state."
+                ],
+                [
+                    "Let every caller modify fields independently",
+                    false,
+                    "Intermediate changes can violate ordering."
+                ],
+                [
+                    "Use a generated UUID to skip date bounds",
+                    false,
+                    "Identity does not enforce date validity."
+                ]
+            ],
+            "context": "A trip reservation retains the same reservation ID after the departure date is rescheduled. The reservation contains a date range whose equality should compare its start and end."
+        },
+        {
+            "task": "Should 100 USD equal another 100 USD value? Should it equal 100 EUR?",
+            "hint": "It detects accidental memory-identity comparison.",
+            "answer": "The two 100 USD values are equal. 100 EUR is different because currency is part of the identity of the amount.",
+            "context": "A trip reservation retains the same reservation ID after the departure date is rescheduled. The reservation contains a date range whose equality should compare its start and end."
+        }
+    ],
+    "points": [
+        "Distinguish customer identity and current address lifecycle from the accepted invoice address value.",
+        "Validate value invariants, snapshot historical facts and make correction policy explicit.",
+        "Keep ownership and serialization clear, and test that later profile edits do not change prior invoices."
+    ]
+}

@@ -1,0 +1,111 @@
+{
+    "source": "01M94CACJ8BYXRNDC0S4NY4XVH",
+    "intro": "Cohesion groups responsibilities that change for related reasons. Coupling describes knowledge of other components; information hiding protects implementation choices behind stable operations.",
+    "prerequisite": "Assign each rule to the component that can enforce it. Have one component own the write and document how other components learn about the change.",
+    "previous": [
+        "enterprise-patterns-specification",
+        "Review Specification pattern and query equivalence"
+    ],
+    "related": [
+        [
+            "modular-monoliths",
+            "Modular Monoliths and Dependency Cycles",
+            "Explain and verify Modular Monoliths and Dependency Cycles using the supplied trace."
+        ],
+        [
+            "ports-adapters",
+            "Ports and Adapters Architecture",
+            "Explain and verify Ports and Adapters Architecture using the supplied trace."
+        ],
+        [
+            "cqrs-event-sourcing",
+            "CQRS versus Event Sourcing",
+            "Explain and verify CQRS versus Event Sourcing using the supplied trace."
+        ]
+    ],
+    "advanced": {
+        "What change would reduce checkout's exposure to payment token changes?": "Give Payments an authorization operation that accepts an order identity and amount. Keep token lookup, conversion and provider calls inside that module. Verify checkout with a substitute contract and keep private fields out of reports.",
+        "Verification": "Which module should translate the changed error and what should reporting receive? Move provider translation into its adapter and let reporting consume a stable application outcome. This hides the changeable format from the report."
+    },
+    "ready": [
+        "Explain and verify Cohesion, Coupling and Information Hiding using the supplied trace.",
+        "What change would reduce checkout's exposure to payment token changes?",
+        "What principle keeps storage layout behind an account lookup operation?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Explain and verify Cohesion, Coupling and Information Hiding using the supplied trace.",
+            "label": "Cohesion, Coupling and Information Hiding in practice",
+            "walkthrough": [
+                "Payments should own provider token translation. Checkout asks for the required authorization outcome through an application contract rather than depending on the private storage format.",
+                "Putting tightly coupled code into different folders does not remove the dependency, and maximizing class count does not improve cohesion."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Why might tax calculation and tax rounding belong in the same module?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A reporting module directly interprets a payment provider error number. The provider changes error formats while the report business rule stays the same.",
+            "walkthrough": [
+                "Responsibilities in a module serve a related purpose.",
+                "Consider the alternative “coupling”. Knowledge a component needs about another component.",
+                "What increases when a billing policy directly imports details of five payment SDKs? coupling. Knowledge a component needs about another component."
+            ],
+            "expectedResult": "cohesion",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should describe whether a missing account yields null or an exception?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The observable operation and behavior callers may rely on.",
+                "Consider the alternative “cohesion”. Responsibilities in a module serve a related purpose."
+            ],
+            "expectedResult": "contract",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What principle keeps storage layout behind an account lookup operation?",
+            "hint": "Putting tightly coupled code into different folders does not remove the dependency, and maximizing class count does not improve cohesion.",
+            "answer": "information hiding Keep changeable implementation decisions private.",
+            "options": [
+                [
+                    "information hiding",
+                    true,
+                    "Keep changeable implementation decisions private."
+                ],
+                [
+                    "contract",
+                    false,
+                    "The observable operation and behavior callers may rely on."
+                ],
+                [
+                    "cohesion",
+                    false,
+                    "Responsibilities in a module serve a related purpose."
+                ]
+            ],
+            "context": "A reporting module directly interprets a payment provider error number. The provider changes error formats while the report business rule stays the same."
+        },
+        {
+            "task": "Two provider failures map to declined, but one is temporary. What should a retry worker consume?",
+            "hint": "The observable operation and behavior callers may rely on.",
+            "answer": "Expose a stable distinction between retryable failure and permanent refusal. Consumers need the decision-relevant semantics while the provider adapter owns its external codes.",
+            "context": "A reporting module directly interprets a payment provider error number. The provider changes error formats while the report business rule stays the same."
+        }
+    ],
+    "points": [
+        "Payments should own provider token translation.",
+        "Checkout asks for the required authorization outcome through an application contract rather than depending on the private storage format.",
+        "Putting tightly coupled code into different folders does not remove the dependency, and maximizing class count does not improve cohesion."
+    ]
+}

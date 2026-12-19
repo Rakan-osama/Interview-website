@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QZXCH6E2SD3VVXMTSZH",
+    "intro": "Shared code is useful when callers depend on the same concept and change for similar reasons. Two calculators can share formulas today yet need different inputs, timing, and rounding later. Extract the stable operation and keep distinct policies visible.",
+    "prerequisite": "Assign each rule to the component that can enforce it. Have one component own the write and document how other components learn about the change.",
+    "previous": [
+        "aggregate-boundary-under-contention-2",
+        "Review Aggregate boundary under contention"
+    ],
+    "related": [
+        [
+            "architecture-decision-with-evidence-4",
+            "Architecture decision with evidence",
+            "Draft a decision for a report generator with a small team and growing workloads."
+        ],
+        [
+            "php-oop-object-relationships",
+            "Association, aggregation and composition",
+            ""
+        ],
+        [
+            "enterprise-patterns-specification",
+            "Specification pattern and query equivalence",
+            ""
+        ]
+    ],
+    "advanced": {
+        "How should a team replace a shared function full of late-fee and import flags?": "Give each policy its own function or object, including date and grace period for one and weight and origin for the other. Reuse money rounding only if both rules agree on it. Start with behavior tests for each policy.",
+        "Verification": "Propose independent responsibilities and one shared primitive. Give each exporter its own confidentiality and format decisions. Share a common escaping or normalization helper only if its contract is equivalent in both contexts."
+    },
+    "ready": [
+        "Untangle a shared fee function whose boolean switches represent distinct rules.",
+        "How should a team replace a shared function full of late-fee and import flags?",
+        "What should the refactor protect before changing structure?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Untangle a shared fee function whose boolean switches represent distinct rules.",
+            "label": "DRY versus wrong abstraction in practice",
+            "walkthrough": [
+                "Separate calculators express different policies. They may share a well-defined rounding primitive if both truly use the same rule.",
+                "Look for reasons the code will change, rather than only similar-looking lines."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What suggests the abstraction no longer fits?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Two export formats share a formatting function with switches for locale, format version, and confidential fields. New PDF and CSV requirements now diverge.",
+            "walkthrough": [
+                "The helper couples independent reasons for change.",
+                "Consider the alternative “Both outputs contain letters”. Text output alone does not establish a shared policy.",
+                "Which extraction may still make sense? A stable primitive whose semantics really are the same in both formats. A narrow common operation can still reduce meaningful duplication."
+            ],
+            "expectedResult": "Unrelated policy flags and changes affect callers with different needs",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test demonstrates independent policy changes?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The independence claim is observable.",
+                "Consider the alternative “Only test the newly changed PDF method in isolation”. It leaves possible CSV regressions unchecked."
+            ],
+            "expectedResult": "Change a PDF-specific rule and verify the known CSV outputs stay the same",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should the refactor protect before changing structure?",
+            "hint": "Look for reasons the code will change, rather than only similar-looking lines.",
+            "answer": "Existing behavior of both export types through observable examples Behavior checks distinguish intentional changes from regressions.",
+            "options": [
+                [
+                    "Existing behavior of both export types through observable examples",
+                    true,
+                    "Behavior checks distinguish intentional changes from regressions."
+                ],
+                [
+                    "Current private method call counts",
+                    false,
+                    "Those may change during a legitimate refactor."
+                ],
+                [
+                    "The exact number of lines of shared code",
+                    false,
+                    "Line count is not a user contract."
+                ]
+            ],
+            "context": "Two export formats share a formatting function with switches for locale, format version, and confidential fields. New PDF and CSV requirements now diverge."
+        },
+        {
+            "task": "A standard order and a priority order had different fees before refactoring. What should the regression assert about those two orders?",
+            "hint": "The independence claim is observable.",
+            "answer": "Assert each retains its own known fee after the split. A shared helper may have accidentally applied the same policy to both.",
+            "context": "Two export formats share a formatting function with switches for locale, format version, and confidential fields. New PDF and CSV requirements now diverge."
+        }
+    ],
+    "points": [
+        "Compare domain meaning and reasons to change before merging.",
+        "Share stable primitives if useful while keeping independently governed rules separate, name them explicitly and test each policy.",
+        "Refactor once a coherent abstraction emerges; avoid a boolean-flag matrix that couples unrelated lifecycles."
+    ]
+}

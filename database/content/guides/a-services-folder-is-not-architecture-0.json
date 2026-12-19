@@ -1,0 +1,107 @@
+{
+    "source": "01M7K34QZMKWN04PDV9MWGB3G3",
+    "intro": "Architecture defines responsibilities and dependency direction. Moving functions into a folder can improve navigation, but any caller that knows another module’s private tables or provider API still depends on those details.",
+    "prerequisite": "Assign each rule to the component that can enforce it. Have one component own the write and document how other components learn about the change.",
+    "related": [
+        [
+            "entity-versus-value-object-1",
+            "Entity versus value object",
+            "Give a price value object equality that accounts for amount and currency."
+        ],
+        [
+            "aggregate-boundary-under-contention-2",
+            "Aggregate boundary under contention",
+            "Draw a reservation aggregate that prevents assigning the last seat twice."
+        ],
+        [
+            "dry-versus-wrong-abstraction-3",
+            "DRY versus wrong abstraction",
+            "Untangle a shared fee function whose boolean switches represent distinct rules."
+        ]
+    ],
+    "advanced": {
+        "What dependency still couples checkout to Shipping after its code moves into a services directory?": "Checkout knows vendor calls and writes Shipping's records directly. Put shipment creation and its invariants behind a Shipping interface, and give both entry points the same operation. Start locally and test the boundary with a fake carrier.",
+        "Verification": "Redesign responsibility for payment requests and retries. Expose an application-owned payment operation. Keep vendor data translation and retry storage within Payments, and map expected outcomes for callers without revealing internals."
+    },
+    "ready": [
+        "Find the actual ownership issue in a checkout service after a folder refactor.",
+        "What dependency still couples checkout to Shipping after its code moves into a services directory?",
+        "What should a carrier or payment adapter handle?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Find the actual ownership issue in a checkout service after a folder refactor.",
+            "label": "A services folder is not architecture in practice",
+            "walkthrough": [
+                "Shipping owns its storage and provider adapter; checkout and CLI depend on a stable operation and observe business outcomes.",
+                "Follow imports and writes to learn who has to change when the provider changes."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What evidence shows payment internals still leak?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Three Laravel controllers now call a PaymentsService, but each still constructs vendor payment requests and reads internal payment retry tables.",
+            "walkthrough": [
+                "They must change when implementation contracts change.",
+                "Consider the alternative “The service file has a descriptive name”. Names do not establish dependency direction.",
+                "Which boundary would reduce this coupling? A payment operation that accepts application data and returns defined business outcomes. Vendor details can stay in the payment module."
+            ],
+            "expectedResult": "Controllers know vendor request shapes and private persistence details",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What regression gives confidence after a provider swap?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The user-visible flow should preserve required behavior.",
+                "Consider the alternative “Only check a namespace import compiles”. Compilation cannot establish behavioral compatibility."
+            ],
+            "expectedResult": "Run the same application checkout contract against the new adapter and representative fake outcomes",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should a carrier or payment adapter handle?",
+            "hint": "Follow imports and writes to learn who has to change when the provider changes.",
+            "answer": "Translation between application concepts and provider-specific protocol This isolates third-party shape and failure mapping.",
+            "options": [
+                [
+                    "Translation between application concepts and provider-specific protocol",
+                    true,
+                    "This isolates third-party shape and failure mapping."
+                ],
+                [
+                    "Decide every caller’s authorization and UI layout",
+                    false,
+                    "The adapter owns the provider integration boundary."
+                ],
+                [
+                    "Expose provider credentials to HTTP views",
+                    false,
+                    "Credentials belong at the integration boundary."
+                ]
+            ],
+            "context": "Three Laravel controllers now call a PaymentsService, but each still constructs vendor payment requests and reads internal payment retry tables."
+        },
+        {
+            "task": "A shipping provider responds with its own error type. What should an application-level regression test assert after changing provider SDKs?",
+            "hint": "The user-visible flow should preserve required behavior.",
+            "answer": "Assert the application still reports the same business outcome for the failure. Treat the SDK-specific exception type as an adapter detail.",
+            "context": "Three Laravel controllers now call a PaymentsService, but each still constructs vendor payment requests and reads internal payment retry tables."
+        }
+    ],
+    "points": [
+        "Map business capabilities, data ownership and critical invariants.",
+        "Define explicit application contracts and restrict cross-module writes, keep cohesive rules together and remove dependency cycles incrementally.",
+        "Start with a modular monolith and integration tests; extract services only when ownership/scaling/deployment evidence justifies distribution."
+    ]
+}

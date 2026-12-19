@@ -1,0 +1,93 @@
+{
+    "source": "01M9PMANV9GCJN8ZVFZ73RACFG",
+    "intro": "Association describes a relationship. Aggregation groups independently meaningful parts, whereas composition expresses a stronger ownership and lifecycle rule. PHP object references alone enforce none of these domain decisions.",
+    "prerequisite": "Assign each rule to the component that can enforce it. Have one component own the write and document how other components learn about the change.",
+    "previous": [
+        "architecture-decision-with-evidence-4",
+        "Review Architecture decision with evidence"
+    ],
+    "related": [
+        [
+            "enterprise-patterns-specification",
+            "Specification pattern and query equivalence",
+            ""
+        ],
+        [
+            "cohesion-coupling",
+            "Cohesion, Coupling and Information Hiding",
+            "Explain and verify Cohesion, Coupling and Information Hiding using the supplied trace."
+        ],
+        [
+            "modular-monoliths",
+            "Modular Monoliths and Dependency Cycles",
+            "Explain and verify Modular Monoliths and Dependency Cycles using the supplied trace."
+        ]
+    ],
+    "advanced": {
+        "What goes wrong if every relation under a customer cascades deletion?": "Closing a customer could erase invoices that have an independent retention requirement. Preserve the customer identity as a closed record or model retained evidence explicitly. Cascade only disposable owned children."
+    },
+    "ready": [
+        "Why is the proposed invoice foreign key unsafe?",
+        "What goes wrong if every relation under a customer cascades deletion?",
+        "Does cloning the order establish ownership of all nested objects?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Why is the proposed invoice foreign key unsafe?",
+            "label": "Association, aggregation and composition in practice",
+            "walkthrough": [
+                "Deleting the customer would also delete its invoices. A historical invoice has its own retention and accounting requirements. An association to a customer does not imply disposable evidence.",
+                "Lifetime coupling should follow a business invariant. Cascading through a convenient navigation property can destroy historical records."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Choosing an approach",
+            "purpose": "Invoices must survive customer closure. Draft order lines have no independent use outside their order. A team proposes cascading every deletion through the customer graph. Can two PHP variables point to the same object without an ampersand?",
+            "language": "text",
+            "content": "FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE",
+            "walkthrough": [
+                "Mutating a property is visible through both variables. Reassigning one variable leaves the other referring to the original instance.",
+                "Where does composition fit the order example? A draft order can own its line items and enforce that each belongs to just one order."
+            ],
+            "expectedResult": "Yes. Assignment copies the object identifier and both variables reach the same instance.",
+            "run": "guided",
+            "trap": "Lifetime coupling should follow a business invariant. Cascading through a convenient navigation property can destroy historical records."
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "Invoices must survive customer closure. Draft order lines have no independent use outside their order. A team proposes cascading every deletion through the customer graph. How could the schema preserve invoices after account closure?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Choose permitted retained fields explicitly. Test that closing an account leaves amounts and eligible historical records intact.",
+                "Which records should team removal delete? Delete the membership for team A only. Keep the user and team B membership."
+            ],
+            "expectedResult": "Restrict customer deletion or detach an optional link while retaining the required invoice snapshot.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why is the proposed invoice foreign key unsafe?",
+            "hint": "Lifetime coupling should follow a business invariant. Cascading through a convenient navigation property can destroy historical records.",
+            "answer": "Deleting the customer would also delete its invoices. A historical invoice has its own retention and accounting requirements. An association to a customer does not imply disposable evidence.",
+            "context": "Invoices must survive customer closure. Draft order lines have no independent use outside their order. A team proposes cascading every deletion through the customer graph. FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE"
+        },
+        {
+            "task": "Does cloning the order establish ownership of all nested objects?",
+            "hint": "Delete the membership for team A only. Keep the user and team B membership.",
+            "answer": "No. A default PHP clone copies object-valued properties shallowly. Explicitly copy mutable line objects when isolation is required. Keep a shared immutable product reference and test that editing the clone leaves original quantities unchanged.",
+            "context": "Invoices must survive customer closure. Draft order lines have no independent use outside their order. A team proposes cascading every deletion through the customer graph. FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE"
+        }
+    ],
+    "points": [
+        "Deleting the customer would also delete its invoices.",
+        "A historical invoice has its own retention and accounting requirements.",
+        "An association to a customer does not imply disposable evidence."
+    ]
+}

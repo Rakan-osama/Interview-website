@@ -1,0 +1,119 @@
+{
+    "source": "01M94CACNPBAAR5GNPQN82THY5",
+    "intro": "Ports express application-owned interactions; adapters translate those interactions to external tools. The core policy depends on the port contract rather than an HTTP client, ORM or provider response format.",
+    "prerequisite": "Assign each rule to the component that can enforce it. Have one component own the write and document how other components learn about the change.",
+    "previous": [
+        "modular-monoliths",
+        "Review Modular Monoliths and Dependency Cycles"
+    ],
+    "related": [
+        [
+            "cqrs-event-sourcing",
+            "CQRS versus Event Sourcing",
+            "Explain and verify CQRS versus Event Sourcing using the supplied trace."
+        ],
+        [
+            "ddd-bounded-context-translation",
+            "Translate events across bounded contexts",
+            "Model fulfillment and billing language separately and enforce billing's invariant."
+        ],
+        [
+            "clean-architecture-dependency-rule",
+            "Apply Clean Architecture's dependency rule",
+            "Keep use-case policy independent of web, database and provider adapters."
+        ]
+    ],
+    "advanced": {
+        "Where should provider HTTP statuses and response fields be translated?": "Translate them in the adapter to accepted, declined or unknown using the provider's documented semantics. Keep the use case dependent on its interface. Verify adapter mapping separately with synthetic provider responses.",
+        "Verification": "Which tests should catch the changed field and which should remain independent of it? Keep application tests against the port and add an integration or contract test for the real translation. The fake cannot prove compatibility with the changed provider response."
+    },
+    "ready": [
+        "Explain and verify Ports and Adapters Architecture using the supplied trace.",
+        "Where should provider HTTP statuses and response fields be translated?",
+        "Which rule keeps infrastructure references outside the domain package?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Explain and verify Ports and Adapters Architecture using the supplied trace.",
+            "label": "Ports and Adapters Architecture in practice",
+            "walkthrough": [
+                "Define a reservation port using application outcomes. The HTTP adapter maps provider responses and uncertain timeouts to that contract; a controlled fake exercises application decisions without a network.",
+                "An interface is not a useful port if it simply leaks every vendor field into the core. An in-memory fake also does not verify the real adapter."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What boundary lets checkout request a charge without knowing a specific provider?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A fake payment adapter passes all application tests, but the real provider changes a response field used by the HTTP adapter.",
+            "walkthrough": [
+                "An application-owned operation crossing its boundary.",
+                "Consider the alternative “adapter”. A translation to an external interface or storage tool.",
+                "What converts a gateway SDK response into the domain payment result? adapter. A translation to an external interface or storage tool."
+            ],
+            "expectedResult": "port",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test can expose a real mismatch between a database adapter and its schema?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Verifies the real adapter against its external boundary.",
+                "Consider the alternative “port”. An application-owned operation crossing its boundary."
+            ],
+            "expectedResult": "integration test",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 22 so the program produces the target output. Explain and verify Ports and Adapters Architecture using the supplied trace.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nenum Reservation\n{\n    case Accepted;\n    case Declined;\n    case Unknown;\n}\n\ninterface PaymentPort\n{\n    public function reserve(int $cents): Reservation;\n}\n\nfinal class DemoPayment implements PaymentPort\n{\n    public function __construct(private Reservation $result) {}\n\n    public function reserve(int $cents): Reservation\n    {\n        /* TODO: restore the missing statement */\n    }\n}\n\nfunction checkout(PaymentPort $payments, int $cents): string\n{\n    return match ($payments->reserve($cents)) {\n        Reservation::Accepted => 'Continue',\n        Reservation::Declined => 'Declined',\n        Reservation::Unknown => 'Reconcile',\n    };\n}\n\nforeach (Reservation::cases() as $result) {\n    echo checkout(new DemoPayment($result), 850), PHP_EOL;\n}\n",
+            "expected": "Continue\nDeclined\nReconcile",
+            "hint": "An interface is not a useful port if it simply leaks every vendor field into the core. An in-memory fake also does not verify the real adapter.",
+            "answer": "Restore the statement on line 22 and trace its effect on the result. Define a reservation port using application outcomes. The HTTP adapter maps provider responses and uncertain timeouts to that contract; a controlled fake exercises application decisions without a network.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nenum Reservation\n{\n    case Accepted;\n    case Declined;\n    case Unknown;\n}\n\ninterface PaymentPort\n{\n    public function reserve(int $cents): Reservation;\n}\n\nfinal class DemoPayment implements PaymentPort\n{\n    public function __construct(private Reservation $result) {}\n\n    public function reserve(int $cents): Reservation\n    {\n        return $this->result;\n    }\n}\n\nfunction checkout(PaymentPort $payments, int $cents): string\n{\n    return match ($payments->reserve($cents)) {\n        Reservation::Accepted => 'Continue',\n        Reservation::Declined => 'Declined',\n        Reservation::Unknown => 'Reconcile',\n    };\n}\n\nforeach (Reservation::cases() as $result) {\n    echo checkout(new DemoPayment($result), 850), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "Which rule keeps infrastructure references outside the domain package?",
+            "hint": "An interface is not a useful port if it simply leaks every vendor field into the core. An in-memory fake also does not verify the real adapter.",
+            "answer": "dependency direction Core policy depends on its contract rather than a concrete provider.",
+            "options": [
+                [
+                    "dependency direction",
+                    true,
+                    "Core policy depends on its contract rather than a concrete provider."
+                ],
+                [
+                    "integration test",
+                    false,
+                    "Verifies the real adapter against its external boundary."
+                ],
+                [
+                    "port",
+                    false,
+                    "An application-owned operation crossing its boundary."
+                ]
+            ],
+            "context": "A fake payment adapter passes all application tests, but the real provider changes a response field used by the HTTP adapter."
+        },
+        {
+            "task": "The provider adds an unknown payment state. Should the adapter return success by default?",
+            "hint": "Verifies the real adapter against its external boundary.",
+            "answer": "Return an explicit unresolved outcome and reconcile before fulfillment. An unfamiliar response cannot establish settlement. The application needs a safe path for uncertainty.",
+            "context": "A fake payment adapter passes all application tests, but the real provider changes a response field used by the HTTP adapter."
+        }
+    ],
+    "points": [
+        "Define a reservation port using application outcomes.",
+        "The HTTP adapter maps provider responses and uncertain timeouts to that contract; a controlled fake exercises application decisions without a network.",
+        "An interface is not a useful port if it simply leaks every vendor field into the core."
+    ]
+}

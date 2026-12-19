@@ -1,0 +1,111 @@
+{
+    "source": "01M94CACMDFJAX69ECH83VGZ55",
+    "intro": "A modular monolith deploys as one application while enforcing internal business boundaries. Dependency cycles make modules change together and can be removed by moving coordination or contracts to an appropriate owner.",
+    "prerequisite": "Assign each rule to the component that can enforce it. Have one component own the write and document how other components learn about the change.",
+    "previous": [
+        "cohesion-coupling",
+        "Review Cohesion, Coupling and Information Hiding"
+    ],
+    "related": [
+        [
+            "ports-adapters",
+            "Ports and Adapters Architecture",
+            "Explain and verify Ports and Adapters Architecture using the supplied trace."
+        ],
+        [
+            "cqrs-event-sourcing",
+            "CQRS versus Event Sourcing",
+            "Explain and verify CQRS versus Event Sourcing using the supplied trace."
+        ],
+        [
+            "ddd-bounded-context-translation",
+            "Translate events across bounded contexts",
+            "Model fulfillment and billing language separately and enforce billing's invariant."
+        ]
+    ],
+    "advanced": {
+        "How can one deployment support order and payment modules without reciprocal imports?": "Give each module an owned contract and keep storage writes local. Compose the order-payment use case outside their internals. Write an architecture test or dependency rule that rejects reverse imports.",
+        "Verification": "Why did the deployment split preserve coupling and what needs to change before another split? The dependency cycle remains and now includes network failure. Reassign coordination and ownership before using deployment separation as a solution."
+    },
+    "ready": [
+        "Explain and verify Modular Monoliths and Dependency Cycles using the supplied trace.",
+        "How can one deployment support order and payment modules without reciprocal imports?",
+        "Which responsibility sequences reservation and payment across two modules?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Explain and verify Modular Monoliths and Dependency Cycles using the supplied trace.",
+            "label": "Modular Monoliths and Dependency Cycles in practice",
+            "walkthrough": [
+                "Keep one deployment and define owned application operations. Move cross-module workflow coordination to an explicit application boundary and prohibit writes to another module's private tables.",
+                "Splitting a dependency cycle into services adds network failure without automatically removing the design cycle."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What boundary groups inventory behavior and the state it owns inside one application?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Two internally coupled modules are moved into different deployments, but each still calls the other synchronously to complete every request.",
+            "walkthrough": [
+                "A cohesive boundary with owned state and operations.",
+                "Consider the alternative “cycle”. A dependency path returns to its starting component.",
+                "What dependency shape appears when billing imports shipping and shipping imports billing? cycle. A dependency path returns to its starting component."
+            ],
+            "expectedResult": "module",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What stays shared when multiple modules are released as one application artifact?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The artifact released together, separate from internal module boundaries.",
+                "Consider the alternative “module”. A cohesive boundary with owned state and operations."
+            ],
+            "expectedResult": "deployment unit",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which responsibility sequences reservation and payment across two modules?",
+            "hint": "Splitting a dependency cycle into services adds network failure without automatically removing the design cycle.",
+            "answer": "orchestration An explicit owner coordinates a workflow across modules.",
+            "options": [
+                [
+                    "orchestration",
+                    true,
+                    "An explicit owner coordinates a workflow across modules."
+                ],
+                [
+                    "deployment unit",
+                    false,
+                    "The artifact released together, separate from internal module boundaries."
+                ],
+                [
+                    "module",
+                    false,
+                    "A cohesive boundary with owned state and operations."
+                ]
+            ],
+            "context": "Two internally coupled modules are moved into different deployments, but each still calls the other synchronously to complete every request."
+        },
+        {
+            "task": "Reporting can lag sales by five minutes. How could checkout survive a reporting outage?",
+            "hint": "The artifact released together, separate from internal module boundaries.",
+            "answer": "Commit sales with a durable outbox and let reporting consume asynchronously. The checkout transaction no longer waits for a report response. Delivery must tolerate repeats.",
+            "context": "Two internally coupled modules are moved into different deployments, but each still calls the other synchronously to complete every request."
+        }
+    ],
+    "points": [
+        "Keep one deployment and define owned application operations.",
+        "Move cross-module workflow coordination to an explicit application boundary and prohibit writes to another module's private tables.",
+        "Splitting a dependency cycle into services adds network failure without automatically removing the design cycle."
+    ]
+}

@@ -1,0 +1,97 @@
+{
+    "source": "01M9PMANW180PGYZGA7VB05YXZ",
+    "intro": "A Specification names a business predicate that can be evaluated or combined with other predicates. A database translation must preserve the semantics of the domain rule across nulls, ordering and time.",
+    "prerequisite": "Assign each rule to the component that can enforce it. Have one component own the write and document how other components learn about the change.",
+    "previous": [
+        "php-oop-object-relationships",
+        "Review Association, aggregation and composition"
+    ],
+    "related": [
+        [
+            "cohesion-coupling",
+            "Cohesion, Coupling and Information Hiding",
+            "Explain and verify Cohesion, Coupling and Information Hiding using the supplied trace."
+        ],
+        [
+            "modular-monoliths",
+            "Modular Monoliths and Dependency Cycles",
+            "Explain and verify Modular Monoliths and Dependency Cycles using the supplied trace."
+        ],
+        [
+            "ports-adapters",
+            "Ports and Adapters Architecture",
+            "Explain and verify Ports and Adapters Architecture using the supplied trace."
+        ]
+    ],
+    "advanced": {
+        "Which cases should a specification parity test include for active promotions?": "Test qualifying and inactive members, an exact expiry boundary, null expiry and another tenant. The SQL selection needs tenant_id equality, active state and expiry greater than the comparison instant. Null does not satisfy that comparison."
+    },
+    "ready": [
+        "Which rows does the SQL version incorrectly accept?",
+        "Which cases should a specification parity test include for active promotions?",
+        "What happens when a rule cannot be translated efficiently?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Which rows does the SQL version incorrectly accept?",
+            "label": "Specification pattern and query equivalence in practice",
+            "walkthrough": [
+                "It accepts active members with missing expiry and qualifying members from other tenants. The disjunction grants an exception for null and the predicate omits tenant scope altogether.",
+                "Two implementations with the same class name can disagree when a translation changes null handling or loses a tenant boundary."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Choosing an approach",
+            "purpose": "A promotion requires an active member with an expiry strictly after a fixed instant. Missing expiry means ineligible. The PHP implementation also requires the current tenant. When does a specification earn a separate class?",
+            "language": "sql",
+            "content": "WHERE active = 1 AND (expires_at > :now OR expires_at IS NULL)",
+            "walkthrough": [
+                "A single local comparison usually reads better inline. Extract when duplication or variation has a measurable cost.",
+                "What should a PHP eligibility predicate receive? Pass the member, authorized tenant and a fixed evaluation instant."
+            ],
+            "expectedResult": "When eligibility has a stable business name and several callers need to compose or test it independently.",
+            "run": "guided",
+            "trap": "Two implementations with the same class name can disagree when a translation changes null handling or loses a tenant boundary."
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "A promotion requires an active member with an expiry strictly after a fixed instant. Missing expiry means ineligible. The PHP implementation also requires the current tenant. How do you express the intended database predicate?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "An unknown comparison on null does not pass WHERE. Keep the mandatory tenant constraint outside optional rule groups.",
+                "How would you catch drift between PHP and SQL? Use a shared fixture and compare sorted accepted IDs from both implementations."
+            ],
+            "expectedResult": "Use WHERE tenant_id = :tenant AND active = 1 AND expires_at > :now with bound values.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which rows does the SQL version incorrectly accept?",
+            "hint": "Two implementations with the same class name can disagree when a translation changes null handling or loses a tenant boundary.",
+            "answer": "It accepts active members with missing expiry and qualifying members from other tenants. The disjunction grants an exception for null and the predicate omits tenant scope altogether.",
+            "context": "A promotion requires an active member with an expiry strictly after a fixed instant. Missing expiry means ineligible. The PHP implementation also requires the current tenant.",
+            "evidence": "WHERE active = 1 AND (expires_at > :now OR expires_at IS NULL)",
+            "language": "sql"
+        },
+        {
+            "task": "What happens when a rule cannot be translated efficiently?",
+            "hint": "Use a shared fixture and compare sorted accepted IDs from both implementations.",
+            "answer": "Expose a supported query subset or use a bounded candidate query followed by explicit evaluation. Avoid fetching an entire table for application filtering. Account for pagination correctness when a post-filter discards candidates.",
+            "context": "A promotion requires an active member with an expiry strictly after a fixed instant. Missing expiry means ineligible. The PHP implementation also requires the current tenant.",
+            "evidence": "WHERE active = 1 AND (expires_at > :now OR expires_at IS NULL)",
+            "language": "sql"
+        }
+    ],
+    "points": [
+        "It accepts active members with missing expiry and qualifying members from other tenants.",
+        "The disjunction grants an exception for null and the predicate omits tenant scope altogether.",
+        "Use WHERE tenant_id = :tenant AND active = 1 AND expires_at > :now with bound values."
+    ]
+}

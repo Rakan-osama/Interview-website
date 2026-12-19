@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R0105TTS93P5S738T74",
+    "intro": "An architecture decision record keeps the context, decision, alternatives, consequences, and evidence together. Include the assumptions that made the decision reasonable and the signal that would justify revisiting it.",
+    "prerequisite": "Assign each rule to the component that can enforce it. Have one component own the write and document how other components learn about the change.",
+    "previous": [
+        "dry-versus-wrong-abstraction-3",
+        "Review DRY versus wrong abstraction"
+    ],
+    "related": [
+        [
+            "php-oop-object-relationships",
+            "Association, aggregation and composition",
+            ""
+        ],
+        [
+            "enterprise-patterns-specification",
+            "Specification pattern and query equivalence",
+            ""
+        ],
+        [
+            "cohesion-coupling",
+            "Cohesion, Coupling and Information Hiding",
+            "Explain and verify Cohesion, Coupling and Information Hiding using the supplied trace."
+        ]
+    ],
+    "advanced": {
+        "How can a small team support both interactive and larger exports?": "Keep measured small reports synchronous under a bound. Route larger exports through a tracked deferred workflow if the requirement needs them. Record the operational costs and review thresholds. This teaching scenario can use workers independently of Backend Lab's deployment constraint.",
+        "Verification": "Report generation saturates CPU while the web API needs lower response latency. What is the smallest independent workload boundary to try? Run the report jobs in a separately controlled worker pool. This gives the workload its own capacity and concurrency limits."
+    },
+    "ready": [
+        "Draft a decision for a report generator with a small team and growing workloads.",
+        "How can a small team support both interactive and larger exports?",
+        "Which could trigger revisiting the choice?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Draft a decision for a report generator with a small team and growing workloads.",
+            "label": "Architecture decision with evidence in practice",
+            "walkthrough": [
+                "The record connects the larger report requirement and timeout measurements to a defensible delivery design that includes status, failure, and operating ownership.",
+                "Use the tail of required workloads and the gateway limit to explain why the choice matters."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What evidence belongs in the decision context?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A team chooses periodic polling for a low-change status dashboard with a 30-second freshness target. Two-way collaboration is a plausible future feature, but current measurements show polling meets the workload and capacity budget.",
+            "walkthrough": [
+                "These explain why the choice fits today.",
+                "Consider the alternative “Only the winning technology’s name”. The reader cannot see why it was selected.",
+                "Which consequence should be recorded? Polling adds recurring requests and limits update speed by interval. Operational and user costs are part of the decision."
+            ],
+            "expectedResult": "Current freshness needs, traffic measurements, and operational constraints",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should a reader be able to reconstruct later?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The record preserves context as well as outcome.",
+                "Consider the alternative “Only which commit first added the document”. Version history alone does not show the reasoning."
+            ],
+            "expectedResult": "Why the decision was made and what known trade-offs the team accepted",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which could trigger revisiting the choice?",
+            "hint": "Use the tail of required workloads and the gateway limit to explain why the choice matters.",
+            "answer": "A tighter update target, bidirectional requirements, or measured polling load outside budget Each changes a decision assumption.",
+            "options": [
+                [
+                    "A tighter update target, bidirectional requirements, or measured polling load outside budget",
+                    true,
+                    "Each changes a decision assumption."
+                ],
+                [
+                    "A file relocation with the same behavior",
+                    false,
+                    "That does not necessarily change the transport decision."
+                ],
+                [
+                    "Someone renames the metric dashboard",
+                    false,
+                    "Naming is not evidence of a changed constraint."
+                ]
+            ],
+            "context": "A team chooses periodic polling for a low-change status dashboard with a 30-second freshness target. Two-way collaboration is a plausible future feature, but current measurements show polling meets the workload and capacity budget."
+        },
+        {
+            "task": "Name one web metric and one report metric that would test the decision at the same offered load.",
+            "hint": "The record preserves context as well as outcome.",
+            "answer": "Compare web p95 latency and successful report completion throughput at the same offered load.",
+            "context": "A team chooses periodic polling for a low-change status dashboard with a 30-second freshness target. Two-way collaboration is a plausible future feature, but current measurements show polling meets the workload and capacity budget."
+        }
+    ],
+    "points": [
+        "Document workload, team ownership, deployment needs and data consistency constraints.",
+        "Compare operational complexity and isolation benefits, propose a reversible step and measure bottlenecks.",
+        "Record an ADR with consequences and revisit triggers, and define service/data contracts before extraction instead of choosing by popularity."
+    ]
+}

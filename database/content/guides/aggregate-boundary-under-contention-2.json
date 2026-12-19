@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QZTF2MJS737GQ1WVZYV",
+    "intro": "An aggregate groups state that must stay consistent through an operation. Its boundary should protect business invariants while keeping independently changing data out of the same contention scope.",
+    "prerequisite": "Assign each rule to the component that can enforce it. Have one component own the write and document how other components learn about the change.",
+    "previous": [
+        "entity-versus-value-object-1",
+        "Review Entity versus value object"
+    ],
+    "related": [
+        [
+            "dry-versus-wrong-abstraction-3",
+            "DRY versus wrong abstraction",
+            "Untangle a shared fee function whose boolean switches represent distinct rules."
+        ],
+        [
+            "architecture-decision-with-evidence-4",
+            "Architecture decision with evidence",
+            "Draft a decision for a report generator with a small team and growing workloads."
+        ],
+        [
+            "php-oop-object-relationships",
+            "Association, aggregation and composition",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Should passenger preferences and the last-seat allocation belong in the same aggregate?": "Keep the flight allocation and reservation invariant together where they can be committed atomically. Reference the passenger by identity. Use a unique seat claim or guarded decrement and check outcome in a concurrent engine test.",
+        "Verification": "Define the aggregate root policy and a conflict outcome. The Session allocation operation checks currently available slots and commits allocation with enrolled state. A conflict or unavailable result preserves the invariant when the competing request loses."
+    },
+    "ready": [
+        "Draw a reservation aggregate that prevents assigning the last seat twice.",
+        "Should passenger preferences and the last-seat allocation belong in the same aggregate?",
+        "Why keep the aggregate reasonably small?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Draw a reservation aggregate that prevents assigning the last seat twice.",
+            "label": "Aggregate boundary under contention in practice",
+            "walkthrough": [
+                "Exactly one request confirms the last seat. Passenger profile changes do not contend with flight allocation.",
+                "Define the invariant first, then choose the narrowest boundary that can enforce it."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which fact defines the consistency boundary?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A training session has one remaining slot. Enrollment and remaining capacity must agree after concurrent calls. Updating contact information is an independent activity.",
+            "walkthrough": [
+                "Related records must stay consistent after writes and retries.",
+                "Consider the alternative “All participant profile edits occur alongside enrollment”. Profiles change independently in the stated model.",
+                "What should two callers competing for the last slot observe? One accepted effect and one defined refusal or conflict. The capacity invariant can permit only one."
+            ],
+            "expectedResult": "A confirmed enrollment must have a matching allocated slot",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which persistence mechanism can enforce the remaining-slot guard?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Only a write satisfying the current guard should apply.",
+                "Consider the alternative “Two unconditional writes following separate reads”. Both can act on the same stale snapshot."
+            ],
+            "expectedResult": "A conditional update under the relevant transaction",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why keep the aggregate reasonably small?",
+            "hint": "Define the invariant first, then choose the narrowest boundary that can enforce it.",
+            "answer": "It reduces contention for state that need not change atomically The boundary should follow the business rule.",
+            "options": [
+                [
+                    "It reduces contention for state that need not change atomically",
+                    true,
+                    "The boundary should follow the business rule."
+                ],
+                [
+                    "Small aggregates automatically share one global lock",
+                    false,
+                    "They can have independent scopes."
+                ],
+                [
+                    "Small aggregates remove the need to test races",
+                    false,
+                    "Concurrency still needs verification."
+                ]
+            ],
+            "context": "A training session has one remaining slot. Enrollment and remaining capacity must agree after concurrent calls. Updating contact information is an independent activity."
+        },
+        {
+            "task": "Two overlapping commands try to reserve the last seat. What persisted state should the aggregate test assert?",
+            "hint": "Only a write satisfying the current guard should apply.",
+            "answer": "Exactly one active reservation exists for the seat. Check the authoritative reservation state rather than only comparing the response codes.",
+            "context": "A training session has one remaining slot. Enrollment and remaining capacity must agree after concurrent calls. Updating contact information is an independent activity."
+        }
+    ],
+    "points": [
+        "Identify the exact invariant and minimum atomic state needed, measure contention and split independent consistency boundaries.",
+        "Use conditional reservations or short locking transactions where appropriate, with explicit cross-boundary workflow and compensation.",
+        "Do not sacrifice required correctness for throughput or create one global serialization point unnecessarily."
+    ]
+}
