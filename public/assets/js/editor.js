@@ -10,6 +10,15 @@ function initializeCodeEditor(container) {
     const focused = document.activeElement === field;
     const cursor = field.selectionStart;
     const selection = field.selectionEnd;
+    const php = container.dataset.language === 'php';
+    const indent = instance => {
+        if (instance.somethingSelected()) {
+            instance.indentSelection('add');
+        } else {
+            instance.replaceSelection(' '.repeat(instance.getOption('indentUnit')), 'end', '+input');
+        }
+    };
+    const phpKeys = {Tab: indent, 'Shift-Tab': instance => instance.indentSelection('subtract')};
     const editor = CodeMirror.fromTextArea(field, {
         mode: field.dataset.code,
         lineNumbers: true,
@@ -23,6 +32,7 @@ function initializeCodeEditor(container) {
         extraKeys: {
             Tab: false,
             'Shift-Tab': false,
+            ...(php && !field.readOnly ? phpKeys : {}),
             Esc: instance => {
                 const dialog = container.closest('dialog');
                 if (dialog) dialog.close();
@@ -41,6 +51,7 @@ function initializeCodeEditor(container) {
     });
     edit?.addEventListener('click', () => {
         editor.setOption('readOnly', false);
+        if (php) editor.addKeyMap(phpKeys);
         editor.focus();
         edit.hidden = true;
     });

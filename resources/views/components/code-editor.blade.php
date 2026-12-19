@@ -15,6 +15,9 @@
             <button type="button" data-full aria-pressed="false" aria-label="Fullscreen editor" title="Fullscreen editor"><i class="bi bi-arrows-fullscreen"></i></button>
             <span data-editor-status role="status" class="small"></span>
         </div>
+        @if(\App\Support\CodeLanguage::name($language,$code) === 'php')
+            <div class="code-tools py-1">Tab to indent · Shift+Tab to outdent · Esc to leave</div>
+        @endif
     </div>
     <textarea {{ $attributes->class('form-control') }} aria-label="{{ $label }}" rows="6" spellcheck="false" autocapitalize="off" @readonly(!$editable)
               data-code="{{ \App\Support\CodeLanguage::mode($language, $code) ?? 'text/plain' }}">{{ "\n".$code }}</textarea>
