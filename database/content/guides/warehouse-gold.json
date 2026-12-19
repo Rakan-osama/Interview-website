@@ -1,0 +1,97 @@
+{
+    "source": "01M9PMAKZC4BMVRGZMP480PKWD",
+    "intro": "Gold contains business-facing measures at a declared grain. A daily net revenue table must encode eligibility, attribution, signs and currency consistently across every consuming report.",
+    "prerequisite": "Define the grain, business key and event time of each record. Verify that replaying an input batch preserves totals and historical identity.",
+    "previous": [
+        "warehouse-silver",
+        "Review Silver contracts and deduplication"
+    ],
+    "related": [
+        [
+            "warehouse-dimensional-modeling",
+            "Facts, dimensions and SCD Type 2",
+            ""
+        ],
+        [
+            "warehouse-cdc-incremental",
+            "CDC, snapshots and incremental loading",
+            ""
+        ],
+        [
+            "warehouse-late-data",
+            "Late events and safe backfills",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Why does an unsigned event sum report USD 120 for a USD 100 sale and USD 20 refund?": "It adds the refund as positive sales. Apply negative 20 to the January cohort for net sales while the posting-date cash view shows the February movement separately."
+    },
+    "ready": [
+        "Why can the proposed sum report USD 120?",
+        "Why does an unsigned event sum report USD 120 for a USD 100 sale and USD 20 refund?",
+        "How do you detect a missing day rather than zero sales?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Why can the proposed sum report USD 120?",
+            "label": "Gold metrics and refund attribution in practice",
+            "walkthrough": [
+                "Both raw amounts are positive magnitudes, so addition treats the refund as income. Map captured sales to positive and accepted refunds to negative signed cents. Exclude rejected operations and group currencies separately.",
+                "Combining positive refund magnitudes with sales or mixing currencies creates plausible but meaningless totals."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Choosing an approach",
+            "purpose": "Sale 42 on January 31 is USD 100. A February 3 refund is USD 20. Finance attributes refunds to the original sale date. Operations monitors cash movements by posting date. What makes a Gold metric reproducible?",
+            "language": "sql",
+            "content": "SELECT DATE(event_at), SUM(amount_cents) FROM silver GROUP BY DATE(event_at)",
+            "walkthrough": [
+                "Two teams can consume the same clean events and compute different valid metrics if they use different clocks.",
+                "Which date should the refund reduce? Finance revises January 31 to USD 80. Operations records a February 3 outflow of USD 20."
+            ],
+            "expectedResult": "Declare grain, eligible states, time zone, currency, sign and attribution rules alongside the transformation version.",
+            "run": "guided",
+            "trap": "Combining positive refund magnitudes with sales or mixing currencies creates plausible but meaningless totals."
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "Sale 42 on January 31 is USD 100. A February 3 refund is USD 20. Finance attributes refunds to the original sale date. Operations monitors cash movements by posting date. How should a EUR 50 sale affect the USD total?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A converted measure needs a rate source, an effective timestamp and rounding rules. Preserve the original currency amount for reconciliation.",
+                "How can a retry of the Gold job avoid another USD 20 deduction? Recompute the affected grain from accepted Silver history and replace that result atomically."
+            ],
+            "expectedResult": "Keep a separate EUR group until a documented conversion policy exists.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why can the proposed sum report USD 120?",
+            "hint": "Combining positive refund magnitudes with sales or mixing currencies creates plausible but meaningless totals.",
+            "answer": "Both raw amounts are positive magnitudes, so addition treats the refund as income. Map captured sales to positive and accepted refunds to negative signed cents. Exclude rejected operations and group currencies separately.",
+            "context": "Sale 42 on January 31 is USD 100. A February 3 refund is USD 20. Finance attributes refunds to the original sale date. Operations monitors cash movements by posting date.",
+            "evidence": "SELECT DATE(event_at), SUM(amount_cents) FROM silver GROUP BY DATE(event_at)",
+            "language": "sql"
+        },
+        {
+            "task": "How do you detect a missing day rather than zero sales?",
+            "hint": "Recompute the affected grain from accepted Silver history and replace that result atomically.",
+            "answer": "Compare published partitions with an expected calendar and ingestion completeness watermark. A missing partition means the calculation is incomplete. Only a completed empty partition supports a certified zero.",
+            "context": "Sale 42 on January 31 is USD 100. A February 3 refund is USD 20. Finance attributes refunds to the original sale date. Operations monitors cash movements by posting date.",
+            "evidence": "SELECT DATE(event_at), SUM(amount_cents) FROM silver GROUP BY DATE(event_at)",
+            "language": "sql"
+        }
+    ],
+    "points": [
+        "Both raw amounts are positive magnitudes, so addition treats the refund as income.",
+        "Map captured sales to positive and accepted refunds to negative signed cents.",
+        "Exclude rejected operations and group currencies separately."
+    ]
+}

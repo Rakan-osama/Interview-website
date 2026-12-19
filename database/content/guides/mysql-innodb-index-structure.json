@@ -1,0 +1,97 @@
+{
+    "source": "01M9PMAKY3MEYNHVEKXHAVDYC8",
+    "intro": "InnoDB organizes a table around a clustered index whose leaf records contain row data. Secondary index entries carry clustered key values so the storage engine can find a complete row after a secondary search.",
+    "prerequisite": "Separate logical correctness from the physical access path. Consider the pages read, the versions visible and the state recoverable after interruption.",
+    "previous": [
+        "backups-replicas-and-recovery-6",
+        "Review Backups, replicas and recovery"
+    ],
+    "related": [
+        [
+            "mysql-buffer-pool",
+            "InnoDB buffer pool and I/O pressure",
+            ""
+        ],
+        [
+            "nosql-storage-model-choice",
+            "Choose a storage model for a workload",
+            "Choose document, key-value and relational storage from query and consistency needs."
+        ],
+        [
+            "innodb-recovery-logs",
+            "InnoDB redo, undo and the binary log",
+            "Choose the evidence needed after a crash or mistaken commit."
+        ]
+    ],
+    "advanced": {
+        "Where does shipping_address come from when the plan uses an index on tenant_id and status?": "The engine uses the primary key stored in the matching secondary entries to find each clustered row. Check the actual plan and returned row count. Adding an address to cover the projection increases index width and may be a poor trade for a sensitive or wide field."
+    },
+    "ready": [
+        "Where does the shipping address come from in this query?",
+        "Where does shipping_address come from when the plan uses an index on tenant_id and status?",
+        "Should every export column join the secondary index?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Where does the shipping address come from in this query?",
+            "label": "InnoDB clustered and secondary indexes in practice",
+            "walkthrough": [
+                "After locating matching secondary entries the engine can use their primary keys to fetch the clustered rows. The secondary index lacks the address. Check selected columns and actual row counts before attributing latency to tree height.",
+                "A secondary index that handles a filter may still require millions of clustered lookups for projected columns."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Choosing an approach",
+            "purpose": "A ten-million-row orders table has a BIGINT primary key and secondary index (tenant_id,status). The response now needs the shipping address. What does InnoDB cluster on without an explicit primary key?",
+            "language": "sql",
+            "content": "SELECT id,shipping_address FROM orders WHERE tenant_id=7 AND status='paid'",
+            "walkthrough": [
+                "An explicit narrow stable key gives application authors control over the locator repeated in secondary entries.",
+                "How does a random wide key affect secondary trees? More bytes per entry reduce page density and increase cache demand."
+            ],
+            "expectedResult": "It chooses the first suitable unique index with all columns non-null, otherwise an internal row identifier.",
+            "run": "guided",
+            "trap": "A secondary index that handles a filter may still require millions of clustered lookups for projected columns."
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "A ten-million-row orders table has a BIGINT primary key and secondary index (tenant_id,status). The response now needs the shipping address. Would selecting id alone permit covering access?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The optimizer can satisfy the projection from that index, although visibility checks can still require access to clustered records.",
+                "Why could a scan beat the secondary lookup on a large tenant? Fetching half the table through many scattered row lookups can cost more than a sequential scan."
+            ],
+            "expectedResult": "Yes, the secondary key includes the BIGINT primary key in this table.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Where does the shipping address come from in this query?",
+            "hint": "A secondary index that handles a filter may still require millions of clustered lookups for projected columns.",
+            "answer": "After locating matching secondary entries the engine can use their primary keys to fetch the clustered rows. The secondary index lacks the address. Check selected columns and actual row counts before attributing latency to tree height.",
+            "context": "A ten-million-row orders table has a BIGINT primary key and secondary index (tenant_id,status). The response now needs the shipping address.",
+            "evidence": "SELECT id,shipping_address FROM orders WHERE tenant_id=7 AND status='paid'",
+            "language": "sql"
+        },
+        {
+            "task": "Should every export column join the secondary index?",
+            "hint": "Fetching half the table through many scattered row lookups can cost more than a sequential scan.",
+            "answer": "No. Wide covering keys consume storage and make writes more expensive. Compare a bounded batch export with a wider index and record index size, insert latency and buffer pressure alongside read latency.",
+            "context": "A ten-million-row orders table has a BIGINT primary key and secondary index (tenant_id,status). The response now needs the shipping address.",
+            "evidence": "SELECT id,shipping_address FROM orders WHERE tenant_id=7 AND status='paid'",
+            "language": "sql"
+        }
+    ],
+    "points": [
+        "After locating matching secondary entries the engine can use their primary keys to fetch the clustered rows.",
+        "The secondary index lacks the address.",
+        "Check selected columns and actual row counts before attributing latency to tree height."
+    ]
+}

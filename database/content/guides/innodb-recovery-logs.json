@@ -1,0 +1,90 @@
+{
+    "source": "supplemental:innodb-recovery-logs",
+    "intro": "Crash recovery reconciles durable log records with data pages that may lag behind.",
+    "prerequisite": "Separate logical correctness from the physical access path. Consider the pages read, the versions visible and the state recoverable after interruption.",
+    "previous": [
+        "nosql-storage-model-choice",
+        "Review Choose a storage model for a workload"
+    ],
+    "related": [
+        [
+            "nosql-storage-model-choice",
+            "Choose a storage model for a workload",
+            "Choose document, key-value and relational storage from query and consistency needs."
+        ],
+        [
+            "mysql-buffer-pool",
+            "InnoDB buffer pool and I/O pressure",
+            ""
+        ],
+        [
+            "mysql-innodb-index-structure",
+            "InnoDB clustered and secondary indexes",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "A committed mistake requires a recovery plan using backups and appropriate change logs."
+    },
+    "ready": [
+        "Choose the evidence needed after a crash or mistaken commit.",
+        "Can a restart reverse the committed deletion?",
+        "Does undo replace a tested backup?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose the evidence needed after a crash or mistaken commit.",
+            "label": "InnoDB redo, undo and the binary log in practice",
+            "walkthrough": [
+                "Redo supports crash recovery of modified pages.",
+                "Undo provides older versions for consistent reads and transaction rollback.",
+                "The server binary log records changes for replication and point-in-time recovery when enabled."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "Durable commit",
+            "purpose": "A committed change has durable redo but an old data page.",
+            "language": "text",
+            "content": "Recovery can replay missing page modifications.",
+            "expectedResult": "The committed value survives recovery.",
+            "walkthrough": [
+                "The log supplies work absent from the stored page.",
+                "Recovery can replay missing page modifications."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "Uncommitted update",
+            "purpose": "A transaction was active when the server stopped.",
+            "language": "text",
+            "content": "Undo supports rollback of unfinished work.",
+            "expectedResult": "The incomplete change must not remain committed.",
+            "walkthrough": [
+                "Recovery distinguishes page reconstruction from transaction outcome.",
+                "Does undo replace a tested backup? No. Undo has transaction and version retention duties and cannot guarantee historical restoration."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "Does undo replace a tested backup?",
+            "hint": "A committed mistake requires a recovery plan using backups and appropriate change logs.",
+            "answer": "No. Undo has transaction and version retention duties and cannot guarantee historical restoration."
+        },
+        {
+            "task": "Can a restart reverse the committed deletion?",
+            "hint": "Recovery can replay missing page modifications.",
+            "answer": "Crash recovery preserves durable committed work. A mistaken commit requires a compensating operation or a verified recovery point. Check binlog coverage before promising a recovery target."
+        }
+    ],
+    "points": [
+        "Recovery can replay missing page modifications.",
+        "Undo supports rollback of unfinished work.",
+        "Separate logical correctness from the physical access path. Consider the pages read, the versions visible and the state recoverable after interruption."
+    ]
+}

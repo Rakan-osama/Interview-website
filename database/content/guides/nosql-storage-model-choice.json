@@ -1,0 +1,90 @@
+{
+    "source": "supplemental:nosql-storage-model-choice",
+    "intro": "Start with the reads, writes and invariants that must remain correct together.",
+    "prerequisite": "Separate logical correctness from the physical access path. Consider the pages read, the versions visible and the state recoverable after interruption.",
+    "previous": [
+        "mysql-buffer-pool",
+        "Review InnoDB buffer pool and I/O pressure"
+    ],
+    "related": [
+        [
+            "innodb-recovery-logs",
+            "InnoDB redo, undo and the binary log",
+            "Choose the evidence needed after a crash or mistaken commit."
+        ],
+        [
+            "mysql-buffer-pool",
+            "InnoDB buffer pool and I/O pressure",
+            ""
+        ],
+        [
+            "mysql-innodb-index-structure",
+            "InnoDB clustered and secondary indexes",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "Keep authoritative stock behind a conditional write even if display data is cached."
+    },
+    "ready": [
+        "Choose document, key-value and relational storage from query and consistency needs.",
+        "Where do product display attributes, transient lookups and stock reservations belong?",
+        "Where should an expiring lookup from cart ID to cached totals live?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose document, key-value and relational storage from query and consistency needs.",
+            "label": "Choose a storage model for a workload in practice",
+            "walkthrough": [
+                "Document storage can embed bounded data commonly read and changed together.",
+                "Key-value storage fits direct lookup by a stable key.",
+                "Relational storage supports joins and database-enforced relationships."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "Catalog page",
+            "purpose": "Each product owns five display attributes read in one request.",
+            "language": "text",
+            "content": "Embed a bounded collection that changes with its parent.",
+            "expectedResult": "One document can supply the product view.",
+            "walkthrough": [
+                "A single fetch returns the attributes without joining several records.",
+                "Embed a bounded collection that changes with its parent."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "Viral product",
+            "purpose": "A product receives millions of independently added reviews.",
+            "language": "text",
+            "content": "Separate unbounded child collections.",
+            "expectedResult": "Page reviews independently.",
+            "walkthrough": [
+                "An ever-growing embedded array amplifies updates to the parent.",
+                "Where should an expiring lookup from cart ID to cached totals live? A key-value cache fits the direct lookup. Reprice authoritative amounts before payment."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "Where should an expiring lookup from cart ID to cached totals live?",
+            "hint": "Keep authoritative stock behind a conditional write even if display data is cached.",
+            "answer": "A key-value cache fits the direct lookup. Reprice authoritative amounts before payment."
+        },
+        {
+            "task": "Where do product display attributes, transient lookups and stock reservations belong?",
+            "hint": "Embed a bounded collection that changes with its parent.",
+            "answer": "A document may suit attributes returned as a bundle. A key-value cache fits short-lived lookup results. Use a transactional authority for stock reservations where the invariant can be enforced."
+        }
+    ],
+    "points": [
+        "Embed a bounded collection that changes with its parent.",
+        "Separate unbounded child collections.",
+        "Separate logical correctness from the physical access path. Consider the pages read, the versions visible and the state recoverable after interruption."
+    ]
+}

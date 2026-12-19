@@ -1,0 +1,97 @@
+{
+    "source": "01M9PMAKYX6F9T34Y8RSKA9CR2",
+    "intro": "Bronze is a replayable landing layer. Each receipt retains the source representation and delivery metadata needed to reconstruct what the pipeline observed before any business transformations.",
+    "prerequisite": "Define the grain, business key and event time of each record. Verify that replaying an input batch preserves totals and historical identity.",
+    "previous": [
+        "warehouse-oltp-olap-grain",
+        "Review OLTP, OLAP and fact grain"
+    ],
+    "related": [
+        [
+            "warehouse-silver",
+            "Silver contracts and deduplication",
+            ""
+        ],
+        [
+            "warehouse-gold",
+            "Gold metrics and refund attribution",
+            ""
+        ],
+        [
+            "warehouse-dimensional-modeling",
+            "Facts, dimensions and SCD Type 2",
+            ""
+        ]
+    ],
+    "advanced": {
+        "What history is lost when an upsert replaces the bronze row keyed only by order_id?": "It loses earlier source offsets and payload revisions, including duplicate delivery evidence. A late older revision can also overwrite the newer raw value."
+    },
+    "ready": [
+        "What history does the upsert lose if order_id is unique?",
+        "What history is lost when an upsert replaces the bronze row keyed only by order_id?",
+        "How do you prove ingestion survived a crash after offset 93?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "What history does the upsert lose if order_id is unique?",
+            "label": "Bronze ingestion and replay in practice",
+            "walkthrough": [
+                "Only the final v1 payload survives, so the refund disappears. Order identity spans many events. Overwriting one row makes it impossible to prove whether a refund was received before the late copy.",
+                "An order key identifies an entity and cannot distinguish repeated deliveries from subsequent changes."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Choosing an approach",
+            "purpose": "Source shop-A emits order 42 v1 paid USD 100 at offsets 90 and 91, v2 refund USD 20 at 92 and a late copy of v1 at 93. The source partition is 0. What belongs in a Bronze receipt?",
+            "language": "sql",
+            "content": "INSERT INTO bronze(order_id,payload) VALUES (42,?) ON DUPLICATE KEY UPDATE payload=VALUES(payload)",
+            "walkthrough": [
+                "Those fields reconstruct both the business order and the arrival sequence after a parser changes.",
+                "Why keep four receipts when only two business events occurred? Transport delivery and domain uniqueness answer different questions."
+            ],
+            "expectedResult": "Keep the original bytes, source, partition, offset, event identity, event time, ingestion time and schema version.",
+            "run": "guided",
+            "trap": "An order key identifies an entity and cannot distinguish repeated deliveries from subsequent changes."
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "Source shop-A emits order 42 v1 paid USD 100 at offsets 90 and 91, v2 refund USD 20 at 92 and a late copy of v1 at 93. The source partition is 0. How should an offset retry differ from a new delivery?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Include a stream generation after a topic recreation. A matching retry is harmless while a conflicting checksum requires investigation.",
+                "What if offset 92 contains malformed JSON? Persist its raw bytes durably with restricted access and record a parse failure in quarantine."
+            ],
+            "expectedResult": "A unique source, partition and offset identifies the same log record within a stream generation.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What history does the upsert lose if order_id is unique?",
+            "hint": "An order key identifies an entity and cannot distinguish repeated deliveries from subsequent changes.",
+            "answer": "Only the final v1 payload survives, so the refund disappears. Order identity spans many events. Overwriting one row makes it impossible to prove whether a refund was received before the late copy.",
+            "context": "Source shop-A emits order 42 v1 paid USD 100 at offsets 90 and 91, v2 refund USD 20 at 92 and a late copy of v1 at 93. The source partition is 0.",
+            "evidence": "INSERT INTO bronze(order_id,payload) VALUES (42,?) ON DUPLICATE KEY UPDATE payload=VALUES(payload)",
+            "language": "sql"
+        },
+        {
+            "task": "How do you prove ingestion survived a crash after offset 93?",
+            "hint": "Persist its raw bytes durably with restricted access and record a parse failure in quarantine.",
+            "answer": "Restart from the last durable checkpoint and reconcile the four receipt keys and hashes. Advance the checkpoint only after storage succeeds. A replay of those same offsets should add zero records.",
+            "context": "Source shop-A emits order 42 v1 paid USD 100 at offsets 90 and 91, v2 refund USD 20 at 92 and a late copy of v1 at 93. The source partition is 0.",
+            "evidence": "INSERT INTO bronze(order_id,payload) VALUES (42,?) ON DUPLICATE KEY UPDATE payload=VALUES(payload)",
+            "language": "sql"
+        }
+    ],
+    "points": [
+        "Only the final v1 payload survives, so the refund disappears.",
+        "Order identity spans many events.",
+        "Overwriting one row makes it impossible to prove whether a refund was received before the late copy."
+    ]
+}

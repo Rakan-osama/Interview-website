@@ -1,0 +1,97 @@
+{
+    "source": "01M9PMAKZKFJ9GXWPQVZVPM5WV",
+    "intro": "A slowly changing dimension of Type 2 represents successive versions of an entity as separate records. Each version owns a surrogate key and a period of business validity.",
+    "prerequisite": "Define the grain, business key and event time of each record. Verify that replaying an input batch preserves totals and historical identity.",
+    "previous": [
+        "warehouse-gold",
+        "Review Gold metrics and refund attribution"
+    ],
+    "related": [
+        [
+            "warehouse-cdc-incremental",
+            "CDC, snapshots and incremental loading",
+            ""
+        ],
+        [
+            "warehouse-late-data",
+            "Late events and safe backfills",
+            ""
+        ],
+        [
+            "warehouse-data-quality",
+            "Quality, lineage, retention and freshness",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Which region should a May order receive after the customer moves on June 1?": "Use Cairo because the order occurred inside the Cairo interval. Import time and current region cannot assign historical facts reliably."
+    },
+    "ready": [
+        "Which region does the query assign to the May order?",
+        "Which region should a May order receive after the customer moves on June 1?",
+        "How do you handle an order arriving before its dimension?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Which region does the query assign to the May order?",
+            "label": "Facts, dimensions and SCD Type 2 in practice",
+            "walkthrough": [
+                "It returns Alexandria even though Cairo applied when the order occurred. Filtering to the current version rewrites past classifications whenever a customer moves.",
+                "Joining every fact to the current customer version makes old regional revenue drift."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Choosing an approach",
+            "purpose": "Customer 7 lived in Cairo until June 1 UTC and then moved to Alexandria. An order occurred May 31 at 23:59 UTC but was imported June 2. What is the role of a dimension beside a fact?",
+            "language": "sql",
+            "content": "SELECT f.id,d.region FROM facts f JOIN dim_customer d ON f.customer_id=d.customer_id WHERE d.is_current=1",
+            "walkthrough": [
+                "A sale can store cents and a customer dimension key, while region and segment remain reusable across reports.",
+                "When would a Type 1 overwrite be preferable? Use it for a correction that should apply to all history, such as a spelling repair."
+            ],
+            "expectedResult": "A fact records a measurement at a declared grain. A dimension supplies descriptive attributes used to group it.",
+            "run": "guided",
+            "trap": "Joining every fact to the current customer version makes old regional revenue drift."
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "Customer 7 lived in Cairo until June 1 UTC and then moved to Alexandria. An order occurred May 31 at 23:59 UTC but was imported June 2. How does a Type 2 load preserve the historical classification?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Join using event time with valid_from <= event_at and event_at < valid_to, allowing an open end. Store the resulting dimension key on the fact.",
+                "Which test exposes overlapping dimension versions? Count dimension matches for each fact and require exactly one."
+            ],
+            "expectedResult": "Close the Cairo interval at June 1 and insert Alexandria with a new surrogate key.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which region does the query assign to the May order?",
+            "hint": "Joining every fact to the current customer version makes old regional revenue drift.",
+            "answer": "It returns Alexandria even though Cairo applied when the order occurred. Filtering to the current version rewrites past classifications whenever a customer moves.",
+            "context": "Customer 7 lived in Cairo until June 1 UTC and then moved to Alexandria. An order occurred May 31 at 23:59 UTC but was imported June 2.",
+            "evidence": "SELECT f.id,d.region FROM facts f JOIN dim_customer d ON f.customer_id=d.customer_id WHERE d.is_current=1",
+            "language": "sql"
+        },
+        {
+            "task": "How do you handle an order arriving before its dimension?",
+            "hint": "Count dimension matches for each fact and require exactly one.",
+            "answer": "Stage the unresolved key or assign an explicit unknown member and schedule repair. Monitor unresolved counts and rerun the event-time lookup after the dimension arrives. An inner join silently drops revenue.",
+            "context": "Customer 7 lived in Cairo until June 1 UTC and then moved to Alexandria. An order occurred May 31 at 23:59 UTC but was imported June 2.",
+            "evidence": "SELECT f.id,d.region FROM facts f JOIN dim_customer d ON f.customer_id=d.customer_id WHERE d.is_current=1",
+            "language": "sql"
+        }
+    ],
+    "points": [
+        "It returns Alexandria even though Cairo applied when the order occurred.",
+        "Filtering to the current version rewrites past classifications whenever a customer moves.",
+        "Close the Cairo interval at June 1 and insert Alexandria with a new surrogate key."
+    ]
+}

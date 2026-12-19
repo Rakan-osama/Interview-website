@@ -1,0 +1,93 @@
+{
+    "source": "01M9PMAKZTSBBSHH90YCG3HS3M",
+    "intro": "Change data capture consumes committed source changes incrementally. A consistent baseline and a durable resume position together let a pipeline transition from a full copy to an ongoing event stream.",
+    "prerequisite": "Define the grain, business key and event time of each record. Verify that replaying an input batch preserves totals and historical identity.",
+    "previous": [
+        "warehouse-dimensional-modeling",
+        "Review Facts, dimensions and SCD Type 2"
+    ],
+    "related": [
+        [
+            "warehouse-late-data",
+            "Late events and safe backfills",
+            ""
+        ],
+        [
+            "warehouse-data-quality",
+            "Quality, lineage, retention and freshness",
+            ""
+        ],
+        [
+            "warehouse-lakehouse",
+            "Parquet, column pruning and table snapshots",
+            ""
+        ]
+    ],
+    "advanced": {
+        "What happens if checkpoint 502 is saved before persisting the refund and the worker exits between them?": "A restart can resume past the unapplied refund. Applied-then-checkpoint ordering makes the opposite crash window a replay that the sink can handle idempotently."
+    },
+    "ready": [
+        "Which failure makes the proposed checkpoint unsafe?",
+        "What happens if checkpoint 502 is saved before persisting the refund and the worker exits between them?",
+        "What happens if retention removes position 501 during downtime?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Which failure makes the proposed checkpoint unsafe?",
+            "label": "CDC, snapshots and incremental loading in practice",
+            "walkthrough": [
+                "A crash after the checkpoint and before writing the refund permanently skips position 502. On restart the consumer asks for the next record. The warehouse then shows a paid order despite a confirmed refund.",
+                "Recording progress ahead of durable effects can omit a refund without triggering a duplicate warning."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Choosing an approach",
+            "purpose": "An initial snapshot sees order 42 as pending. While it runs, the log records paid at position 501 and refunded at 502. The worker dies after persisting the refund but before committing the offset. How do ETL and ELT change the recovery boundary?",
+            "language": "text",
+            "content": "checkpoint(502) → write(refund) → acknowledge()",
+            "walkthrough": [
+                "Raw landing can simplify replay after transformation bugs, but increases governance and storage responsibilities.",
+                "How can the snapshot hand off to streaming without a gap? Use a connector-supported consistent snapshot coordinated with a source log position."
+            ],
+            "expectedResult": "ETL transforms before loading the target. ELT first lands source data and applies transformations in the destination.",
+            "run": "guided",
+            "trap": "Recording progress ahead of durable effects can omit a refund without triggering a duplicate warning."
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "An initial snapshot sees order 42 as pending. While it runs, the log records paid at position 501 and refunded at 502. The worker dies after persisting the refund but before committing the offset. What is the safe ordering when storage and offsets cannot commit together?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A crash between these actions can duplicate delivery. Deduplicate the source event in the same transaction as its effects.",
+                "How do you test the observed crash after a durable refund? Restart from 501 and replay 502, then inspect the accepted refund count and checkpoint."
+            ],
+            "expectedResult": "Commit an idempotent destination write before advancing the checkpoint.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which failure makes the proposed checkpoint unsafe?",
+            "hint": "Recording progress ahead of durable effects can omit a refund without triggering a duplicate warning.",
+            "answer": "A crash after the checkpoint and before writing the refund permanently skips position 502. On restart the consumer asks for the next record. The warehouse then shows a paid order despite a confirmed refund.",
+            "context": "An initial snapshot sees order 42 as pending. While it runs, the log records paid at position 501 and refunded at 502. The worker dies after persisting the refund but before committing the offset. checkpoint(502) → write(refund) → acknowledge()"
+        },
+        {
+            "task": "What happens if retention removes position 501 during downtime?",
+            "hint": "Restart from 501 and replay 502, then inspect the accepted refund count and checkpoint.",
+            "answer": "Stop normal consumption and coordinate a fresh snapshot and log boundary. Jumping to the newest position conceals lost changes. Compare source counts and balances before switching readers to the recovered data.",
+            "context": "An initial snapshot sees order 42 as pending. While it runs, the log records paid at position 501 and refunded at 502. The worker dies after persisting the refund but before committing the offset. checkpoint(502) → write(refund) → acknowledge()"
+        }
+    ],
+    "points": [
+        "A crash after the checkpoint and before writing the refund permanently skips position 502.",
+        "On restart the consumer asks for the next record.",
+        "The warehouse then shows a paid order despite a confirmed refund."
+    ]
+}

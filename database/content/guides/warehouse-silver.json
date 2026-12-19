@@ -1,0 +1,97 @@
+{
+    "source": "01M9PMAKZ55NSMTFCF1WQ3Q5EG",
+    "intro": "Silver applies a business contract to raw receipts. It validates types, orders source changes, separates conflicting evidence and constructs reusable event history before aggregation.",
+    "prerequisite": "Define the grain, business key and event time of each record. Verify that replaying an input batch preserves totals and historical identity.",
+    "previous": [
+        "warehouse-bronze",
+        "Review Bronze ingestion and replay"
+    ],
+    "related": [
+        [
+            "warehouse-gold",
+            "Gold metrics and refund attribution",
+            ""
+        ],
+        [
+            "warehouse-dimensional-modeling",
+            "Facts, dimensions and SCD Type 2",
+            ""
+        ],
+        [
+            "warehouse-cdc-incremental",
+            "CDC, snapshots and incremental loading",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Why can latest ingestion timestamp yield a paid record after the order was refunded?": "A delayed v1 receipt has a later ingestion time than v2. Compare versions for current state and retain history separately."
+    },
+    "ready": [
+        "Why does the latest ingestion timestamp give the wrong state?",
+        "Why can latest ingestion timestamp yield a paid record after the order was refunded?",
+        "How would a delete at v3 survive another late payment replay?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Why does the latest ingestion timestamp give the wrong state?",
+            "label": "Silver contracts and deduplication in practice",
+            "walkthrough": [
+                "The last arrival is a replay of the payment and precedes the refund in source order. Order by the source version within each order and retain v2 as the latest observed version.",
+                "Keeping only the last arrival loses earlier deltas and can reverse a valid refund."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Choosing an approach",
+            "purpose": "Receipts contain (A,42,v1,paid,10000), the same v1 again, (A,42,v2,refund,2000), then late v1. Amounts are USD cents and versions are monotonically assigned per order. Which records should survive business deduplication?",
+            "language": "sql",
+            "content": "SELECT order_id, MAX(ingested_at) FROM bronze GROUP BY order_id",
+            "walkthrough": [
+                "Deduplicate on source and immutable event identity. Here the producer guarantees one event per order version.",
+                "Can a payload hash replace event identity? Only when identical content is guaranteed to mean the same occurrence."
+            ],
+            "expectedResult": "Keep one valid payment v1 and one valid refund v2 in event history.",
+            "run": "guided",
+            "trap": "Keeping only the last arrival loses earlier deltas and can reverse a valid refund."
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "Receipts contain (A,42,v1,paid,10000), the same v1 again, (A,42,v2,refund,2000), then late v1. Amounts are USD cents and versions are monotonically assigned per order. Does selecting the last version compute the remaining balance?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Retain the payment as well as the refund and fold signed deltas once per accepted identity.",
+                "What if another v2 claims a refund of 3000 cents? Quarantine the conflict and flag order 42 as unresolved."
+            ],
+            "expectedResult": "No. The refund is a delta, so the remaining amount is 8000 cents.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why does the latest ingestion timestamp give the wrong state?",
+            "hint": "Keeping only the last arrival loses earlier deltas and can reverse a valid refund.",
+            "answer": "The last arrival is a replay of the payment and precedes the refund in source order. Order by the source version within each order and retain v2 as the latest observed version.",
+            "context": "Receipts contain (A,42,v1,paid,10000), the same v1 again, (A,42,v2,refund,2000), then late v1. Amounts are USD cents and versions are monotonically assigned per order.",
+            "evidence": "SELECT order_id, MAX(ingested_at) FROM bronze GROUP BY order_id",
+            "language": "sql"
+        },
+        {
+            "task": "How would a delete at v3 survive another late payment replay?",
+            "hint": "Quarantine the conflict and flag order 42 as unresolved.",
+            "answer": "Keep a deletion watermark and suppress older state changes. Test v3 followed by v1. The serving row stays deleted while retained audit evidence follows the applicable retention policy.",
+            "context": "Receipts contain (A,42,v1,paid,10000), the same v1 again, (A,42,v2,refund,2000), then late v1. Amounts are USD cents and versions are monotonically assigned per order.",
+            "evidence": "SELECT order_id, MAX(ingested_at) FROM bronze GROUP BY order_id",
+            "language": "sql"
+        }
+    ],
+    "points": [
+        "The last arrival is a replay of the payment and precedes the refund in source order.",
+        "Order by the source version within each order and retain v2 as the latest observed version.",
+        "The refund is a delta, so the remaining amount is 8000 cents."
+    ]
+}

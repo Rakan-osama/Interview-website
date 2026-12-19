@@ -1,0 +1,93 @@
+{
+    "source": "01M9PMAKYPZK0TYWA6QTHYBR9W",
+    "intro": "A fact table defines exactly what one row measures. Declaring that grain before choosing measures prevents double counting when operational tables are joined for analytics.",
+    "prerequisite": "Define the grain, business key and event time of each record. Verify that replaying an input batch preserves totals and historical identity.",
+    "related": [
+        [
+            "warehouse-bronze",
+            "Bronze ingestion and replay",
+            ""
+        ],
+        [
+            "warehouse-silver",
+            "Silver contracts and deduplication",
+            ""
+        ],
+        [
+            "warehouse-gold",
+            "Gold metrics and refund attribution",
+            ""
+        ]
+    ],
+    "advanced": {
+        "How much does the naive join report for two lines totaling 10,000 cents and two installments?": "It reports 20,000 cents of sales. Aggregate line facts on their own grain to keep the correct 10,000 cents."
+    },
+    "ready": [
+        "How much revenue does the proposed join report?",
+        "How much does the naive join report for two lines totaling 10,000 cents and two installments?",
+        "Would SUM(DISTINCT line_cents) fix the join?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "How much revenue does the proposed join report?",
+            "label": "OLTP, OLAP and fact grain in practice",
+            "walkthrough": [
+                "It returns 20000 cents, twice the actual sale. Each line matches both installments. Inspect four joined rows before summing and compare with the original two lines.",
+                "Summing line amounts after expanding each line to every installment counts the same sale repeatedly."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Choosing an approach",
+            "purpose": "A checkout writes one order with two lines priced at 6000 and 4000 cents. It records two payment installments of 7000 and 3000 cents. Finance wants daily sales by product. Why separate operational writes from financial reporting?",
+            "language": "sql",
+            "content": "SELECT SUM(line_cents) FROM lines JOIN payments USING(order_id)",
+            "walkthrough": [
+                "A wide scan can evict frequently used pages and contend with foreground I/O even when consistent reads avoid row locks.",
+                "Would you build a warehouse for a daily hundred-row report? Start with a measured reporting query or replica if lag and retention are acceptable."
+            ],
+            "expectedResult": "Checkout needs bounded point writes while reporting scans many rows and groups long periods.",
+            "run": "guided",
+            "trap": "Summing line amounts after expanding each line to every installment counts the same sale repeatedly."
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "A checkout writes one order with two lines priced at 6000 and 4000 cents. It records two payment installments of 7000 and 3000 cents. Finance wants daily sales by product. Which fact grain answers the product question?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Payment allocation is a separate business rule. Joining two independent one-to-many relationships before aggregation multiplies the measures.",
+                "How can you safely compare sales and collections by order? Aggregate lines and payments separately to one row per order, then join those totals."
+            ],
+            "expectedResult": "Use one row per sold order line with order and line identifiers.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "How much revenue does the proposed join report?",
+            "hint": "Summing line amounts after expanding each line to every installment counts the same sale repeatedly.",
+            "answer": "It returns 20000 cents, twice the actual sale. Each line matches both installments. Inspect four joined rows before summing and compare with the original two lines.",
+            "context": "A checkout writes one order with two lines priced at 6000 and 4000 cents. It records two payment installments of 7000 and 3000 cents. Finance wants daily sales by product.",
+            "evidence": "SELECT SUM(line_cents) FROM lines JOIN payments USING(order_id)",
+            "language": "sql"
+        },
+        {
+            "task": "Would SUM(DISTINCT line_cents) fix the join?",
+            "hint": "Aggregate lines and payments separately to one row per order, then join those totals.",
+            "answer": "No. Two legitimate lines can have identical prices. Change both lines to 5000 cents. The distinct sum becomes 5000 instead of 10000, even though the two purchases are real.",
+            "context": "A checkout writes one order with two lines priced at 6000 and 4000 cents. It records two payment installments of 7000 and 3000 cents. Finance wants daily sales by product.",
+            "evidence": "SELECT SUM(line_cents) FROM lines JOIN payments USING(order_id)",
+            "language": "sql"
+        }
+    ],
+    "points": [
+        "It returns 20000 cents, twice the actual sale.",
+        "Each line matches both installments.",
+        "Inspect four joined rows before summing and compare with the original two lines."
+    ]
+}

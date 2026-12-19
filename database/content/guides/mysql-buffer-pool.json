@@ -1,0 +1,101 @@
+{
+    "source": "01M9PMAKYDHZ60N2CQM4AR4B6B",
+    "intro": "The InnoDB buffer pool caches data and index pages. A cache miss requires a page read, while a changed page can remain dirty until background flushing persists it. Both paths compete for storage bandwidth.",
+    "prerequisite": "Separate logical correctness from the physical access path. Consider the pages read, the versions visible and the state recoverable after interruption.",
+    "previous": [
+        "mysql-innodb-index-structure",
+        "Review InnoDB clustered and secondary indexes"
+    ],
+    "related": [
+        [
+            "nosql-storage-model-choice",
+            "Choose a storage model for a workload",
+            "Choose document, key-value and relational storage from query and consistency needs."
+        ],
+        [
+            "innodb-recovery-logs",
+            "InnoDB redo, undo and the binary log",
+            "Choose the evidence needed after a crash or mistaken commit."
+        ],
+        [
+            "mysql-innodb-index-structure",
+            "InnoDB clustered and secondary indexes",
+            ""
+        ]
+    ],
+    "advanced": {
+        "What is the approximate miss fraction when reads rise by 20,000 and read requests by one million?": "About two percent. Correlate with warmup, storage latency and the workload. Track a comparable warm interval before proposing a larger pool, and check host memory headroom."
+    },
+    "ready": [
+        "What approximate miss fraction do the supplied deltas suggest?",
+        "What is the approximate miss fraction when reads rise by 20,000 and read requests by one million?",
+        "What can go wrong when allocating nearly all RAM to InnoDB?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "What approximate miss fraction do the supplied deltas suggest?",
+            "label": "InnoDB buffer pool and I/O pressure in practice",
+            "walkthrough": [
+                "20000 divided by 1000000 gives 2 percent for this interval. Use deltas over the same sample window and guard a zero denominator. This global measure cannot identify an individual request.",
+                "A high global hit ratio can coexist with a slow critical query or a saturated storage device."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Choosing an approach",
+            "purpose": "A service slows after restart. During one minute Innodb_buffer_pool_read_requests rises by 1000000 and Innodb_buffer_pool_reads rises by 20000. Warm latency later returns to baseline. Why can the same plan slow down after a restart?",
+            "language": "text",
+            "content": "SHOW GLOBAL STATUS LIKE 'Innodb_buffer_pool_read%'",
+            "walkthrough": [
+                "The same rows now require storage access. Compare plan shape, read deltas and latency across repeated runs.",
+                "Does committing a transaction immediately flush every changed data page? No. The redo durability policy and the eventual flushing of dirty pages are distinct mechanisms."
+            ],
+            "expectedResult": "Frequently used pages may no longer be resident in the buffer pool.",
+            "run": "guided",
+            "trap": "A high global hit ratio can coexist with a slow critical query or a saturated storage device."
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "A service slows after restart. During one minute Innodb_buffer_pool_read_requests rises by 1000000 and Innodb_buffer_pool_reads rises by 20000. Warm latency later returns to baseline. Why could a two percent miss fraction still be expensive?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Compare storage capacity and tail latency. Bursts and queueing can be severe even when the average seems affordable.",
+                "How can you tell whether reporting displaces hot tenant pages? Look for increased physical reads and degraded tenant latency that persist briefly after the scan ends."
+            ],
+            "expectedResult": "Twenty thousand reads in a minute require about 333 page reads per second on average.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 6 so the program produces the target output. What approximate miss fraction do the supplied deltas suggest?",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction approximateMisses(int $readDelta, int $requestDelta): ?float\n{\n    /* TODO: restore the missing statement */\n}\n\necho 'Approximate miss percent: ', approximateMisses(20000, 1000000) * 100, PHP_EOL;\necho json_encode(approximateMisses(0, 0), JSON_THROW_ON_ERROR), PHP_EOL;\n",
+            "expected": "Approximate miss percent: 2\nnull",
+            "hint": "A high global hit ratio can coexist with a slow critical query or a saturated storage device.",
+            "answer": "Restore the statement on line 6 and trace its effect on the result. 20000 divided by 1000000 gives 2 percent for this interval. Use deltas over the same sample window and guard a zero denominator. This global measure cannot identify an individual request.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction approximateMisses(int $readDelta, int $requestDelta): ?float\n{\n    return $requestDelta > 0 ? $readDelta / $requestDelta : null;\n}\n\necho 'Approximate miss percent: ', approximateMisses(20000, 1000000) * 100, PHP_EOL;\necho json_encode(approximateMisses(0, 0), JSON_THROW_ON_ERROR), PHP_EOL;\n"
+        },
+        {
+            "task": "What approximate miss fraction do the supplied deltas suggest?",
+            "hint": "A high global hit ratio can coexist with a slow critical query or a saturated storage device.",
+            "answer": "20000 divided by 1000000 gives 2 percent for this interval. Use deltas over the same sample window and guard a zero denominator. This global measure cannot identify an individual request.",
+            "context": "A service slows after restart. During one minute Innodb_buffer_pool_read_requests rises by 1000000 and Innodb_buffer_pool_reads rises by 20000. Warm latency later returns to baseline. SHOW GLOBAL STATUS LIKE 'Innodb_buffer_pool_read%'"
+        },
+        {
+            "task": "What can go wrong when allocating nearly all RAM to InnoDB?",
+            "hint": "Look for increased physical reads and degraded tenant latency that persist briefly after the scan ends.",
+            "answer": "Connection buffers, other services and the operating system can force memory pressure and swapping. Budget for peak concurrency, monitor available memory and page faults, then validate the change under simultaneous read and write load.",
+            "context": "A service slows after restart. During one minute Innodb_buffer_pool_read_requests rises by 1000000 and Innodb_buffer_pool_reads rises by 20000. Warm latency later returns to baseline. SHOW GLOBAL STATUS LIKE 'Innodb_buffer_pool_read%'"
+        }
+    ],
+    "points": [
+        "20000 divided by 1000000 gives 2 percent for this interval.",
+        "Use deltas over the same sample window and guard a zero denominator.",
+        "This global measure cannot identify an individual request."
+    ]
+}
