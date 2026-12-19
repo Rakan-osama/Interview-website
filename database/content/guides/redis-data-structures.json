@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFKCRD92BGW80H6F4JHVH",
+    "intro": "Redis gives different operations to strings, hashes, sets, sorted sets, and streams. Choose the structure that directly supports a workload’s identity, ordering, membership, and lifecycle requirements.",
+    "prerequisite": "Decide how long stale data is acceptable, how readers behave on a miss and who rebuilds a hot key after expiry.",
+    "previous": [
+        "redis-memory-eviction",
+        "Review Redis maxmemory, Eviction, LRU and LFU"
+    ],
+    "related": [
+        [
+            "redis-failure-modes",
+            "When Redis Hurts: Failure Modes and Monitoring",
+            "Respond to Redis failover for catalog reads and a shared coordination control."
+        ],
+        [
+            "redis-memory-eviction",
+            "Redis maxmemory, Eviction, LRU and LFU",
+            "Choose distinct capacity policies for disposable cache values and coordination."
+        ],
+        [
+            "stampede-hot-keys",
+            "Cache Stampede, Hot Keys and Request Coalescing",
+            "Protect a slow origin when one landing-page key expires for hundreds of requests."
+        ]
+    ],
+    "advanced": {
+        "Which data type fits each view and why does a leaderboard alone fail the replay requirement?": "Use string increments for visits, a set for tag membership, and a sorted set for ranked scores. Use a stream for an event log with consumer group progress and acknowledgment.",
+        "Verification": "Choose ranking and membership structures and explain the primary operations. Use sorted-set score updates and top-range queries for ranking, and separate set add/remove/membership for opt-in. Specify ties and retention."
+    },
+    "ready": [
+        "Choose Redis structures for three independent operational views.",
+        "Which data type fits each view and why does a leaderboard alone fail the replay requirement?",
+        "What extra decision is needed for equal ranking scores?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose Redis structures for three independent operational views.",
+            "label": "Choosing Redis Data Structures in practice",
+            "walkthrough": [
+                "Each structure supports the intended operation without reading and rewriting a large serialized object. Ranked and replay outputs have explicit tie and retention rules.",
+                "Identify the frequent query or mutation before choosing a storage shape."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which structure directly supports score-ordered retrieval?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A dashboard frequently asks for the best 20 sellers by score, updates scores by stable seller ID, and maintains a separate set of opted-in sellers.",
+            "walkthrough": [
+                "Score is used for ranking and membership stays identified.",
+                "Consider the alternative “An ordinary set only”. It does not rank by score.",
+                "Which structure supports distinct opt-in membership? An ordinary set of seller IDs. It naturally expresses membership and uniqueness."
+            ],
+            "expectedResult": "A sorted set keyed by seller as member",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "When does a stream fit better than a membership set?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Event lifecycle differs from current membership.",
+                "Consider the alternative “When the only request is “is seller A active””. A simple set can express that directly."
+            ],
+            "expectedResult": "When ordered event history and managed consumption are needed",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What extra decision is needed for equal ranking scores?",
+            "hint": "Identify the frequent query or mutation before choosing a storage shape.",
+            "answer": "Define tie behavior and verify it matches supported ordering Same scores can still need stable order or shared rank.",
+            "options": [
+                [
+                    "Define tie behavior and verify it matches supported ordering",
+                    true,
+                    "Same scores can still need stable order or shared rank."
+                ],
+                [
+                    "Every score must become unique by loss of business data",
+                    false,
+                    "The requirement allows ties."
+                ],
+                [
+                    "Tie order is always insertion order for all Redis structures",
+                    false,
+                    "Ordering is structure-dependent."
+                ]
+            ],
+            "context": "A dashboard frequently asks for the best 20 sellers by score, updates scores by stable seller ID, and maintains a separate set of opted-in sellers."
+        },
+        {
+            "task": "A dashboard needs the 10 highest scores, updating scores by user ID. Which Redis data type fits?",
+            "hint": "Event lifecycle differs from current membership.",
+            "answer": "Use a sorted set with user IDs as members and scores as priorities.",
+            "context": "A dashboard frequently asks for the best 20 sellers by score, updates scores by stable seller ID, and maintains a separate set of opted-in sellers."
+        }
+    ],
+    "points": [
+        "Each structure supports the intended operation without reading and rewriting a large serialized object.",
+        "Ranked and replay outputs have explicit tie and retention rules.",
+        "Choose strings with numeric increment, sets, sorted sets, and streams for the respective operations."
+    ]
+}

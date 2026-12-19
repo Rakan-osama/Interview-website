@@ -1,0 +1,118 @@
+{
+    "source": "01M7RMFKBG2SMQWKXWWJHEHK7D",
+    "intro": "A cache key must distinguish every input that changes an answer. A report for the same workspace and period can still differ by currency or visibility policy. The context must already be validated before computing its cache identity.",
+    "prerequisite": "Decide how long stale data is acceptable, how readers behave on a miss and who rebuilds a hot key after expiry.",
+    "previous": [
+        "cache-patterns",
+        "Review Cache-aside, Read-through and Write Strategies"
+    ],
+    "related": [
+        [
+            "ttl-invalidation",
+            "TTL, Invalidation and Bounded Staleness",
+            "Find the race where an invalidation before commit causes another stale fill."
+        ],
+        [
+            "stampede-hot-keys",
+            "Cache Stampede, Hot Keys and Request Coalescing",
+            "Protect a slow origin when one landing-page key expires for hundreds of requests."
+        ],
+        [
+            "redis-memory-eviction",
+            "Redis maxmemory, Eviction, LRU and LFU",
+            "Choose distinct capacity policies for disposable cache values and coordination."
+        ]
+    ],
+    "advanced": {
+        "Why does authorizing both calls still leave a currency bug when both currencies use the same key?": "Both calls are allowed and need distinct data. Include the effective currency in the key so cache reuse preserves the result contract."
+    },
+    "ready": [
+        "Give approved currency variants independent report cache entries.",
+        "Why does authorizing both calls still leave a currency bug when both currencies use the same key?",
+        "When should the namespace version change?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Give approved currency variants independent report cache entries.",
+            "label": "Key Design, Serialization and Versioning in practice",
+            "walkthrough": [
+                "The initial version returns the EUR report to the USD request. The corrected version keeps both representations while reusing identical requests.",
+                "Compare the inputs the underlying report uses with the inputs that identify a cached answer."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which identity supports sharing?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An invoice list varies with tenant, locale, normalized filter, and visibility policy. Users with separate permitted fields can call the same path.",
+            "walkthrough": [
+                "Same URL does not imply a same answer.",
+                "Consider the alternative “Use tenant and URL only despite policy differences”. Visibility variants can collide.",
+                "Why normalize filters before computing the key? Equivalent accepted forms can use the same entry. Canonical representation reduces unnecessary fragmentation."
+            ],
+            "expectedResult": "Include every validated dimension that changes the cached representation",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test catches policy collisions?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It exercises differing visibility under shared routing.",
+                "Consider the alternative “Clear the cache between requests”. No existing representation can collide."
+            ],
+            "expectedResult": "Warm a privileged result, then request the same filter using a less privileged actor",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 6 so the program produces the target output. Give approved currency variants independent report cache entries.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction report(array &$cache, int $workspace, string $month, string $currency): string\n{\n    /* TODO: restore the missing statement */\n    $key = json_encode(['report', 3, $workspace, $month, $currency], JSON_THROW_ON_ERROR);\n    return $cache[$key] ??= \"$workspace/$month/$currency\";\n}\n$cache = [];\necho report($cache, 4, '2025-05', 'EUR'), PHP_EOL;\necho report($cache, 4, '2025-05', 'USD'), PHP_EOL;\necho report($cache, 9, '2025-05', 'EUR'), PHP_EOL;\necho report($cache, 4, '2025-05', 'eur'), PHP_EOL;\necho count($cache), PHP_EOL;\n",
+            "expected": "4/2025-05/EUR\n4/2025-05/USD\n9/2025-05/EUR\n4/2025-05/EUR\n3",
+            "hint": "Compare the inputs the underlying report uses with the inputs that identify a cached answer.",
+            "answer": "Restore the statement on line 6 and trace its effect on the result. The initial version returns the EUR report to the USD request. The corrected version keeps both representations while reusing identical requests.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction report(array &$cache, int $workspace, string $month, string $currency): string\n{\n    $currency = strtoupper($currency);\n    $key = json_encode(['report', 3, $workspace, $month, $currency], JSON_THROW_ON_ERROR);\n    return $cache[$key] ??= \"$workspace/$month/$currency\";\n}\n$cache = [];\necho report($cache, 4, '2025-05', 'EUR'), PHP_EOL;\necho report($cache, 4, '2025-05', 'USD'), PHP_EOL;\necho report($cache, 9, '2025-05', 'EUR'), PHP_EOL;\necho report($cache, 4, '2025-05', 'eur'), PHP_EOL;\necho count($cache), PHP_EOL;\n"
+        },
+        {
+            "task": "When should the namespace version change?",
+            "hint": "Compare the inputs the underlying report uses with the inputs that identify a cached answer.",
+            "answer": "When incompatible response shape or semantics need a new generation Old cached representations would otherwise be reused.",
+            "options": [
+                [
+                    "When incompatible response shape or semantics need a new generation",
+                    true,
+                    "Old cached representations would otherwise be reused."
+                ],
+                [
+                    "On every cache lookup",
+                    false,
+                    "That removes useful sharing."
+                ],
+                [
+                    "Only when the database server’s hostname changes",
+                    false,
+                    "Service meaning, not host naming, guides versioning."
+                ]
+            ],
+            "context": "An invoice list varies with tenant, locale, normalized filter, and visibility policy. Users with separate permitted fields can call the same path."
+        },
+        {
+            "task": "Workspace A requests report 42 in EUR and USD. Which key component makes those approved responses independent?",
+            "hint": "It exercises differing visibility under shared routing.",
+            "answer": "Include the normalized report currency with the workspace and report identity.",
+            "context": "An invoice list varies with tenant, locale, normalized filter, and visibility policy. Users with separate permitted fields can call the same path."
+        }
+    ],
+    "points": [
+        "Warm the same workspace and month in EUR, then request USD.",
+        "Include currency in the query identity.",
+        "Both calls are allowed and need distinct data."
+    ]
+}

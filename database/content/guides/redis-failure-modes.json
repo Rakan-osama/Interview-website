@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFKD16JXF554R6MZQRHR4",
+    "intro": "A cache outage can shift demand to the authority. A failover can also lose some recently written state under asynchronous replication. Classify data by its tolerance for absence and choose different fallbacks for reads and correctness-critical controls.",
+    "prerequisite": "Decide how long stale data is acceptable, how readers behave on a miss and who rebuilds a hot key after expiry.",
+    "previous": [
+        "redis-data-structures",
+        "Review Choosing Redis Data Structures"
+    ],
+    "related": [
+        [
+            "redis-data-structures",
+            "Choosing Redis Data Structures",
+            "Choose Redis structures for three independent operational views."
+        ],
+        [
+            "redis-memory-eviction",
+            "Redis maxmemory, Eviction, LRU and LFU",
+            "Choose distinct capacity policies for disposable cache values and coordination."
+        ],
+        [
+            "stampede-hot-keys",
+            "Cache Stampede, Hot Keys and Request Coalescing",
+            "Protect a slow origin when one landing-page key expires for hundreds of requests."
+        ]
+    ],
+    "advanced": {
+        "How should catalog fallback differ from handling the export notification?": "Limit additional catalog origin traffic to the measured budget. Recover the notification from durable operation state and resolve ambiguous delivery before acting on the assumption that a lost lock means the send never happened.",
+        "Verification": "Write a fallback policy for both dashboard reads and deduplication. Use bounded read fallback and gradual warming, retaining the allowed freshness policy. Use durable idempotency and reconciliation for sends, or stop their effect path temporarily when required evidence is unavailable."
+    },
+    "ready": [
+        "Respond to Redis failover for catalog reads and a shared coordination control.",
+        "How should catalog fallback differ from handling the export notification?",
+        "What protects the notification from a lost disposable marker?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Respond to Redis failover for catalog reads and a shared coordination control.",
+            "label": "When Redis Hurts: Failure Modes and Monitoring in practice",
+            "walkthrough": [
+                "Catalog traffic uses bounded fallback and recovery. The irreversible effect still has a durable one-time guard even when Redis state is uncertain.",
+                "Classify what can be reconstructed and what may cause a duplicate business effect if it disappears."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which response protects dashboard availability?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A Redis-backed dashboard fails over. The database has limited headroom and the cache is cold. Workers previously used disposable Redis flags to remember sent notifications.",
+            "walkthrough": [
+                "Unlimited misses can overload the database.",
+                "Consider the alternative “Force every request to rebuild independently right away”. Recovery can cause a stampede.",
+                "What might an asynchronous replication failover fail to preserve? Some recent writes that did not reach the promoted replica. Replication acknowledgment and durable recovery guarantees depend on deployment."
+            ],
+            "expectedResult": "Bound origin fallbacks and optionally serve within-policy stale responses while warming",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "How can a drill validate safe restoration?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It tests availability and correctness at real boundaries.",
+                "Consider the alternative “Only check that the Redis process restarted”. Restart does not establish restored state or safe load."
+            ],
+            "expectedResult": "Measure origin pressure and correct replay outcomes under a controlled failover and warm-up",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What protects the notification from a lost disposable marker?",
+            "hint": "Classify what can be reconstructed and what may cause a duplicate business effect if it disappears.",
+            "answer": "A durable semantic idempotency record and the provider’s supported effect policy The correctness guarantee survives the loss of cache state.",
+            "options": [
+                [
+                    "A durable semantic idempotency record and the provider’s supported effect policy",
+                    true,
+                    "The correctness guarantee survives the loss of cache state."
+                ],
+                [
+                    "A longer TTL for the lost flag",
+                    false,
+                    "It does not prevent failover loss."
+                ],
+                [
+                    "A second independent marker in the same disposable setup without stronger guarantees",
+                    false,
+                    "It can share the same failure mode."
+                ]
+            ],
+            "context": "A Redis-backed dashboard fails over. The database has limited headroom and the cache is cold. Workers previously used disposable Redis flags to remember sent notifications."
+        },
+        {
+            "task": "Redis becomes unreachable for a cached catalog read and for a new exclusive lease. What should each path do?",
+            "hint": "It tests availability and correctness at real boundaries.",
+            "answer": "A catalog read can fall back with a database load limit. Fail closed or use an established authoritative lease mechanism before exclusive work proceeds.",
+            "context": "A Redis-backed dashboard fails over. The database has limited headroom and the cache is cold. Workers previously used disposable Redis flags to remember sent notifications."
+        }
+    ],
+    "points": [
+        "Catalog traffic uses bounded fallback and recovery.",
+        "The irreversible effect still has a durable one-time guard even when Redis state is uncertain.",
+        "Bound cache miss traffic during failover."
+    ]
+}

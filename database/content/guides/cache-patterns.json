@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFKB56JK6H0214A3FAMMG",
+    "intro": "Cache-aside loads from the source on a miss and writes the cache afterward. Write-through coordinates a write path with an updated cache. Write-behind accepts delayed persistence and needs explicit durability and loss handling.",
+    "prerequisite": "Decide how long stale data is acceptable, how readers behave on a miss and who rebuilds a hot key after expiry.",
+    "previous": [
+        "cache-decision",
+        "Review Cache Is a Copy: When to Cache and When Not To"
+    ],
+    "related": [
+        [
+            "cache-key-design",
+            "Key Design, Serialization and Versioning",
+            "Give approved currency variants independent report cache entries."
+        ],
+        [
+            "ttl-invalidation",
+            "TTL, Invalidation and Bounded Staleness",
+            "Find the race where an invalidation before commit causes another stale fill."
+        ],
+        [
+            "stampede-hot-keys",
+            "Cache Stampede, Hot Keys and Request Coalescing",
+            "Protect a slow origin when one landing-page key expires for hundreds of requests."
+        ]
+    ],
+    "advanced": {
+        "What happens if the process exits after committing a configuration change and before deleting the cached copy?": "The database change survives. The cached copy can remain temporarily stale, so design expiry or durable invalidation to cover that window.",
+        "Verification": "Describe cache-aside and explain why it fits this case. Read the cache first, load authoritative data on misses, commit edits to the DB, and invalidate or refresh affected cache entries according to the stale policy."
+    },
+    "ready": [
+        "Choose a read/write pattern for a product configuration service.",
+        "What happens if the process exits after committing a configuration change and before deleting the cached copy?",
+        "What can happen if the process dies after commit before invalidation?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose a read/write pattern for a product configuration service.",
+            "label": "Cache-aside, Read-through and Write Strategies in practice",
+            "walkthrough": [
+                "A DB-first cache-aside strategy can fit the stated durability and freshness. A write-behind design needs stronger evidence before reporting success.",
+                "Start by deciding what an acknowledged write promises."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which path safely acknowledges a successful save under these assumptions?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A price setting must be durable when the UI reports saved. Product tolerates slightly stale discovery while pricing accepts only current authority.",
+            "walkthrough": [
+                "The cache can disappear without losing the saved configuration.",
+                "Consider the alternative “Write only volatile cache and acknowledge before scheduling persistence”. A crash can lose a reported successful write.",
+                "What does a cache-aside miss do? Read authoritative data and populate an eligible entry. The application fills missing data on demand."
+            ],
+            "expectedResult": "Commit the authoritative database write before acknowledging",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test distinguishes durable write from display freshness?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It observes both boundaries independently.",
+                "Consider the alternative “Only check UI assigns the right color to saved”. Display feedback cannot prove durability."
+            ],
+            "expectedResult": "Commit then simulate cache loss and verify persisted state plus documented on-screen behavior",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What can happen if the process dies after commit before invalidation?",
+            "hint": "Start by deciding what an acknowledged write promises.",
+            "answer": "The older cache entry can remain until expiry or durable recovery The effects crossed two systems.",
+            "options": [
+                [
+                    "The older cache entry can remain until expiry or durable recovery",
+                    true,
+                    "The effects crossed two systems."
+                ],
+                [
+                    "The database commit necessarily rolls back",
+                    false,
+                    "It already committed."
+                ],
+                [
+                    "Every cache implementation automatically receives a database update",
+                    false,
+                    "There is no universal coupling."
+                ]
+            ],
+            "context": "A price setting must be durable when the UI reports saved. Product tolerates slightly stale discovery while pricing accepts only current authority."
+        },
+        {
+            "task": "A product config lookup misses Redis. What should it do before filling the cache?",
+            "hint": "It observes both boundaries independently.",
+            "answer": "Read the source of truth, then cache that successful value with the agreed expiration.",
+            "context": "A price setting must be durable when the UI reports saved. Product tolerates slightly stale discovery while pricing accepts only current authority."
+        }
+    ],
+    "points": [
+        "A DB-first cache-aside strategy can fit the stated durability and freshness.",
+        "A write-behind design needs stronger evidence before reporting success.",
+        "Compare which path updates authoritative storage first."
+    ]
+}

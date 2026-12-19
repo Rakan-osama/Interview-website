@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFKBT4QG72NGDAP9VR42P",
+    "intro": "A TTL caps normal reuse when a key survives, but invalidation can make a change visible sooner. A correct design accounts for missed invalidations, concurrent fills, and the stale data clients can actually tolerate.",
+    "prerequisite": "Decide how long stale data is acceptable, how readers behave on a miss and who rebuilds a hot key after expiry.",
+    "previous": [
+        "cache-key-design",
+        "Review Key Design, Serialization and Versioning"
+    ],
+    "related": [
+        [
+            "stampede-hot-keys",
+            "Cache Stampede, Hot Keys and Request Coalescing",
+            "Protect a slow origin when one landing-page key expires for hundreds of requests."
+        ],
+        [
+            "redis-memory-eviction",
+            "Redis maxmemory, Eviction, LRU and LFU",
+            "Choose distinct capacity policies for disposable cache values and coordination."
+        ],
+        [
+            "redis-data-structures",
+            "Choosing Redis Data Structures",
+            "Choose Redis structures for three independent operational views."
+        ]
+    ],
+    "advanced": {
+        "Will moving invalidation after commit remove every stale-fill race?": "It removes the early-deletion window. A reader that already acquired an old value can write it late. A version-aware fill can reject that write.",
+        "Verification": "Describe a revision or TTL design that can meet 20 seconds. Use a compatible short bound or current revision check, target after-commit invalidation, and verify durable retries and delayed fills meet the actual business cutoff."
+    },
+    "ready": [
+        "Find the race where an invalidation before commit causes another stale fill.",
+        "Will moving invalidation after commit remove every stale-fill race?",
+        "What supports a stronger freshness promise under delayed events?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Find the race where an invalidation before commit causes another stale fill.",
+            "label": "TTL, Invalidation and Bounded Staleness in practice",
+            "walkthrough": [
+                "Post-commit invalidation removes the older value in this timeline. A stricter guarantee also needs a policy for in-flight fills and missed notifications.",
+                "Separate the intended chronology from what survives a crash in another system."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Does the 10-minute TTL alone satisfy the requirement?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A report cache has 10-minute TTL and its content must reflect a committed disablement within 20 seconds. Invalidation jobs can be delayed or missed.",
+            "walkthrough": [
+                "Another enforced mechanism or shorter reuse bound is needed.",
+                "Consider the alternative “Yes if the cache was populated before disablement”. That is exactly the stale case.",
+                "What state should a normal invalidation follow? A committed change in the authoritative system. Removing too early can permit refill with old committed data."
+            ],
+            "expectedResult": "No, the TTL permits a much longer stale window",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test challenges more than the healthy path?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Both scenarios can leave older data cached.",
+                "Consider the alternative “Only test a successful cache hit without updates”. It says nothing about freshness after change."
+            ],
+            "expectedResult": "Delay invalidation and a pre-commit read’s fill separately and compare visible results",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What supports a stronger freshness promise under delayed events?",
+            "hint": "Separate the intended chronology from what survives a crash in another system.",
+            "answer": "A tested age or source-revision enforcement path that meets the deadline It bounds actual reuse independently of best-effort delivery.",
+            "options": [
+                [
+                    "A tested age or source-revision enforcement path that meets the deadline",
+                    true,
+                    "It bounds actual reuse independently of best-effort delivery."
+                ],
+                [
+                    "An increased TTL to reduce repeated work",
+                    false,
+                    "It increases potential staleness."
+                ],
+                [
+                    "An unobserved scheduled purge once per day",
+                    false,
+                    "It does not meet the cutoff."
+                ]
+            ],
+            "context": "A report cache has 10-minute TTL and its content must reflect a committed disablement within 20 seconds. Invalidation jobs can be delayed or missed."
+        },
+        {
+            "task": "The cache is deleted before a product update commits. Another request reads the old database row. Which value may be repopulated?",
+            "hint": "Both scenarios can leave older data cached.",
+            "answer": "The old value may be cached again, even after the writer commits. Invalidate after commit and guard stale in-flight refills where needed.",
+            "context": "A report cache has 10-minute TTL and its content must reflect a committed disablement within 20 seconds. Invalidation jobs can be delayed or missed."
+        }
+    ],
+    "points": [
+        "Post-commit invalidation removes the older value in this timeline.",
+        "A stricter guarantee also needs a policy for in-flight fills and missed notifications.",
+        "Trace which database state the reader can see before commit."
+    ]
+}

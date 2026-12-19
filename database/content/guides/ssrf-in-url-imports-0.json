@@ -1,0 +1,107 @@
+{
+    "source": "01M7K34QQQHJ06YHWCKWRD69ER",
+    "intro": "A server fetching a URL uses its own network reachability. For imports from known partners, constrain approved destinations, enforce the rule at the outbound connection boundary, and prevent redirects from moving a permitted request outside policy.",
+    "prerequisite": "Identify the protected resource and the authority for each action. Include a denied case and verify that neither data nor side effects cross the boundary.",
+    "related": [
+        [
+            "secrets-rotation-1",
+            "Secrets rotation",
+            "Write a rotation sequence for a queue worker that caches a provider credential at startup."
+        ],
+        [
+            "command-injection-2",
+            "Command injection",
+            "Review thumbnail generation for a library-first execution boundary."
+        ],
+        [
+            "logging-sensitive-data-3",
+            "Logging sensitive data",
+            "Preserve useful request context while removing full request bodies from log output."
+        ]
+    ],
+    "advanced": {
+        "What should the importer test before attempting a network request for a partner feed?": "Select the destination from trusted configuration or validate it against a strict policy. Reject unapproved destinations and redirect attempts before further I/O. Enforce the destination constraint at the actual connection boundary and add network egress restrictions.",
+        "Verification": "Propose application and infrastructure controls for known supplier URLs. Resolve configured feed identifiers, allow only approved origins and protocols, disable unnecessary redirects, and constrain outbound network access. Bound requests and record safe outcomes."
+    },
+    "ready": [
+        "Review outbound controls for a partner-only catalog feed import.",
+        "What should the importer test before attempting a network request for a partner feed?",
+        "What is the benefit of an independent outbound network policy?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Review outbound controls for a partner-only catalog feed import.",
+            "label": "SSRF in URL imports in practice",
+            "walkthrough": [
+                "Known approved partner requests reach the fake. Unapproved destinations and redirect responses do not cause additional requests.",
+                "A validation rule on the initial request cannot govern any destination that the client subsequently follows without enforcing policy again."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What design narrows caller control most directly?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A supplier sync accepts three configured feeds. A proposed feature permits redirects even though the product allows only those explicit supplier origins.",
+            "walkthrough": [
+                "The application supplies the destination under its own policy.",
+                "Consider the alternative “Accept a complete URL when its display label is a supplier name”. A label does not establish destination.",
+                "What should happen to a redirect when redirects are explicitly disabled? Report the import could not follow the provider’s response. The client should only make the authorized outbound request."
+            ],
+            "expectedResult": "Select a configured feed ID that the server resolves from its approved catalog",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which assertion proves a rejected import has no outbound effect?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The connection boundary was never reached.",
+                "Consider the alternative “The interface showed a feedback banner only”. A banner does not reveal I/O that already occurred."
+            ],
+            "expectedResult": "The recording fake saw no attempted request",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What is the benefit of an independent outbound network policy?",
+            "hint": "A validation rule on the initial request cannot govern any destination that the client subsequently follows without enforcing policy again.",
+            "answer": "It limits network reachability even if an application guard is missed Different layers cover different failure modes.",
+            "options": [
+                [
+                    "It limits network reachability even if an application guard is missed",
+                    true,
+                    "Different layers cover different failure modes."
+                ],
+                [
+                    "It makes supplier responses always parse correctly",
+                    false,
+                    "Network policy does not validate payload schemas."
+                ],
+                [
+                    "It removes the need for time limits",
+                    false,
+                    "Outbound timing still needs bounds."
+                ]
+            ],
+            "context": "A supplier sync accepts three configured feeds. A proposed feature permits redirects even though the product allows only those explicit supplier origins."
+        },
+        {
+            "task": "A catalog import begins at an approved host and receives a redirect to an unapproved destination. What should the test assert?",
+            "hint": "The connection boundary was never reached.",
+            "answer": "The import refuses the redirect and makes no fetch to the destination. Validate each hop against the outbound policy.",
+            "context": "A supplier sync accepts three configured feeds. A proposed feature permits redirects even though the product allows only those explicit supplier origins."
+        }
+    ],
+    "points": [
+        "Prefer an allowlisted source or direct upload.",
+        "Restrict schemes, destinations and ports; reject private/link-local addresses across DNS resolution and redirects, enforce outbound network policy and bound size/time.",
+        "Use a hardened fetch path, validate content and test bypasses without accessing real internal secrets."
+    ]
+}

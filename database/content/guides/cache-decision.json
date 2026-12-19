@@ -1,0 +1,107 @@
+{
+    "source": "01M7RMFKATMJ25Y0S4F64VJB6S",
+    "intro": "Caching pays when expensive results repeat within their acceptable freshness window. Measure hit opportunity, origin cost, and correctness. Some requests should read the authority because serving an old answer would break a promise.",
+    "prerequisite": "Decide how long stale data is acceptable, how readers behave on a miss and who rebuilds a hot key after expiry.",
+    "related": [
+        [
+            "cache-patterns",
+            "Cache-aside, Read-through and Write Strategies",
+            "Choose a read/write pattern for a product configuration service."
+        ],
+        [
+            "cache-key-design",
+            "Key Design, Serialization and Versioning",
+            "Give approved currency variants independent report cache entries."
+        ],
+        [
+            "ttl-invalidation",
+            "TTL, Invalidation and Bounded Staleness",
+            "Find the race where an invalidation before commit causes another stale fill."
+        ]
+    ],
+    "advanced": {
+        "Which endpoints in the fixture are suitable for caching and why?": "Facets and the status panel repeat and tolerate delay. A one-off diagnostic export has low reuse. Authorize wallet spending against the authoritative transaction.",
+        "Verification": "Decide where to cache and record the guard that preserves correctness. Cache the repeated browse representation within its permitted age. Treat checkout allocation as an independent guarded authoritative write, and bound demand on cache misses."
+    },
+    "ready": [
+        "Choose which two endpoints should use bounded reuse.",
+        "Which endpoints in the fixture are suitable for caching and why?",
+        "How does a sale affect the cached browse response?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose which two endpoints should use bounded reuse.",
+            "label": "Cache Is a Copy: When to Cache and When Not To in practice",
+            "walkthrough": [
+                "Product facets and status are plausible. Wallet authorization needs current guarded state, and mostly unique exports offer little reuse.",
+                "Ask what the user can safely do with a result that is slightly old."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What is the better cache candidate?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An inventory browsing page tolerates five seconds of old display values. Reservations must never accept a unit already sold. Browse inputs repeat often.",
+            "walkthrough": [
+                "It has safe bounded reuse and repeat traffic.",
+                "Consider the alternative “The final allocation decision alone”. A stale decision may allocate sold inventory.",
+                "What should be compared when claiming benefit? Useful hit rate and origin load under comparable offered traffic. A cache can add latency without reducing actual work."
+            ],
+            "expectedResult": "The browsing representation under a five-second policy",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which failure behavior must be planned?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A cold or failed cache can suddenly shift demand to the origin.",
+                "Consider the alternative “Always let unlimited callers rebuild concurrently”. That can overload the authority."
+            ],
+            "expectedResult": "What clients see and how origin load is bounded when the cache is unavailable",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "How does a sale affect the cached browse response?",
+            "hint": "Ask what the user can safely do with a result that is slightly old.",
+            "answer": "It follows the bounded freshness and invalidation contract Some short staleness is accepted for display only.",
+            "options": [
+                [
+                    "It follows the bounded freshness and invalidation contract",
+                    true,
+                    "Some short staleness is accepted for display only."
+                ],
+                [
+                    "A valid cached result authorizes the next order",
+                    false,
+                    "Reservation must consult the authoritative guard."
+                ],
+                [
+                    "Each sale requires clearing every unrelated cache key",
+                    false,
+                    "Scope invalidation to affected results."
+                ]
+            ],
+            "context": "An inventory browsing page tolerates five seconds of old display values. Reservations must never accept a unit already sold. Browse inputs repeat often."
+        },
+        {
+            "task": "A catalog tolerates 30 seconds of staleness. A wallet balance authorizes spending and must reflect current holds. Which read fits simple TTL caching?",
+            "hint": "A cold or failed cache can suddenly shift demand to the origin.",
+            "answer": "Cache the catalog with a bounded TTL. Use authoritative state for spending decisions.",
+            "context": "An inventory browsing page tolerates five seconds of old display values. Reservations must never accept a unit already sold. Browse inputs repeat often."
+        }
+    ],
+    "points": [
+        "Product facets and status are plausible.",
+        "Wallet authorization needs current guarded state, and mostly unique exports offer little reuse.",
+        "Rank candidates by reuse and permissible staleness."
+    ]
+}

@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFKC4E237TQVW9F4VETGQ",
+    "intro": "A hot key can cause many simultaneous rebuilds when it expires. Coordinate a single refresh for that key and decide what waiting requests receive. Jitter spreads expiry of many keys but does not serialize rebuilds of a specific key.",
+    "prerequisite": "Decide how long stale data is acceptable, how readers behave on a miss and who rebuilds a hot key after expiry.",
+    "previous": [
+        "ttl-invalidation",
+        "Review TTL, Invalidation and Bounded Staleness"
+    ],
+    "related": [
+        [
+            "redis-memory-eviction",
+            "Redis maxmemory, Eviction, LRU and LFU",
+            "Choose distinct capacity policies for disposable cache values and coordination."
+        ],
+        [
+            "redis-data-structures",
+            "Choosing Redis Data Structures",
+            "Choose Redis structures for three independent operational views."
+        ],
+        [
+            "redis-failure-modes",
+            "When Redis Hurts: Failure Modes and Monitoring",
+            "Respond to Redis failover for catalog reads and a shared coordination control."
+        ]
+    ],
+    "advanced": {
+        "How do you avoid a second burst when a refresh worker fails?": "Serve the still-eligible stale value and admit a bounded replacement refresh after failure or expiry. Once the stale window ends, use a controlled error or fallback under the origin budget.",
+        "Verification": "Describe how the refresh path handles a warm, stale and unusable entry. Return fresh data immediately. For eligible stale data, return it while one guarded refresh proceeds. For unusable misses, use bounded waiting and a documented fallback or error."
+    },
+    "ready": [
+        "Protect a slow origin when one landing-page key expires for hundreds of requests.",
+        "How do you avoid a second burst when a refresh worker fails?",
+        "Why verify lock lease behavior?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Protect a slow origin when one landing-page key expires for hundreds of requests.",
+            "label": "Cache Stampede, Hot Keys and Request Coalescing in practice",
+            "walkthrough": [
+                "One eligible rebuild runs in the normal lock window, while waiting requests follow the documented stale or failure path with bounded origin pressure.",
+                "Distinguish a single popular key from many keys expiring at the same time."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What reduces duplicate refresh for the same missing key?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A dashboard is allowed to return a snapshot at most 20 seconds old. One expensive participant-count key expires while 800 requests arrive together.",
+            "walkthrough": [
+                "Only a caller seeing a genuine miss under the guard rebuilds.",
+                "Consider the alternative “Different lock names generated for every call”. They do not coordinate the same work.",
+                "What can customers receive during a bounded successful refresh? A within-policy stale snapshot when the contract permits it. It limits waits without exceeding the stated age."
+            ],
+            "expectedResult": "A shared per-key rebuild guard and a cache recheck after acquiring it",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which metric most directly observes a stampede?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It shows duplicate expensive work.",
+                "Consider the alternative “Number of user interface controls”. That does not observe refresh behavior."
+            ],
+            "expectedResult": "Origin rebuild calls for that key during the same expiry window",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why verify lock lease behavior?",
+            "hint": "Distinguish a single popular key from many keys expiring at the same time.",
+            "answer": "A delayed owner can outlive the lease and allow overlapping rebuilds A finite lease is not an unlimited exclusive guarantee.",
+            "options": [
+                [
+                    "A delayed owner can outlive the lease and allow overlapping rebuilds",
+                    true,
+                    "A finite lease is not an unlimited exclusive guarantee."
+                ],
+                [
+                    "The lease automatically preserves every value in the cache",
+                    false,
+                    "It governs lock ownership, not value persistence."
+                ],
+                [
+                    "All applications can safely leave locks indefinitely",
+                    false,
+                    "That can block recovery."
+                ]
+            ],
+            "context": "A dashboard is allowed to return a snapshot at most 20 seconds old. One expensive participant-count key expires while 800 requests arrive together."
+        },
+        {
+            "task": "A popular key expires and 100 requests arrive on the same node. If the cache coalesces identical reads, how many origin fills should the test observe?",
+            "hint": "It shows duplicate expensive work.",
+            "answer": "One active origin fill for the key on that node. Other requests reuse its result or follow the defined wait policy.",
+            "context": "A dashboard is allowed to return a snapshot at most 20 seconds old. One expensive participant-count key expires while 800 requests arrive together."
+        }
+    ],
+    "points": [
+        "One eligible rebuild runs in the normal lock window, while waiting requests follow the documented stale or failure path with bounded origin pressure.",
+        "Serve the still-eligible stale value and admit a bounded replacement refresh after failure or expiry.",
+        "Once the stale window ends, use a controlled error or fallback under the origin budget."
+    ]
+}

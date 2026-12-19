@@ -1,0 +1,111 @@
+{
+    "source": "01M7RMFKCESFGB54WZTZXCRAKY",
+    "intro": "Redis eviction removes keys under configured memory pressure. Ordinary derived cache values can be rebuilt. Sessions, locks, and other coordination state need a deployment policy that matches what happens if a key disappears unexpectedly.",
+    "prerequisite": "Decide how long stale data is acceptable, how readers behave on a miss and who rebuilds a hot key after expiry.",
+    "previous": [
+        "stampede-hot-keys",
+        "Review Cache Stampede, Hot Keys and Request Coalescing"
+    ],
+    "related": [
+        [
+            "redis-data-structures",
+            "Choosing Redis Data Structures",
+            "Choose Redis structures for three independent operational views."
+        ],
+        [
+            "redis-failure-modes",
+            "When Redis Hurts: Failure Modes and Monitoring",
+            "Respond to Redis failover for catalog reads and a shared coordination control."
+        ],
+        [
+            "stampede-hot-keys",
+            "Cache Stampede, Hot Keys and Request Coalescing",
+            "Protect a slow origin when one landing-page key expires for hundreds of requests."
+        ]
+    ],
+    "advanced": {
+        "What does rising evicted_keys with stable expired_keys suggest?": "Memory-pressure eviction is removing keys before their expected lifetime. Inspect used memory and the configured policy, and verify whether required state shares that eviction domain.",
+        "Verification": "Choose a policy for ordinary cache and non-disposable coordination. Use an eviction policy suited to disposable copies and size it against origin demand. Isolate or redesign coordination based on its lifecycle and failure model, and test all store-pressure outcomes."
+    },
+    "ready": [
+        "Choose distinct capacity policies for disposable cache values and coordination.",
+        "What does rising evicted_keys with stable expired_keys suggest?",
+        "Why investigate a shared disposable store for locks?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Choose distinct capacity policies for disposable cache values and coordination.",
+            "label": "Redis maxmemory, Eviction, LRU and LFU in practice",
+            "walkthrough": [
+                "Search values may disappear and rebuild. Shared allkeys eviction can also remove coordination keys, so choose appropriate isolation, sizing, and failure policies.",
+                "A TTL does not promise a key remains present until expiry."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which keys are eligible under volatile-lru?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A Redis repository with `volatile-lru` stores 8,000 keys without TTL and 1,000 with TTL. Under pressure the expiring set becomes small and some writes fail.",
+            "walkthrough": [
+                "Volatile policies restrict candidates to expiring keys.",
+                "Consider the alternative “All keys in the database”. That belongs to an allkeys policy.",
+                "Why might write errors appear when non-expiring keys remain? The eligible eviction pool can be insufficient to reclaim the needed memory. The policy does not use unexpiring keys as candidates."
+            ],
+            "expectedResult": "Keys whose expiry is set",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which signals together diagnose the operating condition?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "They show the observed pressure and resulting behavior.",
+                "Consider the alternative “Key name lengths alone”. Lengths do not show memory-limit enforcement or effects."
+            ],
+            "expectedResult": "Memory headroom, evicted and expired deltas, rejected writes and cache hit effects",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why investigate a shared disposable store for locks?",
+            "hint": "A TTL does not promise a key remains present until expiry.",
+            "answer": "Unplanned key removal can alter expected coordination The lock lifecycle depends on its store’s real behavior.",
+            "options": [
+                [
+                    "Unplanned key removal can alter expected coordination",
+                    true,
+                    "The lock lifecycle depends on its store’s real behavior."
+                ],
+                [
+                    "Every lock is automatically reassigned to the correct worker after eviction",
+                    false,
+                    "Eviction provides no such coordination guarantee."
+                ],
+                [
+                    "Using a lock eliminates Redis memory pressure",
+                    false,
+                    "Locks are also data."
+                ]
+            ],
+            "context": "A Redis repository with `volatile-lru` stores 8,000 keys without TTL and 1,000 with TTL. Under pressure the expiring set becomes small and some writes fail."
+        },
+        {
+            "task": "The catalog cache and a lease store need different memory policies. Which can use an eviction policy that discards least-used keys?",
+            "hint": "They show the observed pressure and resulting behavior.",
+            "answer": "The disposable catalog cache can. Run leases under a separate explicit policy and handle capacity failures.",
+            "context": "A Redis repository with `volatile-lru` stores 8,000 keys without TTL and 1,000 with TTL. Under pressure the expiring set becomes small and some writes fail."
+        }
+    ],
+    "points": [
+        "Search values may disappear and rebuild.",
+        "Shared allkeys eviction can also remove coordination keys, so choose appropriate isolation, sizing, and failure policies.",
+        "Interpret the two counters and the eviction eligibility."
+    ]
+}
