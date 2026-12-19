@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34R84T1CCJX2GJV8TCMEJ",
+    "intro": "A delayed billing event reports a particular invoice period. Apply entitlement from that original period and other trusted state, never from the date the notification happened to arrive.",
+    "prerequisite": "Separate the billing event from the entitlement interval. Test the exact renewal boundary and a late or duplicated provider notification.",
+    "previous": [
+        "saas-billing-case-2-1",
+        "Review Design the customer experience during a 72-hour grace period"
+    ],
+    "related": [
+        [
+            "saas-billing-case-4-3",
+            "Review an upgrade quote that was accepted before expiry but paid after a newer plan change",
+            ""
+        ],
+        [
+            "saas-billing-case-5-4",
+            "Design authorization for a final paid export and a temporary support override",
+            ""
+        ],
+        [
+            "saas-billing-case-2-1",
+            "Design the customer experience during a 72-hour grace period",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Why does a January invoice arriving in March not unlock March access?": "Its coverage ends at the February boundary. Use the verified billing period and the current entitlement policy. A delayed delivery does not restart the paid month."
+    },
+    "ready": [
+        "Fix an old paid-invoice event that incorrectly creates current premium access.",
+        "Why does a January invoice arriving in March not unlock March access?",
+        "What should prevent repeated May grant effects?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Fix an old paid-invoice event that incorrectly creates current premium access.",
+            "label": "The original case",
+            "walkthrough": [
+                "The initial version grants March access to a January invoice. The corrected version recognizes only dates inside the original half-open billing window.",
+                "Arrival is a delivery timestamp. Read the billed start and end fields for the interval."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What interval does the old success establish?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A May invoice success arrives on July 4. The May invoice covers [May 1, June 1). A newer cancellation changes the account’s current entitlement policy. Both events are verified and refer to the same account.",
+            "walkthrough": [
+                "Arrival date does not create a new July period.",
+                "Consider the alternative “A fresh month starting July 4”. The event covers a different billed period.",
+                "Why check current trusted subscription state too? Old observations must not incorrectly override newer policy-relevant changes. Events can arrive out of order."
+            ],
+            "expectedResult": "Its original May billing window",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test exposes an arrival-time extension defect?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The application should not derive the grant window from arrival.",
+                "Consider the alternative “Deliver only paid invoices at their first instant”. Both date choices may agree."
+            ],
+            "expectedResult": "Replay an old-period success during a newer uncovered period and check the current entitlement",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 6 so the program produces the target output. Fix an old paid-invoice event that incorrectly creates current premium access.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction covered(bool $verified, DateTimeImmutable $start, DateTimeImmutable $end, DateTimeImmutable $at): bool\n{\n    /* TODO: restore the missing statement */\n}\n$start = new DateTimeImmutable('2025-01-01T00:00:00Z');\n$end = new DateTimeImmutable('2025-02-01T00:00:00Z');\nforeach (['2025-01-01', '2025-01-31', '2025-02-01', '2025-03-04'] as $date) {\n    echo covered(true, $start, $end, new DateTimeImmutable($date.'T00:00:00Z')) ? 'Granted' : 'Denied', PHP_EOL;\n}\n",
+            "expected": "Granted\nGranted\nDenied\nDenied",
+            "hint": "Arrival is a delivery timestamp. Read the billed start and end fields for the interval.",
+            "answer": "Restore the statement on line 6 and trace its effect on the result. The initial version grants March access to a January invoice. The corrected version recognizes only dates inside the original half-open billing window.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction covered(bool $verified, DateTimeImmutable $start, DateTimeImmutable $end, DateTimeImmutable $at): bool\n{\n    return $verified && $at >= $start && $at < $end;\n}\n$start = new DateTimeImmutable('2025-01-01T00:00:00Z');\n$end = new DateTimeImmutable('2025-02-01T00:00:00Z');\nforeach (['2025-01-01', '2025-01-31', '2025-02-01', '2025-03-04'] as $date) {\n    echo covered(true, $start, $end, new DateTimeImmutable($date.'T00:00:00Z')) ? 'Granted' : 'Denied', PHP_EOL;\n}\n"
+        },
+        {
+            "task": "What should prevent repeated May grant effects?",
+            "hint": "Arrival is a delivery timestamp. Read the billed start and end fields for the interval.",
+            "answer": "Stable invoice and policy-defined entitlement identity Retries and distinct observations can map to the same grant.",
+            "options": [
+                [
+                    "Stable invoice and policy-defined entitlement identity",
+                    true,
+                    "Retries and distinct observations can map to the same grant."
+                ],
+                [
+                    "Timestamp of event processing alone",
+                    false,
+                    "Replays can be processed at different times."
+                ],
+                [
+                    "Only the account ID as unique for all periods",
+                    false,
+                    "The account can legitimately acquire later grants."
+                ]
+            ],
+            "context": "A May invoice success arrives on July 4. The May invoice covers [May 1, June 1). A newer cancellation changes the account’s current entitlement policy. Both events are verified and refer to the same account."
+        },
+        {
+            "task": "The current premium period is unpaid. A delayed success event arrives for the previous period. Which period may that event update?",
+            "hint": "The application should not derive the grant window from arrival.",
+            "answer": "Only the previous period it identifies. Do not extend the current entitlement.",
+            "context": "A May invoice success arrives on July 4. The May invoice covers [May 1, June 1). A newer cancellation changes the account’s current entitlement policy. Both events are verified and refer to the same account."
+        }
+    ],
+    "points": [
+        "Validate the original billing period.",
+        "Do not extend from event arrival time.",
+        "Check subscription version and trusted state."
+    ]
+}

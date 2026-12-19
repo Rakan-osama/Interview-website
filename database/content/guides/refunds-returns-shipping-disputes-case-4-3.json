@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R7J603TA4M3FTBFRCPW",
+    "intro": "A refund timeout does not release its reservation. The provider may already have moved money. Record the outcome as unresolved and reconcile the same refund identity. Release or move the reserved amount only according to authoritative evidence.",
+    "prerequisite": "Trace the remaining refundable amount after earlier returns and active disputes. Check how a repeated notification affects that balance.",
+    "previous": [
+        "refunds-returns-shipping-disputes-case-3-2",
+        "Review Calculate a return from the original snapshot after the live catalog has changed"
+    ],
+    "related": [
+        [
+            "refunds-returns-shipping-disputes-case-5-4",
+            "Investigate a pending refund and a dispute reported for the same payment",
+            ""
+        ],
+        [
+            "refunds-returns-shipping-disputes-case-3-2",
+            "Calculate a return from the original snapshot after the live catalog has changed",
+            ""
+        ],
+        [
+            "refunds-returns-shipping-disputes-case-2-1",
+            "Separate refund and inventory decisions for two returned items",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Can a refund of 60 be accepted after an uncertain refund of 70 on captured funds of 120?": "Keep the 70 reserved until a terminal outcome is verified. Only 50 remain. Resolve the existing refund under the provider contract before changing its reservation or initiating another refund.",
+        "Verification": "Describe local and provider state after timeout and eventual successful reconciliation. Keep the local reservation and unknown status after timeout. Check the original provider reference. On verified success mark the refund completed and account for its amount without restoring refund capacity."
+    },
+    "ready": [
+        "Handle a lost response from the provider after executing a requested refund.",
+        "Can a refund of 60 be accepted after an uncertain refund of 70 on captured funds of 120?",
+        "Which provider evidence informs completion?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Handle a lost response from the provider after executing a requested refund.",
+            "label": "The original case",
+            "walkthrough": [
+                "Only 50 remains available while R17 is unresolved, so the 60 request cannot reserve. Reconciliation of K17 later confirms or releases the amount exactly once.",
+                "Time spent waiting does not by itself change money movement or refund capacity."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "How much remains eligible for a separate reservation while the first is unresolved?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A merchant requests a 40 refund against a 90 payment. Network fails after transmission and before the reply. A wait timer expires after ten minutes.",
+            "walkthrough": [
+                "The first 40 remains reserved.",
+                "Consider the alternative “90”. This would release the uncertain refund prematurely.",
+                "What should expiry of a local wait timer change? Move to the documented reconciliation or escalation path without inventing an outcome. The provider can still have processed it."
+            ],
+            "expectedResult": "50",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What is an appropriate replay outcome after confirmed success?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The same refund must have one logical effect.",
+                "Consider the alternative “Re-release the reserved amount as additional available budget”. Successful refunds already consume the refundable amount."
+            ],
+            "expectedResult": "Return the recorded success without moving the money again",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which provider evidence informs completion?",
+            "hint": "Time spent waiting does not by itself change money movement or refund capacity.",
+            "answer": "Authoritative status of the original refund operation The claim needs the tied business effect.",
+            "options": [
+                [
+                    "Authoritative status of the original refund operation",
+                    true,
+                    "The claim needs the tied business effect."
+                ],
+                [
+                    "Any successful refund of an equal amount",
+                    false,
+                    "Several refunds can share an amount."
+                ],
+                [
+                    "A healthy response from an unrelated endpoint",
+                    false,
+                    "Reachability does not settle this refund."
+                ]
+            ],
+            "context": "A merchant requests a 40 refund against a 90 payment. Network fails after transmission and before the reply. A wait timer expires after ten minutes."
+        },
+        {
+            "task": "The provider might have executed a refund before its response was lost. What identity should a reconciliation lookup use?",
+            "hint": "The same refund must have one logical effect.",
+            "answer": "Use the original refund reference or idempotency key and retain the pending state until resolved.",
+            "context": "A merchant requests a 40 refund against a 90 payment. Network fails after transmission and before the reply. A wait timer expires after ten minutes."
+        }
+    ],
+    "points": [
+        "Keep the operation unknown or pending.",
+        "Retain the amount reservation.",
+        "Reuse the same reference for query or retry."
+    ]
+}

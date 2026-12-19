@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R80WNGYY2B9RH0SHXWN",
+    "intro": "A renewal failure does not answer the access question by itself. The product may allow a grace period after paid access ends. Keep collection retries and feature policy coordinated, but give access a precise cutoff.",
+    "prerequisite": "Separate the billing event from the entitlement interval. Test the exact renewal boundary and a late or duplicated provider notification.",
+    "previous": [
+        "saas-billing-case-1-0",
+        "Review Map a single subscription with two invoices and repeated attempts to its current access"
+    ],
+    "related": [
+        [
+            "saas-billing-case-3-2",
+            "Fix an old paid-invoice event that incorrectly creates current premium access",
+            ""
+        ],
+        [
+            "saas-billing-case-4-3",
+            "Review an upgrade quote that was accepted before expiry but paid after a newer plan change",
+            ""
+        ],
+        [
+            "saas-billing-case-5-4",
+            "Design authorization for a final paid export and a temporary support override",
+            ""
+        ]
+    ],
+    "advanced": {
+        "When does the 72-hour renewal grace end if it starts August 1 at midnight UTC?": "It ends August 4 at midnight UTC. Permit only the defined grace features before that boundary. At and after the boundary unpaid upgrades and exports remain blocked.",
+        "Verification": "Write paid, grace, blocked and recovered conditions. Paid access holds through its recorded coverage. Grace lasts to a fixed allowed cutoff. Block the defined features after cutoff while unpaid, and restore only after a verified qualifying payment under product policy."
+    },
+    "ready": [
+        "Design the customer experience during a 72-hour grace period.",
+        "When does the 72-hour renewal grace end if it starts August 1 at midnight UTC?",
+        "What can a verified payment after cutoff do?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Design the customer experience during a 72-hour grace period.",
+            "label": "The original case",
+            "walkthrough": [
+                "The customer receives grace until the defined cutoff. Feature restrictions apply afterward unless verified renewal qualifies for restored access.",
+                "Dunning can continue or stop according to its own rules. It should not silently extend grace on each failure."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Choosing an approach",
+            "purpose": "What should a second failure do to the original grace deadline under the stated fixed policy?",
+            "language": "text",
+            "content": "A business permits 48 hours of access grace after a failed renewal. The first attempt fails when paid coverage expires. A second attempt fails 36 hours later.",
+            "walkthrough": [
+                "Retry attempt count does not reset the grace window.",
+                "Consider the alternative “Start another 48-hour grace period”. That can make the fixed deadline unbounded.",
+                "How should the entitlement decision distinguish payment inputs? Use paid coverage and explicit grace dates from the authoritative account and period. It preserves policy across repeated deliveries and unrelated attempts."
+            ],
+            "expectedResult": "Leave it unchanged",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test detects an unintended grace reset?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A reset would incorrectly permit access.",
+                "Consider the alternative “Only test the original failure before any grace elapsed”. The initial window may work."
+            ],
+            "expectedResult": "Advance past the original deadline after a retry failure and assert unpaid access is blocked",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What can a verified payment after cutoff do?",
+            "hint": "Dunning can continue or stop according to its own rules. It should not silently extend grace on each failure.",
+            "answer": "Restore qualifying access under the period and recovery policy There is now authoritative new evidence.",
+            "options": [
+                [
+                    "Restore qualifying access under the period and recovery policy",
+                    true,
+                    "There is now authoritative new evidence."
+                ],
+                [
+                    "Always extend from event arrival and ignore billed period",
+                    false,
+                    "A late notification can represent an old period."
+                ],
+                [
+                    "Nothing, because all payers permanently lose access after grace",
+                    false,
+                    "The case permits an explicit recovery policy."
+                ]
+            ],
+            "context": "A business permits 48 hours of access grace after a failed renewal. The first attempt fails when paid coverage expires. A second attempt fails 36 hours later."
+        },
+        {
+            "task": "Grace lasts 72 hours after the missed renewal and no renewal has succeeded. What should happen at hour 73?",
+            "hint": "A reset would incorrectly permit access.",
+            "answer": "End grace access under the stated policy and show the recovery path.",
+            "context": "A business permits 48 hours of access grace after a failed renewal. The first attempt fails when paid coverage expires. A second attempt fails 36 hours later."
+        }
+    ],
+    "points": [
+        "Apply the explicit product grace policy.",
+        "Keep paid-period boundaries separate.",
+        "Use dunning with bounded retries."
+    ]
+}

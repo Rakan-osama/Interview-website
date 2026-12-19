@@ -1,0 +1,107 @@
+{
+    "source": "01M7K34R7W15WH7T0T5NTG1XT7",
+    "intro": "A subscription describes the recurring agreement. An invoice bills an amount for a period or adjustment. Attempts are efforts to collect its balance. Entitlements decide what a customer can use under product policy.",
+    "prerequisite": "Separate the billing event from the entitlement interval. Test the exact renewal boundary and a late or duplicated provider notification.",
+    "related": [
+        [
+            "saas-billing-case-2-1",
+            "Design the customer experience during a 72-hour grace period",
+            ""
+        ],
+        [
+            "saas-billing-case-3-2",
+            "Fix an old paid-invoice event that incorrectly creates current premium access",
+            ""
+        ],
+        [
+            "saas-billing-case-4-3",
+            "Review an upgrade quote that was accepted before expiry but paid after a newer plan change",
+            ""
+        ]
+    ],
+    "advanced": {
+        "An invoice for June is paid on its second attempt and July remains unpaid. What is the direct access evidence?": "June's paid invoice supports the June period. July depends on the distinct grace policy. Do not infer July payment or extend coverage because June had two attempts.",
+        "Verification": "Explain how one paid month maps to one access grant after retries. Treat attempts as observations of the same invoice. Once payment is verified, apply the appropriate product entitlement once for that invoice’s covered interval."
+    },
+    "ready": [
+        "Map a single subscription with two invoices and repeated attempts to its current access.",
+        "An invoice for June is paid on its second attempt and July remains unpaid. What is the direct access evidence?",
+        "Where should a feature request check access?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Map a single subscription with two invoices and repeated attempts to its current access.",
+            "label": "The original case",
+            "walkthrough": [
+                "One subscription has two invoices with different collection results. The second June attempt does not buy another period, and access is decided from known covered dates and grace rules.",
+                "Count billing periods from invoice records, not the number of times a provider was called."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which entity owns the billed May period?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A recurring agreement has one May invoice. Collection timed out, then a retry confirms the original invoice was paid. Premium access is granted once for the May period under the stated policy.",
+            "walkthrough": [
+                "It relates the charge to the correct billing interval.",
+                "Consider the alternative “The payment attempt timestamp”. Attempts can occur before or after that billing interval.",
+                "What does the retry add by itself? A collection observation or attempt for the same invoice. It does not define a second period."
+            ],
+            "expectedResult": "The invoice or its line period",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which record tracks pricing cadence?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It defines how recurring billing is arranged.",
+                "Consider the alternative “A single successful payment attempt”. An attempt is an operational result."
+            ],
+            "expectedResult": "The subscription agreement and plan version",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Where should a feature request check access?",
+            "hint": "Count billing periods from invoice records, not the number of times a provider was called.",
+            "answer": "Against current entitlement and feature rules scoped to the account The user-facing authority must apply the actual feature contract.",
+            "options": [
+                [
+                    "Against current entitlement and feature rules scoped to the account",
+                    true,
+                    "The user-facing authority must apply the actual feature contract."
+                ],
+                [
+                    "Against whether any historical invoice ever succeeded",
+                    false,
+                    "Historic payment can be irrelevant to current access."
+                ],
+                [
+                    "Against the latest renewal attempt without knowing its period",
+                    false,
+                    "The attempt does not fully determine access."
+                ]
+            ],
+            "context": "A recurring agreement has one May invoice. Collection timed out, then a retry confirms the original invoice was paid. Premium access is granted once for the May period under the stated policy."
+        },
+        {
+            "task": "Last month's invoice is paid and this month's invoice is past due outside grace. Should the old payment keep current access active?",
+            "hint": "It defines how recurring billing is arranged.",
+            "answer": "No. Compute access from the current billing period and policy.",
+            "context": "A recurring agreement has one May invoice. Collection timed out, then a retry confirms the original invoice was paid. Premium access is granted once for the May period under the stated policy."
+        }
+    ],
+    "points": [
+        "Subscription defines the recurring contract.",
+        "Invoice represents a billed period.",
+        "Attempts collect payment for the invoice."
+    ]
+}

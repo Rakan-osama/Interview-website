@@ -1,0 +1,115 @@
+{
+    "source": "01M7K34R8PD0Q0FW1K1PB3P9FV",
+    "intro": "A marketplace payment can be allocated across seller payable and platform revenue. Preserve the accepted split and commission rule. Provider processing fees and payout movement are separate facts whose accounting depends on the agreed responsibility.",
+    "prerequisite": "Break a settlement into seller allocations, fees, reserves and holds. Reconcile the net payable per seller before creating a payout.",
+    "related": [
+        [
+            "marketplace-case-2-1",
+            "Compute which seller allocations are eligible for a scheduled payout",
+            ""
+        ],
+        [
+            "marketplace-case-3-2",
+            "Repair a local model that pays one allocation through two independent batches",
+            ""
+        ],
+        [
+            "marketplace-case-4-3",
+            "Construct a correction after a seller payout has already settled",
+            ""
+        ]
+    ],
+    "advanced": {
+        "If processing costs three and the commission is ten, what remains for the platform?": "The platform retains seven after its cost. Cash proceeds before seller payout are 97, and the platform still owes the seller 90.",
+        "Verification": "Write the split and fee accounting facts for the order. Record gross USD 250, seller payable USD 215, platform commission USD 35, and separate provider expense USD 7 under the chosen accounting policy. Retain original allocation version."
+    },
+    "ready": [
+        "Reconstruct a 100-unit sale with platform commission and provider fee.",
+        "If processing costs three and the commission is ten, what remains for the platform?",
+        "Which boundary owns the provider fee?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Reconstruct a 100-unit sale with platform commission and provider fee.",
+            "label": "The original case",
+            "walkthrough": [
+                "Gross 100 splits into seller payable 90 and commission 10. The distinct platform fee expense of 3 does not reduce the seller’s 90 in this policy.",
+                "Distinguish what was agreed with the seller from what the provider deducts from the platform."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What is the seller payable for the original order?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An order contains USD 250 gross. The seller earns USD 215, the platform commission is USD 35, and the separately measured USD 7 processing fee is borne by the platform. A future order uses a new commission rate.",
+            "walkthrough": [
+                "The original allocation determines entitlement and the platform bears the processing fee.",
+                "Consider the alternative “USD 208”. That incorrectly charges the provider fee to the seller.",
+                "Which fact must a later refund or correction use? The stored original allocation and commission terms. A later rule version does not redefine the original transaction."
+            ],
+            "expectedResult": "USD 215",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Why track seller payable independently of confirmed payout?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Settlement eligibility and external payout occur later.",
+                "Consider the alternative “Payable and payout always appear at the same instant”. The lifecycle can include delay and holds."
+            ],
+            "expectedResult": "An obligation can exist before cash goes to the seller",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 9 so the program produces the target output. Reconstruct a 100-unit sale with platform commission and provider fee.",
+            "code": "<?php\ndeclare(strict_types=1);\n\n$gross = 100;\n$commission = 10;\n$fee = 3;\n$sellerPayable = $gross - $commission;\n$providerNet = $gross - $fee;\n/* TODO: restore the missing statement */\n",
+            "expected": "[97,90,7]",
+            "hint": "Distinguish what was agreed with the seller from what the provider deducts from the platform.",
+            "answer": "Restore the statement on line 9 and trace its effect on the result. Gross 100 splits into seller payable 90 and commission 10. The distinct platform fee expense of 3 does not reduce the seller’s 90 in this policy.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\n$gross = 100;\n$commission = 10;\n$fee = 3;\n$sellerPayable = $gross - $commission;\n$providerNet = $gross - $fee;\necho json_encode([$providerNet, $sellerPayable, $providerNet - $sellerPayable]), PHP_EOL;\n"
+        },
+        {
+            "task": "Which boundary owns the provider fee?",
+            "hint": "Distinguish what was agreed with the seller from what the provider deducts from the platform.",
+            "answer": "A distinct expense or allocation under the agreed responsibility It is separate from the gross seller/platform split.",
+            "options": [
+                [
+                    "A distinct expense or allocation under the agreed responsibility",
+                    true,
+                    "It is separate from the gross seller/platform split."
+                ],
+                [
+                    "The seller’s allocation by default in every marketplace",
+                    false,
+                    "Responsibility depends on the agreement."
+                ],
+                [
+                    "The order’s gross amount as a replacement for commission",
+                    false,
+                    "Gross and expenses remain separate facts."
+                ]
+            ],
+            "context": "An order contains USD 250 gross. The seller earns USD 215, the platform commission is USD 35, and the separately measured USD 7 processing fee is borne by the platform. A future order uses a new commission rate."
+        },
+        {
+            "task": "A 100-unit sale allocates 10 to the platform and 3 to fees deducted from seller proceeds. How much remains for the seller?",
+            "hint": "Settlement eligibility and external payout occur later.",
+            "answer": "87 units.",
+            "context": "An order contains USD 250 gross. The seller earns USD 215, the platform commission is USD 35, and the separately measured USD 7 processing fee is borne by the platform. A future order uses a new commission rate."
+        }
+    ],
+    "points": [
+        "Persist gross 100, seller allocation 90 and fee 10.",
+        "Keep the commission rule snapshot.",
+        "Record seller payable separately from platform revenue."
+    ]
+}

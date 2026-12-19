@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R8HT72NQKQPV4XFC4NV",
+    "intro": "A feature entitlement grants a tenant a capability for a defined period. A quota limits consumption. Check both at the server, and use a shared atomic guard so multiple workers cannot spend the same last quota unit.",
+    "prerequisite": "Separate the billing event from the entitlement interval. Test the exact renewal boundary and a late or duplicated provider notification.",
+    "previous": [
+        "saas-billing-case-4-3",
+        "Review Review an upgrade quote that was accepted before expiry but paid after a newer plan change"
+    ],
+    "related": [
+        [
+            "saas-billing-case-4-3",
+            "Review an upgrade quote that was accepted before expiry but paid after a newer plan change",
+            ""
+        ],
+        [
+            "saas-billing-case-3-2",
+            "Fix an old paid-invoice event that incorrectly creates current premium access",
+            ""
+        ],
+        [
+            "saas-billing-case-2-1",
+            "Design the customer experience during a 72-hour grace period",
+            ""
+        ]
+    ],
+    "advanced": {
+        "How do two workers compete for the final included export without double consumption?": "Check access and atomically reserve the quota before work begins. An override only changes the policy it explicitly grants and still needs audit and expiry. Verify a cross-tenant denial and the exact expiry boundary.",
+        "Verification": "Give the decision sequence for tenant, entitlement and quota. Resolve trusted tenant identity and current entitlement or valid override. Claim quota under a shared scoped guard, persist the operation identity, and return replay-safe success or denial."
+    },
+    "ready": [
+        "Design authorization for a final paid export and a temporary support override.",
+        "How do two workers compete for the final included export without double consumption?",
+        "Where should a scheduled worker validate actual authority for a paid report?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Design authorization for a final paid export and a temporary support override.",
+            "label": "The original case",
+            "walkthrough": [
+                "Only one independent request consumes the final quota unit. Expired grants and overrides do not authorize later exports.",
+                "An enabled button and an entitlement check do not reserve quota capacity."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What should two new requests contend on?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A paid feature allows ten report runs per tenant per month. Tenant A is eligible, with nine used. Its approved support override expires tonight and does not apply to Tenant B.",
+            "walkthrough": [
+                "Both draw from the same remaining allowance.",
+                "Consider the alternative “Only each independent job ID”. The jobs can be separately valid yet exceed the shared cap.",
+                "What must an override authorize? Specific scope, amount or capability, and a valid time window. Its permitted effect must be bounded."
+            ],
+            "expectedResult": "Tenant A’s shared current period quota guard",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test catches both last-unit and tenant-scope defects?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "They exercise the shared quota and authorization isolation separately.",
+                "Consider the alternative “Test one entitled A request with a large remaining quota”. It exercises neither cross-tenant authority nor contention."
+            ],
+            "expectedResult": "Race A’s requests for its last unit, then attempt B’s use of A’s override",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Where should a scheduled worker validate actual authority for a paid report?",
+            "hint": "An enabled button and an entitlement check do not reserve quota capacity.",
+            "answer": "At the application boundary responsible for the operation, using the current policy or a valid reservation contract A delayed job must use the appropriate authoritative rule.",
+            "options": [
+                [
+                    "At the application boundary responsible for the operation, using the current policy or a valid reservation contract",
+                    true,
+                    "A delayed job must use the appropriate authoritative rule."
+                ],
+                [
+                    "Only in the UI that created the job",
+                    false,
+                    "Direct calls and delayed work can bypass stale client state."
+                ],
+                [
+                    "Only in billing email content",
+                    false,
+                    "Message text does not enforce access."
+                ]
+            ],
+            "context": "A paid feature allows ten report runs per tenant per month. Tenant A is eligible, with nine used. Its approved support override expires tonight and does not apply to Tenant B."
+        },
+        {
+            "task": "The only premium entitlement is a support override that expired at 12:00. Can it authorize an export requested at 12:01?",
+            "hint": "They exercise the shared quota and authorization isolation separately.",
+            "answer": "No. Check the expiry at request time.",
+            "context": "A paid feature allows ten report runs per tenant per month. Tenant A is eligible, with nine used. Its approved support override expires tonight and does not apply to Tenant B."
+        }
+    ],
+    "points": [
+        "Enforce tenant-scoped access on the server.",
+        "Check current entitlement and expiration.",
+        "Guard concurrent quota consumption."
+    ]
+}

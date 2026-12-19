@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R8T7ZYFXSVDPWW18ZMK",
+    "intro": "Successful collection funds an order, but a seller may become eligible for payout only after delivery, a return window, onboarding, and risk checks. Eligibility calculates payable scope. External execution moves the approved funds.",
+    "prerequisite": "Break a settlement into seller allocations, fees, reserves and holds. Reconcile the net payable per seller before creating a payout.",
+    "previous": [
+        "marketplace-case-1-0",
+        "Review Reconstruct a 100-unit sale with platform commission and provider fee"
+    ],
+    "related": [
+        [
+            "marketplace-case-3-2",
+            "Repair a local model that pays one allocation through two independent batches",
+            ""
+        ],
+        [
+            "marketplace-case-4-3",
+            "Construct a correction after a seller payout has already settled",
+            ""
+        ],
+        [
+            "marketplace-case-5-4",
+            "Review a payout whose beneficiary changes after approval",
+            ""
+        ]
+    ],
+    "advanced": {
+        "How much from allocations of 70 and 40 can go in today's payout?": "Exclude the 70 whose return window is still open. Subtract the 10 reserve from the eligible 40. Claim 30 under the payout transaction and record why the rest remains unavailable.",
+        "Verification": "Describe eligible amount calculation and payout proof separately. Check delivery, return deadlines, reserves and seller standing for each allocation. Claim eligible funds durably. Then execute and reconcile the actual payout under its stable identity."
+    },
+    "ready": [
+        "Compute which seller allocations are eligible for a scheduled payout.",
+        "How much from allocations of 70 and 40 can go in today's payout?",
+        "What if the seller’s payout onboarding requirements fail before execution?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Compute which seller allocations are eligible for a scheduled payout.",
+            "label": "The original case",
+            "walkthrough": [
+                "The eligible amount is 30. The other amounts remain pending or reserved until the documented requirements change.",
+                "Work from each allocation’s eligibility evidence and exclusions, not just paid totals."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What is eligible now under this policy?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "Two seller allocations of 80 and 60 are paid. Only the second finished its return window. Of that second allocation, 15 is reserved. All other seller requirements pass.",
+            "walkthrough": [
+                "60 is eligible before its 15 reserve deduction.",
+                "Consider the alternative “140”. That treats all paid allocations as immediately eligible.",
+                "What separate state should a successful eligibility calculation create? A durable allocation claim or payout preparation under its scope. The calculation is separate from the later provider result."
+            ],
+            "expectedResult": "45",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test catches paying too early after capture?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The eligibility check must use that non-payment condition.",
+                "Consider the alternative “Use only an order with every condition already satisfied”. Both policies may pay it."
+            ],
+            "expectedResult": "Capture an order with an open return window and verify it is not claimed",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What if the seller’s payout onboarding requirements fail before execution?",
+            "hint": "Work from each allocation’s eligibility evidence and exclusions, not just paid totals.",
+            "answer": "Apply the current policy and prevent payout until permitted Eligibility and execution can require distinct checks.",
+            "options": [
+                [
+                    "Apply the current policy and prevent payout until permitted",
+                    true,
+                    "Eligibility and execution can require distinct checks."
+                ],
+                [
+                    "Execute because collection is already successful",
+                    false,
+                    "Payment success does not prove beneficiary eligibility."
+                ],
+                [
+                    "Erase existing seller allocations",
+                    false,
+                    "The underlying obligations still require accurate records."
+                ]
+            ],
+            "context": "Two seller allocations of 80 and 60 are paid. Only the second finished its return window. Of that second allocation, 15 is reserved. All other seller requirements pass."
+        },
+        {
+            "task": "A seller has 40 cleared units and 30 held units. How much is currently payout-eligible under this policy?",
+            "hint": "The eligibility check must use that non-payment condition.",
+            "answer": "40 units. The held amount is excluded until it clears.",
+            "context": "Two seller allocations of 80 and 60 are paid. Only the second finished its return window. Of that second allocation, 15 is reserved. All other seller requirements pass."
+        }
+    ],
+    "points": [
+        "Delivery and return eligibility may not be complete.",
+        "Risk reserve and onboarding policy can apply.",
+        "Settlement calculation differs from external payout."
+    ]
+}

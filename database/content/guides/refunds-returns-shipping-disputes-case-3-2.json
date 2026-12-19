@@ -1,0 +1,119 @@
+{
+    "source": "01M7K34R7EGGGR7DKM5CNWH5CP",
+    "intro": "A partial refund should use the accepted order’s line allocations, including the original discount and tax. Specify whether shipping or fees are refunded. Allocate rounding residuals so all partial refunds reconcile to the original total under the chosen policy.",
+    "prerequisite": "Trace the remaining refundable amount after earlier returns and active disputes. Check how a repeated notification affects that balance.",
+    "previous": [
+        "refunds-returns-shipping-disputes-case-2-1",
+        "Review Separate refund and inventory decisions for two returned items"
+    ],
+    "related": [
+        [
+            "refunds-returns-shipping-disputes-case-4-3",
+            "Handle a lost response from the provider after executing a requested refund",
+            ""
+        ],
+        [
+            "refunds-returns-shipping-disputes-case-5-4",
+            "Investigate a pending refund and a dispute reported for the same payment",
+            ""
+        ],
+        [
+            "refunds-returns-shipping-disputes-case-2-1",
+            "Separate refund and inventory decisions for two returned items",
+            ""
+        ]
+    ],
+    "advanced": {
+        "What refund applies if only A is returned and shipping is refundable only for a full return?": "Refund the accepted item amount less allocated discount plus tax, excluding shipping. Confirm that prior refunds and pending reservations leave sufficient balance.",
+        "Verification": "Show the calculation and source fields. Use existing original unit and quantity, allocated discount and tax. For this line use 1,500−200+130=1,430 cents and exclude shipping under the scenario’s policy."
+    },
+    "ready": [
+        "Calculate a return from the original snapshot after the live catalog has changed.",
+        "What refund applies if only A is returned and shipping is refundable only for a full return?",
+        "How should rounding across multiple partial returns be controlled?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Calculate a return from the original snapshot after the live catalog has changed.",
+            "label": "The original case",
+            "walkthrough": [
+                "Line A receives 1,870 cents under the stated policy. Shipping is excluded for this partial return.",
+                "Use original allocated amounts, and keep distinct decisions for taxes, shipping and rounding."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What line refund follows the stated rule?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An accepted line originally costs 1,500 cents, has an allocated discount of 200 and tax of 130. Shipping of 350 is nonrefundable for a single-line return. The current item price rose to 1,800.",
+            "walkthrough": [
+                "Use the original 1,500−200+130.",
+                "Consider the alternative “1,730 cents”. That uses the changed catalog price.",
+                "Why retain per-line discounts rather than only the basket discount total? Partial refunds need the original allocation for the particular line or unit. A full-order total may have several possible allocations."
+            ],
+            "expectedResult": "1,430 cents",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which negative test targets the mutable-data mistake?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The old facts and live values differ in this test.",
+                "Consider the alternative “Refund immediately with unchanged price rules”. The faulty and intended implementations can agree."
+            ],
+            "expectedResult": "Change catalog or tax rules after acceptance and check the actual refund amount for the same line",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 9 so the program produces the target output. Calculate a return from the original snapshot after the live catalog has changed.",
+            "code": "<?php\ndeclare(strict_types=1);\n\n$accepted = ['unit' => 2000, 'discount' => 300, 'tax' => 170];\n$shipping = 400;\n\nfunction lineRefund(array $line, int $shipping, bool $allReturned): int\n{\n    /* TODO: restore the missing statement */\n}\necho lineRefund($accepted, $shipping, false), PHP_EOL;\n",
+            "expected": "1870",
+            "hint": "Use original allocated amounts, and keep distinct decisions for taxes, shipping and rounding.",
+            "answer": "Restore the statement on line 9 and trace its effect on the result. Line A receives 1,870 cents under the stated policy. Shipping is excluded for this partial return.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\n$accepted = ['unit' => 2000, 'discount' => 300, 'tax' => 170];\n$shipping = 400;\n\nfunction lineRefund(array $line, int $shipping, bool $allReturned): int\n{\n    return $line['unit'] - $line['discount'] + $line['tax'] + ($allReturned ? $shipping : 0);\n}\necho lineRefund($accepted, $shipping, false), PHP_EOL;\n"
+        },
+        {
+            "task": "How should rounding across multiple partial returns be controlled?",
+            "hint": "Use original allocated amounts, and keep distinct decisions for taxes, shipping and rounding.",
+            "answer": "Define deterministic unit allocations and track residual cents across the lifecycle This keeps combined effects within the accepted total.",
+            "options": [
+                [
+                    "Define deterministic unit allocations and track residual cents across the lifecycle",
+                    true,
+                    "This keeps combined effects within the accepted total."
+                ],
+                [
+                    "Round each refund independently and ignore the reconciled total",
+                    false,
+                    "Independently valid-looking results can exceed the original."
+                ],
+                [
+                    "Always choose the largest rounding residual for each request",
+                    false,
+                    "That does not ensure total consistency."
+                ]
+            ],
+            "context": "An accepted line originally costs 1,500 cents, has an allocated discount of 200 and tax of 130. Shipping of 350 is nonrefundable for a single-line return. The current item price rose to 1,800."
+        },
+        {
+            "task": "A returned line was purchased for 1,200 cents and now lists for 1,500. Before any other policy adjustments, which value applies to the return?",
+            "hint": "The old facts and live values differ in this test.",
+            "answer": "Use the approved purchase snapshot of 1,200 cents.",
+            "context": "An accepted line originally costs 1,500 cents, has an allocated discount of 200 and tax of 130. Shipping of 350 is nonrefundable for a single-line return. The current item price rose to 1,800."
+        }
+    ],
+    "points": [
+        "Use the original order snapshot.",
+        "Use allocated line discounts and taxes.",
+        "Apply explicit shipping and fee policy."
+    ]
+}

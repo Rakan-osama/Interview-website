@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R7Q1P5MMS7BANW89N2P",
+    "intro": "A dispute is a case with its own external identity, deadlines and money effects. It can overlap a refund request. A policy must decide how to avoid duplicate compensation while preserving evidence and independently reconciling both workflows.",
+    "prerequisite": "Trace the remaining refundable amount after earlier returns and active disputes. Check how a repeated notification affects that balance.",
+    "previous": [
+        "refunds-returns-shipping-disputes-case-4-3",
+        "Review Handle a lost response from the provider after executing a requested refund"
+    ],
+    "related": [
+        [
+            "refunds-returns-shipping-disputes-case-4-3",
+            "Handle a lost response from the provider after executing a requested refund",
+            ""
+        ],
+        [
+            "refunds-returns-shipping-disputes-case-3-2",
+            "Calculate a return from the original snapshot after the live catalog has changed",
+            ""
+        ],
+        [
+            "refunds-returns-shipping-disputes-case-2-1",
+            "Separate refund and inventory decisions for two returned items",
+            ""
+        ]
+    ],
+    "advanced": {
+        "What should support do when a pending refund and an open dispute cover the same 65?": "Link both cases and reconcile provider state before allowing an additional payout. Record the evidence deadline and current debits or reversals. Escalate under the overlapping-effects policy.",
+        "Verification": "Design an overlap case review procedure. Link refund and dispute to the same capture, check separate provider outcomes and deadlines, preserve authorized evidence, and decide any additional action using the joint compensation policy. Reconcile actual money effects at closure."
+    },
+    "ready": [
+        "Investigate a pending refund and a dispute reported for the same payment.",
+        "What should support do when a pending refund and an open dispute cover the same 65?",
+        "What should be tracked for evidence?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Investigate a pending refund and a dispute reported for the same payment.",
+            "label": "The original case",
+            "walkthrough": [
+                "One linked case tracks dispute status and deadline. The existing refund is reconciled under its own identity while any new action follows combined-compensation policy.",
+                "A new dispute is independent from the refund workflow even when both concern the same financial amount."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What is the defect in automatic closure?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "One payment has an existing partial refund and a new full-amount dispute. The system currently closes the dispute automatically whenever it sees refund state partially refunded.",
+            "walkthrough": [
+                "The case can remain open with deadlines and financial effects.",
+                "Consider the alternative “Partial refunds never coexist with dispute cases”. The scenario explicitly has both.",
+                "Which view supports a safe next action? Both provider outcomes and amounts linked to the same original payment. Combined exposure can be evaluated without conflating records."
+            ],
+            "expectedResult": "Partial refund does not resolve the distinct dispute case",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which regression tests financial closure?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Both workflows can produce independent amounts and repeats.",
+                "Consider the alternative “Only verify the dispute’s UI now says closed”. That does not show actual movements."
+            ],
+            "expectedResult": "Replay both kinds of provider notices and verify each resulting effect and combined reconciliation",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should be tracked for evidence?",
+            "hint": "A new dispute is independent from the refund workflow even when both concern the same financial amount.",
+            "answer": "Case deadline, authorized access, source material and accountable owner The evidence itself may be sensitive and the response time bounded.",
+            "options": [
+                [
+                    "Case deadline, authorized access, source material and accountable owner",
+                    true,
+                    "The evidence itself may be sensitive and the response time bounded."
+                ],
+                [
+                    "Every original customer record in an unrestricted log",
+                    false,
+                    "This is broader than the case’s need."
+                ],
+                [
+                    "Only whether someone opened the dispute screen",
+                    false,
+                    "That does not prove submissions or deadlines."
+                ]
+            ],
+            "context": "One payment has an existing partial refund and a new full-amount dispute. The system currently closes the dispute automatically whenever it sees refund state partially refunded."
+        },
+        {
+            "task": "A pending refund and a new dispute refer to the same capture. Which records must an operator correlate before issuing more funds?",
+            "hint": "Both workflows can produce independent amounts and repeats.",
+            "answer": "Correlate the capture, pending refund, and dispute references and reconcile their actual settlement status first.",
+            "context": "One payment has an existing partial refund and a new full-amount dispute. The system currently closes the dispute automatically whenever it sees refund state partially refunded."
+        }
+    ],
+    "points": [
+        "Treat dispute as an independent case.",
+        "Prevent double compensation through explicit policy.",
+        "Track deadlines and evidence securely."
+    ]
+}

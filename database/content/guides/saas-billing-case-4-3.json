@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R8BPHAWDXWKCNJ8ECSJ",
+    "intro": "A mid-cycle upgrade changes price and feature limits over time. Quote a concrete effective date and proration under versioned rules. Decide whether a privileged entitlement begins before payment, after payment, or under a documented temporary policy.",
+    "prerequisite": "Separate the billing event from the entitlement interval. Test the exact renewal boundary and a late or duplicated provider notification.",
+    "previous": [
+        "saas-billing-case-3-2",
+        "Review Fix an old paid-invoice event that incorrectly creates current premium access"
+    ],
+    "related": [
+        [
+            "saas-billing-case-5-4",
+            "Design authorization for a final paid export and a temporary support override",
+            ""
+        ],
+        [
+            "saas-billing-case-3-2",
+            "Fix an old paid-invoice event that incorrectly creates current premium access",
+            ""
+        ],
+        [
+            "saas-billing-case-2-1",
+            "Design the customer experience during a 72-hour grace period",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Should payment for Q3 activate Pro after the customer schedules a conflicting cancellation?": "Check the authoritative current subscription version and the quote policy. If the transition is stale, preserve the newer change and route the verified payment to reconciliation rather than activating Pro automatically.",
+        "Verification": "Write the accepted quote fields and later activation preconditions. Preserve plan version, effective interval, proration inputs and amount, currency, and subscription revision and operation key. Activate only on verified matching payment when the current transition is still applicable."
+    },
+    "ready": [
+        "Review an upgrade quote that was accepted before expiry but paid after a newer plan change.",
+        "Should payment for Q3 activate Pro after the customer schedules a conflicting cancellation?",
+        "Which rule determines when paid features become available?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Review an upgrade quote that was accepted before expiry but paid after a newer plan change.",
+            "label": "The original case",
+            "walkthrough": [
+                "The accepted price remains traceable. A valid confirmed payment activates the approved version only if still applicable; a stale payment follows reconciliation rather than overwriting newer intent.",
+                "The payment can remain valid as a financial fact even when it cannot apply an old plan transition."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What should the outstanding collection amount use?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An account accepts a Standard→Premium upgrade for 14 remaining days, with an accepted prorated price and activation on verified collection. Before the result, a new subscription revision schedules a different plan and invalidates this transition.",
+            "walkthrough": [
+                "Later price table changes do not redefine the original approval.",
+                "Consider the alternative “Whatever price the current plan table shows at the moment of callback”. That can differ from what the customer accepted.",
+                "What should a late success do to the invalidated transition? Retain payment evidence and enter the defined reconciliation path. The obsolete transition cannot simply replace newer intent."
+            ],
+            "expectedResult": "The accepted quote amount under its stored version and policy",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which fixture tests obsolete-quote handling?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The test exercises late evidence against current intent.",
+                "Consider the alternative “Only compute the proration on a fresh unchanged account”. It does not show what happens to late success."
+            ],
+            "expectedResult": "Create and accept Q3, change the subscription revision, then deliver Q3 success",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which rule determines when paid features become available?",
+            "hint": "The payment can remain valid as a financial fact even when it cannot apply an old plan transition.",
+            "answer": "The agreed entitlement activation guard, including verified payment and applicable revision This is the user-facing access policy.",
+            "options": [
+                [
+                    "The agreed entitlement activation guard, including verified payment and applicable revision",
+                    true,
+                    "This is the user-facing access policy."
+                ],
+                [
+                    "The quoted effective date alone",
+                    false,
+                    "A quoted date does not establish verified payment or continuing applicability."
+                ],
+                [
+                    "The time the accepted upgrade request is stored",
+                    false,
+                    "Storing an accepted request does not meet the payment activation rule."
+                ]
+            ],
+            "context": "An account accepts a Standard→Premium upgrade for 14 remaining days, with an accepted prorated price and activation on verified collection. Before the result, a new subscription revision schedules a different plan and invalidates this transition."
+        },
+        {
+            "task": "A payment arrives for an accepted upgrade quote after the subscription moved to a new revision. Should the handler overwrite the newer plan immediately?",
+            "hint": "The test exercises late evidence against current intent.",
+            "answer": "No. Reconcile the incompatible revision and resolve the payment according to the defined policy.",
+            "context": "An account accepts a Standard→Premium upgrade for 14 remaining days, with an accepted prorated price and activation on verified collection. Before the result, a new subscription revision schedules a different plan and invalidates this transition."
+        }
+    ],
+    "points": [
+        "Quote effective date and proration clearly.",
+        "Store the accepted price and plan version.",
+        "Coordinate collection and entitlement policy."
+    ]
+}
