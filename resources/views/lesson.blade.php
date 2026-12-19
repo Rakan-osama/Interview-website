@@ -137,26 +137,16 @@
     @endforeach
     @endif
     </section>
-    <x-card data-pane id="practice" class="mb-3">
-        <h2>Practice</h2>
-        <p>{{ $article['interview_question'] }}</p>
-        <label for="attempt" class="form-label">Try an answer (optional, not saved)</label>
-        <textarea id="attempt" class="form-control mb-3" rows="4"></textarea>
-        <details>
-            <summary>Show Professional Answer</summary>
-            <p class="mt-2 preserve">{{ $article['model_answer'] }}</p>
-            @if (!empty($article['common_mistake']))
-                <h3>Common mistake</h3><p>{{ $article['common_mistake'] }}</p>
-            @endif
-        </details>
-        @if (filled($savedDraft))
-            <details class="mt-3">
-                <summary>Saved lesson draft</summary>
-                <p class="mt-2 preserve">{{ $savedDraft }}</p>
-            </details>
-        @endif
-        <a class="d-inline-block mt-3" href="{{ route('practice.index', [$track->slug, $lesson->slug]) }}">Browse practice questions</a>
-    </x-card>
+    @include('editor-assets')
+    @include('snippet-assets')
+    @push('scripts')
+        <script defer src="/assets/js/lesson.js"></script>
+        <script defer src="/assets/js/practice.js"></script>
+    @endpush
+    <section data-pane id="practice" data-sheet="{{ route('practice.sheet',[$track->slug,$lesson->slug]) }}">
+        <p role="status">Loading practice questions…</p>
+        <noscript><a href="{{ route('practice.index',[$track->slug,$lesson->slug]) }}">Browse practice questions</a></noscript>
+    </section>
     <x-card data-pane id="notes" class="mb-3">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
             <h2 class="mb-0">My notes</h2>

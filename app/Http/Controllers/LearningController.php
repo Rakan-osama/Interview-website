@@ -124,7 +124,6 @@ class LearningController extends Controller
         }
         $notes = Note::ownedBy($request->user())->where('lesson_id', $lesson->id)
             ->orderByDesc('pinned')->latest('updated_at')->orderByDesc('id')->get();
-        $savedDraft = $lesson->drafts()->where('user_id', $owner)->value('answer');
         $bookmarked = DB::table('lesson_review_bookmarks')->where(['user_id' => $owner, 'lesson_id' => $lesson->id])->exists();
 
         $key = ['user_id' => $owner, 'lesson_id' => $lesson->id];
@@ -134,7 +133,7 @@ class LearningController extends Controller
         );
         $completed = DB::table('lesson_progress')->where($key)->value('completed_at') !== null;
 
-        return view('lesson', compact('track', 'lesson', 'article', 'content', 'references', 'previous', 'next', 'navigation', 'index', 'notes', 'completed', 'savedDraft', 'bookmarked'));
+        return view('lesson', compact('track', 'lesson', 'article', 'content', 'references', 'previous', 'next', 'navigation', 'index', 'notes', 'completed', 'bookmarked'));
     }
 
     public function completion(Request $request, Track $track, Lesson $lesson): \Illuminate\Http\RedirectResponse

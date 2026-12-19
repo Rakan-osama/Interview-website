@@ -67,10 +67,13 @@
         if (!response.ok) throw Error(data.message || 'Query unavailable.');
         return {output:JSON.stringify(data.rows)};
     }
-    for (const box of document.querySelectorAll('[data-runner]')) {
+    document.addEventListener('practice-loaded', event => initializeRunners(event.target));
+    initializeRunners(document);
+    function initializeRunners(root) {
+    for (const box of root.querySelectorAll('[data-runner]')) {
         const start = box.querySelector('[data-run]');
         const stop = box.querySelector('[data-stop]');
-        const field = box.querySelector('textarea');
+        const field = box.querySelector('textarea[data-code]');
         const status = box.querySelector('[data-result]');
         const output = box.querySelector('[data-output]');
         const normalize = value => value.replace(/\r\n/g,'\n').trimEnd();
@@ -98,6 +101,7 @@
                 output.hidden = false;
                 status.textContent = revision !== version ? 'Code changed. Run again to refresh this result.'
                     : result.failed || result.error ? 'Execution error'
+                    : !box.dataset.expected ? 'Execution finished. Review the output below.'
                     : normalize(text) === normalize(box.dataset.expected) ? 'Output matches this example.'
                     : 'Output differs from the expected result.';
             } catch (error) {
@@ -109,5 +113,6 @@
                 start.hidden = false;
             }
         };
+    }
     }
 })();

@@ -12,6 +12,47 @@ class QuestionPracticeTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_inline_sheet_protects_solutions_and_restores_only_the_owners_work(): void
+    {
+        $owner = User::factory()->create();
+        $lesson = $this->lesson('inline','case');
+        $path = '/tracks/inline/lessons/case/practice';
+        $writing = $this->variant($lesson,'short_answer','Explain');
+        $coding = $this->variant($lesson,'artifact_analysis','Repair');
+        $starter = '<?php echo 1;';
+        DB::table('question_variants')->where('id',$coding)->update(['details'=>json_encode([
+            'artifact'=>['language'=>'php','kind'=>'php-practice','content'=>$starter],
+        ])]);
+        $mcq = $this->variant($lesson,'single_choice','Select');
+        $right = $this->option($mcq,true,'Choice A');
+        $this->option($mcq,false,'Choice B');
+        foreach (range(1,12) as $i) {
+            $last = $this->variant($lesson,'short_answer','Prompt '.$i);
+        }
+        $this->actingAs($owner)->get($path.'/sheet')->assertOk()->assertSee('Question 16')
+            ->assertSee('question-'.$last)->assertDontSee('Reference answer')->assertDontSee('Lesson answer')
+            ->assertDontSee('Reason for Choice A')->assertSee('data-runner="php"',false);
+        $this->assertDatabaseCount('question_variant_views',0);
+        $this->postJson($path.'/respond/'.$coding,['action'=>'submit','written_draft'=>$starter])->assertUnprocessable();
+        $this->postJson($path.'/respond/'.$coding,['action'=>'submit','written_draft'=>'<?php // todo'])->assertUnprocessable();
+        $this->postJson($path.'/respond/'.$writing,['action'=>'submit','written_draft'=>' '])->assertUnprocessable();
+        $this->postJson($path.'/respond/'.$writing,['action'=>'draft','written_draft'=>'private draft'])
+            ->assertOk()->assertJsonPath('feedback',null);
+        $this->get($path.'/sheet')->assertSee('private draft')->assertDontSee('Reference answer');
+        $this->postJson($path.'/respond/'.$writing,['action'=>'submit','written_draft'=>'My reasoning'])
+            ->assertOk()->assertSee('Reference answer')->assertDontSee('<script>',false);
+        $this->postJson($path.'/respond',['action'=>'submit','written_draft'=>'General reasoning'])
+            ->assertOk()->assertSee('Lesson answer');
+        $data = ['options'=>[$right],'submission_id'=>(string) Str::uuid()];
+        foreach ([1,2] as $i) {
+            $this->postJson($path.'/'.$mcq.'/attempts',$data)->assertOk()->assertJsonPath('correct',true);
+        }
+        $this->assertDatabaseCount('mcq_attempts',1);
+        $this->get($path.'/sheet')->assertSee('My reasoning')->assertSee('General reasoning')->assertSee('Reason for Choice A');
+        $this->actingAs(User::factory()->create())->get($path.'/sheet')->assertDontSee('My reasoning')
+            ->assertDontSee('General reasoning')->assertDontSee('Reason for Choice A');
+    }
+
     public function test_explicit_legacy_language_maps_untagged_code_without_reclassifying_prose(): void
     {
         $this->actingAs(User::factory()->create());
@@ -208,7 +249,7 @@ class QuestionPracticeTest extends TestCase
         $lesson = $this->lesson('web', 'requests');
         DB::table('draft_answers')->insert(['lesson_id' => $lesson, 'user_id' => $owner->id, 'answer' => '<b>My draft</b>']);
 
-        $path = '/tracks/web/lessons/requests';
+        $path = '/tracks/web/lessons/requests/practice/sheet';
         $this->actingAs($owner)->get($path)->assertOk()
             ->assertSee('Saved lesson draft')->assertSee('<b>My draft</b>')->assertDontSee('<b>My draft</b>', false);
         $this->actingAs($other)->get($path)->assertOk()

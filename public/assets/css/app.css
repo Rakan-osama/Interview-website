@@ -418,6 +418,23 @@ a[href]:not(.btn,.rail a,.page-link):is(:hover,:focus-visible) {color:var(--link
 .guide-tick input {flex:none}
 .guide-tick:has(:checked) {background:var(--tint)}
 .guide-case:target {border-color:var(--accent)}
+.sheet-summary [aria-pressed=true] {background:#5145cf;color:white}
+.sheet-summary [data-jump] {min-width:40px;min-height:40px;font-weight:650}
+.sheet-summary [data-state=Correct],.sheet-summary [data-state=Answered] {background:var(--bs-success-bg-subtle);color:var(--bs-success-text-emphasis)}
+.sheet-summary [data-state="Needs review"] {background:var(--bs-danger-bg-subtle);color:var(--bs-danger-text-emphasis)}
+.sheet-question[data-state=Correct] [data-state-label] {color:var(--bs-success-text-emphasis)}
+.sheet-question[data-state="Needs review"] [data-state-label] {color:var(--bs-danger-text-emphasis)}
+.sheet-question .guide-tick:has(:disabled) {cursor:default}
+.sheet-feedback {padding:14px;margin-top:12px;border-radius:10px;background:var(--canvas)}
+.sheet-feedback summary {color:var(--focus);font-weight:650}
+.sheet-question fieldset {min-width:0}
+.sheet-question h2 {margin-top:12px}
+.sheet-question .code-tools {flex-wrap:wrap}
+.sheet-question[data-kind=MCQ] .topic-badge {background:var(--bs-success-bg-subtle);color:var(--bs-success-text-emphasis)}
+.sheet-question[data-kind=Thinking] .topic-badge {background:var(--bs-primary-bg-subtle);color:var(--bs-primary-text-emphasis)}
+.sheet-question[data-draft="1"] [data-state-label] {color:var(--bs-warning-text-emphasis)}
+.sheet-question .sheet-feedback {overflow-wrap:anywhere}
+.sheet-question .form-check-input:disabled {opacity:1}
 .guide-case .output-panel {font-size:14px;overflow-wrap:anywhere}
 .lesson-layout .outline {max-height:calc(100vh - 40px);overflow-y:auto;scrollbar-width:thin}
 .lesson-layout .outline nav a {line-height:1.45}

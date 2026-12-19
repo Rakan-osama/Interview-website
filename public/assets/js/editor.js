@@ -97,4 +97,7 @@ if (typeof CodeMirror !== 'undefined') {
         }
     });
     document.querySelectorAll('[data-editor]').forEach(container => observer.observe(container));
+    document.addEventListener('practice-loaded', event => {
+        event.target.querySelectorAll('[data-editor]').forEach(container => observer.observe(container));
+    });
 }

@@ -48,6 +48,8 @@ Route::middleware('auth')->group(function () {
     Route::prefix('/tracks/{track:slug}/lessons/{lesson:slug}/practice')
         ->scopeBindings()->controller(QuestionController::class)->group(function () {
             Route::get('/', 'index')->name('practice.index');
+            Route::get('/sheet', [\App\Http\Controllers\InlinePracticeController::class, 'index'])->name('practice.sheet');
+            Route::post('/respond/{variant?}', [\App\Http\Controllers\InlinePracticeController::class, 'respond'])->name('practice.respond');
             Route::get('/{variant}', 'show')->name('practice.show');
             Route::post('/{variant}/attempts', 'storeAttempt')->name('practice.attempt');
             Route::put('/{variant}/draft', 'saveDraft')->name('practice.draft');

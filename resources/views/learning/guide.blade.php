@@ -1,6 +1,3 @@
-@push('scripts')
-    <script defer src="/assets/js/lesson.js"></script>
-@endpush
 <section class="concept-panel guide-overview">
     <div class="lesson-objective">
         <i class="bi bi-bullseye" aria-hidden="true"></i>

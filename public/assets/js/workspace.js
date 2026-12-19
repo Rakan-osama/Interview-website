@@ -141,20 +141,23 @@ if (lessonLayout) {
     }
     function showSection() {
         const target = document.getElementById(location.hash.slice(1));
-        const pane = target?.closest('[data-pane]') || panes[0];
+        const pane = target?.closest('[data-pane]') ||
+            (location.hash.startsWith('#practice-question-') ? lessonLayout.querySelector('#practice') : panes[0]);
         for (const item of panes) item.hidden = item !== pane;
         for (const tab of tabs.children) {
             if (tab.hash === '#'+pane.id) tab.setAttribute('aria-current','page');
             else tab.removeAttribute('aria-current');
         }
-        headings = [...pane.querySelectorAll(pane.querySelector('.guide-overview') ? 'h2' : 'h2,h3')]
+        const selector = pane.id === 'practice' ? '.sheet-question:not([hidden]) > h2' :
+            (pane.querySelector('.guide-overview') ? 'h2' : 'h2,h3');
+        headings = [...pane.querySelectorAll(selector)]
             .filter(h => !h.closest('details'));
         outline.replaceChildren();
         headings.forEach((heading,index) => {
             heading.id ||= pane.id+'-heading-'+index;
             const link = document.createElement('a');
             link.href = '#'+heading.id;
-            link.textContent = heading.textContent;
+            link.textContent = heading.textContent + (heading.parentElement.dataset.kind ? ' · '+heading.parentElement.dataset.kind : '');
             outline.append(link);
         });
         if (target && target !== pane) target.scrollIntoView();
@@ -162,6 +165,9 @@ if (lessonLayout) {
         pane.querySelectorAll('.CodeMirror').forEach(el => el.CodeMirror.refresh());
         markActive();
     }
+    lessonLayout.addEventListener('practice-outline', () => {
+        if (!lessonLayout.querySelector('#practice').hidden) showSection();
+    });
     window.addEventListener('hashchange',showSection);
     window.addEventListener('scroll',markActive,{passive:true});
     showSection();

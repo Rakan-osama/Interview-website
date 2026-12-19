@@ -94,7 +94,8 @@ class QuestionController extends Controller
         $body = $input['written_draft'];
         $key = ['user_id' => $request->user()->id, 'question_variant_id' => $variant->id];
         if ($body === null || trim($body) === '') {
-            DB::table('question_variant_drafts')->where($key)->delete();
+            DB::table('question_variant_drafts')->where($key)->whereNull('submitted_at')->delete();
+            DB::table('question_variant_drafts')->where($key)->whereNotNull('submitted_at')->update(['body'=>'']);
             $status = 'Draft cleared';
         } else {
             DB::table('question_variant_drafts')->upsert([
@@ -108,7 +109,7 @@ class QuestionController extends Controller
         ]))->with('practice_status', $status);
     }
 
-    public function storeAttempt(Request $request, Track $track, Lesson $lesson, QuestionVariant $variant): RedirectResponse
+    public function storeAttempt(Request $request, Track $track, Lesson $lesson, QuestionVariant $variant): RedirectResponse|\Illuminate\Http\JsonResponse
     {
         if (session('round.current') === $variant->id && session('round.deadline')
             && now()->timestamp >= session('round.deadline')) {
@@ -155,6 +156,11 @@ class QuestionController extends Controller
 
             return $attempt;
         }, 3);
+
+        if ($request->expectsJson()) {
+            return response()->json(['correct'=>$attempt->is_correct, 'submission'=>(string) Str::uuid(),
+                'feedback'=>view('practice.grade', compact('attempt','options','variant'))->render()]);
+        }
 
         return redirect()->route('practice.show', array_filter([
             $track->slug, $lesson->slug, $variant, 'attempt' => $attempt->id, 'review' => $this->reviewMode($request),
