@@ -47,6 +47,9 @@
         @endforeach
     </x-tabs>
     <section id="learn" data-pane>
+    @if(isset($content['guide']))
+        @include('learning.guide', ['guide'=>$content['guide']])
+    @else
     <x-learning.concept :objective="$lesson->objective">
         @if ($definition = $content['definition'] ?? $article['explanation'] ?? null)
             <p>{{ $definition }}</p>
@@ -62,6 +65,7 @@
         @endforeach
     </x-learning.concept>
     @include('lesson-context')
+    @endif
     <section id="references" class="lesson-sources">
         <h2>References</h2>
         <ul>
@@ -77,6 +81,21 @@
     </section>
     </section>
     <section id="examples" data-pane>
+    @if(isset($content['guide']))
+        <section class="concept-panel">
+            <h2>Worked examples</h2>
+            <p class="muted">Jump to an example in Learn. Your edits stay here while you switch tabs.</p>
+            <nav class="example-index" aria-label="Example index">
+                @foreach($content['artifacts'] as $example)
+                    <a href="#case-{{ $example['id'] }}">
+                        <span class="guide-number">{{ $loop->iteration }}</span>
+                        <span>{{ $example['label'] }}<small class="muted d-block">{{ $example['purpose'] }}</small></span>
+                        <i class="bi bi-arrow-right ms-auto"></i>
+                    </a>
+                @endforeach
+            </nav>
+        </section>
+    @else
     @foreach ($content['artifacts'] ?? [] as $example)
         <x-card id="example-{{ $loop->index }}" class="mb-3">
             <h2>{{ $lesson->slug === 'encapsulation-and-invariants-3' ? 'After · Guard each operation' : $example['label'] }}</h2>
@@ -116,6 +135,7 @@
             @if($sql)</details>@endif
         </x-card>
     @endforeach
+    @endif
     </section>
     <x-card data-pane id="practice" class="mb-3">
         <h2>Practice</h2>

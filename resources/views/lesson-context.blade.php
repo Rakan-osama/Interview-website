@@ -1,5 +1,6 @@
 @switch($lesson->slug)
     @case('complexity-analysis-0')
+        @if(isset($content['guide'])) @break @endif
         <section class="concept-panel">
             <h2>How the work grows</h2>
             <p>Compare two lists of the same size with no matching IDs. Increasing both lists tenfold multiplies the nested scan's work by 100. Building a lookup set and checking each record takes ten times as many operations.</p>
@@ -8,6 +9,7 @@
         </section>
         @break
     @case('encapsulation-and-invariants-3')
+        @if(isset($content['guide'])) @break @endif
         <p>Stock cannot fall below zero. A private field still permits invalid writes through an unrestricted public setter.</p>
         <x-learning.comparison language="php" filename="Inventory.php"
             :before="'final class Stock {

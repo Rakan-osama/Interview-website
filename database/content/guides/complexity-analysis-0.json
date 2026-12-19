@@ -1,0 +1,192 @@
+{
+  "source": "01M7K34QS4EXB9B0WCZGHES1PY",
+  "intro": "A job that feels instant for ten orders may take all night for a million. Predict which part grows, what you can trade for speed and how to verify the improvement.",
+  "prerequisite": "You should be able to trace a PHP foreach loop and use associative arrays.",
+  "points": [
+    "Choose the input and the operation. For a batch of n records and m permitted IDs, count ID comparisons. Changing either size can change the cost.",
+    "An upper bound describes growth for sufficiently large inputs. Write O(1) for a bounded amount of work and O(n) for one pass. Constants still matter for latency.",
+    "Add consecutive passes. Multiply repeated work only when the inner loop actually does that work for each outer iteration. A scan of eight fixed IDs per row costs at most 8n comparisons.",
+    "Halving the remaining search range gives logarithmic growth. Sorting by comparisons commonly costs O(n log n). Trying both branches for each of n independent yes/no decisions creates 2ⁿ possibilities.",
+    "Count peak auxiliary space separately. An index of m unique keys uses O(m) extra space even when no records match. A running total needs only a few counters.",
+    "State which inputs you are analyzing. Early success may cost one comparison while a missing ID forces a full scan. Average behavior needs an assumption about the input distribution."
+  ],
+  "table": [
+    [
+      "Growth",
+      "10",
+      "100",
+      "1,000"
+    ],
+    [
+      [
+        "1",
+        "1",
+        "1",
+        "1"
+      ],
+      [
+        "log₂ n",
+        "3.32",
+        "6.64",
+        "9.97"
+      ],
+      [
+        "n",
+        "10",
+        "100",
+        "1,000"
+      ],
+      [
+        "n log₂ n",
+        "33",
+        "664",
+        "9,966"
+      ],
+      [
+        "n²",
+        "100",
+        "10,000",
+        "1,000,000"
+      ]
+    ],
+    "Representative function values at three input sizes, rounded where needed. These are not measured timings."
+  ],
+  "examples": [
+    {
+      "id": "main",
+      "label": "Batch authorization with nested scans",
+      "purpose": "Compare two equal-sized lists with disjoint IDs, first at 100 and then at 1,000 records.",
+      "run": "php",
+      "walkthrough": [
+        "Each missing ID exhausts the candidate list. For 100 records this gives 100 × 100 = 10,000 comparisons.",
+        "Building the set takes 100 inserts. Checking the records adds 100 probes. At 1,000 per list the same budget grows to 2,000 operations.",
+        "Read each output row as size, comparisons, then inserts plus probes. Ten times the input means 100 times the comparisons but only ten times the indexed work."
+      ],
+      "trap": "An insert and an integer comparison have different costs. Measure elapsed time separately with representative data."
+    },
+    {
+      "id": "direct",
+      "label": "Fetch one order by key",
+      "purpose": "The order number is already a key. Does doubling the number of orders double lookup work?",
+      "language": "php",
+      "content": "<?php\n$orders = [14 => 'paid', 23 => 'open'];\necho $orders[23] ?? 'missing';",
+      "expectedResult": "open",
+      "walkthrough": [
+        "PHP can use the existing key index. There is no loop over the order values.",
+        "A lookup is expected O(1) under normal hashing. Building the array in the first place takes work proportional to its size."
+      ],
+      "trap": "A search by status would need another index or a scan.",
+      "run": "php"
+    },
+    {
+      "id": "scan",
+      "label": "Find a customer in a list",
+      "purpose": "Track how many rows an early return saves.",
+      "language": "php",
+      "content": "<?php\n$customers = [21, 56, 10, 17];\nforeach ([21, 17, 99] as $target) {\n    $checks = 0;\n    foreach ($customers as $id) {\n        ++$checks;\n        if ($id === $target) break;\n    }\n    echo \"$target -> $checks\\n\";\n}",
+      "expectedResult": "21 -> 1\n17 -> 4\n99 -> 4",
+      "walkthrough": [
+        "The first request matches immediately. The last customer and the missing customer both require four checks.",
+        "A uniformly selected present customer costs (n + 1) / 2 comparisons on average. That still grows linearly."
+      ],
+      "trap": "A final count of four alone cannot tell you whether the search succeeded.",
+      "run": "php"
+    },
+    {
+      "id": "index",
+      "label": "Reuse a set for repeated lookups",
+      "purpose": "Build the membership index once, then retain matching records in their original order.",
+      "language": "php",
+      "content": "<?php\n$allowed = array_fill_keys([2, 5, 7], true);\nforeach ([5, 9, 5, 2] as $id) {\n    if (isset($allowed[$id])) echo $id, \"\\n\";\n}",
+      "expectedResult": "5\n5\n2",
+      "walkthrough": [
+        "Three insertions build the set. Four expected constant-time lookups handle the records.",
+        "For m allowed IDs and n records the expected total is O(m + n). Duplicates in the record stream still appear twice."
+      ],
+      "trap": "A set collapses duplicate allowed keys. If you need quantities, store counts instead.",
+      "run": "php"
+    },
+    {
+      "id": "halve",
+      "label": "Search sorted invoice numbers",
+      "purpose": "Find invoice 36 by discarding half of the remaining range at each step.",
+      "language": "php",
+      "content": "<?php\n$ids = [4, 9, 19, 24, 31, 36, 50];\n$lo = 0;\n$hi = count($ids) - 1;\nwhile ($lo <= $hi) {\n    $mid = intdiv($lo + $hi, 2);\n    echo $ids[$mid], \"\\n\";\n    if ($ids[$mid] === 36) break;\n    if ($ids[$mid] < 36) $lo = $mid + 1;\n    else $hi = $mid - 1;\n}",
+      "expectedResult": "24\n36",
+      "walkthrough": [
+        "24 is too small. Since the array is sorted, the first four positions cannot contain 36.",
+        "The next midpoint is 36. Repeated halving gives O(log n) worst-case comparisons with constant extra space."
+      ],
+      "trap": "Sorting solely for a single lookup can cost more than scanning the unsorted input.",
+      "run": "php"
+    },
+    {
+      "id": "window",
+      "label": "Track the largest three-payment total",
+      "purpose": "Keep a fixed-width sum as new payments arrive.",
+      "language": "php",
+      "content": "<?php\n$payments = [2, 1, 4, 3];\n$sum = $best = array_sum(array_slice($payments, 0, 3));\nfor ($i = 3; $i < count($payments); ++$i) {\n    $sum += $payments[$i] - $payments[$i - 3];\n    $best = max($best, $sum);\n}\necho $best;",
+      "expectedResult": "8",
+      "walkthrough": [
+        "The first window totals 7. Subtract the outgoing 2 and add the incoming 3.",
+        "The update does constant work per new payment. Recomputing every sum costs O(nk) for variable width k. Here k is fixed, so both methods are linear."
+      ],
+      "trap": "Require at least three payments. Initializing the best total to zero would fail on all-negative input.",
+      "run": "php"
+    }
+  ],
+  "advanced": {
+    "When an index pays off": "Compare q scans of m items with building once and probing q times. Tiny lists can favor scans. A long-lived index also needs memory and a policy for refreshing stale keys.",
+    "Occasional expensive updates": "A growing array can occasionally copy all its elements. Doubling capacity spreads this cost over many cheap appends, giving constant amortized append cost despite individual slow operations.",
+    "Verify the result before timing": "Compare matching IDs and their order for duplicates, empty lists and missing records. Then measure peak memory and latency for small, typical and large batches. Database round trips can outweigh CPU savings."
+  },
+  "related": [
+    [
+      "asymptotic-bounds",
+      "Asymptotic bounds",
+      "Distinguish upper bounds from tight bounds and input distributions."
+    ],
+    [
+      "amortized-analysis",
+      "Amortized analysis",
+      "Account for intermittent resize costs."
+    ],
+    [
+      "hashing-collisions",
+      "Hash collisions",
+      "Find out when a lookup becomes a scan."
+    ],
+    [
+      "binary-search-requirements-2",
+      "Binary search",
+      "Reason about sorted inputs and duplicate keys."
+    ]
+  ],
+  "checks": [
+    {
+      "task": "Predict the comparison count for 200 records and 30 allowed IDs with no matches.",
+      "hint": "Each record scans all 30 IDs.",
+      "answer": "6,000 comparisons. Doubling only the record count doubles the work.",
+      "exact": "6000"
+    },
+    {
+      "task": "Replace the repeated scan with a lookup set. Keep both matching fives, one per line.",
+      "code": "<?php\n$ids = [2, 5, 7];\nforeach ([5, 8, 5] as $id) {\n    // Check membership here.\n}",
+      "expected": "5\n5",
+      "hint": "Create the set before the loop with array_fill_keys.",
+      "answer": "Build the set once. Only testing membership inside the loop preserves both matching records.",
+      "solution": "<?php\n$set = array_fill_keys([2, 5, 7], true);\nforeach ([5, 8, 5] as $id) {\n    if (isset($set[$id])) echo $id, \"\\n\";\n}"
+    },
+    {
+      "task": "What changes if the allowed list always contains eight IDs?",
+      "hint": "Which loop bound grows?",
+      "answer": "A maximum of 8n comparisons is linear. A new index may cost more than it saves for a short batch."
+    }
+  ],
+  "ready": [
+    "I can name both input sizes and the operation I am counting.",
+    "I can explain why nested loops can be linear.",
+    "I can distinguish expected cost, worst case and amortized cost.",
+    "I can explain the memory cost of indexing and test that results still agree."
+  ]
+}

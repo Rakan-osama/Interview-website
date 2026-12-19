@@ -403,3 +403,22 @@ a[href]:not(.btn,.rail a,.page-link):is(:hover,:focus-visible) {color:var(--link
     .category-index a {font-size:13px;padding:6px 8px}
     .track-category h2 {font-size:19px}
 }
+.guide-map {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px}
+.guide-map a,.example-index a,.guide-tick {display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px}
+.guide-map a:hover,.example-index a:hover,.guide-tick:hover {background:var(--field-hover);border-color:var(--accent)}
+.guide-number {flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--tint);color:var(--focus);font-weight:700;font-size:13px}
+.example-index a,.guide-tick {margin-top:8px}
+.guide-kicker {font-size:13px;color:var(--focus);font-weight:650;letter-spacing:.03em}
+.guide-case h2 {margin-top:6px}
+.guide-steps {padding-left:1.4rem}
+.guide-steps li {padding-left:6px;margin-bottom:10px}
+.guide-steps li::marker {color:var(--focus);font-weight:bold}
+.guide-evidence {padding:16px;background:var(--canvas);border-radius:8px}
+.guide-tick {cursor:pointer;align-items:flex-start}
+.guide-tick input {flex:none}
+.guide-tick:has(:checked) {background:var(--tint)}
+.guide-case:target {border-color:var(--accent)}
+.guide-case .output-panel {font-size:14px;overflow-wrap:anywhere}
+.lesson-layout .outline {max-height:calc(100vh - 40px);overflow-y:auto;scrollbar-width:thin}
+.lesson-layout .outline nav a {line-height:1.45}
+@media(max-width:1199px){.lesson-layout .outline {max-height:none}}

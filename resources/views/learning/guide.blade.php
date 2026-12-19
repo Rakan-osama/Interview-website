@@ -1,0 +1,70 @@
+<section class="concept-panel guide-overview">
+    <div class="lesson-objective">
+        <i class="bi bi-bullseye" aria-hidden="true"></i>
+        <div><strong>Learning goal</strong>{{ $lesson->objective }}</div>
+    </div>
+    <h2 id="roadmap">What you’ll learn</h2>
+    <p>{{ $guide['intro'] }}</p>
+    <nav class="guide-map" aria-label="Learning path">
+        @foreach(['principles'=>'Core ideas','case-main'=>count($content['artifacts']).' worked examples','deeper'=>'Beyond the basics','try'=>'Try it yourself','ready'=>'Readiness check'] as $id=>$label)
+            <a href="#{{ $id }}"><span class="guide-number">{{ $loop->iteration }}</span>{{ $label }}</a>
+        @endforeach
+    </nav>
+    <div class="mt-3 small"><strong>Before you start</strong> {{ $guide['prerequisite'] }}
+        @if(!empty($guide['previous']))
+            <a href="{{ route('lessons.show',[$track->slug,$guide['previous'][0]]) }}">{{ $guide['previous'][1] }}</a>
+        @endif
+    </div>
+</section>
+<section class="concept-panel">
+    <h2 id="principles">Core ideas</h2>
+    <p>{{ $content['definition'] }}</p>
+    <ol class="guide-steps">
+        @foreach($guide['points'] as $point)<li>{{ $point }}</li>@endforeach
+    </ol>
+    @foreach($content['sections'] ?? [] as $section)
+        <h3 id="section-{{ $loop->index }}">{{ $section['title'] }}</h3>
+        @foreach($section['paragraphs'] ?? [] as $p)<p>{{ $p }}</p>@endforeach
+        @if(!empty($section['bullets']))<ul>@foreach($section['bullets'] as $bullet)<li>{{ $bullet }}</li>@endforeach</ul>@endif
+    @endforeach
+    @if(isset($guide['table']))
+        <x-learning.results :columns="$guide['table'][0]" :rows="$guide['table'][1]" :caption="$guide['table'][2]" />
+    @endif
+</section>
+@foreach($content['artifacts'] as $example)
+    <section class="concept-panel guide-case" id="case-{{ $example['id'] }}">
+        <div class="guide-kicker">Example {{ $loop->iteration }} of {{ $loop->count }} · {{ $example['run']==='guided' ? 'Guided' : 'Interactive' }}</div>
+        <h2>{{ $example['label'] }}</h2>
+        <p>{{ $example['purpose'] }}</p>
+        @include('learning.example')
+        <strong>Step by step</strong>
+        <ol class="guide-steps">
+            @foreach($example['walkthrough'] as $step)<li>{{ $step }}</li>@endforeach
+        </ol>
+        @if(!empty($example['trap']))
+            <x-learning.callout kind="warning" title="Watch out">{{ $example['trap'] }}</x-learning.callout>
+        @endif
+    </section>
+@endforeach
+<section class="concept-panel">
+    <h2 id="deeper">Beyond the basics</h2>
+    @foreach($guide['advanced'] as $heading=>$detail)
+        <h3>{{ $heading }}</h3><p>{{ $detail }}</p>
+    @endforeach
+    @include('lesson-context')
+    <h3>Explore next</h3>
+    <ul>@foreach($guide['related'] as [$slug,$title,$why])
+        <li><a href="{{ route('lessons.show',[$track->slug,$slug]) }}">{{ $title }}</a> · {{ $why }}</li>
+    @endforeach</ul>
+</section>
+@if(view()->exists('learning.checks'))
+    @include('learning.checks')
+@endif
+<section class="concept-panel">
+    <h2 id="ready">Ready for practice?</h2>
+    <p class="muted">Check what you can explain without looking back. These checks are optional and reset on reload.</p>
+    @foreach($guide['ready'] as $item)
+        <label class="guide-tick"><input type="checkbox" class="form-check-input">{{ $item }}</label>
+    @endforeach
+    <a href="#practice" class="btn btn-primary mt-3">Go to Practice <i class="bi bi-arrow-right"></i></a>
+</section>
