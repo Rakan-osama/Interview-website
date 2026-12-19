@@ -1,0 +1,111 @@
+{
+    "source": "01M8WESVQ6H3Y2V960BY8ZP6V3",
+    "intro": "A background worker can stop after performing a side effect and before acknowledging the job. Configure worker timings to avoid unnecessary overlaps, and use a business identity to make retries safe.",
+    "prerequisite": "Trace an attempt from dispatch to acknowledgment. Decide which effects survive a crash and which identifier distinguishes a retry from new work.",
+    "previous": [
+        "queue-deployment-safety-5",
+        "Review Queue deployment safety"
+    ],
+    "related": [
+        [
+            "failed-job-replay-runbook",
+            "Investigate a failed job before replay",
+            "Use durable effects and provider evidence to decide whether replay is appropriate."
+        ],
+        [
+            "queue-deployment-safety-5",
+            "Queue deployment safety",
+            "Teach a new worker to decode both retained version 1 and new version 2 message shapes."
+        ],
+        [
+            "chains-and-batches-1",
+            "Chains and batches",
+            "Choose the work structure for preparing source data, processing parts, and publishing a final result."
+        ]
+    ],
+    "advanced": {
+        "A payroll export uploads successfully, exits before acknowledging, and retries while earlier work might still run. What should change?": "Use a stable report revision and a durable publication record, and reuse the same protected object identity across retries. Align the driver visibility or retry-after with the configured timeout and the measured job duration. Test interruptions both before and after publication.",
+        "Verification": "Describe the two timing limits and the persistent identity needed for receipt 92. Set a safe worker timeout below the queue retry or visibility period. Keep attempts bounded. Use one stable receipt operation key, record the confirmed provider outcome, and reconcile an ambiguous outcome before treating it as a new effect."
+    },
+    "ready": [
+        "Prevent duplicate payroll exports after the queue retries an interrupted job.",
+        "A payroll export uploads successfully, exits before acknowledging, and retries while earlier work might still run. What should change?",
+        "Why can an overlap lock alone fail to prevent a duplicate business effect?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Prevent duplicate payroll exports after the queue retries an interrupted job.",
+            "label": "Laravel Queues Exam in practice",
+            "walkthrough": [
+                "A retry resolves to the same accepted payroll export. An attempted second effect is either safely deduplicated or reconciled.",
+                "Delivery of a job and successful completion of its business effect are separate things."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What timing configuration reduces overlapping execution for this worker?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A job posts a receipt using a provider that supports idempotency. The queue reservation ends after 60s, its worker timeout is 80s, and a provider response can be lost after acceptance. The payload carries receipt ID 92.",
+            "walkthrough": [
+                "A worker should stop before another worker can reserve the same job.",
+                "Consider the alternative “Always make the worker timeout longer than the reservation.”. Another worker can begin while the first remains active.",
+                "What key should be sent to the provider for retries of receipt 92? A stable key scoped to this logical receipt and operation. Every repeat refers to the same provider-side business effect."
+            ],
+            "expectedResult": "Set the worker timeout below the reservation expiry with a safe margin.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should happen if a required record is created in an uncommitted transaction?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Otherwise the worker may run before the row becomes visible.",
+                "Consider the alternative “Let the worker invent a replacement if it cannot find the row.”. That can create inconsistent data."
+            ],
+            "expectedResult": "Publish the job after commit if it relies on that record.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why can an overlap lock alone fail to prevent a duplicate business effect?",
+            "hint": "Delivery of a job and successful completion of its business effect are separate things.",
+            "answer": "A later retry can run after the lock is gone even though the previous side effect succeeded. Mutual exclusion during execution does not persist the business result.",
+            "options": [
+                [
+                    "A later retry can run after the lock is gone even though the previous side effect succeeded.",
+                    true,
+                    "Mutual exclusion during execution does not persist the business result."
+                ],
+                [
+                    "Locks only apply on the first release of Laravel.",
+                    false,
+                    "The issue is the lock lifetime and commit order."
+                ],
+                [
+                    "The lock always prevents the provider from accepting the original request.",
+                    false,
+                    "Provider behavior is outside the worker lock."
+                ]
+            ],
+            "context": "A job posts a receipt using a provider that supports idempotency. The queue reservation ends after 60s, its worker timeout is 80s, and a provider response can be lost after acceptance. The payload carries receipt ID 92."
+        },
+        {
+            "task": "Design an integration test for failure after the provider accepts the receipt.",
+            "hint": "Otherwise the worker may run before the row becomes visible.",
+            "answer": "Have the test provider persist the receipt, then lose the response or terminate the worker before acknowledgment. Retry the same job and require that the provider records a single business effect and the local job can finish.",
+            "context": "A job posts a receipt using a provider that supports idempotency. The queue reservation ends after 60s, its worker timeout is 80s, and a provider response can be lost after acceptance. The payload carries receipt ID 92."
+        }
+    ],
+    "points": [
+        "The interval during which a queue message is held by a worker.",
+        "The worker’s execution bound for one job.",
+        "An identifier that describes the same logical write on repeated requests."
+    ]
+}

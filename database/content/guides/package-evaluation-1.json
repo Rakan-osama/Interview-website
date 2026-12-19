@@ -1,0 +1,97 @@
+{
+    "source": "01M7K34QT0RG0Y2Y02SJR5PYHN",
+    "intro": "A package adds dependency risk and ongoing upgrade work. Evaluate whether it solves the needed problem, whether it fits the application’s runtime and license needs, and whether the application can replace it later.",
+    "prerequisite": "Keep the host application contract explicit. Verify installation, default behavior, a customized configuration and compatibility after a dependency update.",
+    "related": [
+        [
+            "laravel-packages-exam",
+            "Laravel Packages Exam",
+            "Integrate a reporting package while preserving the application’s approved exporter implementation."
+        ]
+    ],
+    "advanced": {
+        "Which package should enter a proof of concept for a 500,000-row export under a 128 MiB memory limit?": "Start with the compatible package that exposes a streaming iterator. Exercise it with the real database and writer path under the memory cap, compare built-in CSV support, and review license and dependency impact before selecting it.",
+        "Verification": "Explain a go/no-go decision for the compatible PDF library. Check version fit, license, security, maintenance, and transitive impact. Run an isolated realistic proof against output and resource requirements and keep the application contract separate."
+    },
+    "ready": [
+        "Review two CSV packages for a large supported export job.",
+        "Which package should enter a proof of concept for a 500,000-row export under a 128 MiB memory limit?",
+        "How can the application control replacement cost?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Review two CSV packages for a large supported export job.",
+            "label": "Package evaluation in practice",
+            "walkthrough": [
+                "Package B merits a bounded compatibility and memory trial. Selection still depends on measured workload behavior, license, and dependency review.",
+                "Treat package popularity as one signal. The 128 MiB constraint is explicit."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which evaluation should happen before popularity decides?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A PDF feature needs deterministic output and must run within the service’s version constraints. One package has many downloads but no compatible version. Another is compatible with a smaller ecosystem and has not yet been tested.",
+            "walkthrough": [
+                "The package must meet functional and operational constraints.",
+                "Consider the alternative “Install whichever has the most downloads”. Popularity does not establish compatibility.",
+                "Which Composer evidence helps evaluate known dependency advisories? Audit against the locked package graph. It checks published advisory information for installed versions."
+            ],
+            "expectedResult": "Prove runtime compatibility and verify the relevant document workflow",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What is a meaningful acceptance test?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It verifies the workload under the intended runtime.",
+                "Consider the alternative “Check only that composer install exits zero”. Installation does not validate the rendering workflow."
+            ],
+            "expectedResult": "Render representative inputs and compare the expected content and resource behavior",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "How can the application control replacement cost?",
+            "hint": "Treat package popularity as one signal. The 128 MiB constraint is explicit.",
+            "answer": "Put package-specific types and behavior behind a narrow interface Callers depend on an application-owned contract.",
+            "options": [
+                [
+                    "Put package-specific types and behavior behind a narrow interface",
+                    true,
+                    "Callers depend on an application-owned contract."
+                ],
+                [
+                    "Return internal package objects from the public API",
+                    false,
+                    "This exposes the dependency to consumers."
+                ],
+                [
+                    "Use package globals in unrelated modules",
+                    false,
+                    "This spreads coupling."
+                ]
+            ],
+            "context": "A PDF feature needs deterministic output and must run within the service’s version constraints. One package has many downloads but no compatible version. Another is compatible with a smaller ecosystem and has not yet been tested."
+        },
+        {
+            "task": "Both packages export 20 rows correctly. Which measurement would inform a choice for a million-row export?",
+            "hint": "It verifies the workload under the intended runtime.",
+            "answer": "Measure peak memory using a representative large fixture and verify its complete output. A small functional smoke test cannot distinguish streaming from buffering.",
+            "context": "A PDF feature needs deterministic output and must run within the service’s version constraints. One package has many downloads but no compatible version. Another is compatible with a smaller ecosystem and has not yet been tested."
+        }
+    ],
+    "points": [
+        "Compare requirements against package capabilities, supported framework/PHP versions, maintenance, security history and license.",
+        "Prototype tenant isolation and permission caching, review schema/upgrade costs and test critical authorization behavior.",
+        "Choose the smallest maintainable solution and document how to replace or migrate it if necessary."
+    ]
+}

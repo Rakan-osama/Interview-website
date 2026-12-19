@@ -1,0 +1,114 @@
+{
+    "source": "01M7K34QM7BG2CV6JWJZME8T53",
+    "intro": "A cache key describes which requests may share the same answer. Include every dimension that changes the answer, such as the workspace and locale for a translated catalog. Take the workspace from validated application context.",
+    "prerequisite": "Document the authoritative value, key scope and maximum tolerable age. Change the source while the key exists and observe when the next reader sees the change.",
+    "related": [
+        [
+            "cache-stampede-2",
+            "Cache stampede",
+            "Repair a timeline where a lock is present but two workers rebuild the same report."
+        ],
+        [
+            "redis-eviction-1",
+            "Redis eviction",
+            "Diagnose why a recomputable lookup disappears while its TTL is positive."
+        ],
+        [
+            "cache-invalidation-after-rollback-4",
+            "Cache invalidation after rollback",
+            "Move cache invalidation to a committed boundary and prove the rollback branch leaves the original cache entry intact."
+        ]
+    ],
+    "advanced": {
+        "Which key parts prevent two workspace or locale variants from sharing the same catalogue text?": "Include workspace and locale, plus the operation and version. Add other dimensions such as feature flags if they change the result. Use an encoding supported by the backend and keep keys separate from authorization checks."
+    },
+    "ready": [
+        "Fix a catalog key so two workspaces and two locales each get the correct cached text.",
+        "Which key parts prevent two workspace or locale variants from sharing the same catalogue text?",
+        "One invoice changes. Which invalidation scopes the operation?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Fix a catalog key so two workspaces and two locales each get the correct cached text.",
+            "label": "Cache keys and tenants in practice",
+            "walkthrough": [
+                "The initial version returns the first cached catalog for every call. The repair keeps separate variants and reuses an identical request.",
+                "The cache loader already returns the correct value on misses. Inspect the key built before the lookup."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What identifies one valid cached result?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An invoice summary changes by organization, invoice ID, and requested currency. An application deployment changes its cached output schema. IDs are scoped to the organization.",
+            "walkthrough": [
+                "Each business dimension changes the output and the version identifies its shape.",
+                "Consider the alternative “Organization, invoice, and version”. Two requested currencies could share one entry.",
+                "Where should the key get the organization? The authorized organization resolved for the request. Access decisions precede using the cached result."
+            ],
+            "expectedResult": "Organization, invoice, currency, and schema version",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test catches a dimension missing from the key?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The second request must reach its own variant while the first key is warm.",
+                "Consider the alternative “Read a single EUR invoice twice”. This tests reuse but cannot expose the missing currency dimension."
+            ],
+            "expectedResult": "Warm one invoice in EUR, then request the same invoice in USD",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 6 so the program produces the target output. Fix a catalog key so two workspaces and two locales each get the correct cached text.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction catalog(array &$cache, int $workspace, string $locale): string\n{\n    /* TODO: restore the missing statement */\n    return $cache[$key] ??= \"catalog for $workspace in $locale\";\n}\n$values = [];\n$starter = catalog($values, 4, 'en');\n$otherWorkspace = catalog($values, 9, 'en');\n$otherLocale = catalog($values, 4, 'ar');\n$repeat = catalog($values, 4, 'en');\necho implode(' | ', [$starter, $otherWorkspace, $otherLocale, $repeat]), PHP_EOL;echo 'Keys: ', count($values), PHP_EOL;\n\n",
+            "expected": "catalog for 4 in en | catalog for 9 in en | catalog for 4 in ar | catalog for 4 in en\nKeys: 3",
+            "hint": "The cache loader already returns the correct value on misses. Inspect the key built before the lookup.",
+            "answer": "Restore the statement on line 6 and trace its effect on the result. The initial version returns the first cached catalog for every call. The repair keeps separate variants and reuses an identical request.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction catalog(array &$cache, int $workspace, string $locale): string\n{\n    $key = json_encode(['catalog', 'v1', $workspace, $locale], JSON_THROW_ON_ERROR);\n    return $cache[$key] ??= \"catalog for $workspace in $locale\";\n}\n$values = [];\n$starter = catalog($values, 4, 'en');\n$otherWorkspace = catalog($values, 9, 'en');\n$otherLocale = catalog($values, 4, 'ar');\n$repeat = catalog($values, 4, 'en');\necho implode(' | ', [$starter, $otherWorkspace, $otherLocale, $repeat]), PHP_EOL;echo 'Keys: ', count($values), PHP_EOL;\n\n"
+        },
+        {
+            "task": "One invoice changes. Which invalidation scopes the operation?",
+            "hint": "The cache loader already returns the correct value on misses. Inspect the key built before the lookup.",
+            "answer": "The affected invoice variants within the organization Other organizations and invoices can keep useful cached values.",
+            "options": [
+                [
+                    "The affected invoice variants within the organization",
+                    true,
+                    "Other organizations and invoices can keep useful cached values."
+                ],
+                [
+                    "The invoice ID across every organization",
+                    false,
+                    "Unrelated local IDs may be evicted unnecessarily."
+                ],
+                [
+                    "Only the most recent currency fetched",
+                    false,
+                    "Other cached currencies can remain stale."
+                ]
+            ],
+            "context": "An invoice summary changes by organization, invoice ID, and requested currency. An application deployment changes its cached output schema. IDs are scoped to the organization."
+        },
+        {
+            "task": "Workspace A caches its English catalog. Workspace B requests French. Which two key dimensions need to differ?",
+            "hint": "The second request must reach its own variant while the first key is warm.",
+            "answer": "Workspace identity and locale must be part of the key. Reusing A’s English value could return the wrong tenant and translation.",
+            "context": "An invoice summary changes by organization, invoice ID, and requested currency. An application deployment changes its cached output schema. IDs are scoped to the organization."
+        }
+    ],
+    "points": [
+        "Include tenant and any relevant visibility/locale/version dimensions in the key.",
+        "Cache only appropriately shareable values, enforce authorization before serving them and define invalidation on changes.",
+        "Test tenant isolation and avoid using unbounded raw request values as keys without normalization and limits."
+    ]
+}

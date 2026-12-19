@@ -1,0 +1,110 @@
+{
+    "source": "01M7K34QMH7YNHVTVXC2ZTPXWP",
+    "intro": "The database and cache are separate systems. When a write transaction may roll back, wait for commit before invalidating its cached view. Even after-commit invalidation can need durable retry if the process dies after the database commits.",
+    "prerequisite": "Document the authoritative value, key scope and maximum tolerable age. Change the source while the key exists and observe when the next reader sees the change.",
+    "previous": [
+        "redis-eviction-1",
+        "Review Redis eviction"
+    ],
+    "related": [
+        [
+            "laravel-cache-exam",
+            "Laravel Caching Exam",
+            "Make account reports cacheable without cross-account data or accidental stale refreshes."
+        ],
+        [
+            "redis-eviction-1",
+            "Redis eviction",
+            "Diagnose why a recomputable lookup disappears while its TTL is positive."
+        ],
+        [
+            "cache-stampede-2",
+            "Cache stampede",
+            "Repair a timeline where a lock is present but two workers rebuild the same report."
+        ]
+    ],
+    "advanced": {
+        "What should you observe after a failing price write and then a successful one?": "The rollback preserves the old database and cache values. The commit stores the new price and evicts the old cache entry. A later read can refill from the database. Handle an eviction failure after commit separately."
+    },
+    "ready": [
+        "Move cache invalidation to a committed boundary and prove the rollback branch leaves the original cache entry intact.",
+        "What should you observe after a failing price write and then a successful one?",
+        "What remains if the process crashes after commit and before cache invalidation?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Move cache invalidation to a committed boundary and prove the rollback branch leaves the original cache entry intact.",
+            "label": "Cache invalidation after rollback in practice",
+            "walkthrough": [
+                "The initial version invalidates both times. The corrected version invalidates once, after a committed change.",
+                "A rejected transaction preserves the prior authoritative value. Its cache entry is still useful."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Why can this sequence leave the old profile cached?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A reader can refill a cached profile from the old committed row while a writer is still inside a transaction. The writer cleared the key immediately after starting the transaction.",
+            "walkthrough": [
+                "There is no second invalidation after the actual commit in this sequence.",
+                "Consider the alternative “The old row must already have been deleted”. The trace says the reader can still see the previous committed row.",
+                "When should the normal invalidation be triggered? After successful commit of the authoritative write. A rollback should not publish a change notification for the write."
+            ],
+            "expectedResult": "The reader refills from the previously committed version before the writer completes",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What provides a durable way to retry invalidation?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The intended post-commit work then survives a crash.",
+                "Consider the alternative “Use only a shorter lock timeout on the database”. It does not record the needed effect."
+            ],
+            "expectedResult": "Record an invalidation event in the same database transaction and process it with retries",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What remains if the process crashes after commit and before cache invalidation?",
+            "hint": "A rejected transaction preserves the prior authoritative value. Its cache entry is still useful.",
+            "answer": "The database can be current while the cached copy stays old Cross-system effects are not atomic in this design.",
+            "options": [
+                [
+                    "The database can be current while the cached copy stays old",
+                    true,
+                    "Cross-system effects are not atomic in this design."
+                ],
+                [
+                    "The database commit is automatically reversed",
+                    false,
+                    "Cache failure does not roll back a completed transaction."
+                ],
+                [
+                    "The in-memory callback is guaranteed to run in another process",
+                    false,
+                    "An in-memory callback has no durable handoff by itself."
+                ]
+            ],
+            "context": "A reader can refill a cached profile from the old committed row while a writer is still inside a transaction. The writer cleared the key immediately after starting the transaction."
+        },
+        {
+            "task": "A transaction updates a report then rolls back. What should the matching cache entry contain after rollback?",
+            "hint": "The intended post-commit work then survives a crash.",
+            "answer": "It should retain the prior committed value. Schedule invalidation after a successful commit and test that branch separately.",
+            "context": "A reader can refill a cached profile from the old committed row while a writer is still inside a transaction. The writer cleared the key immediately after starting the transaction."
+        }
+    ],
+    "points": [
+        "Invalidate after successful commit and consider versioned keys or a defined consistency strategy for concurrent readers.",
+        "Avoid populating cache from uncommitted state.",
+        "Analyze the stale-reader race, use suitable coordination where required and read authoritative data in critical flows; test rollback and concurrent repopulation."
+    ]
+}

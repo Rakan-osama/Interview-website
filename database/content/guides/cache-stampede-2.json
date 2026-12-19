@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QMCZW5GHZV0JJVYAVNQ",
+    "intro": "A stampede happens when many workers see the same cache miss and repeat expensive work. An atomic lock can let one worker rebuild a given key. After locking, check the cache again because another worker may already have filled it.",
+    "prerequisite": "Document the authoritative value, key scope and maximum tolerable age. Change the source while the key exists and observe when the next reader sees the change.",
+    "previous": [
+        "cache-keys-and-tenants-0",
+        "Review Cache keys and tenants"
+    ],
+    "related": [
+        [
+            "redis-eviction-1",
+            "Redis eviction",
+            "Diagnose why a recomputable lookup disappears while its TTL is positive."
+        ],
+        [
+            "cache-invalidation-after-rollback-4",
+            "Cache invalidation after rollback",
+            "Move cache invalidation to a committed boundary and prove the rollback branch leaves the original cache entry intact."
+        ],
+        [
+            "laravel-cache-exam",
+            "Laravel Caching Exam",
+            "Make account reports cacheable without cross-account data or accidental stale refreshes."
+        ]
+    ],
+    "advanced": {
+        "Why can two workers rebuild the same report even with a lock?": "Both observed the original miss, then acted on that stale observation after each acquired the lock. Recheck cache inside the critical section and rebuild only if still absent. Keep a bounded wait, lock lifetime and fallback policy.",
+        "Verification": "Write pseudocode for the critical path with a bounded wait. Return a fresh hit immediately. Otherwise try the shared key-specific lock with a bounded wait. After acquiring, recheck and rebuild only if still missing. On timeout apply the agreed fallback or controlled error."
+    },
+    "ready": [
+        "Repair a timeline where a lock is present but two workers rebuild the same report.",
+        "Why can two workers rebuild the same report even with a lock?",
+        "A rebuild can exceed the lease. What risk remains?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Repair a timeline where a lock is present but two workers rebuild the same report.",
+            "label": "Cache stampede in practice",
+            "walkthrough": [
+                "A rebuilds the report. B acquires the lock, sees the result from A, and returns without another expensive read.",
+                "The lock serializes access, but B is using a decision made outside the critical section."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which change addresses the repeated reload in this trace?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "On a four-worker deployment, a menu key expires during lunch peak. The application wraps database reload in an atomic lock, but the chronologically second contender repeats the reload after the first finishes.",
+            "walkthrough": [
+                "The first worker may have already set the fresh value.",
+                "Consider the alternative “Begin each reload in a background thread before taking the lock”. That starts duplicate work earlier.",
+                "Why should the lock store coordinate across the worker processes? Contenders must contend for the same lease. A process-local lock cannot serialize work across processes."
+            ],
+            "expectedResult": "Read the same cache key again after acquiring the lock",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "How does TTL jitter help after bulk warming many keys?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "This reduces coincident origin load from many keys.",
+                "Consider the alternative “It ensures each individual key has only one rebuilder”. Jitter does not coordinate concurrent callers for a single key."
+            ],
+            "expectedResult": "It spreads expirations for different keys over time",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "A rebuild can exceed the lease. What risk remains?",
+            "hint": "The lock serializes access, but B is using a decision made outside the critical section.",
+            "answer": "Another worker may acquire the lease while the first rebuild still runs The lock guarantee lasts for the lease duration.",
+            "options": [
+                [
+                    "Another worker may acquire the lease while the first rebuild still runs",
+                    true,
+                    "The lock guarantee lasts for the lease duration."
+                ],
+                [
+                    "Redis automatically extends every Laravel lock",
+                    false,
+                    "The given lease is finite."
+                ],
+                [
+                    "The cached menu must immediately disappear",
+                    false,
+                    "The cached value and lock lifetime are independent."
+                ]
+            ],
+            "context": "On a four-worker deployment, a menu key expires during lunch peak. The application wraps database reload in an atomic lock, but the chronologically second contender repeats the reload after the first finishes."
+        },
+        {
+            "task": "Worker A still builds a report when its cache lock expires. What observation would prove worker B performed duplicate work?",
+            "hint": "This reduces coincident origin load from many keys.",
+            "answer": "Correlate two rebuild starts for the same report with overlapping timestamps. Verify the lock lifetime and fencing or ownership rules under a slow build.",
+            "context": "On a four-worker deployment, a menu key expires during lunch peak. The application wraps database reload in an atomic lock, but the chronologically second contender repeats the reload after the first finishes."
+        }
+    ],
+    "points": [
+        "Use a bounded regeneration lock with a second cache check, or stale-while-revalidate when stale results are acceptable.",
+        "Add TTL jitter and protect the database with timeouts/admission limits.",
+        "Define fallback when locking or regeneration fails and measure database load under synchronized expiry."
+    ]
+}

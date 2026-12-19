@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34QMAJNF3P52JEPDZTXTV",
+    "intro": "A Redis expiration is a time limit on a key. Eviction is Redis making room under memory pressure, and its policy determines which keys are eligible. A cache reader should handle a miss even before its configured TTL.",
+    "prerequisite": "Document the authoritative value, key scope and maximum tolerable age. Change the source while the key exists and observe when the next reader sees the change.",
+    "previous": [
+        "cache-stampede-2",
+        "Review Cache stampede"
+    ],
+    "related": [
+        [
+            "cache-invalidation-after-rollback-4",
+            "Cache invalidation after rollback",
+            "Move cache invalidation to a committed boundary and prove the rollback branch leaves the original cache entry intact."
+        ],
+        [
+            "laravel-cache-exam",
+            "Laravel Caching Exam",
+            "Make account reports cacheable without cross-account data or accidental stale refreshes."
+        ],
+        [
+            "cache-stampede-2",
+            "Cache stampede",
+            "Repair a timeline where a lock is present but two workers rebuild the same report."
+        ]
+    ],
+    "advanced": {
+        "Why could a 15-minute catalogue cache disappear after five minutes when expirations did not rise?": "Eviction is plausible given the eviction counter and policy. Also check manual deletion, failover and namespace. Serve a bounded miss path from the authoritative store and monitor eviction, memory and hit rate.",
+        "Verification": "Explain how you would evaluate a switch to an allkeys eviction policy. Inventory the stored data and confirm all entries on that instance can safely disappear. Test memory pressure and measure hit rate, evictions, and origin load before rollout."
+    },
+    "ready": [
+        "Diagnose why a recomputable lookup disappears while its TTL is positive.",
+        "Why could a 15-minute catalogue cache disappear after five minutes when expirations did not rise?",
+        "Which operational signal helps distinguish eviction from normal TTL expiry?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Diagnose why a recomputable lookup disappears while its TTL is positive.",
+            "label": "Redis eviction in practice",
+            "walkthrough": [
+                "The key had about 600 seconds remaining by age. Eviction is consistent with this miss and the aggregate counters do not identify the individual key.",
+                "Treat `expired_keys` and `evicted_keys` as aggregate counters and reason about the observed time window."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which entries are eligible under this policy?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "The cache uses `volatile-lru`. Most keys have no TTL. Writes begin receiving memory-limit errors even though the instance contains many keys.",
+            "walkthrough": [
+                "Volatile policies select from keys with a TTL.",
+                "Consider the alternative “All keys ordered by last access”. That describes the allkeys variant.",
+                "Why might writes fail while thousands of keys exist? Most existing keys are ineligible and the eligible pool cannot free sufficient memory. The policy can run out of candidates."
+            ],
+            "expectedResult": "Keys with an expiration",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Why keep critical coordination data out of a disposable allkeys cache?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The cache memory policy changes available guarantees.",
+                "Consider the alternative “Coordination values are always larger than responses”. Size depends on the implementation."
+            ],
+            "expectedResult": "Eviction can remove coordination state before the application releases it",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which operational signal helps distinguish eviction from normal TTL expiry?",
+            "hint": "Treat `expired_keys` and `evicted_keys` as aggregate counters and reason about the observed time window.",
+            "answer": "Deltas for evicted_keys and expired_keys The counters track separate causes.",
+            "options": [
+                [
+                    "Deltas for evicted_keys and expired_keys",
+                    true,
+                    "The counters track separate causes."
+                ],
+                [
+                    "Mean network latency by itself",
+                    false,
+                    "Different incidents can produce similar latency."
+                ],
+                [
+                    "Key prefix length over time",
+                    false,
+                    "It gives no direct evidence of deletion causes."
+                ]
+            ],
+            "context": "The cache uses `volatile-lru`. Most keys have no TTL. Writes begin receiving memory-limit errors even though the instance contains many keys."
+        },
+        {
+            "task": "A cached value disappears while its TTL should still be positive. Which Redis signal would support an eviction explanation?",
+            "hint": "The cache memory policy changes available guarantees.",
+            "answer": "Check evicted_keys during the incident and compare memory usage with the configured maxmemory policy. TTL alone does not guarantee a cache entry stays present.",
+            "context": "The cache uses `volatile-lru`. Most keys have no TTL. Writes begin receiving memory-limit errors even though the instance contains many keys."
+        }
+    ],
+    "points": [
+        "Separate or configure workloads according to durability and eviction requirements.",
+        "Monitor memory and evictions, set appropriate TTLs and capacity, and do not use disposable cache as the sole source of truth.",
+        "Design lock-loss and session-loss behavior, test failure modes and consider separate instances for stronger isolation."
+    ]
+}

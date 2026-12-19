@@ -1,0 +1,90 @@
+{
+    "source": "supplemental:failed-job-replay-runbook",
+    "intro": "A failed job record describes the worker outcome. The remote system may already have accepted its work.",
+    "prerequisite": "Trace an attempt from dispatch to acknowledgment. Decide which effects survive a crash and which identifier distinguishes a retry from new work.",
+    "previous": [
+        "laravel-queues-exam",
+        "Review Laravel Queues Exam"
+    ],
+    "related": [
+        [
+            "laravel-queues-exam",
+            "Laravel Queues Exam",
+            "Prevent duplicate payroll exports after the queue retries an interrupted job."
+        ],
+        [
+            "queue-deployment-safety-5",
+            "Queue deployment safety",
+            "Teach a new worker to decode both retained version 1 and new version 2 message shapes."
+        ],
+        [
+            "chains-and-batches-1",
+            "Chains and batches",
+            "Choose the work structure for preparing source data, processing parts, and publishing a final result."
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "Record the recovery decision and monitor both duplicates and unresolved jobs."
+    },
+    "ready": [
+        "Use durable effects and provider evidence to decide whether replay is appropriate.",
+        "What evidence permits replay after a receipt job's final request timed out?",
+        "The provider is unavailable and the last send timed out. Is absence proven?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Use durable effects and provider evidence to decide whether replay is appropriate.",
+            "label": "Investigate a failed job before replay in practice",
+            "walkthrough": [
+                "Inspect the failed job, stable intent and attempt telemetry.",
+                "Resolve the cause and determine whether the external effect already occurred.",
+                "Replay only the affected operation under a documented recovery contract."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "Confirmed absence",
+            "purpose": "An authoritative lookup confirms the provider has no matching intent.",
+            "language": "text",
+            "content": "Check the stable operation ID before replay.",
+            "expectedResult": "Retry the original intent once the cause is resolved.",
+            "walkthrough": [
+                "Preserve the original identity to bound duplicate effects.",
+                "Check the stable operation ID before replay."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "Confirmed success",
+            "purpose": "An external receipt exists but the local status is pending.",
+            "language": "text",
+            "content": "Reconcile completed effects before sending again.",
+            "expectedResult": "Repair local state without a duplicate delivery.",
+            "walkthrough": [
+                "Compare recipient and payload identity with the original intent.",
+                "The provider is unavailable and the last send timed out. Is absence proven? No. Keep the operation pending and reconcile when reliable evidence is available."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "The provider is unavailable and the last send timed out. Is absence proven?",
+            "hint": "Record the recovery decision and monitor both duplicates and unresolved jobs.",
+            "answer": "No. Keep the operation pending and reconcile when reliable evidence is available."
+        },
+        {
+            "task": "What evidence permits replay after a receipt job's final request timed out?",
+            "hint": "Check the stable operation ID before replay.",
+            "answer": "Confirm the original result or use a provider guarantee that still covers an equivalent retry with the same operation identity."
+        }
+    ],
+    "points": [
+        "Check the stable operation ID before replay.",
+        "Reconcile completed effects before sending again.",
+        "Trace an attempt from dispatch to acknowledgment. Decide which effects survive a crash and which identifier distinguishes a retry from new work."
+    ]
+}

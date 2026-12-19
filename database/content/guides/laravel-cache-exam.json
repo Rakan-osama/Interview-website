@@ -1,0 +1,111 @@
+{
+    "source": "01M8WESVSQ1RVJQ21FEMDF0K35",
+    "intro": "Laravel’s cache keeps computed values for reuse. Cache keys must describe the value’s real inputs. Invalidation should follow committed changes, and a coordinated refresh avoids expensive work multiplying during a miss.",
+    "prerequisite": "Document the authoritative value, key scope and maximum tolerable age. Change the source while the key exists and observe when the next reader sees the change.",
+    "previous": [
+        "cache-invalidation-after-rollback-4",
+        "Review Cache invalidation after rollback"
+    ],
+    "related": [
+        [
+            "cache-invalidation-after-rollback-4",
+            "Cache invalidation after rollback",
+            "Move cache invalidation to a committed boundary and prove the rollback branch leaves the original cache entry intact."
+        ],
+        [
+            "redis-eviction-1",
+            "Redis eviction",
+            "Diagnose why a recomputable lookup disappears while its TTL is positive."
+        ],
+        [
+            "cache-stampede-2",
+            "Cache stampede",
+            "Repair a timeline where a lock is present but two workers rebuild the same report."
+        ]
+    ],
+    "advanced": {
+        "What two defects can let report data cross account boundaries or become stale after updates?": "A global key reuses data across accounts, and eviction before commit lets a reader refill with old data. Use account-scoped keys and a post-commit invalidation. Define a policy for in-flight refreshes and eviction failures.",
+        "Verification": "Specify the cache key and invalidation behavior for the purchased report. Build the key from organization, month, currency and cache schema version. Invalidate the matching variants after their durable inputs commit. Coordinate refresh with a shared lock or serve bounded stale data under the product policy."
+    },
+    "ready": [
+        "Make account reports cacheable without cross-account data or accidental stale refreshes.",
+        "What two defects can let report data cross account boundaries or become stale after updates?",
+        "Which setup coordinates regeneration on multiple app nodes?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Make account reports cacheable without cross-account data or accidental stale refreshes.",
+            "label": "Laravel Caching Exam in practice",
+            "walkthrough": [
+                "Each account gets its own result. A successful relevant write invalidates the right cache entry, and simultaneous misses coalesce to one regeneration where supported.",
+                "Invalidating before a commit can let another request refill the entry from older committed data."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which inputs must be distinguished by the cache key?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A purchased-report cache varies by organization, month and currency. Its key includes only month. During invalidation the old value can be recomputed by readers before the change commits.",
+            "walkthrough": [
+                "Results differ across these dimensions.",
+                "Consider the alternative “Month only because the table has an organization column.”. The cache lookup never sees that column.",
+                "What failure can follow deleting an entry before a transaction commits? Another request can repopulate it with the old committed state. The committed write and regeneration can race."
+            ],
+            "expectedResult": "Organization, month and currency, plus a version if representation changes.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should happen if the cache entry is evicted unexpectedly?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Cached values can disappear during normal operation.",
+                "Consider the alternative “Treat eviction as deletion of the purchase record.”. The cache does not own purchase state."
+            ],
+            "expectedResult": "The application should recover through the authoritative report source.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which setup coordinates regeneration on multiple app nodes?",
+            "hint": "Invalidating before a commit can let another request refill the entry from older committed data.",
+            "answer": "A shared atomic lock keyed by the affected report variant. Contenders agree on the same regeneration identity.",
+            "options": [
+                [
+                    "A shared atomic lock keyed by the affected report variant.",
+                    true,
+                    "Contenders agree on the same regeneration identity."
+                ],
+                [
+                    "A process-local boolean guard.",
+                    false,
+                    "Other nodes cannot see it."
+                ],
+                [
+                    "A lock scoped only to one request ID.",
+                    false,
+                    "Different requests would use different locks."
+                ]
+            ],
+            "context": "A purchased-report cache varies by organization, month and currency. Its key includes only month. During invalidation the old value can be recomputed by readers before the change commits."
+        },
+        {
+            "task": "How would you test isolation and expiry without relying on requests arriving by chance?",
+            "hint": "Cached values can disappear during normal operation.",
+            "answer": "Seed different expected results for two organizations and currencies. Force expiry for one variant and coordinate several simultaneous requests, observing correct results, lock behavior and regeneration count.",
+            "context": "A purchased-report cache varies by organization, month and currency. Its key includes only month. During invalidation the old value can be recomputed by readers before the change commits."
+        }
+    ],
+    "points": [
+        "The identifier for a specific computed representation and its inputs.",
+        "Removing a previously cached value when it should be computed again.",
+        "Many callers independently regenerate the same expired or missing entry."
+    ]
+}

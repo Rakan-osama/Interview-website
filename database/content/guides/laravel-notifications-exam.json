@@ -1,0 +1,101 @@
+{
+    "source": "01M8WESVR5TCP06VRJ70AFZJ38",
+    "intro": "A Laravel notification decides which channels to use for a recipient and how each channel represents the message. Queued delivery may occur later, so choose when preferences and timing are evaluated.",
+    "prerequisite": "Identify the recipient, delivery channel and preference check. Test a suppressed notification as well as a successful delivery.",
+    "previous": [
+        "queued-notifications-2",
+        "Review Queued notifications"
+    ],
+    "related": [
+        [
+            "queued-notifications-2",
+            "Queued notifications",
+            "Diagnose a duplicated booking email after the provider accepted the first attempt."
+        ]
+    ],
+    "advanced": {
+        "How do you avoid abandoned checkouts generating receipts and respect channel selections?": "Tie dispatch to commit and select approved channels using the recipient's current policy. When a guarantee includes delivery after a process crash, persist the intent transactionally.",
+        "Verification": "Describe how queued delivery honors an opt-out that occurred after dispatch. Load the applicable preferences when sending and apply a channel-specific eligibility guard before the mail transport. Preserve the permitted in-app channel and record the skipped channel according to the delivery policy."
+    },
+    "ready": [
+        "Deliver a receipt only on permitted channels after its order has committed.",
+        "How do you avoid abandoned checkouts generating receipts and respect channel selections?",
+        "What should a channel selection test cover after email opt-out?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Deliver a receipt only on permitted channels after its order has committed.",
+            "label": "Laravel Notifications Exam in practice",
+            "walkthrough": [
+                "The database notification records a committed receipt. Email is sent only for an opted-in recipient under the fixture’s policy.",
+                "A queued notification is a delivery intention. Its outward action must still honor the chosen channel and timing rules."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Where must the latest preference be enforced for this rule?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A customer requests shipment updates first over email and in-app. Their preference changes before a queued update runs. The product rule says current opt-out prevents email even for queued updates.",
+            "walkthrough": [
+                "A job can outlive the preference observed during dispatch.",
+                "Consider the alternative “Only at account registration.”. Preferences can change afterward.",
+                "Which method declares Laravel notification channels for the recipient? via($notifiable). It returns the channels the notification should use."
+            ],
+            "expectedResult": "At delivery time in the queued notification path.",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What is not established by an isolated test using Notification::fake?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The fake captures application intent.",
+                "Consider the alternative “Which notification class the application intended to send.”. That can be asserted from the fake."
+            ],
+            "expectedResult": "The real provider delivered a message to the inbox.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What should a channel selection test cover after email opt-out?",
+            "hint": "A queued notification is a delivery intention. Its outward action must still honor the chosen channel and timing rules.",
+            "answer": "In-app remains eligible and email is omitted or skipped by the delivery policy. The outcomes differ for the two channels.",
+            "options": [
+                [
+                    "In-app remains eligible and email is omitted or skipped by the delivery policy.",
+                    true,
+                    "The outcomes differ for the two channels."
+                ],
+                [
+                    "Both channels disappear regardless of stated preference.",
+                    false,
+                    "That removes an eligible channel."
+                ],
+                [
+                    "A successful HTTP response when preferences were saved is enough.",
+                    false,
+                    "It does not observe what actually gets sent."
+                ]
+            ],
+            "context": "A customer requests shipment updates first over email and in-app. Their preference changes before a queued update runs. The product rule says current opt-out prevents email even for queued updates."
+        },
+        {
+            "task": "How would you test the race between a preference change and a queued send?",
+            "hint": "The fake captures application intent.",
+            "answer": "Queue a notification for an opted-in recipient, save opt-out before consuming the job, and assert email transport gets no request while the allowed in-app effect still occurs. Test a control with preferences unchanged.",
+            "context": "A customer requests shipment updates first over email and in-app. Their preference changes before a queued update runs. The product rule says current opt-out prevents email even for queued updates."
+        }
+    ],
+    "points": [
+        "The recipient whose identity, route, and policy inform notification delivery.",
+        "An output mechanism such as mail or database storage.",
+        "A rule checked before a message is sent through a particular channel."
+    ]
+}

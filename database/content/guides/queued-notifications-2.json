@@ -1,0 +1,97 @@
+{
+    "source": "01M7K34QMW6FRRRP3Y87J0C7P8",
+    "intro": "Queuing puts notification delivery outside the HTTP request. A retry can run a delivery attempt again, so decide what counts as one logical notification and how the delivery channel handles duplicate attempts.",
+    "prerequisite": "Identify the recipient, delivery channel and preference check. Test a suppressed notification as well as a successful delivery.",
+    "related": [
+        [
+            "laravel-notifications-exam",
+            "Laravel Notifications Exam",
+            "Deliver a receipt only on permitted channels after its order has committed."
+        ]
+    ],
+    "advanced": {
+        "What key should attempt 2 use after attempt 1 timed out following provider acceptance?": "Use the stable key derived for the same booking notification intent, while covered by provider policy. Correlate status and suppress a fresh independent submission when outcome remains unknown.",
+        "Verification": "Describe how you would handle a retry after an uncertain outcome. Reuse the stored delivery identity within the provider’s supported window. If that window expires and no delivery status can be confirmed, follow the product policy for duplicate risk and record the uncertainty."
+    },
+    "ready": [
+        "Diagnose a duplicated booking email after the provider accepted the first attempt.",
+        "What key should attempt 2 use after attempt 1 timed out following provider acceptance?",
+        "When should the receipt be enqueued?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Diagnose a duplicated booking email after the provider accepted the first attempt.",
+            "label": "Queued notifications in practice",
+            "walkthrough": [
+                "Within the provider’s supported window, retry uses the same delivery identity and does not send a second logical message.",
+                "A worker timeout does not classify delivery as accepted or rejected."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which fields belong in a delivery identity?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A billing system emails a receipt and records a database notification for each finalized payment. The mail worker retries after timing out. The two channels maintain independent outcomes.",
+            "walkthrough": [
+                "One event can produce several legitimate deliveries.",
+                "Consider the alternative “Worker process ID and start time”. These change on a retry.",
+                "Which behavior does a queue timeout establish? The worker did not confirm the result in the allowed time. The provider might already have accepted delivery."
+            ],
+            "expectedResult": "Event, recipient, and channel",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test catches per-attempt key generation?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A retry should reuse the original identity.",
+                "Consider the alternative “Assert the worker logs its process ID”. That does not verify delivery identity."
+            ],
+            "expectedResult": "Compare the provider keys for two attempts of the same logical delivery",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "When should the receipt be enqueued?",
+            "hint": "A worker timeout does not classify delivery as accepted or rejected.",
+            "answer": "After the payment transaction successfully commits The notification should represent a finalized payment.",
+            "options": [
+                [
+                    "After the payment transaction successfully commits",
+                    true,
+                    "The notification should represent a finalized payment."
+                ],
+                [
+                    "Before inserting the payment record",
+                    false,
+                    "The worker could notify for a payment that never commits."
+                ],
+                [
+                    "After the next unrelated payment",
+                    false,
+                    "That introduces a dependency unrelated to this receipt."
+                ]
+            ],
+            "context": "A billing system emails a receipt and records a database notification for each finalized payment. The mail worker retries after timing out. The two channels maintain independent outcomes."
+        },
+        {
+            "task": "The provider accepts an email but the job misses its response and retries. What identifier should connect the two delivery attempts?",
+            "hint": "A retry should reuse the original identity.",
+            "answer": "Use the stable logical notification identity, with provider idempotency or reconciliation where available. A new random identity makes a retry look like a new send.",
+            "context": "A billing system emails a receipt and records a database notification for each finalized payment. The mail worker retries after timing out. The two channels maintain independent outcomes."
+        }
+    ],
+    "points": [
+        "Commit checkout first and dispatch a queued notification after commit, using an outbox when durable delivery is required.",
+        "Make notification effects idempotent where needed, define retry/failure visibility and avoid sending secrets in logs.",
+        "Test the notification contract and separately test transport failure handling."
+    ]
+}
