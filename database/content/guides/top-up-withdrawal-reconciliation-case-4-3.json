@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R6ATH94J9JS6RQCX8GV",
+    "intro": "A top-up chargeback is a new external event. Preserve the original funding and any later spending as facts. Record dispute and later financial adjustment under an approved recovery, receivable, or loss policy.",
+    "prerequisite": "Compare external settlement evidence against internal ledger entries using the same reference, currency and cutoff. Keep unmatched amounts visible until reconciled.",
+    "previous": [
+        "top-up-withdrawal-reconciliation-case-3-2",
+        "Review Classify matched, pending, and exceptional payout details in a synthetic feed"
+    ],
+    "related": [
+        [
+            "top-up-withdrawal-reconciliation-case-5-4",
+            "Review a manual correction after its amount changes following approval",
+            ""
+        ],
+        [
+            "top-up-withdrawal-reconciliation-case-3-2",
+            "Classify matched, pending, and exceptional payout details in a synthetic feed",
+            ""
+        ],
+        [
+            "top-up-withdrawal-reconciliation-case-2-1",
+            "Resolve an uncertain bank transfer without prematurely restoring spendable funds",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Should a processor silently subtract a disputed top-up from a now-empty wallet?": "No. Reconcile the provider debit and open a recovery case under the ledger and risk policy. Keep the original funding and transfer entries intact. Use a separate authorized posting for any recovery.",
+        "Verification": "Explain why the chargeback is not a rewrite of the funding journal. The funding and spending happened and remain historical facts. The later external debit is separate, linked, verified and applied using the approved recovery or loss policy."
+    },
+    "ready": [
+        "Document a chargeback whose entire source wallet balance has already been spent.",
+        "Should a processor silently subtract a disputed top-up from a now-empty wallet?",
+        "If the dispute is won after a provider debit, what happens?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Document a chargeback whose entire source wallet balance has already been spent.",
+            "label": "The original case",
+            "walkthrough": [
+                "Original funding and spending stay intact. One auditable dispute case records the external effect and uses the approved allocation or recovery policy.",
+                "Historical spending being legitimate at the time does not remove the need to account for the later external reversal."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What belongs in the first durable response?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A chargeback arrives for an old 100 top-up. Its current wallet balance is 20. The dispute may later be won. The platform has an approved review policy and requires immutable history.",
+            "walkthrough": [
+                "It supports verification and approved next steps.",
+                "Consider the alternative “A rewritten original top-up with value 20”. That changes historic funding evidence.",
+                "How should the provider’s actual debit be represented? As a distinct verified financial event under the accounting policy. It needs accounting independent of the old transaction."
+            ],
+            "expectedResult": "An auditable case tied to the original funding and provider dispute",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which guard avoids duplicate case or journal effects on replay?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Repeated delivery can map to one business event.",
+                "Consider the alternative “Check only whether the original top-up exists”. It exists for both first delivery and replays."
+            ],
+            "expectedResult": "Uniqueness tied to provider dispute and semantic transition or effect",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "If the dispute is won after a provider debit, what happens?",
+            "hint": "Historical spending being legitimate at the time does not remove the need to account for the later external reversal.",
+            "answer": "Record the verified restoration as a separate linked outcome It preserves the observed sequence and exact reversal.",
+            "options": [
+                [
+                    "Record the verified restoration as a separate linked outcome",
+                    true,
+                    "It preserves the observed sequence and exact reversal."
+                ],
+                [
+                    "Assume no event ever occurred and delete the case",
+                    false,
+                    "The audit trail would be lost."
+                ],
+                [
+                    "Restore all prior customer balances unconditionally",
+                    false,
+                    "Only approved and verified effects should post."
+                ]
+            ],
+            "context": "A chargeback arrives for an old 100 top-up. Its current wallet balance is 20. The dispute may later be won. The platform has an approved review policy and requires immutable history."
+        },
+        {
+            "task": "A chargeback arrives after the source wallet spent its entire balance. What record should preserve the financial obligation?",
+            "hint": "Repeated delivery can map to one business event.",
+            "answer": "Post a linked chargeback and the corresponding debt, receivable, or loss under the financial policy.",
+            "context": "A chargeback arrives for an old 100 top-up. Its current wallet balance is 20. The dispute may later be won. The platform has an approved review policy and requires immutable history."
+        }
+    ],
+    "points": [
+        "Preserve the original funding journal.",
+        "Open a linked dispute or recovery case.",
+        "Apply documented loss or receivable policy."
+    ]
+}

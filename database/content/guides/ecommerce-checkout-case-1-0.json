@@ -1,0 +1,107 @@
+{
+    "source": "01M7K34R6KQS9N4C6NYMG6HZMY",
+    "intro": "An all-or-nothing checkout accepts an authoritative quote and reserves the required items as one local transaction. If a line fails, every provisional allocation in that transaction rolls back. Partial fulfillment needs its own explicit consent and pricing policy.",
+    "prerequisite": "Identify the transition at which price, stock and payment become commitments. For each failure determine which reservations must be released.",
+    "related": [
+        [
+            "ecommerce-checkout-case-2-1",
+            "Stop a payment from recalculating its accepted order total using a newer catalog price",
+            ""
+        ],
+        [
+            "ecommerce-checkout-case-3-2",
+            "Protect the final coupon while supporting customer retries and reservation expiry",
+            ""
+        ],
+        [
+            "ecommerce-checkout-case-4-3",
+            "Resolve a paid checkout after its only stock reservation has expired",
+            ""
+        ]
+    ],
+    "advanced": {
+        "What should happen when one line of a three-line accepted quote is unavailable?": "Reject the entire allocation and roll back any earlier decrements. Do not charge or persist a partial confirmed order. Test one unavailable middle line and concurrent overlapping attempts.",
+        "Verification": "Write the transaction sequence for checkout acceptance. Validate authoritative quote version, lock needed SKUs in stable order, check all quantities and commit the full local reservation and order snapshot together. Fail the group if a required item is unavailable."
+    },
+    "ready": [
+        "Review checkout for three items where the middle item sells out.",
+        "What should happen when one line of a three-line accepted quote is unavailable?",
+        "Under the stated policy, when can payment workflow begin?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Review checkout for three items where the middle item sells out.",
+            "label": "The original case",
+            "walkthrough": [
+                "No durable reservation or payment initiation remains after discovering SKU 21 is unavailable. The accepted prices remain traceable to Q9.",
+                "All-or-nothing refers to committed effects, even when the failing line is not the first one processed."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What should the committed inventory result be?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A cart requests inventory for SKUs A, B, and C. The store explicitly requires all items before payment. B becomes unavailable after the quote but before the reservation transaction.",
+            "walkthrough": [
+                "The all-or-nothing contract rolls back allocations for A and C too.",
+                "Consider the alternative “Keep A and C held indefinitely because only B failed”. That would leave allocations outside the contract.",
+                "Why choose a stable ordering of SKU locks? Competing carts acquire overlapping guards in a consistent order. This reduces deadlocks from reversed acquisition order."
+            ],
+            "expectedResult": "No reservations from this checkout remain",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What needs explicit agreement to permit partial fulfillment later?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Removing lines can change the accepted purchase contract.",
+                "Consider the alternative “Only the sorting order of SKU identifiers”. Order changes do not define the financial or user outcome."
+            ],
+            "expectedResult": "What items, price, tax, payment, and consent apply to the partial order",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Under the stated policy, when can payment workflow begin?",
+            "hint": "All-or-nothing refers to committed effects, even when the failing line is not the first one processed.",
+            "answer": "After the accepted order and all required inventory reservations durably commit Otherwise payment may outlive a rejected checkout.",
+            "options": [
+                [
+                    "After the accepted order and all required inventory reservations durably commit",
+                    true,
+                    "Otherwise payment may outlive a rejected checkout."
+                ],
+                [
+                    "After A alone reserves successfully",
+                    false,
+                    "The remaining required lines may fail."
+                ],
+                [
+                    "Whenever the user opens checkout",
+                    false,
+                    "The order and stock are not yet accepted."
+                ]
+            ],
+            "context": "A cart requests inventory for SKUs A, B, and C. The store explicitly requires all items before payment. B becomes unavailable after the quote but before the reservation transaction."
+        },
+        {
+            "task": "Item B sells out while reserving items A, B, and C in an all-or-nothing checkout. What payment and reservation effects should the test expect?",
+            "hint": "Removing lines can change the accepted purchase contract.",
+            "answer": "No payment and no active reservations from the failed attempt.",
+            "context": "A cart requests inventory for SKUs A, B, and C. The store explicitly requires all items before payment. B becomes unavailable after the quote but before the reservation transaction."
+        }
+    ],
+    "points": [
+        "Use server quote and immutable accepted snapshot.",
+        "Guard all SKU reservations in stable order.",
+        "Rollback local reservations if one SKU fails."
+    ]
+}

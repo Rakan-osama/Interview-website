@@ -1,0 +1,114 @@
+{
+    "source": "01M7K34R77KQEZ2Q61DC00SVGN",
+    "intro": "A refund budget counts both confirmed refunds and unresolved reservations. When a refund remains pending, it already occupies part of the available budget. Claim new amounts atomically so requests cannot both act on the same remaining balance.",
+    "prerequisite": "Trace the remaining refundable amount after earlier returns and active disputes. Check how a repeated notification affects that balance.",
+    "related": [
+        [
+            "refunds-returns-shipping-disputes-case-2-1",
+            "Separate refund and inventory decisions for two returned items",
+            ""
+        ],
+        [
+            "refunds-returns-shipping-disputes-case-3-2",
+            "Calculate a return from the original snapshot after the live catalog has changed",
+            ""
+        ],
+        [
+            "refunds-returns-shipping-disputes-case-4-3",
+            "Handle a lost response from the provider after executing a requested refund",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Why must a request for 25 be rejected when captured is 100, refunded 30 and pending 50?": "Only 20 remain. Validate a positive request against that amount, reserve it before contacting the provider and keep the reservation while the outcome is uncertain."
+    },
+    "ready": [
+        "Reject a second refund that would exceed the remaining captured amount.",
+        "Why must a request for 25 be rejected when captured is 100, refunded 30 and pending 50?",
+        "When may a reservation be released for a failed provider refund?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Reject a second refund that would exceed the remaining captured amount.",
+            "label": "The original case",
+            "walkthrough": [
+                "The initial version permits a 25-unit refund. The corrected version rejects it, allows an exact 20-unit refund with clean state, and then denies more.",
+                "The amount a new operation may claim is smaller than capture minus confirmed refunds."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "How much can be reserved before the two requests?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A charge captured 160. Settled refunds total 45 and unresolved reserved refunds total 75. Two valid 30-unit requests arrive from separate workflows.",
+            "walkthrough": [
+                "Subtract both 45 and 75 from 160.",
+                "Consider the alternative “115”. That disregards pending reservations.",
+                "How many of the two requests can be accepted? One; it leaves 10 still available. The atomic budget prevents two claims of 30 against 40."
+            ],
+            "expectedResult": "40",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which regression distinguishes the budget guard from duplicate detection?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Distinct IDs can each be legitimate yet contend for the same capture.",
+                "Consider the alternative “Replay the same key twice against ample budget”. That mainly covers idempotency."
+            ],
+            "expectedResult": "Race two distinct refund identities with combined request above the remaining budget",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 6. Reject a second refund that would exceed the remaining captured amount.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction reserve(array &$state, int $amount): bool\n{\n    if (false /* replace this condition */) {\n        return false;\n    }\n    $state['pending'] += $amount;\n\n    return true;\n}\n\n$state = ['captured' => 100, 'refunded' => 30, 'pending' => 50];\nforeach ([25, 20, 1] as $amount) {\n    echo json_encode([reserve($state, $amount), $state['pending']]), PHP_EOL;\n}\n",
+            "expected": "[false,50]\n[true,70]\n[false,70]",
+            "hint": "The amount a new operation may claim is smaller than capture minus confirmed refunds.",
+            "answer": "The original condition is $amount < 1 || $amount > $state['captured'] - $state['refunded'] - $state['pending']. The initial version permits a 25-unit refund. The corrected version rejects it, allows an exact 20-unit refund with clean state, and then denies more.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction reserve(array &$state, int $amount): bool\n{\n    if ($amount < 1 || $amount > $state['captured'] - $state['refunded'] - $state['pending']) {\n        return false;\n    }\n    $state['pending'] += $amount;\n\n    return true;\n}\n\n$state = ['captured' => 100, 'refunded' => 30, 'pending' => 50];\nforeach ([25, 20, 1] as $amount) {\n    echo json_encode([reserve($state, $amount), $state['pending']]), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "When may a reservation be released for a failed provider refund?",
+            "hint": "The amount a new operation may claim is smaller than capture minus confirmed refunds.",
+            "answer": "After verified failure under the provider and application policy A timeout alone does not establish failure.",
+            "options": [
+                [
+                    "After verified failure under the provider and application policy",
+                    true,
+                    "A timeout alone does not establish failure."
+                ],
+                [
+                    "Immediately after a response timeout",
+                    false,
+                    "The provider may have executed the refund."
+                ],
+                [
+                    "Only after adding the amount to settled refunds",
+                    false,
+                    "A confirmed failure does not count as a completed refund."
+                ]
+            ],
+            "context": "A charge captured 160. Settled refunds total 45 and unresolved reserved refunds total 75. Two valid 30-unit requests arrive from separate workflows."
+        },
+        {
+            "task": "A capture is 70 units and 45 have already been refunded. A new refund requests 30. What should happen?",
+            "hint": "Distinct IDs can each be legitimate yet contend for the same capture.",
+            "answer": "Reject it because only 25 units remain refundable.",
+            "context": "A charge captured 160. Settled refunds total 45 and unresolved reserved refunds total 75. Two valid 30-unit requests arrive from separate workflows."
+        }
+    ],
+    "points": [
+        "Only 20 remains under this reservation policy.",
+        "Include pending reserved refunds in the budget.",
+        "Claim the next amount atomically."
+    ]
+}

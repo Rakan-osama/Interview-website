@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R72MEEHTY6AF9S0800B",
+    "intro": "A checkout coordinates several lifecycles. A cart is editable, an accepted order snapshot is historical, a reservation affects availability, shipment records stock movement, and payment and coupon effects have their own identities and terminal states.",
+    "prerequisite": "Identify the transition at which price, stock and payment become commitments. For each failure determine which reservations must be released.",
+    "previous": [
+        "ecommerce-checkout-case-4-3",
+        "Review Resolve a paid checkout after its only stock reservation has expired"
+    ],
+    "related": [
+        [
+            "ecommerce-checkout-case-4-3",
+            "Resolve a paid checkout after its only stock reservation has expired",
+            ""
+        ],
+        [
+            "ecommerce-checkout-case-3-2",
+            "Protect the final coupon while supporting customer retries and reservation expiry",
+            ""
+        ],
+        [
+            "ecommerce-checkout-case-2-1",
+            "Stop a payment from recalculating its accepted order total using a newer catalog price",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Why is a single paid flag insufficient for deciding whether an order can ship?": "A captured payment need not have valid stock. An accepted order has its own price snapshot, while promotion and fulfillment have separate lifecycles. Check the needed state combination and make retries idempotent.",
+        "Verification": "Draw the state owners for one paid but blocked order. The order preserves its accepted snapshot, Payments owns the verified capture, Inventory owns the active hold, Fulfillment records address block, and Promotions keeps the coupon reserved until the defined event."
+    },
+    "ready": [
+        "Separate five states currently compressed into a single `paid` flag.",
+        "Why is a single paid flag insufficient for deciding whether an order can ship?",
+        "What does active reservation describe?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Separate five states currently compressed into a single `paid` flag.",
+            "label": "The original case",
+            "walkthrough": [
+                "The model can display paid, reserved stock, not shipped, and coupon held simultaneously without conflating those outcomes.",
+                "Ask what one system fact a status should assert and who can verify it."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which status pair should the application be able to express?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "An order has a verified capture and an active stock reservation. An address issue blocks shipment. The promotion policy consumes a coupon only after fulfillment begins.",
+            "walkthrough": [
+                "Payment and fulfillment describe distinct lifecycle facts.",
+                "Consider the alternative “Shipment complete because capture succeeded”. That incorrectly infers fulfillment from payment.",
+                "Where should the accepted charge amount come from? The immutable order snapshot attached to the accepted checkout. Later edits and pricing do not alter the transaction facts."
+            ],
+            "expectedResult": "Payment captured and shipment blocked",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "When does the coupon consume under the stated policy?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Its reserved state persists until that event or other policy outcome.",
+                "Consider the alternative “Immediately at capture in every model”. This scenario defines a different trigger."
+            ],
+            "expectedResult": "At the specified fulfillment transition",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What does active reservation describe?",
+            "hint": "Ask what one system fact a status should assert and who can verify it.",
+            "answer": "Stock is allocated according to its hold policy It does not show physical shipment has occurred.",
+            "options": [
+                [
+                    "Stock is allocated according to its hold policy",
+                    true,
+                    "It does not show physical shipment has occurred."
+                ],
+                [
+                    "Stock has definitely left the warehouse",
+                    false,
+                    "Shipment has its own state and evidence."
+                ],
+                [
+                    "The payment has been reversed",
+                    false,
+                    "Financial status is independent."
+                ]
+            ],
+            "context": "An order has a verified capture and an active stock reservation. An address issue blocks shipment. The promotion policy consumes a coupon only after fulfillment begins."
+        },
+        {
+            "task": "Payment is captured but no shipment is created. What two states should the order expose?",
+            "hint": "Its reserved state persists until that event or other policy outcome.",
+            "answer": "Payment captured and fulfillment pending. They represent independent progress.",
+            "context": "An order has a verified capture and an active stock reservation. An address issue blocks shipment. The promotion policy consumes a coupon only after fulfillment begins."
+        }
+    ],
+    "points": [
+        "Cart and accepted order snapshot.",
+        "Stock reservation and shipment movement.",
+        "Payment and fulfillment outcomes."
+    ]
+}

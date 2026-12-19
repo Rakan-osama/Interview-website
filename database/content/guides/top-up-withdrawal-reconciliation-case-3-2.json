@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34R677M856ZQS6NK3PXP0",
+    "intro": "Reconciliation compares independent records using a stable operation identity and comparable units. Gross amount, net amount, fees, currency, status, and reporting cutoff can differ for legitimate reasons that need explicit handling.",
+    "prerequisite": "Compare external settlement evidence against internal ledger entries using the same reference, currency and cutoff. Keep unmatched amounts visible until reconciled.",
+    "previous": [
+        "top-up-withdrawal-reconciliation-case-2-1",
+        "Review Resolve an uncertain bank transfer without prematurely restoring spendable funds"
+    ],
+    "related": [
+        [
+            "top-up-withdrawal-reconciliation-case-4-3",
+            "Document a chargeback whose entire source wallet balance has already been spent",
+            ""
+        ],
+        [
+            "top-up-withdrawal-reconciliation-case-5-4",
+            "Review a manual correction after its amount changes following approval",
+            ""
+        ],
+        [
+            "top-up-withdrawal-reconciliation-case-2-1",
+            "Resolve an uncertain bank transfer without prematurely restoring spendable funds",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Why does local gross 4,000 differ from net 3,900 on a matched payout?": "The documented fee is 100. Reconcile gross as net plus fee in this fixture. An absent record stays pending, and a settled record with conflicting totals or currency is exceptional."
+    },
+    "ready": [
+        "Classify matched, pending, and exceptional payout details in a synthetic feed.",
+        "Why does local gross 4,000 differ from net 3,900 on a matched payout?",
+        "What if the provider row has EUR with the same number of minor units?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Classify matched, pending, and exceptional payout details in a synthetic feed.",
+            "label": "The original case",
+            "walkthrough": [
+                "The initial version flags a valid report that presents net after fees. The corrected version matches it and still flags true discrepancies.",
+                "An allowed fee changes the reported net, which is different from a bad gross amount."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which outcome fits P8 under the stated fee convention?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "The local operation P8 has a gross payout of USD 7,000 minor units. Its provider record says USD 6,850 net, 150 fees and settled. P9 is still absent at the first reporting cutoff.",
+            "walkthrough": [
+                "6,850 plus 150 equals 7,000 in the same currency.",
+                "Consider the alternative “Flag a 150-unit shortfall by comparing gross with net directly”. That treats the known fee as an unexplained difference.",
+                "How should the first missing P9 report be treated? Apply the defined cutoff and aging policy before declaring a mismatch or failure. The feed may not cover its final state yet."
+            ],
+            "expectedResult": "Match gross to net plus fees after matching ID and currency",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which evidence should persist for exceptions?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It supports replay, investigation and closure.",
+                "Consider the alternative “Only the aggregate difference for the whole day”. Individual discrepant operations can cancel each other."
+            ],
+            "expectedResult": "Stable IDs, amounts, currencies, statuses, cutoff context and resolution ownership",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 6. Classify matched, pending, and exceptional payout details in a synthetic feed.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction classify(array $local, ?array $provider): string\n{\n    if (false /* replace this condition */) {\n        return 'Pending';\n    }\n\n    return $provider['currency'] === $local['currency']\n        && $provider['net'] + $provider['fee'] === $local['gross'] ? 'Matched' : 'Mismatch';\n}\n\n$local = ['currency' => 'USD', 'gross' => 4000];\n$settled = ['status' => 'settled', 'currency' => 'USD', 'net' => 3900, 'fee' => 100];\nforeach ([$settled, null, array_replace($settled, ['currency' => 'EUR']), array_replace($settled, ['fee' => 99])] as $row) {\n    echo classify($local, $row), PHP_EOL;\n}\n",
+            "expected": "Matched\nPending\nMismatch\nMismatch",
+            "hint": "An allowed fee changes the reported net, which is different from a bad gross amount.",
+            "answer": "The original condition is $provider === null || $provider['status'] !== 'settled'. The initial version flags a valid report that presents net after fees. The corrected version matches it and still flags true discrepancies.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction classify(array $local, ?array $provider): string\n{\n    if ($provider === null || $provider['status'] !== 'settled') {\n        return 'Pending';\n    }\n\n    return $provider['currency'] === $local['currency']\n        && $provider['net'] + $provider['fee'] === $local['gross'] ? 'Matched' : 'Mismatch';\n}\n\n$local = ['currency' => 'USD', 'gross' => 4000];\n$settled = ['status' => 'settled', 'currency' => 'USD', 'net' => 3900, 'fee' => 100];\nforeach ([$settled, null, array_replace($settled, ['currency' => 'EUR']), array_replace($settled, ['fee' => 99])] as $row) {\n    echo classify($local, $row), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "What if the provider row has EUR with the same number of minor units?",
+            "hint": "An allowed fee changes the reported net, which is different from a bad gross amount.",
+            "answer": "Raise a currency mismatch under the stated USD expectation Equal numbers are not equivalent across currencies.",
+            "options": [
+                [
+                    "Raise a currency mismatch under the stated USD expectation",
+                    true,
+                    "Equal numbers are not equivalent across currencies."
+                ],
+                [
+                    "Accept because the amount fields total correctly",
+                    false,
+                    "The units differ."
+                ],
+                [
+                    "Convert at a market rate and silently accept",
+                    false,
+                    "No such conversion is part of the reconciliation contract."
+                ]
+            ],
+            "context": "The local operation P8 has a gross payout of USD 7,000 minor units. Its provider record says USD 6,850 net, 150 fees and settled. P9 is still absent at the first reporting cutoff."
+        },
+        {
+            "task": "A payout expected 80 units, but the feed matches its reference with 75. Should it auto-match as settled?",
+            "hint": "It supports replay, investigation and closure.",
+            "answer": "No. Route it to reconciliation as an amount mismatch.",
+            "context": "The local operation P8 has a gross payout of USD 7,000 minor units. Its provider record says USD 6,850 net, 150 fees and settled. P9 is still absent at the first reporting cutoff."
+        }
+    ],
+    "points": [
+        "Local and external operation identities.",
+        "Amount and currency.",
+        "State, fees and gross-net differences."
+    ]
+}

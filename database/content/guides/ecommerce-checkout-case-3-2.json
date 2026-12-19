@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R6VXC9AXNQPVND7JX9K",
+    "intro": "Coupon eligibility and global capacity are separate guards. When one redemption slot remains, use an atomic allocation. If the coupon may be held before purchase, give that hold and its later consume or release a guarded state transition.",
+    "prerequisite": "Identify the transition at which price, stock and payment become commitments. For each failure determine which reservations must be released.",
+    "previous": [
+        "ecommerce-checkout-case-2-1",
+        "Review Stop a payment from recalculating its accepted order total using a newer catalog price"
+    ],
+    "related": [
+        [
+            "ecommerce-checkout-case-4-3",
+            "Resolve a paid checkout after its only stock reservation has expired",
+            ""
+        ],
+        [
+            "ecommerce-checkout-case-5-4",
+            "Separate five states currently compressed into a single `paid` flag",
+            ""
+        ],
+        [
+            "ecommerce-checkout-case-2-1",
+            "Stop a payment from recalculating its accepted order total using a newer catalog price",
+            ""
+        ]
+    ],
+    "advanced": {
+        "How do two eligible accounts compete safely for the last coupon?": "Make a guarded change to shared capacity and keep one active claim per eligible customer. Reuse the stored attempt on retry. Release only a still-held expired claim while guarding against simultaneous consumption.",
+        "Verification": "Write briefly how eligibility, quota and per-customer limits are enforced. Validate applicability, atomically claim within the global limit, and use a customer-scoped unique reservation or redemption identity. Handle transitions and replays under their guarded durable states."
+    },
+    "ready": [
+        "Protect the final coupon while supporting customer retries and reservation expiry.",
+        "How do two eligible accounts compete safely for the last coupon?",
+        "What guard should expiry and payment completion share?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Protect the final coupon while supporting customer retries and reservation expiry.",
+            "label": "The original case",
+            "walkthrough": [
+                "At most one new holder wins. Replays do not use new slots, and terminal transitions count the same allocation once.",
+                "Eligibility answers whether a user may compete. It does not award the remaining global slot."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which state protects the final global allocation?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A promotion has one global allocation left. Two customers are individually eligible. The system reserves use before payment and releases expired holds.",
+            "walkthrough": [
+                "Individual eligibility checks do not coordinate both requests.",
+                "Consider the alternative “A unique key on each customer by itself”. Different customers can both be individually valid.",
+                "How should a repeated winning request behave? Resolve the existing reservation using its logical identity. A retry should not consume a second allocation."
+            ],
+            "expectedResult": "A shared atomic claim that succeeds only while capacity remains",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should a contest test inspect beyond claimant statuses?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It proves the global and local effects agree.",
+                "Consider the alternative “Only the global counter after both requests”. A correct count could still conceal two outstanding hold rows."
+            ],
+            "expectedResult": "Durable count and reservation identities after both transactions",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What guard should expiry and payment completion share?",
+            "hint": "Eligibility answers whether a user may compete. It does not award the remaining global slot.",
+            "answer": "A conditional transition on the current coupon reservation Only the authorized terminal effect should alter capacity.",
+            "options": [
+                [
+                    "A conditional transition on the current coupon reservation",
+                    true,
+                    "Only the authorized terminal effect should alter capacity."
+                ],
+                [
+                    "Different unrelated customer locks in the two paths",
+                    false,
+                    "They would not coordinate the shared reservation."
+                ],
+                [
+                    "A post-payment analytics count as the only guard",
+                    false,
+                    "Analytics observes after the contested write."
+                ]
+            ],
+            "context": "A promotion has one global allocation left. Two customers are individually eligible. The system reserves use before payment and releases expired holds."
+        },
+        {
+            "task": "The coupon has one use left and customer A retries the same accepted reservation request. How many coupon uses should that operation occupy?",
+            "hint": "It proves the global and local effects agree.",
+            "answer": "One. The retry should return the same reservation while it remains valid.",
+            "context": "A promotion has one global allocation left. Two customers are individually eligible. The system reserves use before payment and releases expired holds."
+        }
+    ],
+    "points": [
+        "Validate eligibility on the server.",
+        "Claim the remaining global slot atomically.",
+        "Enforce per-customer uniqueness when applicable."
+    ]
+}

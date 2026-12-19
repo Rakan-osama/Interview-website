@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34R6QKM3XQPXCPJ0F4M16",
+    "intro": "An accepted price is the one the customer agreed to. Keep prices, discounts, and taxes from the server’s accepted quote so later catalog changes do not alter charges or original refund calculations.",
+    "prerequisite": "Identify the transition at which price, stock and payment become commitments. For each failure determine which reservations must be released.",
+    "previous": [
+        "ecommerce-checkout-case-1-0",
+        "Review Review checkout for three items where the middle item sells out"
+    ],
+    "related": [
+        [
+            "ecommerce-checkout-case-3-2",
+            "Protect the final coupon while supporting customer retries and reservation expiry",
+            ""
+        ],
+        [
+            "ecommerce-checkout-case-4-3",
+            "Resolve a paid checkout after its only stock reservation has expired",
+            ""
+        ],
+        [
+            "ecommerce-checkout-case-5-4",
+            "Separate five states currently compressed into a single `paid` flag",
+            ""
+        ]
+    ],
+    "advanced": {
+        "How much should payment request after the catalogue unit price rises to 1,200 cents?": "Use 1,000 ? 2 ? 150 + 200 = 2,050 cents from the accepted order. Validate currency and check the provider amount against that persisted total."
+    },
+    "ready": [
+        "Stop a payment from recalculating its accepted order total using a newer catalog price.",
+        "How much should payment request after the catalogue unit price rises to 1,200 cents?",
+        "What should a changed selection after quote expiry require?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Stop a payment from recalculating its accepted order total using a newer catalog price.",
+            "label": "The original case",
+            "walkthrough": [
+                "The initial version charges 2,450 cents after repricing. The corrected version charges the accepted 2,050 cents.",
+                "The shipment or payment may happen later. The accepted snapshot still governs this amount."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What amount should the accepted charge use?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A customer accepted two units at 900 cents each with a 100-cent combined discount and 80 cents tax. Catalog rises to 1,100 per unit after order acceptance.",
+            "walkthrough": [
+                "Two times 900 minus 100 plus 80 is 1,780.",
+                "Consider the alternative “2,180 cents”. That uses the new catalog price.",
+                "What makes a historical partial refund reproducible? Persist original line allocations, currency, rounding rule, and accepted amounts. Refund calculations can use the precise original transaction facts."
+            ],
+            "expectedResult": "1,780 cents",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which test identifies a live-price lookup in charge processing?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The prices intentionally diverge after acceptance.",
+                "Consider the alternative “Only test the calculation before either price changes”. Both implementations can match."
+            ],
+            "expectedResult": "Accept a quote, change its catalog price, then run the actual charge amount calculation",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 11 so the program produces the target output. Stop a payment from recalculating its accepted order total using a newer catalog price.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction acceptedTotal(array $lines): int\n{\n    $total = 0;\n    foreach ($lines as $line) {\n        $total += $line['unit'] * $line['quantity'] - $line['discount'] + $line['tax'];\n    }\n\n    /* TODO: restore the missing statement */\n}\n\n$snapshot = [['unit' => 1000, 'quantity' => 2, 'discount' => 150, 'tax' => 200]];\n$catalog = ['tea' => 1200];\necho acceptedTotal($snapshot), PHP_EOL;\n$catalog['tea'] = 1400;\necho acceptedTotal($snapshot), PHP_EOL;\n",
+            "expected": "2050\n2050",
+            "hint": "The shipment or payment may happen later. The accepted snapshot still governs this amount.",
+            "answer": "Restore the statement on line 11 and trace its effect on the result. The initial version charges 2,450 cents after repricing. The corrected version charges the accepted 2,050 cents.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction acceptedTotal(array $lines): int\n{\n    $total = 0;\n    foreach ($lines as $line) {\n        $total += $line['unit'] * $line['quantity'] - $line['discount'] + $line['tax'];\n    }\n\n    return $total;\n}\n\n$snapshot = [['unit' => 1000, 'quantity' => 2, 'discount' => 150, 'tax' => 200]];\n$catalog = ['tea' => 1200];\necho acceptedTotal($snapshot), PHP_EOL;\n$catalog['tea'] = 1400;\necho acceptedTotal($snapshot), PHP_EOL;\n"
+        },
+        {
+            "task": "What should a changed selection after quote expiry require?",
+            "hint": "The shipment or payment may happen later. The accepted snapshot still governs this amount.",
+            "answer": "An updated authoritative quote and fresh acceptance according to policy The old quote no longer authorizes the edited purchase.",
+            "options": [
+                [
+                    "An updated authoritative quote and fresh acceptance according to policy",
+                    true,
+                    "The old quote no longer authorizes the edited purchase."
+                ],
+                [
+                    "Continue using the earlier snapshot for unrelated new items",
+                    false,
+                    "The snapshot did not contain those items."
+                ],
+                [
+                    "Immediately charge the current catalog total without customer acceptance",
+                    false,
+                    "It changes the amount that was agreed."
+                ]
+            ],
+            "context": "A customer accepted two units at 900 cents each with a 100-cent combined discount and 80 cents tax. Catalog rises to 1,100 per unit after order acceptance."
+        },
+        {
+            "task": "The customer accepted 2,000 cents. The live catalog now totals 2,300. What should the existing payment request charge?",
+            "hint": "The prices intentionally diverge after acceptance.",
+            "answer": "2,000 cents from the immutable accepted price snapshot.",
+            "context": "A customer accepted two units at 900 cents each with a 100-cent combined discount and 80 cents tax. Catalog rises to 1,100 per unit after order acceptance."
+        }
+    ],
+    "points": [
+        "Catalog prices can change later.",
+        "Charges must match the accepted server quote.",
+        "Refunds need original discount and tax allocation."
+    ]
+}

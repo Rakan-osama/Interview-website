@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R6ETF5MVDY8MZWDTXSG",
+    "intro": "A manual adjustment is a privileged financial operation. Bind approval to the exact immutable request version, limit access by account and amount, and post one auditable effect. Separate requester and approver when policy requires dual control.",
+    "prerequisite": "Compare external settlement evidence against internal ledger entries using the same reference, currency and cutoff. Keep unmatched amounts visible until reconciled.",
+    "previous": [
+        "top-up-withdrawal-reconciliation-case-4-3",
+        "Review Document a chargeback whose entire source wallet balance has already been spent"
+    ],
+    "related": [
+        [
+            "top-up-withdrawal-reconciliation-case-4-3",
+            "Document a chargeback whose entire source wallet balance has already been spent",
+            ""
+        ],
+        [
+            "top-up-withdrawal-reconciliation-case-3-2",
+            "Classify matched, pending, and exceptional payout details in a synthetic feed",
+            ""
+        ],
+        [
+            "top-up-withdrawal-reconciliation-case-2-1",
+            "Resolve an uncertain bank transfer without prematurely restoring spendable funds",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Can a USD 25 approval authorize the edited USD 250 adjustment?": "Require a new independent approval for revision two. When posting, atomically check approved revision and actor separation and prevent duplicate posting for the operation.",
+        "Verification": "Define an approval and posting flow that invalidates changed contents. Create an immutable version, require separate policy-authorized approval for that version, and in the posting transaction verify version and scope and commit only one balanced adjustment."
+    },
+    "ready": [
+        "Review a manual correction after its amount changes following approval.",
+        "Can a USD 25 approval authorize the edited USD 250 adjustment?",
+        "When should posting uniqueness be enforced?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Review a manual correction after its amount changes following approval.",
+            "label": "The original case",
+            "walkthrough": [
+                "The changed request requires independent approval for its new exact amount. No posting occurs until approval matches the version and designated controls.",
+                "Check the amount and wallet bound to the approval at posting time."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What should posting do with the changed request?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A support credit for USD 30 was approved by a second operator. The amount is later edited to USD 300 before posting. Policy requires distinct actors and approval of the exact amount.",
+            "walkthrough": [
+                "Previous approval was scoped to a different amount.",
+                "Consider the alternative “Reuse approval because the adjustment ID did not change”. Identity alone does not bind approved contents.",
+                "Which claim does dual control establish in this scenario? The request has the required independent approver for its specific contents. It is a policy guard distinct from permission checks for each actor."
+            ],
+            "expectedResult": "Require fresh approval for the new immutable version",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which audit evidence proves the approval matched the posted record?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The record ties the authorization to the actual effect.",
+                "Consider the alternative “The generic role name of the poster only”. It does not establish approval of those contents."
+            ],
+            "expectedResult": "Version or fingerprint, wallet identity and amount, requester, approver, and linked journal",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "When should posting uniqueness be enforced?",
+            "hint": "Check the amount and wallet bound to the approval at posting time.",
+            "answer": "When committing the adjustment journal and recording the effect Concurrent retries must contend at the durable boundary.",
+            "options": [
+                [
+                    "When committing the adjustment journal and recording the effect",
+                    true,
+                    "Concurrent retries must contend at the durable boundary."
+                ],
+                [
+                    "Only in the UI button lock",
+                    false,
+                    "Different clients can submit concurrently."
+                ],
+                [
+                    "By rejecting all displays after a successful read",
+                    false,
+                    "Reads are not the financial mutation."
+                ]
+            ],
+            "context": "A support credit for USD 30 was approved by a second operator. The amount is later edited to USD 300 before posting. Policy requires distinct actors and approval of the exact amount."
+        },
+        {
+            "task": "A reviewer approved a 20-unit correction. Execution receives 25 with the same correction ID. What outcome is safe?",
+            "hint": "The record ties the authorization to the actual effect.",
+            "answer": "Reject it and obtain approval for the new immutable correction version.",
+            "context": "A support credit for USD 30 was approved by a second operator. The amount is later edited to USD 300 before posting. Policy requires distinct actors and approval of the exact amount."
+        }
+    ],
+    "points": [
+        "Object and amount-scoped authorization.",
+        "Maker-checker when required by policy.",
+        "Approval bound to immutable payload version."
+    ]
+}

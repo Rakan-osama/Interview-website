@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R7BN0RGTDH440W06V15",
+    "intro": "A refund establishes a financial result. Physical stock returns need receipt and inspection evidence. An item that arrived may become sellable, quarantined, or written off, and the inventory movement needs an independent replay guard.",
+    "prerequisite": "Trace the remaining refundable amount after earlier returns and active disputes. Check how a repeated notification affects that balance.",
+    "previous": [
+        "refunds-returns-shipping-disputes-case-1-0",
+        "Review Reject a second refund that would exceed the remaining captured amount"
+    ],
+    "related": [
+        [
+            "refunds-returns-shipping-disputes-case-3-2",
+            "Calculate a return from the original snapshot after the live catalog has changed",
+            ""
+        ],
+        [
+            "refunds-returns-shipping-disputes-case-4-3",
+            "Handle a lost response from the provider after executing a requested refund",
+            ""
+        ],
+        [
+            "refunds-returns-shipping-disputes-case-5-4",
+            "Investigate a pending refund and a dispute reported for the same payment",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Does either case add goods to sellable stock automatically?": "A goodwill refund does not establish receipt. The damaged returned item follows quarantine policy. Record arrival and inspection once, and move to sellable stock only after approval.",
+        "Verification": "Describe when inventory may move and which record owns that fact. Move inventory after accepted warehouse evidence, scoped by return and inspection. Refund status is separately owned and does not by itself post stock changes."
+    },
+    "ready": [
+        "Separate refund and inventory decisions for two returned items.",
+        "Does either case add goods to sellable stock automatically?",
+        "Which key best protects replay of a physical movement?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Separate refund and inventory decisions for two returned items.",
+            "label": "The original case",
+            "walkthrough": [
+                "A creates no inventory movement. B gets one quarantine movement and does not automatically increase sellable stock.",
+                "The state that changes customer money does not establish where an item is or its condition."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which item can increase sellable stock under this policy?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A seller refunded customer X without return. Customer Y’s item has arrived and passed inspection for resale. The system currently increments sellable stock whenever any refund succeeds.",
+            "walkthrough": [
+                "The inventory rule requires receipt and inspection evidence.",
+                "Consider the alternative “X’s refunded item”. There is no observed return.",
+                "What should an item classified unsafe for resale do? Follow the recorded quarantine or write-off policy. Receipt does not make item quantity sellable automatically."
+            ],
+            "expectedResult": "Y’s received and approved item",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should a refund-only regression assert?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It distinguishes the financial and stock effects.",
+                "Consider the alternative “Only that refund success persisted”. The old stock side effect could still occur."
+            ],
+            "expectedResult": "Refund status changes and inventory totals remain unchanged",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which key best protects replay of a physical movement?",
+            "hint": "The state that changes customer money does not establish where an item is or its condition.",
+            "answer": "The authorized return/inspection identity and effect type It binds the movement to a physical event.",
+            "options": [
+                [
+                    "The authorized return/inspection identity and effect type",
+                    true,
+                    "It binds the movement to a physical event."
+                ],
+                [
+                    "The earlier payment refund ID alone",
+                    false,
+                    "Physical returns can be separate from refund records."
+                ],
+                [
+                    "The batch delivery timestamp",
+                    false,
+                    "Delivery can repeat with a new timestamp."
+                ]
+            ],
+            "context": "A seller refunded customer X without return. Customer Y’s item has arrived and passed inspection for resale. The system currently increments sellable stock whenever any refund succeeds."
+        },
+        {
+            "task": "Two eligible items are returned and one is too damaged to resell. Which items may be refunded and which may rejoin sellable stock?",
+            "hint": "It distinguishes the financial and stock effects.",
+            "answer": "Refund both if both meet the refund policy. Restock only the resellable item.",
+            "context": "A seller refunded customer X without return. Customer Y’s item has arrived and passed inspection for resale. The system currently increments sellable stock whenever any refund succeeds."
+        }
+    ],
+    "points": [
+        "No, funds and physical returns are separate.",
+        "Require receipt and inspection evidence.",
+        "Classify sellable versus quarantine or write-off."
+    ]
+}

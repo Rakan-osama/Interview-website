@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R6Z2P7V7AE8TK06CVXN",
+    "intro": "A verified payment proves a financial event, not that stock is still allocated. After expiry, confirm fulfillment only if the policy allows and an actual guarded re-reservation succeeds. Otherwise open a linked customer-resolution flow.",
+    "prerequisite": "Identify the transition at which price, stock and payment become commitments. For each failure determine which reservations must be released.",
+    "previous": [
+        "ecommerce-checkout-case-3-2",
+        "Review Protect the final coupon while supporting customer retries and reservation expiry"
+    ],
+    "related": [
+        [
+            "ecommerce-checkout-case-5-4",
+            "Separate five states currently compressed into a single `paid` flag",
+            ""
+        ],
+        [
+            "ecommerce-checkout-case-3-2",
+            "Protect the final coupon while supporting customer retries and reservation expiry",
+            ""
+        ],
+        [
+            "ecommerce-checkout-case-2-1",
+            "Stop a payment from recalculating its accepted order total using a newer catalog price",
+            ""
+        ]
+    ],
+    "advanced": {
+        "How should the handler resolve A's capture after B reserved the last unit?": "Leave B's allocation intact. Attempt one fresh reservation for A under the normal concurrency rule. If unavailable, create one refund intent and reconcile its provider outcome.",
+        "Verification": "Describe the decision for both available and unavailable replacement stock. Verify capture and current hold. If expired, use the standard guard for the allowed re-reservation. If that cannot allocate, preserve paid-unallocated state and run one linked refund or approved exception."
+    },
+    "ready": [
+        "Resolve a paid checkout after its only stock reservation has expired.",
+        "How should the handler resolve A's capture after B reserved the last unit?",
+        "How should a duplicate provider callback behave?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Resolve a paid checkout after its only stock reservation has expired.",
+            "label": "The original case",
+            "walkthrough": [
+                "B remains allocated. If A’s guarded fresh allocation fails, A becomes paid-unallocated and enters one linked refund workflow.",
+                "The payment callback should not bypass normal stock allocation."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "May the captured order dispatch immediately?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A captured order’s original stock hold expired. Two conditions are possible: the product is again available, or the last unit belongs to another valid order. The business allows fresh guarded allocation.",
+            "walkthrough": [
+                "Payment alone does not guarantee stock.",
+                "Consider the alternative “Yes, the verified provider receipt is sufficient”. It does not determine inventory rights.",
+                "What if the fresh allocation is unavailable? Record paid-unallocated and initiate the agreed linked resolution. The customer’s charge needs a confirmed outcome."
+            ],
+            "expectedResult": "Only after the valid allocation path has been established",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What should a queue retry preserve while refund outcome is unknown?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "It supports locating or safely retrying the earlier attempt.",
+                "Consider the alternative “An exact new refund ID per try”. Each attempt then becomes a separate effect candidate."
+            ],
+            "expectedResult": "The original refund identity and reconciliation state",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "How should a duplicate provider callback behave?",
+            "hint": "The payment callback should not bypass normal stock allocation.",
+            "answer": "Resolve the same order/payment and the existing fulfillment or refund decision It must not start a second allocation or refund.",
+            "options": [
+                [
+                    "Resolve the same order/payment and the existing fulfillment or refund decision",
+                    true,
+                    "It must not start a second allocation or refund."
+                ],
+                [
+                    "Start another fresh stock check and refund regardless of prior effect",
+                    false,
+                    "The same logical action can duplicate effects."
+                ],
+                [
+                    "Reverse whichever allocation was written most recently",
+                    false,
+                    "Chronology alone does not authorize that action."
+                ]
+            ],
+            "context": "A captured order’s original stock hold expired. Two conditions are possible: the product is again available, or the last unit belongs to another valid order. The business allows fresh guarded allocation."
+        },
+        {
+            "task": "A payment is captured after the reservation expires and the item is out of stock. Should fulfillment start?",
+            "hint": "It supports locating or safely retrying the earlier attempt.",
+            "answer": "No. Reconcile the payment and route it to the defined refund or exception path.",
+            "context": "A captured order’s original stock hold expired. Two conditions are possible: the product is again available, or the last unit belongs to another valid order. The business allows fresh guarded allocation."
+        }
+    ],
+    "points": [
+        "Do not blindly fulfill without stock.",
+        "Use a fresh guarded reservation only if policy allows.",
+        "Otherwise mark paid-unallocated and request refund."
+    ]
+}
