@@ -1,0 +1,114 @@
+{
+    "source": "01M7K34R2A8NW5MGQBPZAFRXDR",
+    "intro": "In a partial update, an omitted field can mean “keep the current value” while explicit `null` can mean “clear it.” PHP’s null-coalescing operator treats both cases alike. Check key presence when absence itself has meaning.",
+    "prerequisite": "Document units, precision, time zone and representation at every boundary. Test the first value outside each accepted range.",
+    "related": [
+        [
+            "event-schema-compatibility-1",
+            "Event schema compatibility",
+            "Evaluate an event change that adds a currency field while old consumers remain active."
+        ],
+        [
+            "calendar-time-versus-elapsed-duration-2",
+            "Calendar time versus elapsed duration",
+            "Keep a daily reminder at 9 a.m. local time across a spring clock change."
+        ],
+        [
+            "money-precision-and-rounding-3",
+            "Money precision and rounding",
+            "Calculate a 50% invoice discount with one final round-half-up step."
+        ]
+    ],
+    "advanced": {
+        "Why does the null-coalescing operator prevent a user from clearing a nickname?": "It returns the existing value for both an absent key and explicit null. Check whether the key exists and accept null as clear. Validate any supplied text under the field's requirements."
+    },
+    "ready": [
+        "Repair a contact preference patch so explicitly clearing the nickname works.",
+        "Why does the null-coalescing operator prevent a user from clearing a nickname?",
+        "Where should empty string go under the stated input contract?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Repair a contact preference patch so explicitly clearing the nickname works.",
+            "label": "Missing, null and default semantics in practice",
+            "walkthrough": [
+                "The initial version keeps the old nickname after explicit null. The corrected version keeps it only for omission and clears it for null.",
+                "A key can exist even when reading it gives null."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What happens for an empty JSON object?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A PATCH endpoint accepts an optional nullable `secondary_phone`. Omission keeps the saved number. Explicit null clears it. An empty string is invalid under this API.",
+            "walkthrough": [
+                "The key is absent from the patch.",
+                "Consider the alternative “Clear it because the payload is valid”. Clear requires explicit null.",
+                "Which PHP check separates missing from explicit null? `array_key_exists`. It reports presence regardless of the value."
+            ],
+            "expectedResult": "Keep secondary_phone unchanged",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which API regression confirms the semantics survive parsing and persistence?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "That checks all three distinct branches.",
+                "Consider the alternative “Call only the parser with a valid string”. It cannot show what was persisted or how null is handled."
+            ],
+            "expectedResult": "Start with a saved number; issue omission, null, and empty-string cases with assertions on stored state",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 6. Repair a contact preference patch so explicitly clearing the nickname works.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction updateNickname(?string $current, array $patch): ?string\n{\n    if (false /* replace this condition */) {\n        return $current;\n    }\n    $value = $patch['nickname'];\n    if ($value !== null && (!is_string($value) || trim($value) === '')) {\n        throw new InvalidArgumentException('Use a nonempty nickname or null');\n    }\n\n    return $value;\n}\n\nforeach ([[], ['nickname' => null], ['nickname' => 'Nora'], ['nickname' => ' ']] as $patch) {\n    try {\n        echo json_encode(updateNickname('Nour', $patch), JSON_THROW_ON_ERROR), PHP_EOL;\n    } catch (InvalidArgumentException $error) {\n        echo $error->getMessage(), PHP_EOL;\n    }\n}\n",
+            "expected": "\"Nour\"\nnull\n\"Nora\"\nUse a nonempty nickname or null",
+            "hint": "A key can exist even when reading it gives null.",
+            "answer": "The original condition is !array_key_exists('nickname', $patch). The initial version keeps the old nickname after explicit null. The corrected version keeps it only for omission and clears it for null.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction updateNickname(?string $current, array $patch): ?string\n{\n    if (!array_key_exists('nickname', $patch)) {\n        return $current;\n    }\n    $value = $patch['nickname'];\n    if ($value !== null && (!is_string($value) || trim($value) === '')) {\n        throw new InvalidArgumentException('Use a nonempty nickname or null');\n    }\n\n    return $value;\n}\n\nforeach ([[], ['nickname' => null], ['nickname' => 'Nora'], ['nickname' => ' ']] as $patch) {\n    try {\n        echo json_encode(updateNickname('Nour', $patch), JSON_THROW_ON_ERROR), PHP_EOL;\n    } catch (InvalidArgumentException $error) {\n        echo $error->getMessage(), PHP_EOL;\n    }\n}\n"
+        },
+        {
+            "task": "Where should empty string go under the stated input contract?",
+            "hint": "A key can exist even when reading it gives null.",
+            "answer": "Reject it as invalid without clearing the value Empty string and null are distinct input states.",
+            "options": [
+                [
+                    "Reject it as invalid without clearing the value",
+                    true,
+                    "Empty string and null are distinct input states."
+                ],
+                [
+                    "Treat it as an omitted field automatically",
+                    false,
+                    "Invalid supplied data should not be silently ignored."
+                ],
+                [
+                    "Normalize every falsey value to null",
+                    false,
+                    "That broadens the accepted clearing semantics."
+                ]
+            ],
+            "context": "A PATCH endpoint accepts an optional nullable `secondary_phone`. Omission keeps the saved number. Explicit null clears it. An empty string is invalid under this API."
+        },
+        {
+            "task": "A profile starts with nickname Sam. What should omitted nickname and nickname set to null do in separate PATCH requests?",
+            "hint": "That checks all three distinct branches.",
+            "answer": "Omission preserves Sam. Explicit null clears it if the contract allows it.",
+            "context": "A PATCH endpoint accepts an optional nullable `secondary_phone`. Omission keeps the saved number. Explicit null clears it. An empty string is invalid under this API."
+        }
+    ],
+    "points": [
+        "Specify the three meanings and validation/normalization order explicitly.",
+        "Detect key presence independently from value nullability, update only allowed supplied fields and test middleware transformations.",
+        "Document client behavior and defaults; a null-coalescing expression alone cannot preserve omission versus present null."
+    ]
+}

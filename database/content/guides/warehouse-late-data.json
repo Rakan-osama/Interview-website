@@ -1,0 +1,97 @@
+{
+    "source": "01M9PMAM01WGJCNW3NNYP81TTE",
+    "intro": "A backfill recomputes prior outputs after a late event or a transformation correction. The affected region includes downstream windows and aggregates that depend on the corrected inputs.",
+    "prerequisite": "Define the grain, business key and event time of each record. Verify that replaying an input batch preserves totals and historical identity.",
+    "previous": [
+        "warehouse-cdc-incremental",
+        "Review CDC, snapshots and incremental loading"
+    ],
+    "related": [
+        [
+            "warehouse-data-quality",
+            "Quality, lineage, retention and freshness",
+            ""
+        ],
+        [
+            "warehouse-lakehouse",
+            "Parquet, column pruning and table snapshots",
+            ""
+        ],
+        [
+            "scd-effective-time",
+            "Slowly changing dimensions and late facts",
+            "Join a late sale to the customer region in effect at sale time."
+        ]
+    ],
+    "advanced": {
+        "Why does subtracting 2,000 inside a retried backfill corrupt the total?": "The decrement repeats on every run. Recompute the total from deduplicated inputs or apply each correction once by durable identity."
+    },
+    "ready": [
+        "Why does retrying the proposed update corrupt the result?",
+        "Why does subtracting 2,000 inside a retried backfill corrupt the total?",
+        "How would you roll back a faulty transformation?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Why does retrying the proposed update corrupt the result?",
+            "label": "Late events and safe backfills in practice",
+            "walkthrough": [
+                "The update subtracts 2000 on every attempt and also lacks currency scope. A USD 100 sale becomes USD 60 after two applications of the same refund. Other currencies for that day may be changed as well.",
+                "An additive repair is unsafe when the same backfill can run twice or race a scheduled publication."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Choosing an approach",
+            "purpose": "A daily job finalizes January 31 at midnight. A refund arrives February 3 for a January sale. A backfill and the scheduled publisher start together. How do event time and processing time differ here?",
+            "language": "sql",
+            "content": "UPDATE gold_daily SET net_cents=net_cents-2000 WHERE day='2026-01-31'",
+            "walkthrough": [
+                "Processing time controls pipeline latency. The metric contract determines which business partition changes.",
+                "Can a watermark guarantee that no more old events will arrive? Only if the source contract guarantees that bound."
+            ],
+            "expectedResult": "The sale belongs to January and the warehouse sees the refund in February.",
+            "run": "guided",
+            "trap": "An additive repair is unsafe when the same backfill can run twice or race a scheduled publication."
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "A daily job finalizes January 31 at midnight. A refund arrives February 3 for a January sale. A backfill and the scheduled publisher start together. Which partitions need to be rebuilt for a trailing seven-day dashboard?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "A daily correction affects seven outputs when the window includes the current day and the previous six calendar days.",
+                "How can the older backfill overwrite a newer publication? A slow job can finish last with a narrower source snapshot."
+            ],
+            "expectedResult": "Recompute January 31 and every trailing window containing it, through February 6 inclusive.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why does retrying the proposed update corrupt the result?",
+            "hint": "An additive repair is unsafe when the same backfill can run twice or race a scheduled publication.",
+            "answer": "The update subtracts 2000 on every attempt and also lacks currency scope. A USD 100 sale becomes USD 60 after two applications of the same refund. Other currencies for that day may be changed as well.",
+            "context": "A daily job finalizes January 31 at midnight. A refund arrives February 3 for a January sale. A backfill and the scheduled publisher start together.",
+            "evidence": "UPDATE gold_daily SET net_cents=net_cents-2000 WHERE day='2026-01-31'",
+            "language": "sql"
+        },
+        {
+            "task": "How would you roll back a faulty transformation?",
+            "hint": "A slow job can finish last with a narrower source snapshot.",
+            "answer": "Retain a validated prior snapshot and switch readers back atomically. Replay the affected interval with the repaired transform and compare totals, missing groups and duplicate keys before promoting it.",
+            "context": "A daily job finalizes January 31 at midnight. A refund arrives February 3 for a January sale. A backfill and the scheduled publisher start together.",
+            "evidence": "UPDATE gold_daily SET net_cents=net_cents-2000 WHERE day='2026-01-31'",
+            "language": "sql"
+        }
+    ],
+    "points": [
+        "The update subtracts 2000 on every attempt and also lacks currency scope.",
+        "A USD 100 sale becomes USD 60 after two applications of the same refund.",
+        "Other currencies for that day may be changed as well."
+    ]
+}

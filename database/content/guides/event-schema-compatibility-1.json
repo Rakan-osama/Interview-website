@@ -1,0 +1,111 @@
+{
+    "source": "01M7K34R2DTFXYZ0F76JGS8WXG",
+    "intro": "Persisted and queued events can outlive a deployment. Examine both reading directions. A newer reader may need defaults for old messages, and an older reader may need to ignore compatible additions or stay on an older stream.",
+    "prerequisite": "Document units, precision, time zone and representation at every boundary. Test the first value outside each accepted range.",
+    "previous": [
+        "missing-null-and-default-semantics-0",
+        "Review Missing, null and default semantics"
+    ],
+    "related": [
+        [
+            "calendar-time-versus-elapsed-duration-2",
+            "Calendar time versus elapsed duration",
+            "Keep a daily reminder at 9 a.m. local time across a spring clock change."
+        ],
+        [
+            "money-precision-and-rounding-3",
+            "Money precision and rounding",
+            "Calculate a 50% invoice discount with one final round-half-up step."
+        ],
+        [
+            "json-validity-is-not-a-contract-4",
+            "JSON validity is not a contract",
+            "Reject decoded JSON that violates the inventory update shape."
+        ]
+    ],
+    "advanced": {
+        "Can the producer emit USD as soon as the old consumer confirms it ignores unknown fields?": "No. Upgrade consumers to understand explicit currency before routing USD to them, or use a versioned stream with compatible routing. Verify known old events, new EUR, new USD, and retained jobs during rollback.",
+        "Verification": "Plan implementation order and fallback for the event change. Deploy readers supporting v1 default and validated v2 units first. Replay historical events, verify consumer readiness, and then enable new-unit producers or isolate them behind versioned routing."
+    },
+    "ready": [
+        "Evaluate an event change that adds a currency field while old consumers remain active.",
+        "Can the producer emit USD as soon as the old consumer confirms it ignores unknown fields?",
+        "What stage permits emitting kilogram events?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Evaluate an event change that adds a currency field while old consumers remain active.",
+            "label": "Event schema compatibility in practice",
+            "walkthrough": [
+                "New readers can preserve v1 semantics by defaulting to EUR. New USD events wait for compatible consumers or use a separate versioned agreement.",
+                "Parsing compatibility and business interpretation are different checks."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Is adding the field enough to safely send kilograms to all deployed readers?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A shipping event has `weight` meaning pounds in v1. Producers want to support kilograms in v2 by adding a `unit` field. Old readers ignore `unit` and assume pounds.",
+            "walkthrough": [
+                "Schema tolerance does not establish semantic compatibility.",
+                "Consider the alternative “Yes, unknown fields are ignored”. Ignoring the field is the source of the incorrect unit.",
+                "What should an updated reader assume for an old event with no unit? The original v1 unit, pounds. Existing persisted data retains its original meaning."
+            ],
+            "expectedResult": "No, old readers can parse the message while misinterpreting its value",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which fixtures validate mixed compatibility?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "They cover old meaning, new shape, and changed meaning.",
+                "Consider the alternative “Only a new event whose unit is pounds”. It does not exercise the changed semantics."
+            ],
+            "expectedResult": "Retained pounds event, explicit pounds event, and kilogram event through the appropriate deployed readers",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "What stage permits emitting kilogram events?",
+            "hint": "Parsing compatibility and business interpretation are different checks.",
+            "answer": "After active relevant readers can handle them, or through a deliberately separate compatible path Routing or reader compatibility must be established first.",
+            "options": [
+                [
+                    "After active relevant readers can handle them, or through a deliberately separate compatible path",
+                    true,
+                    "Routing or reader compatibility must be established first."
+                ],
+                [
+                    "As soon as the new producer code is compiled",
+                    false,
+                    "Compilation does not update consumers."
+                ],
+                [
+                    "Once one old reader ignores extra fields",
+                    false,
+                    "That reader still has incorrect semantics."
+                ]
+            ],
+            "context": "A shipping event has `weight` meaning pounds in v1. Producers want to support kilograms in v2 by adding a `unit` field. Old readers ignore `unit` and assume pounds."
+        },
+        {
+            "task": "A rolling deployment adds currency to an event. The old reader accepts unknown fields. Must the producer remove the existing amount field?",
+            "hint": "They cover old meaning, new shape, and changed meaning.",
+            "answer": "Keep the existing amount and its semantics. Introduce currency additively for compatible consumers.",
+            "context": "A shipping event has `weight` meaning pounds in v1. Producers want to support kilograms in v2 by adding a `unit` field. Old readers ignore `unit` and assume pounds."
+        }
+    ],
+    "points": [
+        "Assess consumer enum exhaustiveness and ID parsing/type assumptions, version the contract where semantics break and define unknown-value handling.",
+        "Use contract tests and staged migration, support old payload replay and measure consumer adoption.",
+        "Do not assume all additions are safe or that a schema_version field alone supplies migration logic."
+    ]
+}

@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34R2KH7QQZFYVRSZJAC4Q",
+    "intro": "Money calculations need units, currency, and a rounding policy. Integers in minor units avoid binary floating-point errors for stored amounts. The rule still needs to specify when to round, for example once on an invoice total rather than once per line.",
+    "prerequisite": "Document units, precision, time zone and representation at every boundary. Test the first value outside each accepted range.",
+    "previous": [
+        "calendar-time-versus-elapsed-duration-2",
+        "Review Calendar time versus elapsed duration"
+    ],
+    "related": [
+        [
+            "json-validity-is-not-a-contract-4",
+            "JSON validity is not a contract",
+            "Reject decoded JSON that violates the inventory update shape."
+        ],
+        [
+            "fx-quotes",
+            "Currency Quotes, Minor Units and Fees",
+            "Explain and verify Currency Quotes, Minor Units and Fees using the supplied trace."
+        ],
+        [
+            "calendar-time-versus-elapsed-duration-2",
+            "Calendar time versus elapsed duration",
+            "Keep a daily reminder at 9 a.m. local time across a spring clock change."
+        ]
+    ],
+    "advanced": {
+        "Why do two lines of 101 cents produce different totals when rounded separately?": "Rounding each 50.5-cent discount yields 51 plus 51. Summing first yields 202 cents and an exact 101-cent discount. If line-level allocations are needed, define how to distribute a remainder while preserving the invoice total."
+    },
+    "ready": [
+        "Calculate a 50% invoice discount with one final round-half-up step.",
+        "Why do two lines of 101 cents produce different totals when rounded separately?",
+        "What must be explicit if the invoice shows allocated line discounts?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Calculate a 50% invoice discount with one final round-half-up step.",
+            "label": "Money precision and rounding in practice",
+            "walkthrough": [
+                "The initial version reports 102 cents off. The corrected version reports 101 cents off because it applies rounding once to the invoice total.",
+                "For nonnegative integer cents, `intdiv(total + 1, 2)` computes half rounded up at an odd total."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "What discount must appear?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A discount of 50% is computed once per invoice in one currency with integer cents, rounding half up. It has two lines of 105 cents both eligible.",
+            "walkthrough": [
+                "210 divided by 2 is exactly 105.",
+                "Consider the alternative “106 cents”. That rounds the two 52.5-cent amounts separately.",
+                "Which test identifies the policy difference? Choose lines that both produce fractional minor units. Their independently rounded sum can differ from rounding the combined value."
+            ],
+            "expectedResult": "105 cents",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "What changes if different currencies are included?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Minor units from different currencies cannot be summed meaningfully by themselves.",
+                "Consider the alternative “Treat cents from currency A and currency B as interchangeable”. Their numeric units do not represent the same value."
+            ],
+            "expectedResult": "Require a defined currency conversion and rounding policy before adding amounts",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 6 so the program produces the target output. Calculate a 50% invoice discount with one final round-half-up step.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction discountHalf(array $lines): int\n{\n    /* TODO: restore the missing statement */\n\n    return intdiv($total, 2) + $total % 2;\n}\n\nforeach ([[101, 101], [101], []] as $lines) {\n    echo discountHalf($lines), PHP_EOL;\n}\n",
+            "expected": "101\n51\n0",
+            "hint": "For nonnegative integer cents, `intdiv(total + 1, 2)` computes half rounded up at an odd total.",
+            "answer": "Restore the statement on line 6 and trace its effect on the result. The initial version reports 102 cents off. The corrected version reports 101 cents off because it applies rounding once to the invoice total.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction discountHalf(array $lines): int\n{\n    $total = array_sum($lines);\n\n    return intdiv($total, 2) + $total % 2;\n}\n\nforeach ([[101, 101], [101], []] as $lines) {\n    echo discountHalf($lines), PHP_EOL;\n}\n"
+        },
+        {
+            "task": "What must be explicit if the invoice shows allocated line discounts?",
+            "hint": "For nonnegative integer cents, `intdiv(total + 1, 2)` computes half rounded up at an odd total.",
+            "answer": "Allocate rounding residuals consistently so line discounts reconcile to the invoice total Rounded display lines and the total need an agreed reconciliation rule.",
+            "options": [
+                [
+                    "Allocate rounding residuals consistently so line discounts reconcile to the invoice total",
+                    true,
+                    "Rounded display lines and the total need an agreed reconciliation rule."
+                ],
+                [
+                    "Recompute each line independently without checking totals",
+                    false,
+                    "That can display an inconsistent total."
+                ],
+                [
+                    "Add a cent to every line",
+                    false,
+                    "That does not guarantee the right sum."
+                ]
+            ],
+            "context": "A discount of 50% is computed once per invoice in one currency with integer cents, rounding half up. It has two lines of 105 cents both eligible."
+        },
+        {
+            "task": "The invoice discount is 50% of 5 cents and the contract rounds the discount half up once. How many cents are discounted?",
+            "hint": "Minor units from different currencies cannot be summed meaningfully by themselves.",
+            "answer": "Three cents. The unrounded discount is 2.5 cents.",
+            "context": "A discount of 50% is computed once per invoice in one currency with integer cents, rounding half up. It has two lines of 105 cents both eligible."
+        }
+    ],
+    "points": [
+        "Carry currency and exact amount representation, define currency scale, rounding mode/stage and intermediate precision, and reject unsupported mixed-currency operations.",
+        "Check numeric bounds and test tie rounding, refunds and zero-decimal currencies.",
+        "Avoid floating equality or a hard-coded two-decimal assumption as the money model."
+    ]
+}

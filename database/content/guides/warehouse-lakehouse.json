@@ -1,0 +1,97 @@
+{
+    "source": "01M9PMAM0G6P2DJMYQBRWWENFX",
+    "intro": "A lakehouse combines file-based analytical storage with a table management layer. Parquet organizes values for column-oriented reads while a compatible table catalog can coordinate snapshots and changes.",
+    "prerequisite": "Define the grain, business key and event time of each record. Verify that replaying an input batch preserves totals and historical identity.",
+    "previous": [
+        "warehouse-data-quality",
+        "Review Quality, lineage, retention and freshness"
+    ],
+    "related": [
+        [
+            "scd-effective-time",
+            "Slowly changing dimensions and late facts",
+            "Join a late sale to the customer region in effect at sale time."
+        ],
+        [
+            "warehouse-data-quality",
+            "Quality, lineage, retention and freshness",
+            ""
+        ],
+        [
+            "warehouse-late-data",
+            "Late events and safe backfills",
+            ""
+        ]
+    ],
+    "advanced": {
+        "What can a reader skip for a daily cents total grouped by currency?": "It can restrict files using the date filter when metadata supports it and read only the required columns from the applicable files. A pinned snapshot gives the query a consistent set of files."
+    },
+    "ready": [
+        "Which pruning decisions can the query engine make?",
+        "What can a reader skip for a daily cents total grouped by currency?",
+        "When is a relational warehouse simpler?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Which pruning decisions can the query engine make?",
+            "label": "Parquet, column pruning and table snapshots in practice",
+            "walkthrough": [
+                "It may prune date partitions and skip row groups whose available statistics exclude the selected date. The physical layout, statistics and engine matter. Verify scanned files and bytes rather than inferring pruning from the predicate alone.",
+                "File layout alone cannot guarantee that readers see a consistent set of concurrently replaced files."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Choosing an approach",
+            "purpose": "A 120-column event archive contains one million small files per day. Finance reads only date, currency and signed cents. A writer replaces part of the archive during the query. Why can Parquet reduce bytes read for this report?",
+            "language": "sql",
+            "content": "SELECT currency,SUM(signed_cents) FROM events WHERE day='2026-01-31' GROUP BY currency",
+            "walkthrough": [
+                "The footer locates the chunks. Compression and encoding can exploit repeated values within a column.",
+                "Does a columnar file guarantee a fast selective lookup? No. A point lookup may still read metadata and decompress a large chunk."
+            ],
+            "expectedResult": "Parquet stores column chunks within row groups, allowing readers to request only relevant columns.",
+            "run": "guided",
+            "trap": "File layout alone cannot guarantee that readers see a consistent set of concurrently replaced files."
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "A 120-column event archive contains one million small files per day. Finance reads only date, currency and signed cents. A writer replaces part of the archive during the query. Why might reading three columns still be slow?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Compact small files into larger groups and compare object requests, bytes and elapsed time under identical cache conditions.",
+                "How can a reader avoid seeing half of a replacement? Use a table format or catalog with atomic snapshot publication and pin a consistent snapshot for the query."
+            ],
+            "expectedResult": "Opening a million tiny objects and reading their metadata can dominate the scan.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Which pruning decisions can the query engine make?",
+            "hint": "File layout alone cannot guarantee that readers see a consistent set of concurrently replaced files.",
+            "answer": "It may prune date partitions and skip row groups whose available statistics exclude the selected date. The physical layout, statistics and engine matter. Verify scanned files and bytes rather than inferring pruning from the predicate alone.",
+            "context": "A 120-column event archive contains one million small files per day. Finance reads only date, currency and signed cents. A writer replaces part of the archive during the query.",
+            "evidence": "SELECT currency,SUM(signed_cents) FROM events WHERE day='2026-01-31' GROUP BY currency",
+            "language": "sql"
+        },
+        {
+            "task": "When is a relational warehouse simpler?",
+            "hint": "Use a table format or catalog with atomic snapshot publication and pin a consistent snapshot for the query.",
+            "answer": "Choose it when the measured workload, concurrency and retention fit an existing managed SQL system. A lakehouse adds catalog operations, compaction, retention and query-engine coordination. Compare operational cost alongside storage price.",
+            "context": "A 120-column event archive contains one million small files per day. Finance reads only date, currency and signed cents. A writer replaces part of the archive during the query.",
+            "evidence": "SELECT currency,SUM(signed_cents) FROM events WHERE day='2026-01-31' GROUP BY currency",
+            "language": "sql"
+        }
+    ],
+    "points": [
+        "It may prune date partitions and skip row groups whose available statistics exclude the selected date.",
+        "The physical layout, statistics and engine matter.",
+        "Verify scanned files and bytes rather than inferring pruning from the predicate alone."
+    ]
+}

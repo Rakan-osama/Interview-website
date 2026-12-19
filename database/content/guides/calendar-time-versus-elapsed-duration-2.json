@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34R2GZ4B9FDN1EAJQ0C16",
+    "intro": "“One local calendar day later” and “86,400 elapsed seconds later” can differ when the timezone changes offset. Choose the contract first. Business schedules often use local calendar time; retry deadlines generally use elapsed time.",
+    "prerequisite": "Document units, precision, time zone and representation at every boundary. Test the first value outside each accepted range.",
+    "previous": [
+        "event-schema-compatibility-1",
+        "Review Event schema compatibility"
+    ],
+    "related": [
+        [
+            "money-precision-and-rounding-3",
+            "Money precision and rounding",
+            "Calculate a 50% invoice discount with one final round-half-up step."
+        ],
+        [
+            "json-validity-is-not-a-contract-4",
+            "JSON validity is not a contract",
+            "Reject decoded JSON that violates the inventory update shape."
+        ],
+        [
+            "fx-quotes",
+            "Currency Quotes, Minor Units and Fees",
+            "Explain and verify Currency Quotes, Minor Units and Fees using the supplied trace."
+        ]
+    ],
+    "advanced": {
+        "Why does a fixed 24-hour increment move a reminder away from 09:00?": "The UTC offset can change between local days. Take the next local date and set the desired time again. Define a policy for nonexistent or ambiguous times if the scheduled hour crosses a DST boundary."
+    },
+    "ready": [
+        "Keep a daily reminder at 9 a.m. local time across a spring clock change.",
+        "Why does a fixed 24-hour increment move a reminder away from 09:00?",
+        "Why keep an IANA timezone ID for repeating local schedules?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Keep a daily reminder at 9 a.m. local time across a spring clock change.",
+            "label": "Calendar time versus elapsed duration in practice",
+            "walkthrough": [
+                "The initial version lands at 10:00. The corrected version lands at 09:00 the next day, with 82,800 elapsed seconds.",
+                "The reminder deadline is anchored to the local calendar, so use that timezone in the calculation."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Which arithmetic fits the business reminder?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A store closes every day at 18:00 in its named timezone. A reminder should run at the same local hour the next calendar day. A separate worker deadline expires after 24 elapsed hours.",
+            "walkthrough": [
+                "The scheduled wall-clock hour is the requirement.",
+                "Consider the alternative “Always add exactly 86,400 to the Unix timestamp”. The next local hour can change after offset transitions.",
+                "Which date rule fits the separate deadline? Track elapsed duration independently from display time. It should not change because local clocks move."
+            ],
+            "expectedResult": "Advance the local calendar in the named timezone",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which additional case needs a policy for a schedule at 02:30?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The application should define how to choose a valid occurrence.",
+                "Consider the alternative “Only whether the timestamp is positive”. That does not resolve local occurrences."
+            ],
+            "expectedResult": "A local clock change may make that wall time absent or ambiguous",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Complete line 6 so the program produces the target output. Keep a daily reminder at 9 a.m. local time across a spring clock change.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction nextReminder(DateTimeImmutable $local): DateTimeImmutable\n{\n    /* TODO: restore the missing statement */\n}\n$zone = new DateTimeZone('America/New_York');\nforeach (['2025-03-08 09:00:00', '2025-03-12 09:00:00'] as $fixture) {\n    $start = new DateTimeImmutable($fixture, $zone);\n    $next = nextReminder($start);\n    echo $next->format('Y-m-d H:i T'), ' / ',\n        ($next->getTimestamp() - $start->getTimestamp()) / 3600, ' hours', PHP_EOL;\n}\n",
+            "expected": "2025-03-09 09:00 EDT / 23 hours\n2025-03-13 09:00 EDT / 24 hours",
+            "hint": "The reminder deadline is anchored to the local calendar, so use that timezone in the calculation.",
+            "answer": "Restore the statement on line 6 and trace its effect on the result. The initial version lands at 10:00. The corrected version lands at 09:00 the next day, with 82,800 elapsed seconds.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction nextReminder(DateTimeImmutable $local): DateTimeImmutable\n{\n    return $local->modify('tomorrow')->setTime(9, 0);\n}\n$zone = new DateTimeZone('America/New_York');\nforeach (['2025-03-08 09:00:00', '2025-03-12 09:00:00'] as $fixture) {\n    $start = new DateTimeImmutable($fixture, $zone);\n    $next = nextReminder($start);\n    echo $next->format('Y-m-d H:i T'), ' / ',\n        ($next->getTimestamp() - $start->getTimestamp()) / 3600, ' hours', PHP_EOL;\n}\n"
+        },
+        {
+            "task": "Why keep an IANA timezone ID for repeating local schedules?",
+            "hint": "The reminder deadline is anchored to the local calendar, so use that timezone in the calculation.",
+            "answer": "It carries calendar offset rules over time A fixed UTC offset cannot express relevant future transitions.",
+            "options": [
+                [
+                    "It carries calendar offset rules over time",
+                    true,
+                    "A fixed UTC offset cannot express relevant future transitions."
+                ],
+                [
+                    "It makes every day exactly 24 hours",
+                    false,
+                    "It describes changes rather than removing them."
+                ],
+                [
+                    "It replaces the need to store the intended hour",
+                    false,
+                    "The hour is still part of the recurrence contract."
+                ]
+            ],
+            "context": "A store closes every day at 18:00 in its named timezone. A reminder should run at the same local hour the next calendar day. A separate worker deadline expires after 24 elapsed hours."
+        },
+        {
+            "task": "A daily reminder is configured for 09:00 in Europe/Berlin. What local time should it run after the spring clock change?",
+            "hint": "The application should define how to choose a valid occurrence.",
+            "answer": "09:00 local. The corresponding UTC time shifts with the zone offset.",
+            "context": "A store closes every day at 18:00 in its named timezone. A reminder should run at the same local hour the next calendar day. A separate worker deadline expires after 24 elapsed hours."
+        }
+    ],
+    "points": [
+        "Model billing with a named business timezone and explicit calendar/month-end/DST policy, storing instants and required context consistently.",
+        "Measure elapsed timeout with an appropriate monotonic clock and deadline budget.",
+        "Inject/freeze clocks in tests and cover leap dates, DST boundaries and exact expiry behavior. “One local calendar day later” and “86,400 elapsed seconds later” can differ when the timezone changes offset."
+    ]
+}

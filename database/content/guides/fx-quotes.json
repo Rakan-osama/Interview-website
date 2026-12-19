@@ -1,0 +1,111 @@
+{
+    "source": "01M94CSFJZEBC8TZE0GA28RZ8M",
+    "intro": "A currency conversion uses a quoted rate with a direction, expiry and rounding policy. Source and destination minor units may differ; preserve the accepted quote and record fees separately from the converted gross amount.",
+    "prerequisite": "Document units, precision, time zone and representation at every boundary. Test the first value outside each accepted range.",
+    "previous": [
+        "json-validity-is-not-a-contract-4",
+        "Review JSON validity is not a contract"
+    ],
+    "related": [
+        [
+            "json-validity-is-not-a-contract-4",
+            "JSON validity is not a contract",
+            "Reject decoded JSON that violates the inventory update shape."
+        ],
+        [
+            "money-precision-and-rounding-3",
+            "Money precision and rounding",
+            "Calculate a 50% invoice discount with one final round-half-up step."
+        ],
+        [
+            "calendar-time-versus-elapsed-duration-2",
+            "Calendar time versus elapsed duration",
+            "Keep a daily reminder at 9 a.m. local time across a spring clock change."
+        ]
+    ],
+    "advanced": {
+        "A 100.00 USD quote converts at 0.90 EUR per USD. What net amount arrives after a 1.00 EUR fee?": "The gross is 9,000 EUR cents and the fee is 100 EUR cents, leaving 8,900. Use an explicit rounding rule for inexact rates and retain quote identity, expiry and fee currency for reconciliation.",
+        "Verification": "Calculate gross and net proceeds in EUR cents. Where is the fee applied? Gross is 2000 EUR cents and net is 1970 EUR cents. Record the quote direction and subtract the fee in its stated currency."
+    },
+    "ready": [
+        "Explain and verify Currency Quotes, Minor Units and Fees using the supplied trace.",
+        "A 100.00 USD quote converts at 0.90 EUR per USD. What net amount arrives after a 1.00 EUR fee?",
+        "Why must a 50-cent charge name the currency of the amount deducted?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Explain and verify Currency Quotes, Minor Units and Fees using the supplied trace.",
+            "label": "Currency Quotes, Minor Units and Fees in practice",
+            "walkthrough": [
+                "The destination net is 8900 EUR cents. Snapshot the 9/10 rate, its USD-to-EUR direction and the 100-cent destination fee. Integer or decimal arithmetic must apply the agreed rounding rule when conversion is not exact.",
+                "Do not assume every currency has two decimal places, reverse a quote direction, or recompute an accepted conversion from a later market rate."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Why store USD 12.34 as 1234 in a cents ledger?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "USD 25.00 converts at 4/5 EUR per USD. Both currencies use two decimal places here. The destination fee is 30 EUR cents.",
+            "walkthrough": [
+                "The currency-specific smallest accounting unit used by this contract.",
+                "Consider the alternative “quote direction”. The destination currency amount per stated source currency unit.",
+                "A quote says 0.92 EUR per USD. Which property determines whether to multiply or divide? quote direction. The destination currency amount per stated source currency unit."
+            ],
+            "expectedResult": "minor unit",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "Two conversions disagree by one cent at a half-unit boundary. Which rule must the services share?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "The agreed rule for a conversion result between representable amounts.",
+                "Consider the alternative “minor unit”. The currency-specific smallest accounting unit used by this contract."
+            ],
+            "expectedResult": "rounding policy",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why must a 50-cent charge name the currency of the amount deducted?",
+            "hint": "Do not assume every currency has two decimal places, reverse a quote direction, or recompute an accepted conversion from a later market rate.",
+            "answer": "fee currency The currency in which a separately recorded fee is charged.",
+            "options": [
+                [
+                    "fee currency",
+                    true,
+                    "The currency in which a separately recorded fee is charged."
+                ],
+                [
+                    "rounding policy",
+                    false,
+                    "The agreed rule for a conversion result between representable amounts."
+                ],
+                [
+                    "minor unit",
+                    false,
+                    "The currency-specific smallest accounting unit used by this contract."
+                ]
+            ],
+            "context": "USD 25.00 converts at 4/5 EUR per USD. Both currencies use two decimal places here. The destination fee is 30 EUR cents."
+        },
+        {
+            "task": "The fee changes to 30 USD cents before conversion at 4/5 EUR per USD. What settles from USD 25?",
+            "hint": "The agreed rule for a conversion result between representable amounts.",
+            "answer": "1976 EUR cents settle. Subtract 30 from 2500 in the source ledger, then multiply 2470 by 4/5.",
+            "context": "USD 25.00 converts at 4/5 EUR per USD. Both currencies use two decimal places here. The destination fee is 30 EUR cents."
+        }
+    ],
+    "points": [
+        "The destination net is 8900 EUR cents.",
+        "Snapshot the 9/10 rate, its USD-to-EUR direction and the 100-cent destination fee.",
+        "Integer or decimal arithmetic must apply the agreed rounding rule when conversion is not exact."
+    ]
+}

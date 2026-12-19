@@ -1,0 +1,118 @@
+{
+    "source": "01M7K34R2PNJZN0R31C1FBCGE1",
+    "intro": "Valid JSON is a syntax guarantee. A data contract imposes object shape, required fields, types, ranges, and sometimes semantic relationships. A syntactically valid array can still be the wrong kind of request.",
+    "prerequisite": "Document units, precision, time zone and representation at every boundary. Test the first value outside each accepted range.",
+    "previous": [
+        "money-precision-and-rounding-3",
+        "Review Money precision and rounding"
+    ],
+    "related": [
+        [
+            "fx-quotes",
+            "Currency Quotes, Minor Units and Fees",
+            "Explain and verify Currency Quotes, Minor Units and Fees using the supplied trace."
+        ],
+        [
+            "money-precision-and-rounding-3",
+            "Money precision and rounding",
+            "Calculate a 50% invoice discount with one final round-half-up step."
+        ],
+        [
+            "calendar-time-versus-elapsed-duration-2",
+            "Calendar time versus elapsed duration",
+            "Keep a daily reminder at 9 a.m. local time across a spring clock change."
+        ]
+    ],
+    "advanced": {
+        "Should a payload with quantity '3' be accepted if the documented type is an integer?": "Reject the string under a strict contract. Validate the decoded shape, required keys and types after parsing. Apply separate authorization and inventory rules at the update boundary."
+    },
+    "ready": [
+        "Reject decoded JSON that violates the inventory update shape.",
+        "Should a payload with quantity '3' be accepted if the documented type is an integer?",
+        "What must be specified for unknown fields?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "php",
+            "purpose": "Reject decoded JSON that violates the inventory update shape.",
+            "label": "JSON validity is not a contract in practice",
+            "walkthrough": [
+                "The initial version accepts a string quantity and an array. The corrected version accepts only an object with a nonempty SKU and nonnegative integer quantity.",
+                "Decode and validate in separate steps. `json_decode()` can return a scalar, array, or object for valid JSON."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Does the parsed object satisfy the stated schema?",
+            "purpose": "Trace the decision against the supplied evidence.",
+            "language": "text",
+            "content": "A typed event accepts an object with string `account_id` and nonnegative integer `count`. A producer submits `{\"account_id\":\"A7\",\"count\":\"0\"}` which parses successfully.",
+            "walkthrough": [
+                "Syntax validity is independent of the field type.",
+                "Consider the alternative “Yes, the string’s characters represent an integer”. The contract does not specify coercion.",
+                "Which result should a correct validator give numeric zero? Accept it if all required fields are valid. The allowed range includes zero."
+            ],
+            "expectedResult": "No, count is a JSON string rather than an integer",
+            "run": "guided"
+        },
+        {
+            "id": "boundary",
+            "label": "Which tests separate parser and schema failures?",
+            "purpose": "Check the consequence before reading the explanation.",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "They exercise distinct parsing and contract boundaries.",
+                "Consider the alternative “Only malformed JSON and an empty body”. They do not exercise valid-but-wrong payloads."
+            ],
+            "expectedResult": "Malformed JSON, valid wrong root, missing field, string count, and valid integer zero",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Restore the missing condition on line 11. Reject decoded JSON that violates the inventory update shape.",
+            "code": "<?php\ndeclare(strict_types=1);\n\nfunction validUpdate(string $json): bool\n{\n    try {\n        $value = json_decode($json, false, 16, JSON_THROW_ON_ERROR);\n    } catch (JsonException) {\n        return false;\n    }\n    if (false /* replace this condition */) {\n        return false;\n    }\n    $keys = array_keys(get_object_vars($value));\n    sort($keys);\n\n    return $keys === ['quantity', 'sku'] && is_string($value->sku) && trim($value->sku) !== ''\n        && is_int($value->quantity) && $value->quantity >= 0;\n}\n\nforeach (['{\"sku\":\"tea\",\"quantity\":0}', '{\"sku\":\"tea\",\"quantity\":\"3\"}', '{\"sku\":\"tea\",\"quantity\":-1}', '[]', '{\"sku\":'] as $input) {\n    echo validUpdate($input) ? 'Accepted' : 'Rejected', PHP_EOL;\n}\n",
+            "expected": "Accepted\nRejected\nRejected\nRejected\nRejected",
+            "hint": "Decode and validate in separate steps. `json_decode()` can return a scalar, array, or object for valid JSON.",
+            "answer": "The original condition is !$value instanceof stdClass. The initial version accepts a string quantity and an array. The corrected version accepts only an object with a nonempty SKU and nonnegative integer quantity.",
+            "solution": "<?php\ndeclare(strict_types=1);\n\nfunction validUpdate(string $json): bool\n{\n    try {\n        $value = json_decode($json, false, 16, JSON_THROW_ON_ERROR);\n    } catch (JsonException) {\n        return false;\n    }\n    if (!$value instanceof stdClass) {\n        return false;\n    }\n    $keys = array_keys(get_object_vars($value));\n    sort($keys);\n\n    return $keys === ['quantity', 'sku'] && is_string($value->sku) && trim($value->sku) !== ''\n        && is_int($value->quantity) && $value->quantity >= 0;\n}\n\nforeach (['{\"sku\":\"tea\",\"quantity\":0}', '{\"sku\":\"tea\",\"quantity\":\"3\"}', '{\"sku\":\"tea\",\"quantity\":-1}', '[]', '{\"sku\":'] as $input) {\n    echo validUpdate($input) ? 'Accepted' : 'Rejected', PHP_EOL;\n}\n"
+        },
+        {
+            "task": "What must be specified for unknown fields?",
+            "hint": "Decode and validate in separate steps. `json_decode()` can return a scalar, array, or object for valid JSON.",
+            "answer": "Whether the contract permits or rejects extra properties The answer affects forward compatibility and validation.",
+            "options": [
+                [
+                    "Whether the contract permits or rejects extra properties",
+                    true,
+                    "The answer affects forward compatibility and validation."
+                ],
+                [
+                    "Only the number of fields present today",
+                    false,
+                    "Field presence does not describe future compatibility rules."
+                ],
+                [
+                    "Whether extra fields appear after required fields",
+                    false,
+                    "JSON object property order should not govern their validity here."
+                ]
+            ],
+            "context": "A typed event accepts an object with string `account_id` and nonnegative integer `count`. A producer submits `{\"account_id\":\"A7\",\"count\":\"0\"}` which parses successfully."
+        },
+        {
+            "task": "The decoded inventory event has quantity equal to the JSON string \"3\". The contract requires an integer. What should happen before writing it?",
+            "hint": "They exercise distinct parsing and contract boundaries.",
+            "answer": "Reject the message as a schema validation error without writing a quantity.",
+            "context": "A typed event accepts an object with string `account_id` and nonnegative integer `count`. A producer submits `{\"account_id\":\"A7\",\"count\":\"0\"}` which parses successfully."
+        }
+    ],
+    "points": [
+        "Fail clearly on malformed JSON, then validate required fields, types, bounds and business relationships.",
+        "Represent large identifiers safely as strings where the cross-language contract requires it and distinguish valid null from parse failure.",
+        "Test missing fields, wrong types and precision boundaries; HTTP success does not prove valid domain data."
+    ]
+}

@@ -1,0 +1,97 @@
+{
+    "source": "01M9PMAM095YC880D7SY5Z6S6G",
+    "intro": "Data quality combines identity coverage, valid values, timeliness and traceable transformations. A trustworthy revenue partition must reconcile against a known source boundary before certification.",
+    "prerequisite": "Define the grain, business key and event time of each record. Verify that replaying an input batch preserves totals and historical identity.",
+    "previous": [
+        "warehouse-late-data",
+        "Review Late events and safe backfills"
+    ],
+    "related": [
+        [
+            "warehouse-lakehouse",
+            "Parquet, column pruning and table snapshots",
+            ""
+        ],
+        [
+            "scd-effective-time",
+            "Slowly changing dimensions and late facts",
+            "Join a late sale to the customer region in effect at sale time."
+        ],
+        [
+            "warehouse-late-data",
+            "Late events and safe backfills",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Can 1,000 received rows prove complete coverage of 1,000 expected source events?": "No. The 990 accepted identities do not establish coverage of the other ten expected identities, and the duplicate and quarantine counts need per-identity reconciliation."
+    },
+    "ready": [
+        "Why is the Bronze count insufficient as a freshness check?",
+        "Can 1,000 received rows prove complete coverage of 1,000 expected source events?",
+        "How can a count reconciliation miss a financial discrepancy?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Why is the Bronze count insufficient as a freshness check?",
+            "label": "Quality, lineage, retention and freshness in practice",
+            "walkthrough": [
+                "A stalled partition can coexist with growing traffic on another partition. Measure delay per source partition against its expected progress or heartbeat and report the slowest required input.",
+                "A matching count can hide duplicates, substitutions and wrong currency assignments."
+            ]
+        },
+        {
+            "id": "decision",
+            "label": "Choosing an approach",
+            "purpose": "A source ledger contains 1000 USD events. Silver contains 990 accepted identities, seven duplicate deliveries and three quarantined receipts. A dashboard claims full coverage. Can the counts establish complete revenue?",
+            "language": "sql",
+            "content": "SELECT COUNT(*) FROM bronze",
+            "walkthrough": [
+                "Compare an authoritative source identity set against accepted identities. Seven duplicates may conceal seven missing records even when receipt totals match.",
+                "Which quality rules should stop certification? Block on unresolved monetary conflicts, invalid currencies or missing required source partitions."
+            ],
+            "expectedResult": "No. Delivery counts do not prove that every source identity has a valid financial effect.",
+            "run": "guided",
+            "trap": "A matching count can hide duplicates, substitutions and wrong currency assignments."
+        },
+        {
+            "id": "boundary",
+            "label": "Predicting the outcome",
+            "purpose": "A source ledger contains 1000 USD events. Silver contains 990 accepted identities, seven duplicate deliveries and three quarantined receipts. A dashboard claims full coverage. What lineage lets you reproduce an incorrect dashboard value?",
+            "language": "text",
+            "content": "Use the preceding case as the starting point.",
+            "walkthrough": [
+                "Trace the disputed aggregate back to accepted events and then to restricted receipts. Avoid copying sensitive payloads into operational logs.",
+                "How should a deletion propagate across derived tables? Locate downstream personal fields through lineage and apply the approved deletion or anonymization policy at each destination."
+            ],
+            "expectedResult": "Record the output grain, transform revision, source partitions, offsets, schema versions and run identifier.",
+            "run": "guided",
+            "contextFrom": "decision"
+        }
+    ],
+    "checks": [
+        {
+            "task": "Why is the Bronze count insufficient as a freshness check?",
+            "hint": "A matching count can hide duplicates, substitutions and wrong currency assignments.",
+            "answer": "A stalled partition can coexist with growing traffic on another partition. Measure delay per source partition against its expected progress or heartbeat and report the slowest required input.",
+            "context": "A source ledger contains 1000 USD events. Silver contains 990 accepted identities, seven duplicate deliveries and three quarantined receipts. A dashboard claims full coverage.",
+            "evidence": "SELECT COUNT(*) FROM bronze",
+            "language": "sql"
+        },
+        {
+            "task": "How can a count reconciliation miss a financial discrepancy?",
+            "hint": "Locate downstream personal fields through lineage and apply the approved deletion or anonymization policy at each destination.",
+            "answer": "Two records can have swapped currencies or a wrong amount while the row count stays identical. Compare signed amounts by day, currency and event type. Mutate one accepted refund by one cent and require the reconciliation to fail.",
+            "context": "A source ledger contains 1000 USD events. Silver contains 990 accepted identities, seven duplicate deliveries and three quarantined receipts. A dashboard claims full coverage.",
+            "evidence": "SELECT COUNT(*) FROM bronze",
+            "language": "sql"
+        }
+    ],
+    "points": [
+        "A stalled partition can coexist with growing traffic on another partition.",
+        "Measure delay per source partition against its expected progress or heartbeat and report the slowest required input.",
+        "Record the output grain, transform revision, source partitions, offsets, schema versions and run identifier."
+    ]
+}

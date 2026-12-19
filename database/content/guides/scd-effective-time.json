@@ -1,0 +1,90 @@
+{
+    "source": "supplemental:scd-effective-time",
+    "intro": "Historical reporting must resolve a fact against the version valid at its event time.",
+    "prerequisite": "Define the grain, business key and event time of each record. Verify that replaying an input batch preserves totals and historical identity.",
+    "previous": [
+        "warehouse-lakehouse",
+        "Review Parquet, column pruning and table snapshots"
+    ],
+    "related": [
+        [
+            "warehouse-lakehouse",
+            "Parquet, column pruning and table snapshots",
+            ""
+        ],
+        [
+            "warehouse-data-quality",
+            "Quality, lineage, retention and freshness",
+            ""
+        ],
+        [
+            "warehouse-late-data",
+            "Late events and safe backfills",
+            ""
+        ]
+    ],
+    "advanced": {
+        "Trade-off": "Test for both overlaps and gaps before loading the facts."
+    },
+    "ready": [
+        "Join a late sale to the customer region in effect at sale time.",
+        "What if two versions cover the same instant?",
+        "What does zero matching versions indicate?"
+    ],
+    "examples": [
+        {
+            "id": "main",
+            "run": "guided",
+            "purpose": "Join a late sale to the customer region in effect at sale time.",
+            "label": "Slowly changing dimensions and late facts in practice",
+            "walkthrough": [
+                "A type 1 update overwrites a value.",
+                "A type 2 change adds a new surrogate key with a distinct effective period.",
+                "Use the same time zone and half-open ranges to avoid a double match at a boundary."
+            ]
+        },
+        {
+            "id": "decision",
+            "run": "guided",
+            "label": "Boundary day",
+            "purpose": "A new customer tier starts May 1 at midnight.",
+            "language": "text",
+            "content": "Use inclusive starts and exclusive ends.",
+            "expectedResult": "A fact at midnight uses the new tier.",
+            "walkthrough": [
+                "The previous version ends exactly where the new version begins.",
+                "Use inclusive starts and exclusive ends."
+            ]
+        },
+        {
+            "id": "boundary",
+            "run": "guided",
+            "label": "Late fact",
+            "purpose": "An April event arrives in June.",
+            "language": "text",
+            "content": "Look up the version using business event time.",
+            "expectedResult": "The event retains the April tier.",
+            "walkthrough": [
+                "Arrival time would attach the wrong historical attribute.",
+                "What does zero matching versions indicate? A missing interval or unresolved dimension key. Quarantine or apply the documented unknown-member policy."
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "task": "What does zero matching versions indicate?",
+            "hint": "Test for both overlaps and gaps before loading the facts.",
+            "answer": "A missing interval or unresolved dimension key. Quarantine or apply the documented unknown-member policy."
+        },
+        {
+            "task": "What if two versions cover the same instant?",
+            "hint": "Use inclusive starts and exclusive ends.",
+            "answer": "Quarantine the ambiguous match and repair overlapping ranges before loading the fact. Track the source event ID so replay cannot duplicate revenue."
+        }
+    ],
+    "points": [
+        "Use inclusive starts and exclusive ends.",
+        "Look up the version using business event time.",
+        "Define the grain, business key and event time of each record. Verify that replaying an input batch preserves totals and historical identity."
+    ]
+}
