@@ -1,0 +1,2 @@
+# Backend Lab UI/UX enhancement
+Work on the existing Laravel application at repository root. Keep exactly one application and one MariaDB database, XAMPP, existing authentication and learner data. No runtime AI, new frontend framework, mandatory build server or duplicate application. English UI. Preserve current palette as a starting point. Read UI-PLAN.md and implement sequentially. Inspect actual routes, views, assets and data before changing them. Commit each verified phase; report blockers rather than invent functionality. Do not run destructive migrations or reset data.

@@ -17,8 +17,11 @@ class InlinePracticeController extends Controller
     {
         abort_if($lesson->retired_at, 404);
         $owner = $request->user()->id;
-        $variants = $lesson->variants()->forRoutinePractice()->with(['question','options'])
-            ->orderByRaw("CASE WHEN EXISTS (SELECT 1 FROM question_variants c WHERE c.question_id = questions.id AND c.source_key LIKE 'curated:%') THEN 0 ELSE 1 END")
+        $variants = $lesson->variants()->forRoutinePractice()
+            ->with(['question','options'])
+            ->orderByRaw(
+                "CASE WHEN EXISTS (SELECT 1 FROM question_variants c WHERE c.question_id = questions.id AND c.source_key LIKE 'curated:%') THEN 0 ELSE 1 END"
+                )
             ->orderBy('questions.position')->orderBy('questions.id')->orderBy('question_variants.id')->get();
         $ids = $variants->modelKeys();
         $drafts = DB::table('question_variant_drafts')->where('user_id',$owner)
