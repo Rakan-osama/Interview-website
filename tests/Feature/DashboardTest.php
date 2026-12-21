@@ -24,6 +24,30 @@ class DashboardTest extends TestCase
         $this->assertNull($owner->fresh()->daily_goal);
     }
 
+    public function test_mastery_requires_completed_track_and_five_distinct_questions(): void
+    {
+        $owner = User::factory()->create(['timezone'=>'Africa/Cairo']);
+        $this->travelTo(now()->setDate(2026,12,20)->setTime(23,30));
+        $row = ['title'=>'Routing', 'slug'=>'routing', 'position'=>1];
+        $domain = DB::table('domains')->insertGetId($row);
+        $track = DB::table('tracks')->insertGetId(['domain_id'=>$domain] + $row);
+        $group = DB::table('lesson_groups')->insertGetId(['track_id'=>$track] + $row);
+        $lesson = DB::table('lessons')->insertGetId(['lesson_group_id'=>$group,'article'=>'{}','level'=>'Junior'] + $row);
+        DB::table('lesson_progress')->insert(['user_id'=>$owner->id,'lesson_id'=>$lesson,'completed_at'=>now()->subHours(4)]);
+        $this->actingAs($owner);
+        for ($i=1; $i<=5; $i++) {
+            $question = DB::table('questions')->insertGetId(['lesson_id'=>$lesson,'type'=>'single_choice','title'=>'Case '.$i,'position'=>$i]);
+            $variant = DB::table('question_variants')->insertGetId(['question_id'=>$question,'prompt'=>'Test','answer'=>'Test']);
+            DB::table('mcq_attempts')->insert(['user_id'=>$owner->id,'question_variant_id'=>$variant,'answered_at'=>now(),'is_correct'=>$i<=4]);
+            if ($i===4) {
+                $this->get('/')->assertDontSee('Routing mastery');
+            }
+        }
+        $this->get('/')->assertOk()->assertSee('Routing mastery')->assertViewHas('streak', 2)
+            ->assertViewHas('days', fn ($days) => $days['2026-12-21']['quizzes']===5);
+        $this->actingAs(User::factory()->create())->get('/')->assertDontSee('Routing mastery');
+    }
+
     public function test_empty_curriculum_has_zero_progress(): void
     {
         $owner = User::factory()->create();

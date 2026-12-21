@@ -1,4 +1,4 @@
-<details class="sheet-feedback" @if(empty($collapsed)) open @endif>
+<details class="sheet-feedback {{ $attempt->is_correct ? 'tone-success' : 'tone-review' }}" @if(empty($collapsed)) open @endif>
     <summary>{{ $attempt->is_correct ? 'Correct' : 'Incorrect' }} · Review answer</summary>
     @foreach($options as $option)
         @php($selected=$attempt->selectedOptions->contains($option))

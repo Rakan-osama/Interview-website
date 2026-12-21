@@ -31,7 +31,12 @@ class DashboardController extends Controller
         $range = $request->integer('days', 70);
         $analytics = $insights->dashboard($user, in_array($range, [14, 28, 70], true) ? $range : 70);
 
-        return view('dashboard', $analytics + compact(
+        $completedTracks = $coverage['domains']->flatMap(fn ($domain) => $domain['tracks']->values())
+            ->where('status', 'Completed')->pluck('slug');
+        $mastered = $completedTracks->isEmpty() ? collect() : $insights->scores($user)
+            ->only($completedTracks->all())->filter(fn ($score) => $score->questions >= 5 && $score->score >= 80);
+
+        return view('dashboard', $analytics + compact('mastered',
             'coverage', 'study', 'recent', 'assessed', 'misses', 'bookmarks', 'openTasks', 'notes', 'user', 'showRecommendation', 'recommendation'
         ));
     }

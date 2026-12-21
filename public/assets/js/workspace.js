@@ -227,6 +227,7 @@ if (searchDialog) {
     const clear = () => {
         clearTimeout(handle);
         controller?.abort();
+        results.removeAttribute('aria-busy');
         results.replaceChildren();
         status.textContent = 'Enter at least two characters.';
     };
@@ -248,6 +249,7 @@ if (searchDialog) {
         const q = input.value.trim();
         if (q.length < 2) return;
         status.textContent = 'Searching…';
+        results.setAttribute('aria-busy','true');
         handle = setTimeout(async () => {
             controller = new AbortController();
             const signal = controller.signal;
@@ -270,6 +272,8 @@ if (searchDialog) {
                 status.textContent = results.childElementCount ? 'Use ↑ and ↓ to navigate, Enter to open.' : 'No matches. Try another title.';
             } catch {
                 if (!signal.aborted) status.textContent = 'Unable to search. Check your session and try again.';
+            } finally {
+                if (!signal.aborted) results.removeAttribute('aria-busy');
             }
         },220);
     });

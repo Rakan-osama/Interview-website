@@ -53,6 +53,7 @@
     </section>
 @endif
 @include('dashboard.analytics')
+@include('dashboard.achievements')
 <x-card class="mb-3" id="coverage">
     <a class="float-end" href="/notes">Saved notes · {{ $notes }}</a>
     <h2>Learning progress</h2>

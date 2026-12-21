@@ -119,3 +119,21 @@ h1,h2,h3 {text-wrap:pretty}
 .shelf-book .book-cover:has(a:hover) {box-shadow:0 4px 14px #0003}
 .lab-grid #results {border-top:3px solid var(--cyan)}
 
+
+.sheet-feedback {border-inline-start:3px solid var(--tone);padding-inline-start:12px}
+[data-results][aria-busy=true] {min-height:104px;background:repeating-linear-gradient(transparent 0 10px,var(--line) 10px 28px,transparent 28px 36px);border-radius:6px}
+@keyframes arrive {from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes grow {from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes pulse-light {50%{opacity:.55}}
+@media(prefers-reduced-motion:no-preference){
+    .btn,.stat,.track-card,.rail a,.form-control,.form-select,body,.bar,.card {transition:background-color .18s,color .18s,border-color .18s,box-shadow .18s,transform .18s}
+    .stat:hover,.track-card:hover {transform:translateY(-2px)}
+    .btn:active {transform:scale(.98)}
+    .rail {transition:width .22s,transform .22s}
+    .surface {transition:margin-left .22s}
+    .completion::-webkit-progress-value {transition:width .24s}
+    .week span {animation:grow .24s ease-out;transform-origin:bottom}
+    .stat strong,.signal,.radar,.accuracy-ring,.trend,.sheet-feedback,dialog[open],#notifications:not(:empty),details[open]>:not(summary) {animation:arrive .21s ease-out}
+    [data-results][aria-busy=true] {animation:pulse-light 1.2s infinite}
+}
+
