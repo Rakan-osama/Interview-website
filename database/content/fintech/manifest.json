@@ -1,0 +1,367 @@
+{
+  "slug": "fintech-backend-engineering",
+  "title": "Fintech Backend Engineering",
+  "description": "Master the financial concepts, backend engineering principles, architectural patterns, security controls, and production challenges required to build reliable, secure, and scalable financial technology systems.",
+  "minimumQuestionsPerLesson": {
+    "Junior": 5,
+    "Mid-Level": 5,
+    "Senior": 5
+  },
+  "modules": [
+    {
+      "id": 1,
+      "title": "Introduction to Fintech",
+      "level": "Junior",
+      "dependsOn": [],
+      "first": 1,
+      "last": 12
+    },
+    {
+      "id": 2,
+      "title": "Money Representation and Financial Calculations",
+      "level": "Junior",
+      "dependsOn": [
+        1
+      ],
+      "first": 13,
+      "last": 27
+    },
+    {
+      "id": 3,
+      "title": "Accounting Fundamentals for Software Engineers",
+      "level": "Junior",
+      "dependsOn": [
+        2
+      ],
+      "first": 28,
+      "last": 42
+    },
+    {
+      "id": 4,
+      "title": "Banking Fundamentals",
+      "level": "Junior",
+      "dependsOn": [
+        1,
+        3
+      ],
+      "first": 43,
+      "last": 55
+    },
+    {
+      "id": 5,
+      "title": "Payment Processing",
+      "level": "Junior",
+      "dependsOn": [
+        1,
+        4
+      ],
+      "first": 56,
+      "last": 72
+    },
+    {
+      "id": 6,
+      "title": "Digital Wallets and Transfers",
+      "level": "Junior",
+      "dependsOn": [
+        2,
+        3,
+        5
+      ],
+      "first": 73,
+      "last": 84
+    },
+    {
+      "id": 7,
+      "title": "Financial Database Design",
+      "level": "Junior",
+      "dependsOn": [
+        2,
+        3
+      ],
+      "first": 85,
+      "last": 98
+    },
+    {
+      "id": 8,
+      "title": "Database Transactions and ACID",
+      "level": "Junior",
+      "dependsOn": [
+        7
+      ],
+      "first": 99,
+      "last": 110
+    },
+    {
+      "id": 9,
+      "title": "Financial APIs",
+      "level": "Junior",
+      "dependsOn": [
+        5,
+        8
+      ],
+      "first": 111,
+      "last": 122
+    },
+    {
+      "id": 10,
+      "title": "Double-Entry Ledger Implementation",
+      "level": "Mid-Level",
+      "dependsOn": [
+        3,
+        6,
+        8
+      ],
+      "first": 123,
+      "last": 142
+    },
+    {
+      "id": 11,
+      "title": "Concurrency and Race Conditions",
+      "level": "Mid-Level",
+      "dependsOn": [
+        8,
+        10
+      ],
+      "first": 143,
+      "last": 161
+    },
+    {
+      "id": 12,
+      "title": "Idempotency and Duplicate Prevention",
+      "level": "Mid-Level",
+      "dependsOn": [
+        9,
+        11
+      ],
+      "first": 162,
+      "last": 177
+    },
+    {
+      "id": 13,
+      "title": "Payment Gateway Integration",
+      "level": "Mid-Level",
+      "dependsOn": [
+        5,
+        12
+      ],
+      "first": 178,
+      "last": 196
+    },
+    {
+      "id": 14,
+      "title": "Reconciliation and Settlement",
+      "level": "Mid-Level",
+      "dependsOn": [
+        10,
+        13
+      ],
+      "first": 197,
+      "last": 216
+    },
+    {
+      "id": 15,
+      "title": "Refunds, Disputes, and Chargebacks",
+      "level": "Mid-Level",
+      "dependsOn": [
+        13,
+        14
+      ],
+      "first": 217,
+      "last": 231
+    },
+    {
+      "id": 16,
+      "title": "Queues and Event-Driven Financial Processing",
+      "level": "Mid-Level",
+      "dependsOn": [
+        8,
+        12
+      ],
+      "first": 232,
+      "last": 248
+    },
+    {
+      "id": 17,
+      "title": "Fintech Security",
+      "level": "Mid-Level",
+      "dependsOn": [
+        9,
+        13
+      ],
+      "first": 249,
+      "last": 270
+    },
+    {
+      "id": 18,
+      "title": "KYC, KYB, AML, and Fraud Prevention",
+      "level": "Mid-Level",
+      "dependsOn": [
+        6,
+        17
+      ],
+      "first": 271,
+      "last": 290
+    },
+    {
+      "id": 19,
+      "title": "Distributed Transactions",
+      "level": "Senior",
+      "dependsOn": [
+        11,
+        12,
+        16
+      ],
+      "first": 291,
+      "last": 310
+    },
+    {
+      "id": 20,
+      "title": "Financial System Architecture",
+      "level": "Senior",
+      "dependsOn": [
+        10,
+        19
+      ],
+      "first": 311,
+      "last": 330
+    },
+    {
+      "id": 21,
+      "title": "Scalability and High-Performance Financial Systems",
+      "level": "Senior",
+      "dependsOn": [
+        11,
+        20
+      ],
+      "first": 331,
+      "last": 350
+    },
+    {
+      "id": 22,
+      "title": "Reliability and Fault Tolerance",
+      "level": "Senior",
+      "dependsOn": [
+        19,
+        21
+      ],
+      "first": 351,
+      "last": 370
+    },
+    {
+      "id": 23,
+      "title": "Observability and Production Incident Management",
+      "level": "Senior",
+      "dependsOn": [
+        14,
+        22
+      ],
+      "first": 371,
+      "last": 390
+    },
+    {
+      "id": 24,
+      "title": "Testing Financial Software",
+      "level": "Senior",
+      "dependsOn": [
+        11,
+        13,
+        23
+      ],
+      "first": 391,
+      "last": 410
+    },
+    {
+      "id": 25,
+      "title": "Financial DevOps and Safe Deployment",
+      "level": "Senior",
+      "dependsOn": [
+        22,
+        24
+      ],
+      "first": 411,
+      "last": 428
+    },
+    {
+      "id": 26,
+      "title": "Lending and Buy Now, Pay Later",
+      "level": "Specialized",
+      "dependsOn": [
+        3,
+        10,
+        15
+      ],
+      "first": 429,
+      "last": 447
+    },
+    {
+      "id": 27,
+      "title": "Merchant Payments and Payment Orchestration",
+      "level": "Specialized",
+      "dependsOn": [
+        13,
+        14,
+        15
+      ],
+      "first": 448,
+      "last": 464
+    },
+    {
+      "id": 28,
+      "title": "Cross-Border Payments and Foreign Exchange",
+      "level": "Specialized",
+      "dependsOn": [
+        2,
+        10,
+        14
+      ],
+      "first": 465,
+      "last": 479
+    },
+    {
+      "id": 29,
+      "title": "Banking Integration and Financial Messaging",
+      "level": "Specialized",
+      "dependsOn": [
+        4,
+        13,
+        17
+      ],
+      "first": 480,
+      "last": 494
+    },
+    {
+      "id": 30,
+      "title": "Financial Data Engineering and Analytics",
+      "level": "Specialized",
+      "dependsOn": [
+        10,
+        14,
+        23
+      ],
+      "first": 495,
+      "last": 511
+    },
+    {
+      "id": 31,
+      "title": "Financial Regulations and Compliance",
+      "level": "Specialized",
+      "dependsOn": [
+        17,
+        18
+      ],
+      "first": 512,
+      "last": 529
+    },
+    {
+      "id": 32,
+      "title": "Additional Financial Technology Domains",
+      "level": "Specialized",
+      "dependsOn": [
+        3,
+        14
+      ],
+      "first": 530,
+      "last": 544
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "fsb": {
+    "title": "Financial Stability Board · Financial innovation",
+    "url": "https://www.fsb.org/work-of-the-fsb/financial-innovation-and-structural-change/financial-innovation/"
+  },
+  "cbe": {
+    "title": "CBE · Digital bank licensing announcement (Egypt, 2023)",
+    "url": "https://www.cbe.org.eg/ar/news-publications/news/2023/07/12/14/38/press-release-12-july-23"
+  },
+  "psp": {
+    "title": "CBE · Payment provider licensing announcement (Egypt, 2025)",
+    "url": "https://www.cbe.org.eg/en/news-publications/news/2025/06/19/08/20/psos-and-psps-licensing-rules"
+  },
+  "visa": {
+    "title": "Visa · Payment processing participants",
+    "url": "https://www.visa.com/en-us/solutions/acceptance/payment-processing"
+  },
+  "glossary": {
+    "title": "Adyen · Payment roles",
+    "url": "https://docs.adyen.com/adyen-glossary"
+  },
+  "lifecycle": {
+    "title": "Adyen · Payment lifecycle",
+    "url": "https://docs.adyen.com/account/payments-lifecycle/"
+  },
+  "settlement": {
+    "title": "Adyen · Transaction settlement report",
+    "url": "https://docs.adyen.com/reporting/settlement-reconciliation/transaction-level/settlement-details-report"
+  },
+  "currency": {
+    "title": "Adyen · Amount scales and provider exceptions",
+    "url": "https://docs.adyen.com/development-resources/currency-codes/"
+  },
+  "paymob": {
+    "title": "Paymob · Processed callbacks and redirects",
+    "url": "https://developers.paymob.com/paymob-docs/developers/webhook-callbacks-and-hmac/transaction-callbacks"
+  },
+  "stripe": {
+    "title": "Stripe · Request idempotency",
+    "url": "https://docs.stripe.com/api/idempotent_requests"
+  },
+  "ledger": {
+    "title": "Modern Treasury · Ledger guarantees",
+    "url": "https://docs.moderntreasury.com/ledgers/docs/ledgers-guarantees"
+  },
+  "holds": {
+    "title": "TigerBeetle · Two-phase transfers",
+    "url": "https://docs.tigerbeetle.com/coding/two-phase-transfers/"
+  },
+  "locking": {
+    "title": "MariaDB · InnoDB locking reads",
+    "url": "https://mariadb.com/docs/server/reference/sql-statements/data-manipulation/selecting-data/for-update"
+  },
+  "outbox": {
+    "title": "AWS · Transactional outbox",
+    "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html"
+  },
+  "queues": {
+    "title": "Laravel 13 · Queues",
+    "url": "https://laravel.com/docs/13.x/queues"
+  },
+  "owasp": {
+    "title": "OWASP · ASVS",
+    "url": "https://asvs.owasp.org/"
+  },
+  "pci": {
+    "title": "PCI SSC · Document library",
+    "url": "https://www.pcisecuritystandards.org/document_library/"
+  },
+  "fatf": {
+    "title": "FATF · Recommendations",
+    "url": "https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Fatf-recommendations.html"
+  },
+  "fra": {
+    "title": "Egypt FRA · Non-banking financial technology",
+    "url": "https://fra.gov.eg/en/التكنولوجيا-المالية/"
+  },
+  "sama": {
+    "title": "SAMA · Payment services regulations",
+    "url": "https://rulebook.sama.gov.sa/en/implementing-regulations-payments-and-payment-services-law"
+  },
+  "iso": {
+    "title": "ISO 20022 · Message definitions",
+    "url": "https://www.iso20022.org/iso-20022-message-definitions"
+  },
+  "fineract": {
+    "title": "Apache Fineract · Lending",
+    "url": "https://fineract.apache.org/docs/stable/"
+  },
+  "sre": {
+    "title": "Google SRE · Error budget",
+    "url": "https://sre.google/workbook/error-budget-policy/"
+  },
+  "nist": {
+    "title": "NIST · SSDF",
+    "url": "https://csrc.nist.gov/pubs/sp/800/218/final"
+  },
+  "data": {
+    "title": "Microsoft · Medallion architecture",
+    "url": "https://learn.microsoft.com/en-us/azure/databricks/lakehouse/medallion/"
+  },
+  "ifrs": {
+    "title": "IFRS · Insurance contracts",
+    "url": "https://www.ifrs.org/issued-standards/list-of-standards/ifrs-17-insurance-contracts/"
+  },
+  "api": {
+    "title": "IETF · Problem details",
+    "url": "https://www.rfc-editor.org/rfc/rfc9457.html"
+  },
+  "mysql": {
+    "title": "MySQL 8.4 · Exact numeric types",
+    "url": "https://dev.mysql.com/doc/refman/8.4/en/fixed-point-types.html"
+  },
+  "accounts": {
+    "title": "OpenStax · Financial accounting",
+    "url": "https://openstax.org/books/principles-financial-accounting/pages/3-summary"
+  },
+  "bis": {
+    "title": "BIS · Payment and settlement glossary",
+    "url": "https://www.bis.org/cpmi/publ/d58.pdf"
+  },
+  "swift": {
+    "title": "SWIFT · International account identifiers",
+    "url": "https://www.swift.com/standards/data-standards/iban-international-bank-account-number"
+  }
+}
