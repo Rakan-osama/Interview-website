@@ -72,16 +72,23 @@
             sheet.innerHTML = '<p role="alert">Could not load practice. Check your session.</p><button class="btn btn-primary" data-reload>Retry</button>';
         }
     }
+    function filterCards() {
+        const type = sheet.querySelector('[data-filter][aria-pressed=true]')?.dataset.filter || 'All';
+        const level = sheet.querySelector('[data-difficulty]')?.value;
+        for (const card of cards()) card.hidden = (type!=='All' && card.dataset.kind!==type) || (!!level && card.dataset.level!==level);
+        sheet.dispatchEvent(new CustomEvent('practice-outline',{bubbles:true}));
+        update();
+    }
+    sheet.addEventListener('change', event => {
+        if (event.target.matches('[data-difficulty]')) filterCards();
+    });
     sheet.addEventListener('click', event => {
         const button = event.target.closest('button');
         if (!button) return;
         if (button.hasAttribute('data-reload')) load();
         if (button.dataset.filter) {
-            const type = button.dataset.filter;
             for (const b of sheet.querySelectorAll('[data-filter]')) b.setAttribute('aria-pressed',String(button===b));
-            for (const card of cards()) card.hidden = type!=='All' && card.dataset.kind!==type;
-            sheet.dispatchEvent(new CustomEvent('practice-outline',{bubbles:true}));
-            update();
+            filterCards();
         }
         if (button.dataset.jump) {
             const target = document.getElementById('question-'+button.dataset.jump);

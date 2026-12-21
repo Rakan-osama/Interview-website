@@ -43,6 +43,11 @@
         @foreach($section['paragraphs'] ?? [] as $p)<p>{{ $p }}</p>@endforeach
         @if(!empty($section['bullets']))<ul>@foreach($section['bullets'] as $bullet)<li>{{ $bullet }}</li>@endforeach</ul>@endif
     @endforeach
+    @if(isset($guide['flow']))
+        <ol class="finance-flow" aria-label="Transaction flow">
+            @foreach($guide['flow'] as $step)<li>{{ $step }}</li>@endforeach
+        </ol>
+    @endif
     @if(isset($guide['table']))
         <x-learning.results :columns="$guide['table'][0]" :rows="$guide['table'][1]" :caption="$guide['table'][2]" />
     @endif

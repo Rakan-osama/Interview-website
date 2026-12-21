@@ -144,3 +144,14 @@ h1,h2,h3 {text-wrap:pretty}
 [data-bs-theme=dark] .track-category .track-domain i {color:color-mix(in srgb,var(--category) 35%,var(--ink))}
 :root:not([data-bs-theme=dark]) .stat strong {color:color-mix(in srgb,var(--tone) 44%,var(--ink))}
 :root:not([data-bs-theme=dark]) .stat.tone-primary strong {color:var(--indigo)}
+
+.finance-mark {color:color-mix(in srgb,var(--emerald) 61%,var(--ink));flex:none}
+.track-card[data-track="fintech-backend-engineering"],.finance-intro {border-top:3px solid var(--emerald);--category:var(--emerald)}
+.finance-intro {padding:clamp(16px,3vw,30px);border-radius:var(--radius);background:linear-gradient(120deg,color-mix(in srgb,var(--emerald) 10%,var(--paper)),var(--paper))}
+.finance-module summary .muted {display:block;margin:5px 0}
+.finance-module summary:hover,.finance-module:target {background:color-mix(in srgb,var(--emerald) 9%,var(--paper));border-radius:var(--radius)}
+.finance-module progress::-webkit-progress-value,.finance-intro progress::-webkit-progress-value {background:var(--emerald)}
+.finance-flow {display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0}
+.finance-flow li {padding:8px 12px;background:var(--tint);border-radius:9px}
+.finance-flow li:not(:last-child)::after {content:' →';color:var(--focus)}
+

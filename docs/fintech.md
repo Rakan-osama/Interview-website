@@ -16,3 +16,9 @@ Overlap map for editorial comparison
 ## Publication
 
 releases.json is the ordered allowlist of verified publication batches. Unlisted topics remain pending. Research catalog links are starting points. Confirm claims, exact scope and dates for each release. Keep examples synthetic, defensive and non-operational. No compliance certification or real money.
+
+## P02 track structure
+
+Validated the dry run and published the track and 32 ordered groups twice. No blank lessons inserted. The dedicated roadmap rendered 544 numbered rows in Chromium at 390px dark and 1366px light. Core milestone totals remain 32, 477 and 22. 30 focused PHPUnit tests and 485 assertions passed. Catalog and interview links activate on first release. Stable global slugs fintech-N and source keys fintech:lN:qK. Use php artisan fintech:publish --dry-run before publishing. Existing mismatched content aborts the transaction. No schema migration.
+
+Next P03 batch B001, lessons 1–5. Check lesson examples, references, mixed question difficulty and repeat import before counting them.

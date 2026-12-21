@@ -57,12 +57,12 @@
             @if (!$variant->isWithdrawn() || $attempt)
                 @include('practice.choice')
             @endif
-        @elseif($coding)
+        @elseif($coding || ($track->slug === \App\Services\FintechCurriculum::SLUG && !$variant->isWithdrawn()))
             @include('snippet-assets')
             @include('practice.assets')
-            <div data-single-practice class="sheet-question" data-kind="Coding">
+            <div data-single-practice class="sheet-question" data-kind="{{ $card['type'] }}">
                 @include('practice.response', [
-                    'kind'=>'Coding', 'starter'=>$card['starter'], 'language'=>$card['artifact']['language'],
+                    'kind'=>$card['type'], 'starter'=>$card['starter'], 'language'=>$card['artifact']['language'] ?? 'text',
                     'body'=>$draft, 'id'=>$variant->id,
                     'respond'=>route('practice.respond',[$track->slug,$lesson->slug,$variant->id]),
                 ])

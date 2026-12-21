@@ -5,7 +5,7 @@
     <div><x-input name="q" label="Find a track or lesson" type="search" :value="$search" maxlength="100" placeholder="Search by title" /></div>
     @foreach ([
         'domain' => ['Domain', [''=>'All domains'] + $domains->all()],
-        'level' => ['Difficulty', [''=>'All levels','Junior'=>'Junior','Mid-Level'=>'Mid-Level','Senior'=>'Senior']],
+        'level' => ['Difficulty', [''=>'All levels','Junior'=>'Junior','Mid-Level'=>'Mid-Level','Senior'=>'Senior','Specialized'=>'Specialized']],
         'completion' => ['Track progress', [''=>'All tracks','new'=>'Not started','started'=>'In progress','finished'=>'Completed']],
         'status' => ['Lesson status', [''=>'All lessons','visited'=>'Visited','unvisited'=>'Unvisited','completed'=>'Completed']],
         'sort' => ['Sort within category', ['curriculum'=>'Curriculum','title'=>'Title A–Z','progress'=>'Most complete','difficulty'=>'Difficulty']],

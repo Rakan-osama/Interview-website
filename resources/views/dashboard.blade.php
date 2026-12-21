@@ -116,7 +116,7 @@
 </div>
 <x-card class="mb-3">
     <h2 id="milestones">Curriculum milestones</h2>
-    <p>Finish every lesson at a level and all preceding levels to reach its milestone. These milestones measure curriculum completion.</p>
+    <p>Finish every core lesson at a level and all preceding levels to reach its milestone. Fintech has its own roadmap. These milestones measure curriculum completion.</p>
     <ul class="mb-0">
         @foreach ($coverage['milestones'] as $level => $milestone)
             <li>

@@ -43,7 +43,7 @@ class CurriculumProgress
             'tracks' => $tracks->where('domain_id', $lessons->first()->domain_id),
         ] + $this->totals($lessons));
 
-        return ['overall' => $this->totals($rows), 'domains' => $domains, 'milestones' => $this->milestones($rows->groupBy('level'))];
+        return ['overall' => $this->totals($rows), 'domains' => $domains, 'milestones' => $this->milestones($rows->where('slug', '!=', FintechCurriculum::SLUG)->groupBy('level'))];
     }
 
     public function recent(User $owner): Collection

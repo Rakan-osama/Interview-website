@@ -9,6 +9,13 @@
             @endif
         @endforeach
     </div>
+    @if($track->slug === \App\Services\FintechCurriculum::SLUG)
+        <label class="mb-3">Question difficulty
+            <select class="form-select" data-difficulty>
+                <option value="">All levels</option><option>Junior</option><option>Mid-Level</option><option>Senior</option>
+            </select>
+        </label>
+    @endif
     <nav class="d-flex gap-2 flex-wrap" aria-label="Jump to question">
         @foreach($cards as $card)
             <button class="btn btn-sm btn-outline-secondary" type="button" data-jump="{{ $card['id'] }}">{{ $loop->iteration }}</button>
@@ -28,7 +35,7 @@
         $presentation = $card;
     @endphp
     <section id="question-{{ $id }}" tabindex="-1" class="concept-panel sheet-question" data-kind="{{ $kind }}"
-        data-id="{{ $id }}" data-state="{{ $state }}" data-draft="{{ filled($body) && $body!==$submitted ? 1 : 0 }}" data-respond="{{ $respond }}">
+        data-level="{{ $variant?->question->difficulty }}" data-id="{{ $id }}" data-state="{{ $state }}" data-draft="{{ filled($body) && $body!==$submitted ? 1 : 0 }}" data-respond="{{ $respond }}">
         <div class="d-flex flex-wrap align-items-center gap-2 small">
             <x-badge>{{ $kind }}</x-badge>
             <span class="muted">{{ $variant?->question->difficulty ?? $lesson->level }}</span>

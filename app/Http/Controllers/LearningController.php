@@ -16,7 +16,7 @@ class LearningController extends Controller
     {
         $filters = $request->validate([
             'q' => 'nullable|string|max:100',
-            'level' => 'nullable|in:Junior,Mid-Level,Senior',
+            'level' => 'nullable|in:Junior,Mid-Level,Senior,Specialized',
             'status' => 'nullable|in:unvisited,visited,completed',
             'completion' => 'nullable|in:new,started,finished',
             'domain' => 'nullable|string|max:100',
@@ -57,7 +57,7 @@ class LearningController extends Controller
             $progress = $completed / $total;
             $state = $completed === $total ? 'finished' : ($completed || $lessons->whereNotNull('last_opened_at')->count() ? 'started' : 'new');
             $target = $resume ?? $matches->whereNull('completed_at')->first() ?? $matches->first();
-            $levels = collect(['Junior', 'Mid-Level', 'Senior'])->intersect($lessons->pluck('level'))->join(' · ');
+            $levels = collect(['Junior', 'Mid-Level', 'Senior', 'Specialized'])->intersect($lessons->pluck('level'))->join(' · ');
 
             return compact('track', 'matches', 'completed', 'total', 'progress', 'state', 'target', 'levels');
         })->filter(fn ($row) => $row['matches']->isNotEmpty()
@@ -83,9 +83,13 @@ class LearningController extends Controller
     {
         $track->load(['groups' => fn ($q) => $q->orderBy('position')->with([
             'lessons' => fn ($q) => $q->whereNull('retired_at')->orderBy('position')->orderBy('id')
-                ->select('id', 'lesson_group_id', 'slug', 'title')
+                ->select('id', 'lesson_group_id', 'slug', 'title', 'position')
                 ->with(['progress' => fn ($q) => $q->where('user_id', $request->user()->id)]),
         ]), 'books:id,title']);
+
+        if ($track->slug === \App\Services\FintechCurriculum::SLUG) {
+            return view('fintech.roadmap', ['track'=>$track, 'plan'=>app(\App\Services\FintechCurriculum::class)->plan()]);
+        }
 
         return view('track', compact('track'));
     }
@@ -122,6 +126,7 @@ class LearningController extends Controller
         $content = \App\Support\LessonGuide::publish($lesson->slug, $lesson->source_key, $content);
         $catalog = json_decode(file_get_contents(database_path('content/references.json')), true, flags: JSON_THROW_ON_ERROR);
         $references = array_intersect_key($catalog['sources'], array_flip($catalog['links'][$lesson->source_key] ?? []));
+        $references = $article['sources'] ?? $references;
         if (isset($article['reviewed_reference'])) {
             $references = [[
                 'url' => $article['reviewed_reference'],

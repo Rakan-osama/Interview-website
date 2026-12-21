@@ -90,6 +90,11 @@ document.querySelector('.lesson-layout')?.addEventListener('submit', async event
 const roundMode = document.querySelector('[data-round-field] #mode');
 if (roundMode) {
     const showFilters = () => {
+        for (const field of ['module','topic','format','status']) {
+            const wrapper = document.querySelector('[data-round-field='+field+']');
+            wrapper.hidden = roundMode.value !== 'fintech';
+            wrapper.querySelector('select').disabled = wrapper.hidden;
+        }
         document.querySelector('[data-round-field=track]').hidden = roundMode.value !== 'topic';
         document.querySelector('[data-round-field=role]').hidden = roundMode.value !== 'role';
     };

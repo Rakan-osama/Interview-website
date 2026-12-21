@@ -26,10 +26,11 @@
     ];
     $icon = collect($icons)->first(fn ($value,$pattern) => preg_match('/'.$pattern.'/', $track->track), 'braces');
     $review = $row['state'] === 'finished';
-    $url = $review ? route('tracks.show',$track->track) : route('lessons.show',[$track->track,$row['target']->slug]);
+    $finance = $track->track === \App\Services\FintechCurriculum::SLUG;
+    $url = ($review || $finance) ? route('tracks.show',$track->track) : route('lessons.show',[$track->track,$row['target']->slug]);
 @endphp
 <x-card class="track-card" data-domain="{{ $track->domain_key }}" data-track="{{ $track->track }}">
-    <div class="track-domain"><i class="bi bi-{{ $icon }}" aria-hidden="true"></i>{{ $row['levels'] ?: 'Unassigned' }}</div>
+    <div class="track-domain">@if($finance) @include('fintech.mark') @else <i class="bi bi-{{ $icon }}" aria-hidden="true"></i> @endif {{ $row['levels'] ?: 'Unassigned' }}</div>
     <h3>{{ $track->name }}</h3>
     <p class="muted">{{ Str::limit($track->description, 122) }}</p>
     <div class="mt-auto">
@@ -40,7 +41,7 @@
         <div class="d-flex justify-content-between muted"><span>{{ $row['completed'] }} / {{ $row['total'] }} lessons</span><strong>{{ $percent }}%</strong></div>
         <x-progress class="mt-2 mb-3" :percent="$percent" :label="$track->name" />
         <a href="{{ $url }}" class="stretched-link fw-semibold text-decoration-none">
-            {{ ['new'=>'Start Learning','started'=>'Continue Learning','finished'=>'Review'][$row['state']] }}
+            {{ $finance ? 'Explore roadmap' : ['new'=>'Start Learning','started'=>'Continue Learning','finished'=>'Review'][$row['state']] }}
             <span class="visually-hidden">{{ $track->name }}</span><i class="bi bi-arrow-right float-end" aria-hidden="true"></i>
         </a>
     </div>

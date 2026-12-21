@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\McqAttempt;
+use App\Services\FintechCurriculum;
 use App\Models\QuestionVariant;
 use App\Models\Track;
 use Illuminate\Http\Request;
@@ -33,7 +34,11 @@ class InterviewController extends Controller
             ->whereIn('outcome', ['review','incorrect'])->groupBy('t.title','t.slug')
             ->selectRaw('t.slug,t.title,COUNT(*) as flags')->orderByDesc('flags')->limit(3)->get();
 
-        return view('practice.interview', compact('history','weak') + ['tracks' => Track::whereHas('lessons', fn ($q) =>
+        $topics = DB::table('lessons as l')->join('lesson_groups as g','g.id','=','l.lesson_group_id')
+            ->join('tracks as t','t.id','=','g.track_id')->where('t.slug', FintechCurriculum::SLUG)
+            ->whereNull('l.retired_at')->orderBy('l.position')->get(['l.id','l.title','g.title as module','g.position']);
+
+        return view('practice.interview', compact('history','weak','topics') + ['tracks' => Track::whereHas('lessons', fn ($q) =>
             $q->whereNull('retired_at'))->orderBy('title')->get(['id','title'])]);
     }
 
@@ -61,7 +66,11 @@ class InterviewController extends Controller
     public function start(Request $request): RedirectResponse
     {
         $filters = $request->validate([
-            'mode' => 'required|in:mixed,timed,topic,role,mistakes,saved',
+            'mode' => 'required|in:mixed,timed,topic,role,mistakes,saved,fintech',
+            'module'=>'nullable|integer|between:1,32',
+            'topic'=>'nullable|integer|min:1',
+            'status'=>'nullable|in:answered,unanswered,missed,saved',
+            'format'=>'nullable|in:single_choice,multiple_choice,short_answer,feature_design,artifact_analysis,production_incident',
             'track' => 'required_if:mode,topic|nullable|integer|exists:tracks,id',
             'role' => 'required_if:mode,role|nullable|in:database,laravel,platform',
             'level' => 'nullable|in:Junior,Mid-Level,Senior',
@@ -119,7 +128,26 @@ class InterviewController extends Controller
             ->whereNull('l.retired_at')->whereNotIn('question_variants.id', $round['seen'])
             ->select(['question_variants.id','l.id as lesson','l.slug as lesson_slug','t.slug as track_slug','q.type'])
             ->selectSub($latest, 'last_result');
-        if ($filters['mode'] === 'saved') {
+        if ($filters['mode'] === 'fintech') {
+            $query->where('t.slug', FintechCurriculum::SLUG);
+            foreach (['module'=>'g.position','topic'=>'l.id','format'=>'q.type'] as $key=>$column) {
+                if (!empty($filters[$key])) {
+                    $query->where($column, $filters[$key]);
+                }
+            }
+            $status = $filters['status'] ?? null;
+            if ($status === 'missed') {
+                $query->where($latest,false);
+            } elseif ($status === 'saved') {
+                $query->whereIn('question_variants.id', DB::table('question_bookmarks')
+                    ->where('user_id',$round['owner'])->select('question_variant_id'));
+            } elseif ($status) {
+                $query->leftJoin('question_variant_drafts as d', fn ($join) => $join
+                    ->on('d.question_variant_id','=','question_variants.id')->where('d.user_id',$round['owner']));
+                $query->whereRaw('COALESCE(d.submitted_at, ('.$latest->toSql().')) IS '
+                    .($status === 'answered' ? 'NOT ' : '').'NULL', $latest->getBindings());
+            }
+        } elseif ($filters['mode'] === 'saved') {
             $query->whereIn('question_variants.id', DB::table('question_bookmarks')
                 ->where('user_id', $round['owner'])->select('question_variant_id'));
         } elseif ($filters['mode'] === 'mistakes') {
@@ -139,7 +167,8 @@ class InterviewController extends Controller
             });
         }
         if (!empty($filters['level'])) {
-            $query->where('l.level', $filters['level']);
+            $query->whereRaw('CASE WHEN t.slug = ? THEN q.difficulty ELSE l.level END = ?',
+                [FintechCurriculum::SLUG, $filters['level']]);
         }
         if (isset($round['lesson'])) {
             $query->orderByRaw('CASE WHEN l.id = ? THEN ? ELSE ? END', [$round['lesson'], $review ? 0 : 1, $review ? 1 : 0])

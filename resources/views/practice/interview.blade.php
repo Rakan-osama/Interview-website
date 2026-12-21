@@ -10,7 +10,11 @@
     <form method="post" action="{{ route('interview') }}">
         @csrf
         @foreach([
-            'mode' => ['Practice mode', ['mixed'=>'Mixed','topic'=>'Topic','timed'=>'Timed · 10 minutes','role'=>'Role-based','mistakes'=>'Mistakes','saved'=>'Bookmarked questions']],
+            'mode' => ['Practice mode', ['mixed'=>'Mixed','topic'=>'Topic','timed'=>'Timed · 10 minutes','role'=>'Role-based','mistakes'=>'Mistakes','saved'=>'Bookmarked questions'] + ($topics->isEmpty() ? [] : ['fintech'=>'Fintech practice'])],
+            'module'=>['Fintech module', [''=>'All modules'] + $topics->pluck('module','position')->all()],
+            'topic'=>['Lesson', [''=>'All lessons'] + $topics->pluck('title','id')->all()],
+            'format'=>['Format', [''=>'All formats'] + collect(\App\Enums\QuestionType::cases())->mapWithKeys(fn ($type)=>[$type->value=>$type->label()])->all()],
+            'status'=>['Practice status', [''=>'Any status','answered'=>'Answered','unanswered'=>'Unanswered','missed'=>'Incorrect choices','saved'=>'Bookmarked']],
             'track' => ['Track for topic practice', $tracks->pluck('title','id')],
             'role' => ['Role for role-based practice', ['laravel'=>'Laravel developer','database'=>'Database engineer','platform'=>'Platform engineer']],
             'level' => ['Difficulty', [''=>'All levels','Junior'=>'Junior','Mid-Level'=>'Mid-Level','Senior'=>'Senior']],
@@ -18,7 +22,7 @@
             <div data-round-field="{{ $field }}">
             <label for="{{ $field }}">{{ $label }}</label>
             <select class="form-select mb-3" name="{{ $field }}" id="{{ $field }}">
-                @foreach($choices as $key=>$text)<option value="{{ $key }}" @selected((string) old($field) === (string) $key)>{{ $text }}</option>@endforeach
+                @foreach($choices as $key=>$text)<option value="{{ $key }}" @selected((string) old($field, $field==='mode' && request()->boolean('fintech') ? 'fintech' : '') === (string) $key)>{{ $text }}</option>@endforeach
             </select>
             </div>
         @endforeach
