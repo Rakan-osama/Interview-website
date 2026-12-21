@@ -86,3 +86,23 @@ h1,h2,h3 {text-wrap:pretty}
 [data-bs-theme=dark] .search-button {background:var(--canvas)}
 #workspace:has(.welcome)>h1 {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 
+
+.track-category .track-domain i {background:color-mix(in srgb,var(--category) 16%,var(--paper));color:color-mix(in srgb,var(--category) 53%,var(--ink))}
+.track-category header h2 {border-left:4px solid var(--category);padding-left:10px}
+.track-card:is(:hover,:focus-within) {border-color:var(--category)}
+.track-card progress[value="100"]::-webkit-progress-value {background:var(--emerald)}
+.reading-meter:not([hidden]) {display:flex;align-items:center;gap:14px;margin:0 0 16px}
+.reading-meter span {white-space:nowrap;font-size:13px}
+.reading-meter progress {height:5px}
+.walkthrough summary {color:var(--focus);font-weight:650;margin-block:12px}
+.track-panel i.bi-check-circle {color:var(--emerald)}
+:root:not([data-bs-theme=dark]) :is(.snippet,.code-editor .CodeMirror,.code-full) {
+    background:#f8faff;color:#1c2943;--token:#aa2346;--name:#00569d;--string:#006748;--class:#6737bb;--comment:#54657d;
+    border:1px solid #c3cde1
+}
+:root:not([data-bs-theme=dark]) :is(.code-tools,.CodeMirror .CodeMirror-gutters) {background:#ecf0fb;color:#354565;border-color:#c3cde1}
+:root:not([data-bs-theme=dark]) :is(.code-lines,.CodeMirror .CodeMirror-linenumber) {color:#526078}
+:root:not([data-bs-theme=dark]) .code-tools button:hover {background:#cfdafa}
+:root:not([data-bs-theme=dark]) .CodeMirror .CodeMirror-cursor {border-color:var(--ink)}
+:root:not([data-bs-theme=dark]) .CodeMirror .CodeMirror-selected {background:#c8dbff!important}
+

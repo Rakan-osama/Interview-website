@@ -131,8 +131,18 @@ if (lessonLayout) {
     const tabs = lessonLayout.querySelector('.lesson-tabs');
     const outline = lessonLayout.querySelector('.outline nav');
     const panes = [...lessonLayout.querySelectorAll('[data-pane]')];
+    const learn = lessonLayout.querySelector('#learn');
+    const meter = lessonLayout.querySelector('.reading-meter');
+    const prose = [...learn.querySelectorAll('p, li')].filter(el => !el.closest('nav,pre,form,li li'));
+    const words = prose.reduce((count, el) => count + el.textContent.trim().split(/\s+/).length, 0);
+    meter.querySelector('span').textContent = 'About ' + Math.max(1, Math.ceil(words / 200)) + ' min read';
     let headings = [];
     function markActive() {
+        meter.hidden = learn.hidden || !words;
+        if (!meter.hidden) {
+            const bounds = learn.getBoundingClientRect();
+            meter.querySelector('progress').value = Math.min(100, Math.max(0, 100 * (innerHeight - bounds.top) / bounds.height));
+        }
         const active = headings.filter(h => h.getBoundingClientRect().top <= 132).at(-1) || headings[0];
         for (const link of outline.children) {
             if (link.hash === '#'+active?.id) link.setAttribute('aria-current','location');
@@ -169,6 +179,7 @@ if (lessonLayout) {
         if (!lessonLayout.querySelector('#practice').hidden) showSection();
     });
     window.addEventListener('hashchange',showSection);
+    window.addEventListener('resize',markActive);
     window.addEventListener('scroll',markActive,{passive:true});
     showSection();
 }

@@ -25,6 +25,10 @@
         <button class="btn btn-outline-secondary text-nowrap" type="button" data-focus-mode aria-pressed="false">Focus mode</button>
     </div>
     <p class="muted">{{ $lesson->level }} · {{ $track->title }} · {{ $track->domain->title }}</p>
+    <div class="reading-meter" hidden>
+        <progress class="completion" max="100" value="0" aria-label="Reading position"></progress>
+        <span class="muted"></span>
+    </div>
     <div id="lesson-actions" class="d-flex flex-wrap gap-2 mb-3">
         <form method="post" action="{{ route('lessons.completion', [$track->slug, $lesson->slug]) }}">
             @csrf

@@ -8,7 +8,7 @@
         'level' => ['Difficulty', [''=>'All levels','Junior'=>'Junior','Mid-Level'=>'Mid-Level','Senior'=>'Senior']],
         'completion' => ['Track progress', [''=>'All tracks','new'=>'Not started','started'=>'In progress','finished'=>'Completed']],
         'status' => ['Lesson status', [''=>'All lessons','visited'=>'Visited','unvisited'=>'Unvisited','completed'=>'Completed']],
-        'sort' => ['Sort within category', ['curriculum'=>'Curriculum','title'=>'Title A–Z','progress'=>'Most complete']],
+        'sort' => ['Sort within category', ['curriculum'=>'Curriculum','title'=>'Title A–Z','progress'=>'Most complete','difficulty'=>'Difficulty']],
     ] as $field => [$label,$options])
         <div>
             <label class="form-label" for="{{ $field }}">{{ $label }}</label>
@@ -35,7 +35,7 @@
         </nav>
     @endif
     @foreach($categories as $key => $group)
-        <section class="track-category" id="category-{{ $key }}" aria-labelledby="heading-{{ $key }}">
+        <section class="track-category" style="--category:var(--{{ ['indigo','emerald','sky','violet','amber','rose','cyan','midnight','lavender'][$domains->keys()->search($key)%9] }})" id="category-{{ $key }}" aria-labelledby="heading-{{ $key }}">
             <header>
                 <h2 id="heading-{{ $key }}">{{ $domains[$key] }}</h2>
                 <x-badge>{{ $group->count() }} {{ Str::plural('track',$group->count()) }}</x-badge>
@@ -43,7 +43,7 @@
             </header>
             <div class="catalog-grid">
                 @foreach($group as $row)
-                    <x-track-card :row="$row" />
+                    <x-track-card :row="$row" :score="$scores->get($row['track']->track)" />
                 @endforeach
             </div>
             @if ($search !== '' || $status || $level)

@@ -1,4 +1,4 @@
-@props(['row'])
+@props(['row','score'=>null])
 @php
     $track = $row['track'];
     $percent = (int) floor($row['progress'] * 100);
@@ -21,6 +21,9 @@
     <h3>{{ $track->name }}</h3>
     <p class="muted">{{ Str::limit($track->description, 122) }}</p>
     <div class="mt-auto">
+        @if($score)
+            <div class="small mb-2"><i class="bi bi-graph-up me-1"></i> Quiz accuracy · {{ round($score->score, 1) }}% ({{ $score->attempts }} attempts)</div>
+        @endif
 
         <div class="d-flex justify-content-between muted"><span>{{ $row['completed'] }} / {{ $row['total'] }} lessons</span><strong>{{ $percent }}%</strong></div>
         <x-progress class="mt-2 mb-3" :percent="$percent" :label="$track->name" />

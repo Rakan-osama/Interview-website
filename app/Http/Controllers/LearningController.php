@@ -20,7 +20,7 @@ class LearningController extends Controller
             'status' => 'nullable|in:unvisited,visited,completed',
             'completion' => 'nullable|in:new,started,finished',
             'domain' => 'nullable|string|max:100',
-            'sort' => 'nullable|in:curriculum,title,progress',
+            'sort' => 'nullable|in:curriculum,title,progress,difficulty',
         ]);
         $search = trim($filters['q'] ?? '');
         $level = $filters['level'] ?? '';
@@ -65,11 +65,18 @@ class LearningController extends Controller
             && (!$completion || $row['state'] === $completion));
         $categories = $tracks->groupBy('track.domain_key')->map(fn ($group) => match ($sort) {
             'title' => $group->sortBy('track.name', SORT_NATURAL | SORT_FLAG_CASE),
+            'difficulty' => $group->sortBy(fn ($row) => match (true) {
+                str_starts_with($row['levels'], 'Junior') => 0,
+                str_starts_with($row['levels'], 'Mid-Level') => 1,
+                default => 2,
+            }),
             'progress' => $group->sortByDesc('progress'),
             default => $group,
         });
 
-        return view('tracks', compact('categories', 'domains', 'domain', 'search', 'level', 'status', 'completion', 'sort'));
+        $scores = app(\App\Services\LearningInsights::class)->scores($request->user());
+
+        return view('tracks', compact('scores', 'categories', 'domains', 'domain', 'search', 'level', 'status', 'completion', 'sort'));
     }
 
     public function show(Request $request, Track $track): View

@@ -53,10 +53,11 @@
         <h2>{{ $example['label'] }}</h2>
         @if(!isset($example['contextFrom']))<p>{{ $example['purpose'] }}</p>@endif
         @include('learning.example')
-        <strong>Step by step</strong>
+        <details open class="walkthrough"><summary>Step by step</summary>
         <ol class="guide-steps">
             @foreach($example['walkthrough'] as $step)<li>{{ $step }}</li>@endforeach
         </ol>
+        </details>
         @if(!empty($example['trap']))
             <x-learning.callout kind="warning" title="Watch out">{{ $example['trap'] }}</x-learning.callout>
         @endif

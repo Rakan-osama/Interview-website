@@ -10,3 +10,6 @@ Refine sidebar and responsive authentication. 7 tests 126 assertions passed. Chr
 ## Phase 4
 Build learner dashboard and scoped analytics. Applied additive migration after dump. 7 tests 142 assertions passed including goals and grades. Chromium saved QA goal and filtered 14 days, both themes and sizes. Controller 13 queries warm median 22.7ms. Current completion timestamps and scored choices define activity. No historic duration inferred.
 
+## Phase 5
+Enhance track discovery and reading tools. 23 tests 380 assertions passed. Chromium verified 79 cards, difficulty sort, reading meter, Practice with 8 questions on Complexity analysis and return to Learn.
+
