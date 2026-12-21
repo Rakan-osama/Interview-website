@@ -144,4 +144,3 @@ h1,h2,h3 {text-wrap:pretty}
 [data-bs-theme=dark] .track-category .track-domain i {color:color-mix(in srgb,var(--category) 35%,var(--ink))}
 :root:not([data-bs-theme=dark]) .stat strong {color:color-mix(in srgb,var(--tone) 44%,var(--ink))}
 :root:not([data-bs-theme=dark]) .stat.tone-primary strong {color:var(--indigo)}
-

@@ -1,4 +1,4 @@
-﻿## Phase 1
+## Phase 1
 Audit existing workspace. Baseline 50ffe3f, 53 tests and 14714 assertions passed. Chromium 1366 and 390 light/dark dashboard and tracks captured under ignored storage/app. Dashboard controller 9 queries, warm median 23.1 ms. Dump storage/app/pre-ui.sql completed with 11275430 bytes. Reuse Blade, Bootstrap Icons, search, editors and track filters. Replace duplicated terminal marks, inconsistent status colors and integer-only dashboard percentages. No time data or persistent interview results.
 
 ## Phase 2
@@ -21,4 +21,3 @@ Add weekly reviews and evidence-based achievements. 26 focused tests passed then
 
 ## Phase 8
 Validate responsive layouts and optimize dashboard aggregation. Full PHPUnit passed 55 tests and 14740 assertions. Chromium on XAMPP checked dashboard, tracks, lesson, interview, notes, tasks, books, labs and profile at 390x844, 768x1024, 1366x768, 1920x1080 in light and dark. 72 screenshots under ignored storage/app/final*.png plus login.png and charts.png. Confirmed keyboard chart, task completion, reduced motion, search, graded practice, Tab and Shift-Tab, answer reveal and collapsed restoration. One editor output wait timed out, then two runs returned 42. No other browser engines tested. Temporary QA identity and records removed. Warm dashboard controller median 20.6 ms on 10 runs with 12 queries vs baseline 23.1 ms and 9 queries. Local timings are indicative. UTC activity grouped in SQL, other timezones use PHP for DST. Existing active lesson count 531. Backup SHA256 fb12e1d44e5dc18cd9af5d46b94140fdfa9e35d1ab317c9a0a7f45acd2f13a17. Recover code via checkpoint/pre-brand-50ffe3f. Preserve new learner data before any rollback. Migration down removes goals, results and bookmarks.
-
