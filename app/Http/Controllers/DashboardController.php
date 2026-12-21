@@ -7,13 +7,14 @@ use App\Models\Note;
 use App\Models\Task;
 use App\Services\CurriculumProgress;
 use App\Services\CurriculumReview;
+use App\Services\LearningInsights;
 use Illuminate\Contracts\Pagination\Paginator;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request, CurriculumProgress $curriculum, CurriculumReview $review): View
+    public function index(Request $request, CurriculumProgress $curriculum, CurriculumReview $review, LearningInsights $insights): View
     {
         $user = $request->user();
         $coverage = $curriculum->for($user);
@@ -27,9 +28,20 @@ class DashboardController extends Controller
         $openTasks = Task::ownedBy($user)->where('status', '!=', TaskStatus::Done->value)->count();
         $notes = Note::ownedBy($user)->count();
 
-        return view('dashboard', compact(
+        $range = $request->integer('days', 70);
+        $analytics = $insights->dashboard($user, in_array($range, [14, 28, 70], true) ? $range : 70);
+
+        return view('dashboard', $analytics + compact(
             'coverage', 'study', 'recent', 'assessed', 'misses', 'bookmarks', 'openTasks', 'notes', 'user', 'showRecommendation', 'recommendation'
         ));
+    }
+
+    public function goal(Request $request): \Illuminate\Http\RedirectResponse
+    {
+        $data = $request->validate(['daily_goal' => 'present|nullable|integer|min:1|max:100']);
+        $request->user()->forceFill($data)->save();
+
+        return to_route('dashboard');
     }
 
     private function recommendation(Paginator $misses, Paginator $bookmarks, array $study): ?array

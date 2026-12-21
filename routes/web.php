@@ -35,6 +35,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [AccountController::class, 'update'])->middleware('throttle:5,1,profile');
     Route::put('/profile/password', [AccountController::class, 'changePassword'])->middleware('throttle:5,1,change');
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::put('/daily-goal', [DashboardController::class, 'goal'])->name('dashboard.goal');
     Route::get('/tracks', [LearningController::class, 'index'])->name('tracks');
     Route::prefix('/tracks/{track:slug}')->scopeBindings()->controller(LearningController::class)->group(function () {
         Route::get('/', 'show')->name('tracks.show');

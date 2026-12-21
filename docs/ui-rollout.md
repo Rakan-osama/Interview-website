@@ -7,3 +7,6 @@ Integrate brand kit and semantic theme tokens. 3 tests 81 assertions passed. Chr
 ## Phase 3
 Refine sidebar and responsive authentication. 7 tests 126 assertions passed. Chromium exercised rail collapse, Ctrl K, mobile drawer and both themes on dashboard and tracks.
 
+## Phase 4
+Build learner dashboard and scoped analytics. Applied additive migration after dump. 7 tests 142 assertions passed including goals and grades. Chromium saved QA goal and filtered 14 days, both themes and sizes. Controller 13 queries warm median 22.7ms. Current completion timestamps and scored choices define activity. No historic duration inferred.
+

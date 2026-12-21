@@ -12,6 +12,18 @@ class DashboardTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_daily_goal_is_private_and_validated(): void
+    {
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
+        $this->actingAs($owner)->put('/daily-goal', ['daily_goal'=>-1])->assertSessionHasErrors('daily_goal');
+        $this->put('/daily-goal', ['daily_goal'=>3, 'user_id'=>$other->id])->assertRedirect('/');
+        $this->get('/?days=14')->assertSee('0 / 3 lessons')->assertViewHas('days', fn ($days) => count($days) === 14);
+        $this->assertNull($other->fresh()->daily_goal);
+        $this->put('/daily-goal', ['daily_goal'=>null])->assertRedirect('/');
+        $this->assertNull($owner->fresh()->daily_goal);
+    }
+
     public function test_empty_curriculum_has_zero_progress(): void
     {
         $owner = User::factory()->create();
@@ -149,6 +161,7 @@ class DashboardTest extends TestCase
         $this->assertDatabaseCount('lesson_review_bookmarks', 1);
         $this->get('/')->assertOk()->assertSee('Unstudied areas')->assertSee('1 lesson still to open or complete')
             ->assertSee('Bookmarked lessons')->assertSee('Bookmarked subject')->assertSee($path.'/practice/'.$variants['Repeated miss'])
+            ->assertViewHas('accuracy', 25.0)->assertViewHas('attempts', 4)->assertViewHas('streak', 1)
             ->assertSee('Repeated miss')->assertSee('2 misses')->assertDontSee('Corrected choice')
             ->assertDontSee('Written history')->assertDontSee('Withdrawn choice');
         $this->get('/?recommend=1')->assertSee('Your latest attempt was incorrect.');

@@ -1,9 +1,48 @@
 @extends('layouts.workspace')
 @section('title', 'Dashboard')
 @section('page')
-<p class="muted text-break">Signed in as {{ $user->name }}</p>
-@php($overall = $coverage['overall'])
-@php($target = $study['resume'] ?? $study['next'])
+@php
+    $overall = $coverage['overall'];
+    $target = $study['resume'] ?? $study['next'];
+    $tracks = $coverage['domains']->flatMap(fn ($domain) => $domain['tracks']->values());
+    $finished = $tracks->where('status', 'Completed');
+    $stage = collect($coverage['milestones'])->filter(fn ($m) => $m['total'] && !$m['reached'])->keys()->first();
+    $percent = $overall['total'] ? round(100 * $overall['completed'] / $overall['total'], 1) : 0;
+@endphp
+<div class="welcome">
+    <img src="/assets/backend-lab-brand/backend-lab-icon.svg" alt="" width="50" height="50">
+    <div class="flex-grow-1 text-break"><h2>Welcome back, {{ $user->name }}</h2><span class="muted">Backend engineering · {{ now($zone)->format('l, j F') }}</span></div>
+    <a href="#roadmap" class="signal tone-info">{{ $stage ? $stage.' learning stage' : ($overall['total'] ? 'Curriculum complete' : 'No active lessons') }}</a>
+</div>
+<details class="mb-3" @if($errors->any()) open @endif>
+    <summary><i class="bi bi-bullseye me-2"></i>Today's goal · {{ $user->daily_goal ? last($days)['lessons'].' / '.$user->daily_goal.' lessons' : 'Set a daily target' }}</summary>
+    <form method="post" action="{{ route('dashboard.goal') }}" class="d-flex flex-wrap align-items-end gap-2 mt-2">
+        @csrf @method('PUT')
+        <label>Lessons per day <input class="form-control" type="number" min="1" max="100" name="daily_goal" value="{{ old('daily_goal',$user->daily_goal) }}"></label>
+        <button class="btn btn-primary">Save goal</button>
+        <span class="muted">Leave blank to clear.</span>
+    </form>
+    @error('daily_goal') <x-alert type="danger">{{ $message }}</x-alert> @enderror
+</details>
+<div class="stats-grid mb-3">
+    <x-stat label="Completed lessons" :value="$overall['completed'].' / '.$overall['total']" tone="success" icon="check-circle" href="#coverage" />
+    <x-stat label="Learning progress" :value="$percent.'%'" tone="primary" icon="graph-up-arrow" href="#roadmap" />
+    <x-stat label="Remaining lessons" :value="$overall['remaining']" tone="info" icon="layers" href="/tracks" />
+    <x-stat label="Open tasks" :value="$openTasks" tone="progress" icon="list-task" href="/tasks" />
+</div>
+<x-card class="mb-3" id="roadmap">
+    <h2>Engineering roadmap</h2>
+    <div class="roadmap">
+        @foreach($coverage['milestones'] as $level => $m)
+            <a href="{{ route('tracks', ['level'=>$level]) }}" class="{{ $m['reached'] ? 'tone-success' : ($stage === $level ? 'tone-primary' : '') }}">
+                <strong>{{ $level }}</strong>
+                <x-progress :percent="$m['percent']" :label="$level" />
+                <small>{{ $m['completed'] }} / {{ $m['total'] }} {{ $m['reached'] ? '✓' : '' }}</small>
+            </a>
+        @endforeach
+    </div>
+    <a href="#milestones" class="small">View curriculum milestones and required topics <i class="bi bi-arrow-down"></i></a>
+</x-card>
 @if($target)
     <section class="study-banner mb-3">
         <div>
@@ -13,15 +52,9 @@
         <x-button :href="route('lessons.show', [$target['track'], $target['lesson']])">{{ $study['resume'] ? 'Resume lesson' : 'Start lesson' }} <i class="bi bi-arrow-right ms-2"></i></x-button>
     </section>
 @endif
-<div class="grid-cards dashboard-stats mb-3">
-    @foreach ([['Completed lessons', $overall['completed'].' / '.$overall['total'], 'check2-circle'], ['Lessons remaining', $overall['remaining'], 'layers'], ['Open tasks', $openTasks, 'kanban'], ['Saved notes', $notes, 'journal-text']] as [$label, $value, $icon])
-        <x-card>
-            <div class="d-flex justify-content-between muted">{{ $label }} <i class="bi bi-{{ $icon }}"></i></div>
-            <a class="metric mt-2 stretched-link" href="{{ [route('tracks'),route('tracks'),route('tasks'),route('notes')][$loop->index] }}" aria-label="{{ $label }} {{ $value }}">{{ $value }}</a>
-        </x-card>
-    @endforeach
-</div>
-<x-card class="mb-3">
+@include('dashboard.analytics')
+<x-card class="mb-3" id="coverage">
+    <a class="float-end" href="/notes">Saved notes · {{ $notes }}</a>
     <h2>Learning progress</h2>
     <div class="progress my-3" role="progressbar" aria-label="Overall lesson completion percentage" aria-valuenow="{{ $overall['percent'] }}" aria-valuemin="0" aria-valuemax="100">
         <div class="progress-bar" style="width: {{ $overall['percent'] }}%"></div>
@@ -79,12 +112,12 @@
     </div>
 </div>
 <x-card class="mb-3">
-    <h2>Curriculum milestones</h2>
+    <h2 id="milestones">Curriculum milestones</h2>
     <p>Finish every lesson at a level and all preceding levels to reach its milestone. These milestones measure curriculum completion.</p>
     <ul class="mb-0">
         @foreach ($coverage['milestones'] as $level => $milestone)
             <li>
-                <strong>{{ $level }}</strong>
+                <a href="{{ route('tracks',['level'=>$level]) }}">{{ $level }} topics</a>
                 @if ($milestone['total'] === 0)
                     <span class="text-body-secondary">No lessons published at this level</span>
                 @else

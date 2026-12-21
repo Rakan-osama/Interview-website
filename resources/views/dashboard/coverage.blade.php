@@ -9,6 +9,7 @@
                     <li>
                         <a href="{{ route('tracks.show', $track['slug']) }}">{{ $track['title'] }}</a>
                         <span class="text-body-secondary">{{ $track['completed'] }} / {{ $track['total'] }} · {{ $track['status'] }}</span>
+                        <x-progress class="my-2" :percent="$track['percent']" :label="$track['title']" />
                     </li>
                 @endforeach
             </ul>
