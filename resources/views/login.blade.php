@@ -4,7 +4,7 @@
 <div class="auth">
     <form method="post" action="{{ route('login') }}" class="panel">
         @csrf
-        <div class="brand mb-4"><i class="bi bi-terminal-fill" aria-hidden="true"></i> Backend Lab</div>
+        <x-brand class="mb-4" />
         <h1 class="mb-4">Sign in</h1>
         @include('account-feedback')
         <label class="form-label" for="email">Email</label>

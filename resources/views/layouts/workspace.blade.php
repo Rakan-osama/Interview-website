@@ -3,7 +3,7 @@
 <a class="visually-hidden-focusable skip" href="#workspace">Skip to content</a>
 <aside class="offcanvas-lg offcanvas-start rail" tabindex="-1" id="navigation" aria-label="Workspace menu">
     <div class="d-flex align-items-center justify-content-between px-3 mast">
-        <span class="brand"><i class="bi bi-terminal-fill" aria-hidden="true"></i><span>Backend Lab</span></span>
+        <x-brand />
         <button class="btn-close d-lg-none" type="button" data-bs-dismiss="offcanvas" data-bs-target="#navigation" aria-label="Close menu"></button>
     </div>
     <nav aria-label="Primary" class="rail-links">

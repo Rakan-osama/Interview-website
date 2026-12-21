@@ -4,10 +4,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <script src="/assets/js/theme.js"></script>
+    <link rel="icon" href="/assets/backend-lab-brand/favicon.ico">
+    <link rel="icon" type="image/svg+xml" href="/assets/backend-lab-brand/favicon.svg">
+    <link rel="apple-touch-icon" href="/assets/backend-lab-brand/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.webmanifest">
     <title>@yield('title') · Backend Lab</title>
     <link rel="stylesheet" href="/assets/vendor/bootstrap@5.3.8/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="/assets/vendor/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="/assets/css/app.css?v={{ filemtime(public_path('assets/css/app.css')) }}">
+    <link rel="stylesheet" href="/assets/css/brand.css?v={{ filemtime(public_path('assets/css/brand.css')) }}">
     <script defer src="/assets/vendor/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
     @stack('editor')
     <script defer src="/assets/js/workspace.js?v={{ filemtime(public_path('assets/js/workspace.js')) }}"></script>

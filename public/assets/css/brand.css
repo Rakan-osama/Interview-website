@@ -1,0 +1,30 @@
+:root {
+    --indigo:#5145e5; --midnight:#31266e; --violet:#8b5cf6; --emerald:#10b981;
+    --sky:#0ea5e9; --amber:#f59e0b; --rose:#f43f5e; --cyan:#06b6d4;
+    --lavender:#c6bcff; --slate:#152137;
+    --accent:var(--indigo); --ink:var(--slate); --canvas:#f5f6fb;
+    --radius:14px; --lift:0 2px 5px #15213706;
+}
+[data-bs-theme=dark] {
+    --ink:#f0f1f6; --muted:#b6baca; --accent:var(--lavender); --line:#333640;
+    --paper:#1b1d24; --canvas:#101116; --tint:#302952; --field-bg:#262b38;
+    --bs-secondary-color:var(--muted);
+}
+body {font-family:"Segoe UI",system-ui,sans-serif;line-height:1.55}
+h1,h2,h3 {text-wrap:pretty}
+.card,.panel {background:var(--paper);border-color:var(--line)}
+.btn-primary,[data-bs-theme=dark] .btn-primary {
+    --bs-btn-bg:var(--indigo);--bs-btn-border-color:var(--indigo);--bs-btn-color:white;
+    --bs-btn-hover-bg:#4136c8;--bs-btn-hover-border-color:#4136c8;--bs-btn-hover-color:white;
+}
+[data-bs-theme=dark] .btn-outline-primary {--bs-btn-hover-color:var(--slate)}
+.brand {letter-spacing:-.03em;font-size:19px;color:var(--ink)}
+.brand img {flex:none}
+:focus-visible {outline:3px solid var(--focus);outline-offset:3px}
+.tone-success {--tone:var(--emerald)}
+.tone-progress {--tone:var(--amber)}
+.tone-info {--tone:var(--sky)}
+.tone-review {--tone:var(--rose)}
+.tone-award {--tone:var(--violet)}
+.tone-primary {--tone:var(--indigo)}
+.signal {color:color-mix(in srgb,var(--tone,var(--accent)) 54%,var(--ink));background:color-mix(in srgb,var(--tone,var(--accent)) 12%,var(--paper));border-radius:10px;padding:.35rem .65rem;font-weight:600;font-size:.84rem}
