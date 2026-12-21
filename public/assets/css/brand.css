@@ -106,3 +106,16 @@ h1,h2,h3 {text-wrap:pretty}
 :root:not([data-bs-theme=dark]) .CodeMirror .CodeMirror-cursor {border-color:var(--ink)}
 :root:not([data-bs-theme=dark]) .CodeMirror .CodeMirror-selected {background:#c8dbff!important}
 
+
+[data-view-switch] button[aria-pressed=true] {background:var(--tint);color:var(--focus);border-color:var(--accent)}
+#note-list.list-view {grid-template-columns:minmax(0,1fr)}
+#note-list .pinned {border-top:3px solid var(--violet)}
+#task-layout.list-view>.col {width:100%}
+.task-column[data-task-column] {border-top:3px solid var(--sky)}
+.task-column[data-task-column=doing] {border-color:var(--amber)}
+.task-column[data-task-column=done] {border-color:var(--emerald)}
+.shelf-book .book-cover {display:grid;gap:16px;align-content:space-between;min-height:148px;margin-bottom:16px;padding:18px 20px 18px 28px;border-radius:4px 10px 10px 4px;background:linear-gradient(90deg,#0003 9px,#fff2 10px,transparent 14px),var(--cover);color:white}
+.shelf-book .book-cover a[href],.shelf-book .book-cover a[href]:hover {color:white;font-size:19px;font-weight:650}
+.shelf-book .book-cover:has(a:hover) {box-shadow:0 4px 14px #0003}
+.lab-grid #results {border-top:3px solid var(--cyan)}
+

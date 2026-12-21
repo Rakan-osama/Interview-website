@@ -2,6 +2,7 @@
 @section('title', 'Books')
 @section('page')
 <form method="get" action="{{ route('books') }}" class="filter-strip d-flex flex-wrap align-items-end gap-2 mb-3">
+    <label>Title or author<input class="form-control" type="search" maxlength="120" name="q" value="{{ $search }}"></label>
     <div>
         <label for="book-skill" class="form-label">Skill</label>
         <select id="book-skill" name="skill" class="form-select">
@@ -30,14 +31,16 @@
         </select>
     </div>
     <x-button>Filter</x-button>
-    @if ($skill !== '' || $level !== '' || $status)
+    @if ($search !== '' || $skill !== '' || $level !== '' || $status)
         <a href="{{ route('books') }}" class="btn btn-outline-secondary">Clear filters</a>
     @endif
 </form>
 <div class="grid-cards mb-3">
 @forelse ($books as $book)
-    <x-card>
-        <h2 class="h6"><a href="{{ route('books.show', $book) }}">{{ $book->title }}</a></h2>
+    <x-card class="shelf-book">
+        <h2 class="book-cover" style="--cover:{{ ['#31266e','#07586a','#813464','#1f5047','#304888'][$book->id%5] }}">
+            <i class="bi bi-book" aria-hidden="true"></i>
+            <a href="{{ route('books.show', $book) }}">{{ $book->title }}</a></h2>
         <p class="text-body-secondary small">{{ $book->author }} · {{ $book->edition }}</p>
         @if ($book->summary)<p>{{ $book->summary }}</p>@endif
         <div class="d-flex flex-wrap gap-2 small">
@@ -53,7 +56,7 @@
         @endif
     </x-card>
 @empty
-    <x-empty icon="book" :title="$skill !== '' || $level !== '' || $status ? 'No matching books' : 'No books in your library'" />
+    <x-empty icon="book" :title="$search !== '' || $skill !== '' || $level !== '' || $status ? 'No matching books' : 'No books in your library'" />
 @endforelse
 </div>
 {{ $books->links() }}

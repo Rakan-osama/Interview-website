@@ -78,7 +78,7 @@
             @else
                 <form method="post" action="{{ route('labs') }}#results">
                     @csrf
-                    <h2>SQL editor</h2>
+                    <h2><i class="bi bi-database me-2"></i>SQL editor</h2>
                     <x-code-editor language="sql" label="SQL query" name="query" :editable="true" :code="old('query', $query ?? 'SELECT id, cents FROM lab_sales ORDER BY id')" />
                     <div class="d-flex gap-2 flex-wrap mt-3">
                         <x-button name="action" value="select">Run query</x-button>
@@ -89,7 +89,7 @@
                 </form>
             @endif
         </x-card>
-        <x-card id="results">
+        <x-card id="results" aria-live="polite">
             <h2>{{ in_array($action ?? '', ['explain','analyze']) ? 'Execution plan' : 'Results' }}</h2>
             @isset($status)
                 <p class="alert {{ $rows && $status !== 'Fixture failed.' && !str_starts_with($status,'Check') ? 'alert-success' : 'alert-warning' }}" role="status">{{ $status }}</p>

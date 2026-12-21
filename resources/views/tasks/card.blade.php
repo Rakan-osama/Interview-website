@@ -1,11 +1,13 @@
 <x-card class="mb-2" data-task-id="{{ $task->id }}">
     <div class="d-flex align-items-start gap-2">
+        <input type="checkbox" class="form-check-input flex-shrink-0" data-task-check hidden
+            aria-label="Completed · {{ $task->title }}" @checked($task->status->value === 'done')>
         <span data-task-drag draggable="true" aria-hidden="true" title="Drag task"><i class="bi bi-grip-vertical"></i></span>
         <h3 class="h6 text-break mb-1"><a href="{{ route('tasks.edit', $task) }}">{{ $task->title }}</a></h3>
     </div>
     @if ($task->description)<p class="small text-break preserve mb-2">{{ $task->description }}</p>@endif
     <div class="small text-body-secondary d-flex flex-wrap gap-2 mb-2">
-        <span>{{ \App\Models\Task::PRIORITIES[$task->priority] ?? ucfirst($task->priority) }} priority</span>
+        <span class="signal tone-{{ ['low'=>'info','normal'=>'progress','high'=>'review'][$task->priority] ?? 'info' }}">{{ \App\Models\Task::PRIORITIES[$task->priority] ?? ucfirst($task->priority) }} priority</span>
         @if ($task->due_date)
             <span>Due <time datetime="{{ $task->due_date->toDateString() }}">{{ $task->due_date->toFormattedDateString() }}</time></span>
         @endif

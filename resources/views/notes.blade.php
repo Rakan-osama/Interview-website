@@ -26,9 +26,13 @@
     </form>
     <a class="btn btn-primary" href="{{ route('notes.create') }}">Add note</a>
 </div>
-<div class="grid-cards mb-3">
+<div class="d-flex align-items-baseline justify-content-between flex-wrap gap-2">
+    <h2>Pinned and recently edited</h2>
+    <x-view-switch target="note-list" label="Grid" icon="grid" />
+</div>
+<div class="grid-cards mb-3" id="note-list">
 @forelse ($notes as $note)
-    <x-card>
+    <x-card class="{{ $note->pinned ? 'pinned' : '' }}">
         <h2 class="h6 text-break"><i class="bi bi-journal-text me-2" aria-hidden="true"></i><a href="{{ route('notes.show', $note) }}">{{ $note->title }}</a></h2>
         <p class="muted text-break">{{ Str::limit($note->body, 160) }}</p>
         @include('notes.metadata')

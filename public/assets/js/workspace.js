@@ -1,3 +1,29 @@
+document.querySelectorAll('[data-view-switch]').forEach(group => {
+    const key = group.dataset.viewSwitch;
+    const target = document.getElementById(key);
+    function display(list) {
+        target.classList.toggle('list-view', list);
+        for (const button of group.children) button.setAttribute('aria-pressed', String((button.value === 'list') === list));
+    }
+    try { display(localStorage.getItem(key) === 'list'); } catch {}
+    group.addEventListener('click', event => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        display(button.value === 'list');
+        try { localStorage.setItem(key, button.value); } catch {}
+    });
+    group.hidden = false;
+});
+
+document.querySelectorAll('[data-task-check]').forEach(box => {
+    box.hidden = false;
+    box.addEventListener('change', () => {
+        const form = box.closest('[data-task-id]').querySelector('[data-task-move]');
+        form.elements.status.value = box.checked ? 'done' : 'todo';
+        form.requestSubmit();
+    });
+});
+
 const railToggle = document.querySelector('[data-collapse-rail]');
 if (railToggle) {
     const lessonPage = !!document.querySelector('.lesson-layout');

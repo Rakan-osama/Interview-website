@@ -30,6 +30,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/tracks/labs', [LabController::class, 'run'])->middleware('throttle:30,1,labs');
     Route::get('/tracks/interview', [InterviewController::class, 'index'])->name('interview');
     Route::post('/tracks/interview', [InterviewController::class, 'start']);
+    Route::put('/tracks/interview/bookmarks/{variant}', [InterviewController::class, 'bookmark'])->name('interview.bookmark');
+    Route::post('/tracks/interview/finish', [InterviewController::class, 'finish'])->name('interview.finish');
     Route::post('/tracks/interview/next', [InterviewController::class, 'next'])->name('interview.next');
     Route::view('/profile', 'profile')->name('profile');
     Route::patch('/profile', [AccountController::class, 'update'])->middleware('throttle:5,1,profile');

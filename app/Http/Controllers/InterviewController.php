@@ -8,26 +8,67 @@ use App\Models\Track;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class InterviewController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        return view('practice.interview', ['tracks' => Track::whereHas('lessons', fn ($q) =>
+        $results = DB::table('interview_results as r')->where('r.user_id', $request->user()->id);
+        $history = (clone $results)->groupBy('round_id')
+            ->selectRaw('round_id, MAX(recorded_at) as latest, COUNT(*) as answered,
+                SUM(CASE WHEN outcome = ? THEN 1 ELSE 0 END) as correct,
+                SUM(CASE WHEN outcome = ? THEN 1 ELSE 0 END) as incorrect,
+                SUM(CASE WHEN outcome = ? THEN 1 ELSE 0 END) as confident,
+                SUM(CASE WHEN outcome = ? THEN 1 ELSE 0 END) as review',
+                ['correct', 'incorrect', 'confident', 'review'])
+            ->orderByDesc('latest')->orderByDesc('round_id')->simplePaginate(5);
+        $weak = (clone $results)->join('question_variants as v', 'v.id', '=', 'r.question_variant_id')
+            ->join('questions as q', 'q.id', '=', 'v.question_id')
+            ->join('lessons as l', 'l.id', '=', 'q.lesson_id')
+            ->join('lesson_groups as g', 'g.id', '=', 'l.lesson_group_id')
+            ->join('tracks as t', 't.id', '=', 'g.track_id')
+            ->whereNull('l.retired_at')->whereNull('v.withdrawal_reason')
+            ->whereIn('outcome', ['review','incorrect'])->groupBy('t.title','t.slug')
+            ->selectRaw('t.slug,t.title,COUNT(*) as flags')->orderByDesc('flags')->limit(3)->get();
+
+        return view('practice.interview', compact('history','weak') + ['tracks' => Track::whereHas('lessons', fn ($q) =>
             $q->whereNull('retired_at'))->orderBy('title')->get(['id','title'])]);
+    }
+
+    public function bookmark(Request $request, QuestionVariant $variant): RedirectResponse
+    {
+        abort_if($variant->isWithdrawn() || $variant->question->lesson->retired_at, 404);
+        $request->validate(['saved'=>'required|boolean']);
+        $key = ['user_id'=>$request->user()->id, 'question_variant_id'=>$variant->id];
+        if ($request->boolean('saved')) {
+            DB::table('question_bookmarks')->insertOrIgnore($key);
+        } else {
+            DB::table('question_bookmarks')->where($key)->delete();
+        }
+
+        return back();
+    }
+
+    public function finish(Request $request): RedirectResponse
+    {
+        $request->session()->forget('round');
+
+        return to_route('interview')->with('status', 'Round ended. Recorded answers are in your history.');
     }
 
     public function start(Request $request): RedirectResponse
     {
         $filters = $request->validate([
-            'mode' => 'required|in:mixed,timed,topic,role,mistakes',
+            'mode' => 'required|in:mixed,timed,topic,role,mistakes,saved',
             'track' => 'required_if:mode,topic|nullable|integer|exists:tracks,id',
             'role' => 'required_if:mode,role|nullable|in:database,laravel,platform',
             'level' => 'nullable|in:Junior,Mid-Level,Senior',
         ]);
 
         return $this->pick($request, [
-            'filters' => $filters, 'seen' => [], 'owner' => $request->user()->id,
+            'id' => (string) Str::uuid(), 'filters' => $filters, 'seen' => [], 'owner' => $request->user()->id,
             'deadline' => $filters['mode'] === 'timed' ? now()->addMinutes(10)->timestamp : null,
         ]);
     }
@@ -37,6 +78,9 @@ class InterviewController extends Controller
         $round = session('round');
         abort_unless($round && $round['owner'] === $request->user()->id
             && $round['current'] === $request->integer('variant'), 409);
+        if ($round['deadline'] && now()->timestamp >= $round['deadline']) {
+            return $this->pick($request, $round);
+        }
         $variant = QuestionVariant::findOrFail($round['current']);
         if ($variant->question->type->isChoice()) {
             $attempt = $variant->attempts()->where('user_id', $round['owner'])
@@ -45,6 +89,11 @@ class InterviewController extends Controller
         } else {
             $data = $request->validate(['assessment' => 'required|in:review,confident']);
             $review = $data['assessment'] === 'review';
+            $round['id'] ??= (string) Str::uuid();
+            DB::table('interview_results')->insertOrIgnore([
+                'user_id'=>$round['owner'], 'question_variant_id'=>$variant->id,
+                'round_id'=>$round['id'], 'outcome'=>$data['assessment'], 'recorded_at'=>now(),
+            ]);
         }
 
         return $this->pick($request, $round, $review);
@@ -70,7 +119,10 @@ class InterviewController extends Controller
             ->whereNull('l.retired_at')->whereNotIn('question_variants.id', $round['seen'])
             ->select(['question_variants.id','l.id as lesson','l.slug as lesson_slug','t.slug as track_slug','q.type'])
             ->selectSub($latest, 'last_result');
-        if ($filters['mode'] === 'mistakes') {
+        if ($filters['mode'] === 'saved') {
+            $query->whereIn('question_variants.id', DB::table('question_bookmarks')
+                ->where('user_id', $round['owner'])->select('question_variant_id'));
+        } elseif ($filters['mode'] === 'mistakes') {
             $query->where($latest, false);
         } elseif ($filters['mode'] === 'topic') {
             $query->where('t.id', $filters['track']);

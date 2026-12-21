@@ -6,6 +6,14 @@
     @php($round = session('round.current') === $variant->id)
     <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
         <x-badge>{{ $presentation['format'] }}</x-badge>
+        @unless($variant->isWithdrawn())
+            <form method="post" action="{{ route('interview.bookmark',$variant) }}">
+                @csrf @method('PUT')
+                <button class="btn btn-outline-secondary btn-sm" name="saved" value="{{ (int)!$saved }}">
+                    <i class="bi bi-bookmark{{ $saved ? '-fill' : '' }}"></i> {{ $saved ? 'Remove bookmark' : 'Bookmark question' }}
+                </button>
+            </form>
+        @endunless
         <span>{{ $lesson->title }}</span>
         <span class="muted">{{ $variant->question->difficulty ?? $lesson->level }}</span>
         @if($round)
@@ -85,6 +93,10 @@
                 <x-button>Next interview question</x-button>
             @endif
             <a href="{{ route('interview') }}">Round settings</a>
+        </form>
+        <form method="post" action="{{ route('interview.finish') }}" class="mb-3">
+            @csrf
+            <button class="btn btn-outline-secondary">End round and view results</button>
         </form>
     @endif
     <nav class="d-flex flex-wrap gap-3" aria-label="Practice navigation">

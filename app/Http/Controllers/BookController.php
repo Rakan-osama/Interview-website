@@ -21,6 +21,7 @@ class BookController extends Controller
 {
     public function index(Request $request): View
     {
+        $search = is_string($request->query('q')) ? mb_substr(trim($request->query('q')), 0, 120) : '';
         $level = $request->query('level');
         $skill = $request->query('skill');
         $status = $request->query('status');
@@ -31,13 +32,18 @@ class BookController extends Controller
 
         $ownerProgress = fn ($query) => $query->where('user_id', $request->user()->id);
         $books = Book::with(['skills', 'readingProgress' => $ownerProgress])
+            ->when($search !== '', function ($query) use ($search) {
+                $pattern = '%'.strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
+                $query->where(fn ($matches) => $matches->whereRaw("title LIKE ? ESCAPE '!'", [$pattern])
+                    ->orWhereRaw("author LIKE ? ESCAPE '!'", [$pattern]));
+            })
             ->when($level !== '', fn ($query) => $query->where('level', $level))
             ->when($skill !== '', fn ($query) => $query->whereHas('skills', fn ($skills) => $skills->where('name', $skill)))
             ->when($status, fn ($query) => $query->whereHas('readingProgress', fn ($progress) => $ownerProgress($progress)->where('status', $status->value)))
             ->orderBy('position')->orderBy('title')->orderBy('id')->paginate(12)
-            ->appends(array_filter(['level' => $level, 'skill' => $skill, 'status' => $status?->value]));
+            ->appends(array_filter(['q' => $search, 'level' => $level, 'skill' => $skill, 'status' => $status?->value]));
 
-        return view('books', compact('books', 'skills', 'level', 'skill', 'status'));
+        return view('books', compact('search', 'books', 'skills', 'level', 'skill', 'status'));
     }
 
     public function show(Request $request, Book $book): View

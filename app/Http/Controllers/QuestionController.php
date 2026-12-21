@@ -76,6 +76,8 @@ class QuestionController extends Controller
             'track' => $track,
             'lesson' => $lesson,
             'variant' => $variant,
+            'saved' => DB::table('question_bookmarks')->where('user_id', $request->user()->id)
+                ->where('question_variant_id', $variant->id)->exists(),
             'attempt' => $attempt,
             'options' => $variant->question->type->isChoice() ? $variant->options->shuffle() : collect(),
             'submissionId' => session('round.current') === $variant->id ? session('round.submission') : (string) Str::uuid(),
@@ -156,6 +158,14 @@ class QuestionController extends Controller
             );
             if ($attempt->wasRecentlyCreated) {
                 $attempt->selectedOptions()->attach($selected);
+            }
+
+            if (session('round.id') && session('round.owner') === $owner && session('round.current') === $variant->id
+                && $sourceKey === 'practice:'.$owner.':'.$variant->id.':'.session('round.submission')) {
+                DB::table('interview_results')->insertOrIgnore([
+                    'user_id'=>$owner, 'question_variant_id'=>$variant->id, 'round_id'=>session('round.id'),
+                    'outcome'=>$attempt->is_correct ? 'correct' : 'incorrect', 'recorded_at'=>now(),
+                ]);
             }
 
             return $attempt;

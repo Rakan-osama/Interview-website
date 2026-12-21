@@ -1,6 +1,7 @@
 @extends('layouts.workspace')
 @section('title', 'Interview practice')
 @section('page')
+<div class="insights">
 <x-card class="reader">
     @if(session('status')) <p role="status">{{ session('status') }}</p> @endif
     <h2>Configure a round</h2>
@@ -9,7 +10,7 @@
     <form method="post" action="{{ route('interview') }}">
         @csrf
         @foreach([
-            'mode' => ['Practice mode', ['mixed'=>'Mixed','topic'=>'Topic','timed'=>'Timed · 10 minutes','role'=>'Role-based','mistakes'=>'Mistakes']],
+            'mode' => ['Practice mode', ['mixed'=>'Mixed','topic'=>'Topic','timed'=>'Timed · 10 minutes','role'=>'Role-based','mistakes'=>'Mistakes','saved'=>'Bookmarked questions']],
             'track' => ['Track for topic practice', $tracks->pluck('title','id')],
             'role' => ['Role for role-based practice', ['laravel'=>'Laravel developer','database'=>'Database engineer','platform'=>'Platform engineer']],
             'level' => ['Difficulty', [''=>'All levels','Junior'=>'Junior','Mid-Level'=>'Mid-Level','Senior'=>'Senior']],
@@ -24,4 +25,24 @@
         <x-button>Start round</x-button>
     </form>
 </x-card>
+<x-card>
+    <h2><i class="bi bi-clock-history me-2"></i>Round history</h2>
+    @forelse($history as $round)
+        <details class="py-2 border-bottom" @if($loop->first) open @endif>
+            <summary>{{ $round->latest }} UTC · {{ $round->answered }} answered {{ session('round.id') === $round->round_id ? '· Active' : '' }}</summary>
+            <x-round-results :results="collect((array)$round)" />
+        </details>
+    @empty
+        <p class="muted">Graded answers and self-assessments will appear here as you practice.</p>
+    @endforelse
+    {{ $history->links() }}
+    @if($weak->isNotEmpty())
+        <h3 class="mt-4">Review suggestions</h3>
+        <p class="muted">Tracks with the most missed answers or requests for review across your rounds.</p>
+        @foreach($weak as $topic)
+            <a class="d-block mb-2" href="{{ route('tracks.show',$topic->slug) }}">{{ $topic->title }} · {{ $topic->flags }}</a>
+        @endforeach
+    @endif
+</x-card>
+</div>
 @endsection

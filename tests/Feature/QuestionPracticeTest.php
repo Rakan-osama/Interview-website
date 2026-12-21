@@ -126,6 +126,11 @@ class QuestionPracticeTest extends TestCase
         $this->post('/tracks/interview', ['mode'=>'role','role'=>'laravel'])->assertSessionHas('round.current', $first);
         $this->post('/tracks/interview/next', ['variant'=>$first,'assessment'=>'review'])->assertSessionHas('round.current', $second);
         $this->post('/tracks/interview/next', ['variant'=>$second,'assessment'=>'confident'])->assertSessionMissing('round');
+        $this->assertDatabaseCount('interview_results', 2);
+        $this->get('/tracks/interview')->assertOk()->assertSee('1 confident');
+        $this->put('/tracks/interview/bookmarks/'.$first, ['saved'=>1])->assertRedirect();
+        $this->post('/tracks/interview', ['mode'=>'saved'])->assertSessionHas('round.current', $first);
+        $this->post('/tracks/interview/finish')->assertSessionMissing('round');
         $this->post('/tracks/interview', ['mode'=>'timed']);
         $this->travel(11)->minutes();
         $this->post('/tracks/interview/next', ['variant'=>$first,'assessment'=>'review'])->assertSessionHas('status', 'Time is up.');
@@ -503,6 +508,7 @@ class QuestionPracticeTest extends TestCase
         $path = '/tracks/web/lessons/requests/practice/'.$choice;
         $this->actingAs($learner)->post('/tracks/interview', ['mode'=>'mixed'])->assertSessionHas('round.current', $choice);
         $this->post($path.'/attempts', ['options'=>[$wrong], 'submission_id'=>session('round.submission')])->assertRedirect();
+        $this->assertDatabaseHas('interview_results', ['user_id'=>$learner->id, 'outcome'=>'incorrect']);
         $this->post('/tracks/interview/next', ['variant'=>$choice])->assertSessionHas('round.current', $written);
         $this->post('/tracks/interview', ['mode'=>'mistakes'])->assertSessionHas('round.current', $choice);
         $this->post($path.'/attempts', ['options'=>[$right], 'submission_id'=>session('round.submission')])->assertRedirect();

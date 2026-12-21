@@ -30,7 +30,13 @@
         @endif
     </x-card>
 @endif
-<div class="row row-cols-1 row-cols-md-3 g-3" data-task-board>
+@php($total = $tasks->sum(fn ($group) => $group->count()))
+<div class="d-flex gap-3 align-items-baseline justify-content-between flex-wrap">
+    <h2>{{ count($tasks['done'] ?? []) }} / {{ $total }} tasks complete</h2>
+    <x-view-switch target="task-layout" label="Board" icon="kanban" />
+</div>
+<x-progress label="Tasks complete" class="mb-3" :percent="100*count($tasks['done'] ?? [])/max(1,$total)" />
+<div class="row row-cols-1 row-cols-md-3 g-3" data-task-board id="task-layout">
     @foreach (\App\Enums\TaskStatus::cases() as $status)
         <section class="col" aria-labelledby="task-column-{{ $status->value }}">
             <div class="task-column h-100 rounded p-2" data-task-column="{{ $status->value }}">
