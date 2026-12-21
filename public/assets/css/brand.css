@@ -137,3 +137,11 @@ h1,h2,h3 {text-wrap:pretty}
     [data-results][aria-busy=true] {animation:pulse-light 1.2s infinite}
 }
 
+
+.heatmap span {cursor:pointer}
+.heatmap .active-day {outline:2px solid var(--focus);outline-offset:1px}
+[data-bs-theme=dark] .stat.tone-primary {--tone:var(--lavender)}
+[data-bs-theme=dark] .track-category .track-domain i {color:color-mix(in srgb,var(--category) 35%,var(--ink))}
+:root:not([data-bs-theme=dark]) .stat strong {color:color-mix(in srgb,var(--tone) 44%,var(--ink))}
+:root:not([data-bs-theme=dark]) .stat.tone-primary strong {color:var(--indigo)}
+

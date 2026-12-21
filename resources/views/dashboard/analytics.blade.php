@@ -16,12 +16,16 @@
     <div class="insights">
         <x-card id="activity">
             <h3>Learning activity</h3>
-            <div class="heatmap">
+            <div class="heatmap" aria-hidden="true">
                 @foreach($days as $date => $counts)
-                    <span class="heat-{{ min(4,array_sum($counts)) }}" title="{{ $date }} · {{ array_sum($counts) }} activities"></span>
+                    <span class="heat-{{ min(4,array_sum($counts)) }}" title="{{ $date }} · Lessons {{ $counts['lessons'] }} · Attempts {{ $counts['quizzes'] }}"></span>
                 @endforeach
             </div>
-            <p class="muted">Lessons completed + graded attempts · {{ $zone }}<br>Light to deep indigo · 0 to 4+ per day</p>
+            <label class="d-block small">Explore activity · {{ $zone }}
+                <input type="range" class="form-range" data-day-slider min="0" max="{{ $range-1 }}" value="{{ $range-1 }}">
+            </label>
+            <output class="small d-block" data-day-output></output>
+            <p class="muted">Gray to indigo · 0 to 4+ completions and graded attempts per day</p>
             <strong>Longest streak · {{ $longest }} {{ Str::plural('day',$longest) }}</strong>
             <details class="mt-2"><summary>Daily totals</summary>
                 <table class="table"><thead><tr><th>Date</th><th>Lessons</th><th>Attempts</th></tr></thead><tbody>
@@ -34,6 +38,7 @@
         <x-card>
             <h3>Weekly progress</h3>
             @php($week = array_slice($days,-7,null,true))
+            @if(array_sum(array_column($week,'lessons')))
             <div class="week">
                 @foreach($week as $date=>$counts)
                     <div title="{{ $date }} · {{ $counts['lessons'] }} completed">
@@ -44,6 +49,9 @@
                 @endforeach
             </div>
             <p class="muted">Completed lessons · last seven days</p>
+            @else
+                <p class="muted">Complete a lesson to see this week's daily totals.</p>
+            @endif
             <x-completion-chart :days="$days" />
         </x-card>
         <x-card>

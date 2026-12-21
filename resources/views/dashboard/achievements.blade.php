@@ -4,7 +4,7 @@
 @endphp
 <x-card class="mb-3">
     <h2><i class="bi bi-calendar2-week me-2"></i>Weekly review</h2>
-    <table class="table">
+    <table class="table small">
         <thead><tr><th>Activity</th><th>Last 7 days</th><th>Prior 7 days</th></tr></thead>
         <tbody>
             @foreach(['lessons'=>'Completed lessons','quizzes'=>'Graded attempts'] as $key=>$name)

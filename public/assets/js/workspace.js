@@ -24,6 +24,20 @@ document.querySelectorAll('[data-task-check]').forEach(box => {
     });
 });
 
+const daySlider = document.querySelector('[data-day-slider]');
+if (daySlider) {
+    const cells = Array.from(document.querySelectorAll('.heatmap span'));
+    const showDay = index => {
+        cells.forEach((cell,i) => cell.classList.toggle('active-day', i === index));
+        daySlider.value = index;
+        daySlider.setAttribute('aria-valuetext', cells[index].title);
+        document.querySelector('[data-day-output]').textContent = cells[index].title;
+    };
+    daySlider.addEventListener('input', () => showDay(daySlider.valueAsNumber));
+    cells.forEach((cell,i) => cell.addEventListener('click', () => showDay(i)));
+    showDay(daySlider.valueAsNumber);
+}
+
 const railToggle = document.querySelector('[data-collapse-rail]');
 if (railToggle) {
     const lessonPage = !!document.querySelector('.lesson-layout');

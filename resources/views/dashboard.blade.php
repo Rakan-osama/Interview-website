@@ -7,7 +7,9 @@
     $tracks = $coverage['domains']->flatMap(fn ($domain) => $domain['tracks']->values());
     $finished = $tracks->where('status', 'Completed');
     $stage = collect($coverage['milestones'])->filter(fn ($m) => $m['total'] && !$m['reached'])->keys()->first();
-    $percent = $overall['total'] ? round(100 * $overall['completed'] / $overall['total'], 1) : 0;
+    $percent = $overall['percent'] === 0 && $overall['completed']
+        ? round(100 * $overall['completed'] / $overall['total'], 1)
+        : $overall['percent'];
 @endphp
 <div class="welcome">
     <img src="/assets/backend-lab-brand/backend-lab-icon.svg" alt="" width="50" height="50">
@@ -57,10 +59,10 @@
 <x-card class="mb-3" id="coverage">
     <a class="float-end" href="/notes">Saved notes · {{ $notes }}</a>
     <h2>Learning progress</h2>
-    <div class="progress my-3" role="progressbar" aria-label="Overall lesson completion percentage" aria-valuenow="{{ $overall['percent'] }}" aria-valuemin="0" aria-valuemax="100">
-        <div class="progress-bar" style="width: {{ $overall['percent'] }}%"></div>
+    <div class="progress my-3" role="progressbar" aria-label="Overall lesson completion percentage" aria-valuenow="{{ $percent }}" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-bar" style="width: {{ $percent }}%"></div>
     </div>
-    <p>{{ $overall['percent'] }}% complete</p>
+    <p>{{ $percent }}% complete</p>
     <div class="d-flex flex-wrap gap-2 mb-3">
         <x-badge>{{ $overall['remaining'] - $overall['unstudied'] }} visited, unfinished</x-badge>
         <x-badge>{{ $overall['unstudied'] }} unvisited</x-badge>

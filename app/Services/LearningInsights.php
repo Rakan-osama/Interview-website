@@ -45,12 +45,19 @@ class LearningInsights
             ->selectRaw("p.completed_at as stamp, 'lessons' as kind");
         $events = $this->grades($user)->whereNotNull('a.answered_at')
             ->selectRaw("a.answered_at as stamp, 'quizzes' as kind")->unionAll($completed);
+        // Aggregate in SQL for UTC. PHP handles local midnight and DST without
+        // requiring timezone tables in XAMPP's MariaDB installation.
+        if ($zone === 'UTC') {
+            $events = DB::query()->fromSub($events, 'events')
+                ->selectRaw('DATE(stamp) as stamp, kind, COUNT(*) as total')
+                ->groupByRaw('DATE(stamp), kind');
+        }
         $active = [];
         foreach ($events->cursor() as $event) {
-            $date = CarbonImmutable::parse($event->stamp, 'UTC')->setTimezone($zone)->toDateString();
+            $date = $zone === 'UTC' ? $event->stamp : CarbonImmutable::parse($event->stamp, 'UTC')->setTimezone($zone)->toDateString();
             $active[$date] = true;
             if (isset($days[$date])) {
-                $days[$date][$event->kind]++;
+                $days[$date][$event->kind] += $event->total ?? 1;
             }
         }
         krsort($active);
@@ -67,11 +74,16 @@ class LearningInsights
         $scores = $this->scores($user, $start);
         $attempts = $scores->sum('attempts');
         $accuracy = $attempts ? round(100 * $scores->sum('correct') / $attempts, 1) : null;
-        $interview = DB::table('interview_results')->where('user_id', $user->id)
-            ->where('recorded_at', '>=', $start->utc())->selectRaw('outcome, COUNT(*) as total')
-            ->groupBy('outcome')->pluck('total', 'outcome');
-        $covered = DB::table('interview_results')->where('user_id', $user->id)
-            ->where('recorded_at', '>=', $start->utc())->distinct()->count('question_variant_id');
+        $summary = DB::table('interview_results')->where('user_id', $user->id)
+            ->where('recorded_at', '>=', $start->utc())
+            ->selectRaw('COUNT(DISTINCT question_variant_id) as covered,
+                COUNT(CASE WHEN outcome = ? THEN 1 END) as correct,
+                COUNT(CASE WHEN outcome = ? THEN 1 END) as incorrect,
+                COUNT(CASE WHEN outcome = ? THEN 1 END) as confident,
+                COUNT(CASE WHEN outcome = ? THEN 1 END) as review',
+                ['correct', 'incorrect', 'confident', 'review'])->first();
+        $covered = $summary->covered;
+        $interview = $covered ? collect((array) $summary) : collect();
 
         return compact('zone', 'range', 'days', 'streak', 'longest', 'scores', 'attempts', 'accuracy', 'interview', 'covered');
     }
