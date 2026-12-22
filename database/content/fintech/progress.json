@@ -60,13 +60,29 @@
       "sqlFixtures": 5,
       "reviewed": "2026-12-22",
       "notes": "Passed host PHP, MariaDB and live application browser exercise checks. Browser replay served unchanged static assets from disk."
+    },
+    {
+      "batch": "B004",
+      "module": 2,
+      "topics": [
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
+      "questions": 75,
+      "phpExamples": 15,
+      "sqlFixtures": 5,
+      "reviewed": "2026-12-22",
+      "notes": "Passed exact decimal checks on MariaDB and BCMath checks in host and browser PHP. Chromium used repository static assets and live XAMPP application routes."
     }
   ],
   "pending": [
     [
-      18,
+      23,
       544
     ]
   ],
-  "next": "B004 · Module 2 · lessons 18–22"
+  "next": "B005 · Module 2 · lessons 23–27"
 }

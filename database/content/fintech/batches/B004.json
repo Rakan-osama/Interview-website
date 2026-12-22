@@ -1,0 +1,1860 @@
+[
+  {
+    "number": 18,
+    "objective": "Choose database numeric types for money, rates and approximate measurements.",
+    "definition": "DECIMAL stores exact decimal values within a declared precision and scale. FLOAT and DOUBLE represent approximate numbers with different typical binary precision. MariaDB and MySQL do not guarantee exact decimal arithmetic for expressions that mix exact and approximate operands.",
+    "sources": [
+      "mariadbdecimal",
+      "mysqlfixed",
+      "mysqlnumeric",
+      "mysqlfloats"
+    ],
+    "guide": {
+      "intro": "A reporting worker adds an exact DECIMAL column to an imported DOUBLE fee. The report looks well formatted and differs from the ledger around rounding thresholds. At what boundary did the result change type?",
+      "prerequisite": "Review Fixed-Point Decimal Arithmetic. Amounts are synthetic EGP minor units unless stated otherwise.",
+      "points": [
+        "DECIMAL(12,2) has 12 total digits and two fractional digits. It leaves ten integer digits. Choose bounds from business requirements and account for aggregation and arithmetic intermediates.",
+        "Use BIGINT for checked integer minor units or DECIMAL for money and rates requiring fractional storage. Use different scales for different quantities when needed.",
+        "DECIMAL is exact within the stored scale. Supplying more fractional digits can lead to SQL rounding. Check the effective SQL mode and test inserts, warnings and overflow in the target server.",
+        "Check the entire expression, including bound parameters and literals. MySQL treats an exponent-form literal such as 2.34E0 as approximate. Cast validated decimal operands explicitly when exact math is intended."
+      ],
+      "flow": [
+        "Input string",
+        "Validated scale and bounds",
+        "Exact numeric operand",
+        "SQL operation",
+        "Exact response"
+      ],
+      "advanced": {
+        "Laravel and PDO mapping": "Treat returned exact numerics as canonical decimal strings where the driver provides them. Avoid casting model attributes or JSON resources to float. Validate type and full string round-trips on the actual driver and schema.",
+        "Division and overflow": "A fixed-point engine still needs a policy for division and retained precision. SUM and multiplication can require wider intermediate precision. Test across supported MariaDB and MySQL versions instead of assuming matching limits.",
+        "Migrating approximate data": "Profile source range and discrepancies against independent statement evidence before choosing a target scale. Converting FLOAT to DECIMAL preserves a chosen approximation in decimal; it does not reconstruct the original business amount.",
+        "Testing coverage": "Include out-of-range values, inserted excess precision, exponent-form literals, parameters, arithmetic near ties and driver serialization. Do not use SQLite numeric affinity as evidence of MariaDB behavior."
+      },
+      "examples": [
+        {
+          "id": "main",
+          "label": "Calculate a column bound",
+          "purpose": "Compute the maximum integer part of DECIMAL(6,2) without a floating value.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$precision = 6;\n$scale = 2;\necho str_repeat('9',$precision-$scale).'.'.str_repeat('9',$scale);",
+          "expectedResult": "9999.99",
+          "walkthrough": [
+            "Scale counts positions after the point.",
+            "Every other digit goes in the integer part."
+          ],
+          "trap": "The sign and decimal separator are not counted in precision."
+        },
+        {
+          "id": "failure",
+          "label": "Validate before insertion",
+          "purpose": "The API accepts ordinary positive decimal strings with up to two fractional digits and four whole digits.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\nforeach (['9999.99','10000.00','2.345','1E2'] as $amount) {\n    echo preg_match('/^[0-9]{1,4}(?:\\.[0-9]{1,2})?$/D',$amount) ? \"accept\\n\" : \"review\\n\";\n}",
+          "expectedResult": "accept\nreview\nreview\nreview",
+          "walkthrough": [
+            "The first matches the column and this API’s syntax.",
+            "Oversize, excess precision and scientific notation need different input decisions."
+          ],
+          "trap": "Real validation must also handle the product’s minimum amount and allowed sign."
+        },
+        {
+          "id": "recovery",
+          "label": "Keep exact transport",
+          "purpose": "Return an exact amount through JSON as an agreed decimal string.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$record = ['currency'=>'EGP','amount_decimal'=>'90071992547409.93'];\necho json_encode($record,JSON_THROW_ON_ERROR);",
+          "expectedResult": "{\"currency\":\"EGP\",\"amount_decimal\":\"90071992547409.93\"}",
+          "walkthrough": [
+            "The quoted coefficient can travel without binary conversion.",
+            "A receiving consumer must keep the exact contract."
+          ],
+          "trap": "Use validated decimal syntax at both ends."
+        }
+      ],
+      "checks": [
+        {
+          "task": "Can a float input become the original decimal amount just by inserting it into DECIMAL?",
+          "hint": "Consider what bits were lost earlier.",
+          "answer": "The inserted decimal reflects the value handed to the database and the column’s scale. Reconstruct original inputs only from authoritative evidence."
+        },
+        {
+          "task": "Detect that 10,000.00 exceeds DECIMAL(6,2).",
+          "code": "<?php\n$amount = '10000.00';\necho strlen(explode('.',$amount)[0]) <= 6 ? 'accept' : 'reject';",
+          "expected": "reject",
+          "hint": "Subtract scale from precision first.",
+          "solution": "<?php\n$amount = '10000.00';\necho strlen(explode('.',$amount)[0]) <= 6-2 ? 'accept' : 'reject';",
+          "answer": "Only four integer digits fit."
+        }
+      ],
+      "ready": [
+        "Choose a numeric storage type.",
+        "Check precision and scale independently.",
+        "Validate database, expression and driver behavior."
+      ],
+      "related": [
+        [
+          "fintech-15",
+          "Why Floating-Point Numbers Are Dangerous for Money",
+          "Inspect binary approximation."
+        ],
+        [
+          "fintech-16",
+          "Integer-Based Money Representation",
+          "Choose checked integer units."
+        ],
+        [
+          "fintech-17",
+          "Fixed-Point Decimal Arithmetic",
+          "Apply fixed-point rounding."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "title": "Exact column",
+        "prompt": "Which type stores 12.30 exactly within a declared two-decimal scale in MariaDB?",
+        "type": "single_choice",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "DECIMAL with sufficient precision and scale two.",
+          "reasoning": "The column represents the exact decimal after validation and conversion.",
+          "commonMistake": "Choosing DOUBLE because it has more significant digits than FLOAT.",
+          "guidance": "State the role of scale.",
+          "followUp": "Can the stored value exceed its declared bounds?"
+        },
+        "options": [
+          [
+            "DOUBLE",
+            false,
+            "Its binary approximation can differ from the intended decimal."
+          ],
+          [
+            "DECIMAL",
+            true,
+            "Declared decimal scale and precision preserve 12.30 here."
+          ],
+          [
+            "FLOAT",
+            false,
+            "Extra formatting cannot make the stored value exact."
+          ]
+        ]
+      },
+      {
+        "title": "Precision bound",
+        "prompt": "How many digits before the decimal point can DECIMAL(9,3) hold?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Six.",
+          "reasoning": "The nine total digits include three fractional positions.",
+          "commonMistake": "Adding nine plus three to get capacity.",
+          "guidance": "Show the subtraction.",
+          "followUp": "Does a negative sign count as a digit?"
+        }
+      },
+      {
+        "title": "Stored rates",
+        "prompt": "Why give an FX-rate column more scale than a two-place price column if the contract requires six-place rates?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "A rate is a separate quantity and early rounding can change the converted amount.",
+          "reasoning": "Currency exponent governs ordinary posted units, not every input operand.",
+          "commonMistake": "Using the price scale for the rate by default.",
+          "guidance": "Name where to round the converted amount.",
+          "followUp": "How do you audit which rate was applied?"
+        }
+      },
+      {
+        "title": "Column bounds",
+        "prompt": "Repair the validation so a DECIMAL(7,3) field rejects 10000.000.",
+        "type": "artifact_analysis",
+        "difficulty": "Junior",
+        "details": {
+          "artifact": {
+            "language": "php",
+            "kind": "php-practice",
+            "content": "<?php\n$whole = '10000';\necho strlen($whole) <= 7 ? 'in range' : 'out of range';",
+            "expected": "out of range"
+          }
+        },
+        "answer": {
+          "direct": "Allow four integer digits, under the fixture’s normalized positive syntax.",
+          "reasoning": "Precision minus scale is the integer capacity.",
+          "commonMistake": "Checking only total textual length without using scale.",
+          "guidance": "Return out of range for five whole digits.",
+          "followUp": "Which cases require fractional validation?",
+          "code": "<?php\n$whole = '10000';\necho strlen($whole) <= 7-3 ? 'in range' : 'out of range';"
+        }
+      },
+      {
+        "title": "Approximate metrics",
+        "prompt": "When could DOUBLE be appropriate in a fintech database?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "For measurements and estimates whose chosen error bounds allow approximation and whose outputs do not control posting amounts.",
+          "reasoning": "Type depends on whether the domain demands exact decimal accounting.",
+          "commonMistake": "Treating all measurements as booked amounts.",
+          "guidance": "Give a specific example and boundary.",
+          "followUp": "How would the UI label an estimate?"
+        }
+      },
+      {
+        "title": "SQL literal types",
+        "prompt": "How can a literal in exponent form affect MySQL’s exact arithmetic?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "An approximate operand can make the expression approximate.",
+          "reasoning": "The evaluator uses operand types, rather than display format.",
+          "commonMistake": "Assuming 1.25 and 1.25E0 always behave identically in arithmetic.",
+          "guidance": "Describe an explicit CAST for decimal strings.",
+          "followUp": "Where should scale be validated first?"
+        }
+      },
+      {
+        "title": "PDO serialization",
+        "prompt": "A decimal column returns a string. Why might adding a float cast to the resource be a regression?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "It can convert a precise value to a rounded binary approximation before sending it to another service.",
+          "reasoning": "The driver can preserve precise digits through text.",
+          "commonMistake": "Casting to satisfy an unspecified JSON type.",
+          "guidance": "Define a compatible numeric wire contract.",
+          "followUp": "How should consumers validate it?"
+        }
+      },
+      {
+        "title": "Import excess scale",
+        "prompt": "A statement importer inserted more fractional digits than the target DECIMAL supports. Where do you look for lost amounts?",
+        "type": "production_incident",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Review the original file, accepted schema, SQL mode, database rounding and warnings, and actual stored values.",
+          "reasoning": "Exact storage can still quantize incoming data to its scale.",
+          "commonMistake": "Assuming no loss because the type is DECIMAL.",
+          "guidance": "Compare per-line differences and isolate scope.",
+          "followUp": "What should happen for an invalid scale on future imports?"
+        }
+      },
+      {
+        "title": "Scale and SQL division",
+        "prompt": "Why does exact decimal storage not promise an exact decimal quotient for one third?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "One third repeats in base ten and must be represented at finite precision in this context.",
+          "reasoning": "Division can introduce a deliberate approximation inside an exact-value type.",
+          "commonMistake": "Assuming DECIMAL makes every mathematical value finite.",
+          "guidance": "Pick scale and final rounding based on the contract.",
+          "followUp": "What guard would a rational representation permit?"
+        }
+      },
+      {
+        "title": "Ledger schema choice",
+        "prompt": "Design storage for booked piastres and fractional FX rates in the same transfer.",
+        "type": "feature_design",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Use signed integer minor movements with currency, and an exact decimal rate at the required precision and scale, plus quote metadata.",
+          "reasoning": "The posted effects and rate calculation have different units and constraints.",
+          "commonMistake": "Using a generic floating value column for both.",
+          "guidance": "Describe how to recover the calculation and verify posted results.",
+          "followUp": "How would you model a quote source and expiry?"
+        }
+      },
+      {
+        "title": "Detect mixed SQL arithmetic",
+        "prompt": "An aggregation is correct until a DOUBLE cost column enters the expression. How would you preserve monetary correctness?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Separate approximate estimates from booked aggregation. Normalize authorized booked costs into validated exact values before combining.",
+          "reasoning": "Converting an approximate value late cannot recover original precision.",
+          "commonMistake": "Formatting the final output to two places and certifying it.",
+          "guidance": "Trace the changed expression and data provenance.",
+          "followUp": "How do you verify the migrated result against invoices?"
+        }
+      },
+      {
+        "title": "Migration to integer units",
+        "prompt": "How do you migrate a historical DECIMAL(10,4) booked field to integer piastres safely?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Inventory sub-piastre values, verify source evidence and agree how to handle values that cannot be represented before mapping and reconciliation.",
+          "reasoning": "Multiplying by 100 only converts exactly if no significant sub-piastre digits remain.",
+          "commonMistake": "Casting all values and discarding residuals silently.",
+          "guidance": "Plan dual-read comparisons and a scoped correction strategy.",
+          "followUp": "What could cause old statements to differ?"
+        }
+      },
+      {
+        "title": "Overflow at aggregation",
+        "prompt": "Per-row values fit DECIMAL. Why can a downstream report still exceed its target range?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "A total can exceed per-row limits, and export or target fields can narrow the result.",
+          "reasoning": "Row validation offers no bound on the sum without a count constraint.",
+          "commonMistake": "Reusing the smallest source size for global reports.",
+          "guidance": "Check accumulator, SQL result and API schema bounds.",
+          "followUp": "How does grouping by merchant affect maximum subtotal?"
+        }
+      },
+      {
+        "title": "Engine comparison",
+        "prompt": "How would you prove the same SQL money expression behaves on your MariaDB deployment and MySQL target?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Run version-specific fixtures with known exact results and bound parameter types under the effective SQL modes.",
+          "reasoning": "Type limits, rounding defaults and expression rules can differ.",
+          "commonMistake": "Accepting SQLite’s DECIMAL affinity as proof.",
+          "guidance": "Compare warnings, results and persisted bytes or text round-trips.",
+          "followUp": "Which tests should run on every supported engine?"
+        }
+      },
+      {
+        "title": "Post-migration incident",
+        "prompt": "A conversion script changed several stored tax amounts. How should operations recover?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Freeze affected calculations, compare source evidence to both versions, and use approved corrections for confirmed posted differences.",
+          "reasoning": "A destructive overwrite can break historical statements and reconciliation.",
+          "commonMistake": "Publishing regenerated reports without explaining the difference.",
+          "guidance": "Define reconstruction and variance evidence.",
+          "followUp": "What makes a rollback safe if payouts have occurred?"
+        }
+      }
+    ]
+  },
+  {
+    "number": 19,
+    "objective": "Use BCMath with decimal strings and enforce monetary invariants through a PHP value object.",
+    "definition": "BCMath performs arbitrary-precision decimal arithmetic on accepted numeric strings. A money value object couples a validated coefficient or decimal string with its currency and scale. Operations on the object enforce invariants such as compatible units, explicit rounding and a domain magnitude bound.",
+    "sources": [
+      "bcmath",
+      "bcmathmanual",
+      "bcround",
+      "phprounding"
+    ],
+    "guide": {
+      "intro": "A service adds two decimal prices that exceed the safe binary64 precision range. The team uses BCMath, but the value object still accepts cross-currency addition. Which errors can each layer prevent?",
+      "prerequisite": "Review MySQL DECIMAL vs FLOAT vs DOUBLE. Amounts are synthetic EGP minor units unless stated otherwise.",
+      "points": [
+        "Validate API strings before arithmetic. Define signs, decimal separator, maximum length and scale. Passing an already parsed float to BCMath cannot recover the original decimal.",
+        "Choose the scale explicitly on arithmetic functions. Retaining only two places in bcmul can discard the digits needed to round a fee correctly.",
+        "Use a rounding function deliberately at the posting boundary. On PHP 8.4 and later with BCMath, bcround accepts an explicit RoundingMode and returns a decimal string.",
+        "Make amounts immutable. Addition returns a new Money value, refuses a different currency and does not mutate an invoice already accepted."
+      ],
+      "flow": [
+        "Exact input",
+        "Validated Money value",
+        "Exact arithmetic",
+        "Explicit rounding",
+        "Canonical output"
+      ],
+      "advanced": {
+        "Internal representation": "A bounded integer Money object is suitable for posted amounts. Decimal Money or an intermediate Rate type can preserve more precision during fees or conversion. Share only operations with well-defined units.",
+        "Dependency checks": "BCMath is a PHP extension. Verify it in scheduled jobs, web PHP and the browser bundle if examples use it. Use a deterministic exact library where the extension is unavailable, and test equivalent behavior.",
+        "Domain model": "Restrict user-supplied lengths before arbitrary-precision work. Define how to construct values from major units and minor units independently. Persist a canonical string or coefficient and currency.",
+        "Tests": "Compare mixed currencies, decimal ties, negative offsets and values above native integer range. Check stable serialization and immutability. Verify identical behavior under different default bcscale settings."
+      },
+      "examples": [
+        {
+          "id": "main",
+          "label": "Add above the binary64 boundary",
+          "purpose": "Keep both operands as decimal strings.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$amount = bcadd('9007199254740992.00','0.01',2);\necho $amount;",
+          "expectedResult": "9007199254740992.01",
+          "walkthrough": [
+            "The string retains the penny addition.",
+            "Scale two matches the intended posted amount."
+          ],
+          "trap": "This magnitude exceeds a typical product cap."
+        },
+        {
+          "id": "failure",
+          "label": "Round after multiplication",
+          "purpose": "Multiply 1.00 by 0.015 to compute a synthetic fee, then apply a tie policy.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$fee = bcmul('1.00','0.015',3);\necho $fee.' '.bcround($fee,2,RoundingMode::HalfAwayFromZero);",
+          "expectedResult": "0.015 0.02",
+          "walkthrough": [
+            "Keep the third decimal digit through multiplication.",
+            "Half away from zero rounds a positive tie upward."
+          ],
+          "trap": "Multiplying at scale two first would discard the tie."
+        },
+        {
+          "id": "recovery",
+          "label": "Enforce compatible money types",
+          "purpose": "Restrict this small model to EGP and SAR at scale two.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\nfinal readonly class Money\n{\n    public function __construct(public string $amount, public string $currency)\n    {\n        if (!in_array($currency,['EGP','SAR'],true) || !preg_match('/^[0-9]{1,10}\\.[0-9]{2}$/D',$amount)) {\n            throw new InvalidArgumentException('Invalid money');\n        }\n    }\n    public function add(self $other): self\n    {\n        if ($this->currency !== $other->currency) throw new DomainException('Currency mismatch');\n        return new self(bcadd($this->amount,$other->amount,2),$this->currency);\n    }\n}\n$price = new Money('12.30','EGP');\necho $price->add(new Money('0.70','EGP'))->amount.\"\\n\";\ntry {\n    $price->add(new Money('0.70','SAR'));\n} catch (DomainException $error) {\n    echo $error->getMessage();\n}",
+          "expectedResult": "13.00\nCurrency mismatch",
+          "walkthrough": [
+            "The compatible amounts create a new object.",
+            "The cross-currency call fails before adding."
+          ],
+          "trap": "A real implementation also handles product signs and metadata versions."
+        }
+      ],
+      "checks": [
+        {
+          "task": "Why can Money::add refuse different currencies even though BCMath can add the two strings?",
+          "hint": "Which layer knows what each value measures?",
+          "answer": "Arithmetic knows numbers. The value object knows whether the units have compatible financial meaning."
+        },
+        {
+          "task": "Retain the thousandths digit needed to round positive 0.025.",
+          "code": "<?php\n$fee = bcmul('1.00','0.025',2);\necho bcround($fee,2,RoundingMode::HalfAwayFromZero);",
+          "expected": "0.03",
+          "hint": "Keep three places until rounding.",
+          "solution": "<?php\n$fee = bcmul('1.00','0.025',3);\necho bcround($fee,2,RoundingMode::HalfAwayFromZero);",
+          "answer": "The earlier scale of two would discard the five."
+        }
+      ],
+      "ready": [
+        "Use exact strings and explicit scale.",
+        "Explain value object invariants.",
+        "Test an exact calculation and mixed currencies."
+      ],
+      "related": [
+        [
+          "fintech-16",
+          "Integer-Based Money Representation",
+          "Choose the posted representation."
+        ],
+        [
+          "fintech-17",
+          "Fixed-Point Decimal Arithmetic",
+          "Preserve intermediate precision."
+        ],
+        [
+          "fintech-20",
+          "Currency Precision and Rounding Modes",
+          "Choose an explicit rounding mode."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "title": "Unit safety",
+        "prompt": "Should a Money object add an EGP decimal to a USD decimal simply because BCMath supports both strings?",
+        "type": "single_choice",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "No. Its add operation needs compatible units.",
+          "reasoning": "BCMath checks numeric syntax. The Money object enforces monetary meaning.",
+          "commonMistake": "Letting the arithmetic tool decide whether currencies can be combined.",
+          "guidance": "State what conversion would be required.",
+          "followUp": "What evidence should a conversion carry?"
+        },
+        "options": [
+          [
+            "Yes, both operands are strings",
+            false,
+            "Numeric syntax does not establish compatible units."
+          ],
+          [
+            "Yes, if they have two decimals",
+            false,
+            "Shared scale does not mean shared currency."
+          ],
+          [
+            "No, separate currencies need a defined conversion",
+            true,
+            "Unit compatibility is enforced before arithmetic."
+          ]
+        ]
+      },
+      {
+        "title": "String inputs",
+        "prompt": "Why pass '0.01' as a decimal string to BCMath instead of calculating a float first?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "The string preserves the original decimal value.",
+          "reasoning": "A float can already contain an approximation when converted to a string.",
+          "commonMistake": "Assuming BCMath repairs precision automatically.",
+          "guidance": "Identify where to reject a float.",
+          "followUp": "How would you handle an existing float column?"
+        }
+      },
+      {
+        "title": "Scale choice",
+        "prompt": "Does using scale two in bcmul guarantee the fee is correctly rounded to cents?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "No. The result scale can discard additional digits before a filing or posting rule is applied.",
+          "reasoning": "Computation precision and financial rounding are separate decisions.",
+          "commonMistake": "Treating fixed output length as a rounding mode.",
+          "guidance": "Keep the tie information until the rounding step.",
+          "followUp": "What mode would apply to a negative tie?"
+        }
+      },
+      {
+        "title": "Avoid early cutoff",
+        "prompt": "Fix the calculation of a fee of 0.035 so half away from zero gives the declared two-place result.",
+        "type": "artifact_analysis",
+        "difficulty": "Junior",
+        "details": {
+          "artifact": {
+            "language": "php",
+            "kind": "php-practice",
+            "content": "<?php\n$fee = bcmul('1.00','0.035',2);\necho bcround($fee,2,RoundingMode::HalfAwayFromZero);",
+            "expected": "0.04"
+          }
+        },
+        "answer": {
+          "direct": "Multiply at scale three then quantize to two.",
+          "reasoning": "Truncating to 0.03 first loses the tie.",
+          "commonMistake": "Using scale two for every intermediate.",
+          "guidance": "Return 0.04.",
+          "followUp": "What if the contract uses half even?",
+          "code": "<?php\n$fee = bcmul('1.00','0.035',3);\necho bcround($fee,2,RoundingMode::HalfAwayFromZero);"
+        }
+      },
+      {
+        "title": "Value object semantics",
+        "prompt": "What should happen to the original price after calling add on an immutable Money object?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "It remains the same, and add returns a separate value.",
+          "reasoning": "Past operations can keep a stable accepted amount.",
+          "commonMistake": "Mutating the object stored in a prior receipt.",
+          "guidance": "Describe a simple equality assertion.",
+          "followUp": "Which fields participate in equality?"
+        }
+      },
+      {
+        "title": "Constructors",
+        "prompt": "Design major-unit and minor-unit inputs for a money library.",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Use distinct construction methods, require currency and validate representation, sign and bounds before canonicalization.",
+          "reasoning": "Matching units is easiest when constructor semantics are explicit.",
+          "commonMistake": "Allowing one overloaded numeric argument to infer units.",
+          "guidance": "Give a boundary case and an invalid input.",
+          "followUp": "How would you preserve scale metadata?"
+        }
+      },
+      {
+        "title": "Process defaults",
+        "prompt": "A worker sets bcscale to four, and a shared library returns a different result than in web requests. What should change?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Pass operation scale explicitly or use an exact type with a documented independent scale.",
+          "reasoning": "Process-level defaults can vary across entry points.",
+          "commonMistake": "Changing the global default before each call and expecting no coupling.",
+          "guidance": "Show how to test under different settings.",
+          "followUp": "Which assertions should include trailing zeros?"
+        }
+      },
+      {
+        "title": "Missing extension",
+        "prompt": "A browser reports an undefined bcround function but CLI PHP works. What should the lab do?",
+        "type": "production_incident",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Verify the browser bundle’s extension and PHP version. Use the supported exact execution path and make any fallback explicit.",
+          "reasoning": "CLI, Apache and WASM are distinct runtimes.",
+          "commonMistake": "Rewriting financial arithmetic with floats just to run everywhere.",
+          "guidance": "State the dependencies and how to verify result equivalence.",
+          "followUp": "How would you test without affecting production data?"
+        }
+      },
+      {
+        "title": "Comparing exact values",
+        "prompt": "Should strict string equality define numeric equality for '4.0' and '4.00' in a Money object?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Normalize to a canonical scale or perform an exact numeric comparison at enough precision after ensuring matching units.",
+          "reasoning": "Different lexical forms can carry the same value.",
+          "commonMistake": "Setting the comparison scale too low and hiding a real difference.",
+          "guidance": "Discuss conceptual equality and serialized format.",
+          "followUp": "When must scale itself remain a business fact?"
+        }
+      },
+      {
+        "title": "Rate versus Money",
+        "prompt": "How should a Money object support multiplication by an FX rate?",
+        "type": "feature_design",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Represent the rate with units, quote metadata and exact decimal at appropriate precision. Produce a new target-currency amount under the agreed rounding policy.",
+          "reasoning": "Multiplying two money values alone does not define an exchange rate or an output unit.",
+          "commonMistake": "Storing the rate as an untyped float on the balance.",
+          "guidance": "Trace input and target currencies, rate direction and date.",
+          "followUp": "What if the quote expired before acceptance?"
+        }
+      },
+      {
+        "title": "Boundary validation",
+        "prompt": "Arbitrary-precision inputs let a caller send millions of digits. What design keeps calculations bounded?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Validate input length, syntax and magnitude before constructing or operating on the value.",
+          "reasoning": "Arbitrary precision can consume time and memory proportional to the input and operation.",
+          "commonMistake": "Treating library support for a number as approval to process it.",
+          "guidance": "Integrate product and transport limits.",
+          "followUp": "Which telemetry shows rejection causes?"
+        }
+      },
+      {
+        "title": "Runtime divergence",
+        "prompt": "One process multiplies at scale two and another at scale four. Effects differ in low-value fees. How do you recover?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Reproduce affected fees by policy version and actual operands, isolate new submissions and settle approved differences with traceable adjustments.",
+          "reasoning": "Operational defaults caused different financial outcomes from identical inputs.",
+          "commonMistake": "Changing the helper without reconciling posted history.",
+          "guidance": "Report both computed and external cash outcomes.",
+          "followUp": "What versioning prevents recurrence?"
+        }
+      },
+      {
+        "title": "Library replacement",
+        "prompt": "How can a team switch money libraries safely in a high-volume posting path?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Compare canonical outputs for boundary and production-like inputs, assess failures under policy, then roll out with scoped comparison and reversible routing.",
+          "reasoning": "Libraries may differ in rounding names, overflow and unit behavior.",
+          "commonMistake": "Assuming both exact decimal implementations share defaults.",
+          "guidance": "Define promotion and rollback criteria for operations already posted.",
+          "followUp": "What audit metadata identifies old computations?"
+        }
+      },
+      {
+        "title": "Concurrency limits",
+        "prompt": "Does immutability of a Money value object prevent two withdrawals from reading the same valid balance?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "No. The local amount is immutable, while shared balance changes require protected writes.",
+          "reasoning": "Each request has its own snapshot.",
+          "commonMistake": "Equating pure arithmetic with database synchronization.",
+          "guidance": "Name an atomic condition or transaction design.",
+          "followUp": "How do you test simultaneous requests?"
+        }
+      },
+      {
+        "title": "Historical scale policy",
+        "prompt": "How can the same application format old and new Money values correctly after a scale policy revision?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Preserve the applied metadata version or explicit scale with accepted values and reconstruct using that version.",
+          "reasoning": "Historical amounts must retain their original meaning.",
+          "commonMistake": "Using the only current scale to reinterpret historical coefficients.",
+          "guidance": "Describe how new postings start using the new policy.",
+          "followUp": "Which systems need versioned consumers?"
+        }
+      }
+    ]
+  },
+  {
+    "number": 20,
+    "objective": "Choose a rounding mode, scale and boundary and test signed ties.",
+    "definition": "Rounding maps a value to a permitted increment. Scale two chooses hundredths, while an increment such as five piastres can impose an additional cash denomination. A mode defines what to do above, below and exactly at a tie, including signed inputs.",
+    "sources": [
+      "bcround",
+      "phprounding",
+      "mariaRound",
+      "stripeTax"
+    ],
+    "guide": {
+      "intro": "A fee invoice uses 2.345 EGP before posting. A credit note uses −2.345. If each service uses its default rounding, can you predict the net?",
+      "prerequisite": "Review PHP BCMath and Money Value Objects. Amounts are synthetic EGP minor units unless stated otherwise.",
+      "points": [
+        "Half away from zero maps 2.345 to 2.35 and −2.345 to −2.35 at scale two. Half even picks the result whose retained last digit is even, so the pair becomes 2.34 and −2.34.",
+        "Floor moves toward negative infinity, ceiling moves toward positive infinity and truncation moves toward zero. They agree for some inputs and differ for negatives.",
+        "Separate currency exponent from rule scope. Taxes, allocation, cash increments and FX can round at different places. Choose the boundary before writing a shared helper.",
+        "Use exact ties from decimal strings or integer ratios. Approximate floats may lie to either side of the intended tie."
+      ],
+      "flow": [
+        "Exact signed quantity",
+        "Rule version and scale",
+        "Compare remainder to half",
+        "Round once",
+        "Book and retain evidence"
+      ],
+      "advanced": {
+        "Full reversals": "A full reversal should negate the booked amount under the stated ledger policy. Recalculating the old fee under today’s rounding policy can create a difference that requires a separate adjustment.",
+        "Double rounding": "With half away from zero, 1.2449 rounded to three places gives 1.245, then 1.25 at two. Direct rounding to two gives 1.24. Avoid staged rounding unless specified.",
+        "Application and SQL": "Choose rounding at the domain boundary. MariaDB ROUND behavior depends on operand type. PHP bcround uses the supplied RoundingMode. For policy-specific results use a confirmed implementation and pass the finalized precision to storage.",
+        "Test design": "Use adjacent cases just below, at and above a tie for both signs. Test scale zero, monthly aggregation, cash increments and replay after policy changes."
+      },
+      "examples": [
+        {
+          "id": "main",
+          "label": "Compare signed ties",
+          "purpose": "Use PHP BCMath and compare half even with half away from zero.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\nforeach (['2.345','-2.345','2.355'] as $value) {\n    echo bcround($value,2,RoundingMode::HalfEven).' '.bcround($value,2,RoundingMode::HalfAwayFromZero).\"\\n\";\n}",
+          "expectedResult": "2.34 2.35\n-2.34 -2.35\n2.36 2.36",
+          "walkthrough": [
+            "Half even retains 4 at the first tie and increments 5 at the third.",
+            "Half away changes magnitude outward for both signs."
+          ],
+          "trap": "The intended tie must arrive as an exact decimal."
+        },
+        {
+          "id": "failure",
+          "label": "Observe double rounding",
+          "purpose": "Compare direct rounding with an extra rounding stage.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$value = '1.2449';\n$mode = RoundingMode::HalfAwayFromZero;\necho bcround($value,2,$mode).' '.bcround(bcround($value,3,$mode),2,$mode);",
+          "expectedResult": "1.24 1.25",
+          "walkthrough": [
+            "The direct value is below the 1.245 threshold.",
+            "The intermediate step moves it onto the tie."
+          ],
+          "trap": "Preserve exact intermediates until the chosen boundary."
+        },
+        {
+          "id": "recovery",
+          "label": "Apply a cash increment",
+          "purpose": "Round positive small integer piastres to the nearest multiple of five.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\nforeach ([102,103,107,108] as $minor) {\n    echo intdiv($minor+2,5)*5, \"\\n\";\n}",
+          "expectedResult": "100\n105\n105\n110",
+          "walkthrough": [
+            "With whole piastres an odd five-unit increment has no integer tie.",
+            "The coefficient shortcut is valid only within this positive bounded input domain."
+          ],
+          "trap": "Do not use the cash rule for electronic postings unless the contract says to."
+        }
+      ],
+      "checks": [
+        {
+          "task": "What is the full reversal of a fee booked as 235 piastres?",
+          "hint": "Use the accepted effect rather than the original unrounded estimate.",
+          "answer": "Apply −235 to the same credit-positive account under the reversal policy, with the corresponding opposing line."
+        },
+        {
+          "task": "Round exact −2.345 to scale two under half-even.",
+          "code": "<?php\necho bcround('-2.345',2,RoundingMode::HalfAwayFromZero);",
+          "expected": "-2.34",
+          "hint": "The retained digit 4 is even.",
+          "solution": "<?php\necho bcround('-2.345',2,RoundingMode::HalfEven);",
+          "answer": "Half even preserves the even tie result regardless of sign."
+        }
+      ],
+      "ready": [
+        "Trace positive and negative ties.",
+        "Identify double rounding.",
+        "Separate cash denomination and posting scale."
+      ],
+      "related": [
+        [
+          "fintech-17",
+          "Fixed-Point Decimal Arithmetic",
+          "Preserve exact intermediates."
+        ],
+        [
+          "fintech-19",
+          "PHP BCMath and Money Value Objects",
+          "Call the chosen rounding routine."
+        ],
+        [
+          "fintech-24",
+          "Handling Rounding Differences",
+          "Record rounding residuals."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "title": "Negative ties",
+        "prompt": "What is exact −1.125 rounded to two places using half away from zero?",
+        "type": "single_choice",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "-1.13.",
+          "reasoning": "A tie increases the magnitude under this rule.",
+          "commonMistake": "Interpreting away from zero as toward positive numbers.",
+          "guidance": "Compare the signed target outcomes.",
+          "followUp": "How does half even compare?"
+        },
+        "options": [
+          [
+            "-1.12",
+            false,
+            "This reduces magnitude and is not the requested mode."
+          ],
+          [
+            "-1.13",
+            true,
+            "The exact tie goes away from zero."
+          ],
+          [
+            "-1.10",
+            false,
+            "Scale two rounds to hundredths, not tenths."
+          ]
+        ]
+      },
+      {
+        "title": "Half-even tie",
+        "prompt": "At scale two, why does half even round 1.245 to 1.24?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "The lower candidate’s last retained digit is even.",
+          "reasoning": "The choice depends on the retained digit at the quantization scale.",
+          "commonMistake": "Looking only at whether the discarded five is odd.",
+          "guidance": "Explain the two adjacent candidates.",
+          "followUp": "What about 1.255?"
+        }
+      },
+      {
+        "title": "Floor comparison",
+        "prompt": "What is floor at whole units for −1.1, and what is truncation toward zero?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Floor gives −2 and truncation gives −1.",
+          "reasoning": "Floor follows the smallest direction on the number line.",
+          "commonMistake": "Treating floor as removal of decimal digits.",
+          "guidance": "Draw the signed ordering.",
+          "followUp": "Which mode is ceiling?"
+        }
+      },
+      {
+        "title": "Direct rounding",
+        "prompt": "Repair rounding 4.1249 to cents so the calculation avoids the extra scale-three rounding stage.",
+        "type": "artifact_analysis",
+        "difficulty": "Junior",
+        "details": {
+          "artifact": {
+            "language": "php",
+            "kind": "php-practice",
+            "content": "<?php\n$mode = RoundingMode::HalfAwayFromZero;\necho bcround(bcround('4.1249',3,$mode),2,$mode);",
+            "expected": "4.12"
+          }
+        },
+        "answer": {
+          "direct": "Round directly at the requested scale.",
+          "reasoning": "The intermediate 4.125 changes the tie outcome.",
+          "commonMistake": "Rounding repeatedly as values travel between layers.",
+          "guidance": "Return 4.12.",
+          "followUp": "What if the contract explicitly rounds at both stages?",
+          "code": "<?php\n$mode = RoundingMode::HalfAwayFromZero;\necho bcround('4.1249',2,$mode);"
+        }
+      },
+      {
+        "title": "Cash increment",
+        "prompt": "Can an amount recorded exactly to one piastre still be rounded for a cash settlement using a five-piastre increment?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Yes under the applicable cash rule, with the adjustment recorded appropriately.",
+          "reasoning": "Posting scale and cash settlement increment express different requirements.",
+          "commonMistake": "Changing the currency’s exponent to encode cash increments.",
+          "guidance": "Show how the two figures remain visible.",
+          "followUp": "What happens for card collection?"
+        }
+      },
+      {
+        "title": "Rule ownership",
+        "prompt": "Why specify rounding policy on a component instead of one global application setting?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Contracts can pick different boundaries, increments and tie modes for different components.",
+          "reasoning": "Correctness depends on the scope of the underlying rule.",
+          "commonMistake": "Assuming a framework default is an accepted financial policy.",
+          "guidance": "Define policy lookup and version.",
+          "followUp": "Which operations should share the same rule?"
+        }
+      },
+      {
+        "title": "Opposite sides",
+        "prompt": "A booked fee of 150 piastres should be fully reversed after a policy update. What value should reverse it?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "The exact negative of the original booked effect, −150 on the same signed basis.",
+          "reasoning": "A reversing operation cancels the recorded value.",
+          "commonMistake": "Recalculating under a new rounding mode and accepting a residual.",
+          "guidance": "Check both account effects.",
+          "followUp": "How do partial fee credits differ?"
+        }
+      },
+      {
+        "title": "Rounding mismatch",
+        "prompt": "Backend and browser compute different results exactly at decimal ties. What should you verify?",
+        "type": "production_incident",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Compare input representations, version and mode and whether either runtime converted to a float first.",
+          "reasoning": "An approximate input can land just above or below the intended tie.",
+          "commonMistake": "Assuming both functions with similar names have identical behavior.",
+          "guidance": "Reproduce with exact strings and report values.",
+          "followUp": "How can you centralize the authoritative calculation?"
+        }
+      },
+      {
+        "title": "Boundary testing",
+        "prompt": "What minimum signed cases would you include for a two-place tie routine?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Values just below, exactly at and just above a tie, for both signs and retained parities where relevant.",
+          "reasoning": "Issues can affect only ties or only negatives.",
+          "commonMistake": "Testing only a positive whole amount.",
+          "guidance": "Give example pairs and expected mode results.",
+          "followUp": "How would you test scale zero?"
+        }
+      },
+      {
+        "title": "Remainder handling",
+        "prompt": "How would you model the difference between a cash rounded payout and a signed ledger liability?",
+        "type": "feature_design",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Retain the original liability and store the approved rounded cash amount with the residual and rule evidence.",
+          "reasoning": "The difference must be explicitly attributed or resolved under policy.",
+          "commonMistake": "Overwriting the liability to equal the cash amount.",
+          "guidance": "Explain the balancing entry or tracked variance.",
+          "followUp": "Who approves a change in the rule?"
+        }
+      },
+      {
+        "title": "Independent rounding",
+        "prompt": "A policy permits per-line rounding and asks for exact total allocation. How do you reconcile the two goals?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Define which total is authoritative and allocate the residual with an approved deterministic rule when necessary.",
+          "reasoning": "Rounded lines do not always sum to the independently rounded total.",
+          "commonMistake": "Randomly choosing a recipient for leftover units.",
+          "guidance": "Record original shares and adjusted allocations.",
+          "followUp": "What controls repeated tie bias?"
+        }
+      },
+      {
+        "title": "Out-of-policy charges",
+        "prompt": "A provider receives fractional values after a scale bug. Some were rounded on its side. What should the team do?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Stop affected charges, reconcile provider-confirmed amounts to accepted customer terms and correct through authorized operations.",
+          "reasoning": "Sent and collected amounts may differ, and reversal needs actual movement evidence.",
+          "commonMistake": "Assuming every provider rejected invalid scale.",
+          "guidance": "Establish the result for each attempt.",
+          "followUp": "Which preflight check would have prevented it?"
+        }
+      },
+      {
+        "title": "Rule migration",
+        "prompt": "A new tax calculation policy moves rounding from lines to invoice subtotal. How do you preserve existing calculations?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Apply new policy from the approved boundary and version each decision. Reuse the prior policy for historical reproduction.",
+          "reasoning": "Previously posted lines can reconcile only under their applied rule and inputs.",
+          "commonMistake": "Rendering all past invoices with new totals.",
+          "guidance": "Design replay, display and correction options.",
+          "followUp": "What if a partially issued invoice crosses the boundary?"
+        }
+      },
+      {
+        "title": "Approximate tie detection",
+        "prompt": "Can a blanket epsilon around every half-unit resolve decimal input rounding reliably?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "No. It can reclassify values that are legitimately near ties. Use exact inputs and compare exact remainders.",
+          "reasoning": "Tolerance changes the operation’s semantics.",
+          "commonMistake": "Picking epsilon based on rendered decimal length.",
+          "guidance": "Explain how fixed-point arithmetic handles the boundary.",
+          "followUp": "When can estimates use tolerance separately?"
+        }
+      },
+      {
+        "title": "Cross-system disclosure",
+        "prompt": "Two providers apply different legitimate fee rounding on settlement. How would you explain differences to operations?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Record each provider’s applicable calculation and authoritative settlement evidence under scoped reconciliation rules.",
+          "reasoning": "A discrepancy can be expected under different policies, while other deviations still need review.",
+          "commonMistake": "Configuring one universal tolerance and discarding the details.",
+          "guidance": "Show expected difference and unresolved residual separately.",
+          "followUp": "How do you detect a changed provider policy?"
+        }
+      }
+    ]
+  },
+  {
+    "number": 21,
+    "objective": "Compute exact percentage fees and explain basis-point changes.",
+    "definition": "One basis point is 0.01 percentage point, or 1/10,000 as a multiplier. A move from 1.25% to 1.40% is 15 basis points, or a 12% relative increase in the rate. A fee calculation also needs a defined base, sign, scale and rounding rule.",
+    "sources": [
+      "fees",
+      "bcmath",
+      "mysqlfixed"
+    ],
+    "guide": {
+      "intro": "A processor changes a tariff from 1.25% to 1.40%. A team calls that a 15% increase and applies the wrong fee. What did the values actually change by?",
+      "prerequisite": "Review Currency Precision and Rounding Modes. Amounts are synthetic EGP minor units unless stated otherwise.",
+      "points": [
+        "Keep units explicit in input names. Rate 125 bps means ratio 125/10000, so 80,000 piastres × 125/10000 gives 1,000 piastres.",
+        "A price and its basis may differ. The contract defines whether the percentage applies before or after a discount, tax, shipment, partial capture or refund.",
+        "Apply caps, floors and flat components in the contractual order. Persist the component breakdown with the version and the event that selected it.",
+        "Use exact arithmetic and check intermediary range. If the policy allows fractional basis points, use a finer explicit integer ratio or an exact decimal rate."
+      ],
+      "flow": [
+        "Accepted charge basis",
+        "Versioned tariff",
+        "Multiply by numerator",
+        "Divide by denominator",
+        "Round and post"
+      ],
+      "advanced": {
+        "Rate changes": "Keep the original quote and applied tariff. Retries with the same accepted business reference should reproduce the earlier fee. A tariff update starts when the contract says it becomes effective.",
+        "Failure detection": "Monitor realized fee divided by the matching basis under the same scope. Separate flat fees from percentage components before expecting a uniform ratio. Quantify effects by currency and affected tariff version.",
+        "Precision policy": "For positive bounded values, adding half the denominator before integer division implements half-up. For negative amounts or alternative modes use a signed, tested routine. Guard even the added rounding offset.",
+        "Testing coverage": "Exercise zero, small amounts, fractional fees, caps and minimums, partial captures and tariff version cutover. Validate both rate parsing and input units."
+      },
+      "examples": [
+        {
+          "id": "main",
+          "label": "Compute the percentage fee",
+          "purpose": "At 125 bps, calculate the fee on 80,000 minor units.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$amount = 80000;\n$basisPoints = 125;\necho intdiv($amount*$basisPoints,10000);",
+          "expectedResult": "1000",
+          "walkthrough": [
+            "125 ÷ 10,000 equals 0.0125.",
+            "The chosen inputs divide exactly."
+          ],
+          "trap": "This demo uses bounded integers and no intermediate overflow."
+        },
+        {
+          "id": "failure",
+          "label": "Calculate rate change",
+          "purpose": "Compare absolute basis-point movement and relative change.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$previous = 125;\n$current = 140;\necho ($current-$previous).' bps '.intdiv(($current-$previous)*100,$previous).'% relative';",
+          "expectedResult": "15 bps 12% relative",
+          "walkthrough": [
+            "Absolute change is the difference of rates in basis points.",
+            "Relative change is the difference divided by the earlier rate."
+          ],
+          "trap": "A zero original rate has an undefined relative increase."
+        },
+        {
+          "id": "recovery",
+          "label": "Apply a cap",
+          "purpose": "Compute 250 bps, then cap at 500 minor units under this policy.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\nforeach ([10000,50000] as $basis) {\n    $fee = intdiv($basis*250,10000);\n    echo min(500,$fee), \"\\n\";\n}",
+          "expectedResult": "250\n500",
+          "walkthrough": [
+            "The first percentage produces 250.",
+            "The second produces 1,250 before the cap."
+          ],
+          "trap": "A minimum or flat component can change the required order of operations."
+        }
+      ],
+      "checks": [
+        {
+          "task": "A service charges 50 basis points. What percentage is this?",
+          "hint": "100 bps corresponds to one percentage point.",
+          "answer": "50 bps corresponds to 0.50%, a 0.005 multiplier."
+        },
+        {
+          "task": "Compute 75 bps on 44,000 piastres.",
+          "code": "<?php\necho intdiv(44000*75,100);",
+          "expected": "330",
+          "hint": "Use denominator 10,000 for bps.",
+          "solution": "<?php\necho intdiv(44000*75,10000);",
+          "answer": "The expected rate is 0.75 percent."
+        }
+      ],
+      "ready": [
+        "Convert percentages to basis points.",
+        "Identify the fee base and operation order.",
+        "Check rate changes against stored tariff versions."
+      ],
+      "related": [
+        [
+          "fintech-10",
+          "How Fintech Companies Generate Revenue",
+          "Trace contribution and external costs."
+        ],
+        [
+          "fintech-17",
+          "Fixed-Point Decimal Arithmetic",
+          "Preserve exact intermediate rates."
+        ],
+        [
+          "fintech-22",
+          "Fees, Commissions, and Taxes",
+          "Separate fees from tax and commission."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "title": "Translate basis points",
+        "prompt": "What multiplier corresponds to 275 basis points?",
+        "type": "single_choice",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "0.0275.",
+          "reasoning": "A basis point is one ten-thousandth of the base.",
+          "commonMistake": "Dividing 275 by 100 to produce the multiplier.",
+          "guidance": "State percentage and multiplier.",
+          "followUp": "What fee results on 40,000 piastres?"
+        },
+        "options": [
+          [
+            "0.275",
+            false,
+            "That is a multiplier of 27.5%."
+          ],
+          [
+            "0.0275",
+            true,
+            "275 divided by 10,000 gives 0.0275."
+          ],
+          [
+            "2.75",
+            false,
+            "2.75 is the percentage value before dividing by 100."
+          ]
+        ]
+      },
+      {
+        "title": "Rate movement",
+        "prompt": "An interest rate moves from 4% to 4.25%. What is the absolute change in basis points?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "25 basis points.",
+          "reasoning": "The movement is 0.25 percentage points.",
+          "commonMistake": "Reporting a 25% relative increase.",
+          "guidance": "Name the prior rate needed for a relative comparison.",
+          "followUp": "What is the relative change?"
+        }
+      },
+      {
+        "title": "Fee basis",
+        "prompt": "Does a 2% tariff by itself define the fee on a purchase with discounts and tax?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "No. The tariff needs the agreed calculation base and rounding rules.",
+          "reasoning": "Several purchase amounts can be valid monetary values.",
+          "commonMistake": "Always using the final displayed gross amount.",
+          "guidance": "Identify potential alternative bases from the contract.",
+          "followUp": "Which amount belongs in an audit log?"
+        }
+      },
+      {
+        "title": "Correct denominator",
+        "prompt": "Fix the calculation of 180 bps on an 85,000-piastre basis.",
+        "type": "artifact_analysis",
+        "difficulty": "Junior",
+        "details": {
+          "artifact": {
+            "language": "php",
+            "kind": "php-practice",
+            "content": "<?php\necho intdiv(85000*180,100);",
+            "expected": "1530"
+          }
+        },
+        "answer": {
+          "direct": "Use 10,000 as the denominator.",
+          "reasoning": "180 bps corresponds to 1.8 percent.",
+          "commonMistake": "Accidentally taking 180 percent.",
+          "guidance": "Return 1,530.",
+          "followUp": "Does this fixture need rounding?",
+          "code": "<?php\necho intdiv(85000*180,10000);"
+        }
+      },
+      {
+        "title": "Rate cap",
+        "prompt": "A percentage fee calculates 950 and the configured cap is 800 piastres. The cap applies after all charge components in this fixture. What fee posts?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "800 piastres.",
+          "reasoning": "The result cannot exceed the contractual cap.",
+          "commonMistake": "Applying the cap to the sale basis rather than the fee.",
+          "guidance": "Name the stage the cap applies to.",
+          "followUp": "How would a flat fee alter this if charged separately?"
+        }
+      },
+      {
+        "title": "Higher precision rate",
+        "prompt": "The tariff contains 12.5 basis points. How can exact code store it?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Use a ratio such as 125/100000, or an exact decimal rate with declared scale.",
+          "reasoning": "Whole basis points cannot represent fractional bps exactly.",
+          "commonMistake": "Rounding 12.5 bps before multiplying with no policy decision.",
+          "guidance": "Explain equivalent representations.",
+          "followUp": "What range checks apply to the numerator?"
+        }
+      },
+      {
+        "title": "Symbol parsing",
+        "prompt": "An API receives a rate text of 1.25. What would keep it from being interpreted as 1.25 versus 1.25%?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Declare the unit in the field or schema and canonicalize verified inputs once.",
+          "reasoning": "Bare numeric values can represent either a multiplier or a percentage.",
+          "commonMistake": "Guessing based on the value’s magnitude.",
+          "guidance": "Give a deterministic normalization example.",
+          "followUp": "How should existing ambiguous inputs be handled?"
+        }
+      },
+      {
+        "title": "Incorrect tariff rollout",
+        "prompt": "A new fee implementation is collecting one hundred times what the contract specifies. What is the immediate triage?",
+        "type": "production_incident",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Disable the affected fee rule, inspect multiplier and source precision, and reconcile affected financial outcomes by version.",
+          "reasoning": "The wrong denominator can overcharge many amounts quickly.",
+          "commonMistake": "Updating the UI fee display alone.",
+          "guidance": "Identify safe classification of drafts, assessed fees and settled fees.",
+          "followUp": "How should approved credits be tracked?"
+        }
+      },
+      {
+        "title": "Two components",
+        "prompt": "How do you compare a 150-bps plus flat fee plan against a uniform 200-bps plan?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Calculate each under the same bases, rounding and contract assumptions. Compare across relevant transaction sizes.",
+          "reasoning": "The flat component affects low amounts disproportionately.",
+          "commonMistake": "Comparing only the advertised percentage.",
+          "guidance": "Show where the plans can cross.",
+          "followUp": "What operational or tax costs would be separate?"
+        }
+      },
+      {
+        "title": "Refund pricing",
+        "prompt": "A customer receives a partial refund. How should the fee service determine any associated fee credit?",
+        "type": "feature_design",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Use the accepted fee policy and original components, then apply the approved refund basis and rounding.",
+          "reasoning": "The current rate may differ and the original fee may have caps or fixed portions.",
+          "commonMistake": "Multiplying refunded principal by the current rate with no contract review.",
+          "guidance": "Record credit component and source charge.",
+          "followUp": "What prevents cumulative credits exceeding the eligible charge?"
+        }
+      },
+      {
+        "title": "Quote consistency",
+        "prompt": "A displayed fee came from one tariff version and capture happens after a price update. When are the old terms used?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "When the contract binds the original accepted quote to the capture within its validity terms.",
+          "reasoning": "Displaying a quote and agreeing to it are distinct events.",
+          "commonMistake": "Selecting the newest fee rule on each retry.",
+          "guidance": "Preserve event identity, scope and effective dates.",
+          "followUp": "How is an expired quote handled?"
+        }
+      },
+      {
+        "title": "Scale overflow review",
+        "prompt": "An amount and bps both fit 64-bit integer types. Why is the multiplication still unsafe without a check?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Their product can exceed the range before being divided by 10,000.",
+          "reasoning": "Both operands fitting does not bound the intermediate.",
+          "commonMistake": "Inspecting the final fee’s type only.",
+          "guidance": "Test the maximum approved operand and intermediate.",
+          "followUp": "What exact alternative avoids the narrowing?"
+        }
+      },
+      {
+        "title": "Metrics exception",
+        "prompt": "A fee-to-volume rate increases after average order value falls. Does it prove the bps tariff changed?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "No. Flat fees, product mix and caps can change the effective percentage even with unchanged rates.",
+          "reasoning": "A ratio aggregates different prices and components.",
+          "commonMistake": "Equating effective rate with configured tariff.",
+          "guidance": "Decompose by price rule and magnitude bands.",
+          "followUp": "How do refunds alter effective rates?"
+        }
+      },
+      {
+        "title": "Portfolio policy",
+        "prompt": "Different product teams want percentage models with different minimums and rounding boundaries. Design a safe representation.",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Store explicit plans, components, identifiers, bases, rounding and versions. Validate each component and persist applied calculation facts.",
+          "reasoning": "A general formula can remain reusable without erasing product-specific terms.",
+          "commonMistake": "Providing a generic row with a rate and a vague fee flag.",
+          "guidance": "Trace one contract through pricing, refund and settlement.",
+          "followUp": "What operations require changes to existing plans?"
+        }
+      },
+      {
+        "title": "Pricing audit",
+        "prompt": "How do you independently prove that a provider applied a different rate than contracted?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Match the scoped basis, eligible fee components and statement evidence, then recompute under the valid signed terms.",
+          "reasoning": "A gross payout variance can arise from many unrelated adjustments.",
+          "commonMistake": "Deriving a tariff mismatch solely from a batch total.",
+          "guidance": "Show a line-by-line reconstruction and residual.",
+          "followUp": "How should account migrations be treated?"
+        }
+      }
+    ]
+  },
+  {
+    "number": 22,
+    "objective": "Trace who bears a fee or tax, how it is calculated and where it appears in settlement.",
+    "definition": "A fee is a charge for an activity or service. A commission is often a contractual charge tied to a sale or other basis. Tax is a legally determined amount with its own basis, scope, party and reporting treatment. Each component can have distinct terms, events and accounting.",
+    "sources": [
+      "fees",
+      "settlement",
+      "stripeTax"
+    ],
+    "guide": {
+      "intro": "A marketplace order has a service commission, a provider cost and a synthetic tax. The seller’s accountant asks why invoice total and bank payout differ. How can engineering show each component without double counting?",
+      "prerequisite": "Review Percentage Calculations and Basis Points. Amounts are synthetic EGP minor units unless stated otherwise.",
+      "points": [
+        "Identify who pays, who receives and which price or quantity is the base. Label components explicitly so gross purchase, seller proceeds and platform contribution can all be calculated.",
+        "Under an exclusive synthetic 10% tax the charge is added to the base. For an inclusive gross of 11,000 and that same fixture rate, the base is 10,000 and tax is 1,000.",
+        "Capture fee component, policy version, basis, calculation and liability owner. Do not infer applicable tax rules from an example or a provider’s API field name.",
+        "Reconcile each report’s scope. Adyen documents report formats that use a commission total or separate markup, scheme fees and interchange. Import the representation applicable to that report."
+      ],
+      "flow": [
+        "Order basis",
+        "Component rules",
+        "Invoice amount",
+        "Settlement deductions",
+        "Cash reconciliation"
+      ],
+      "advanced": {
+        "Partial credits": "Calculate an approved refund or credit against the original component details. Many agreements treat commissions, costs and tax differently. Preserve original amounts and the adjustment reference.",
+        "Inclusive and exclusive amounts": "Derive inclusive tax by extracting the base at the agreed rate and rounding boundary, then compute tax as gross less rounded base according to the modeled policy. For exclusive tax, calculate tax on the basis and add it to the basis.",
+        "Ledger boundaries": "A synthetic consumer invoice of 11,000 includes 1,000 tax remitted by a seller. A provider commission of 300 reduces its payout to 10,700 if deducted. The payable tax is still a distinct item. Confirm the specific agreement and proper reporting treatment.",
+        "Audit and tests": "Validate an inclusive line, an exclusive line, a discount, a partial credit and both aggregate or split fee-report shapes. Use authorized reference data for live tax rules."
+      },
+      "examples": [
+        {
+          "id": "main",
+          "label": "Compare invoice representations",
+          "purpose": "With an illustrative 10% tax, derive the same taxable base from two presentations.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$base = 10000;\n$exclusive = $base + intdiv($base*10,100);\n$inclusive = 11000;\n$extracted = intdiv($inclusive*100,110);\necho \"$exclusive $extracted \".($inclusive-$extracted);",
+          "expectedResult": "11000 10000 1000",
+          "walkthrough": [
+            "Exclusive tax adds to the base.",
+            "Inclusive tax is the difference between gross and extracted base."
+          ],
+          "trap": "Inputs in this fixture divide exactly. Confirm rounding for other amounts."
+        },
+        {
+          "id": "failure",
+          "label": "Choose the fee source",
+          "purpose": "Normalize two compatible settlement report shapes.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\nforeach ([[300,null,null,null],[null,150,50,100]] as [$total,$markup,$scheme,$interchange]) {\n    echo $total ?? ($markup+$scheme+$interchange), \"\\n\";\n}",
+          "expectedResult": "300\n300",
+          "walkthrough": [
+            "The first record supplies a combined amount.",
+            "The second supplies its three parts."
+          ],
+          "trap": "Quarantine incompatible or incomplete shapes under the report contract."
+        },
+        {
+          "id": "recovery",
+          "label": "Trace payout",
+          "purpose": "Commission is withheld from the seller payout. Tax liability remains separately tracked.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$gross = 11000;\n$commission = 300;\n$tax = 1000;\necho ($gross-$commission).' '.$tax;",
+          "expectedResult": "10700 1000",
+          "walkthrough": [
+            "Cash transferred to the seller is 10,700 under this contract.",
+            "The tax component is a distinct obligation in the fixture."
+          ],
+          "trap": "Do not use the sample rate as tax guidance for Egypt or another jurisdiction."
+        }
+      ],
+      "checks": [
+        {
+          "task": "A return is accepted. Does that prove the processor waived its original service fee?",
+          "hint": "What agreement controls provider fee refunds?",
+          "answer": "No. Confirm the provider terms and fees in the actual adjustment reports. The principal and fee can have different lifecycles."
+        },
+        {
+          "task": "Extract the tax from gross 22,000 in the synthetic 10% inclusive model.",
+          "code": "<?php\n$gross = 22000;\necho intdiv($gross*10,100);",
+          "expected": "2000",
+          "hint": "The gross already includes the tax. Divide by 110 under this percentage model.",
+          "solution": "<?php\n$gross = 22000;\necho $gross - intdiv($gross*100,110);",
+          "answer": "Inclusive gross is 110% of the basis."
+        }
+      ],
+      "ready": [
+        "Distinguish charge components and owners.",
+        "Calculate inclusive and exclusive tax in the fixture.",
+        "Reconcile split and aggregate fee reports."
+      ],
+      "related": [
+        [
+          "fintech-10",
+          "How Fintech Companies Generate Revenue",
+          "Connect fees with payout economics."
+        ],
+        [
+          "fintech-20",
+          "Currency Precision and Rounding Modes",
+          "Choose a rounding boundary."
+        ],
+        [
+          "fintech-21",
+          "Percentage Calculations and Basis Points",
+          "Convert the tariff rate."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "title": "Inclusive basis",
+        "prompt": "At a synthetic 10% inclusive tax rate, how much of gross 33,000 is tax when division is exact?",
+        "type": "single_choice",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "3,000.",
+          "reasoning": "The gross equals 110% of the 30,000 base.",
+          "commonMistake": "Taking 10% of the inclusive gross.",
+          "guidance": "Show conserved base plus tax.",
+          "followUp": "What if the extracted base requires rounding?"
+        },
+        "options": [
+          [
+            "3,300",
+            false,
+            "This applies the rate to the already tax-inclusive gross."
+          ],
+          [
+            "3,000",
+            true,
+            "33,000 gross minus 30,000 base leaves 3,000."
+          ],
+          [
+            "30,000",
+            false,
+            "That is the extracted basis."
+          ]
+        ]
+      },
+      {
+        "title": "Fee owner",
+        "prompt": "Which entity bears a payment processing cost when the merchant contract states the platform absorbs it?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "The platform under the stated terms.",
+          "reasoning": "The contracting parties define who pays the cost.",
+          "commonMistake": "Always subtracting the cost from seller proceeds.",
+          "guidance": "Describe the impact on contribution.",
+          "followUp": "What record confirms the cost?"
+        }
+      },
+      {
+        "title": "Exclusive invoice",
+        "prompt": "A synthetic invoice has a taxable base of 4,000 and a 10% exclusive tax. What does the customer pay?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "4,400 before any other components.",
+          "reasoning": "Exclusive tax adds 400 to the base.",
+          "commonMistake": "Treating 4,000 as the inclusive gross.",
+          "guidance": "State amount, currency scale and component breakdown.",
+          "followUp": "How does an approved discount alter the basis?"
+        }
+      },
+      {
+        "title": "Use one fee shape",
+        "prompt": "Fix the report parser when aggregate commission is populated along with repeated summary components from another input view.",
+        "type": "artifact_analysis",
+        "difficulty": "Junior",
+        "details": {
+          "artifact": {
+            "language": "php",
+            "kind": "php-practice",
+            "content": "<?php\n$aggregate = 420;\n$components = [120,100,200];\necho $aggregate + array_sum($components);",
+            "expected": "420"
+          }
+        },
+        "answer": {
+          "direct": "Select the authoritative aggregate for this fixture, without adding its component duplicates.",
+          "reasoning": "The aggregate already includes the constituent charges.",
+          "commonMistake": "Counting total and parts twice.",
+          "guidance": "Produce a normalized cost of 420.",
+          "followUp": "What should happen if combined fields violate the declared shape?",
+          "code": "<?php\n$aggregate = 420;\n$components = [120,100,200];\necho $aggregate ?? array_sum($components);"
+        }
+      },
+      {
+        "title": "Tax configuration",
+        "prompt": "May a developer set a live Egyptian tax rate based on the examples in this lesson?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Use approved jurisdiction-specific sources and policy for the actual transaction.",
+          "reasoning": "The 10% examples are synthetic and do not determine who or what is taxable.",
+          "commonMistake": "Treating a tutorial percentage as legal guidance.",
+          "guidance": "Name the responsible review and configuration facts.",
+          "followUp": "How would you version effective dates?"
+        }
+      },
+      {
+        "title": "Line and invoice choices",
+        "prompt": "Why can two correctly configured invoices with identical item totals show different tax pennies?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "The allowed rounding boundary may be per line or on a subtotal under the applicable contract or authority.",
+          "reasoning": "Repeated rounding can differ from rounding after aggregation.",
+          "commonMistake": "Assuming a tax percentage fixes every final digit.",
+          "guidance": "Tie the evidence to the rule version.",
+          "followUp": "What refunds can expose the difference?"
+        }
+      },
+      {
+        "title": "Service fee and tax basis",
+        "prompt": "Are all fees automatically included in the taxable base?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "The applicable rule determines the tax basis and treatment of each fee.",
+          "reasoning": "A charge’s name alone does not specify its legal classification.",
+          "commonMistake": "Applying one uniform calculation without reviewing the transaction facts.",
+          "guidance": "Model explicit inclusion rules and preserve provenance.",
+          "followUp": "Can the selling and payment entities differ?"
+        }
+      },
+      {
+        "title": "Provider cost format",
+        "prompt": "An import sees both a total commission field and a new interchange field and totals jump. What do you check?",
+        "type": "production_incident",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Compare the report schema and versions, identify aggregate and component roles, and quarantine inconsistent rows.",
+          "reasoning": "A format change can introduce duplicate counting.",
+          "commonMistake": "Assuming each numeric field is an independent cash movement.",
+          "guidance": "Match sample official report shapes and actual batch totals.",
+          "followUp": "How can the parser handle mixed report versions?"
+        }
+      },
+      {
+        "title": "Partial refund",
+        "prompt": "How should the system represent a partial product refund when the fee policy and tax adjustment differ?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Store linked corrections for principal, fee and tax under each applicable rule, with references to the original amounts.",
+          "reasoning": "A partial refund is not equivalent to a uniform reversal of every component.",
+          "commonMistake": "Adding everything into one unexplained adjustment.",
+          "guidance": "Trace amount and approval across the ledger and settlement.",
+          "followUp": "How should rounding residuals be applied?"
+        }
+      },
+      {
+        "title": "Settlement proof",
+        "prompt": "Design an explanation for a seller who expected gross invoice amount but received less cash.",
+        "type": "feature_design",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Show scoped gross, labeled contractual deductions, adjustments and net credit, plus bank reference and currency.",
+          "reasoning": "The seller needs to understand how the payout relates to the invoiced amount.",
+          "commonMistake": "Showing only the final net or an assumed commission.",
+          "guidance": "Build an additive statement using authoritative report fields.",
+          "followUp": "How do unrelated reserve releases appear?"
+        }
+      },
+      {
+        "title": "Tax liability scope",
+        "prompt": "An app collected an amount labeled tax and transferred the gross to a seller. Can it close tax liability solely from payout?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "No. Identify who is responsible for remittance and how liabilities are cleared under the actual arrangement.",
+          "reasoning": "Cash routing and tax obligations can belong to different entities and events.",
+          "commonMistake": "Treating movement of gross sale proceeds as proof of remittance.",
+          "guidance": "Separate evidence for collection and disposition.",
+          "followUp": "Which reconciliation finds unresolved amounts?"
+        }
+      },
+      {
+        "title": "Policy revision incident",
+        "prompt": "A tax table update applies future terms to old invoices and differences leak into statements. What is the response?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Stop the affected recalculation, restore correct version selection and reconcile published or collected amounts. Issue approved corrections where required.",
+          "reasoning": "Historical charges used specific terms at a defined event.",
+          "commonMistake": "Deleting old invoice versions and regenerating silently.",
+          "guidance": "Classify drafts, issued invoices and settled collections.",
+          "followUp": "How can future changes be previewed safely?"
+        }
+      },
+      {
+        "title": "External fee dispute",
+        "prompt": "The internal tariff agrees with the provider account contract but a new settlement file shows mismatches. How do you investigate?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Compare merchant account, event dates, matching component bases, currency and effective price versions against provider evidence.",
+          "reasoning": "A match requires more than a schedule and an aggregate number.",
+          "commonMistake": "Applying credits to every invoice without confirming the root cause.",
+          "guidance": "Separate representational mismatch from a real overcharge.",
+          "followUp": "Which differences remain open after maker-checker review?"
+        }
+      },
+      {
+        "title": "Multi-party calculation",
+        "prompt": "A single cart includes sellers with different commission and tax arrangements. How should component pricing be modeled?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Track the contractual seller and tax treatment per line, calculate scoped components and conserve allocation to the parent order total.",
+          "reasoning": "A common checkout does not imply one arrangement for all sellers.",
+          "commonMistake": "Applying the first seller’s terms to all cart lines.",
+          "guidance": "Describe the invoice and settlement references used for a refund.",
+          "followUp": "How are delivered and canceled lines handled?"
+        }
+      },
+      {
+        "title": "Reporting amounts",
+        "prompt": "Why do received cash and recognized commission revenue differ across the same period?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "They have distinct scope and recognition rules and can include different timings, adjustments and related liabilities.",
+          "reasoning": "Settlement totals reflect movement of cash and amounts withheld.",
+          "commonMistake": "Counting gross settlements as earned commission.",
+          "guidance": "Show separate reconciliations and reporting ownership.",
+          "followUp": "How would an earlier-period dispute appear?"
+        }
+      }
+    ]
+  }
+]

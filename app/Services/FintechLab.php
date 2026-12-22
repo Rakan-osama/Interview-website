@@ -195,6 +195,61 @@ final class FintechLab
             ],
             'limit'=>'This uses MariaDB fixed-point rounding and accepts at most three decimal places. For other contractual rules, apply an explicit rounding implementation.',
         ],
+        18 => [
+            'title'=>'Add values using explicit decimal operands',
+            'task'=>'Bind validated decimal strings, cast both to DECIMAL(12,2) and add the values without converting to a floating type.',
+            'query'=>"SELECT CAST(? AS DECIMAL(12,2)) + CAST(? AS DECIMAL(12,2)) AS result",
+            'samples'=>[
+                ['Exact tenths', ['0.10','0.20'], '0.30'],
+                ['Large coefficient and one piastre', ['9999999999.98','0.01'], '9999999999.99'],
+                ['Credit and offset', ['12.34','-1.20'], '11.14'],
+            ],
+            'limit'=>'The bound values already satisfy the input contract. Validate precision before casting, and select a result column wide enough for the sum.',
+        ],
+        19 => [
+            'title'=>'Gate Money addition by compatible units',
+            'task'=>'Compare currencies and decimal scales before allowing a direct addition under this model.',
+            'query'=>"SELECT CASE WHEN left_code = right_code AND left_scale = right_scale\n    THEN 'compatible' ELSE 'review' END AS result\nFROM (SELECT ? AS left_code, ? AS right_code, ? AS left_scale, ? AS right_scale) operands",
+            'samples'=>[
+                ['Same currency and scale', ['EGP','EGP',2,2], 'compatible'],
+                ['Different currencies', ['EGP','SAR',2,2], 'review'],
+                ['Different scales', ['EGP','EGP',2,3], 'review'],
+            ],
+            'limit'=>'Same-currency scales can be aligned explicitly with checked arithmetic. The fixture assumes all metadata was already validated.',
+        ],
+        20 => [
+            'title'=>'Round whole piastres to a cash increment',
+            'task'=>'Use a synthetic five-piastre cash increment. For each bounded positive input, add two and subtract the remainder after dividing by five.',
+            'query'=>"SELECT shifted - (shifted % 5) AS result\nFROM (SELECT ? + 2 AS shifted) cash",
+            'samples'=>[
+                ['Below the midpoint', [102], '100'],
+                ['Above the midpoint', [103], '105'],
+                ['Exactly on an increment', [105], '105'],
+            ],
+            'limit'=>'This exercise addresses positive integer inputs and a synthetic cash rule. It does not alter the currency’s electronic posting scale.',
+        ],
+        21 => [
+            'title'=>'Verify exact basis-point arithmetic',
+            'task'=>'Compare basis times basis points with the proposed exact fee times 10,000. These fixture bases yield whole minor-unit fees.',
+            'query'=>"SELECT ? * ? - ? * 10000 AS result",
+            'samples'=>[
+                ['Correct fee on an 80,000 base', [80000,125,1000], '0'],
+                ['Fee is one minor unit short', [80000,125,999], '10000'],
+                ['Correct fee on a 44,000 base', [44000,75,330], '0'],
+            ],
+            'limit'=>'The residual is in numerator units. A fractional fee needs its agreed rounding rule before comparing against a posted amount.',
+        ],
+        22 => [
+            'title'=>'Read a combined or itemized provider fee',
+            'task'=>'Return the reported commission when present. Otherwise add markup, scheme fee and interchange if the split is complete.',
+            'query'=>"SELECT COALESCE(commission, markup + scheme_fee + interchange, 'review') AS result\nFROM (SELECT ? AS commission, ? AS markup, ? AS scheme_fee, ? AS interchange) fee",
+            'samples'=>[
+                ['Combined fee', [300,null,null,null], '300'],
+                ['Itemized costs', [null,150,50,100], '300'],
+                ['Incomplete breakdown', [null,150,null,100], 'review'],
+            ],
+            'limit'=>'Validate the exact report shape before normalization. This exercise covers one versioned convention, with positive minor-unit costs.',
+        ],
     ];
 
     public function run(int $lesson, int $sample): string

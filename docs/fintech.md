@@ -52,3 +52,13 @@ All 35 host PHP executions and 51 MariaDB cases passed. All 75 normalized prompt
 Chromium with repository static assets and live XAMPP routes passed both viewport sizes, all 15 worked examples, each lesson’s first SQL case, question filters, choice and written submissions, and interview launch. On lesson 17 Chromium edited and ran a PHP answer, submitted it, then reloaded to confirm the saved code and collapsed professional answer.
 
 Next batch B004 covers lessons 18–22. Review PHP BCMath support in the exact browser runtime as well as XAMPP PHP. Verify the signed rounding examples and review the pricing contract examples before publishing.
+
+## P03 Junior · B004 published 2026-12-22
+
+Published lessons 18–22. The track totals 22 lessons and 330 questions. Added 75 questions, 15 worked PHP examples, ten warmups and five Laravel labs with 15 MariaDB cases. Consulted MySQL and MariaDB for expression types and rounding, PHP for BCMath and its rounding modes, Stripe for invoice tax configuration, and Adyen for report column shapes. The tax rates and fee tariffs in the examples are synthetic.
+
+All 35 host PHP executions and 66 MariaDB cases passed. The browser runner executed BCMath multiplication and rounding. All 75 new normalized prompts differed from existing prompts and one another. PHPUnit passed 61 tests and 15,078 assertions. The fixture test advances its clock to exercise all read-only cases without changing the application’s rate limit. Dry run, batch import and repeat import passed. Core milestones still counted 32, 477 and 22 lessons.
+
+Chromium with repository static assets and live XAMPP routes passed both viewport sizes, all 15 PHP examples, first SQL case per lesson, practice difficulty filtering, three question interaction types, saved coding draft restoration, collapsed solution after reload and Senior interview launch.
+
+Next B005 · Module 2 · lessons 23–27. Verify conservation, deterministic allocation, quote direction and expiry, signed arithmetic bounds and idempotent transaction effects.

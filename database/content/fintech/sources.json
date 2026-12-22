@@ -194,5 +194,33 @@
   "bcmath": {
     "title": "PHP · BCMath multiplication",
     "url": "https://www.php.net/manual/en/function.bcmul.php"
+  },
+  "mysqlnumeric": {
+    "title": "MySQL 8.4 · Exact and approximate expressions",
+    "url": "https://dev.mysql.com/doc/refman/8.4/en/precision-math-expressions.html"
+  },
+  "mysqlfloats": {
+    "title": "MySQL 8.4 · Floating-point behavior",
+    "url": "https://dev.mysql.com/doc/refman/8.4/en/problems-with-float.html"
+  },
+  "bcmathmanual": {
+    "title": "PHP · BCMath overview",
+    "url": "https://www.php.net/manual/en/book.bc.php"
+  },
+  "phprounding": {
+    "title": "PHP · RoundingMode",
+    "url": "https://www.php.net/manual/en/enum.roundingmode.php"
+  },
+  "bcround": {
+    "title": "PHP · Exact BCMath rounding",
+    "url": "https://www.php.net/manual/en/function.bcround.php"
+  },
+  "mariaRound": {
+    "title": "MariaDB · ROUND type-specific behavior",
+    "url": "https://mariadb.com/docs/server/reference/sql-functions/numeric-functions/round"
+  },
+  "stripeTax": {
+    "title": "Stripe · Inclusive and exclusive manual tax rates",
+    "url": "https://docs.stripe.com/tax/tax-rates"
   }
 }

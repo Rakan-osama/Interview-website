@@ -19,11 +19,15 @@ class FintechTest extends TestCase
     {
         $this->get('/tracks/labs/fintech/1/0')->assertRedirect('/login');
         $this->actingAs(User::factory()->create());
+        $requestCount = 0;
         foreach (\App\Services\FintechLab::CASES as $n => $lab) {
             foreach ($lab['samples'] as $index => $sample) {
-                // SQLite uses binary numeric affinity for DECIMAL. Verify this
-                // exercise's rounding outputs on the live MariaDB engine.
-                if ($n === 17 && DB::getDriverName() === 'sqlite') {
+                if ($requestCount++ % 50 === 0 && $requestCount > 1) {
+                    $this->travel(61)->seconds();
+                }
+                // SQLite uses binary numeric affinity for DECIMAL. Verify
+                // these exact decimal outputs on the live MariaDB engine.
+                if (in_array($n, [17, 18], true) && DB::getDriverName() === 'sqlite') {
                     $this->getJson("/tracks/labs/fintech/$n/$index")->assertOk()->assertJsonPath('expected', $sample[2]);
                     continue;
                 }
@@ -131,6 +135,19 @@ class FintechTest extends TestCase
             foreach (['Junior', 'Mid-Level', 'Senior'] as $level) {
                 $this->assertSame(5, substr_count($sheet->getContent(), 'data-level="'.$level.'"'));
             }
+        }
+    }
+
+    public function test_fee_and_rounding_lessons_import_with_their_practice(): void
+    {
+        $curriculum = app(FintechCurriculum::class);
+        $this->assertSame(['modules'=>32,'lessons'=>5,'questions'=>75], $curriculum->publish(false, 'B004'));
+        $this->actingAs(User::factory()->create());
+
+        foreach (range(18, 22) as $number) {
+            $path = self::PATH."/lessons/fintech-$number";
+            $this->get($path)->assertOk()->assertSee('Example 3 of 3')->assertSee('References');
+            $this->get($path.'/practice/sheet')->assertOk()->assertDontSee('Professional answer');
         }
     }
 }
