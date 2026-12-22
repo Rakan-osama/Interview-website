@@ -6,7 +6,7 @@
     @php($round = session('round.current') === $variant->id)
     <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
         <x-badge>{{ $presentation['format'] }}</x-badge>
-        @unless($variant->isWithdrawn())
+        @unless($variant->isWithdrawn() || ($archived && !$saved))
             <form method="post" action="{{ route('interview.bookmark',$variant) }}">
                 @csrf @method('PUT')
                 <button class="btn btn-outline-secondary btn-sm" name="saved" value="{{ (int)!$saved }}">
@@ -29,55 +29,39 @@
     <x-card class="mb-3">
         <p class="small text-body-secondary">{{ $variant->question->type->isChoice() ? 'Automatic grading' : 'Self-assessment' }}</p>
         <p class="preserve">{{ $presentation['prompt'] }}</p>
-        @php($coding = $card['type'] === 'Coding' && !$variant->isWithdrawn())
+        @php($coding = $card['type'] === 'Coding' && !$variant->isWithdrawn() && !$archived)
         @include('practice.material', ['inline'=>$coding, 'kind'=>$card['type'], 'starter'=>$card['starter']])
         @if($lesson->slug === 'two-sum-with-stable-indices-0' && !$variant->question->type->isChoice())
             <a class="d-inline-block mb-3" href="{{ route('labs',['program'=>3]) }}">Open Two Sum test cases</a>
         @endif
-        @if(!$variant->isWithdrawn())
-            @switch($presentation['format'])
-                @case('System design')
-                    <p>Cover requirements, API boundaries, storage, expected load and one failure path. Compare two design choices.</p>
-                    @break
-                @case('Incident response')
-                    <p>Separate observations from hypotheses. Describe mitigation, verification and follow-up.</p>
-                    @break
-                @case('Output prediction')
-                    <p>Trace each operation in order before predicting the result.</p>
-                    @break
-                @case('SQL analysis')
-                    <p>Check row counts, NULL handling and ordering before comparing results.</p>
-                    @break
-            @endswitch
-        @endif
         @if ($variant->isWithdrawn() && !$attempt)
             <p class="mb-0">This question has been withdrawn from practice.</p>
         @endif
-        @if ($variant->question->type->isChoice())
+        @if($archived)
+            <p>This question was merged into the lesson practice. Your previous work is read-only.</p>
+            @if($attempt)
+                @include('practice.choice')
+            @else
+                @include('practice.history-answer')
+            @endif
+        @elseif ($variant->question->type->isChoice())
             @if (!$variant->isWithdrawn() || $attempt)
                 @include('practice.choice')
             @endif
-        @elseif($coding || ($track->slug === \App\Services\FintechCurriculum::SLUG && !$variant->isWithdrawn()))
+        @elseif(!$variant->isWithdrawn() && !$variant->duplicate_of_variant_id)
             @include('snippet-assets')
             @include('practice.assets')
             <div data-single-practice class="sheet-question" data-kind="{{ $card['type'] }}">
                 @include('practice.response', [
-                    'kind'=>$card['type'], 'starter'=>$card['starter'], 'language'=>$card['artifact']['language'] ?? 'text',
+                    'kind'=>$card['type'], 'starter'=>$card['starter'], 'language'=>$card['language'],
                     'body'=>$draft, 'id'=>$variant->id,
                     'respond'=>route('practice.respond',[$track->slug,$lesson->slug,$variant->id]),
                 ])
             </div>
-        @else
-            @unless ($variant->isWithdrawn())
-                @include('practice.written-draft')
-            @endunless
-            <details>
-                <summary>Show Professional Answer</summary>
-                @include('practice.reference', ['referenceAnswer' => $presentation['reference']])
-                @unless($presentation['generic'])
-                    @include('practice.alternate-feedback')
-                @endunless
-            </details>
+        @elseif($submitted !== null)
+            @include('practice.solution')
+        @elseif($variant->duplicate_of_variant_id)
+            <a href="{{ route('practice.show', [$track->slug, $lesson->slug, $variant->duplicate_of_variant_id]) }}">Practice the current question</a>
         @endif
     </x-card>
     @if(session('round.current') === $variant->id)

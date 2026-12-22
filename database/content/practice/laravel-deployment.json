@@ -1,0 +1,72 @@
+{
+  "v:01M8W4SWZHX1832M5223JJNYSK": {
+    "mode": "written",
+    "prompt": "Write deployment checkpoints and a clear stop condition.\nAccount for requests already in flight and workers still executing code from the prior release."
+  },
+  "v:01M8W4SWZM2GKWZA10E94K210X": {
+    "mode": "written",
+    "prompt": "Which staging failure should be deliberately injected?\nAccount for requests already in flight and workers still executing code from the prior release."
+  },
+  "v:01M9404XEH0NV17BP88Z534M3N": {
+    "mode": "written",
+    "prompt": "A newly deployed instance starts but cannot connect to its database. What does the readiness check prevent?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": ""
+  },
+  "l:01M7K34QNGNJ94XMZDZJ213YYA": {
+    "mode": "written",
+    "prompt": "Should a failed replacement take the place of a healthy old replica?\nAccount for requests already in flight and workers still executing code from the prior release.",
+    "material": "Expand the schema, start v2 with missing config, and verify it fails readiness. Confirm all three v1 replicas continue serving and existing jobs finish within the drain policy."
+  },
+  "v:01M8W4SX0SX5TVC6CDN9JD3NE6": {
+    "mode": "written",
+    "prompt": "Design probes for an app that needs a database on critical routes.\nDistinguish the process being alive from its readiness to accept the next request."
+  },
+  "v:01M8W4SX0WTG5P6AKRPAYWF9WG": {
+    "mode": "written",
+    "prompt": "Describe evidence from the two distinct failure drills.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M9404XG0562D0A2RZWBG68H9": {
+    "mode": "written",
+    "prompt": "The process is responsive but a required database is temporarily unreachable. Which probe should normally withdraw traffic without repeatedly killing that healthy process?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "l:01M7K34QNNQWB5EJZDVQ12E2MY": {
+    "mode": "written",
+    "prompt": "What should happen to a responsive replica that cannot use a database required by its routes?\nDistinguish the process being alive from its readiness to accept the next request.",
+    "material": "Replica A responds to a cheap local probe but loses its required database. Replica B stops responding even locally. Trace load balancer and supervisor behavior."
+  },
+  "v:01M8WET3RFBYXZHVNJ0ABFAR0H": {
+    "mode": "written",
+    "prompt": "Design the order for rolling out the schema, HTTP application, and worker change.\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "v:01M8WET3RY5138DTW9WMGZS506": {
+    "mode": "mixed",
+    "prompt": "Write a Laravel smoke test that submits a synthetic export to /exports with a unique probe_id. Require HTTP 202 and a completed exports row from worker release 3 within 30 seconds. Explain when to stop the rollout.",
+    "language": "php",
+    "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Support\\Str;\n\nfinal class ExportTest extends Tests\\TestCase\n{\n    // Shared smoke-test database, real queue worker, no wrapping transaction.\n    // exports(probe_id, status, worker_release)\n    public function testExportRelease(): void { }\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Support\\Str;\n\nfinal class ExportTest extends Tests\\TestCase\n{\n    public function testExportRelease(): void {\n        $id = (string) Str::uuid();\n        $this->postJson('/exports', ['probe_id' => $id])->assertStatus(202);\n        $until = microtime(true) + 30;\n        do {\n            $row = DB::table('exports')->where('probe_id', $id)->first();\n            if ($row && $row->status === 'completed') {\n                $this->assertSame('3', (string) $row->worker_release);\n                return;\n            }\n            usleep(250000);\n        } while (microtime(true) < $until);\n        $this->fail('Export probe timed out');\n    }\n}",
+      "direct": "Submit an identifiable synthetic request, observe resulting job completion within a bound, check the expected durable result and release identity, and stop the rollout on a failed or incompatible job.",
+      "commonMistake": null
+    }
+  },
+  "l:01M8WESVY17YPKD0NAHK4PKWYD": {
+    "mode": "written",
+    "prompt": "Why is a 200 response from a static route inadequate as the release check?\nExplain the cause and its observable consequence. Use a concrete counterexample to show why the distinction matters.",
+    "material": "Deploy a nullable column and a compatible job change. Build configuration, admit healthy web instances, then reload workers gracefully and process a known job."
+  },
+  "l:supplemental:octane-worker-lifetime": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write a PHPUnit integration test against a single Octane worker. The harness requestAs(?int $tenant) returns an array with worker, tenant and cache_key. Expect tenant:{id}:reports for authenticated calls and no key for anonymous callers. Request tenant 9, tenant 4, then anonymous. Explain why checking the worker ID matters.",
+    "material": "",
+    "starter": "<?php\nclass IsolationTest extends OctaneTestCase\n{\n    public function test_worker_reuse(): void {}\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nclass IsolationTest extends OctaneTestCase\n{\n    public function test_worker_reuse(): void\n    {\n        $worker = null;\n        foreach ([9, 4, null] as $tenant) {\n            $response = $this->requestAs($tenant);\n            $worker ??= $response['worker'];\n            self::assertNotNull($worker);\n            self::assertSame($worker, $response['worker']);\n            self::assertSame($tenant, $response['tenant']);\n            $expected = $tenant === null ? null : \"tenant:$tenant:reports\";\n            self::assertSame($expected, $response['cache_key']);\n        }\n    }\n}",
+      "direct": "The worker stays constant while identity changes from 9 to 4 to null.",
+      "reasoning": "Using separate workers can hide a stale singleton. The anonymous request also checks that the second tenant’s cache key is cleared."
+    }
+  }
+}

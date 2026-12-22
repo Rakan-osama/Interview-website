@@ -1,0 +1,255 @@
+{
+  "v:01M8VXBERVC59CMWYRV6SJJJ43": {
+    "mode": "code",
+    "prompt": "Rewrite the Eloquent report to paginate 20 authors at a time and load only posts with published = true. Keep authors who have no published posts and avoid issuing queries in the rendering loop.",
+    "language": "php",
+    "guided": true,
+    "reference": {
+      "code": "<?php\n$authors = Author::query()->with([\n    'posts' => fn ($query) => $query->where('published', true),\n])->orderBy('id')->paginate(20);\nforeach ($authors as $author) { render($author->posts); }",
+      "direct": "Eager-load the posts relation with the published filter on the paginated Author query. Preserve authors with zero matching posts and group posts under the correct author.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8VXBERY2CACKE0GHXF5GC9S": {
+    "mode": "written",
+    "prompt": "How would you detect a query-count regression while still checking correctness?\nGive concrete fixture rows, the operation and the exact result that would expose a regression."
+  },
+  "v:01M93Z7ETSCZPB1T7FQHAT9QRQ": {
+    "mode": "code",
+    "prompt": "Return every author and their published post titles with two queries, retaining authors with no published posts.\nEdit the implementation of report() without changing its public inputs. Check these cases before submitting — Query count is bounded · Author without posts remains visible.",
+    "language": "php"
+  },
+  "v:01M93Z7ETZNHHKZ14MSBGSXRZD": {
+    "mode": "written",
+    "prompt": "A fixture has one author with a published post and one author with drafts only. What expected output and query count catch both lazy loading and overfiltering?\nGive concrete fixture rows, the operation and the exact result that would expose a regression.",
+    "material": ""
+  },
+  "v:01M9QR24GDCV1ZY0XW5MHC7YY0": {
+    "mode": "mixed",
+    "prompt": "The query budget passes, yet an author with two posts has an empty collection. Repair the projection and describe a test that protects both correctness and cost. Select only the columns required for attachment, identity and display. Specify the expected titles and query count for two authors.",
+    "language": "php",
+    "starter": "$authors = Author::select('id')->with('posts:id,title')->get();",
+    "guided": true,
+    "reference": {
+      "code": "<?php\n$authors = Author::select('id')->with('posts:id,author_id,title')->get();",
+      "direct": "Eloquent needs author_id to attach the fetched rows. Seed author A with titles X and Y and B with none. Expect X and Y only on A, an empty collection on B and two SELECTs regardless of the number of authors.",
+      "commonMistake": null
+    }
+  },
+  "l:01M7K34QDBA6X5WPHJDE33T0GS": {
+    "mode": "written",
+    "prompt": "How can you preserve authors without published posts while reducing the query count?\nShow what happens to query count and related records when the parent page grows."
+  },
+  "v:01M8W26J85D47APZJ979NP54FE": {
+    "mode": "written",
+    "prompt": "Sketch a resumable backfill that stops at a captured high-water mark.\nSpecify the last processed key and what a resumed batch includes or excludes."
+  },
+  "v:01M8W26J88ZTBZ2BY4SMX6D1SR": {
+    "mode": "written",
+    "prompt": "Describe a failure-and-resume test.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M93Z7EYNHJP8DD2YRZXMJK1F": {
+    "mode": "code",
+    "prompt": "Process every row in batches using its stable ID as the continuation boundary.\nEdit the implementation of backfill() without changing its public inputs. Check these cases before submitting — Every ID visited in order · Re-running does no extra work.",
+    "language": "php"
+  },
+  "v:01M93Z7EYTYKRKK2HJ0XJCH9FT": {
+    "mode": "written",
+    "prompt": "The backfill records cursor 20 and high-water mark 45 before a crash. Which ID range should the resumed worker select?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": ""
+  },
+  "l:01M7K34QDMGAEH1K5B1EA7JG87": {
+    "mode": "written",
+    "prompt": "Why can the second OFFSET batch skip entries after the first batch sets processed = 1?\nSpecify the last processed key and what a resumed batch includes or excludes."
+  },
+  "v:01M8W4G8PX9PYXYM8QZQD2BY11": {
+    "mode": "mixed",
+    "prompt": "Write SQL DDL for team membership. Assume people(id) and teams(id) have BIGINT primary keys. A person may have one role per team. Explain how an Eloquent relationship would expose the role.",
+    "language": "sql",
+    "starter": "-- PostgreSQL\nCREATE TABLE memberships (\n);",
+    "reference": {
+      "code": "CREATE TABLE memberships (\n    team_id BIGINT NOT NULL REFERENCES teams(id),\n    person_id BIGINT NOT NULL REFERENCES people(id),\n    role VARCHAR(32) NOT NULL,\n    PRIMARY KEY (team_id, person_id)\n);",
+      "direct": "The pair key prevents two roles for one person on the same team while allowing different roles across teams. On Team, define belongsToMany(Person::class, \"memberships\")->withPivot(\"role\") and read the role from the pivot.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8W4G8Q1QAG0KCX9AN69X216": {
+    "mode": "written",
+    "prompt": "How do you prove roles come from the right links?\nIdentify which table owns each attribute and show how the relationship changes for a second parent."
+  },
+  "v:01M93Z7F9269QWTSRERKRPS1M8": {
+    "mode": "code",
+    "prompt": "Load a project member’s role through its membership without changing the member model.\nEdit the implementation of members() without changing its public inputs. Check these cases before submitting — Correct member selected · Membership is the owner of the role.",
+    "language": "php"
+  },
+  "v:01M93ZAWS0J2YS3A1RPXPXDJB2": {
+    "mode": "written",
+    "prompt": "One member is an owner in project A and a viewer in project B. What should loading each project’s membership return?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "l:01M7K34QJJ65YGMAPCZF524G0V": {
+    "mode": "written",
+    "prompt": "A member is a maintainer in one project and a viewer in another. Where does Eloquent expose the selected project's role?\nIdentify which table owns each attribute and show how the relationship changes for a second parent."
+  },
+  "v:01M8W4G8QF2CASPQ0B4PFBCRJQ": {
+    "mode": "written",
+    "prompt": "Design a tenant context that is safe across HTTP and background entry points.\nDescribe the IDs visible when two organizations have records with the same display value."
+  },
+  "v:01M8W4G8QJPXVTK99V4X71DZ0F": {
+    "mode": "written",
+    "prompt": "What should a scope regression test measure?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9404WR6T3CWEWGHVAKWV77V": {
+    "mode": "written",
+    "prompt": "Workspace A and workspace B each have a report titled May. A user in A exports May. Which IDs should the test expect?\nGive concrete fixture rows, the operation and the exact result that would expose a regression."
+  },
+  "l:01M7K34QJMM24NB1C7DKE7YS73": {
+    "mode": "written",
+    "prompt": "A queued job receives an export ID. Where should it get the tenant context for report rows?\nDescribe the IDs visible when two organizations have records with the same display value."
+  },
+  "v:01M8W4G8R1E2T87NKKD0G62SVA": {
+    "mode": "code",
+    "prompt": "Implement a Laravel contact update for an authorized user. Accept only a validated display_name, leave timezone unchanged even when submitted and save the contact exactly once.",
+    "language": "php",
+    "starter": "// $contact is route-bound. $request is a validated FormRequest.",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nGate::authorize('update', $contact);\n$contact->display_name = $request->validated('display_name');\n$contact->save();",
+      "direct": "Validate the intended display name and map it explicitly into the action. Authorize the resource update and keep separate preference or account-management changes on their own approved paths.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8W4G8R4AAHHHZBBXXK12W3D": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write a Laravel feature test for PATCH /contacts/{id}/name. Use Contact::factory() with display_name and timezone. Submit both fields. Only display_name may change, even if timezone becomes fillable. Assume the fixture is authorized. Explain what a failure would reveal.",
+    "material": "",
+    "starter": "<?php\nfinal class RegressionTest extends TestCase\n{\n    public function test_contract(): void\n    {\n        // Arrange, act and assert.\n    }\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nfinal class RegressionTest extends TestCase\n{\n    public function test_contract(): void\n    {\n        $contact = Contact::factory()->create(['display_name' => 'Ada', 'timezone' => 'UTC']);\n        $this->patchJson(\"/contacts/{$contact->id}/name\", [\n            'display_name' => 'Sam', 'timezone' => 'Africa/Cairo',\n        ])->assertSuccessful();\n        $this->assertDatabaseHas('contacts', [\n            'id' => $contact->id, 'display_name' => 'Sam', 'timezone' => 'UTC',\n        ]);\n    }\n}",
+      "direct": "Check both fields on the same persisted row. A success status alone cannot reveal an unintended update.",
+      "reasoning": "Invoke the name-only boundary with a fixture containing another ordinarily fillable preference. Assert the name changes and the preference remains unchanged."
+    }
+  },
+  "v:01M93Z7FADDV4NTKMEH6EC3KDB": {
+    "mode": "code",
+    "prompt": "Update a display name without incidentally overwriting the separate locale preference.\nEdit the implementation of updateDisplayName() without changing its public inputs. Check these cases before submitting — Name is updated · Model still supports locale elsewhere.",
+    "language": "php"
+  },
+  "v:01M93ZAWT7BY9TBHJD7HEMD611": {
+    "mode": "written",
+    "prompt": "The user updates display_name while a separate writer changes locale to fr. Which persisted fields should the test compare?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch.",
+    "material": ""
+  },
+  "l:01M7K34QJQDFPXWGJZJCD6ECRP": {
+    "mode": "written",
+    "prompt": "Why can passing validated input to fill still change the locale in a display-name action?\nCompare the incoming keys with the exact columns this action may change."
+  },
+  "v:01M8W4G8RKPV5TSVHZ90KNTCV6": {
+    "mode": "written",
+    "prompt": "Describe a migration design that protects notes and retains reporting.\nDistinguish the stored representation from the value exposed when the model is read."
+  },
+  "v:01M8W4G8RQWPEGRSJQ8C6VT4FF": {
+    "mode": "written",
+    "prompt": "Which tests should establish that application behavior still works?\nDistinguish the stored representation from the value exposed when the model is read."
+  },
+  "v:01M9404WS9NEHM7F9Q2SBRKN8A": {
+    "mode": "written",
+    "prompt": "The UI sorts by public category but the customer note must stay confidential. Which field should the database sort on?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "l:01M7K34QJS27QQXJRB5P37GVG8": {
+    "mode": "written",
+    "prompt": "Why does an index on an encrypted status fail to provide an ordinary category filter?\nDistinguish the stored representation from the value exposed when the model is read.",
+    "material": "Example fields\nprivate_note: encrypted text, exposed through an authorized model operation.\ncategory: controlled non-sensitive status, indexed for dashboard queries.\nRequest: filter weekly appointments by category and show a private note only to permitted readers."
+  },
+  "v:01M8W4G8S6G29Y9DVYY9YSEG8E": {
+    "mode": "written",
+    "prompt": "Choose the execution path for thousands of rows that also need downstream work.\nName the database changes and the model events you expect to observe separately."
+  },
+  "v:01M8W4G8S9WAKKVD41FBR5K7D5": {
+    "mode": "written",
+    "prompt": "How would you detect this regression rather than only checking the final status?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M93Z7FBTFB34YHE1QCVGSC95": {
+    "mode": "code",
+    "prompt": "Preserve per-model audit behavior when activating pending tasks in bounded batches.\nCorrect the PHP logic while keeping the supplied input values. Check these cases before submitting — Every matching row became active · No pending rows remain.",
+    "language": "php"
+  },
+  "v:01M93ZAWVFJYEB8FHKCT22CEWZ": {
+    "mode": "written",
+    "prompt": "Two pending tasks are activated and their model observers write audit rows. What durable evidence distinguishes the intended path from a mass update?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision.",
+    "material": ""
+  },
+  "l:01M7K34QJXFHMA52FV43F3HDMY": {
+    "mode": "written",
+    "prompt": "Why did the SQL update activate all pending tasks while the updated observer recorded none?\nName the database changes and the model events you expect to observe separately."
+  },
+  "v:01M8W4G8TGYR9Y80E3PYR7EX5C": {
+    "mode": "mixed",
+    "prompt": "Write PostgreSQL constraints on preferences(account_id), orders(account_id) and lines(order_id). All IDs already exist as non-null BIGINT columns. Enforce the required cardinalities, prevent orphans and explain which references may repeat.",
+    "language": "sql",
+    "starter": "ALTER TABLE preferences\n    /* constraints */;\nALTER TABLE orders\n    /* constraints */;\nALTER TABLE lines\n    /* constraints */;",
+    "reference": {
+      "code": "ALTER TABLE preferences\n    ADD FOREIGN KEY (account_id) REFERENCES accounts(id),\n    ADD UNIQUE (account_id);\nALTER TABLE orders ADD FOREIGN KEY (account_id) REFERENCES accounts(id);\nALTER TABLE lines ADD FOREIGN KEY (order_id) REFERENCES orders(id);",
+      "direct": "Use account_id on preferences and orders, and order_id on lines. Add foreign keys to each and make only preferences.account_id unique. Define parent hasOne or hasMany and child belongsTo appropriately.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8W4G8TKYB23N4D2DHGAFQCM": {
+    "mode": "written",
+    "prompt": "Which storage tests verify both allowed and rejected cardinalities?\nState which database constraint protects the relationship if two writes race."
+  },
+  "v:01M93Z7FEE69DKZBHYMKTKTGRR": {
+    "mode": "code",
+    "prompt": "Enforce one profile for each customer while still allowing different customers to have profiles.\nEdit the implementation of addProfile() without changing its public inputs. Check these cases before submitting — First profile accepted · A nonexistent owner is rejected.",
+    "language": "php"
+  },
+  "v:01M93ZAWXPHQC48GN19PDW8JBZ": {
+    "mode": "written",
+    "prompt": "Customer 7 already has a profile. A fixture tries to insert another for 7 and a first profile for 8. Which operations should succeed?\nGive concrete fixture rows, the operation and the exact result that would expose a regression."
+  },
+  "l:01M7K34QK23FV13ETYGCKGBTDV": {
+    "mode": "written",
+    "prompt": "Why does hasOne alone fail to enforce one profile per customer?\nState which database constraint protects the relationship if two writes race."
+  },
+  "v:01M8W4G8V16GGCDHW25078D2VA": {
+    "mode": "written",
+    "prompt": "Describe how to support a renamed model and typed eager loading.\nShow how the related type and ID identify the intended parent without ambiguity."
+  },
+  "v:01M8W4G8V4WAR3W3MW5V5JAQ46": {
+    "mode": "written",
+    "prompt": "How would you catch wrong-type resolution and invalid references?\nShow how the related type and ID identify the intended parent without ambiguity."
+  },
+  "v:01M9404WV6E3008ZTEJGT972DV": {
+    "mode": "written",
+    "prompt": "A report and an audit entry both have ID 7. What two fields must identify the attachment’s owner?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": ""
+  },
+  "l:01M7K34QK44SZVVAPDWGR1KCH7": {
+    "mode": "written",
+    "prompt": "What changes when a report model moves namespaces but attachments store stable aliases?\nShow how the related type and ID identify the intended parent without ambiguity."
+  },
+  "v:01M8WEMKJQD3NFNZ7VEQ5Z6WZF": {
+    "mode": "code",
+    "prompt": "Write the Eloquent query for the current workspace’s first 20 projects, ordered by ID. Include owner.name and open_task_count without per-project queries. Show the two values you would read in the response loop.",
+    "language": "php",
+    "starter": "$projects = $workspace->projects();",
+    "guided": true,
+    "reference": {
+      "code": "<?php\n$projects = $workspace->projects()\n    ->with('owner:id,name')\n    ->withCount(['tasks as open_task_count' => fn ($q) => $q->where('status', 'open')])\n    ->orderBy('id')->limit(20)->get();\nforeach ($projects as $project) {\n    $rows[] = [$project->owner?->name, $project->open_task_count];\n}",
+      "direct": "Start from the workspace-scoped Project builder. Eager load owner and add a constrained, aliased count for open tasks. Use the loaded relation and count attribute in the response and preserve the existing tenant scope.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8WEMKK053APZ4X66YVVHFKM": {
+    "mode": "written",
+    "prompt": "Give a test that detects both performance regression and cross-workspace data exposure.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "l:01M8WEMEA74CBVBA4VB34HNNG9": {
+    "mode": "written",
+    "prompt": "How would you replace a subscriber page's per-row plan and visit queries without widening account scope?\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome.",
+    "material": "Synthetic trace for one 25-row subscriber page\n1 subscriber query, 25 plan queries, 25 count queries.\nThe page needs each subscriber's plan label and visit count under the same authorized account."
+  }
+}

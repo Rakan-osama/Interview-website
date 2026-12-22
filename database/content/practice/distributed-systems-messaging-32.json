@@ -1,0 +1,164 @@
+{
+  "v:01M8W76J6N2N6BGWXM9MY0GAFC": {
+    "mode": "written",
+    "prompt": "Explain the transactions and acknowledgment in a duplicate-safe consumer.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8W76J6X2CFNW5GHSHSAX6J1": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• First delivery applies the credit\n• Replay acknowledges existing effect\n• Different event can have same amount\n• Both processed identities persisted in model\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction consume(array &$state, string $event, int $credit): string\n{\n    $state['balance'] += $credit;\n    return 'applied';\n}\n$state = ['balance' => 0, 'processed' => []];\n$first = consume($state, 'e-7', 15);\n$replay = consume($state, 'e-7', 15);\n$afterReplay = $state['balance'];\n$other = consume($state, 'e-8', 15);\necho json_encode([$first, $replay, $other, $state]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Replay acknowledges existing effect\n• Different event can have same amount\n• Both processed identities persisted in model",
+      "reasoning": "Repair a deterministic consumer model that credits the same event twice. Run the same event twice, representing a missing acknowledgment. Check a stable event identity before applying the credit and record the identity alongside it. Verify a distinct event with the same amount still credits the account.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction consume(array &$state, string $event, int $credit): string\n{\n    $state['balance'] += $credit;\n    return 'applied';\n}\n$state = ['balance' => 0, 'processed' => []];\n$first = consume($state, 'e-7', 15);\n$replay = consume($state, 'e-7', 15);\n$afterReplay = $state['balance'];\n$other = consume($state, 'e-8', 15);\necho json_encode([$first, $replay, $other, $state]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('First delivery applies the credit', $first === \"applied\");\ncheckCase('Replay acknowledges existing effect', $replay === \"already applied\" && $afterReplay === 15);\ncheckCase('Different event can have same amount', $other === \"applied\" && $state[\"balance\"] === 30);\ncheckCase('Both processed identities persisted in model', array_keys($state[\"processed\"]) === [\"e-7\", \"e-8\"]);"
+    }
+  },
+  "v:01M936HZRWNWDXJR7DSJYA9JQT": {
+    "mode": "code",
+    "prompt": "Repair a deterministic consumer model that credits the same event twice.\nEdit the implementation of consume() without changing its public inputs. Check these cases before submitting — First delivery applies the credit · Both processed identities persisted in model.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M93ZGVETH2CXP1MENRCQCXS1": {
+    "mode": "written",
+    "prompt": "A crash occurs after crediting event E7 and before the message is acknowledged. What effect should replaying E7 have on the account balance?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": ""
+  },
+  "l:01M7K34R055BH56YGZV083RCN2": {
+    "mode": "written",
+    "prompt": "Why should the receipt and balance update share a transaction?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8W76J7YW0537QF24Z11NRMN": {
+    "mode": "written",
+    "prompt": "Propose selective read routing and a fallback.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8W76J86ZWKHRY5CMA56FDQ9": {
+    "mode": "written",
+    "prompt": "How would you prove unrelated reads can still use replicas?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:01M93ZGVFG69HDTY116HMV2XKR": {
+    "mode": "written",
+    "prompt": "Immediately after changing one profile, what should tests observe for that profile and for an unrelated stale-tolerant read?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "l:01M7K34R08BX1B9DCF9J3NAGGE": {
+    "mode": "written",
+    "prompt": "How can the same user see their new name without moving unrelated reads permanently to the primary?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W76J91CSCKWZH8GVPWJ9AJ": {
+    "mode": "written",
+    "prompt": "Describe an ordering contract from event creation through storage.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8W76J97K6Z4SEBS336XVV4X": {
+    "mode": "written",
+    "prompt": "What tests demonstrate per-key ordering without assuming global order?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M93ZGVG5K3E8JMDS8YG0VNZD": {
+    "mode": "written",
+    "prompt": "Shipment S1 emits packed then delivered, while S2 emits shipped. Which ordering assertion matters across those three deliveries?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "l:01M7K34R0BCDZQCMMQNY8018RW": {
+    "mode": "written",
+    "prompt": "What partition key preserves the needed order without serializing every shipment?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": "Shipment 4 has packed@2 then dispatched@3. Shipment 9 has independent updates.\nThe handler may retry work after commit."
+  },
+  "v:01M8W76JAEQZY39MVA57EYA4EG": {
+    "mode": "written",
+    "prompt": "Describe a state machine for failed reservation compensation.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8W76JAPB7HWF9ZT45WE0CY4": {
+    "mode": "written",
+    "prompt": "Give failure-injection tests around the compensation boundary.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M93ZGVGWBZKDHS940VB0A47N": {
+    "mode": "written",
+    "prompt": "A reservation release succeeds but its acknowledgment is lost. What should retrying the same compensation do to stock?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": ""
+  },
+  "l:01M7K34R0EB8EV1M5PGNPHFPKB": {
+    "mode": "written",
+    "prompt": "Can checkout report full compensation after the reservation-release request times out?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": "Inventory reserved. Payment declined. Release sent, then the inventory service timed out."
+  },
+  "v:01M8W76JBN3VSN49Y91NYY0M0K": {
+    "mode": "written",
+    "prompt": "Describe different partition behavior for reads and writes.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W76JBTZFRV3M0MZVETRB1K": {
+    "mode": "written",
+    "prompt": "What partition drill verifies safety and recovery?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M93ZGVHMYPNB3DMHAA5GJVJN": {
+    "mode": "written",
+    "prompt": "Two isolated nodes cannot coordinate the last seat. What invariant should the drill check after connectivity returns?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "l:01M7K34R0HZP90FRDJCRDGN6WR": {
+    "mode": "written",
+    "prompt": "How should the two regions respond to a seat allocation and to a schedule read during the partition?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": "Two regions lose contact. One side has the authoritative majority. Both have schedule snapshots. A last seat can be confirmed once."
+  },
+  "v:01M9369R8TN32KKJJBQTRXK1E1": {
+    "mode": "written",
+    "prompt": "Explain how you would make the E17 consumer safe when the relay sends it twice.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M9369R91WCCEVHPJSAQ1TGZ5": {
+    "mode": "written",
+    "prompt": "What three observations would prove recovery after a crash between sending E17 and marking it delivered?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M93Z7HR82T1TM8Y6SXBKDV75": {
+    "mode": "code",
+    "prompt": "Recover from an interrupted relay while applying a shipment notification only once.\nEdit the implementation of relay() without changing its public inputs. Check these cases before submitting — Rolled back order created no event · Successful retry marks the event delivered.",
+    "language": "php"
+  },
+  "v:01M93ZGWAG01V5VHFK0QFSVBTX": {
+    "mode": "written",
+    "prompt": "The recipient accepted E17 before the relay stopped. After replay, what should you count on the recipient and which relay flag should you inspect?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": ""
+  },
+  "v:01M9QR257G4BSK9FZ0D282Z6FT": {
+    "mode": "written",
+    "prompt": "Operations needs to rebuild search from the log. Why is replaying the whole consumer group unsafe and how can you verify a rebuild before cutover?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "l:01M9369N6NCH4QQMR3FD8S8NV2": {
+    "mode": "written",
+    "prompt": "Why does creating a fresh delivery key on every retry break deduplication?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M94CAKAWVBF7K0B58AHGPDS5": {
+    "mode": "written",
+    "prompt": "A sends a message at logical time 5. B receives it with local clock 8. Explain the receive update and distinguish causal ordering from elapsed wall time.",
+    "reference": {
+      "direct": "The receive timestamp is max(8, 5) + 1 = 9. A message establishes a causal edge. The clock difference does not measure wall-clock duration."
+    },
+    "material": ""
+  },
+  "v:01M94CAKB7MEMYHNKF9MVR5F95": {
+    "mode": "written",
+    "prompt": "A sends e1 at Lamport time 3. B has local counter 5 before receiving it. Compute the receive time. What can be inferred about another event e2 at time 4 without a message path?",
+    "material": ""
+  },
+  "v:01M94DYE5P46E31XBYXTF9WCPP": {
+    "mode": "written",
+    "prompt": "What relationship can you infer from 5 and 9 alone? Give an example of additional evidence that would establish a causal dependency.",
+    "material": "Independent nodes emit timestamps 5 and 9. There is no message or other known causal path between those events."
+  },
+  "v:01M94DYE5ZVQEH0F3RNAGQ7FYR": {
+    "mode": "written",
+    "prompt": "Construct two histories consistent with the timestamps, one with a message and one without. What evidence distinguishes causal order from a numeric tie-break?",
+    "material": "Independent nodes emit timestamps 5 and 9. There is no message or other known causal path between those events."
+  },
+  "v:01M9PMBAFYCE36TRJ2EM3WKWHN": {
+    "mode": "written",
+    "prompt": "Does timestamp order prove that the first event influenced the second? State the valid implication.\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "v:01M9PMBAG0H3M5KZP5JTM2Q259": {
+    "mode": "written",
+    "prompt": "A receiver at Lamport time 9 gets a message stamped 5. What timestamp does it assign to receipt?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "l:01M94CACSYBZNYN2FHS0S0MR4J": {
+    "mode": "written",
+    "prompt": "Does e2 at time four necessarily depend on e1 at time three?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  }
+}

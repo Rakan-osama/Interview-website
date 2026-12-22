@@ -1,0 +1,100 @@
+{
+  "v:01M8W3M7WQQ4S9GSZ1TB1W6RCR": {
+    "mode": "written",
+    "prompt": "Describe the boundary between route resolution and permission.\nName the parent and child IDs in the request. Explain which relationship must be checked before dispatch."
+  },
+  "v:01M8W3M7WS8H9KDRH1MDDXR4R9": {
+    "mode": "written",
+    "prompt": "Which checks prove the two gates act independently?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:01M93ZAWKVQR45GP6JFZYJS3Y6": {
+    "mode": "written",
+    "prompt": "Request a task through the wrong project URL. Which stage should reject the foreign child before the action runs?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "v:01M93ZAWKY5V606AS0M556QQ9K": {
+    "mode": "written",
+    "prompt": "A task resolves under the correct project, but the signed-in actor lacks permission. Which gate should reject that request?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": ""
+  },
+  "l:01M7K34QHXBYBXHZY68KN6GG4E": {
+    "mode": "written",
+    "prompt": "A task exists under project B, but the URL names project A. Should the project A action receive the task?\nName the parent and child IDs in the request. Explain which relationship must be checked before dispatch.",
+    "material": "GET or PATCH /projects/{project}/tasks/{task}\nProject A owns task 17. Project B owns task 24.\nThe caller can update task 17 but cannot manage project B."
+  },
+  "v:01M8W3M7YSQMX34254AS3S4A6C": {
+    "mode": "mixed",
+    "prompt": "Write two named Laravel GET routes using TicketController. Map /tickets/archive to archive and /tickets/{ticket} to show. Only numeric IDs are valid for detail requests. Explain how to verify both routes with route caching enabled.",
+    "language": "php",
+    "guided": true,
+    "starter": "use App\\Http\\Controllers\\TicketController;\nuse Illuminate\\Support\\Facades\\Route;\n\n// Register the routes.",
+    "reference": {
+      "code": "<?php\nuse App\\Http\\Controllers\\TicketController;\nuse Illuminate\\Support\\Facades\\Route;\n\nRoute::get('/tickets/archive', [TicketController::class, 'archive'])->name('tickets.archive');\nRoute::get('/tickets/{ticket}', [TicketController::class, 'show'])\n    ->whereNumber('ticket')->name('tickets.show');"
+    }
+  },
+  "v:01M8W3M7YWNF11CNG2N4SJE7BE": {
+    "mode": "written",
+    "prompt": "Which test requests verify the boundary?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M93Z7F7PEQRGZMAEEQCQJQMH": {
+    "mode": "code",
+    "prompt": "Route export to the literal route and report numbers to the detail route.\nEdit the implementation of selectedRoute() without changing its public inputs. Check these cases before submitting — Literal export route selected · Another numeric route matches.",
+    "language": "php"
+  },
+  "v:01M93ZAWQJCXEWWX26YGB7VCF6": {
+    "mode": "written",
+    "prompt": "Which handler should receive /reports/export and which should receive /reports/41?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "l:01M7K34QJ9KE5206HHEJQMCAMQ": {
+    "mode": "written",
+    "prompt": "How can a literal reports/export URL remain reachable even if reports/{report} is defined first?\nState the route selected for the literal and parameterized URLs with the route cache enabled."
+  },
+  "v:01M8W4SX04MK62NNAY8CZBW3TQ": {
+    "mode": "written",
+    "prompt": "List the checks in a signed, account-bound approval request.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W4SX07VSQ4WNJ7TAR38YNP": {
+    "mode": "written",
+    "prompt": "What evidence verifies the route applies business rules?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:01M9404XF92JNEYNDG6B6GJPSX": {
+    "mode": "written",
+    "prompt": "A user presents a valid signed invite but is not allowed to claim it. What should the controller do?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "l:01M7K34QNK1HZX50V27008FNXB": {
+    "mode": "written",
+    "prompt": "What additional checks are needed before a signed invitation changes an account?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": "Invite 501 expires at 15:00 UTC and is issued for account 72.\nRequest A: valid signature and account 73.\nRequest B: valid signature and account 72 after the invite was consumed.\nRequest C: modified query parameters."
+  },
+  "v:01M8WECB1WHGPGHANKPFN7JG8N": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Define named Laravel GET routes under /projects/{project}/tasks for listing, exporting and showing a task by slug. Reserve the literal export path and scope task lookup to the project. Explain which action handles /projects/1/tasks/export and what happens if the task belongs to project 2.",
+    "material": "",
+    "starter": "<?php\nRoute::prefix('projects/{project}/tasks')->group(function () {\n    // Add scoped routes.\n});",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nRoute::prefix('projects/{project}/tasks')->scopeBindings()->group(function () {\n    Route::get('/', [TaskController::class, 'index'])->name('tasks.index');\n    Route::get('/export', [TaskController::class, 'export'])->name('tasks.export');\n    Route::get('/{task:slug}', [TaskController::class, 'show'])->name('tasks.show');\n});",
+      "direct": "The literal route reaches export. With Project and Task parameters type hinted and a tasks relationship, scoped binding returns 404 for a slug absent from project 1.",
+      "reasoning": "Use separate named routes with explicit methods. Register the literal export route ahead of the task route. Keep child binding scoped to the project and add an appropriate constraint to the dynamic parameter."
+    }
+  },
+  "v:01M8WECB2A54PBS8HDWWFHDBRX": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write a Laravel feature test using the authorized fixture in TaskRouteTestCase. Project 1 has task review, project 2 has release. Test GET /projects/1/tasks/{slug} with review, missing and release. Test $this->signedReviewUrl before and after expiry at 10:00 UTC on June 1, 2026. Explain what a failure would reveal.",
+    "material": "",
+    "starter": "<?php\nfinal class RegressionTest extends TaskRouteTestCase\n{\n    public function test_contract(): void\n    {\n        // Arrange, act and assert.\n    }\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nfinal class RegressionTest extends TaskRouteTestCase\n{\n    public function test_contract(): void\n    {\n        $this->get('/projects/1/tasks/review')->assertOk();\n        $this->get('/projects/1/tasks/missing')->assertNotFound();\n        $this->get('/projects/1/tasks/release')->assertNotFound();\n        $this->travelTo(now('UTC')->setDate(2026, 6, 1)->setTime(9, 59, 59));\n        try {\n            $this->get($this->signedReviewUrl)->assertOk();\n            $this->travel(2)->seconds();\n            $this->get($this->signedReviewUrl)->assertForbidden();\n        } finally {\n            $this->travelBack();\n        }\n    }\n}",
+      "direct": "A successful cross-project lookup reveals a binding error. The transition from 200 to 403 verifies expiry independently of task existence.",
+      "reasoning": "Test an in-scope slug, a missing slug, and a slug owned by another project. Freeze time to verify the valid signed URL before expiration and the rejected URL after expiration. Test the literal route with route caching enabled."
+    }
+  },
+  "l:01M8WEC3H58FZHZKPFXCD5N3GR": {
+    "mode": "written",
+    "prompt": "If a team export URL matches the invoice detail route or an invoice belongs to another team, where should each failure be handled?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": "Team A owns invoice 12. Team B owns invoice 34.\nGET /teams/A/invoices/export\nGET /teams/A/invoices/12\nGET /teams/A/invoices/34"
+  }
+}

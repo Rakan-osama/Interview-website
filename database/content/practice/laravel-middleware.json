@@ -1,0 +1,68 @@
+{
+  "v:01M8W26HXZX2PKD9VXQQD83W1W": {
+    "mode": "written",
+    "prompt": "Place the identity and resource permission checks in the request flow.\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "v:01M8W26HY26GQWNRCSBDDVV8EX": {
+    "mode": "written",
+    "prompt": "Name the minimum integration test identities for one report.\nIdentify the actor and resource, the attempted action, the observable response and any state change that must be ruled out."
+  },
+  "v:01M93Z7EBTA697XB1TDXFERJ7W": {
+    "mode": "code",
+    "prompt": "Require both a signed-in principal and a policy decision, with middleware forwarding the resulting response code.\nEdit the implementation of responseStatus() without changing its public inputs. Check these cases before submitting — Anonymous response is 401 · Permission cannot replace authentication.",
+    "language": "php"
+  },
+  "v:01M93ZAWEJPY29QK6W8402Z2NG": {
+    "mode": "written",
+    "prompt": "Test an anonymous caller and a signed-in caller denied by the report policy. What status and handler behavior should each yield?\nIdentify the actor and resource, the attempted action, the observable response and any state change that must be ruled out."
+  },
+  "l:01M7K34QBZ894Z783KQPJTJSWP": {
+    "mode": "written",
+    "prompt": "Which middleware should return the response when an authenticated principal fails the policy?\nIdentify the caller, requested resource and point where processing should stop on denial."
+  },
+  "v:01M8W5ZV5K49BTFPX68HZVA217": {
+    "mode": "written",
+    "prompt": "Describe the middleware dependency and how to enforce it.\nList each stage in execution order and identify what should happen after an early rejection."
+  },
+  "v:01M8W5ZV5R5PPXK2R8RE0WCCEW": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Request reaches the handler\n• North has its own quota key\n• South has its own quota key\n• Events show inbound order and outward completion\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction resolveWorkspace(string $name, array &$events, callable $next): string\n{\n    $events[] = 'workspace:before';\n    $result = $next($name);\n    $events[] = 'workspace:after';\n    return $result;\n}\nfunction limit(?string $workspace, array &$events, callable $next): string\n{\n    $events[] = 'limit:'.($workspace ?? 'anonymous');\n    return $next();\n}\nfunction handle(string $name, array &$events): string\n{\n    return limit(null, $events, function () use ($name, &$events) {\n        return resolveWorkspace($name, $events, fn () => 'ok');\n    });\n}\n$events = [];\n$status = handle('north', $events);\n$other = [];\nhandle('south', $other);\necho implode(', ', $events), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• North has its own quota key\n• South has its own quota key\n• Events show inbound order and outward completion",
+      "reasoning": "Resolve the current workspace before applying its rate limit. Run the starter and inspect which key the limiter sees. Arrange the middleware composition so workspace resolution runs before quota evaluation. Verify different workspaces stay independent and the response unwinds in reverse order.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction resolveWorkspace(string $name, array &$events, callable $next): string\n{\n    $events[] = 'workspace:before';\n    $result = $next($name);\n    $events[] = 'workspace:after';\n    return $result;\n}\nfunction limit(?string $workspace, array &$events, callable $next): string\n{\n    $events[] = 'limit:'.($workspace ?? 'anonymous');\n    return $next();\n}\nfunction handle(string $name, array &$events): string\n{\n    return limit(null, $events, function () use ($name, &$events) {\n        return resolveWorkspace($name, $events, fn () => 'ok');\n    });\n}\n$events = [];\n$status = handle('north', $events);\n$other = [];\nhandle('south', $other);\necho implode(', ', $events), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Request reaches the handler', $status === \"ok\");\ncheckCase('North has its own quota key', in_array(\"limit:north\", $events, true));\ncheckCase('South has its own quota key', in_array(\"limit:south\", $other, true));\ncheckCase('Events show inbound order and outward completion', $events === [\"workspace:before\", \"limit:north\", \"workspace:after\"]);"
+    }
+  },
+  "v:01M936HZEDH0Q45F7CWDPSS8NZ": {
+    "mode": "code",
+    "prompt": "Resolve the current workspace before applying its rate limit.\nEdit the implementation of handle() without changing its public inputs. Check these cases before submitting — Request reaches the handler · Events show inbound order and outward completion.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404YFGJ38YN62FE1WM6XGH": {
+    "mode": "written",
+    "prompt": "The same user belongs to workspaces A and B. Which context must exist before tenant-scoped admission runs?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": ""
+  },
+  "l:01M7K34QT9HW9EGT13KM39JCTD": {
+    "mode": "written",
+    "prompt": "Why can separate workspaces share one rate-limit bucket by mistake?\nList each stage in execution order and identify what should happen after an early rejection."
+  },
+  "v:01M8WECB4DRPPTZ0PAY0MMSPXR": {
+    "mode": "written",
+    "prompt": "Write the dependency order for resolving, checking, and mutating a workspace. Explain where a tracing wrapper can run.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8WECB4V48P7AXJTNBWZ854B": {
+    "mode": "written",
+    "prompt": "Propose tests for both a normal and a short-circuited workspace request.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "l:01M8WEC3JF6N3BJ6HN49JJ85QT": {
+    "mode": "written",
+    "prompt": "Where can a tenant header decorator safely read authorized context?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": "Trace an anonymous request, an authenticated nonmember and a valid member. Record which middleware executes and which responses have a tenant header."
+  }
+}

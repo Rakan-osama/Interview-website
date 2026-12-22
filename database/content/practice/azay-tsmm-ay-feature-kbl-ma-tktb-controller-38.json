@@ -1,0 +1,106 @@
+{
+  "v:01M8W7ZP14YBS68XE4F4E0KD5Y": {
+    "mode": "written",
+    "prompt": "Write the main paid-booking requirements you would agree before schema design.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8W7ZP1BCA75V4S841HV0WRJ": {
+    "mode": "written",
+    "prompt": "Which test demonstrates an exception can be recovered without allocating an unavailable place?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9404ZCKS5N0B0Z7GAAB2HJ2": {
+    "mode": "written",
+    "prompt": "Two buyers select the only remaining workshop seat within the same second. What result should a load test assert?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch.",
+    "material": ""
+  },
+  "l:01M7K34R3AX40ZAF5X6XTZPE8S": {
+    "mode": "written",
+    "prompt": "What states should a prepaid workshop booking expose?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": "Workshop has 12 places and a ten-minute hold. The payment result may arrive asynchronously."
+  },
+  "v:01M8W7ZP26PYM3K43ADWY2FNZN": {
+    "mode": "written",
+    "prompt": "Give a sequence for order, outbox, provider, and response handling.\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "v:01M8W7ZP2DR63103QZ2Q94S4R8": {
+    "mode": "written",
+    "prompt": "Which injected failures verify both sides of the commit boundary?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M9404ZDB4FMABXHTMWMZ7WCN": {
+    "mode": "written",
+    "prompt": "Seat allocation is stored in a locked transaction. When should the external charge request happen if the hold can be committed first?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided.",
+    "material": ""
+  },
+  "l:01M7K34R3D3PN6PWPS7JT1WSQN": {
+    "mode": "written",
+    "prompt": "How should checkout make a payment timeout recoverable without holding a seat lock?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": "The original request holds a seat lock, contacts a gateway, loses the response and rolls back. The gateway may already have accepted the payment."
+  },
+  "v:01M8W7ZP3C96SZ53WWVP0TDM2Y": {
+    "mode": "written",
+    "prompt": "Write a transition row for active held and expired bookings.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8W7ZP3H91PGM332795X3Y1M": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Active verified hold confirms\n• Duplicate confirmation has no new effect\n• Expired booking stays expired\n• Unverified payment cannot confirm\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction confirm(string $state, bool $paymentVerified): array\n{\n    if (!$paymentVerified) { return [$state, 'payment rejected']; }\n    return ['confirmed', 'emit confirmation'];\n}\n$normal = confirm('held', true);\n$repeat = confirm('confirmed', true);\n$late = confirm('expired', true);\n$unknown = confirm('held', false);\necho json_encode([$normal, $repeat, $late, $unknown]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Duplicate confirmation has no new effect\n• Expired booking stays expired",
+      "reasoning": "Require a live hold before booking confirmation and make duplicate paid notifications harmless. Run paid confirmation from held, expired, and confirmed states. Confirm only held bookings and distinguish duplicates from late outcomes. Verify an unverified payment still cannot confirm a valid hold.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction confirm(string $state, bool $paymentVerified): array\n{\n    if (!$paymentVerified) { return [$state, 'payment rejected']; }\n    return ['confirmed', 'emit confirmation'];\n}\n$normal = confirm('held', true);\n$repeat = confirm('confirmed', true);\n$late = confirm('expired', true);\n$unknown = confirm('held', false);\necho json_encode([$normal, $repeat, $late, $unknown]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Active verified hold confirms', $normal === [\"confirmed\", \"emit confirmation\"]);\ncheckCase('Duplicate confirmation has no new effect', $repeat === [\"confirmed\", \"already confirmed\"]);\ncheckCase('Expired booking stays expired', $late === [\"expired\", \"requires reconciliation\"]);\ncheckCase('Unverified payment cannot confirm', $unknown === [\"held\", \"payment rejected\"]);"
+    }
+  },
+  "v:01M936HZY2GW493JWBF4Q63MZG": {
+    "mode": "code",
+    "prompt": "Require a live hold before booking confirmation and make duplicate paid notifications harmless.\nEdit the implementation of confirm() without changing its public inputs. Check these cases before submitting — Active verified hold confirms · Unverified payment cannot confirm.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404ZE27WKV91P0ZGK0621Q": {
+    "mode": "written",
+    "prompt": "The same paid notification arrives twice while the hold is valid. How many booking confirmations should commit?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation.",
+    "material": ""
+  },
+  "l:01M7K34R3G91MR6NBDJGE1AR99": {
+    "mode": "written",
+    "prompt": "How should the handler respond to paid notifications for held, already confirmed and expired bookings?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8W7ZP4AWTE47RYYXTYYWJ9J": {
+    "mode": "written",
+    "prompt": "Define the capacity invariant and a guarded write boundary.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8W7ZP4F26J3EH36V8VC8D5M": {
+    "mode": "written",
+    "prompt": "Propose a regression for expiry racing confirmation.\nSpecify a fixed boundary, the values on either side and the observation that distinguishes a pass from a failure."
+  },
+  "v:01M9404ZETB132249B4KRA6109": {
+    "mode": "written",
+    "prompt": "Two sessions target a slot with one unit. What should the second session observe after the first allocation commits?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": ""
+  },
+  "l:01M7K34R3K396QKE8ATRZ6NZAP": {
+    "mode": "written",
+    "prompt": "Why does a final remaining value of zero fail to prove the slot was allocated once?\nExplain the cause and its observable consequence. Use a concrete counterexample to show why the distinction matters.",
+    "material": "A and B both read one remaining unit. Each creates a separate hold and writes zero."
+  },
+  "v:01M8W7ZP5819AK45RE7HQX7MHS": {
+    "mode": "written",
+    "prompt": "Write a brief on-call procedure for an unexpectedly old pending record.\nWrite for the person making the next decision. Separate confirmed facts, remaining uncertainty and the action owner."
+  },
+  "v:01M8W7ZP5EH5GFHQ3XKA033MRF": {
+    "mode": "written",
+    "prompt": "How would you rehearse the exception workflow?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M9404ZFH0JJDX4YBT4J8B6R3": {
+    "mode": "written",
+    "prompt": "A pending payment aged past the review threshold with no verified result. What should the first recovery lookup use?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "l:01M7K34R3QJRY16YEJX9JB9RH2": {
+    "mode": "written",
+    "prompt": "What should operations do with 22 pending payments older than 15 minutes?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": "Expected provider response is under two minutes. At 14:05, 22 attempts are pending for over 15 minutes."
+  }
+}

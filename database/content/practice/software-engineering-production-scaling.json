@@ -1,0 +1,210 @@
+{
+  "v:01M8WAMJ49GGNBYBKYYT91F001": {
+    "mode": "written",
+    "prompt": "Propose the first investigation with evidence.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8WAMJ4CWFM18QTGC2B8AG8S": {
+    "mode": "written",
+    "prompt": "Give one release threshold for the experiment.\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M94051D190VJ022KJA4ZMNVF": {
+    "mode": "written",
+    "prompt": "Report p95 rose while application CPU stayed flat and DB connection waiting grew. What metric should you recheck during a DB-pool experiment?\nState the workload assumption and the measurement you would compare before and after the change."
+  },
+  "l:01M7RMFK8923JTGK9N73SJ9KVC": {
+    "mode": "written",
+    "prompt": "Would another application replica address 520 ms of database pool wait when app CPU is 32%?\nState the workload assumption and the measurement you would compare before and after the change.",
+    "material": "Offer 200 requests per second and observe 125 completed, 32% app CPU, saturated pool, 520 ms acquisition wait and 40 ms query p95 once connected. Propose a fixed-load experiment that reduces report concurrency or connection hold time."
+  },
+  "v:01M8WAMJ4WXE5B9T1FY657BAAK": {
+    "mode": "written",
+    "prompt": "Write the steps for horizontal scaling without relying on sticky sessions.\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "v:01M8WAMJ5012ZMKJN8ZSEEXRQ2": {
+    "mode": "written",
+    "prompt": "What capacity evidence should accompany readiness?\nState the workload assumption and the measurement you would compare before and after the change."
+  },
+  "v:01M94051DTTSZX6S55VVZSDTYA": {
+    "mode": "written",
+    "prompt": "A second checkout replica can serve requests, but sessions and uploaded documents live on the first replica. Which two resources must become reachable from both replicas?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "l:01M7RMFK8FWWJ9C955HMVDDSEN": {
+    "mode": "written",
+    "prompt": "Can sticky sessions preserve a login through loss of its original replica?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": "Route session A and export E through replica 1, stop it, then continue both workflows on replica 2. Compare peak database connections with the existing cap."
+  },
+  "v:01M8QAZ5EFQ9NBYWYR5DCAXZVR": {
+    "mode": "written",
+    "prompt": "A load balancer sees a ready replica, a failed readiness check and a draining replica. Which should receive new requests? Explain what happens to in-flight requests and which signal permits re-entry.",
+    "generic": true
+  },
+  "v:01M8WAMJ5GGK8PB578JYQ905PR": {
+    "mode": "written",
+    "prompt": "Explain admission and balancing as two separate decisions.\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8WAMJ5KKXG44RMDJ8JJ7VEQ": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Least active eligible node wins\n• Unready node cannot receive traffic\n• Draining node cannot receive new work\n• Healthy single node remains usable\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction chooseReplica(array $nodes): ?string\n{\n    $eligible = $nodes;\n    usort($eligible, fn ($left, $right) => $left['active'] <=> $right['active']);\n    return $eligible[0]['id'] ?? null;\n}\n$nodes = [\n    ['id' => 'A', 'ready' => false, 'draining' => false, 'active' => 0],\n    ['id' => 'B', 'ready' => true, 'draining' => true, 'active' => 1],\n    ['id' => 'C', 'ready' => true, 'draining' => false, 'active' => 12],\n    ['id' => 'D', 'ready' => true, 'draining' => false, 'active' => 5],\n];\necho chooseReplica($nodes), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Least active eligible node wins\n• Unready node cannot receive traffic\n• Draining node cannot receive new work",
+      "reasoning": "Filter unavailable and draining replicas out of new-request selection. Run routing with a fast-looking unhealthy replica. Exclude unready and draining replicas before comparing load. Verify the chooser returns no target when every candidate is unavailable.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction chooseReplica(array $nodes): ?string\n{\n    $eligible = $nodes;\n    usort($eligible, fn ($left, $right) => $left['active'] <=> $right['active']);\n    return $eligible[0]['id'] ?? null;\n}\n$nodes = [\n    ['id' => 'A', 'ready' => false, 'draining' => false, 'active' => 0],\n    ['id' => 'B', 'ready' => true, 'draining' => true, 'active' => 1],\n    ['id' => 'C', 'ready' => true, 'draining' => false, 'active' => 12],\n    ['id' => 'D', 'ready' => true, 'draining' => false, 'active' => 5],\n];\necho chooseReplica($nodes), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Least active eligible node wins', chooseReplica($nodes) === \"D\");\ncheckCase('Unready node cannot receive traffic', chooseReplica([$nodes[0]]) === null);\ncheckCase('Draining node cannot receive new work', chooseReplica([$nodes[1]]) === null);\ncheckCase('Healthy single node remains usable', chooseReplica([$nodes[2]]) === \"C\");"
+    }
+  },
+  "v:01M936J08C7CDD4X2TV1BBJC3F": {
+    "mode": "code",
+    "prompt": "Filter unavailable and draining replicas out of new-request selection.\nEdit the implementation of chooseReplica() without changing its public inputs. Check these cases before submitting — Least active eligible node wins · Healthy single node remains usable.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M94051EHV1DXZ7TDFF1T2VZ1": {
+    "mode": "written",
+    "prompt": "A is healthy and accepting, B is healthy but draining, and C fails readiness. Which may receive a new request?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "l:01M7RMFK8N7GB4639JVN5KWBTK": {
+    "mode": "written",
+    "prompt": "Should a ready replica with one active request be selected if it is draining?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8WAMJ61722NB99FWP6HVW58": {
+    "mode": "written",
+    "prompt": "Propose admission, degradation, and inventory rules.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8WAMJ64PV7M6NXW8T5R8YYQ": {
+    "mode": "written",
+    "prompt": "What should a recovery test measure after traffic drops?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M94051FBD9999AMDARM88D5T": {
+    "mode": "written",
+    "prompt": "The database sustains 200 checkout writes per second. Requests arrive at 400 per second and checkout has no provisioned queue. What should admission control do?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "l:01M7RMFK8VV81S3NT911D0BMN0": {
+    "mode": "written",
+    "prompt": "Will accepting all 1,400 requests per second into a queue sustain a peak served at 300 commits per second?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided.",
+    "material": "Simulate a sustained peak of 1,400 requests/s against a validated 300-order/s checkout capacity. Trace queue growth, elapsed waits, inventory outcomes and recommendations traffic."
+  },
+  "v:01M8WAMJ6JMSAFCY74Y9AAHKVH": {
+    "mode": "written",
+    "prompt": "Define scaling triggers and safety caps.\nState the workload assumption and the measurement you would compare before and after the change."
+  },
+  "v:01M8WAMJ6NA95QZNPZD09ACM13": {
+    "mode": "written",
+    "prompt": "Describe what happens when the dependency is already at its ceiling.\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "v:01M94051G3TS7YGMP14WMXDVWF": {
+    "mode": "written",
+    "prompt": "CPU is 30%, but the oldest runnable job waited 90 seconds against a 30-second queue objective. What scaling signal detects this directly?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "l:01M7RMFK92A6Y7HMXJ56SD8NQ8": {
+    "mode": "written",
+    "prompt": "What guard keeps a scale-up from violating the provider's 120-call cap?\nState the workload assumption and the measurement you would compare before and after the change.",
+    "material": "Four workers finish 160 jobs/s while 240/s arrive and queue age rises. Check whether increasing concurrency under the fleet cap improves throughput, then shape arrivals if age still increases."
+  },
+  "v:01M8WAMJ74Z382JAHX5NSGEST9": {
+    "mode": "written",
+    "prompt": "Propose the first two actions and a clear freshness rule.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8WAMJ77S14WR4MB93JVR8M9": {
+    "mode": "written",
+    "prompt": "Give a test to distinguish resilient reads from a silently stale interface.\nGive concrete fixture rows, the operation and the exact result that would expose a regression."
+  },
+  "v:01M94051GXBTDZMNCSEHJ79FR2": {
+    "mode": "written",
+    "prompt": "A profile write goes to the primary and the immediate GET reads from a lagging replica. Where should that GET go to guarantee the new version?\nState the workload assumption and the measurement you would compare before and after the change."
+  },
+  "l:01M7RMFK99E2SRGKP25KQJER9A": {
+    "mode": "written",
+    "prompt": "What should be tested before shifting historical reports to a read replica?\nState the workload assumption and the measurement you would compare before and after the change.",
+    "material": "Primary CPU is 93%. Reports use 65% of traffic and tolerate 30 seconds of lag. Checkout writes and immediate reads need current data."
+  },
+  "v:01M8WAMJ7QJ0V11MSVNAARGKR6": {
+    "mode": "written",
+    "prompt": "Design backpressure with a truthful accepted-work contract.\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "v:01M8WAMJ7S0NDWS65V7MEJXG34": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Two jobs admitted under capacity\n• Full queue rejects third without storing it\n• Oldest work is processed first\n• Capacity recovers after one departure\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction admit(array &$queue, string $job, int $limit): bool\n{\n    if (count($queue) > $limit) { return false; }\n    $queue[] = $job;\n    return true;\n}\n$queue = [];\n$first = admit($queue, 'one', 2);\n$second = admit($queue, 'two', 2);\n$third = admit($queue, 'three', 2);\n$atLimit = $queue;\n$processed = array_shift($queue);\n$later = admit($queue, 'four', 2);\necho json_encode([$first, $second, $third, $atLimit, $processed, $later, $queue]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Full queue rejects third without storing it\n• Capacity recovers after one departure",
+      "reasoning": "Enforce a bounded queue that rejects new work at capacity. Fill a queue of two jobs and submit a third. Reject further admission when depth equals capacity. Process the oldest job, then verify newly available capacity can be used.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction admit(array &$queue, string $job, int $limit): bool\n{\n    if (count($queue) > $limit) { return false; }\n    $queue[] = $job;\n    return true;\n}\n$queue = [];\n$first = admit($queue, 'one', 2);\n$second = admit($queue, 'two', 2);\n$third = admit($queue, 'three', 2);\n$atLimit = $queue;\n$processed = array_shift($queue);\n$later = admit($queue, 'four', 2);\necho json_encode([$first, $second, $third, $atLimit, $processed, $later, $queue]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Two jobs admitted under capacity', $first && $second);\ncheckCase('Full queue rejects third without storing it', !$third && $atLimit === [\"one\", \"two\"]);\ncheckCase('Oldest work is processed first', $processed === \"one\");\ncheckCase('Capacity recovers after one departure', $later && $queue === [\"two\", \"four\"]);"
+    }
+  },
+  "v:01M936J08Z0F08YFC0W6NP7SBA": {
+    "mode": "code",
+    "prompt": "Enforce a bounded queue that rejects new work at capacity.\nEdit the implementation of admit() without changing its public inputs. Check these cases before submitting — Two jobs admitted under capacity · Capacity recovers after one departure.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M94051HM7FKEWN2D6AV2CX2K": {
+    "mode": "written",
+    "prompt": "A bounded queue has 100 items and no consumer frees space before another enqueue. What should enqueue report?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "l:01M7RMFK9JFA0M6NPR661V7W3F": {
+    "mode": "written",
+    "prompt": "What should admission do when two waiting jobs already fill a two-slot queue?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "v:01M8QAZ5W3XZQ91F45K2HW3AK7": {
+    "mode": "written",
+    "prompt": "Review a checkout call chain that keeps retrying an unavailable optional dependency.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "generic": true
+  },
+  "v:01M8WAMJ88HCR4BGFMSH0A28J8": {
+    "mode": "written",
+    "prompt": "Outline a combined timeout, retry and breaker policy.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8WAMJ8BBDVZ7KCH8F6KX33M": {
+    "mode": "written",
+    "prompt": "Give an outage and recovery drill.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M94051JCGQ1BC56AJ13FDETN": {
+    "mode": "written",
+    "prompt": "Checkout has 200 ms left. An optional recommendation service has already timed out. What response behavior preserves checkout?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "l:01M7RMFK9T08XDKN6CMA8TH1B8": {
+    "mode": "written",
+    "prompt": "What changes first when an optional dependency repeatedly times out?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": "Use a 600 ms request deadline, 200 ms spent in validation and an unhealthy recommendations service. Measure checkout latency during a simulated outage."
+  },
+  "v:01M8WAMJ8W1GHB7YVJE3WFMDMN": {
+    "mode": "written",
+    "prompt": "Design separate delivery paths for public assets and private exports.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8WAMJ8YV66XTDS254F3Q6GR": {
+    "mode": "written",
+    "prompt": "Which smoke test catches an accidental personalized cache leak?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M94051K58G0J7TAGCCE296C5": {
+    "mode": "written",
+    "prompt": "A CDN caches versioned catalog images. The same app serves tenant-private invoices by signed URL. Which resource can share a public CDN cache key?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "l:01M7RMFKA3D98V6BMY1N3GDPK8": {
+    "mode": "written",
+    "prompt": "Can a path-only public cache protect an invoice after an authorized user downloads it?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": "Request a shared public hash URL from multiple viewers. Attempt private invoice fetches as another tenant and after signed access expires."
+  },
+  "v:01M8WAMJ9J5ZYNNMPTA1M7W2TJ": {
+    "mode": "written",
+    "prompt": "Describe a credible regional outage plan.\nState the workload assumption and the measurement you would compare before and after the change."
+  },
+  "v:01M8WAMJ9QC4VXQDEXJJ7X3644": {
+    "mode": "written",
+    "prompt": "Give measurable failover acceptance evidence.\nState the workload assumption and the measurement you would compare before and after the change."
+  },
+  "v:01M94051KZWA9BAF9NT8RXFD07": {
+    "mode": "written",
+    "prompt": "One surviving region is tested at 1,400 requests per second. Peak failover would send it 1,650. How much traffic exceeds capacity?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "l:01M7RMFKADYK73VZQZ8SGC69GA": {
+    "mode": "written",
+    "prompt": "How much peak traffic exceeds the remaining region's validated capacity?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation.",
+    "material": "Remove one region at peak and document which operations can be degraded, the redirect load, the write promotion decision and how recovery is measured."
+  }
+}

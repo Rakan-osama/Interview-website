@@ -1,0 +1,32 @@
+{
+  "v:01M8W4SWZ0JYJ62TMXE13CXQRD": {
+    "mode": "written",
+    "prompt": "Write the staged plan and include the rollback boundary.\nName the readers and writers still active at each rollout stage and the last safe rollback point."
+  },
+  "v:01M8W4SWZ3VDB4E30X9XPK643B": {
+    "mode": "written",
+    "prompt": "Define one correctness and one operational test for the migration.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9404XDV6HX6FDMQDRP54JSY": {
+    "mode": "written",
+    "prompt": "The previous app release still reads the old column. Can you drop it as soon as the new release is deployed to one instance?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail.",
+    "material": ""
+  },
+  "l:01M7K34QNE9SRQ13RSHF3CMFHV": {
+    "mode": "written",
+    "prompt": "A rolling deployment replaces customer_name with display_name. Older workers and a rollback release may still read customer_name. Which compatibility, backfill and verification checks make it safe to drop the old column?"
+  },
+  "v:01M8WEMKH2XTVXHVM7HBBEMP60": {
+    "mode": "written",
+    "prompt": "Give the order of releases for moving invoice readers and writers to amount_minor.\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8WEMKHBW7SG7P4E8DV3QPZ2": {
+    "mode": "written",
+    "prompt": "What evidence does a rollback rehearsal need beyond artisan migrate:status?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "l:01M8WEME7SFXKXFJRM803VQS7T": {
+    "mode": "written",
+    "prompt": "Why is rolling back the app after a direct rename insufficient?\nExplain the cause and its observable consequence. Use a concrete counterexample to show why the distinction matters.",
+    "material": "Plan the expansion, compatibility writes, backfill, reconciliation, read cutover and later retirement for orders.fulfillment_status."
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "v:01M8WASTZBRQ92W6D2F08XNXDA": {
+    "mode": "written",
+    "prompt": "Decide where to cache and record the guard that preserves correctness.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8WASTZFFVZTR4MP8MMKPY7R": {
+    "mode": "written",
+    "prompt": "Give evidence for value and safety.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M94051MQD6XG9AQVXMXHFRFZ": {
+    "mode": "written",
+    "prompt": "A catalog tolerates 30 seconds of staleness. A wallet balance authorizes spending and must reflect current holds. Which read fits simple TTL caching?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "l:01M7RMFKATMJ25Y0S4F64VJB6S": {
+    "mode": "written",
+    "prompt": "Which endpoints in the fixture are suitable for caching and why?\nGive concrete fixture rows, the operation and the exact result that would expose a regression.",
+    "material": "Facets tolerate 30 seconds of lag and cost 70 ms per repeated query. Status panels tolerate five seconds. Wallet decisions use current balance and diagnostic exports are unique."
+  },
+  "v:01M8QAZ67965ET7DAQ7X1JN9Q3": {
+    "mode": "written",
+    "prompt": "Choose a read/write pattern for a product configuration service.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "generic": true
+  },
+  "v:01M8WASTZY8E4FAE5Z95EG0AF6": {
+    "mode": "written",
+    "prompt": "Describe cache-aside and explain why it fits this case.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8WASV01GW3HSV5BCCBXWAN7": {
+    "mode": "written",
+    "prompt": "What would make write-behind an acceptable different design?\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M94051NFRPWCM6C3319P6DCQ": {
+    "mode": "written",
+    "prompt": "A product config lookup misses Redis. What should it do before filling the cache?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "l:01M7RMFKB56JK6H0214A3FAMMG": {
+    "mode": "written",
+    "prompt": "What happens if the process exits after committing a configuration change and before deleting the cached copy?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": "Read config version 8 and fill the cache. Commit version 9, interrupt the process before invalidation, and compare a cached read with a database read. Advance beyond expiry and refill."
+  },
+  "v:01M8WASV0FTMFA7FY5MNZ5454Q": {
+    "mode": "written",
+    "prompt": "Define a tenant-aware deterministic key and its inputs.\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "v:01M8WASV0JGD6Y776T852GV4R0": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• EUR gets its own report\n• USD gets its own report\n• Other workspace remains isolated\n• Identical request reuses an entry\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction cachedReport(array &$store, int $workspace, string $month, string $currency): string\n{\n    $key = \"report:v3:$workspace:$month\";\n    return $store[$key] ??= \"$workspace/$month/$currency\";\n}\n$store = [];\n$eur = cachedReport($store, 4, '2025-05', 'EUR');\n$usd = cachedReport($store, 4, '2025-05', 'USD');\n$other = cachedReport($store, 9, '2025-05', 'EUR');\n$same = cachedReport($store, 4, '2025-05', 'EUR');\necho json_encode([$eur, $usd, $other, $same]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• USD gets its own report\n• Identical request reuses an entry",
+      "reasoning": "Give approved currency variants independent report cache entries. Warm the same workspace and month in EUR, then request USD. Include currency in the query identity. Verify other workspaces and duplicate identical requests behave correctly.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction cachedReport(array &$store, int $workspace, string $month, string $currency): string\n{\n    $key = \"report:v3:$workspace:$month\";\n    return $store[$key] ??= \"$workspace/$month/$currency\";\n}\n$store = [];\n$eur = cachedReport($store, 4, '2025-05', 'EUR');\n$usd = cachedReport($store, 4, '2025-05', 'USD');\n$other = cachedReport($store, 9, '2025-05', 'EUR');\n$same = cachedReport($store, 4, '2025-05', 'EUR');\necho json_encode([$eur, $usd, $other, $same]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('EUR gets its own report', $eur === \"4/2025-05/EUR\");\ncheckCase('USD gets its own report', $usd === \"4/2025-05/USD\");\ncheckCase('Other workspace remains isolated', $other === \"9/2025-05/EUR\");\ncheckCase('Identical request reuses an entry', $same === $eur && count($store) === 3);"
+    }
+  },
+  "v:01M936J09KZN2EPMTCCZ67R07R": {
+    "mode": "code",
+    "prompt": "Give approved currency variants independent report cache entries.\nEdit the implementation of cachedReport() without changing its public inputs. Check these cases before submitting — EUR gets its own report · Identical request reuses an entry.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M94051P7GNHNZD36VSV8AA54": {
+    "mode": "written",
+    "prompt": "Workspace A requests report 42 in EUR and USD. Which key component makes those approved responses independent?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "l:01M7RMFKBG2SMQWKXWWJHEHK7D": {
+    "mode": "written",
+    "prompt": "Why does authorizing both calls still leave a currency bug when both currencies use the same key?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "v:01M8WASV12P6WHD5Y6DPBZPSHS": {
+    "mode": "written",
+    "prompt": "Describe a revision or TTL design that can meet 20 seconds.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8WASV15G92TPZ52W0NG5ARK": {
+    "mode": "written",
+    "prompt": "Which test establishes a time bound for disablement?\nSpecify a fixed boundary, the values on either side and the observation that distinguishes a pass from a failure."
+  },
+  "v:01M94051PZZCS0PMKFK15XBVH6": {
+    "mode": "written",
+    "prompt": "The cache is deleted before a product update commits. Another request reads the old database row. Which value may be repopulated?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "l:01M7RMFKBT4QG72NGDAP9VR42P": {
+    "mode": "written",
+    "prompt": "Will moving invalidation after commit remove every stale-fill race?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided.",
+    "material": "Pause reader A after it reads price 40. Commit price 45 and process invalidation, then let A try to publish. Compare an unguarded cache with one that checks the current version."
+  },
+  "v:01M8WASV1NKCCF83AGADC0ZM1M": {
+    "mode": "written",
+    "prompt": "Describe how the refresh path handles a warm, stale and unusable entry.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8WASV1RQSA9C3DZFQQVFQ4E": {
+    "mode": "written",
+    "prompt": "Which test catches locking that omits a second cache check?\nDescribe the starting state, the exact interleaving and the final observations that decide pass or fail."
+  },
+  "v:01M94051QVY0J14NK9Y9QY8N6D": {
+    "mode": "written",
+    "prompt": "A popular key expires and 100 requests arrive on the same node. If the cache coalesces identical reads, how many origin fills should the test observe?\nSpecify a fixed boundary, the values on either side and the observation that distinguishes a pass from a failure."
+  },
+  "l:01M7RMFKC4E237TQVW9F4VETGQ": {
+    "mode": "written",
+    "prompt": "How do you avoid a second burst when a refresh worker fails?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided.",
+    "material": "Send 500 concurrent requests at expiration and delay the first refresher beyond its lease. Compare origin reads, served ages and which generation finally publishes."
+  },
+  "v:01M8WASV25S297MHV78FH5TQB8": {
+    "mode": "written",
+    "prompt": "Choose a policy for ordinary cache and non-disposable coordination.\nState the workload assumption and the measurement you would compare before and after the change."
+  },
+  "v:01M8WASV2AX1V3DVMF6STJQRPP": {
+    "mode": "written",
+    "prompt": "How do you demonstrate a cache cannot be relied on for retention?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:01M94051RQESK3CHX0M86F9B78": {
+    "mode": "written",
+    "prompt": "The catalog cache and a lease store need different memory policies. Which can use an eviction policy that discards least-used keys?\nState the workload assumption and the measurement you would compare before and after the change."
+  },
+  "l:01M7RMFKCESFGB54WZTZXCRAKY": {
+    "mode": "written",
+    "prompt": "What does rising evicted_keys with stable expired_keys suggest?\nState the workload assumption and the measurement you would compare before and after the change.",
+    "material": "Fill search cache until eviction begins while a coordination key is active. Evaluate separate memory budgets and simulate a coordination store refusing a write."
+  },
+  "v:01M8WASV2ZFKX1FY4P20RGRJT7": {
+    "mode": "written",
+    "prompt": "Choose ranking and membership structures and explain the primary operations.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8WASV324VM52CY0D808G5CJ": {
+    "mode": "written",
+    "prompt": "What tests verify correct ranking updates rather than just insertion?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M94051SGK4341CJTBCK54E91": {
+    "mode": "written",
+    "prompt": "A dashboard needs the 10 highest scores, updating scores by user ID. Which Redis data type fits?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "l:01M7RMFKCRD92BGW80H6F4JHVH": {
+    "mode": "written",
+    "prompt": "Which data type fits each view and why does a leaderboard alone fail the replay requirement?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": "Assign one structure each to visits, active tags, top-ten rankings and replayable events. Describe expected tie behavior for the ranking and pending-entry recovery for the stream."
+  },
+  "v:01M8WASV3FBDKK97Y31PBZ1KD1": {
+    "mode": "written",
+    "prompt": "Write a fallback policy for both dashboard reads and deduplication.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8WASV3HQTN9G731BV63T964": {
+    "mode": "written",
+    "prompt": "Give an end-to-end failure check for losing a recent key.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M94051T91ECT4G1J25XJ1K9D": {
+    "mode": "written",
+    "prompt": "Redis becomes unreachable for a cached catalog read and for a new exclusive lease. What should each path do?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "l:01M7RMFKD16JXF554R6MZQRHR4": {
+    "mode": "written",
+    "prompt": "How should catalog fallback differ from handling the export notification?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision.",
+    "material": "Promote a replica that lacks recent catalog entries and the current lock. Simulate an origin capacity of 200 additional requests/s and an uncertain prior notification attempt."
+  }
+}

@@ -1,0 +1,184 @@
+{
+  "v:01M8W3M7S9DMEFZ306CK2T2BW5": {
+    "mode": "written",
+    "prompt": "Sketch the update-to-release handoff.\nIdentify the dependency versions that should match between the reviewed build and the release."
+  },
+  "v:01M8W3M7SCGBAR0DDT68SSN97T": {
+    "mode": "written",
+    "prompt": "Give a test of deployment reproducibility.\nDescribe the starting state, the exact interleaving and the final observations that decide pass or fail."
+  },
+  "v:01M9404WKGCEE715AC22HJ12DW": {
+    "mode": "written",
+    "prompt": "The repository commits composer.lock. Which production install command uses those pinned dependencies and excludes development packages?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided.",
+    "material": ""
+  },
+  "l:01M7K34QHA6TSREAXZA3RSR6ZF": {
+    "mode": "written",
+    "prompt": "A new package release satisfies composer.json, but CI approved the locked version. What should the deployment run?\nIdentify the dependency versions that should match between the reviewed build and the release.",
+    "material": "composer.json permits example/library ^2.0.\ncomposer.lock records 2.4.1, and CI passed with that graph.\nThe registry now offers 2.5.0."
+  },
+  "v:01M8W3M7SXRA45ZCAMSM2YFE9H": {
+    "mode": "written",
+    "prompt": "Explain a safe release fix and why an autoload refresh alone is insufficient.\nMap the fully qualified name to the expected path, including capitalization."
+  },
+  "v:01M8W3M7T26Y9QDY9Y64QVZ1SJ": {
+    "mode": "written",
+    "prompt": "Which verification catches the Windows-to-Linux discrepancy?\nMap the fully qualified name to the expected path, including capitalization."
+  },
+  "v:01M9404WM7M0D2X79P40K8H89X": {
+    "mode": "written",
+    "prompt": "Composer maps App\\\\ to src/. What exact case-sensitive path should hold App\\\\Report\\\\ExportJob?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "l:01M7K34QHD1M8B3BHDRJV8FFKB": {
+    "mode": "written",
+    "prompt": "Where should App\\Billing\\Reports\\MonthlyReport live when App\\Billing\\ maps to src/Billing/?\nMap the fully qualified name to the expected path, including capitalization.",
+    "material": "Mapping: App\\Billing\\ ? src/Billing/\nClass: App\\Billing\\Reports\\MonthlyReport\nActual path: src/Billing/Reports/monthlyReport.php"
+  },
+  "v:01M8W3M7THKB14ZVETM3N4ZSE8": {
+    "mode": "code",
+    "prompt": "Resolve the PHP trait method collision in Exporter. A call to encode must select JSON. Keep the CSV implementation callable as encodeCsv.",
+    "language": "php",
+    "starter": "class Exporter {\n    use JsonExport, CsvExport;\n}",
+    "guided": true,
+    "material": "",
+    "reference": {
+      "code": "<?php\nclass Exporter {\nuse JsonExport, CsvExport {\n    JsonExport::encode insteadof CsvExport;\n    CsvExport::encode as encodeCsv;\n}\n}",
+      "direct": "Select JsonExport::encode insteadof CsvExport and alias CsvExport::encode as encodeCsv. Make visibility explicit if the alternate call should be private.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8W3M7TMTZBYZH8V9PHV8AAJ": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Workflow method gets public label\n• Debug method has separate name\n• Alias does not replace original call\n• Behavior is consistent for new objects\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\ntrait WorkflowLabel { public function label(): string { return 'workflow'; } }\ntrait DebugLabel { public function label(): string { return 'debug'; } }\nfinal class Job\n{\n    use WorkflowLabel, DebugLabel {\n        DebugLabel::label insteadof WorkflowLabel;\n        WorkflowLabel::label as debugLabel;\n    }\n}\n$job = new Job();\necho $job->label(), ', ', $job->debugLabel(), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Workflow method gets public label\n• Debug method has separate name\n• Behavior is consistent for new objects",
+      "reasoning": "Give workflow control the stable label while exposing a separate debugLabel method. Both traits supply label. The starter chooses the debug version for label and aliases the workflow version. Use insteadof to select the workflow implementation and as to expose the debug method under a second name.",
+      "code": "<?php\ndeclare(strict_types=1);\n\ntrait WorkflowLabel { public function label(): string { return 'workflow'; } }\ntrait DebugLabel { public function label(): string { return 'debug'; } }\nfinal class Job\n{\n    use WorkflowLabel, DebugLabel {\n        DebugLabel::label insteadof WorkflowLabel;\n        WorkflowLabel::label as debugLabel;\n    }\n}\n$job = new Job();\necho $job->label(), ', ', $job->debugLabel(), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Workflow method gets public label', $job->label() === \"workflow\");\ncheckCase('Debug method has separate name', $job->debugLabel() === \"debug\");\ncheckCase('Alias does not replace original call', $job->label() !== $job->debugLabel());\ncheckCase('Behavior is consistent for new objects', (new Job())->label() === \"workflow\");"
+    }
+  },
+  "v:01M936HZ1M2TFNAXJDPWG9P8S2": {
+    "mode": "code",
+    "prompt": "Give workflow control the stable label while exposing a separate debugLabel method.\nEdit the implementation of label() without changing its public inputs. Check these cases before submitting — Workflow method gets public label · Behavior is consistent for new objects.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M9404WMYHXCAX94TZ9Q673DB": {
+    "mode": "written",
+    "prompt": "Workflow comparisons depend on label() returning queued. The team also needs a detailed diagnostic label. Which method returns queued after the change?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "l:01M7K34QHG0HZKD3Y6229ZDDMR": {
+    "mode": "written",
+    "prompt": "How can Job expose workflow behavior as label and debug behavior as debugLabel?\nState which implementation each public method invokes and why existing callers remain compatible."
+  },
+  "v:01M8W3M7VNEMC6257B20K04YN6": {
+    "mode": "written",
+    "prompt": "Build a deployment checklist for both web and queue execution.\nDistinguish the release on disk from the code already loaded by each long-running process."
+  },
+  "v:01M8W3M7VR4WKS0MD686KK3AE3": {
+    "mode": "written",
+    "prompt": "Describe a smoke test that distinguishes stale code from stale data.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9404WP8A6X18K6F0MBV9JFG": {
+    "mode": "written",
+    "prompt": "Web requests use the new release, but a daemon started before deployment still executes the old job code. Which process should the rollout restart or recycle?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "l:01M7K34QHPJBJM7CFBFZFXK2NF": {
+    "mode": "written",
+    "prompt": "HTTP reports release r42 and a worker started before deployment still reports r41. Which process needs attention?\nDistinguish the release on disk from the code already loaded by each long-running process.",
+    "material": "Manifest: r42.\nFresh HTTP request: r42.\nQueue worker started before rollout: r41.\nQueries return current data."
+  },
+  "v:01M8W3M7W6CEMCNQGGARMHB2J1": {
+    "mode": "written",
+    "prompt": "Propose a static-analysis adoption policy for a repository with old warnings.\nSpecify the type the analyzer can prove and which runtime input still needs validation."
+  },
+  "v:01M8W3M7W8P8AAJGXHK0Q5XBXZ": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Missing record returns null\n• Existing ID retained\n• Zero remains a value\n• Empty catalogue works\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction lookupId(array $map, string $name): ?int\n{\n    return $map[$name] ?? 'missing';\n}\nfunction observe(array $map, string $name): int|string|null\n{\n    try { return lookupId($map, $name); }\n    catch (TypeError) { return 'TypeError'; }\n}\n$map = ['note' => 4, 'zero' => 0];\necho json_encode(observe($map, 'unknown'), JSON_THROW_ON_ERROR), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Missing record returns null\n• Empty catalogue works",
+      "reasoning": "Make the missing-record branch agree with a nullable integer return contract. Existing records return an integer ID. The missing case returns a string through an ?int declaration and triggers TypeError in strict mode. Return null for absence. Keep a direct regression for the missing branch and let analysis check this pattern across unexecuted paths.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction lookupId(array $map, string $name): ?int\n{\n    return $map[$name] ?? 'missing';\n}\nfunction observe(array $map, string $name): int|string|null\n{\n    try { return lookupId($map, $name); }\n    catch (TypeError) { return 'TypeError'; }\n}\n$map = ['note' => 4, 'zero' => 0];\necho json_encode(observe($map, 'unknown'), JSON_THROW_ON_ERROR), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Missing record returns null', observe($map, \"unknown\") === null);\ncheckCase('Existing ID retained', observe($map, \"note\") === 4);\ncheckCase('Zero remains a value', observe($map, \"zero\") === 0);\ncheckCase('Empty catalogue works', observe([], \"note\") === null);"
+    }
+  },
+  "v:01M936HZ2H1FEZ9VBPC1WT07R3": {
+    "mode": "code",
+    "prompt": "Make the missing-record branch agree with a nullable integer return contract.\nEdit the implementation of observe() without changing its public inputs. Check these cases before submitting — Missing record returns null · Empty catalogue works.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404WPXFTVBWSJQXZYJHYKJ": {
+    "mode": "written",
+    "prompt": "A finder declares ?int. On a missing record, should the test assert 0, null, or false?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch.",
+    "material": ""
+  },
+  "l:01M7K34QHSYXX2QFJ5WK6ZJ7HF": {
+    "mode": "written",
+    "prompt": "Why is returning the string 'missing' from a function typed ?int a defect even if successful lookups work?\nSpecify the type the analyzer can prove and which runtime input still needs validation."
+  },
+  "v:01M9PMBAMMH39DK67E0B06GM6P": {
+    "mode": "written",
+    "prompt": "What is the difference between a Fiber and an OS thread?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "v:01M9PMBAMR0JKBW0JJXTYMQCY0": {
+    "mode": "written",
+    "prompt": "What does start return in the example?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "v:01M9PMBAMXRBEK8QKWE173F53V": {
+    "mode": "written",
+    "prompt": "Which value is printed and what does resume return?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "v:01M9PMBAN1W4TYKPAJGA8F7YKM": {
+    "mode": "written",
+    "prompt": "How would you overlap two network requests?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "v:01M9PMBAN4ABX8KDBWDKVQKAKX": {
+    "mode": "written",
+    "prompt": "Why can two suspended jobs observe the wrong tenant?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "v:01M9PMBAN7ZQ6APRZSSX5DE5NE": {
+    "mode": "written",
+    "prompt": "How do you handle failure during a resumed operation?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "l:01M9PMAK3DBMMMRXZPC34P11VW": {
+    "mode": "written",
+    "prompt": "A fiber starts, suspends with 7, then resumes with 5 and doubles the resumed value. What are the three observable values?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "l:supplemental:xdebug-breakpoints-and-profiling": {
+    "mode": "written",
+    "prompt": "Which tool fits a correct but slow report?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": "Check php --ri xdebug. In an equipped environment enable debug mode and trigger a breakpoint. In a separate process enable profile mode and trigger one report."
+  },
+  "l:supplemental:php-cli-streams-and-status": {
+    "mode": "written",
+    "prompt": "A PHP CLI program reads an unsigned integer from a pipe. How should it communicate a valid result, malformed input and end-of-file to another process? Address stdout, stderr and exit status."
+  },
+  "l:supplemental:php-web-servers-and-fpm": {
+    "mode": "written",
+    "prompt": "Which process executes Laravel when NGINX forwards a PHP request to an FPM socket?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": "Compare Apache with an in-process PHP module, Apache with a FastCGI proxy, and NGINX with FPM. For each route a static asset and a request to Laravel public/index.php, then inspect readiness with the PHP handler unavailable."
+  },
+  "l:supplemental:php-configuration-and-lifecycle": {
+    "mode": "written",
+    "prompt": "Why can php --ini report a different setting from a request served through Apache?\nExplain the cause and its observable consequence. Use a concrete counterexample to show why the distinction matters.",
+    "material": "Run php --ini and php -r with php_ini_loaded_file and ini_get for memory_limit. In a controlled development request compare PHP_SAPI, the loaded INI path and the effective limit. Reload the serving process after changing a startup setting and repeat."
+  },
+  "l:supplemental:zend-zval-copy": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Fix the PHP preview so changing its city to Aswan leaves the original in Cairo. Write executable checks for both values and explain why copying the array alone leaks the change.",
+    "material": "",
+    "starter": "<?php\n$original = [(object) ['city' => 'Cairo']];\n$preview = $original;\n$preview[0]->city = 'Aswan';",
+    "reference": {
+      "code": "<?php\n$original = [(object) ['city' => 'Cairo']];\n$preview = $original;\n$preview[0] = clone $original[0];\n$preview[0]->city = 'Aswan';\nif ($original[0]->city !== 'Cairo' || $preview[0]->city !== 'Aswan') {\n    throw new RuntimeException('Preview leaked');\n}\necho $original[0]->city, ' / ', $preview[0]->city;",
+      "direct": "The output is Cairo / Aswan.",
+      "reasoning": "Copying the array preserves the handle to the nested object. Cloning the object replaces that handle before mutation."
+    }
+  }
+}

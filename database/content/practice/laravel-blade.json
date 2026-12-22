@@ -1,0 +1,45 @@
+{
+  "v:01M8W4NJ5196D05C8EXXGNTMG7": {
+    "mode": "mixed",
+    "prompt": "Write two Blade fragments, one for a plain-text ticket heading and one for an announcement that accepts limited rich text. Use the supplied allowlist sanitizer $sanitizer->clean(). Explain which values may reach each rendering path.",
+    "language": "blade",
+    "starter": "<h1></h1>\n<article></article>",
+    "reference": {
+      "code": "<h1>{{ $heading }}</h1>\n<article>{!! $sanitizer->clean($announcement) !!}</article>",
+      "direct": "Render the heading through ordinary escaped interpolation. Pass the announcement through the feature’s supported allowlist sanitizer and reserve the rich renderer for approved output.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8W4NJ554KQXG3B6DK9YVSTM": {
+    "mode": "written",
+    "prompt": "Specify checks for the two rendering paths.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M9404XB0AJE409FXHJP0V5BN": {
+    "mode": "written",
+    "prompt": "The supplied display name contains \"<b>Ada</b>\". What should the browser display in an escaped Blade text context?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "l:01M7K34QN23PB8JM84JT2A98TQ": {
+    "mode": "written",
+    "prompt": "What Blade expression renders Research & Development <Group> as plain text?\nGive an input containing markup and describe the exact text a user should see in each rendering context."
+  },
+  "v:01M8WECB9GDKE8CEP9G0KK9862": {
+    "mode": "mixed",
+    "prompt": "Write a Blade component accepting label and totals. Render the label as plain text in a table cell. Pass totals to renderTotals inside a script. Explain how each output context handles quotes and markup.",
+    "language": "blade",
+    "starter": "@props(['label', 'totals'])\n<tr><td></td></tr>\n<script>\n</script>",
+    "reference": {
+      "code": "@props(['label', 'totals'])\n<tr><td>{{ $label }}</td></tr>\n<script>\n    renderTotals({{ Js::from($totals) }});\n</script>",
+      "direct": "Pass the label and totals as component data. Use an escaped echo in HTML for the label and Js::from inside the supported script context for the totals. Define slots only for caller-supplied presentation areas.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8WECB9YV2Q1Q42CKVA421W4": {
+    "mode": "written",
+    "prompt": "Give a test that distinguishes escaped label output from broken totals serialization.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "l:01M8WEC3NTYTTS5YQ3SKP898XK": {
+    "mode": "written",
+    "prompt": "How do you verify a reusable badge handles the name R&D <Draft> in both places?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion.",
+    "material": "Template fixture: <span title=\"{{ $name }}\">{{ $name }}</span>\nRender with R&D <Draft>, then repeat with a name containing quotation marks and inspect element count and attributes."
+  }
+}

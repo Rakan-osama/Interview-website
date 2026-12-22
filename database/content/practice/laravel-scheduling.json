@@ -1,0 +1,41 @@
+{
+  "v:01M8W4SWYEC9AKVN48663GBW6K": {
+    "mode": "written",
+    "prompt": "Design the locking and retry strategy for the refresh.\nTrace two scheduler nodes reaching the same tick and identify the evidence of a single completed result."
+  },
+  "v:01M8W4SWYGN79KMDKTJQB1ANB1": {
+    "mode": "written",
+    "prompt": "What evidence separates a leadership failure from an overlap failure?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:01M9404XD4PMM69XG6FYFWN8KN": {
+    "mode": "written",
+    "prompt": "Two scheduler nodes see the same due slot at the same time. How many starts should a shared scheduler-lock fixture observe?\nDescribe the starting state, the exact interleaving and the final observations that decide pass or fail.",
+    "material": ""
+  },
+  "l:01M7K34QNA4G83GJMVVA93Y94P": {
+    "mode": "written",
+    "prompt": "Why does configuring withoutOverlapping on each node with local cache fail to prevent duplicate distributed starts?\nTrace two scheduler nodes reaching the same tick and identify the evidence of a single completed result.",
+    "material": "Run a test schedule on two nodes at one time tick. Hold the task open across the next tick and record each node's outcome."
+  },
+  "v:01M8WET31AXG8ACXEBKP4RG1MY": {
+    "mode": "mixed",
+    "prompt": "Configure the Laravel scheduler for archive:run hourly on two nodes sharing Redis. Prevent overlapping 75-minute runs. Explain the lock expiry choice and how you would prevent duplicate archive records after a crash.",
+    "language": "php",
+    "starter": "Schedule::command('archive:run');",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nSchedule::command('archive:run')->hourly()->onOneServer()->withoutOverlapping(90);",
+      "direct": "Use a shared lock-capable cache and combine one-server scheduling with overlap prevention sized for the expected maximum. Make archiving idempotent for a stable period so a later rerun can finish safely.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8WET31SCXVGK3NFVJ94E8YQ": {
+    "mode": "written",
+    "prompt": "How would you test a lost scheduler process and the next due event?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "l:01M8WESVKEDSMNSGHR4E9C248K": {
+    "mode": "written",
+    "prompt": "Which controls protect against two nodes starting together and a later tick starting too soon?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": "At 12:00 start a scan that takes eight minutes, then trigger both nodes again at 12:05 and 12:10."
+  }
+}

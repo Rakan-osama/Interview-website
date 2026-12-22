@@ -1,0 +1,312 @@
+{
+  "v:01M8W26J1Y4RWNTH9AP4AT9BB4": {
+    "mode": "written",
+    "prompt": "Design a stable resource and error shape for a new order editor.\nGive the exact response fields for each case, including any omitted or null values."
+  },
+  "v:01M8W26J21DEWC80N9D2JMPMHR": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Public fields stay stable\n• Unloaded items omitted\n• Loaded empty items exposed\n• Loaded item preserved\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction orderResource(array $record): array\n{\n    return $record;\n}\n$record = ['id' => 8, 'total' => 900, 'workflowStatus' => 'ready'];\necho json_encode(orderResource($record), JSON_THROW_ON_ERROR), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Public fields stay stable",
+      "reasoning": "Return a stable order representation and preserve the difference between omitted and loaded relationships. The starter returns the entire record, which includes an internal workflow field. Select only the promised fields when rendering an order. Include items only when they were loaded. An unloaded list is omitted; a loaded list can be empty. Clients can distinguish those cases.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction orderResource(array $record): array\n{\n    return $record;\n}\n$record = ['id' => 8, 'total' => 900, 'workflowStatus' => 'ready'];\necho json_encode(orderResource($record), JSON_THROW_ON_ERROR), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Public fields stay stable', orderResource($record) === [\"id\" => 8, \"total\" => 900]);\ncheckCase('Unloaded items omitted', !array_key_exists(\"items\", orderResource($record)));\ncheckCase('Loaded empty items exposed', orderResource($record + [\"items\" => []])[\"items\"] === []);\ncheckCase('Loaded item preserved', orderResource($record + [\"items\" => [\"Pen\"]])[\"items\"] === [\"Pen\"]);"
+    }
+  },
+  "v:01M936HYPBQE2T0SX6XMAGZY6T": {
+    "mode": "code",
+    "prompt": "Return a stable order representation and preserve the difference between omitted and loaded relationships.\nEdit the implementation of orderResource() without changing its public inputs. Check these cases before submitting — Public fields stay stable · Loaded item preserved.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M93Z7EHDF2X0JBPTFR61K2WX": {
+    "mode": "written",
+    "prompt": "An order row has id, total, and internal workflowStatus. Which one assertion catches returning the persistence row directly?\nGive concrete fixture rows, the operation and the exact result that would expose a regression.",
+    "material": ""
+  },
+  "v:curated:resource-customer-missing-vs-null": {
+    "mode": "code",
+    "prompt": "A JSON resource should omit customer when it was not loaded and return null when it was loaded with no match. Fix a fixture that always emits the field. Keep id 7 in both payloads and output one JSON row per case.",
+    "language": "php",
+    "reference": {
+      "code": "<?php\nforeach ([false, true] as $loaded) {\n    $row = ['id' => 7];\n    if ($loaded) { $row['customer'] = null; }\n    echo json_encode($row, JSON_THROW_ON_ERROR), PHP_EOL;\n}",
+      "direct": "Use whenLoaded to distinguish an omitted relationship from a loaded null. Both representations are observable API contracts.",
+      "commonMistake": null
+    }
+  },
+  "l:01M7K34QCHRF0048V83R7V0FWG": {
+    "mode": "written",
+    "prompt": "Why should an order resource distinguish an omitted customer from a loaded null customer?\nGive the exact response fields for each case, including any omitted or null values."
+  },
+  "v:01M8W26J2GQTC93SY5H45NQ8W0": {
+    "mode": "written",
+    "prompt": "Describe the update flow when two users edit the same record.\nShow how the incoming fields map to permitted changes and which stored fields must remain untouched."
+  },
+  "v:01M8W26J2KH2PG45HP9ATVFKPM": {
+    "mode": "written",
+    "prompt": "Give a regression sequence that proves a lost update cannot occur.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M93Z7EJJ6DA0G79JGQFCVDTN": {
+    "mode": "code",
+    "prompt": "Reject an edit from version 1 when version 2 is already stored, while still allowing an edit based on version 2.\nEdit the implementation of readTask() without changing its public inputs. Check these cases before submitting — Stale edit rejected · Version increments once.",
+    "language": "php"
+  },
+  "v:01M93Z7EJQ5K3Y3NAWBYTVF7FB": {
+    "mode": "written",
+    "prompt": "Two callers read version 7. The first update commits version 8. What must happen when the second caller submits version 7?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "l:01M7K34QCM98CETH1XMRPNG475": {
+    "mode": "written",
+    "prompt": "Two clients edit the same task. Why is checking its version in a separate read insufficient?\nShow how the incoming fields map to permitted changes and which stored fields must remain untouched."
+  },
+  "v:01M8W26J32885WC0TVKQ1D7650": {
+    "mode": "written",
+    "prompt": "Design the result policy for a retried label creation request.\nCompare the original and repeated request, including the stored state and HTTP response."
+  },
+  "v:01M8W26J34NWJ9KG28FW60FQW9": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• First call replaces quantity\n• Retry keeps same quantity\n• Zero is a replacement value\n• New value overwrites old value\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction putQuantity(int $current, int $requested): int\n{\n    return $current + $requested;\n}\n$first = putQuantity(2, 4);\n$retried = putQuantity($first, 4);\necho $retried, PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• First call replaces quantity\n• Retry keeps same quantity\n• Zero is a replacement value\n• New value overwrites old value",
+      "reasoning": "Implement a PUT-style set-quantity operation that keeps the same final quantity on retry. The current quantity is 2 and the request represents a replacement value of 4. The starter interprets the replacement as an increment. Assign the requested value. Repeating the same assignment keeps the same state.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction putQuantity(int $current, int $requested): int\n{\n    return $current + $requested;\n}\n$first = putQuantity(2, 4);\n$retried = putQuantity($first, 4);\necho $retried, PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('First call replaces quantity', $first === 4);\ncheckCase('Retry keeps same quantity', $retried === 4);\ncheckCase('Zero is a replacement value', putQuantity(4, 0) === 0);\ncheckCase('New value overwrites old value', putQuantity(4, 1) === 1);"
+    }
+  },
+  "v:01M936HYPS6TFB0SH84HY4K7MF": {
+    "mode": "code",
+    "prompt": "Implement a PUT-style set-quantity operation that keeps the same final quantity on retry.\nEdit the implementation of putQuantity() without changing its public inputs. Check these cases before submitting — First call replaces quantity · New value overwrites old value.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M93Z7EM2AAE6ZG0XEC3W1T70": {
+    "mode": "written",
+    "prompt": "Quantity starts at 2. A PUT sets it to 5 but the reply is lost. The caller retries the same PUT. What quantity should storage contain?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:curated:absolute-quantity-on-put-retry": {
+    "mode": "code",
+    "prompt": "A customer asks to set quantity to 3. The first response is lost and the same request arrives again. The handler adds the requested amount rather than assigning it. Correct the retry behavior. Print the stored quantity after each request. Preserve the request sequence.",
+    "language": "php"
+  },
+  "l:01M7K34QCP113RW2VTD18CXBT0": {
+    "mode": "written",
+    "prompt": "The client times out after sending a quantity update. Why is sending the same PUT again safe for quantity?\nCompare the original and repeated request, including the stored state and HTTP response."
+  },
+  "v:01M8W26J3J76G1315SB45PY4YV": {
+    "mode": "written",
+    "prompt": "Specify a production key and store for reporting limits.\nSpecify which requests share a limit and what an over-limit caller observes."
+  },
+  "v:01M8W26J3NHEZPXY212RN742EG": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• First request allowed\n• Second request allowed\n• Third request limited\n• Other tenant has own budget\n• Another user has own budget\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction reportKey(int $tenant, int $user): string\n{\n    return 'reports';\n}\nfunction canReport(array &$admitted, int $tenant, int $user): bool\n{\n    $key = reportKey($tenant, $user);\n    if (($admitted[$key] ?? 0) >= 2) {\n        return false;\n    }\n    $admitted[$key] = ($admitted[$key] ?? 0) + 1;\n    return true;\n}\n$admitted = [];\n$first = canReport($admitted, 1, 7);\n$second = canReport($admitted, 1, 7);\n$third = canReport($admitted, 1, 7);\n$other = canReport($admitted, 2, 7);\necho $other ? 'allowed' : 'limited', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Other tenant has own budget\n• Another user has own budget",
+      "reasoning": "Apply the report limit independently for each tenant and user. The fixture gives each budget key two slots. The starter uses one shared key, so one account’s reporting consumes an unrelated account’s allowance. Include the endpoint, tenant, and user in the key. This exercise models one window; production should coordinate counters through a shared store.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction reportKey(int $tenant, int $user): string\n{\n    return 'reports';\n}\nfunction canReport(array &$admitted, int $tenant, int $user): bool\n{\n    $key = reportKey($tenant, $user);\n    if (($admitted[$key] ?? 0) >= 2) {\n        return false;\n    }\n    $admitted[$key] = ($admitted[$key] ?? 0) + 1;\n    return true;\n}\n$admitted = [];\n$first = canReport($admitted, 1, 7);\n$second = canReport($admitted, 1, 7);\n$third = canReport($admitted, 1, 7);\n$other = canReport($admitted, 2, 7);\necho $other ? 'allowed' : 'limited', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('First request allowed', $first);\ncheckCase('Second request allowed', $second);\ncheckCase('Third request limited', !$third);\ncheckCase('Other tenant has own budget', $other);\ncheckCase('Another user has own budget', canReport($admitted, 1, 8));"
+    }
+  },
+  "v:01M936HYQ67F8CC347DQMZAJN7": {
+    "mode": "code",
+    "prompt": "Apply the report limit independently for each tenant and user.\nEdit the implementation of canReport() without changing its public inputs. Check these cases before submitting — First request allowed · Another user has own budget.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M93Z7ENACCZNCFP5G0GWKVGT": {
+    "mode": "written",
+    "prompt": "Tenant A’s user 7 exhausts their quota. The same numeric user ID makes a first request in tenant B. What should the second tenant observe?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "l:01M7K34QCSAFTS7A4NVQQY743Q": {
+    "mode": "written",
+    "prompt": "One tenant's report limit is exhausted. Should another tenant with the same local user ID be denied?\nSpecify which requests share a limit and what an over-limit caller observes."
+  },
+  "v:01M8W26J44G3NJPJRCZ2466ACD": {
+    "mode": "written",
+    "prompt": "Plan a rollout that can handle strict as well as tolerant legacy consumers.\nShow a response an existing client can still consume and identify any incompatible field change."
+  },
+  "v:01M8W26J470ZDTK0G1VFRGNWQ2": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Existing v1 total stays available\n• New field is available\n• Zero existing value preserved\n• Both fields use the same unit\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction invoiceV1(int $cents): array\n{\n    return ['amountCents' => $cents];\n}\necho json_encode(invoiceV1(1200), JSON_THROW_ON_ERROR), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Existing v1 total stays available\n• Zero existing value preserved\n• Both fields use the same unit",
+      "reasoning": "Add amountCents and keep the original v1 total field with the same values and type. The original client expects total. The starter returns only amountCents, so the consumer cannot read the old contract. Return both names during the compatibility window. Verify values before removing a field in a new version.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction invoiceV1(int $cents): array\n{\n    return ['amountCents' => $cents];\n}\necho json_encode(invoiceV1(1200), JSON_THROW_ON_ERROR), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Existing v1 total stays available', (invoiceV1(1200)[\"total\"] ?? null) === 1200);\ncheckCase('New field is available', invoiceV1(1200)[\"amountCents\"] === 1200);\ncheckCase('Zero existing value preserved', (invoiceV1(0)[\"total\"] ?? null) === 0);\ncheckCase('Both fields use the same unit', (invoiceV1(58)[\"total\"] ?? null) === invoiceV1(58)[\"amountCents\"]);"
+    }
+  },
+  "v:01M936HYQMM54BVZ2SHQQPARFS": {
+    "mode": "code",
+    "prompt": "Add amountCents and keep the original v1 total field with the same values and type.\nEdit the implementation of invoiceV1() without changing its public inputs. Check these cases before submitting — Existing v1 total stays available · Both fields use the same unit.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M93Z7EPKCVT56TVB7QTNS5H7": {
+    "mode": "written",
+    "prompt": "Before the new amountCents field ships, a v1 response returns total as the string \"12.50\". Which regression assertion should the old client keep?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M93ZGTFMTQF668MMN7WNQJBD": {
+    "mode": "written",
+    "prompt": "The v1 response returns {\"price\":700}. A new client reads priceCents. What assertion should stay in the v1 contract test?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch.",
+    "material": ""
+  },
+  "l:01M7K34QCVE78T5AJP2FEWCCHN": {
+    "mode": "written",
+    "prompt": "How would you add amountCents when existing clients expect an integer total in cents?\nShow a response an existing client can still consume and identify any incompatible field change."
+  },
+  "v:01M8W26J4PV3AWDTQF2SNFXPFN": {
+    "mode": "written",
+    "prompt": "Describe the SQL conditions for moving to the next page after (10,6) using the supplied ascending order. Which two rows should appear, and why would a timestamp-only comparison fail?"
+  },
+  "v:01M8W26J4TVKDMJEAX0STT52KM": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Tied record retained\n• Current cursor excluded\n• After last returns empty\n• Before first returns all ordered\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction afterCursor(array $ordered, int $time, int $id): array\n{\n    $after = array_filter($ordered, static fn (array $row): bool => $row['time'] > $time);\n    return array_column($after, 'id');\n}\n$ordered = [\n    ['time' => 10, 'id' => 5],\n    ['time' => 10, 'id' => 6],\n    ['time' => 11, 'id' => 8],\n];\necho json_encode(afterCursor($ordered, 10, 5), JSON_THROW_ON_ERROR), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Tied record retained",
+      "reasoning": "Continue after the full pair of timestamp and ID without skipping tied rows. The fixture is ordered by timestamp and then ID. The starter uses only timestamp in its continuation filter, which excludes every other record from the same instant. Compare both values in order. In a database, apply the same tuple to the query’s ORDER BY and continuation predicate.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction afterCursor(array $ordered, int $time, int $id): array\n{\n    $after = array_filter($ordered, static fn (array $row): bool => $row['time'] > $time);\n    return array_column($after, 'id');\n}\n$ordered = [\n    ['time' => 10, 'id' => 5],\n    ['time' => 10, 'id' => 6],\n    ['time' => 11, 'id' => 8],\n];\necho json_encode(afterCursor($ordered, 10, 5), JSON_THROW_ON_ERROR), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Tied record retained', afterCursor($ordered, 10, 5) === [6,8]);\ncheckCase('Current cursor excluded', afterCursor($ordered, 10, 6) === [8]);\ncheckCase('After last returns empty', afterCursor($ordered, 11, 8) === []);\ncheckCase('Before first returns all ordered', afterCursor($ordered, 9, 0) === [5,6,8]);"
+    }
+  },
+  "v:01M936HYR2M0XPQATM4XZVBZ4W": {
+    "mode": "code",
+    "prompt": "Continue after the full pair of timestamp and ID without skipping tied rows.\nEdit the implementation of afterCursor() without changing its public inputs. Check these cases before submitting — Tied record retained · Before first returns all ordered.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M93Z7EQXZN4B3DPR9H44GC8D": {
+    "mode": "written",
+    "prompt": "Three rows share time T and are sorted by IDs 10, 11 and 12. After a cursor for (T, 11), which ID must appear next?\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct."
+  },
+  "v:curated:full-cursor-tie-break": {
+    "mode": "code",
+    "prompt": "Three invoices have timestamps 20, 20 and 10 and descending IDs 9, 7 and 8 respectively. Page one ends at (20, 9). A strict timestamp filter misses an invoice. Write a predicate that works with descending timestamp and ID. Edit the PHP filter and retain the existing row order.",
+    "language": "php"
+  },
+  "l:01M7K34QCX7T3QD7GAQCWSMZ3Y": {
+    "mode": "written",
+    "prompt": "Why can a timestamp-only cursor skip an order?\nUse two rows with the same timestamp. Specify the order and the first row on the next page."
+  },
+  "v:01M8W26J5A0BEXKMS8P9DTFWHS": {
+    "mode": "written",
+    "prompt": "Specify a query-building boundary for these options.\nGive an accepted request and one invalid option. Explain what reaches the query builder."
+  },
+  "v:01M8W26J5DDNJZB5919YPC717W": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Recent alias mapped\n• Name alias mapped\n• Unsupported field rejected\n• Unsupported direction rejected\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction sortSpec(string $field, string $direction): ?array\n{\n    return [$field, $direction];\n}\necho json_encode(sortSpec('recent', 'desc'), JSON_THROW_ON_ERROR), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Recent alias mapped\n• Name alias mapped\n• Unsupported field rejected\n• Unsupported direction rejected",
+      "reasoning": "Accept only the documented public fields and directions, then return a validated sort specification. The caller chooses the public label recent. The starter echoes the label itself, so it never selects the intended storage field. Map the label to the corresponding column and reject unsupported choices. The exercise returns a structured sort specification and does not execute SQL.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction sortSpec(string $field, string $direction): ?array\n{\n    return [$field, $direction];\n}\necho json_encode(sortSpec('recent', 'desc'), JSON_THROW_ON_ERROR), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Recent alias mapped', sortSpec(\"recent\", \"desc\") === [\"created_at\", \"desc\"]);\ncheckCase('Name alias mapped', sortSpec(\"name\", \"asc\") === [\"display_name\", \"asc\"]);\ncheckCase('Unsupported field rejected', sortSpec(\"other\", \"asc\") === null);\ncheckCase('Unsupported direction rejected', sortSpec(\"name\", \"sideways\") === null);"
+    }
+  },
+  "v:01M936HYRFN6Q7GHWYA4AD0XME": {
+    "mode": "code",
+    "prompt": "Accept only the documented public fields and directions, then return a validated sort specification.\nEdit the implementation of sortSpec() without changing its public inputs. Check these cases before submitting — Recent alias mapped · Unsupported direction rejected.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M93Z7ES5SMJEH5J1X4BN98KM": {
+    "mode": "written",
+    "prompt": "The endpoint publishes sort keys name and created. What should happen if a caller asks for internal_notes?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "l:01M7K34QD07DAZQKQJ9R4DBBYS": {
+    "mode": "written",
+    "prompt": "How should a report endpoint turn a user-supplied sort into a query builder call?\nGive an accepted request and one invalid option. Explain what reaches the query builder."
+  },
+  "v:01M8W26J5WVSM1DWBH0C8AHVKC": {
+    "mode": "written",
+    "prompt": "Which fields and inputs should a maintained JWT library receive for this service?\nState which token claim or verification step determines the decision and how failures are handled."
+  },
+  "v:01M8W26J5Z39TZ66RT627ME9JG": {
+    "mode": "written",
+    "prompt": "Describe fixtures demonstrating that valid signature alone is insufficient.\nState which token claim or verification step determines the decision and how failures are handled."
+  },
+  "v:01M9404VY37V9Q5QQSHYJGPH4W": {
+    "mode": "written",
+    "prompt": "The deployment spec names reports-api as the required audience. A valid signed token names billing-api only. What does the verifier do?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": ""
+  },
+  "l:01M7K34QD4MQCAZ87PCB76B6W4": {
+    "mode": "written",
+    "prompt": "A signature verifies for a token issued for another API. Should the reports API accept it?\nState which token claim or verification step determines the decision and how failures are handled.",
+    "material": "Review fixture\nThe reports API uses the identity service's configured key set and expects typed access tokens for the reports audience.\nCase 1: reports audience, valid lifetime, trusted issuer, reports.read permission.\nCase 2: different audience, otherwise identical verified claims.\nCase 3: reports audience, valid claims and no reports.read permission."
+  },
+  "v:01M8W26J6EJ7SKH7T05BDW05YG": {
+    "mode": "written",
+    "prompt": "Explain how sign-in and resource calls use separate trust decisions.\nIdentify the party making each assertion and which client or resource may rely on it."
+  },
+  "v:01M8W26J6HSDC858TB7YJND6GG": {
+    "mode": "written",
+    "prompt": "Design two integration tests that catch confusing identity and access.\nIdentify the party making each assertion and which client or resource may rely on it."
+  },
+  "v:01M9404VYW2SA258R1FKCY91HT": {
+    "mode": "written",
+    "prompt": "The sign-in provider returns an ID token for the web client and a reports API access token. Which should the client send to the reports endpoint?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "l:01M7K34QD7FBP15QJM1HV7RFPJ": {
+    "mode": "written",
+    "prompt": "Which token should a scheduling client use for login and which belongs on a request to the scheduling API?\nIdentify the party making each assertion and which client or resource may rely on it.",
+    "material": "Design review\nA scheduling client starts an authorization code flow with PKCE. The provider returns an ID token for the client and an access token for the schedule API.\nIdentify which component verifies each token and where the schedule-read permission is enforced."
+  },
+  "v:01M9369R9P2YV1XBSNAPG7ND8C": {
+    "mode": "written",
+    "prompt": "Design two distinct CI checks for the track catalog API and name what each check proves.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M9369R9T3JQN2XNNQ3663ANQ": {
+    "mode": "written",
+    "prompt": "What should a failing fixture demonstrate when slug is replaced by path?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "v:01M94053AX3F32K0VYYZR32687": {
+    "mode": "written",
+    "prompt": "The contract defines track.id as an integer. A candidate response returns \"42\" as a JSON string. What outcome should schema validation have?\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:curated:openapi-contract-numeric-progress": {
+    "mode": "written",
+    "prompt": "The OpenAPI 3.1 contract says track progress is an integer. An older client uses that number in calculations. Which CI case catches a controller that now sends the progress as a JSON string while otherwise returning the same response?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "l:01M9369ND5ZVABHF5WXVNG87E9": {
+    "mode": "written",
+    "prompt": "Would a contract test catch an accidental change from slug to path in the track catalog?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "l:supplemental:graphql-fields-and-resource-policy": {
+    "mode": "written",
+    "prompt": "Does schema validation grant access to invoice 42?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail.",
+    "material": "type Query { invoice(id: ID!): Invoice }\ntype Invoice { id: ID!, totalMinor: Int! }\nquery InvoiceTotal($id: ID!) { invoice(id: $id) { id totalMinor } }\nTry the operation as an authorized and cross-tenant actor."
+  },
+  "l:supplemental:rpc-deadlines-and-retries": {
+    "mode": "written",
+    "prompt": "A caller has 80 ms left. How should it invoke a downstream RPC?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": "Sketch Quote(QuoteRequest) returns (QuoteReply) and CreateParcel(CreateParcelRequest) returns (ParcelReply). Split a 250 ms deadline across stages and model a read failure and an uncertain parcel creation."
+  },
+  "l:supplemental:http-representation-negotiation": {
+    "mode": "written",
+    "prompt": "What prevents a cache from serving a CSV representation to a JSON client?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": "Send Accept: text/csv and Accept: application/json for the same cacheable report URI. Compare returned bytes, Content-Type and Vary. Try an unsupported type under a contract that chooses 406."
+  },
+  "l:supplemental:rest-resource-and-uniform-interface": {
+    "mode": "written",
+    "prompt": "How does an invoice URI differ from the JSON returned by a GET?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": "Sketch GET /invoices/42 with JSON metadata, POST /invoices with 201 and Location, and a validated update with concurrency protection. Trace the information needed on each request."
+  }
+}

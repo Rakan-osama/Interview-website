@@ -1,0 +1,375 @@
+{
+  "v:01M8QAZ8EYEA3S68ET695NJV0F": {
+    "mode": "mixed",
+    "prompt": "A shared branch contains a faulty commit identified by $BAD_SHA. Write a Git command sequence to inspect unstaged and staged differences, then undo the published change safely once the tree is clean. Explain how teammates’ history is preserved.",
+    "generic": true,
+    "language": "bash",
+    "starter": "# Inspect local changes before undoing the published commit.",
+    "material": "",
+    "reference": {
+      "code": "git status\ngit diff\ngit diff --staged\n# Continue only when local work is safely committed or set aside.\ngit revert \"$BAD_SHA\"\ngit show --stat HEAD",
+      "direct": "Git stores snapshots through trees and blobs. The index is the staged snapshot used for the next commit. A commit links the tree to metadata and its parents, and a branch reference advances when a commit is made. On a shared branch, revert an unwanted ordinary commit with a new inverse commit after checking dependencies and resolving any conflicts.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8WC5WE9BQCDMXYY0HPGDQ18": {
+    "mode": "written",
+    "prompt": "Explain how to diagnose the two local versions before committing.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8WC5WEM93GF8XSAY39KY3GD": {
+    "mode": "written",
+    "prompt": "How would you confirm the rollback in code and history?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:01M93ZGW0VWEGY2ET8ZZD4TJSR": {
+    "mode": "written",
+    "prompt": "A shared branch contains one bad commit. Which Git operation should you use to undo just that change while preserving later history?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "v:01M93ZGW0YZ4RTQB8RWKEY3ND0": {
+    "mode": "written",
+    "prompt": "Name one Git history check and one behavior check that show a bad shared commit was reverted safely.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "l:01M80FTQDPKQZPH4S4DK93Y4C8": {
+    "mode": "written",
+    "prompt": "How can a team correct an unwanted ordinary commit on main while preserving published history?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": "In a disposable repository stage only one of two modified files. Inspect git diff and git diff --cached, commit the staged file, then revert that commit on a clean branch."
+  },
+  "v:01M8QAZ8GH2QG5533WGVJ2JXH3": {
+    "mode": "written",
+    "prompt": "Two pull requests pass individually but both change the same schema. Which revision must be tested immediately before merge? Explain what happens when main advances while the check runs.",
+    "generic": true
+  },
+  "v:01M8WC5WG3QYVA6RC62ARDVQPP": {
+    "mode": "written",
+    "prompt": "Write a policy that prevents PR 15 from merging until it passes on the new schema.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8WC5WGCBV534R8X9JDASPQ3": {
+    "mode": "written",
+    "prompt": "Describe a controlled test of this policy.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M93ZGW1J70RCN48AJ3Q6BH08": {
+    "mode": "written",
+    "prompt": "A pull request passed against yesterday’s main. Today main changes a shared API. Which commit must pass the required check before merging?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "l:01M80FTQGHDAACK4A6F9ZFY35J": {
+    "mode": "written",
+    "prompt": "How do tests cover two individually passing pull requests that interact badly?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch.",
+    "material": "Create two supported candidate changes with incompatible combined expectations. Compare independent PR checks with integration checks for the queue candidate."
+  },
+  "v:01M8QAZ8J1YEMNFHYTX75M6GFW": {
+    "mode": "written",
+    "prompt": "A build context contains a .env file and 2 GB of test fixtures. Which inputs should enter the build? Compare data written to a container layer with data written to a named volume after replacing the container.",
+    "generic": true
+  },
+  "v:01M8WC5WJ2TH70HDJ4YFAZJ1WM": {
+    "mode": "written",
+    "prompt": "Explain why a shell listing inside D1 is incomplete evidence about the dummy key.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8WC5WJDMAWH99MWQNR236S0": {
+    "mode": "written",
+    "prompt": "Outline a persistence check after fixing /queue/items.\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "v:01M93ZGW28Y8PFDXYDEP90ZQM4": {
+    "mode": "mixed",
+    "language": "bash",
+    "prompt": "Write a Bash test that starts two disposable Alpine containers using the same new named volume mounted at /queue/items. Write a marker in the first container and assert that it survives in the second. Clean up the volume you created. Explain why the replacement can read the marker.",
+    "material": "",
+    "starter": "set -eu\n# Create an isolated volume and test persistence.",
+    "guided": true,
+    "reference": {
+      "code": "set -eu\nvolume=$(docker volume create)\ntrap 'docker volume rm \"$volume\" >/dev/null' EXIT\ndocker run --rm -v \"$volume:/queue/items\" alpine sh -c 'echo ready > /queue/items/marker'\nvalue=$(docker run --rm -v \"$volume:/queue/items\" alpine cat /queue/items/marker)\ntest \"$value\" = ready\necho PASS",
+      "direct": "The second container reads ready.",
+      "reasoning": "The marker lives on the shared volume. Each disposable container gets a new writable layer, while the volume stays available until the cleanup step."
+    }
+  },
+  "l:01M80FTQHT0KP7MX7FD29E0S78": {
+    "mode": "written",
+    "prompt": "Can a later delete operation guarantee removal of a private file copied in an earlier image layer?\nGive your decision first. Cite the fact that determines it and describe one change that would alter your answer.",
+    "material": "Review a build context containing source, lockfiles, private backups and transient fixtures. Specify ignore rules and where generated archives must live when a container is replaced."
+  },
+  "v:01M8QAZ8KKA910451RAYW623F5": {
+    "mode": "mixed",
+    "prompt": "Write a Dockerfile for a PHP CLI app with composer.json, composer.lock and a src directory. Composer scripts are unnecessary. A source-only edit must reuse downloaded dependencies. Exclude build tools and development packages from the final stage. Explain which edits invalidate the dependency layer.",
+    "generic": true,
+    "language": "dockerfile",
+    "starter": "FROM composer:2 AS deps\nWORKDIR /app\n# Install dependencies and assemble a PHP CLI runtime.",
+    "material": "",
+    "reference": {
+      "code": "FROM composer:2 AS deps\nWORKDIR /app\nCOPY composer.json composer.lock ./\nRUN composer install --no-dev --no-scripts --no-autoloader --no-interaction\nCOPY src/ src/\nRUN composer dump-autoload --no-dev --no-scripts --optimize\n\nFROM php:8.5-cli\nWORKDIR /app\nCOPY --from=deps /app/vendor ./vendor\nCOPY --from=deps /app/src ./src\nCMD [\"php\", \"src/main.php\"]",
+      "direct": "Pin build and runtime inputs. Use build stages to install locked PHP and frontend dependencies and generate deployable assets. Copy manifests first when dependency scripts permit it, then copy sources and run source-dependent commands. The final stage receives runtime dependencies and generated assets. Test the final image against its expected PHP extensions, entry point and health endpoint.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8WC5WKT59FYKKPEVD7JNQ6C": {
+    "mode": "written",
+    "prompt": "Describe the smallest stage split that keeps build tools out of runtime.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8WC5WM1WW70SJGJ71ZCV37S": {
+    "mode": "written",
+    "prompt": "How would you distinguish a lucky quick rebuild from correct cache ordering?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "v:01M93ZGW2Y39BNMRGSBZABKMB9": {
+    "mode": "written",
+    "prompt": "Change one application source file while leaving the dependency lockfile unchanged. Which build output shows correct cache ordering?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "l:01M80FTQJVMNFSYQHYSPBEBHHT": {
+    "mode": "written",
+    "prompt": "How do you avoid reinstalling dependencies on each source edit while keeping the final image lean?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": "Edit one PHP source file, then separately edit composer.lock. Compare which dependency build steps invalidate. Inspect the final image for required extensions and the absence of unnecessary asset-build tools."
+  },
+  "v:01M8QAZ8N39A1ZVK5TKMND0BH9": {
+    "mode": "mixed",
+    "prompt": "Write Compose configuration for a reports:local worker running as UID 10001. Only /reports needs persistent writes. Keep the root filesystem read-only and remove unneeded capabilities. Explain the mount ownership requirement.",
+    "generic": true,
+    "language": "yaml",
+    "starter": "services:\n  reports:\n    image: reports:local",
+    "material": "",
+    "reference": {
+      "code": "services:\n  reports:\n    image: reports:local\n    user: \"10001:10001\"\n    read_only: true\n    cap_drop: [ALL]\n    security_opt: [\"no-new-privileges:true\"]\n    volumes:\n      - ./reports:/reports:rw",
+      "direct": "Run the service with a non-root identity and drop unused capabilities. Give the report worker dedicated writable storage and temporary space while keeping application files read-only where supported. Supply secrets at runtime and apply memory and CPU limits. Ensure the main process receives termination signals so workers can finish or release work within the stop grace period.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8WC5WN893Z0Z4Z2WSCH67MC": {
+    "mode": "written",
+    "prompt": "Diagnose EROFS and propose the narrow permission change.\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "v:01M8WC5WNF1DZ3A4TMEZHYXYG4": {
+    "mode": "written",
+    "prompt": "Which checks prove the fixed worker remains usable and restricted?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:01M93ZGW3K1SBZF8A44A886N33": {
+    "mode": "written",
+    "prompt": "The report worker should write to /reports but run with a read-only root. What should happen when it writes to /reports and to /tmp without a separate writable mount?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided.",
+    "material": ""
+  },
+  "l:01M80FTQKPJAGGWPDTKFGG27YK": {
+    "mode": "written",
+    "prompt": "Which writes should remain available after hardening the report worker?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided.",
+    "material": "Start as the application UID with read-only application code and dedicated writable scratch and output paths. Send SIGTERM during report generation and inspect the next worker attempt."
+  },
+  "v:01M8QAZ8PHZ60H309DAFG17YER": {
+    "mode": "mixed",
+    "prompt": "Configure Compose for app:local and MariaDB 11. The app currently uses localhost:3307, a host mapping. Correct the address, wait for database readiness on boot and explain how to handle a later database restart.",
+    "generic": true,
+    "language": "yaml",
+    "starter": "services:\n  app:\n    image: app:local\n  db:\n    image: mariadb:11\n    env_file: db.env",
+    "material": "",
+    "reference": {
+      "code": "services:\n  app:\n    image: app:local\n    environment:\n      DB_HOST: db\n      DB_PORT: \"3306\"\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: mariadb:11\n    env_file: db.env\n    healthcheck:\n      test: [\"CMD\", \"healthcheck.sh\", \"--connect\", \"--innodb_initialized\"]\n      interval: 5s\n      timeout: 3s\n      retries: 10",
+      "direct": "Containers on a Compose network connect to the database using its service name and container port. A health-conditioned startup dependency improves initial boot ordering. Clients still need bounded connection retries because a dependency may restart later. Persist database state in a volume and run migrations as a coordinated step before admitting compatible traffic.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8WC5WPP90G3FQHXDXJMVV4Z": {
+    "mode": "written",
+    "prompt": "Differentiate the connection failure expected at boot from the one after replacement.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8WC5WPY5VJ906SCBC05Y808": {
+    "mode": "written",
+    "prompt": "Design a check that can catch a restart bug missed by the first startup test.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M93ZGW4AWRHEY0A89G3T2B1Z": {
+    "mode": "written",
+    "prompt": "The app passes its first database read. Restart the database and wait until it is healthy. What should a second app request prove?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "l:01M80FTQMDQ7ZZGPV7HJVEKGV1": {
+    "mode": "written",
+    "prompt": "Why does configuring the database as localhost fail when Compose starts a separate database container?\nExplain the cause and its observable consequence. Use a concrete counterexample to show why the distinction matters.",
+    "material": "Start app and database together with a health check. After serving a request, restart the database and observe reconnect behavior and persistent data."
+  },
+  "v:01M8QAZ8R077A7RSGVHEDXBP4V": {
+    "mode": "written",
+    "prompt": "A new release serves 5% of requests and its error rate rises. Which comparison would trigger a rollback? Describe how to stop routing new traffic to the release and verify the previous version can still read the data.",
+    "generic": true
+  },
+  "v:01M8WC5WR7QDWTV4SHMWYS7103": {
+    "mode": "written",
+    "prompt": "State when a rollout controller should hold versus stop for this policy.\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "v:01M8WC5WREHKWHZV2REA4RKMHR": {
+    "mode": "written",
+    "prompt": "Describe a rollback rehearsal that exercises the data path.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M93ZGW51DPRG52A94FN7YBM1": {
+    "mode": "written",
+    "prompt": "A canary creates a record before rollback. What should the restored app version demonstrate with that record?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": ""
+  },
+  "l:01M80FTQN3MMVN3JC7Y8031BTD": {
+    "mode": "written",
+    "prompt": "How do you react when the first cohort exceeds the agreed error budget?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": "Prepare a tested immutable release, serve a small cohort, compare its success rate to baseline, then simulate a stop threshold and rehearsal of rollback."
+  },
+  "v:01M8QAZ8SE4AMZG8DR9GHAXYSB": {
+    "mode": "mixed",
+    "prompt": "Write the jobs section of a GitHub Actions workflow. Build creates result.txt with ./build.sh. Test runs ./test.sh result.txt on a separate runner and must skip failed builds. Explain how you enforce ordering and transfer the file.",
+    "generic": true,
+    "language": "yaml",
+    "starter": "jobs:\n  build:\n    runs-on: ubuntu-latest",
+    "material": "",
+    "reference": {
+      "code": "jobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: ./build.sh\n      - uses: actions/upload-artifact@v4\n        with: {name: result, path: result.txt, if-no-files-found: error}\n  test:\n    needs: build\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/download-artifact@v4\n        with: {name: result}\n      - run: ./test.sh result.txt",
+      "direct": "Independent jobs can run concurrently and often use different runners. Declare prerequisites with needs. Use a matrix for supported versions and upload artifacts or expose job outputs for intentional transfer. Group replaceable validation runs by branch or PR and serialize production promotions with their own concurrency policy. Release only the successful tested candidate.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8WC5WSEH2EFZ2XP0XW01Y80": {
+    "mode": "mixed",
+    "prompt": "Write the compile and evaluate jobs in GitHub Actions. ./compile.sh produces report.json and ./evaluate.sh consumes it. Transfer the report and verify its SHA-256 digest before evaluation. Explain the ordering and data contracts.",
+    "language": "yaml",
+    "starter": "jobs:\n  compile:\n    runs-on: ubuntu-latest",
+    "reference": {
+      "code": "jobs:\n  compile:\n    runs-on: ubuntu-latest\n    outputs:\n      digest: ${{ steps.hash.outputs.digest }}\n    steps:\n      - uses: actions/checkout@v4\n      - run: ./compile.sh\n      - id: hash\n        run: echo \"digest=$(sha256sum report.json | cut -d' ' -f1)\" >> \"$GITHUB_OUTPUT\"\n      - uses: actions/upload-artifact@v4\n        with: {name: report, path: report.json, if-no-files-found: error}\n  evaluate:\n    needs: compile\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/download-artifact@v4\n        with: {name: report}\n      - env:\n          DIGEST: ${{ needs.compile.outputs.digest }}\n        run: echo \"$DIGEST  report.json\" | sha256sum --check\n      - run: ./evaluate.sh report.json",
+      "direct": "Declare needs for successful ordering. Upload the report from compile and download it in evaluate for byte transfer. Pass the expected digest or build identifier as a job output.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8WC5WSPQB86JVQC86VDFDQ6": {
+    "mode": "written",
+    "prompt": "How would you exercise the failure branch of this workflow?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M93ZGW5Q7QY53JBKDA4KFC17": {
+    "mode": "written",
+    "prompt": "Make the build job fail before it uploads its artifact. What should the dependent test or publish job do?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "l:01M80FTQNVSR6YZ3MFHWV7TC02": {
+    "mode": "written",
+    "prompt": "Why did the test job fail to find an output even though its build job was listed earlier?\nDescribe the starting state, the exact interleaving and the final observations that decide pass or fail.",
+    "material": "Draw a graph with lint, a test matrix and a build job. The image check consumes the build output. The release job consumes the verified digest only after checks pass."
+  },
+  "v:01M8QAZ8TX39JPYQ386J9WE2M5": {
+    "mode": "mixed",
+    "prompt": "The build job outputs an immutable image digest in needs.build.outputs.digest. Write staging and production jobs that deploy that exact image with ./deploy.sh. Require a successful staging deployment first. Explain why a cache hit cannot identify the release.",
+    "generic": true,
+    "language": "yaml",
+    "starter": "# Add both jobs under jobs:\nstaging:\n  needs: build",
+    "material": "",
+    "reference": {
+      "code": "staging:\n  needs: build\n  runs-on: ubuntu-latest\n  environment: staging\n  steps:\n    - uses: actions/checkout@v4\n    - env:\n        DIGEST: ${{ needs.build.outputs.digest }}\n      run: ./deploy.sh \"ghcr.io/org/app@$DIGEST\"\nproduction:\n  needs: [build, staging]\n  runs-on: ubuntu-latest\n  environment: production\n  steps:\n    - uses: actions/checkout@v4\n    - env:\n        DIGEST: ${{ needs.build.outputs.digest }}\n      run: ./deploy.sh \"ghcr.io/org/app@$DIGEST\"",
+      "direct": "A build cache accelerates repeated work and may be stale or evicted. Key it using inputs such as operating system and lockfile hash. An artifact carries a specific run output. For containers, tags provide human-readable aliases while a digest identifies immutable content. Promote the tested digest through environments and retain known-good artifacts for rollback.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8WC5WTNFAGF613ZZ4P3RW1K": {
+    "mode": "written",
+    "prompt": "Explain how to build once when staging and production use different runtime settings.\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "v:01M8WC5WTTCBC3E6773VNRPP28": {
+    "mode": "written",
+    "prompt": "Compare evidence for a cache hit with evidence for promoted bytes.\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "v:01M93ZGW6C8MS4QY9ERQ55ZZ1Y": {
+    "mode": "written",
+    "prompt": "Staging tested an artifact with digest A. What evidence shows production received those tested bytes?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "l:01M80FTQPJWMJHZGBP1EAYXFB6": {
+    "mode": "written",
+    "prompt": "Which value should an approved deployment store so it can identify the exact tested image later?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": "Build digest A, run verification against A, then update a friendly tag to B. Follow staging and production promotion records and locate the previous approved digest for rollback."
+  },
+  "v:01M8QAZ8WC48D7F927Y9F800T5": {
+    "mode": "mixed",
+    "prompt": "Write a Laravel integration test method that dispatches two overlapping deliveries for payment P7 via the provided concurrency harness. Assert exactly one charge persists. Explain how CI must treat a failing assertion.",
+    "generic": true,
+    "language": "php",
+    "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\n\nfinal class DeliveryTest extends Tests\\TestCase\n{\n    // TestCase provides deliverConcurrently(string $id1, string $id2).\n    // Table charges has a payment_id column.\n    public function testDuplicateDelivery(): void { }\n}",
+    "guided": true,
+    "material": "",
+    "reference": {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\n\nfinal class DeliveryTest extends Tests\\TestCase\n{\n    public function testDuplicateDelivery(): void\n    {\n        $this->deliverConcurrently('P7', 'P7');\n        $this->assertSame(1, DB::table('charges')->where('payment_id', 'P7')->count());\n    }\n}",
+      "direct": "Run overlapping handlers against shared test storage and count committed charges for P7. Require a successful test job before release. Propagate the failing exit status.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8WC5WVPKSWQSAC00NS3SQ5Z": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write a PHPUnit integration check against PostgreSQL. The harness raceDeliveries($eventId, 2) starts two independent clients at a barrier and returns both HTTP status codes. A duplicate is acknowledged with 200 and a new receipt with 201. Verify inboxCount($eventId) and effectCount($eventId). Explain what a failure would reveal.",
+    "material": "",
+    "starter": "<?php\nfinal class RegressionTest extends WebhookTestCase\n{\n    public function test_contract(): void\n    {\n        // Arrange, act and assert.\n    }\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nfinal class RegressionTest extends WebhookTestCase\n{\n    public function test_contract(): void\n    {\n        $statuses = $this->raceDeliveries('E17', 2);\n        self::assertEqualsCanonicalizing([200, 201], $statuses);\n        self::assertSame(1, $this->inboxCount('E17'));\n        self::assertSame(1, $this->effectCount('E17'));\n    }\n}",
+      "direct": "Either client can win. Two successful responses alone cannot prove only one receipt and one effect were committed.",
+      "reasoning": "Use two independent clients, synchronize their start or critical point, send the same event ID, and query the real database after completion. Assert one durable row and expected replay behavior."
+    }
+  },
+  "v:01M8WC5WVWNEM3ME1VWWJ4D9X9": {
+    "mode": "written",
+    "prompt": "How do you prove that the rule itself is enforced?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:01M93ZGW712YKGM0XCB5WKNX18": {
+    "mode": "written",
+    "prompt": "Inject a fixture that records two charges for one operation. What should the required test and the release gate each do?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "l:01M80FTQQ94QN7FQ3QSDZCAPHG": {
+    "mode": "written",
+    "prompt": "What test would catch duplicate charge intent during consecutive delivery of the same checkout event?\nSpecify the initial state, what is repeated and which stored results or side effects you count after each attempt.",
+    "material": "Introduce a controlled duplicate event in an isolated test. Inspect the stored intent count, then make the assertion fail intentionally in a test branch to confirm CI blocks the candidate."
+  },
+  "v:01M8QAZ8XY4J95V37267TVJFRK": {
+    "mode": "mixed",
+    "prompt": "Write a GitHub Actions workflow with read-only PR tests. A protected production job on pushes to main needs identity tokens. Keep that permission out of test jobs and explain the trust boundary. Use ./test.sh and ./release.sh.",
+    "generic": true,
+    "language": "yaml",
+    "starter": "on:\n  pull_request:\n  push:\n    branches: [main]",
+    "material": "",
+    "reference": {
+      "code": "on:\n  pull_request:\n  push:\n    branches: [main]\npermissions:\n  contents: read\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n        with: {persist-credentials: false}\n      - run: ./test.sh\n  release:\n    if: github.event_name == 'push' && github.ref == 'refs/heads/main'\n    needs: test\n    environment: production\n    permissions:\n      contents: read\n      id-token: write\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n        with: {persist-credentials: false}\n      - run: ./release.sh",
+      "direct": "Treat proposed code and generated outputs as untrusted. Run PR checks with minimal token permissions, no release secrets, and isolated runners. Pin external actions to reviewed commits. A privileged release job accepts trusted reviewed revisions and verifies the identity and provenance of its artifact. If using OIDC, scope the cloud trust policy to the designated repository, environment and expected subject or claims.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8WC5WWJA334ED3D1E5QERKB": {
+    "mode": "written",
+    "prompt": "Describe the authority flow from review to cloud deployment.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8WC5WWQ2RCAHRFFBAVB7MS1": {
+    "mode": "written",
+    "prompt": "Give two acceptance checks for the workflow’s trust boundary.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M93ZGW7QZ9D3VV0FGFR0K5TS": {
+    "mode": "written",
+    "prompt": "An untrusted pull request runs tests. What should an acceptance check establish about release credentials in that job?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": ""
+  },
+  "l:01M80FTQR8S161FEKGH871TWC8": {
+    "mode": "written",
+    "prompt": "Should a privileged workflow check out and execute an unreviewed PR head to generate its release candidate?\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome.",
+    "material": "Review token permissions, events, runner isolation, protected release environments and artifact provenance. Verify a test PR job cannot request production credentials."
+  },
+  "v:01M8QAZ902VPAKX58G4MCE8HRM": {
+    "mode": "mixed",
+    "prompt": "A trusted build sets $DIGEST for ghcr.io/acme/backend. Write a shell sequence using verify-release and deploy, each accepting one image reference. Stop on verification failure and explain how you prevent a moved tag from changing the deployed image.",
+    "generic": true,
+    "language": "bash",
+    "starter": "# Use the trusted DIGEST from the build job.",
+    "material": "",
+    "reference": {
+      "code": "set -eu\nimage=\"ghcr.io/acme/backend@${DIGEST:?missing digest}\"\nverify-release \"$image\"\ndeploy \"$image\"",
+      "direct": "Bind the deployable digest to the reviewed revision, tested build and accepted provenance. Generate an SBOM and applicable attestations for the produced artifact and verify their subject against the candidate. Favor backward-compatible schema expansion during rollout. Delay destructive contraction until the old version and its rollback window are retired. Return traffic to a known-good compatible digest if health indicators cross the stop threshold.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8WC5WXHW9BMYWN4S2NNBW9F": {
+    "mode": "written",
+    "prompt": "Write a release verification sequence that blocks substitution of D8.\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "v:01M8WC5WXPS60F6AC5GPPGYCXJ": {
+    "mode": "written",
+    "prompt": "Give two distinct checks for the rollback candidate.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M93ZGW8B7AP29TNPEXB70C74": {
+    "mode": "written",
+    "prompt": "The old release image is the rollback target. What identity and availability checks must pass before deployment?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": ""
+  },
+  "l:01M80FTQSBZ06VXFGJFTVW51CJ": {
+    "mode": "written",
+    "prompt": "What prevents a deploy job from pulling a different image through a mutable tag after verification?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": "Verify digest A against accepted provenance. Change the display tag to B, then execute the release procedure. Rehearse a health threshold failure while the expanded schema supports both revisions."
+  }
+}

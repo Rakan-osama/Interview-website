@@ -194,6 +194,18 @@ if (lessonLayout) {
             else link.removeAttribute('aria-current');
         }
     }
+    function showQuestionStatus(link, state) {
+        const done = state !== 'Unanswered';
+        const status = document.createElement('small');
+        status.className = 'd-flex align-items-center gap-1 fw-medium ' +
+            (done ? 'text-success-emphasis' : 'text-body-secondary');
+        const icon = document.createElement('i');
+        icon.className = done ? 'bi bi-check-circle-fill' : 'bi bi-circle';
+        icon.setAttribute('aria-hidden', 'true');
+        status.append(icon, done ? 'Done' : 'Unanswered');
+        link.querySelector('small')?.remove();
+        link.append(status);
+    }
     function showSection() {
         const target = document.getElementById(location.hash.slice(1));
         const pane = target?.closest('[data-pane]') ||
@@ -213,6 +225,7 @@ if (lessonLayout) {
             const link = document.createElement('a');
             link.href = '#'+heading.id;
             link.textContent = heading.textContent + (heading.parentElement.dataset.kind ? ' · '+heading.parentElement.dataset.kind : '');
+            if (pane.id === 'practice') showQuestionStatus(link, heading.parentElement.dataset.state);
             outline.append(link);
         });
         if (target && target !== pane) target.scrollIntoView();
@@ -222,6 +235,11 @@ if (lessonLayout) {
     }
     lessonLayout.addEventListener('practice-outline', () => {
         if (!lessonLayout.querySelector('#practice').hidden) showSection();
+    });
+    lessonLayout.addEventListener('practice-submitted', event => {
+        const card = event.target;
+        const link = outline.querySelector('a[href="#practice-question-'+card.dataset.id+'"]');
+        if (link) showQuestionStatus(link, card.dataset.state);
     });
     window.addEventListener('hashchange',showSection);
     window.addEventListener('resize',markActive);

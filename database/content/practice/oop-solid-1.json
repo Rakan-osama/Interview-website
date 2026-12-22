@@ -1,0 +1,267 @@
+{
+  "v:01M8VXBE7FT5HCCJJS4CDAC7NG": {
+    "mode": "mixed",
+    "prompt": "Implement Seats::reserve(int $quantity): void in PHP. Start with 3 seats. Make the remaining count private and expose it through remaining(): int. Reject zero, negative and oversized requests with a LogicException without changing the count. Allow a reservation for exactly the remaining seats.\nWrite executable checks for requests of 0, -1 and 4 from 3, then reserve 2, try 2 more and reserve the final seat. Check the exception and the count after each failure. Explain why caller validation is insufficient.",
+    "language": "php",
+    "material": "",
+    "starter": "<?php\nfinal class Seats\n{\n    public int $remaining = 3;\n\n    public function reserve(int $quantity): void\n    {\n        // Implement the reservation.\n    }\n\n    public function remaining(): int\n    {\n        // Return the current count.\n    }\n}\n\n$seats = new Seats();\n// Exercise both successful and rejected reservations.",
+    "reference": {
+      "code": "<?php\nfinal class Seats\n{\n    private int $remaining = 3;\n\n    public function reserve(int $quantity): void\n    {\n        if ($quantity <= 0 || $quantity > $this->remaining) {\n            throw new LogicException('Invalid reservation quantity');\n        }\n\n        $this->remaining -= $quantity;\n    }\n\n    public function remaining(): int\n    {\n        return $this->remaining;\n    }\n}\n\n\nfunction check(bool $ok): void\n{\n    if (!$ok) throw new RuntimeException('Check failed');\n}\n\nfunction rejects(callable $operation): void\n{\n    try {\n        $operation();\n    } catch (LogicException $e) {\n        return;\n    }\n    throw new RuntimeException('Expected rejection');\n}\n\n$seats = new Seats();\ncheck($seats->remaining() === 3);\nforeach ([0, -1, 4] as $request) {\n    rejects(fn () => $seats->reserve($request));\n    check($seats->remaining() === 3);\n}\n$seats->reserve(2);\ncheck($seats->remaining() === 1);\nrejects(fn () => $seats->reserve(2));\ncheck($seats->remaining() === 1);\n$seats->reserve(1);\ncheck($seats->remaining() === 0);\necho \"All checks passed. Remaining: \", $seats->remaining();",
+      "reasoning": "The first request reserves two of three seats and leaves one. The second request asks for two when only one is available. Seats throws LogicException before changing the count, so one seat remains. Keeping the count private prevents other code from bypassing the check."
+    }
+  },
+  "v:01M8VXBE7JGCQ2298WPC1D8Z02": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write a regression test for Seats without editing the class. A reservation for exactly the remaining quantity must succeed. Zero and negative requests must throw LogicException and preserve the count. Check each case on a fresh instance. Explain which case exposes the boundary bug.",
+    "material": "",
+    "starter": "<?php\nfinal class Seats\n{\n    private int $remaining = 3;\n    public function remaining(): int { return $this->remaining; }\n    public function reserve(int $n): void\n    {\n        if ($n <= 0 || $n >= $this->remaining) throw new LogicException('Invalid quantity');\n        $this->remaining -= $n;\n    }\n}\n\n// Add the boundary checks here.",
+    "reference": {
+      "code": "<?php\nfinal class Seats\n{\n    private int $remaining = 3;\n    public function remaining(): int { return $this->remaining; }\n    public function reserve(int $n): void\n    {\n        if ($n <= 0 || $n >= $this->remaining) throw new LogicException('Invalid quantity');\n        $this->remaining -= $n;\n    }\n}\n\nforeach ([0, -1, 3] as $quantity) {\n    $s = new Seats();\n    $rejected = false;\n    try {\n        $s->reserve($quantity);\n    } catch (LogicException) {\n        $rejected = true;\n    }\n    $ok = $quantity === 3\n        ? !$rejected && $s->remaining() === 0\n        : $rejected && $s->remaining() === 3;\n    echo $quantity, $ok ? ' PASS' : ' FAIL', PHP_EOL;\n}",
+      "direct": "Zero and -1 pass. The valid request for 3 fails against this implementation.",
+      "reasoning": "The guard rejects equality. The test checks both control flow and the stored count so an operation that silently drops the request also fails."
+    }
+  },
+  "v:01M936HYEMMH2PXC53WKGNVKCA": {
+    "mode": "code",
+    "prompt": "Fix Stock::take(int $units): bool. Reject non-positive quantities and requests exceeding the available stock. Return false without changing the stored units on failure. On success, deduct the requested units and return true. Keep available() as a read-only accessor. Test taking 4 units from 3, then taking exactly 3.",
+    "language": "php",
+    "reference": {
+      "direct": "Check both bounds before subtracting. A rejected request must return false without a write.",
+      "reasoning": "Taking 4 from 3 should return false and leave 3. Taking exactly 3 then succeeds and leaves 0.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfinal class Stock\n{\n    private int $units = 3;\n    public function take(int $units): bool\n    {\n        if ($units <= 0 || $units > $this->units) { return false; }\n        $this->units -= $units;\n        return true;\n    }\n    public function available(): int { return $this->units; }\n}\n$stock = new Stock();\nif ($stock->take(4) || $stock->available() !== 3) throw new RuntimeException('Bad rejection');\nif (!$stock->take(3) || $stock->available() !== 0) throw new RuntimeException('Bad boundary');\necho 'PASS';"
+    }
+  },
+  "v:01M93Z7DZQ71WX9DAFZ781H0KY": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "A balance starts at 10 units. Write PHP assertions for withdraw(11) without changing the provided class. The operation must return false and preserve the original balance. Report the two checks separately. Explain the defect a return-value-only test misses.",
+    "material": "",
+    "starter": "<?php\nfinal class Balance\n{\n    public function __construct(private int $units) {}\n    public function units(): int { return $this->units; }\n    public function withdraw(int $amount): bool\n    {\n        $this->units -= $amount;\n        return $this->units >= 0;\n    }\n}\n\n$balance = new Balance(10);\n// Exercise the rejected withdrawal and check both results.",
+    "reference": {
+      "code": "<?php\nfinal class Balance\n{\n    public function __construct(private int $units) {}\n    public function units(): int { return $this->units; }\n    public function withdraw(int $amount): bool\n    {\n        $this->units -= $amount;\n        return $this->units >= 0;\n    }\n}\n\n$balance = new Balance(10);\n$before = $balance->units();\n$result = $balance->withdraw(11);\necho $result === false ? 'PASS rejection' : 'FAIL rejection', PHP_EOL;\necho $balance->units() === $before ? 'PASS unchanged' : 'FAIL unchanged', PHP_EOL;",
+      "direct": "The return value check passes. The unchanged balance check fails because the implementation stores -1.",
+      "reasoning": "The method subtracts before checking available funds. A correct rejection would leave 10 units. Capture the original value before invoking the method."
+    }
+  },
+  "v:01M93ZGTCHFA6XWAZ91DQW6G75": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write the PHP caller that attempts to reserve 4 seats when 3 remain. Catch LogicException, display the rejection and remaining count, then retry with 1 seat. Print the new count. Explain why continuing with the same object is safe here.",
+    "material": "",
+    "starter": "<?php\nfinal class Seats\n{\n    private int $remaining = 3;\n    public function remaining(): int { return $this->remaining; }\n    public function reserve(int $n): void\n    {\n        if ($n <= 0 || $n > $this->remaining) throw new LogicException('Invalid quantity');\n        $this->remaining -= $n;\n    }\n}\n\n$seats = new Seats();\n// Handle the failed request, then retry.",
+    "reference": {
+      "code": "<?php\nfinal class Seats\n{\n    private int $remaining = 3;\n    public function remaining(): int { return $this->remaining; }\n    public function reserve(int $n): void\n    {\n        if ($n <= 0 || $n > $this->remaining) throw new LogicException('Invalid quantity');\n        $this->remaining -= $n;\n    }\n}\n\n$seats = new Seats();\ntry {\n    $seats->reserve(4);\n} catch (LogicException $error) {\n    echo 'Rejected, remaining ', $seats->remaining(), PHP_EOL;\n}\n$seats->reserve(1);\necho 'Remaining ', $seats->remaining();",
+      "direct": "The first call throws and leaves 3. The retry succeeds and leaves 2.",
+      "reasoning": "The guard runs before mutation. The caller catches the specific rejection and makes a separate, smaller request."
+    }
+  },
+  "v:01M99N0ZRA6QKD5WX9RCWC9XWW": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Redesign Membership in PHP with a private immutable expiry date and an endsAt(): DateTimeImmutable accessor. Implement renew(int $days, DateTimeImmutable $today): void. Add positive calendar days to the later of today and the current expiry. Reject zero and negative days with InvalidArgumentException and preserve the expiry.\nUse June 10, 2026 as today. Test June 1, June 10 and June 15 expiries with a two-day renewal and both invalid inputs. Explain how callers are prevented from changing the date directly.",
+    "material": "",
+    "starter": "<?php\nfinal class Membership\n{\n    public function __construct(public DateTimeImmutable $endsAt) {}\n\n    public function renew(int $days, DateTimeImmutable $today): void\n    {\n        // Validate the request and choose the correct start date.\n    }\n}\n\n$today = new DateTimeImmutable('2026-06-10');\n// Add the accessor and executable checks.",
+    "reference": {
+      "code": "<?php\nfinal class Membership\n{\n    public function __construct(private DateTimeImmutable $endsAt) {}\n\n    public function endsAt(): DateTimeImmutable\n    {\n        return $this->endsAt;\n    }\n\n    public function renew(int $days, DateTimeImmutable $today): void\n    {\n        if ($days <= 0) throw new InvalidArgumentException('Days must be positive');\n        $base = max($today, $this->endsAt);\n        $this->endsAt = $base->modify(\"+$days days\");\n    }\n}\n\n$today = new DateTimeImmutable('2026-06-10');\nforeach (['01' => '12', '10' => '12', '15' => '17'] as $start => $expected) {\n    $plan = new Membership(new DateTimeImmutable(\"2026-06-$start\"));\n    $plan->renew(2, $today);\n    if ($plan->endsAt()->format('Y-m-d') !== \"2026-06-$expected\") {\n        throw new RuntimeException('Wrong renewal base');\n    }\n    foreach ([0, -1] as $days) {\n        $before = $plan->endsAt();\n        try {\n            $plan->renew($days, $today);\n            throw new RuntimeException('Invalid days accepted');\n        } catch (InvalidArgumentException $error) {\n            if ($plan->endsAt() !== $before) throw new RuntimeException('Expiry changed');\n        }\n    }\n    echo $plan->endsAt()->format('Y-m-d'), PHP_EOL;\n}",
+      "direct": "The new expiry dates are June 12, June 12 and June 17. Each rejected renewal leaves that date intact.",
+      "reasoning": "A private property restricts writes to Membership. DateTimeImmutable returns a new value on modification, so a caller using the accessor cannot move the stored expiry. Validation precedes the only assignment."
+    }
+  },
+  "v:01M9QR24E8HW8KGC9YYSXR9AXE": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Fix Subscription without changing its DateTime API. Prevent both the constructor argument and the expiresAt() result from exposing the stored mutable date. Start on June 1, 2026. Modify the original input by one day and a preview by one month. Write checks that the subscription stays on June 1 and the preview shows July 1. Explain why private visibility alone fails.",
+    "material": "",
+    "starter": "<?php\nfinal class Subscription\n{\n    public function __construct(private DateTime $expiry) {}\n    public function expiresAt(): DateTime { return $this->expiry; }\n}\n\n$input = new DateTime('2026-06-01');\n$plan = new Subscription($input);\n// Change the input and a preview, then check both dates.",
+    "reference": {
+      "code": "<?php\nfinal class Subscription\n{\n    private DateTime $expiry;\n\n    public function __construct(DateTime $expiry)\n    {\n        $this->expiry = clone $expiry;\n    }\n\n    public function expiresAt(): DateTime\n    {\n        return clone $this->expiry;\n    }\n}\n\n$input = new DateTime('2026-06-01');\n$plan = new Subscription($input);\n$input->modify('+1 day');\nif ($plan->expiresAt()->format('Y-m-d') !== '2026-06-01') throw new RuntimeException('Input leaked');\n$preview = $plan->expiresAt()->modify('+1 month');\nif ($preview->format('Y-m-d') !== '2026-07-01') throw new RuntimeException('Wrong preview');\nif ($plan->expiresAt()->format('Y-m-d') !== '2026-06-01') throw new RuntimeException('Preview leaked');\necho \"Subscription: June 1. Preview: July 1.\";",
+      "direct": "Clone on entry and on return. The subscription stays on June 1 while the preview advances to July 1.",
+      "reasoning": "A private property still holds a handle to a mutable object. Either external handle could modify that object. The two checks isolate the incoming and outgoing paths."
+    }
+  },
+  "v:curated:guard-order-state-transitions": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Replace the public Order status with a read-only status() accessor and guarded pay() and ship() methods. Allow only pending → paid → shipped. Throw LogicException on every other transition. Test shipping before payment, a successful sequence, duplicate payment and repeat shipping. Explain how the guards prevent bypassing payment.",
+    "material": "",
+    "starter": "<?php\nfinal class Order\n{\n    public string $status = 'pending';\n    public function pay(): void {}\n    public function ship(): void {}\n}\n\n$order = new Order();\n// Add checks for valid and invalid transitions.",
+    "reference": {
+      "code": "<?php\ndeclare(strict_types=1);\n\nfinal class Order {\n    private string $status='pending';\n    public function pay(): void {\n        if ($this->status !== 'pending') throw new LogicException('Not pending');\n        $this->status='paid';\n    }\n    public function ship(): void {\n        if ($this->status !== 'paid') throw new LogicException('Not paid');\n        $this->status='shipped';\n    }\n    public function status(): string { return $this->status; }\n}\n\nfunction check(bool $ok): void\n{\n    if (!$ok) throw new RuntimeException('Check failed');\n}\n\nfunction rejects(callable $operation): void\n{\n    try {\n        $operation();\n    } catch (LogicException $e) {\n        return;\n    }\n    throw new RuntimeException('Expected rejection');\n}\n\n$order = new Order();\nrejects(fn () => $order->ship());\ncheck($order->status() === 'pending');\n$order->pay();\ncheck($order->status() === 'paid');\nrejects(fn () => $order->pay());\ncheck($order->status() === 'paid');\n$order->ship();\ncheck($order->status() === 'shipped');\nrejects(fn () => $order->ship());\nrejects(fn () => $order->pay());\ncheck($order->status() === 'shipped');\necho $order->status();",
+      "direct": "The final status is shipped. The first shipping attempt fails and leaves the order pending.",
+      "reasoning": "A public status allows a caller to skip pay() entirely. Each public method checks the current state before writing, preventing duplicate actions."
+    }
+  },
+  "l:01M7K34QAGWZ6FP03YCR4GCTZ9": {
+    "mode": "written",
+    "prompt": "Two PHP workers each load the same last available seat before either saves. Both objects validate successfully. Explain how both requests could be accepted and where the shared decision must happen. What should the losing caller observe, and how should a failed order insert affect availability?",
+    "reference": {
+      "direct": "Use one database transaction for the reservation and order insert. Make the decrement conditional on sufficient stock and accept the request only when one row changes.",
+      "reasoning": "Private fields protect a single object. Both workers have independent snapshots. The database serializes competing changes to the same row and checks the condition against the current value. After the winner commits, the loser changes zero rows and reports sold out without creating an order. Rolling back a failed insert restores the seat."
+    }
+  },
+  "v:01M8VXBEA1X6NA6MED8G8BSJN1": {
+    "mode": "code",
+    "prompt": "Implement interchangeable JSON and CSV writers for a flat row of strings. Keep serializeRow independent of the format. Handle commas and quotes correctly in CSV.",
+    "language": "php",
+    "reference": {
+      "code": "<?php\ninterface Writer { public function encode(array $row): string; }\nfinal class JsonWriter implements Writer {\n    public function encode(array $row): string { return json_encode($row, JSON_THROW_ON_ERROR); }\n}\nfinal class CsvWriter implements Writer {\n    public function encode(array $row): string {\n        $file = fopen('php://temp', 'w+');\n        try {\n            fputcsv($file, $row, ',', '\"', '');\n            rewind($file);\n            return stream_get_contents($file);\n        } finally { fclose($file); }\n    }\n}\nfunction serializeRow(Writer $writer, array $row): string { return $writer->encode($row); }\n\nforeach ([new JsonWriter(), new CsvWriter()] as $writer) {\n    echo serializeRow($writer, ['a', 'b']), PHP_EOL;\n}",
+      "direct": "Implement Writer with JSON and CSV variants, choose one at composition, and have the shared caller call encode exactly once. Keep transport-specific configuration inside each writer.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8VXBEA4KA4AKZV8B9Y9S0WB": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Upper formatter dispatched\n• Tag formatter dispatched\n• Empty tag output\n• Empty upper output\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\ninterface Formatter { public function format(string $text): string; }\nfinal class UpperFormatter implements Formatter {\n    public function format(string $text): string { return strtoupper($text); }\n}\nfinal class TagFormatter implements Formatter {\n    public function format(string $text): string { return '['.$text.']'; }\n}\nfunction renderRow(Formatter $formatter, string $value): string { return $value; }\necho renderRow(new UpperFormatter(), 'draft'), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Upper formatter dispatched\n• Tag formatter dispatched\n• Empty tag output",
+      "reasoning": "Format every row using the supplied formatter and preserve each formatter’s output. The caller passes UpperFormatter for the same input. The starter bypasses that behavior and returns the text unchanged. Call the interface method. The actual object determines how that row is formatted.",
+      "code": "<?php\ndeclare(strict_types=1);\n\ninterface Formatter { public function format(string $text): string; }\nfinal class UpperFormatter implements Formatter {\n    public function format(string $text): string { return strtoupper($text); }\n}\nfinal class TagFormatter implements Formatter {\n    public function format(string $text): string { return '['.$text.']'; }\n}\nfunction renderRow(Formatter $formatter, string $value): string { return $value; }\necho renderRow(new UpperFormatter(), 'draft'), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Upper formatter dispatched', renderRow(new UpperFormatter(), \"draft\") === \"DRAFT\");\ncheckCase('Tag formatter dispatched', renderRow(new TagFormatter(), \"draft\") === \"[draft]\");\ncheckCase('Empty tag output', renderRow(new TagFormatter(), \"\") === \"[]\");\ncheckCase('Empty upper output', renderRow(new UpperFormatter(), \"\") === \"\");"
+    }
+  },
+  "v:01M936HYGSW77DCC8FMKAVP7BT": {
+    "mode": "code",
+    "prompt": "Format every row using the supplied formatter and preserve each formatter’s output.\nEdit the implementation of renderRow() without changing its public inputs. Check these cases before submitting — Upper formatter dispatched · Empty upper output.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M93Z7E672462VX7ATJEFB4VY": {
+    "mode": "written",
+    "prompt": "The same caller formats the row Ada with an uppercase formatter and a bracket formatter. Give the expected result of each run.\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "v:01M99N0ZW9Q2QZBZ31H9V2JHCG": {
+    "mode": "written",
+    "prompt": "Describe a polymorphic design for this export workflow and show how you would verify it.\nTrace the same call with two implementations. State which behavior stays constant for the caller."
+  },
+  "v:curated:formatter-contract-violation": {
+    "mode": "written",
+    "prompt": "An export uses interchangeable formatters. The contract allows a typed validation error for input with embedded newlines. A new formatter rejects a plain code and the entire export now fails. What do you check and how do you recover without duplicating published rows?\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "l:01M7K34QAZMEZSYBSBAE1G1X7H": {
+    "mode": "written",
+    "prompt": "A batch can contain additional formatter implementations later. What must change in the loop?\nTrace the same call with two implementations. State which behavior stays constant for the caller."
+  },
+  "v:01M8VXBEB1XC1KPY90S5Q1PJAD": {
+    "mode": "mixed",
+    "prompt": "Write a PHP JobRepository interface with status(int $id) and a dashboard function that uses it. Return a typed status for done or queued and null for missing jobs. Explain where the raw D and Q codes should be translated.",
+    "language": "php",
+    "starter": "// Define the status type, repository contract and dashboard function.",
+    "reference": {
+      "code": "<?php\nenum JobStatus: string\n{\n    case Done = 'done';\n    case Queued = 'queued';\n}\n\ninterface JobRepository\n{\n    public function status(int $id): ?JobStatus;\n}\n\nfunction dashboard(JobRepository $repository, int $id): string\n{\n    return $repository->status($id)?->value ?? 'missing';\n}\n\n$fake = new class implements JobRepository {\n    public function status(int $id): ?JobStatus { return $id === 1 ? JobStatus::Done : null; }\n};\necho dashboard($fake, 1), ' / ', dashboard($fake, 2);"
+    }
+  },
+  "v:01M8VXBEB4W6MJ61MJSH73T00X": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• S is shipped\n• P is pending\n• New code handled\n• Missing value handled\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction shipmentStatus(string $code): string\n{\n    return $code;\n}\necho shipmentStatus('S'), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• S is shipped\n• P is pending\n• New code handled\n• Missing value handled",
+      "reasoning": "Translate the adapter’s private status encoding at the adapter boundary. The lookup receives an encoded value such as S. The starter passes the encoding straight through so callers must understand storage details. Map codes to domain status values in one place and handle unfamiliar codes explicitly.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction shipmentStatus(string $code): string\n{\n    return $code;\n}\necho shipmentStatus('S'), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('S is shipped', shipmentStatus(\"S\") === \"shipped\");\ncheckCase('P is pending', shipmentStatus(\"P\") === \"pending\");\ncheckCase('New code handled', shipmentStatus(\"X\") === \"unknown\");\ncheckCase('Missing value handled', shipmentStatus(\"\") === \"unknown\");"
+    }
+  },
+  "v:01M936HYHPRBQ251N6MQJX66AY": {
+    "mode": "code",
+    "prompt": "Translate the adapter’s private status encoding at the adapter boundary.\nEdit the implementation of shipmentStatus() without changing its public inputs. Check these cases before submitting — S is shipped · Missing value handled.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M9404VNXF40HRZWAG0S7WR52": {
+    "mode": "written",
+    "prompt": "A carrier returns private code DEL and the domain uses delivered. What status should reach the domain?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "v:01M99N0ZXE6MZB2FBWQB4TEXYF": {
+    "mode": "written",
+    "prompt": "Propose an abstraction for calculating delivery quotes and describe the behavior callers can expect.\nCompare the vendor representation with the value expected inside the application."
+  },
+  "l:01M7K34QB68K0FBNKPC1XK5JW0": {
+    "mode": "written",
+    "prompt": "Where should a checkout service learn that a carrier represents capacity with code C01?\nCompare the vendor representation with the value expected inside the application."
+  },
+  "v:01M8WECAPWTB3X61NCH8Z5Y5NE": {
+    "mode": "written",
+    "prompt": "Describe when this subtype contributes useful behavior and how it should preserve the base contract.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8WECAQBZ7N7JB65M3P0T0RE": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Preserves invoice identity\n• Preserves a wider ID\n• Base has no priority suffix\n• Child is usable as an Invoice\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nclass Invoice\n{\n    public function label(int $id): string\n    {\n        return sprintf('INV-%03d', $id);\n    }\n}\nfinal class PriorityInvoice extends Invoice\n{\n    #[Override]\n    public function label(int $id): string\n    {\n        return 'priority';\n    }\n}\n$invoice = new PriorityInvoice();\necho $invoice->label(7), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Preserves invoice identity\n• Preserves a wider ID",
+      "reasoning": "Extend the base invoice label without losing the identifier formatting inherited from its parent. Inspect the base method to find which work it already guarantees. Compare a priority label from the starter with a standard label. Call the parent implementation and add the new priority suffix.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nclass Invoice\n{\n    public function label(int $id): string\n    {\n        return sprintf('INV-%03d', $id);\n    }\n}\nfinal class PriorityInvoice extends Invoice\n{\n    #[Override]\n    public function label(int $id): string\n    {\n        return 'priority';\n    }\n}\n$invoice = new PriorityInvoice();\necho $invoice->label(7), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Preserves invoice identity', $invoice->label(7) === \"INV-007 priority\");\ncheckCase('Preserves a wider ID', $invoice->label(3140) === \"INV-3140 priority\");\ncheckCase('Base has no priority suffix', (new Invoice())->label(7) === \"INV-007\");\ncheckCase('Child is usable as an Invoice', $invoice instanceof Invoice);"
+    }
+  },
+  "v:01M936J0T924R48CAQ659FHRAQ": {
+    "mode": "code",
+    "prompt": "Extend the base invoice label without losing the identifier formatting inherited from its parent.\nEdit the implementation of label() without changing its public inputs. Check these cases before submitting — Preserves invoice identity · Child is usable as an Invoice.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M940532FMPDJH5EZ1SE9QPJR": {
+    "mode": "written",
+    "prompt": "The parent formats invoice ID 7 as INV-007. The child adds a PDF suffix. Which label should the child return?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "v:01M99N11BVHM5MCSPDT57GSY3H": {
+    "mode": "written",
+    "prompt": "Review this inheritance choice and propose an extension point or a collaborator.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "l:01M8WEC391H9RZGFDXQNJ1BMQ5": {
+    "mode": "written",
+    "prompt": "How can a credit invoice change its prefix while preserving the standard zero-padded identifier?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M99N11MQKGW2MTAG2P6X5PG9": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Implement a PHP Subscription with private expiry and an injected RenewalNotice contract. Reject non-positive days before any change. A successful renewal sends the new expiry once. Test -1 and +2 days from June 1, 2026 with a recording fake. Explain where SMS formatting belongs.",
+    "material": "",
+    "starter": "<?php\ninterface RenewalNotice {}\nfinal class Subscription {}",
+    "reference": {
+      "code": "<?php\ninterface RenewalNotice { public function send(DateTimeImmutable $date): void; }\n\nfinal class Subscription\n{\n    public function __construct(private DateTimeImmutable $expiry, private RenewalNotice $notice) {}\n    public function expiry(): DateTimeImmutable { return $this->expiry; }\n    public function renew(int $days): void\n    {\n        if ($days < 1) throw new InvalidArgumentException('Positive days required');\n        $this->expiry = $this->expiry->modify(\"+$days days\");\n        $this->notice->send($this->expiry);\n    }\n}\n$fake = new class implements RenewalNotice {\n    public array $dates = [];\n    public function send(DateTimeImmutable $date): void { $this->dates[] = $date->format('Y-m-d'); }\n};\n$start = new DateTimeImmutable('2026-06-01');\n$plan = new Subscription($start, $fake);\ntry {\n    $plan->renew(-1);\n    throw new RuntimeException('Negative renewal accepted');\n} catch (InvalidArgumentException) {\n    if ($plan->expiry() !== $start || $fake->dates) throw new RuntimeException('Side effect');\n}\n$plan->renew(2);\nif ($fake->dates !== ['2026-06-03'] || $plan->expiry()->format('Y-m-d') !== '2026-06-03') {\n    throw new RuntimeException('Bad renewal');\n}\necho $fake->dates[0];",
+      "direct": "The only notice is for June 3.",
+      "reasoning": "The subscription checks its own rule first. An SMS adapter implements RenewalNotice, keeping provider formatting outside the domain. Use a durable outbox if delivery must survive a provider failure."
+    }
+  },
+  "v:01M99N11MVKKN5JN8ER0REC5ZN": {
+    "mode": "written",
+    "prompt": "Explain how a shared contract and an implementation choice could simplify the caller. Which behavior would you verify for every type?\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:curated:inject-clock-by-contract": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Implement a PHP Eligibility interface accepting a Unix timestamp. Trial access ends strictly before timestamp 100, while paid access includes 100. Pass each implementation to the same fulfillment function. Test 99, 100 and 101 and explain how the cases catch comparison errors.",
+    "material": "",
+    "starter": "<?php\ninterface Eligibility {}\n// Implement Trial and Paid, then exercise both through fulfill().",
+    "reference": {
+      "code": "<?php\ninterface Eligibility { public function allows(int $now): bool; }\nfinal class Trial implements Eligibility {\n    public function allows(int $now): bool { return $now < 100; }\n}\nfinal class Paid implements Eligibility {\n    public function allows(int $now): bool { return $now <= 100; }\n}\nfunction fulfill(Eligibility $policy, int $now): bool { return $policy->allows($now); }\nforeach ([[new Trial(), [true, false, false]], [new Paid(), [true, true, false]]] as [$policy, $expected]) {\n    $actual = array_map(fn ($now) => fulfill($policy, $now), [99, 100, 101]);\n    if ($actual !== $expected) throw new RuntimeException('Wrong cutoff');\n    echo json_encode($actual), PHP_EOL;\n}",
+      "direct": "Both plans accept 99 and reject 101. Only Paid accepts 100.",
+      "reasoning": "Passing time as an argument avoids a moving clock. The exact cutoff distinguishes the policies without class checks in fulfillment."
+    }
+  },
+  "v:curated:renewal-notification-boundary": {
+    "mode": "written",
+    "prompt": "A renewal workflow correctly checks a grace period but calls the SMS implementation before it knows whether the renewal was accepted. How should the workflow protect subscription state and notify without depending on a concrete vendor?\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "l:01M99N0WN2JQYBKNPZS9GJ3G0G": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Replace the mutable object inside a readonly PHP cart with a validated immutable Money value in cents. Reject negative amounts and test that a caller cannot change 500 to 0 through the cart. Explain what readonly guarantees at each level.",
+    "material": "",
+    "starter": "<?php\nfinal class Money { public function __construct(public int $cents) {} }\nfinal readonly class Cart { public function __construct(public Money $total) {} }",
+    "reference": {
+      "code": "<?php\nfinal readonly class Money\n{\n    public function __construct(public int $cents)\n    {\n        if ($cents < 0) throw new InvalidArgumentException('Negative amount');\n    }\n}\nfinal readonly class Cart { public function __construct(public Money $total) {} }\n\n$cart = new Cart(new Money(500));\ntry {\n    $cart->total->cents = 0;\n    throw new RuntimeException('Amount changed');\n} catch (Error $error) {\n    if ($cart->total->cents !== 500) throw new RuntimeException('Wrong total');\n}\ntry {\n    new Money(-1);\n    throw new RuntimeException('Negative value accepted');\n} catch (InvalidArgumentException) {\n    echo $cart->total->cents;\n}",
+      "direct": "The amount stays at 500. A negative value fails during construction.",
+      "reasoning": "Cart protects the reference. Money protects its scalar value. Without the second guarantee a caller can still mutate the nested object."
+    }
+  }
+}

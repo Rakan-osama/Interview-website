@@ -7,6 +7,7 @@ use App\Models\Lesson;
 use App\Models\McqAttempt;
 use App\Models\QuestionVariant;
 use App\Models\Track;
+use App\Support\PracticeIdeas;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -22,9 +23,9 @@ class QuestionController extends Controller
 
         $questions = $lesson->questions()
             ->select(['questions.id', 'questions.title', 'questions.type'])
-            ->whereHas('variants', fn ($variants) => $variants->forRoutinePractice())
-            ->with(['variants' => fn ($variants) => $variants->forRoutinePractice()
-                ->select(['question_variants.id', 'question_id', 'details'])->orderBy('id')])
+            ->whereHas('variants', fn ($variants) => $variants->forRoutinePractice($lesson))
+            ->with(['variants' => fn ($variants) => $variants->forRoutinePractice($lesson)
+                ->select(['question_variants.id', 'question_id', 'source_key', 'prompt', 'details'])->orderBy('id')])
             ->withExists(['variants as has_curated_practice' => fn ($variants) => $variants->where('source_key', 'like', 'curated:%')])
             ->orderByDesc('has_curated_practice')
             ->orderBy('position')->orderBy('id')
@@ -37,12 +38,16 @@ class QuestionController extends Controller
     {
         abort_if($lesson->retired_at !== null, 404);
 
+        $archived = app(PracticeIdeas::class)->archived($lesson, $variant);
         $attempt = null;
         if ($request->query->has('attempt')) {
             $attemptId = filter_var($request->query('attempt'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
             abort_if(!$attemptId || !$variant->question->type->isChoice(), 404);
             $attempt = $variant->attempts()->where('user_id', $request->user()->id)
                 ->with('selectedOptions')->findOrFail($attemptId);
+        } elseif ($archived && $variant->question->type->isChoice()) {
+            $attempt = $variant->attempts()->where('user_id', $request->user()->id)
+                ->with('selectedOptions')->latest('id')->first();
         }
 
         DB::table('question_variant_views')->upsert([[
@@ -51,28 +56,27 @@ class QuestionController extends Controller
             'viewed_at' => now()->format('Y-m-d H:i:s.u'),
         ]], ['user_id', 'question_variant_id'], ['viewed_at']);
 
-        $sequence = QuestionVariant::forRoutinePractice()
+        $sequence = QuestionVariant::forRoutinePractice($lesson)
             ->join('questions as q', 'q.id', '=', 'question_variants.question_id')
             ->where('q.lesson_id', $lesson->id)
             ->orderByRaw("CASE WHEN EXISTS (SELECT 1 FROM question_variants c WHERE c.question_id = q.id AND c.source_key LIKE 'curated:%') THEN 0 ELSE 1 END")
             ->orderBy('q.position')->orderBy('q.id')->orderBy('question_variants.id')
             ->pluck('question_variants.id');
-        $artifact = $variant->artifact();
-        if (($artifact['language'] ?? null) === 'text') {
-            $artifact['language'] = \App\Support\CodeLanguage::legacyArtifact(
-                $track->slug, $lesson->slug, $variant->source_key, $artifact['kind'] ?? ''
-            );
-        }
-        $presentation = \App\Support\PracticePresentation::for($lesson, $variant, $artifact, $track->slug);
+        $card = \App\Support\PracticePresentation::card($track, $lesson, $variant);
+        $draft = DB::table('question_variant_drafts')->where([
+            'user_id' => $request->user()->id, 'question_variant_id' => $variant->id,
+        ])->first();
 
         return view('practice.show', [
-            'card' => \App\Support\PracticePresentation::card($track, $lesson, $variant),
-            'submitted' => DB::table('question_variant_drafts')->where([
-                'user_id'=>$request->user()->id, 'question_variant_id'=>$variant->id,
-            ])->value('submitted_answer'),
+            'archived' => $archived,
+            'card' => $card,
+            'draft' => $draft?->body,
+            'explanation' => $draft?->explanation,
+            'submitted' => $draft?->submitted_answer,
+            'submittedExplanation' => $draft?->submitted_explanation,
             'sequence' => $sequence,
             'position' => $sequence->search($variant->id, true),
-            'presentation' => $presentation,
+            'presentation' => $card,
             'track' => $track,
             'lesson' => $lesson,
             'variant' => $variant,
@@ -81,20 +85,17 @@ class QuestionController extends Controller
             'attempt' => $attempt,
             'options' => $variant->question->type->isChoice() ? $variant->options->shuffle() : collect(),
             'submissionId' => session('round.current') === $variant->id ? session('round.submission') : (string) Str::uuid(),
-            'artifact' => $artifact,
-            'referenceAnswer' => !$variant->question->type->isChoice() || $attempt ? $variant->referenceAnswer() : [],
-            'alternateFeedback' => !$variant->question->type->isChoice() || $attempt ? $variant->alternateFeedback() : [],
+            'artifact' => $card['artifact'],
+            'referenceAnswer' => $attempt ? $variant->referenceAnswer() : [],
+            'alternateFeedback' => $attempt ? $variant->alternateFeedback() : [],
             'reviewMode' => $this->reviewMode($request),
-            'draft' => !$variant->question->type->isChoice() && !$variant->isWithdrawn()
-                ? DB::table('question_variant_drafts')->where(['user_id' => $request->user()->id, 'question_variant_id' => $variant->id])->value('body')
-                : null,
         ]);
     }
 
     public function saveDraft(Request $request, Track $track, Lesson $lesson, QuestionVariant $variant): RedirectResponse
     {
         abort_if($lesson->retired_at !== null || $variant->question->type->isChoice(), 404);
-        abort_if($variant->isWithdrawn(), 410);
+        abort_if($variant->isWithdrawn() || app(PracticeIdeas::class)->archived($lesson, $variant), 410);
 
         $input = $request->validate(['written_draft' => 'present|nullable|string|max:20000']);
         $body = $input['written_draft'];
@@ -124,7 +125,7 @@ class QuestionController extends Controller
         }
         $type = $variant->question->type;
         abort_if($lesson->retired_at !== null || !$type->isChoice(), 404);
-        abort_if($variant->isWithdrawn(), 410);
+        abort_if($variant->isWithdrawn() || app(PracticeIdeas::class)->archived($lesson, $variant), 410);
 
         $options = $variant->options;
         $correct = $options->where('is_correct', true)->modelKeys();

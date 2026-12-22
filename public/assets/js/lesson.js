@@ -54,6 +54,8 @@
     }
     async function php(source, signal) {
         if (!window.WebAssembly || !window.Worker) throw Error('Browser execution unavailable.');
+        // Run untagged snippets as PHP, preserving editor line numbers and saved text.
+        if (!/^\s*<\?(?:php(?:\s|$)|=)/i.test(source)) source = '<?php ' + source;
         assets ??= Promise.all([load('worker.js','text'),load('php.wasm','arrayBuffer'),load('../../js/lesson-frame.html','text')])
             .catch(error => { assets = null; throw error; });
         const [script,bytes,documentSource] = await assets;
@@ -120,10 +122,12 @@
                 const execute = box.dataset.runner === 'php' ? php : sql;
                 const result = await execute(field.value, controller.signal);
                 const text = [result.output,result.error].filter(Boolean).join('\n');
-                output.textContent = text.slice(0,131072) || '(no output)';
+                output.textContent = text.slice(0,131072) || (result.failed ? 'PHP execution failed.'
+                    : 'No output. Use echo, print_r() or var_dump() to display a result.');
                 output.hidden = false;
                 status.textContent = revision !== version ? 'Code changed. Run again to refresh this result.'
                     : result.failed || result.error ? 'Execution error'
+                    : !text ? 'Execution finished without output.'
                     : !box.dataset.expected ? 'Execution finished. Review the output below.'
                     : normalize(text) === normalize(box.dataset.expected) ? 'Output matches this example.'
                     : 'Output differs from the expected result.';

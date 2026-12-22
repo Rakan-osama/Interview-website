@@ -1,0 +1,100 @@
+{
+  "v:01M8W9013H4VD6ZFPSEM5006R6": {
+    "mode": "written",
+    "prompt": "Write the split and fee accounting facts for the order.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W9013QFEZZQ5FS9AB3Z23Q": {
+    "mode": "written",
+    "prompt": "What fixture checks the correction uses historical terms?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M94050AG7DVARJQ0YFSWCNH2": {
+    "mode": "written",
+    "prompt": "A 100-unit sale allocates 10 to the platform and 3 to fees deducted from seller proceeds. How much remains for the seller?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "l:01M7K34R8PD0Q0FW1K1PB3P9FV": {
+    "mode": "written",
+    "prompt": "If processing costs three and the commission is ten, what remains for the platform?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W9014F21NA72YZSVYKJAXK": {
+    "mode": "written",
+    "prompt": "Describe eligible amount calculation and payout proof separately.\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "v:01M8W9014M9TDR9J8J7K0DKM2M": {
+    "mode": "written",
+    "prompt": "Describe a test for reserve release without duplicate payment.\nSpecify the initial state, what is repeated and which stored results or side effects you count after each attempt."
+  },
+  "v:01M94050B6BRSSF9ZXXBCZN7CH": {
+    "mode": "written",
+    "prompt": "A seller has 40 cleared units and 30 held units. How much is currently payout-eligible under this policy?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "l:01M7K34R8T7ZYFXSVDPWW18ZMK": {
+    "mode": "written",
+    "prompt": "How much from allocations of 70 and 40 can go in today's payout?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation.",
+    "material": "Allocation A has an open return window. Eligible B has a risk reserve of 10. Seller onboarding is verified."
+  },
+  "v:01M8W9015D8MYKPFJFN0WSKCH8": {
+    "mode": "written",
+    "prompt": "Propose schema and transaction constraints for the batch process.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8W9015J6DF6QZC0JC4VV4DS": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Original claim wins\n• Second batch resolves original claim\n• Same-batch replay adds no item\n• Different allocation still joins B\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction claim(array &$state, int $allocation, string $batch): string\n{\n    $state['claims'][$allocation] = $batch;\n    $state['items'][$batch][] = $allocation;\n    return $batch;\n}\n$state = ['claims' => [], 'items' => []];\n$first = claim($state, 71, 'A');\n$second = claim($state, 71, 'B');\n$again = claim($state, 71, 'A');\n$other = claim($state, 73, 'B');\necho json_encode($state), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Second batch resolves original claim\n• Same-batch replay adds no item\n• Different allocation still joins B",
+      "reasoning": "Repair a local model that pays one allocation through two independent batches. Apply selection of the same allocation from batch A and batch B. Resolve an existing allocation claim before appending a batch item. Verify a different allocation can still join batch B.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction claim(array &$state, int $allocation, string $batch): string\n{\n    $state['claims'][$allocation] = $batch;\n    $state['items'][$batch][] = $allocation;\n    return $batch;\n}\n$state = ['claims' => [], 'items' => []];\n$first = claim($state, 71, 'A');\n$second = claim($state, 71, 'B');\n$again = claim($state, 71, 'A');\n$other = claim($state, 73, 'B');\necho json_encode($state), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Original claim wins', $first === \"A\" && $state[\"claims\"][71] === \"A\");\ncheckCase('Second batch resolves original claim', $second === \"A\");\ncheckCase('Same-batch replay adds no item', $again === \"A\" && $state[\"items\"][\"A\"] === [71]);\ncheckCase('Different allocation still joins B', $other === \"B\" && $state[\"items\"][\"B\"] === [73]);"
+    }
+  },
+  "v:01M936J02SN9M6FMEXRZHDAHBJ": {
+    "mode": "code",
+    "prompt": "Repair a local model that pays one allocation through two independent batches.\nEdit the implementation of claim() without changing its public inputs. Check these cases before submitting — Original claim wins · Different allocation still joins B.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M94050BV93XZPV0KSQPJG337": {
+    "mode": "written",
+    "prompt": "Two payout batches both select allocation A while it is eligible. How many active batch memberships may A have?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "l:01M7K34R8YNYN32VPDJ69DFJHJ": {
+    "mode": "written",
+    "prompt": "What must happen if batches A and B both attempt to claim allocation 71?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W9016BKWH61JMV7B5AKW9Y": {
+    "mode": "written",
+    "prompt": "Explain the two transactional histories after the buyer refund.\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8W9016F9P2V186NYBTAMVHT": {
+    "mode": "written",
+    "prompt": "Give a regression for refund after payout with a later commission change.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M94050CMBK5425VFRM2ZCHGZ": {
+    "mode": "written",
+    "prompt": "A settled payout overpaid by 5. Should a correction rewrite the original settled ledger entry?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "l:01M7K34R92GYG84DRC6D3G9GPE": {
+    "mode": "written",
+    "prompt": "How should the buyer refund of 40 affect the original 90/10 split?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": "Gross 100, seller 90, commission 10, settled payout. Refund 40 and seller reserve 15."
+  },
+  "v:01M8W901770ZYWZE9XPRD2AT20": {
+    "mode": "written",
+    "prompt": "Specify what gets verified before execution and on an edit.\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8W9017C46S9SAVNS1WRWEZ4": {
+    "mode": "written",
+    "prompt": "Give a regression for stale approval and legitimate retry.\nSpecify the initial state, what is repeated and which stored results or side effects you count after each attempt."
+  },
+  "v:01M94050DCYKP928PBHFE5Q4K4": {
+    "mode": "written",
+    "prompt": "The payout beneficiary changes after approval. Should execution use the new beneficiary on the old approval?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "l:01M7K34R97NBBPW6S8MMF0Q4GA": {
+    "mode": "written",
+    "prompt": "Can a checker approval for beneficiary version four authorize payment to version five?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": "Maker and checker approved USD 500 to beneficiary version four. The seller changes it to version five before execution."
+  }
+}

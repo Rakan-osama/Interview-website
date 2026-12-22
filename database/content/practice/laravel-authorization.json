@@ -1,0 +1,83 @@
+{
+  "v:01M8W4G8WJV93NG89Q4Y0XXJ4Z": {
+    "mode": "written",
+    "prompt": "Explain where to perform both checks in an application with a web and queued entry point.\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "v:01M8W4G8WNZ0FW1G0V4F3CDF4W": {
+    "mode": "written",
+    "prompt": "Give tests that verify deny-by-default behavior.\nIdentify the actor, operation and specific resource on which the decision depends."
+  },
+  "v:01M9404WWZY3RRKNK1YY85D2MR": {
+    "mode": "written",
+    "prompt": "An editor can update report A but has no permission for report B. Which two update outcomes should the policy test assert?\nIdentify the actor and resource, the attempted action, the observable response and any state change that must be ruled out.",
+    "material": ""
+  },
+  "l:01M7K34QKC2WVH6VWS98THK8JD": {
+    "mode": "written",
+    "prompt": "How would Laravel express report editing and support dashboard access?\nIdentify the actor, operation and specific resource on which the decision depends.",
+    "material": "Check the report policy with an authorized actor, a reader, and a manager from another tenant. Check the dashboard gate separately with a granted support role."
+  },
+  "v:01M8W4G8X5NYCT556GGYCA4AR9": {
+    "mode": "written",
+    "prompt": "Design the ability checks without hard-coding role labels in business operations.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8W4G8X8NMF6EZQRZ636HCXK": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Editor grant recognized\n• Lead grant recognized\n• Viewer denied\n• Unknown role has no implicit grant\n• Removal of grant takes effect\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction canRename(string $role, array $grants): bool\n{\n    return $role === 'lead';\n}\n$grants = ['editor' => ['rename'], 'lead' => ['rename', 'approve'], 'viewer' => ['read']];\necho canRename('editor', $grants) ? 'allowed' : 'denied', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Editor grant recognized\n• Removal of grant takes effect",
+      "reasoning": "Recognize the rename ability from the central role map instead of a hard-coded role name. Both editor and lead are granted rename in this exercise. The starter recognizes only lead, so its decision disagrees with the central map. Read the ability from the role mapping. An actual resource policy should also check scope or ownership when those affect the decision.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction canRename(string $role, array $grants): bool\n{\n    return $role === 'lead';\n}\n$grants = ['editor' => ['rename'], 'lead' => ['rename', 'approve'], 'viewer' => ['read']];\necho canRename('editor', $grants) ? 'allowed' : 'denied', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Editor grant recognized', canRename(\"editor\", $grants));\ncheckCase('Lead grant recognized', canRename(\"lead\", $grants));\ncheckCase('Viewer denied', !canRename(\"viewer\", $grants));\ncheckCase('Unknown role has no implicit grant', !canRename(\"unknown\", $grants));\ncheckCase('Removal of grant takes effect', !canRename(\"lead\", [\"lead\" => [\"approve\"]]));"
+    }
+  },
+  "v:01M936HZ4DPVE9BTF2Z2H775Q9": {
+    "mode": "code",
+    "prompt": "Recognize the rename ability from the central role map instead of a hard-coded role name.\nEdit the implementation of canRename() without changing its public inputs. Check these cases before submitting — Editor grant recognized · Removal of grant takes effect.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404WXWR46736S8NHCPYP5E": {
+    "mode": "written",
+    "prompt": "A new role called support-editor is granted the rename ability by the role map. What should the rename authorization test expect?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": ""
+  },
+  "l:01M7K34QKFBVJYDWM5HWQ07Z6N": {
+    "mode": "written",
+    "prompt": "Which decision changes when editors are granted rename along with leads?\nExplain what an assigned role permits on this resource and how a changed assignment affects the next request."
+  },
+  "v:01M8W4G8YC46NSK3HCG9C8WC0Q": {
+    "mode": "written",
+    "prompt": "Describe a complete authorization flow for machine credentials.\nSeparate possession of a token from the actions it permits and the effect of revoking it."
+  },
+  "v:01M8W4G8YFT7PMEH7QEHD5196N": {
+    "mode": "written",
+    "prompt": "Which matrix checks all independent boundaries?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "v:01M9404WZKPMMWT9K8JPJWW2BW": {
+    "mode": "written",
+    "prompt": "A token still declares report:read after the actor loses access to the workspace. What should the next report request do?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": ""
+  },
+  "l:01M7K34QKM8Z9GN3XK326J66QM": {
+    "mode": "written",
+    "prompt": "Can a report:read token still fetch workspace Q after current membership was removed?\nSeparate possession of a token from the actions it permits and the effect of revoking it.",
+    "material": "Create a read token for an active service identity. Request a report while membership exists, remove membership, repeat, then revoke the credential."
+  },
+  "v:01M8WEMKRNFBY45FVZ04RE7HAM": {
+    "mode": "written",
+    "prompt": "Design the policy boundary for a plan update by token or browser session.\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "v:01M8WEMKRTHXX6KRN1FK5HV6Z1": {
+    "mode": "written",
+    "prompt": "Build a minimal decision matrix for the plan update.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "l:01M8WEMEF4E2R1G2F0TDXA5YWB": {
+    "mode": "written",
+    "prompt": "Which checks are missing from a policy that accepts any user with role manager?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion.",
+    "material": "Test a manager from the invoice team, a manager from another team and a viewer from the invoice team. After each denied request verify the invoice fields remain unchanged."
+  }
+}

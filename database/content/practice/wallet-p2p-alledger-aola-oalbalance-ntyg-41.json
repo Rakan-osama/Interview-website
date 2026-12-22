@@ -1,0 +1,106 @@
+{
+  "v:01M8W8C0FJZ6FJXY4B6YRK5BTC": {
+    "mode": "written",
+    "prompt": "Describe a transaction for both competing writes.\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8W8C0FYYDZBSY1AZ6QXEX00": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• First send succeeds\n• Second send is denied\n• Ten units remain available\n• Only one complete journal and receiver credit\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction send(array &$wallet, array &$receiver, int $amount, array &$journal): bool\n{\n    if ($wallet['posted'] < $amount) { return false; }\n    $wallet['posted'] -= $amount;\n    $receiver['posted'] += $amount;\n    $journal[] = [-$amount, $amount];\n    return true;\n}\n$wallet = ['posted' => 100, 'holds' => 60];\n$receiver = ['posted' => 0];\n$journal = [];\n$first = send($wallet, $receiver, 30, $journal);\n$second = send($wallet, $receiver, 30, $journal);\necho json_encode([$first, $second, $wallet, $receiver, $journal]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Second send is denied\n• Ten units remain available\n• Only one complete journal and receiver credit",
+      "reasoning": "Stop spending money reserved by an active hold. Run two sequential 30-unit sends as a deterministic model of serialized requests. Check availability using both posted funds and current active holds. Verify the rejected send creates no additional balance or journal effect.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction send(array &$wallet, array &$receiver, int $amount, array &$journal): bool\n{\n    if ($wallet['posted'] < $amount) { return false; }\n    $wallet['posted'] -= $amount;\n    $receiver['posted'] += $amount;\n    $journal[] = [-$amount, $amount];\n    return true;\n}\n$wallet = ['posted' => 100, 'holds' => 60];\n$receiver = ['posted' => 0];\n$journal = [];\n$first = send($wallet, $receiver, 30, $journal);\n$second = send($wallet, $receiver, 30, $journal);\necho json_encode([$first, $second, $wallet, $receiver, $journal]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('First send succeeds', $first);\ncheckCase('Second send is denied', !$second);\ncheckCase('Ten units remain available', $wallet[\"posted\"] - $wallet[\"holds\"] === 10);\ncheckCase('Only one complete journal and receiver credit', $receiver[\"posted\"] === 30 && $journal === [[-30, 30]]);"
+    }
+  },
+  "v:01M936HZZRXSYH954S1CA4XRGS": {
+    "mode": "code",
+    "prompt": "Stop spending money reserved by an active hold.\nEdit the implementation of send() without changing its public inputs. Check these cases before submitting — First send succeeds · Only one complete journal and receiver credit.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404ZQMY5SB569YD6Q8WQV4": {
+    "mode": "written",
+    "prompt": "A wallet has 100 posted and 60 reserved. Can a new 50-unit purchase proceed?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": ""
+  },
+  "l:01M7K34R51X4362MENQ0TE03XC": {
+    "mode": "written",
+    "prompt": "How many 30-unit transfers fit a posted balance of 100 with holds of 60?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "v:01M8W8C0H8EW9BC3V6TFN1ZZHB": {
+    "mode": "written",
+    "prompt": "Write the balanced funding and transfer journals.\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8W8C0HG6NS2GT0J27S3ZZZ6": {
+    "mode": "written",
+    "prompt": "How would you test the balance projection independently from journal balance?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9404ZRGVZJEJ83855H88ZXE": {
+    "mode": "written",
+    "prompt": "A transfer sends 20 units from wallet A to wallet B. What relative changes should the wallet balances show?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": ""
+  },
+  "l:01M7K34R558P2QBZ06PVC9VC01": {
+    "mode": "written",
+    "prompt": "What postings follow settled funding of 100 and an internal transfer of 30 from A to B?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": "One currency, settled funds, no fees."
+  },
+  "v:01M8W8C0JMYVQVF4DQXBJY6JXZ": {
+    "mode": "written",
+    "prompt": "Describe independent accounting and business guards.\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8W8C0JXBG18XNVBVD3234ZB": {
+    "mode": "written",
+    "prompt": "Give a persisted-state test proving both controls.\nGive concrete fixture rows, the operation and the exact result that would expose a regression."
+  },
+  "v:01M9404ZSYBS9FZ854PBWGBV4S": {
+    "mode": "written",
+    "prompt": "A wallet has 80 available and two concurrent transfers each spend 60. What persisted outcome should the test expect?\nDescribe the starting state, the exact interleaving and the final observations that decide pass or fail.",
+    "material": ""
+  },
+  "l:01M7K34R5A34EGW1QXD4Q6WJ3A": {
+    "mode": "written",
+    "prompt": "Why can two balanced transfers of 70 overspend a balance of 100?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": "T1 and T2 both observe 100 and independently prepare balanced postings for 70."
+  },
+  "v:01M8W8C0M9KZYQRB2JSDZ1JX3G": {
+    "mode": "written",
+    "prompt": "Write the before/after balances and the transaction boundary.\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8W8C0MKXJA4QK8C6HR4ZP57": {
+    "mode": "written",
+    "prompt": "Which regression catches both double capture and improper release?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9404ZTNMYQXE0QMPP7W2JZP": {
+    "mode": "written",
+    "prompt": "Posted balance is 100 with a sole 30-unit hold. What are posted and available balances after full capture?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": ""
+  },
+  "l:01M7K34R5E7FKSTG7YVV77HAAA": {
+    "mode": "written",
+    "prompt": "What happens to posted 100, held 40 and available 60 after full capture?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": "The same verified capture for the 40-unit hold is delivered twice."
+  },
+  "v:01M8W8C0NXNHMRTH7V6A1XN7J0": {
+    "mode": "written",
+    "prompt": "Propose the operational outcomes for both insufficient and later sufficient funds.\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8W8C0P6GJJBD5P2SYE7YBW3": {
+    "mode": "written",
+    "prompt": "Name the assertions for a safe correction workflow.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9404ZVDBTKMJ9S21WYG3KT4": {
+    "mode": "written",
+    "prompt": "The original recipient has already spent funds from a transfer that must be corrected. Should the original ledger entry be deleted?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": ""
+  },
+  "l:01M7K34R5JM0JPYH75MNTP1TW2": {
+    "mode": "written",
+    "prompt": "Can support reverse the original 45 when B only has 15 available?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": "A transfers 45 to B, whose available balance is now 15."
+  }
+}

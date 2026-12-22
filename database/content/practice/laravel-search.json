@@ -1,0 +1,42 @@
+{
+  "v:01M8W5ZV3QYYJF91Y08X3F8W3F": {
+    "mode": "written",
+    "prompt": "Plan a rebuild that does not lose writes during the switch.\nCompare search results with the authoritative record after a recent update or deletion."
+  },
+  "v:01M8W5ZV3VE3HCBC05HQZB1A6R": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write a PHPUnit test using the search harness. seedIndexed(42) adds one listing. pauseIndex(), delist(42), resumeAndDrain(), rawIds() and visibleIds() control and inspect indexing. Check both views during the backlog and after replay. Explain what a failure would reveal.",
+    "material": "",
+    "starter": "<?php\nfinal class RegressionTest extends SearchTestCase\n{\n    public function test_contract(): void\n    {\n        // Arrange, act and assert.\n    }\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nfinal class RegressionTest extends SearchTestCase\n{\n    public function test_contract(): void\n    {\n        $this->seedIndexed(42);\n        $this->pauseIndex();\n        try {\n            $this->delist(42);\n            self::assertContains(42, $this->rawIds());\n            self::assertNotContains(42, $this->visibleIds());\n        } finally {\n            $this->resumeAndDrain();\n        }\n        self::assertNotContains(42, $this->rawIds());\n        self::assertNotContains(42, $this->visibleIds());\n    }\n}",
+      "direct": "The stale hit confirms the test exercised lag. Visible results must already respect the delisting before the raw index catches up.",
+      "reasoning": "Pause index updates, delist a product, and exercise search while its index entry remains. Assert the intended visibility policy, then resume and verify the index catches up."
+    }
+  },
+  "v:01M9404YDTDYX3Q23YA2F65R76": {
+    "mode": "written",
+    "prompt": "The database commits a new title at 10:00:00 and search shows it at 10:00:04. What should a freshness test record?\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct.",
+    "material": ""
+  },
+  "l:01M7K34QT28GJBK12C456ZFHRP": {
+    "mode": "written",
+    "prompt": "Why does SQL show Cotton Tote while search still returns Canvas Tote?\nCompare search results with the authoritative record after a recent update or deletion.",
+    "material": "Delay indexing of an updated title, then unpublish the corresponding product. Exercise search retrieval before and after the indexing worker catches up."
+  },
+  "v:01M8WET3NWAJBX3X5AYY8SSKF3": {
+    "mode": "written",
+    "prompt": "Describe how the catalog should handle updates, deletions, and a temporarily delayed search queue.\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "v:01M8WET3PAQWAJ9TJHC5P1Y6D7": {
+    "mode": "written",
+    "prompt": "Give a fixture proving the publish rule during and after a stale Scout result.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "l:01M8WESVVKEH6RFT3EN8QM947H": {
+    "mode": "written",
+    "prompt": "Can checkout trust a search result showing a product as available after SQL has unpublished it?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": "Pause the index worker, unpublish a visible product, then try search, product detail and checkout. Resume worker and compare the applied revision."
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "v:01M8W4ZFAM7MZTHQG86FM8SQNM": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write a Laravel feature test with RefreshDatabase. GET /organizations/{id}/paid returns a JSON array of invoice IDs. Use Invoice::factory(), organization_id and paid. Include both an unpaid invoice and a paid invoice from another organization. Check the exact IDs. Explain which defect the checks detect.",
+    "material": "",
+    "starter": "<?php\nuse Illuminate\\Foundation\\Testing\\RefreshDatabase;\n\nfinal class RegressionTest extends TestCase\n{\n    use RefreshDatabase;\n\n    public function test_paid_invoices_are_scoped(): void\n    {\n        // Arrange, act and assert.\n    }\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nuse Illuminate\\Foundation\\Testing\\RefreshDatabase;\n\nfinal class RegressionTest extends TestCase\n{\n    use RefreshDatabase;\n\n    public function test_paid_invoices_are_scoped(): void\n    {\n        $a = Organization::factory()->create();\n        $b = Organization::factory()->create();\n        $paid = Invoice::factory()->create(['organization_id' => $a->id, 'paid' => true]);\n        Invoice::factory()->create(['organization_id' => $a->id, 'paid' => false]);\n        Invoice::factory()->create(['organization_id' => $b->id, 'paid' => true]);\n        \n        $this->getJson(\"/organizations/{$a->id}/paid\")\n            ->assertOk()->assertExactJson([$paid->id]);\n    }\n}",
+      "direct": "Place the method and trait in a Laravel test class with model imports and a test-local cache. Explicit IDs catch a result from the wrong organization even if the count is correct.",
+      "reasoning": "Create two invoices in the same organization with explicit paid and unpaid states, plus a paid invoice in another organization. Reset storage per test and assert exact matching identity."
+    }
+  },
+  "v:01M8W4ZFAZ0BSF93ANB4XC0HN3": {
+    "mode": "written",
+    "prompt": "Explain why database reset did not eliminate the Redis interference.\nName the records created by each test and how to detect dependence on execution order."
+  },
+  "v:01M9404XHGZFXAVFKKXV21AMTP": {
+    "mode": "written",
+    "prompt": "Another test creates an active project for a different organization. What assertion should the visible-projects test use?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "l:01M7K34QNWZ75NR6QGBSB08YB2": {
+    "mode": "written",
+    "prompt": "Why can a correctly written factory still participate in a flaky suite?\nName the records created by each test and how to detect dependence on execution order.",
+    "material": "Run tests A and B in both orders using an isolated database. Have B create one active and one inactive record in its own scope, then assert its result."
+  },
+  "v:01M8WEMKW9J4TN7EDZ30ZP3KC6": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write a Laravel feature test for POST /tickets/{id}/archive. Use RefreshDatabase and factories. The owner gets a redirect and archived becomes true. A user from another tenant gets 403 and archived stays false. Use tenant_id and owner_id. Explain which defect the checks detect.",
+    "material": "",
+    "starter": "<?php\nuse Illuminate\\Foundation\\Testing\\RefreshDatabase;\n\nfinal class RegressionTest extends TestCase\n{\n    use RefreshDatabase;\n\n    public function test_ticket_archive_is_authorized(): void\n    {\n        // Arrange, act and assert.\n    }\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nuse Illuminate\\Foundation\\Testing\\RefreshDatabase;\n\nfinal class RegressionTest extends TestCase\n{\n    use RefreshDatabase;\n\n    public function test_ticket_archive_is_authorized(): void\n    {\n        $owner = User::factory()->create();\n        $other = User::factory()->create();\n        self::assertNotSame($owner->tenant_id, $other->tenant_id);\n        $ticket = Ticket::factory()->create([\n            'owner_id' => $owner->id, 'tenant_id' => $owner->tenant_id, 'archived' => false,\n        ]);\n        $url = \"/tickets/{$ticket->id}/archive\";\n        $this->actingAs($other)->post($url)->assertForbidden();\n        $this->assertDatabaseHas('tickets', ['id' => $ticket->id, 'archived' => false]);\n        $this->actingAs($owner)->post($url)->assertRedirect();\n        $this->assertDatabaseHas('tickets', ['id' => $ticket->id, 'archived' => true]);\n    }\n}",
+      "direct": "Use factories that create separate tenants. A redirect alone does not establish that the ticket changed, and a 403 alone cannot rule out an unauthorized write.",
+      "reasoning": "Create a known unarchived ticket associated with one tenant, then act as its authorized member and assert that ticket is archived. For a separate isolated fixture, act as another tenant and assert the expected denial and unchanged target record."
+    }
+  },
+  "v:01M8WEMKWEAAX0TJP0K2VX6FB8": {
+    "mode": "written",
+    "prompt": "Describe a check that detects suite-order dependence in archive tests.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "l:01M8WEMEK77MVJZXQYM3BBS1ZP": {
+    "mode": "written",
+    "prompt": "Why is a 200 response and a total count of one insufficient?\nExplain the cause and its observable consequence. Use a concrete counterexample to show why the distinction matters.",
+    "material": "Create an invoice, an allowed editor and a forbidden actor. Update the exact invoice and verify fields, then try the forbidden path and reload the same record."
+  },
+  "l:supplemental:laravel-seeders-and-factories": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write a Laravel test with RefreshDatabase. InvoiceStateSeeder creates draft and paid states in invoice_states. Seed twice, then use Invoice::factory() to build one invoice for each state. Check isPaid() and explain why the test stays independent of order. Explain the failure each check guards against.",
+    "material": "",
+    "starter": "<?php\nfinal class RegressionTest extends TestCase\n{\n    use Illuminate\\Foundation\\Testing\\RefreshDatabase;\n\n    public function test_contract(): void\n    {\n        // Arrange, act and assert.\n    }\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nfinal class RegressionTest extends TestCase\n{\n    use Illuminate\\Foundation\\Testing\\RefreshDatabase;\n\n    public function test_contract(): void\n    {\n        $this->seed(InvoiceStateSeeder::class);\n        $this->seed(InvoiceStateSeeder::class);\n        $this->assertDatabaseCount('invoice_states', 2);\n        foreach (['draft' => false, 'paid' => true] as $state => $expected) {\n            $invoice = Invoice::factory()->create(['state' => $state]);\n            self::assertSame($expected, $invoice->fresh()->isPaid());\n        }\n    }\n}",
+      "direct": "The seeder must be idempotent. Each invoice belongs to this test and the database is reset for the next run.",
+      "reasoning": "Seed stable reference values on the isolated testing database and use factories inside the test for its actor, invoice and relationship data."
+    }
+  }
+}

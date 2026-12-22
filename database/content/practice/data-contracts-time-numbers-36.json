@@ -1,0 +1,181 @@
+{
+  "v:01M8W7QD7HKFV15KR31J22GCVK": {
+    "mode": "written",
+    "prompt": "Write the input contract for the three patch states.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8W7QD7QB5G7THTEFS49N5BQ": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Omitted field preserves existing value\n• Explicit null clears value\n• Provided nickname replaces value\n• Empty string remains distinct in this fixture\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction updateNickname(?string $current, array $patch): ?string\n{\n    return $patch['nickname'] ?? $current;\n}\n$current = 'Nour';\necho json_encode([updateNickname($current, []), updateNickname($current, ['nickname' => null])]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Explicit null clears value",
+      "reasoning": "Repair a contact preference patch so explicitly clearing the nickname works. Run a patch with no field and another with an explicit null. Use a key presence check before choosing between the stored and requested value. Verify both clearing and replacing the value, plus the stated handling of an empty string.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction updateNickname(?string $current, array $patch): ?string\n{\n    return $patch['nickname'] ?? $current;\n}\n$current = 'Nour';\necho json_encode([updateNickname($current, []), updateNickname($current, ['nickname' => null])]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Omitted field preserves existing value', updateNickname($current, []) === \"Nour\");\ncheckCase('Explicit null clears value', updateNickname($current, [\"nickname\" => null]) === null);\ncheckCase('Provided nickname replaces value', updateNickname($current, [\"nickname\" => \"Sam\"]) === \"Sam\");\ncheckCase('Empty string remains distinct in this fixture', updateNickname($current, [\"nickname\" => \"\"]) === \"\");"
+    }
+  },
+  "v:01M936HZVRG8RNTR602N7NPWBK": {
+    "mode": "code",
+    "prompt": "Repair a contact preference patch so explicitly clearing the nickname works.\nEdit the implementation of updateNickname() without changing its public inputs. Check these cases before submitting — Omitted field preserves existing value · Empty string remains distinct in this fixture.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404Z8PNECNM7SK97S7SFMY": {
+    "mode": "written",
+    "prompt": "A profile starts with nickname Sam. What should omitted nickname and nickname set to null do in separate PATCH requests?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "l:01M7K34R2A8NW5MGQBPZAFRXDR": {
+    "mode": "written",
+    "prompt": "Why does the null-coalescing operator prevent a user from clearing a nickname?\nExplain the cause and its observable consequence. Use a concrete counterexample to show why the distinction matters."
+  },
+  "v:01M8W7QD8EMGEJ9Z2TMR4XVMWK": {
+    "mode": "written",
+    "prompt": "Plan implementation order and fallback for the event change.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8W7QD8KFN1ZK524M7W673A1": {
+    "mode": "written",
+    "prompt": "Give a release check that demonstrates semantic correctness.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M9404Z9DXFWG26YHD3EFYEXT": {
+    "mode": "written",
+    "prompt": "A rolling deployment adds currency to an event. The old reader accepts unknown fields. Must the producer remove the existing amount field?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": ""
+  },
+  "l:01M7K34R2DTFXYZ0F76JGS8WXG": {
+    "mode": "written",
+    "prompt": "Can the producer emit USD as soon as the old consumer confirms it ignores unknown fields?\nGive your decision first. Cite the fact that determines it and describe one change that would alter your answer.",
+    "material": "Version 1 assumes EUR. Version 2 adds a currency field. Old readers ignore unknown fields. The queue retains messages for three days."
+  },
+  "v:01M8W7QD9B4EN932YMFZJF519X": {
+    "mode": "written",
+    "prompt": "Describe how to store and compute the two kinds of deadline.\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "v:01M8W7QD9G47RJPJ9YDWEWMV6S": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Next local day chosen\n• Remains at local 9 a.m.\n• Actual elapsed interval is 23 hours\n• Ordinary days stay at the same hour\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction nextReminder(DateTimeImmutable $local): DateTimeImmutable\n{\n    return $local->setTimestamp($local->getTimestamp() + 86400);\n}\n$zone = new DateTimeZone('America/New_York');\n$start = new DateTimeImmutable('2025-03-08 09:00:00', $zone);\n$next = nextReminder($start);\n$normal = nextReminder(new DateTimeImmutable('2025-03-12 09:00:00', $zone));\necho $next->format('Y-m-d H:i T'), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Remains at local 9 a.m.\n• Actual elapsed interval is 23 hours",
+      "reasoning": "Keep a daily reminder at 9 a.m. local time across a spring clock change. Run a reminder starting March 8 in New York. Advance one local calendar day rather than adding 86,400 seconds to the instant. Verify the resulting local hour and the 23-hour elapsed gap for this fixture.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction nextReminder(DateTimeImmutable $local): DateTimeImmutable\n{\n    return $local->setTimestamp($local->getTimestamp() + 86400);\n}\n$zone = new DateTimeZone('America/New_York');\n$start = new DateTimeImmutable('2025-03-08 09:00:00', $zone);\n$next = nextReminder($start);\n$normal = nextReminder(new DateTimeImmutable('2025-03-12 09:00:00', $zone));\necho $next->format('Y-m-d H:i T'), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Next local day chosen', $next->format(\"Y-m-d\") === \"2025-03-09\");\ncheckCase('Remains at local 9 a.m.', $next->format(\"H:i\") === \"09:00\");\ncheckCase('Actual elapsed interval is 23 hours', $next->getTimestamp() - $start->getTimestamp() === 82800);\ncheckCase('Ordinary days stay at the same hour', $normal->format(\"Y-m-d H:i\") === \"2025-03-13 09:00\");"
+    }
+  },
+  "v:01M936HZW7XV7MXP0FEADJ2ZK0": {
+    "mode": "code",
+    "prompt": "Keep a daily reminder at 9 a.m. local time across a spring clock change.\nEdit the implementation of nextReminder() without changing its public inputs. Check these cases before submitting — Next local day chosen · Ordinary days stay at the same hour.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404ZA5F04CADDV0MFTJT5J": {
+    "mode": "written",
+    "prompt": "A daily reminder is configured for 09:00 in Europe/Berlin. What local time should it run after the spring clock change?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided.",
+    "material": ""
+  },
+  "l:01M7K34R2GZ4B9FDN1EAJQ0C16": {
+    "mode": "written",
+    "prompt": "Why does a fixed 24-hour increment move a reminder away from 09:00?\nExplain the cause and its observable consequence. Use a concrete counterexample to show why the distinction matters."
+  },
+  "v:01M8W7QDA54DEKT134KM845NXZ": {
+    "mode": "written",
+    "prompt": "State the rounding contract and how you represent amounts.\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8W7QDA9914JX1Z5K35J7NPM": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Odd item fractions cancel before invoice rounding\n• Odd invoice total rounds up\n• Even invoice total is exact\n• Empty invoice gives zero\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction discountHalf(array $lineCents): int\n{\n    return array_sum(array_map(fn (int $cents): int => intdiv($cents + 1, 2), $lineCents));\n}\necho discountHalf([101, 101]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Odd item fractions cancel before invoice rounding",
+      "reasoning": "Calculate a 50% invoice discount with one final round-half-up step. Run two lines costing 101 cents each. Sum the cents, then round half of the total once. Verify the midpoint, empty input, and an even total.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction discountHalf(array $lineCents): int\n{\n    return array_sum(array_map(fn (int $cents): int => intdiv($cents + 1, 2), $lineCents));\n}\necho discountHalf([101, 101]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Odd item fractions cancel before invoice rounding', discountHalf([101, 101]) === 101);\ncheckCase('Odd invoice total rounds up', discountHalf([101]) === 51);\ncheckCase('Even invoice total is exact', discountHalf([100, 200]) === 150);\ncheckCase('Empty invoice gives zero', discountHalf([]) === 0);"
+    }
+  },
+  "v:01M936HZWPRQ1M62A2B2D62JKR": {
+    "mode": "code",
+    "prompt": "Calculate a 50% invoice discount with one final round-half-up step.\nEdit the implementation of discountHalf() without changing its public inputs. Check these cases before submitting — Odd item fractions cancel before invoice rounding · Empty invoice gives zero.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404ZAWYSEHPN28B92N7DAB": {
+    "mode": "written",
+    "prompt": "The invoice discount is 50% of 5 cents and the contract rounds the discount half up once. How many cents are discounted?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation.",
+    "material": ""
+  },
+  "l:01M7K34R2KH7QQZFYVRSZJAC4Q": {
+    "mode": "written",
+    "prompt": "Why do two lines of 101 cents produce different totals when rounded separately?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8W7QDB0M76EW4YG31TSE5ZF": {
+    "mode": "written",
+    "prompt": "Explain the read path from transport bytes to a typed event.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W7QDB4EKBPVTSGFHG3FCSN": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Valid object allows zero inventory\n• String quantity is invalid\n• Wrong root and malformed inputs fail\n• Missing, negative, or empty values fail\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction validUpdate(string $json): bool\n{\n    try {\n        $value = json_decode($json, false, 16, JSON_THROW_ON_ERROR);\n    } catch (JsonException) {\n        return false;\n    }\n    return true;\n}\necho validUpdate('{\"sku\":\"tea\",\"quantity\":\"3\"}') ? 'accepted' : 'rejected', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• String quantity is invalid\n• Wrong root and malformed inputs fail\n• Missing, negative, or empty values fail",
+      "reasoning": "Reject decoded JSON that violates the inventory update shape. Run the input with a string quantity and with a proper integer quantity. Validate object type and each required field before accepting. Verify an array and a negative quantity are rejected.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction validUpdate(string $json): bool\n{\n    try {\n        $value = json_decode($json, false, 16, JSON_THROW_ON_ERROR);\n    } catch (JsonException) {\n        return false;\n    }\n    return true;\n}\necho validUpdate('{\"sku\":\"tea\",\"quantity\":\"3\"}') ? 'accepted' : 'rejected', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Valid object allows zero inventory', validUpdate('{\"sku\":\"tea\",\"quantity\":0}'));\ncheckCase('String quantity is invalid', !validUpdate('{\"sku\":\"tea\",\"quantity\":\"3\"}'));\ncheckCase('Wrong root and malformed inputs fail', !validUpdate(\"[]\") && !validUpdate(\"{\"));\ncheckCase('Missing, negative, or empty values fail', !validUpdate('{\"sku\":\"tea\"}') && !validUpdate('{\"sku\":\"tea\",\"quantity\":-1}') && !validUpdate('{\"sku\":\"\",\"quantity\":1}'));"
+    }
+  },
+  "v:01M936HZX41EYP4J3N8J59BFCP": {
+    "mode": "code",
+    "prompt": "Reject decoded JSON that violates the inventory update shape.\nEdit the implementation of validUpdate() without changing its public inputs. Check these cases before submitting — Valid object allows zero inventory · Missing, negative, or empty values fail.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404ZBMSHNQD1GPD9B84FYV": {
+    "mode": "written",
+    "prompt": "The decoded inventory event has quantity equal to the JSON string \"3\". The contract requires an integer. What should happen before writing it?\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome.",
+    "material": ""
+  },
+  "l:01M7K34R2PNJZN0R31C1FBCGE1": {
+    "mode": "written",
+    "prompt": "Should a payload with quantity '3' be accepted if the documented type is an integer?\nState the workload assumption and the measurement you would compare before and after the change."
+  },
+  "v:01M94CSMG2VM1NNBSFC55RSAV3": {
+    "mode": "written",
+    "prompt": "An accepted quote converts USD to EUR and charges a fee in EUR. Which amounts, units, rate direction and rounding policy must be retained to reproduce the outcome after rates change?",
+    "material": ""
+  },
+  "v:01M94CSMG9VB3R4D038N2Y3Q9M": {
+    "mode": "written",
+    "prompt": "Convert USD 100.00 at 9/10 EUR per USD with a fee of 100 EUR cents. Both currencies have two decimals. Show the net in EUR cents and identify the fields needed to replay the quote.",
+    "material": ""
+  },
+  "v:01M94DYEE6Q469KKQBB8SJRAGN": {
+    "mode": "written",
+    "prompt": "Calculate the gross conversion and net payout in EUR minor units. Show the rate direction and explain exactly when the destination fee applies.",
+    "material": "USD 25.00 converts at 4/5 EUR per USD. Both currencies use two decimal places here. The destination fee is 30 EUR cents."
+  },
+  "v:01M94DYEEGCP2YN2AA9007F5GZ": {
+    "mode": "written",
+    "prompt": "How would you independently check the conversion and fee deduction? Show both expected amounts in EUR cents and a failure that applying the fee in USD would cause.",
+    "material": "USD 25.00 converts at 4/5 EUR per USD. Both currencies use two decimal places here. The destination fee is 30 EUR cents."
+  },
+  "v:01M9PMBAHXAPW7J3DR43P37MPA": {
+    "mode": "written",
+    "prompt": "Calculate gross and net proceeds in EUR cents. Where is the fee applied?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "v:01M9PMBAHZ6Y4TN2QQVP7BNM94": {
+    "mode": "written",
+    "prompt": "The fee changes to 30 USD cents before conversion at 4/5 EUR per USD. What settles from USD 25?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "l:01M94CSFJZEBC8TZE0GA28RZ8M": {
+    "mode": "written",
+    "prompt": "A 100.00 USD quote converts at 0.90 EUR per USD. What net amount arrives after a 1.00 EUR fee?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": "Source amount 10,000 USD cents ? 90 ? 100 gives 9,000 EUR cents. Destination fee is 100 EUR cents."
+  }
+}

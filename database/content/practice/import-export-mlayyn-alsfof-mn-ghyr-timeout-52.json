@@ -1,0 +1,101 @@
+{
+  "v:01M8W9RAKS196QRR4GTV77FJE4": {
+    "mode": "written",
+    "prompt": "Outline ingestion from upload to resume-aware processing.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8W9RAKYZHZNFND54S53F1SJ": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Quoted comma parsed as a value\n• Ordinary row stays correct\n• Escaped quotes preserve intended text\n• No extra record at EOF\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction csvRows($stream): iterable\n{\n    while (($line = fgets($stream)) !== false) {\n        yield explode(',', rtrim($line, \"\\r\\n\"));\n    }\n}\n$stream = fopen('php://temp', 'w+');\nfwrite($stream, \"12,\\\"North, Ltd.\\\"\\n14,South\\n15,\\\"A \\\"\\\"quoted\\\"\\\" name\\\"\\n\");\nrewind($stream);\n$rows = iterator_to_array(csvRows($stream), false);\nfclose($stream);\necho json_encode($rows), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Quoted comma parsed as a value\n• Escaped quotes preserve intended text",
+      "reasoning": "Stream quoted CSV fields instead of splitting each line on commas. Run the fixture with a quoted comma in a product name. Use PHP’s CSV record parser on the existing stream. Run the checks for quoted values, an ordinary row, and end of file.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction csvRows($stream): iterable\n{\n    while (($line = fgets($stream)) !== false) {\n        yield explode(',', rtrim($line, \"\\r\\n\"));\n    }\n}\n$stream = fopen('php://temp', 'w+');\nfwrite($stream, \"12,\\\"North, Ltd.\\\"\\n14,South\\n15,\\\"A \\\"\\\"quoted\\\"\\\" name\\\"\\n\");\nrewind($stream);\n$rows = iterator_to_array(csvRows($stream), false);\nfclose($stream);\necho json_encode($rows), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Quoted comma parsed as a value', $rows[0] === [\"12\", \"North, Ltd.\"]);\ncheckCase('Ordinary row stays correct', $rows[1] === [\"14\", \"South\"]);\ncheckCase('Escaped quotes preserve intended text', $rows[2] === [\"15\", \"A \\\"quoted\\\" name\"]);\ncheckCase('No extra record at EOF', count($rows) === 3);"
+    }
+  },
+  "v:01M936J06H3F1G5BQKF59GM804": {
+    "mode": "code",
+    "prompt": "Stream quoted CSV fields instead of splitting each line on commas.\nEdit the implementation of csvRows() without changing its public inputs. Check these cases before submitting — Quoted comma parsed as a value · No extra record at EOF.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M94050ZRK6V68J1G683SH1F5": {
+    "mode": "written",
+    "prompt": "The row contains 7,\"Cairo, Egypt\",active. How many fields should the CSV reader emit?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "l:01M7K34RF7Q3TW82SRVEVQFEFX": {
+    "mode": "written",
+    "prompt": "Why does a generator around fgets and explode still mishandle CSV?\nExplain the cause and its observable consequence. Use a concrete counterexample to show why the distinction matters."
+  },
+  "v:01M8W9RAMFPM2FCPRN2FSVNRSX": {
+    "mode": "written",
+    "prompt": "Describe row uniqueness and checkpoint consistency together.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8W9RAMKRA1RCAC1Z57T87K1": {
+    "mode": "written",
+    "prompt": "Give a two-case crash regression plan.\nDescribe the starting state, the exact interleaving and the final observations that decide pass or fail."
+  },
+  "v:01M940510DB6Y54896N03F3RKS": {
+    "mode": "written",
+    "prompt": "A worker commits chunk 3 and crashes before acknowledging it. On redelivery, what must happen to rows from chunk 3?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "l:01M7K34RFBS783BSW4GAQ2S51X": {
+    "mode": "written",
+    "prompt": "The retry sees a completed chunk with 80 accepted and 20 rejected. What should it add to the counters?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": "Commit F14 rows 101 through 200, then terminate the worker before acknowledgment. Redeliver while another worker also attempts the chunk."
+  },
+  "v:01M8W9RAN3QHFDREMJ9MPAJ4JF": {
+    "mode": "written",
+    "prompt": "Describe the cancellation and optional compensation contracts separately.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8W9RAN6WF05D49B4FSKXSK5": {
+    "mode": "written",
+    "prompt": "Give tests for both no-work and already-committed cancellation cases.\nGive concrete fixture rows, the operation and the exact result that would expose a regression."
+  },
+  "v:01M94051120DSYWHDCK5VHQ6W5": {
+    "mode": "written",
+    "prompt": "An import has published 300 rows when canceled. What should its summary report?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "l:01M7K34RFG46CADY0KZXX2Z95T": {
+    "mode": "written",
+    "prompt": "How do you handle a row someone edited after the import?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": "300 rows committed and 50 in flight. Cancellation prevents workers from starting additional chunks. The in-flight transaction completes successfully."
+  },
+  "v:01M8W9RANRS00YY1WFPZ3R72GV": {
+    "mode": "written",
+    "prompt": "Write the staging, validation, publish, and rollback sequence.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8W9RANWBDAB0E4Q5CQ0JG3W": {
+    "mode": "written",
+    "prompt": "Which test verifies partial staging stays private?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M940511PNWM1Z71ZG8KEGGFB": {
+    "mode": "written",
+    "prompt": "The replacement catalog has loaded only 80% of expected records. Which catalog should customer queries still see?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "l:01M7K34RFM1R7Y0HE9PWTDTM23": {
+    "mode": "written",
+    "prompt": "When a late chunk in G13 fails validation, what can customers read?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": "Start G13 while G12 is active. Fail a late validation step, then repeat with complete valid input and switch the pointer. Hold a reader pinned to G12 during the switch."
+  },
+  "v:01M8W9RAP8GEKGGE4D65HVVWRP": {
+    "mode": "written",
+    "prompt": "Write the security and consistency boundaries for export.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W9RAPBFDMB87SAA3NH3WWA": {
+    "mode": "written",
+    "prompt": "Give a test sequence for data drift, expiry, and cell interpretation.\nIdentify the actor and resource, the attempted action, the observable response and any state change that must be ruled out."
+  },
+  "v:01M940512B77V2HK7H7DXY5E7E": {
+    "mode": "written",
+    "prompt": "A tenant export is ready but its download link has expired. What should a retry do?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "l:01M7K34RFR28EERY2RKF47D6BG": {
+    "mode": "written",
+    "prompt": "What happens if a label changes while a snapshot export is waiting for a worker?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided.",
+    "material": "Approve a tenant export, modify a label, then run the worker. Check the original label, literal text rendering, access from a different tenant, and access after the 12-hour expiry."
+  }
+}

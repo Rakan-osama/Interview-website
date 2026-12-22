@@ -23,7 +23,7 @@
         }
         sheet.querySelector('progress').value = list.length - counts.Unanswered;
         sheet.querySelector('[data-counts]').textContent = [
-            list.length+' questions', (list.length-counts.Unanswered)+' answered',
+            list.length+(list.length === 1 ? ' question' : ' questions'), (list.length-counts.Unanswered)+' answered',
             counts.Unanswered+' remaining', counts.Correct+' correct',
             counts['Needs review']+' to review', drafts+' drafts',
         ].join(' · ');
@@ -142,12 +142,15 @@
                 card.dataset.draft = action==='draft'?'1':'0';
                 if (action==='submit') card.dataset.state = 'Answered';
             }
+            if (!single && (choice || action === 'submit')) {
+                card.dispatchEvent(new CustomEvent('practice-submitted', {bubbles:true}));
+            }
             if (result.feedback) {
                 card.querySelector('[data-feedback]').innerHTML = result.feedback;
                 card.querySelector('[data-retry]').hidden = false;
             }
             message.textContent = choice ? (result.correct?'Correct':'Incorrect') :
-                (action==='draft'?'Draft saved.':'Answer saved. Compare below.');
+                (action==='draft'?'Draft saved.':'Answer saved. Open the professional answer to compare.');
             update();
         } catch (error) {
             if (choice) form.querySelector('fieldset').disabled = false;

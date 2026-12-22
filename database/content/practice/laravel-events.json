@@ -1,0 +1,33 @@
+{
+  "v:01M8W4G913QXFD6E1YJVVMVNZR": {
+    "mode": "written",
+    "prompt": "Design scoped notification delivery for a shipment.\nShow the channel identifier, the principal requesting it and the expected result for an unrelated account."
+  },
+  "v:01M8W4G916AV0SWMMK2AWVVSVR": {
+    "mode": "written",
+    "prompt": "Give a positive and negative regression for the channel.\nIdentify the actor and resource, the attempted action, the observable response and any state change that must be ruled out."
+  },
+  "v:01M9404X2MGY0MV39K1YYS387V": {
+    "mode": "written",
+    "prompt": "An authenticated user in workspace 8 requests updates for workspace 7. What should channel authorization return?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "l:01M7K34QKYAYPWKH818W74ZKHP": {
+    "mode": "written",
+    "prompt": "Which fields should a subscribed reader receive when dispatch notes are internal?\nShow the channel identifier, the principal requesting it and the expected result for an unrelated account.",
+    "material": "Test allowed and forbidden subscriptions to the canonical delivery channel. Capture one event payload and test the chosen behavior after the reader loses access."
+  },
+  "v:01M8WET33ZP0AJFJ85RTKEZN6Y": {
+    "mode": "written",
+    "prompt": "Describe the dispatch boundary and private channel decision for committed shipments.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8WET38K6N2NC0B5Q512R1R5": {
+    "mode": "written",
+    "prompt": "Which tests distinguish transaction correctness from subscriber authorization?\nIdentify the actor and resource, the attempted action, the observable response and any state change that must be ruled out."
+  },
+  "l:01M8WESVNEY43MPMT6N9HQTRTJ": {
+    "mode": "written",
+    "prompt": "What should happen when the invoice transaction rolls back after preparing an event?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": "Exercise rollback and commit with an event observation point. For the durable version, simulate process termination immediately after commit and inspect pending intents on the next poll."
+  }
+}

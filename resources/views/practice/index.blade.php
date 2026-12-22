@@ -7,7 +7,8 @@
         @forelse ($questions as $question)
             <li class="py-2">
                 <a href="{{ route('practice.show', [$track->slug, $lesson->slug, $question->variants->first()]) }}">{{ $question->title }}</a>
-                <span class="text-body-secondary small">{{ $question->type->label() }}</span>
+                @php($first = $question->variants->first()->setRelation('question', $question))
+                <span class="text-body-secondary small">{{ \App\Support\PracticePresentation::card($track, $lesson, $first)['type'] }}</span>
                 @foreach ($question->variants->skip(1) as $variant)
                     <a class="ms-2 small" href="{{ route('practice.show', [$track->slug, $lesson->slug, $variant]) }}">{{ data_get($variant->details, 'title', 'Variation '.($loop->iteration + 1)) }}</a>
                 @endforeach

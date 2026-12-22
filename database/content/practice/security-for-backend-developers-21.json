@@ -1,0 +1,122 @@
+{
+  "v:01M8W5FQHY27F52C2WWTAKB6QY": {
+    "mode": "written",
+    "prompt": "Propose application and infrastructure controls for known supplier URLs.\nState when an import destination is accepted and what should happen if the destination changes during retrieval."
+  },
+  "v:01M8W5FQJD0B3W589QZ42XRSY8": {
+    "mode": "written",
+    "prompt": "Write the acceptance matrix for the importer.\nState when an import destination is accepted and what should happen if the destination changes during retrieval."
+  },
+  "v:01M9404XXF5PZZ2X6050N3WVVS": {
+    "mode": "written",
+    "prompt": "A catalog import begins at an approved host and receives a redirect to an unapproved destination. What should the test assert?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "l:01M7K34QQQHJ06YHWCKWRD69ER": {
+    "mode": "written",
+    "prompt": "What should the importer test before attempting a network request for a partner feed?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": "Allowed feed: configured HTTPS partner endpoint.\nOther domain: unrelated.example.test.\nRedirects: disabled.\nTransport: recording fake in the acceptance test."
+  },
+  "v:01M8W5FQM7YR4B91PAHH32RM7Q": {
+    "mode": "written",
+    "prompt": "Sequence creation, rollout, verification, and revocation.\nSpecify the order of enabling the new credential, verifying consumers and retiring the old one."
+  },
+  "v:01M8W5FQMHWN0CKCDMAFJYDSCW": {
+    "mode": "written",
+    "prompt": "How can you prove worker reload occurred without printing credentials?\nSpecify the order of enabling the new credential, verifying consumers and retiring the old one."
+  },
+  "v:01M9404XY759R6WQWNEMG8AVA0": {
+    "mode": "written",
+    "prompt": "A worker loaded the old credential before rotation. What proves it can operate after the old credential is revoked?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": ""
+  },
+  "l:01M7K34QQTNA3S9C41N4JCDGR4": {
+    "mode": "written",
+    "prompt": "When should you revoke the old provider credential during a rotation with long-lived queue workers?\nSpecify the order of enabling the new credential, verifying consumers and retiring the old one.",
+    "material": "Provider allows two active keys. Web deployment reloads configuration.\nQueue workers read secrets at startup. Telemetry contains version IDs only."
+  },
+  "v:01M8W5FQP7D2Y81625CAFEAP17": {
+    "mode": "written",
+    "prompt": "Describe the conversion boundary and where checks live.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8W5FQPN57FV98KBYA61B031": {
+    "mode": "written",
+    "prompt": "What should the conversion test observe besides success?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "v:01M9404XZ17845XW6WNFT41W5H": {
+    "mode": "written",
+    "prompt": "A thumbnail request contains a user-provided filename. Which test observation shows the image library received a data value rather than a command?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch.",
+    "material": ""
+  },
+  "l:01M7K34QQXCP1HSZ5FMAHGKBPG": {
+    "mode": "written",
+    "prompt": "How should a thumbnail service accept a stored object and a requested width without involving shell parsing?\nDistinguish the fixed operation from the validated data passed to it."
+  },
+  "v:01M8W5FQR4NB7WJWYB1D77ASA3": {
+    "mode": "written",
+    "prompt": "Define the log event for the support workflow.\nName the fields needed for correlation and the sensitive values that must be excluded."
+  },
+  "v:01M8W5FQRE8EXNAVT7X50GSW3W": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Exact event schema\n• Useful outcome and request ID remain\n• Credential and contact absent\n• Future unknown field remains excluded\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction logEvent(array $request): array\n{\n    return $request;\n}\n$request = [\n    'request_id' => 'req-101', 'operation' => 'invoice.preview', 'outcome' => 'invalid',\n    'authorization' => 'FAKE_CREDENTIAL_ABC', 'contact' => 'example@example.test',\n    'extra' => ['new_secret_field' => 'FAKE_FUTURE_FIELD'],\n];\n$event = logEvent($request);\n$encoded = json_encode($event, JSON_THROW_ON_ERROR);\necho $encoded, PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Exact event schema\n• Credential and contact absent\n• Future unknown field remains excluded",
+      "reasoning": "Preserve useful request context while removing full request bodies from log output. Run the sample request with synthetic secret and contact markers. Construct the log from named safe fields rather than starting from the entire request. Verify the allowed fields still show the operation outcome and correlation ID.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction logEvent(array $request): array\n{\n    return $request;\n}\n$request = [\n    'request_id' => 'req-101', 'operation' => 'invoice.preview', 'outcome' => 'invalid',\n    'authorization' => 'FAKE_CREDENTIAL_ABC', 'contact' => 'example@example.test',\n    'extra' => ['new_secret_field' => 'FAKE_FUTURE_FIELD'],\n];\n$event = logEvent($request);\n$encoded = json_encode($event, JSON_THROW_ON_ERROR);\necho $encoded, PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Exact event schema', array_keys($event) === [\"request_id\", \"operation\", \"outcome\"]);\ncheckCase('Useful outcome and request ID remain', $event[\"outcome\"] === \"invalid\" && $event[\"request_id\"] === \"req-101\");\ncheckCase('Credential and contact absent', !str_contains($encoded, \"FAKE_CREDENTIAL_ABC\") && !str_contains($encoded, \"example@example.test\"));\ncheckCase('Future unknown field remains excluded', !str_contains($encoded, \"FAKE_FUTURE_FIELD\"));"
+    }
+  },
+  "v:01M936HZAK43QDP4W3KGJ0G8HX": {
+    "mode": "code",
+    "prompt": "Preserve useful request context while removing full request bodies from log output.\nEdit the implementation of logEvent() without changing its public inputs. Check these cases before submitting — Exact event schema · Future unknown field remains excluded.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404XZQVCYRZY2X2M57WWH6": {
+    "mode": "written",
+    "prompt": "A fixture submits a request containing a token. Which two log assertions should pass?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch.",
+    "material": ""
+  },
+  "l:01M7K34QR016MGM41JBP73125Y": {
+    "mode": "written",
+    "prompt": "How can an invoice preview log support debugging without exposing its full request body?\nName the fields needed for correlation and the sensitive values that must be excluded."
+  },
+  "v:01M8W5FQTCT5JT8PKAKHQPKSZ8": {
+    "mode": "written",
+    "prompt": "Define the parsing, validation, and mapping boundaries.\nShow which fields the application accepts and how malformed or unknown values are handled."
+  },
+  "v:01M8W5FQTPB3E5A140K6Q6NQSS": {
+    "mode": "written",
+    "prompt": "Give a positive case and two failures to test.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9404Y0FDT1YVQH6MRWXKDE5": {
+    "mode": "written",
+    "prompt": "A saved filter contains an unknown schema version. What should the decoder do before applying any filter?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "l:01M7K34QR3GTBYGAZJBVXAQF07": {
+    "mode": "written",
+    "prompt": "How should a service reconstruct a user's saved filter safely?\nShow which fields the application accepts and how malformed or unknown values are handled."
+  },
+  "v:01M8W5FQWKM5HY6Q1TGZJ6MD23": {
+    "mode": "written",
+    "prompt": "Draw the report flow and identify two priority controls.\nTrace the data across one trust boundary. Name the protected resource and the check that limits access."
+  },
+  "v:01M8W5FQWWRJYE8AB5S406FWAR": {
+    "mode": "written",
+    "prompt": "How should the model be checked after a product change?\nTrace the data across one trust boundary. Name the protected resource and the check that limits access."
+  },
+  "v:01M9404Y16T1Q56WFESBNG7K8F": {
+    "mode": "written",
+    "prompt": "A signed-in user from workspace B requests an export owned by A. What observable outcomes should the test check?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch.",
+    "material": ""
+  },
+  "l:01M7K34QR6DTSAV9EA5YYSETJJ": {
+    "mode": "written",
+    "prompt": "Which checks belong at export creation, worker execution and download?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion.",
+    "material": "Data flow: authorized request ? queued export scoped to workspace ? private object ? application download.\nRequire current export-admin access. Files expire after one day.\nReview cases: wrong workspace, role revoked while pending, expired file and sensitive audit payload."
+  }
+}

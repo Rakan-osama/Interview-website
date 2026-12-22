@@ -1,0 +1,82 @@
+{
+  "v:01M8W4NJ2H1QFV7ZFC4K7FSC6Y": {
+    "mode": "written",
+    "prompt": "Explain your approach if the team needs large downloads and immediate revocation on new requests.\nIdentify the resource owner, the storage location and the authorization decision at download time."
+  },
+  "v:01M8W4NJ2M2KDYC1KDPBDG8FB9": {
+    "mode": "written",
+    "prompt": "Describe the access regression test and evidence.\nIdentify the actor and resource, the attempted action, the observable response and any state change that must be ruled out."
+  },
+  "v:01M9404X905GVVYP63B91BZXC5": {
+    "mode": "written",
+    "prompt": "An agent loses document permission after requesting a download. What should happen at the next application-mediated download request?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": ""
+  },
+  "l:01M7K34QMQKVYNR6M9HS9CJDTM": {
+    "mode": "written",
+    "prompt": "Why does a one-hour storage URL conflict with immediately revocable document access?\nIdentify the resource owner, the storage location and the authorization decision at download time.",
+    "material": "Reviewer is authorized at 10:00. At 10:15 the assignment is removed.\nAt 10:16, the reviewer retries a previous download address."
+  },
+  "v:01M8W4NJ35HDBXVGF91HS9AWJD": {
+    "mode": "written",
+    "prompt": "Write a short acceptance checklist for this avatar endpoint.\nDistinguish acceptance of the incoming file from permission to serve it later."
+  },
+  "v:01M8W4NJ39B3JX50W08WDBRB63": {
+    "mode": "written",
+    "prompt": "Describe the regression case for a write after validation.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9404X9NB0HTNDJGWFJZWYC0": {
+    "mode": "written",
+    "prompt": "A file is called notes.pdf but its bytes are not a PDF. What acceptance result should the test expect?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch.",
+    "material": ""
+  },
+  "l:01M7K34QMTN08D5HYJWN4FAARQ": {
+    "mode": "written",
+    "prompt": "What tests distinguish upload validation from trusting a PDF filename?\nDistinguish acceptance of the incoming file from permission to serve it later.",
+    "material": "Expected successful upload: one readable PDF, at most 5 MiB, submitted by an allowed member.\nNegative cases: too large, invalid file contents and user outside the workspace."
+  },
+  "v:01M8W4NJ5MFGGRSG9HVAAXW7J2": {
+    "mode": "written",
+    "prompt": "Explain resource ownership for the worker operation.\nName the resource that must be released and the error the caller should observe after cleanup."
+  },
+  "v:01M8W4NJ5RRMRCN1Q6KRV7TKPV": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Successful export unchanged\n• Success releases stream\n• Validation error remains visible\n• Failure releases stream\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction exportRow($stream, string $row): string\n{\n    if ($row === '') {\n        throw new DomainException('row required');\n    }\n    fwrite($stream, $row);\n    rewind($stream);\n    $result = stream_get_contents($stream);\n    fclose($stream);\n    return $result;\n}\n$okStream = fopen('php://temp', 'w+');\n$badStream = fopen('php://temp', 'w+');\n$output = exportRow($okStream, 'item:7');\n$error = null;\ntry {\n    exportRow($badStream, '');\n} catch (DomainException $failure) {\n    $error = $failure->getMessage();\n}\necho json_encode([$output, $error, is_resource($okStream), is_resource($badStream)]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Failure releases stream",
+      "reasoning": "Close a temporary export stream even when encoding an item fails. Run successful export and failing export. Move the stream release to `finally` while keeping the encoding failure visible to the caller. Use the four checks to verify the success payload and both stream outcomes.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction exportRow($stream, string $row): string\n{\n    if ($row === '') {\n        throw new DomainException('row required');\n    }\n    fwrite($stream, $row);\n    rewind($stream);\n    $result = stream_get_contents($stream);\n    fclose($stream);\n    return $result;\n}\n$okStream = fopen('php://temp', 'w+');\n$badStream = fopen('php://temp', 'w+');\n$output = exportRow($okStream, 'item:7');\n$error = null;\ntry {\n    exportRow($badStream, '');\n} catch (DomainException $failure) {\n    $error = $failure->getMessage();\n}\necho json_encode([$output, $error, is_resource($okStream), is_resource($badStream)]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Successful export unchanged', $output === \"item:7\");\ncheckCase('Success releases stream', !is_resource($okStream));\ncheckCase('Validation error remains visible', $error === \"row required\");\ncheckCase('Failure releases stream', !is_resource($badStream));"
+    }
+  },
+  "v:01M936HZ7GREVA1RTF5FQAQBM3": {
+    "mode": "code",
+    "prompt": "Close a temporary export stream even when encoding an item fails.\nEdit the implementation of exportRow() without changing its public inputs. Check these cases before submitting — Successful export unchanged · Failure releases stream.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404XBPG91SESEM30Y4W35R": {
+    "mode": "written",
+    "prompt": "Encoding one export item throws. What two things should the test assert about cleanup and the caller’s error?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "l:01M7K34QN43YKHZ1126RA93WJ3": {
+    "mode": "written",
+    "prompt": "Where should fclose run if validation or encoding fails before export completes?\nName the resource that must be released and the error the caller should observe after cleanup."
+  },
+  "v:01M8WEMKSKHETDB252QY4D8J63": {
+    "mode": "written",
+    "prompt": "Design a private report download flow with short-lived URLs.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8WEMKSRZWAR5XNNKXDXTZJV": {
+    "mode": "written",
+    "prompt": "How do you verify authorized use, expiration, and cleanup with a test fixture?\nIdentify the actor and resource, the attempted action, the observable response and any state change that must be ruled out."
+  },
+  "l:01M8WEMEG5WA8PJXP88GYC4F1K": {
+    "mode": "written",
+    "prompt": "How would you replace a public invoice URL while keeping authorized downloads usable?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": "Current implementation stores an invoice on the public disk and returns its URL.\nRequested behavior: a workspace member can download their authorized invoice. The file must be inaccessible to other workspaces."
+  }
+}

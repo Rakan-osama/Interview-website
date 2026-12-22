@@ -1,0 +1,120 @@
+{
+  "v:01M8W26HW9EA2XNXQZ983FDFQQ": {
+    "mode": "written",
+    "prompt": "Explain where to record total request time versus handler-only time.\nList events in order, including what runs after the handler or an early response."
+  },
+  "v:01M8W26HWEBSAVMRR3A0K20J5F": {
+    "mode": "code",
+    "prompt": "Write one strict PHP assertion for the entire successful trace. The middleware labels are “Audit before”, “Audit after”, “Timing before”, “Timing after” and the endpoint records “handler”. Catch duplicate handler calls.",
+    "language": "php",
+    "starter": "// $trace is the recorded list of events.\nassert(/* check the full list */);",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nassert($trace === ['Audit before', 'Timing before', 'handler', 'Timing after', 'Audit after']);",
+      "direct": "Assert one handler event and compare the exact event order: Audit before, Timing before, handler, Timing after, Audit after.",
+      "commonMistake": null
+    }
+  },
+  "v:01M93Z7E9ANCQRMF0YXHAGFQWW": {
+    "mode": "code",
+    "prompt": "Run the request through both middleware layers and verify their order around the handler.\nEdit the implementation of traceRequest() without changing its public inputs. Check these cases before submitting — Nested order · Trace scoped to request.",
+    "language": "php"
+  },
+  "v:01M93ZAWCT0KXDWDT14NFCHP1C": {
+    "mode": "written",
+    "prompt": "The request enters Log then Auth middleware and reaches the handler. Which middleware sees the response first on the way out?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "v:curated:middleware-denial-order": {
+    "mode": "mixed",
+    "prompt": "The outer middleware logs before and after the inner layer. The access layer should deny one request without invoking its handler. Correct the example and explain both traces. Show the order of log messages for allowed and denied requests.",
+    "language": "php",
+    "guided": true
+  },
+  "l:01M7K34QBVFRG3181SJ2P2540Z": {
+    "mode": "written",
+    "prompt": "What is the execution order when two middleware layers wrap a handler?\nList events in order, including what runs after the handler or an early response."
+  },
+  "v:01M8W5ZV6J4HXETBM5X5TYJREK": {
+    "mode": "written",
+    "prompt": "Sketch the caller, public operation, and owning module.\nName the operation the caller requests and the module responsible for committing its effects."
+  },
+  "v:01M8W5ZV6RYCQBTK69FF06Y4KG": {
+    "mode": "written",
+    "prompt": "Describe the reusable tests for the module interface.\nName the operation the caller requests and the module responsible for committing its effects."
+  },
+  "v:01M9404YG8PKBE7VD3Z7WE0HXB": {
+    "mode": "written",
+    "prompt": "Order placement needs to reserve inventory. What result should a controller test observe without directly writing inventory rows?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "l:01M7K34QTCGRJGR6DPXST54D8K": {
+    "mode": "written",
+    "prompt": "Which module should own the available-stock rule when web and phone orders share inventory?\nName the operation the caller requests and the module responsible for committing its effects."
+  },
+  "v:01M8WECAWJ78NS5DFXF1FFXBHC": {
+    "mode": "written",
+    "prompt": "Draw the boundary between the Laravel web request and the invoice-sending use case. Show how finance automation can call it.\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8WECAX0RQ2QYZ0ARGXXZX4G": {
+    "mode": "written",
+    "prompt": "What evidence would convince you the two invoice entry points stay consistent after a later refactor?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:curated:invoice-entry-point-consistency": {
+    "mode": "written",
+    "prompt": "Finance can trigger an approved invoice email from a browser or an Artisan command. What test evidence would show that a refactor keeps both calls consistent on authorization and duplicate handling?\nSpecify the initial state, what is repeated and which stored results or side effects you count after each attempt."
+  },
+  "l:01M8WEC3EEHMMHWH6F983XYSTA": {
+    "mode": "written",
+    "prompt": "How can an Artisan command produce the same export as an authenticated HTTP request?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "v:01M8WF33NV9W2K7D805YZ5CPNW": {
+    "mode": "written",
+    "prompt": "Sketch the files you would touch and each responsibility for the billing change.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8WF33P2YFZW06JBC1CSXJY7": {
+    "mode": "written",
+    "prompt": "What small integration test shows that the structural change worked?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M94053752FJ7TVPNN1F5YA0W": {
+    "mode": "written",
+    "prompt": "The HTTP action validates and accepts an export, and a worker generates it. Which Laravel application directory should contain the queued export class?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "v:curated:billing-export-integration": {
+    "mode": "written",
+    "prompt": "An additive billing-period migration and a Laravel export route are ready. How would a small integration test detect an absent column or a report that ignores the filter?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "l:01M8WF2YTR0XQ2C08JZEC4G153": {
+    "mode": "written",
+    "prompt": "Where would you place a report export that both a web route and an Artisan command can invoke?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8WF33Q1H8CVVWFNT48KQSF9": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write MetricsProvider and AnalyticsProvider in Laravel. Bind Metrics to one AppMetrics instance, then call addCollector(new RequestCollector()) when all providers have registered. Explain how to verify that changing provider order still attaches the collector once.",
+    "material": "",
+    "starter": "<?php\nclass MetricsProvider extends ServiceProvider {}\nclass AnalyticsProvider extends ServiceProvider {}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nclass MetricsProvider extends ServiceProvider\n{\n    public function register(): void\n    {\n        $this->app->singleton(Metrics::class, AppMetrics::class);\n    }\n}\n\nclass AnalyticsProvider extends ServiceProvider\n{\n    public function boot(Metrics $metrics): void\n    {\n        $metrics->addCollector(new RequestCollector());\n    }\n}",
+      "direct": "Boot a fresh application for each registration order and resolve Metrics. Verify that the same singleton contains one request collector.",
+      "reasoning": "MetricsProvider::register declares the binding. AnalyticsProvider::register remains limited to adding any required bindings. AnalyticsProvider::boot attaches the collector using the available Metrics dependency."
+    }
+  },
+  "v:01M8WF33Q93S3HBYY96H5DET4V": {
+    "mode": "written",
+    "prompt": "Describe an application test that fails when the initialization remains in register.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9405382FQ1XB5TYJ7NRT4TB": {
+    "mode": "written",
+    "prompt": "Provider X needs a binding another provider registers. In which lifecycle method should X consume the binding?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "l:01M8WF2YVZSDT6F3TEJDASDBJZ": {
+    "mode": "written",
+    "prompt": "Why can resolving a registry during register fail even though another provider binds it?\nExplain the cause and its observable consequence. Use a concrete counterexample to show why the distinction matters."
+  },
+  "l:supplemental:mvc-request-to-view": {
+    "mode": "written",
+    "prompt": "Where should a grouping rule shared by a page and an export live?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": "Trace GET /reports through route, authorization, tenant-scoped query, grouping and rendering. Trace the export through the same grouping rule."
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "v:01M8W7ESM1SNJC2YWAPB7H5RMS": {
+    "mode": "written",
+    "prompt": "Name two independent properties and an edge case for merge.\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct."
+  },
+  "v:01M8W7ESM8ZVHK7PPAAHF5ZHH9": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Lost duplicates rejected\n• True merge accepted\n• Unsorted result rejected\n• Empty input identity\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction validMerge(array $left, array $right, array $result): bool\n{\n    $sorted = $result;\n    sort($sorted);\n    return $result === $sorted;\n}\n$left = [1, 2, 2];\n$right = [2, 3];\necho validMerge($left, $right, [1, 2, 3]) ? 'accepted' : 'rejected', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Lost duplicates rejected",
+      "reasoning": "Find a missing property in a merge test that accepts duplicate loss. Run the starter with sorted inputs that share a repeated value. Add an independent frequency comparison to the property suite. Verify the bad result is now rejected while a correct merge passes.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction validMerge(array $left, array $right, array $result): bool\n{\n    $sorted = $result;\n    sort($sorted);\n    return $result === $sorted;\n}\n$left = [1, 2, 2];\n$right = [2, 3];\necho validMerge($left, $right, [1, 2, 3]) ? 'accepted' : 'rejected', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Lost duplicates rejected', !validMerge($left, $right, [1, 2, 3]));\ncheckCase('True merge accepted', validMerge($left, $right, [1, 2, 2, 2, 3]));\ncheckCase('Unsorted result rejected', !validMerge($left, $right, [3, 2, 2, 2, 1]));\ncheckCase('Empty input identity', validMerge([], [], []));"
+    }
+  },
+  "v:01M936HZT4KS213V2M6EWCPGRS": {
+    "mode": "code",
+    "prompt": "Find a missing property in a merge test that accepts duplicate loss.\nEdit the implementation of validMerge() without changing its public inputs. Check these cases before submitting — Lost duplicates rejected · Empty input identity.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M93ZGVJGYAJJAS0C8N96VDEW": {
+    "mode": "written",
+    "prompt": "A merge receives [1, 2] and [2, 3]. What exact output catches an implementation that returns only distinct values?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "l:01M7K34R1B3DPDDT058V4ZNA03": {
+    "mode": "written",
+    "prompt": "What does a sortedness-only test miss for [1,2,2] merged with [2,3]?\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct."
+  },
+  "v:01M8W7ESN46C156RABV7TWQ64H": {
+    "mode": "written",
+    "prompt": "Allocate claims to the feature test and provider verification.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M8W7ESN9534Q7PMPD9V4KEFD": {
+    "mode": "written",
+    "prompt": "Describe a meaningful temporary-failure test.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M93ZGVK8K2316Q2G0JBB24BK": {
+    "mode": "written",
+    "prompt": "An invoice is committed but the fake mail provider returns 503 on the first send. What should storage and delivery each report?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "l:01M7K34R1ETVY0FXA0A21PCEE8": {
+    "mode": "written",
+    "prompt": "Which dependency should you replace to test both receipt storage and an unavailable mail provider?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M8W7ESNYXB5AP61JTHWRH6PS": {
+    "mode": "written",
+    "prompt": "Describe a build, verify, and deploy pipeline for immutable artifacts.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W7ESP2WK8YAXFWXFHFJ4XG": {
+    "mode": "written",
+    "prompt": "How do you detect nondeterminism even though promotion is safe?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:01M93ZGVM1SDC15H4858EM17M8": {
+    "mode": "written",
+    "prompt": "Two clean builds from the same pinned source and inputs produce digests A and B. What does A ≠ B demonstrate?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": ""
+  },
+  "l:01M7K34R1G0EJ4Z51B40GFM08Z": {
+    "mode": "written",
+    "prompt": "What should you compare when production and staging both show v1.4?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision.",
+    "material": "CI tests artifact sha256:aaa. Staging runs sha256:aaa.\nProduction rebuilds the commit with a floating base tag and runs sha256:bbb."
+  },
+  "v:01M8W7ESPRPED6TM8R266YMZ2Y": {
+    "mode": "written",
+    "prompt": "Outline a migration strategy with an exception path.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8W7ESPX0DVSHD4C3K1BK238": {
+    "mode": "written",
+    "prompt": "What tests establish compatibility during the mixed period?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M93ZGVMQ940A98MP5X579T32": {
+    "mode": "written",
+    "prompt": "After adding structured name fields, a new version updates the record. What should the old version still be able to read during rollout?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "l:01M7K34R1K0PEYV87GPCA4V4X1": {
+    "mode": "written",
+    "prompt": "How can v2 introduce structured names while v1 workers still write full_name?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided.",
+    "material": "Version 1 writes full_name. Version 2 adds given_name and family_name.\nAmbiguous names remain unresolved during backfill. Old workers and an operational rollback are required."
+  },
+  "v:01M8W7ESQJ32858YFRA0Q7T0FB": {
+    "mode": "written",
+    "prompt": "Explain the coverage versus sensitivity evidence for this limit.\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "v:01M8W7ESQQC5HT5G02BKQKTM4M": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Correct code passes\n• Mutant is caught\n• Equality oracle is present\n• Both ordinary branches remain verified\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\n$correct = fn (int $score): bool => $score >= 60;\n$mutant = fn (int $score): bool => $score > 60;\n$examples = [20 => false, 75 => true];\nfunction acceptsSuite(callable $rule, array $examples): bool\n{\n    foreach ($examples as $score => $allowed) {\n        if ($rule($score) !== $allowed) { return false; }\n    }\n    return true;\n}\n$baselinePass = acceptsSuite($correct, $examples);\n$mutantPass = acceptsSuite($mutant, $examples);\necho json_encode([$baselinePass, $mutantPass]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Mutant is caught\n• Equality oracle is present",
+      "reasoning": "Strengthen a test suite that cannot distinguish `>=` from `>`. Run correct and mutated threshold policies against the starter suite. Add an exact-equality example to the acceptance data. Verify both the original passes and the mutation is rejected.",
+      "code": "<?php\ndeclare(strict_types=1);\n\n$correct = fn (int $score): bool => $score >= 60;\n$mutant = fn (int $score): bool => $score > 60;\n$examples = [20 => false, 75 => true];\nfunction acceptsSuite(callable $rule, array $examples): bool\n{\n    foreach ($examples as $score => $allowed) {\n        if ($rule($score) !== $allowed) { return false; }\n    }\n    return true;\n}\n$baselinePass = acceptsSuite($correct, $examples);\n$mutantPass = acceptsSuite($mutant, $examples);\necho json_encode([$baselinePass, $mutantPass]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Correct code passes', $baselinePass);\ncheckCase('Mutant is caught', !$mutantPass);\ncheckCase('Equality oracle is present', array_key_exists(60, $examples) && $examples[60] === true);\ncheckCase('Both ordinary branches remain verified', $examples[20] === false && $examples[75] === true);"
+    }
+  },
+  "v:01M936HZTPQQNPXWEP1VVSH6KB": {
+    "mode": "code",
+    "prompt": "Strengthen a test suite that cannot distinguish `>=` from `>`.\nEdit the implementation of acceptsSuite() without changing its public inputs. Check these cases before submitting — Correct code passes · Both ordinary branches remain verified.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M93ZGVNCW7DFME5481DGET5E": {
+    "mode": "written",
+    "prompt": "The payment rule accepts 100 or more. Which input proves changing >= to > would be caught?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": ""
+  },
+  "l:01M7K34R1PCZ974A1YPVGZ1D1N": {
+    "mode": "written",
+    "prompt": "Why do scores 20 and 75 fail to detect a change from >= 60 to > 60?\nExplain the cause and its observable consequence. Use a concrete counterexample to show why the distinction matters."
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "v:01M8W9G8XCJP2MFVJAF1CTH2A4": {
+    "mode": "written",
+    "prompt": "Explain why each proposed placement fails and give a durable timeline.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8W9G8XGMEMRNP2M0MXMG682": {
+    "mode": "written",
+    "prompt": "Which tests demonstrate safe recovery?\nSpecify a fixed boundary, the values on either side and the observation that distinguishes a pass from a failure."
+  },
+  "v:01M94050RJ48Q605SRQFBP8QRR": {
+    "mode": "written",
+    "prompt": "A registration transaction commits, then the process dies before queuing the confirmation. Which record written in the transaction would let a worker recover it?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "l:01M7K34RE1JN3T3DVGY99D27J4": {
+    "mode": "written",
+    "prompt": "What happens if the request dies immediately after committing the order?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": "Fault injection plan\n1. Throw before commit and check that the order and intent are both absent.\n2. Commit, terminate the request before dispatch, then start a worker and check that it picks up the intent.\n3. Replay order confirmation and check the intent key is still unique."
+  },
+  "v:01M8W9G8XZSYDWVESB2N803B7Z": {
+    "mode": "written",
+    "prompt": "Describe an event model that supports accepted, delivered and bounced.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8W9G8Y2RRD8Q87PK60XR1BW": {
+    "mode": "written",
+    "prompt": "What recovery would you test for missing callback and later verified bounce?\nSpecify the initial state, what is repeated and which stored results or side effects you count after each attempt."
+  },
+  "v:01M94050T4NH7R2JRWCD1K2ZZS": {
+    "mode": "written",
+    "prompt": "The provider accepted a message and later recorded a complaint. What latest status should support see?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "l:01M7K34RE48GXCK18CJD0ZZ831": {
+    "mode": "written",
+    "prompt": "A delivery event arrives after a complaint because a consumer was delayed. Should delivery undo suppression?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": "10:00 Send accepted for message M7\n10:04 Delivery to receiving server\n10:20 Complaint received\n10:22 Duplicate complaint notification"
+  },
+  "v:01M8W9G8YG10AX24JWA8BASSTG": {
+    "mode": "written",
+    "prompt": "Classify each provider outcome and define limits.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8W9G8YJZDYT52R9YJDPY1BN": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Transient types may retry\n• Permanent failure not repeated\n• Unknown follows own policy\n• Accepted and exhausted attempts are not repeated\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction shouldRetry(string $outcome, int $attempt): bool\n{\n    return $outcome !== 'accepted' && $attempt < 3;\n}\nforeach (['accepted', 'throttled', 'unavailable', 'invalid-recipient', 'unknown'] as $outcome) {\n    echo $outcome, ': ', shouldRetry($outcome, 1) ? 'retry' : 'stop', PHP_EOL;\n}\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Permanent failure not repeated\n• Unknown follows own policy",
+      "reasoning": "Retry only explicitly transient provider outcomes in a deterministic model. Run throttled, unavailable, invalid-recipient and uncertain timeout outcomes. Replace the wide retry condition with an explicit list of eligible failures. Verify the model stops after the configured attempt cap.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction shouldRetry(string $outcome, int $attempt): bool\n{\n    return $outcome !== 'accepted' && $attempt < 3;\n}\nforeach (['accepted', 'throttled', 'unavailable', 'invalid-recipient', 'unknown'] as $outcome) {\n    echo $outcome, ': ', shouldRetry($outcome, 1) ? 'retry' : 'stop', PHP_EOL;\n}\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Transient types may retry', shouldRetry(\"throttled\", 1) && shouldRetry(\"unavailable\", 2));\ncheckCase('Permanent failure not repeated', !shouldRetry(\"invalid-recipient\", 1));\ncheckCase('Unknown follows own policy', !shouldRetry(\"unknown\", 1));\ncheckCase('Accepted and exhausted attempts are not repeated', !shouldRetry(\"accepted\", 1) && !shouldRetry(\"throttled\", 3));"
+    }
+  },
+  "v:01M936J052TH22GPA1JAT84MZ7": {
+    "mode": "code",
+    "prompt": "Retry only explicitly transient provider outcomes in a deterministic model.\nEdit the implementation of shouldRetry() without changing its public inputs. Check these cases before submitting — Transient types may retry · Accepted and exhausted attempts are not repeated.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M94050TR3WA3RX1Z3MVNGF67": {
+    "mode": "written",
+    "prompt": "Provider results label timeout as transient and invalid address as permanent. Which result should the retry scheduler enqueue?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "l:01M7K34RE72XB96ZZZ99Z7DH7R": {
+    "mode": "written",
+    "prompt": "A notification provider times out after receiving the request. Compare that observation with an explicit rejection. What evidence would you seek before another send, and which duplicate risk remains?"
+  },
+  "v:01M8W9G8Z2NBYHHJE60SPMVS39": {
+    "mode": "written",
+    "prompt": "Explain the delivery claim you can make given the provider contract.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8W9G8Z5E8CF9K9FSGDVKB5Z": {
+    "mode": "written",
+    "prompt": "Design a test that exposes the remaining provider risk.\nSpecify the initial state, what is repeated and which stored results or side effects you count after each attempt."
+  },
+  "v:01M94050VCXWBA6QV6Y7SQAXQ5": {
+    "mode": "written",
+    "prompt": "An email request times out after the provider may have accepted it. The provider has no deduplication guarantee. Can retry promise exactly one email?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "l:01M7K34REB3RZWBVQ318T4YEBQ": {
+    "mode": "written",
+    "prompt": "Operations wants immediate retries and a guarantee against duplicate receipts. Which provider capability would make the two compatible?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": "Trace worker claims intent, submits message, loses response and releases its lease. Compare a retry with keeping the intent pending for reconciliation. State the risk of each choice."
+  },
+  "v:01M8W9G8ZMWH0PG833AVGA9622": {
+    "mode": "written",
+    "prompt": "Describe the place where purpose and consent are decided.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W9G8ZRRA3TBH09XVVSDEA6": {
+    "mode": "written",
+    "prompt": "Name a three-case preference regression.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M94050W035WD79PGTX0375J0": {
+    "mode": "written",
+    "prompt": "A customer opted out of marketing and buys a product. Should that preference by itself suppress the purchase receipt?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "l:01M7K34REEGJE5S8PCNE2KF7NQ": {
+    "mode": "written",
+    "prompt": "A campaign was queued before a customer unsubscribed. What does the worker do when it reaches the job?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided.",
+    "material": "Fixture policy\nCampaign email follows marketing preference.\nRequested receipts use the approved receipt channel.\nCritical sign-in alerts use the approved security channel.\nThe user opted out of promotions only."
+  }
+}

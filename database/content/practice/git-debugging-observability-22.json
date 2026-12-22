@@ -1,0 +1,160 @@
+{
+  "v:01M8W5MRZKRX3VPBQCZH5P4VJW": {
+    "mode": "written",
+    "prompt": "State a causal hypothesis and the patch boundary.\nSeparate the first invalid input from the later exception and specify a safe caller-visible response."
+  },
+  "v:01M8W5MRZSS0DD5SKG9CDTKS6Y": {
+    "mode": "written",
+    "prompt": "What will convince you the patch fixes this user outcome?\nSeparate the first invalid input from the later exception and specify a safe caller-visible response."
+  },
+  "v:01M9404Y1YF0YHHV963GPZK50N": {
+    "mode": "written",
+    "prompt": "Checkout reaches pricing with no shipping rule for region X. What should its regression test expect before payment calls?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "l:01M7K34QRA95CJ23G34CXNSPY2": {
+    "mode": "written",
+    "prompt": "Why does checkout raise a TypeError only in the affected fixture, and what behavior should replace it?\nExplain the cause and its observable consequence. Use a concrete counterexample to show why the distinction matters."
+  },
+  "v:01M8W5MS0HKPHEZ97Z800FFVYW": {
+    "mode": "written",
+    "prompt": "Build an investigation sequence for this latency jump.\nLink the aggregate signal to a specific request and identify where the elapsed time is spent."
+  },
+  "v:01M8W5MS0Q06P2SNGH7M57Y2AT": {
+    "mode": "written",
+    "prompt": "Which evidence would alter your hypothesis?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:01M9404Y2NC0JEYENW37AJEM25": {
+    "mode": "written",
+    "prompt": "Metrics show a latency spike, and a sampled trace isolates pricing. Which shared identifier can link precise request logs to that trace?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "l:01M7K34QRDKKWECD6BD9V4XH0B": {
+    "mode": "written",
+    "prompt": "What can you infer from a p95 spike, five sampled traces and one cache-miss log?\nLink the aggregate signal to a specific request and identify where the elapsed time is spent.",
+    "material": "Synthetic observations\n/report p95 rises from 220 ms to 950 ms.\nOne of five sampled traces spends 710 ms in template service.\nIts associated log shows a cache miss after a version change."
+  },
+  "v:01M8W5MS1E9MJ60VBKZXJ5ZRTW": {
+    "mode": "written",
+    "prompt": "Describe how to undo the shared tax patch while keeping the docs.\nShow which published changes should survive and how teammates can verify the resulting history."
+  },
+  "v:01M8W5MS1JM77X8MWRKTZ81TAM": {
+    "mode": "written",
+    "prompt": "Which checks should a reviewer use?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:01M9404Y3DCG419A2A78Q554FS": {
+    "mode": "written",
+    "prompt": "A broken published commit is followed by a good shared commit. Which operation should add the inverse change to the branch?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "l:01M7K34QRFP2GCDEG5CZERVFTK": {
+    "mode": "written",
+    "prompt": "How do you undo bad commit B while retaining a valid later commit C and published ancestry?\nShow which published changes should survive and how teammates can verify the resulting history.",
+    "material": "Published main: A ? B (wrong fee) ? C (valid notice).\nColleagues branched from C. The fee needs to return to its A behavior."
+  },
+  "v:01M8W5MS28WHN45FMTY04Q3R75": {
+    "mode": "written",
+    "prompt": "Write a review comment locating the defect and suggesting a fix.\nName the observed risk, the smallest actionable correction and the evidence needed to close the review."
+  },
+  "v:01M8W5MS2D051W0RZPJ6MWMZFZ": {
+    "mode": "written",
+    "prompt": "Which proof satisfies the contract while keeping the change focused?\nName the observed risk, the smallest actionable correction and the evidence needed to close the review."
+  },
+  "v:01M936HZB638G2P5W8EVWAW9E8": {
+    "mode": "code",
+    "prompt": "Review a batch counter whose early return skips valid later rows.\nEdit the implementation of countValid() without changing its public inputs. Check these cases before submitting — Later valid item remains counted · Empty batch is valid.",
+    "language": "php",
+    "includeChecks": true
+  },
+  "v:01M9404Y43KYCV5F0MBMWTS3ZZ": {
+    "mode": "written",
+    "prompt": "A batch receives valid row A, invalid B, and valid C. Which rows should a skip-invalid implementation count?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "l:01M7K34QRJE69R3XFTJ70NHJBQ": {
+    "mode": "written",
+    "prompt": "Why does a count test with an invalid row only at the end miss this defect?\nExplain the cause and its observable consequence. Use a concrete counterexample to show why the distinction matters."
+  },
+  "v:01M8W5MS37A2M95F9ANNHFF3XF": {
+    "mode": "written",
+    "prompt": "Write a short incident update for operational readers.\nState what is confirmed, which action limits impact now and which signal would confirm recovery."
+  },
+  "v:01M8W5MS3C5FK5FFE5CP27H022": {
+    "mode": "written",
+    "prompt": "What should a follow-up acceptance check prove?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "v:01M9404Y4TEWBZW8MC16ETVPBE": {
+    "mode": "written",
+    "prompt": "Errors increase only in a region enabled by the most recent change. Which toggle can limit impact without disabling healthy checkout?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "l:01M7K34QRNYFMTFGCSM6Y3ZMQ4": {
+    "mode": "written",
+    "prompt": "Why can a global success metric hide a severe regional checkout regression?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch.",
+    "material": "Synthetic incident timeline\n12:00 new feature enabled for EU.\n12:03 EU success falls from 99% to 75%. Other regions remain near 99%.\n12:06 feature can be disabled in EU without data reversal."
+  },
+  "v:01M8W5MS4JKE8HREC9J3YHQN4C": {
+    "mode": "written",
+    "prompt": "Propose an evidence sequence after a worker replacement.\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "v:01M8W5MS4R5YBQEF0ENV6MN201": {
+    "mode": "written",
+    "prompt": "Design a graceful-restart rehearsal.\nDistinguish CPU demand, memory consumption and waiting using one process-level observation."
+  },
+  "v:01M9404Y5JFT8B12FYM5MQ3Z17": {
+    "mode": "written",
+    "prompt": "The supervisor restarts crashed consumers and queue depth is still elevated. What should confirm processing recovered?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": ""
+  },
+  "l:01M7K34QRTYSW7190XZBFZZ4FM": {
+    "mode": "written",
+    "prompt": "A memory-limited worker dies during export and backlog later falls. Does that prove the export succeeded?\nDistinguish CPU demand, memory consumption and waiting using one process-level observation.",
+    "material": "Worker 207 exits after hitting the configured memory limit.\nThe supervisor starts worker 314 and backlog declines.\nAn export was active and no successful acknowledgement is recorded."
+  },
+  "v:01M8W5MS5FHT5876B78S26PHXB": {
+    "mode": "written",
+    "prompt": "Explain the integration decision for the shared branch.\nIdentify which behavior each branch contributes and how both will be checked after integration."
+  },
+  "v:01M8W5MS5K4PEAB5M9FD9K44CR": {
+    "mode": "written",
+    "prompt": "Describe a focused regression suite for the conflict resolution.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9404Y69QNG1D6FMM1AEYZ38": {
+    "mode": "written",
+    "prompt": "One shared branch tightens validation and another corrects the price formula in the same function. Which two checks should pass after resolving the overlap?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided.",
+    "material": ""
+  },
+  "l:01M7K34QRZXGDZA2NDDQKAKGFK": {
+    "mode": "written",
+    "prompt": "How do you combine published validation work with main's pricing fix without rewriting colleagues' ancestry?\nIdentify which behavior each branch contributes and how both will be checked after integration.",
+    "material": "Topic A ? B requires positive quantity. Main A ? C rounds the final fee once.\nBoth changes edit the same pricing function. Colleagues have based work on B."
+  },
+  "v:01M8W3M8ABDEDWYJS13ZVQ9QDF": {
+    "mode": "written",
+    "prompt": "Outline an integration that survives asynchronous delivery.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8W3M8AMGGAC8Z5MZ1F36MQE": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Worker joins the same trace\n• Worker identifies the parent span\n• Payload is unchanged\n• Missing context creates a new root\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction message(array $context): array\n{\n    return ['body' => ['id' => 19], 'headers' => []];\n}\nfunction work(array $message): array\n{\n    $parent = $message['headers']['traceContext'] ?? null;\n    return ['trace' => $parent['trace'] ?? 'worker-root', 'parent' => $parent['span'] ?? null, 'workedOn' => $message['body']['id']];\n}\n$api = ['trace' => 'api-trace-1', 'span' => 'enqueue-span'];\n$span = work(message($api));\necho json_encode($span, JSON_THROW_ON_ERROR), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Worker joins the same trace\n• Worker identifies the parent span",
+      "reasoning": "Pass the parent’s trace identity through the queue carrier so the worker span joins the same trace. The API has a synthetic test trace and span identifier. The starter sends empty message headers. The worker therefore uses a fresh root span. Pass the trace context into the carrier and extract it at the worker. This fixture illustrates correlation deterministically; an actual integration should let the instrumentation SDK construct and validate the propagation header.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction message(array $context): array\n{\n    return ['body' => ['id' => 19], 'headers' => []];\n}\nfunction work(array $message): array\n{\n    $parent = $message['headers']['traceContext'] ?? null;\n    return ['trace' => $parent['trace'] ?? 'worker-root', 'parent' => $parent['span'] ?? null, 'workedOn' => $message['body']['id']];\n}\n$api = ['trace' => 'api-trace-1', 'span' => 'enqueue-span'];\n$span = work(message($api));\necho json_encode($span, JSON_THROW_ON_ERROR), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Worker joins the same trace', $span[\"trace\"] === \"api-trace-1\");\ncheckCase('Worker identifies the parent span', $span[\"parent\"] === \"enqueue-span\");\ncheckCase('Payload is unchanged', $span[\"workedOn\"] === 19);\ncheckCase('Missing context creates a new root', work([\"body\" => [\"id\" => 20], \"headers\" => []]) === [\"trace\" => \"worker-root\", \"parent\" => null, \"workedOn\" => 20]);"
+    }
+  },
+  "v:01M936J0RYNKSZ6DHSGV4FJ6SY": {
+    "mode": "code",
+    "prompt": "Pass the parent’s trace identity through the queue carrier so the worker span joins the same trace.\nEdit the implementation of work() without changing its public inputs. Check these cases before submitting — Worker joins the same trace · Missing context creates a new root.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M94052Y9GV8M2JFDRJ9X04HM": {
+    "mode": "written",
+    "prompt": "The producer put its trace context on the message. What trace ID should the consumer span have after extracting that context?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "l:01M8W3M62M8YN1E8KYDCSH9XTP": {
+    "mode": "written",
+    "prompt": "Why might an API span and its job appear in separate traces, and how do you verify propagation?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "v:01M8W4SWXTRT02M8TRH6M5T711": {
+    "mode": "written",
+    "prompt": "Define the contract for full success, preview, and an unsuccessful refresh.\nGive the exit status and the durable side effects separately for preview, success and failure."
+  },
+  "v:01M8W4SWXYWVFZ9BWC7BCG4N83": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Preview returns success\n• Preview never writes\n• Real success writes once and exits zero\n• Failed write exits nonzero\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction reminders(bool $dryRun, callable $write): int\n{\n    if ($dryRun) { echo \"Would send one reminder\\n\"; }\n    if (!$write()) { echo \"Could not record reminder\\n\"; }\n    return 0;\n}\n$writes = 0;\n$writer = function () use (&$writes) { $writes++; return true; };\n$preview = reminders(true, $writer);\n$writesAfterPreview = $writes;\n$sent = reminders(false, $writer);\n$failed = reminders(false, fn () => false);\necho \"preview=$preview send=$sent failed=$failed writes=$writes\\n\";\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Preview never writes\n• Real success writes once and exits zero\n• Failed write exits nonzero",
+      "reasoning": "Repair a reminder command so preview mode and a failed write have distinct outcomes. Run preview, successful write, and failed write. Branch for preview before invoking the writer. Report failure with a nonzero status. Verify the healthy execution still writes exactly once.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction reminders(bool $dryRun, callable $write): int\n{\n    if ($dryRun) { echo \"Would send one reminder\\n\"; }\n    if (!$write()) { echo \"Could not record reminder\\n\"; }\n    return 0;\n}\n$writes = 0;\n$writer = function () use (&$writes) { $writes++; return true; };\n$preview = reminders(true, $writer);\n$writesAfterPreview = $writes;\n$sent = reminders(false, $writer);\n$failed = reminders(false, fn () => false);\necho \"preview=$preview send=$sent failed=$failed writes=$writes\\n\";\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Preview returns success', $preview === 0);\ncheckCase('Preview never writes', $writesAfterPreview === 0);\ncheckCase('Real success writes once and exits zero', $sent === 0 && $writes === 1);\ncheckCase('Failed write exits nonzero', $failed === 1);"
+    }
+  },
+  "v:01M936HZ802D64QBEX69H0FH4Y": {
+    "mode": "code",
+    "prompt": "Repair a reminder command so preview mode and a failed write have distinct outcomes.\nEdit the implementation of reminders() without changing its public inputs. Check these cases before submitting — Preview returns success · Failed write exits nonzero.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404XCC0644BQ75S3C0NPY5": {
+    "mode": "written",
+    "prompt": "A reminder command runs in preview mode, then separately fails during a real write. Which side effect and exit code should you verify?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": ""
+  },
+  "l:01M7K34QN8RE5K1J7K381GDG4X": {
+    "mode": "written",
+    "prompt": "How do you test that reminder preview does not write and a failed write reaches the shell?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M8WEMKXJEPMHPN1PH9KWVGV1": {
+    "mode": "written",
+    "prompt": "Design the behavior of the exports retry command for valid, missing, and preview paths.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8WEMKXVJTRJ7EDF5504GQCT": {
+    "mode": "written",
+    "prompt": "How would you test the no-write contract and its exit status?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "l:01M8WEMEKVNQCG15220A8VWYWG": {
+    "mode": "written",
+    "prompt": "How should orders:repair report the outcome of --dry-run and a later failed application?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": "orders:repair {account} {--dry-run}\nPreview must list affected orders for the selected account.\nApply may fail if the database transaction cannot complete."
+  }
+}

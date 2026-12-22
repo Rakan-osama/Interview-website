@@ -1,0 +1,168 @@
+{
+  "v:01M8W6DVT4S2YHTBKJMP4J9TN1": {
+    "mode": "written",
+    "prompt": "Rewrite “real time” as one measurable requirement and one failure behavior.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8W6DVTBFHX23JVP4ACXT8PM": {
+    "mode": "written",
+    "prompt": "Specify the evidence for stakeholders to confirm the requirement.\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M9404YHKWCPMQN0W4JPFK2EJ": {
+    "mode": "written",
+    "prompt": "A scanner records an update at 12:00:00 and the warehouse dashboard first shows it at 12:00:07. Which elapsed value should the acceptance check use?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "l:01M7K34QW3DTHX36FTQTEZS7Z5": {
+    "mode": "written",
+    "prompt": "How can a warehouse team make real-time inventory updates measurable?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W6DVVDF5F021Q1VZ2ZNM5D": {
+    "mode": "written",
+    "prompt": "Write a testable performance statement for export preview.\nState the workload assumption and the measurement you would compare before and after the change."
+  },
+  "v:01M8W6DVVPD4D60NZ6PRM3VRCH": {
+    "mode": "written",
+    "prompt": "Which evidence would show the target was met without hiding errors?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:01M9404YJARREP7AH7JX86N2B6": {
+    "mode": "written",
+    "prompt": "Which two results should a load test report to evaluate “search must be fast” at the agreed workload?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "l:01M7K34QWN54RCCC95K96PQ00J": {
+    "mode": "written",
+    "prompt": "How can the team specify fast search before releasing the feature?\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct.",
+    "material": "Proposed load test: 50 concurrent users, warmed representative 100,000-item catalogue.\nObserved sample summarizes p95 = 420 ms and p99 = 1200 ms.\nThe result set must match the intended query."
+  },
+  "v:01M8W6DVWWAEHZDYFHFHQ0DDEY": {
+    "mode": "written",
+    "prompt": "Write the relevant state table for the dispatch and cancel actions.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W6DVX66FPM4VMDPWNMBQPY": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Requested becomes approved\n• Repeat preserves state without an effect\n• Completed stays completed\n• Cancelled stays cancelled\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction approve(string $status): array\n{\n    return ['approved', 'changed'];\n}\n$requested = approve('requested');\n$repeat = approve('approved');\n$completed = approve('completed');\n$cancelled = approve('cancelled');\necho json_encode([$requested, $repeat, $completed, $cancelled]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Repeat preserves state without an effect\n• Completed stays completed\n• Cancelled stays cancelled",
+      "reasoning": "Prevent a completed return from moving back to approved. Run a requested return and a completed return through approve. Allow approval only from the requested state and treat repeated approval as a defined no-op. Verify denied transitions retain the original state.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction approve(string $status): array\n{\n    return ['approved', 'changed'];\n}\n$requested = approve('requested');\n$repeat = approve('approved');\n$completed = approve('completed');\n$cancelled = approve('cancelled');\necho json_encode([$requested, $repeat, $completed, $cancelled]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Requested becomes approved', $requested === [\"approved\", \"changed\"]);\ncheckCase('Repeat preserves state without an effect', $repeat === [\"approved\", \"already applied\"]);\ncheckCase('Completed stays completed', $completed === [\"completed\", \"rejected\"]);\ncheckCase('Cancelled stays cancelled', $cancelled === [\"cancelled\", \"rejected\"]);"
+    }
+  },
+  "v:01M936HZNPTXVD3GCC1NP7NM3C": {
+    "mode": "code",
+    "prompt": "Prevent a completed return from moving back to approved.\nEdit the implementation of approve() without changing its public inputs. Check these cases before submitting — Requested becomes approved · Cancelled stays cancelled.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404YK1X6WSH5AQFPANNFG8": {
+    "mode": "written",
+    "prompt": "Send Approve to a return already in Completed. What should the persisted status be afterward?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "l:01M7K34QWRAG8Z9V4BDNJNM1ZQ": {
+    "mode": "written",
+    "prompt": "How should an approval request affect a return already completed?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "v:01M8W6DVY7SNSN2ESV73387X4K": {
+    "mode": "written",
+    "prompt": "Define one acceptable directory increment and its explicit omissions.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8W6DVYDR9MVSPB5M9MP2DBT": {
+    "mode": "written",
+    "prompt": "Give evidence for both success and a boundary condition.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M9404YKS605BM962RQXC1FGJ": {
+    "mode": "written",
+    "prompt": "The first release exports one date range for one workspace. Which positive and isolation cases define that slice?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": ""
+  },
+  "l:01M7K34QWV702T4JSWKX62ZKRP": {
+    "mode": "written",
+    "prompt": "Which reporting scope should fit the first iteration when the stakeholder needs a manual CSV?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": "Requested: manual CSV, PDF, recurring schedules, shared links and filters.\nFirst customer need: manually download the current month's CSV.\nCapacity: one complete narrow flow."
+  },
+  "v:01M8W6DVZYH3SM1031RMCAV8Q7": {
+    "mode": "written",
+    "prompt": "Create a brief impact list for the new consent policy.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W6DW07X99CB0W230XMN9K4": {
+    "mode": "written",
+    "prompt": "What evidence makes the cohort decision traceable?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:01M9404YMGN02NW2K7DAH0ESDM": {
+    "mode": "written",
+    "prompt": "Retention changes from seven days to one day. Which two age cases should a cleanup acceptance test compare?\nDescribe the starting state, the exact interleaving and the final observations that decide pass or fail."
+  },
+  "l:01M7K34QWZFVJW76KXGK2MG6YH": {
+    "mode": "written",
+    "prompt": "Which work should be reviewed when export retention changes from seven days to one?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": "Need N-8: temporary exports should expire.\nRequirement R-14 changes seven days to one day.\nDependencies: download authorization, object storage retention, cleanup worker, feature tests, metrics and help text."
+  },
+  "v:01M94CAKCXHE066X6WF41WSG8Z": {
+    "mode": "written",
+    "prompt": "A test verifies export acknowledgement within a second. Which stakeholder question would validate the actual requirement? Describe the workload and measured endpoint for verification.",
+    "material": ""
+  },
+  "v:01M94CAKD2EC52RFWNKG0N2M83": {
+    "mode": "written",
+    "prompt": "A one-second acknowledgement test passes for ten rows. Which user outcome is still unvalidated? Specify a representative export workload and end-to-end acceptance signal.",
+    "material": ""
+  },
+  "v:01M94DYE7TPD1ZPNT20RBEHGEZ": {
+    "mode": "written",
+    "prompt": "What exactly does the existing test prove? Rewrite the requirement around the user’s outcome and specify the two timestamps that measure it.",
+    "material": "The specification asks for a one-second export acknowledgment. Users actually need a finished downloadable report within one minute. A test measures only acknowledgment."
+  },
+  "v:01M94DYE83BSVH1GRT5J7CN5FQ": {
+    "mode": "written",
+    "prompt": "Which two timestamps should be collected to distinguish acknowledgement latency from time to download? State a failure the current one-second check misses.",
+    "material": "The specification asks for a one-second export acknowledgment. Users actually need a finished downloadable report within one minute. A test measures only acknowledgment."
+  },
+  "v:01M9PMBAGEKM5FSTXB6E32K2T5": {
+    "mode": "written",
+    "prompt": "Which boundary does the current timer cover and how should the team validate the actual need?\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M9PMBAGG53JJKSCSAVJNJB54": {
+    "mode": "written",
+    "prompt": "The export returns 202 in 300 ms, finishes in 54 seconds and becomes downloadable after 65 seconds. Which objective fails?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "l:01M94CADFA92J6HH69Q72QGGSR": {
+    "mode": "written",
+    "prompt": "What does a two-second test on 100 rows establish for a customer exporting ten million rows monthly?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": "Prototype finishes in under two seconds for 100 rows.\nThe monthly customer export contains ten million rows.\nThe requirement does not distinguish accepted from completed."
+  },
+  "v:01M94CAKE2TTV1JWXBDKGPZCE8": {
+    "mode": "written",
+    "prompt": "Choose a first export slice that exposes provider, memory and authorization risks.\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": ""
+  },
+  "v:01M94CAKE73TKXH3ZXA6Y3R7N8": {
+    "mode": "written",
+    "prompt": "Design a first export slice that tests one tenant, the real provider and a bounded-memory writer. State what evidence determines whether to expand the slice.",
+    "material": ""
+  },
+  "v:01M94DYE9YFVNKXBVWSMZEF43Q": {
+    "mode": "written",
+    "prompt": "Which experiment should the team run in week one? State the inputs, success criterion and decision that would follow a negative result.",
+    "material": "The team has one week to test whether a provider supports required bulk requests. It plans to build three UI screens before making any provider call."
+  },
+  "v:01M94DYEA8RQG6QD4J59PATY99": {
+    "mode": "written",
+    "prompt": "Which provider result would justify investing in the user interface? Define the smallest end-to-end experiment and a stop condition.",
+    "material": "The team has one week to test whether a provider supports required bulk requests. It plans to build three UI screens before making any provider call."
+  },
+  "v:01M9PMBAGYR2MC38AGMRGYZS70": {
+    "mode": "written",
+    "prompt": "What experiment should precede the UI work and what would change the decision?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M9PMBAH1AT5DTSY7TM8G8177": {
+    "mode": "written",
+    "prompt": "A provider accepts 100 records but silently drops invalid ones. What should a second trial measure?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "l:01M94CADH053X1EQV9TJV37BBM": {
+    "mode": "written",
+    "prompt": "A reporting UI depends on an untested provider bulk API. Which experiment should precede interface work? State a measurable result that would change the team’s plan.",
+    "material": ""
+  }
+}

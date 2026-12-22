@@ -2,11 +2,7 @@
   "slug": "fintech-backend-engineering",
   "title": "Fintech Backend Engineering",
   "description": "Master the financial concepts, backend engineering principles, architectural patterns, security controls, and production challenges required to build reliable, secure, and scalable financial technology systems.",
-  "minimumQuestionsPerLesson": {
-    "Junior": 5,
-    "Mid-Level": 5,
-    "Senior": 5
-  },
+  "difficulties": ["Junior", "Mid-Level", "Senior"],
   "modules": [
     {
       "id": 1,

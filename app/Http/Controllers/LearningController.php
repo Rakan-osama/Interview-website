@@ -99,7 +99,7 @@ class LearningController extends Controller
     public function review(Track $track, LessonGroup $group): View
     {
         $lessons = $group->lessons()->whereNull('retired_at')->orderBy('position')->orderBy('id')
-            ->get(['slug', 'title', 'article']);
+            ->get(['slug', 'title', 'source_key', 'article']);
 
         return view('review', compact('track', 'group', 'lessons'));
     }

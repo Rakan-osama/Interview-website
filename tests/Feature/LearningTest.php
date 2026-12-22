@@ -121,7 +121,7 @@ class LearningTest extends TestCase
         $this->get($path)->assertRedirect('/login');
         $this->actingAs($a);
         $this->get('/tracks/logic')->assertOk()->assertSee('Not started');
-        $this->get('/tracks/logic/groups/logic/review')->assertOk()->assertSee('Why?');
+        $this->get('/tracks/logic/groups/logic/review')->assertOk()->assertSee('Why?')->assertDontSee('Because.');
         $this->get('/tracks/other/lessons/last')->assertNotFound();
         $this->get('/tracks/logic/lessons/retired')->assertNotFound();
         $this->get($path)->assertOk()->assertSee('Previous lesson')->assertDontSee('Next lesson')->assertSee('Mark as Completed');

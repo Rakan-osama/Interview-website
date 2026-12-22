@@ -1,0 +1,363 @@
+{
+  "v:01M8W5V0EZB8NZ5XRD1GS0VRN6": {
+    "mode": "written",
+    "prompt": "Explain when the index is worthwhile.\nState what n counts, name the dominant operation and justify the bound from its execution count."
+  },
+  "v:01M8W5V0F51BXYT4W4XPGQ4X9J": {
+    "mode": "written",
+    "prompt": "How would you check semantics and growth together?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:01M9404Y70TVAAPD9P8S3KZQM8": {
+    "mode": "written",
+    "prompt": "A nested scan compares 100 records against 1,000 allowed IDs with no early matches. How many ID comparisons does it make?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation.",
+    "material": ""
+  },
+  "l:01M7K34QS4EXB9B0WCZGHES1PY": {
+    "mode": "written",
+    "prompt": "How much does the modeled work change when the corpus grows from 100 to 1,000 records?\nState what n counts, name the dominant operation and justify the bound from its execution count."
+  },
+  "v:01M8W5V0FY7JNTPG9KEF85BMF4": {
+    "mode": "written",
+    "prompt": "Describe the two structures in terms of removal order.\nUse three items and give the removal order after the operations in the question."
+  },
+  "v:01M8W5V0G3H233W7ED75B22E66": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Three jobs keep submission order\n• Single job is processed\n• Empty queue is safe\n• Duplicates are independent jobs\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction printOrder(array $jobs): array\n{\n    $queue = new SplQueue();\n    foreach ($jobs as $job) {\n        $queue->enqueue($job);\n    }\n    $completed = [];\n    while (!$queue->isEmpty()) {\n        $completed[] = $queue->pop();\n    }\n    return $completed;\n}\n$result = printOrder(['A', 'B', 'C']);\necho implode(', ', $result), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Three jobs keep submission order\n• Duplicates are independent jobs",
+      "reasoning": "Fix print job ordering using PHP’s SPL queue. Run three queued names through the existing drain. Use normal queue removal at the front. Verify empty and single-item queues stay valid.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction printOrder(array $jobs): array\n{\n    $queue = new SplQueue();\n    foreach ($jobs as $job) {\n        $queue->enqueue($job);\n    }\n    $completed = [];\n    while (!$queue->isEmpty()) {\n        $completed[] = $queue->pop();\n    }\n    return $completed;\n}\n$result = printOrder(['A', 'B', 'C']);\necho implode(', ', $result), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Three jobs keep submission order', $result === [\"A\", \"B\", \"C\"]);\ncheckCase('Single job is processed', printOrder([\"A\"]) === [\"A\"]);\ncheckCase('Empty queue is safe', printOrder([]) === []);\ncheckCase('Duplicates are independent jobs', printOrder([\"A\", \"B\", \"A\", \"C\"]) === [\"A\", \"B\", \"A\", \"C\"]);"
+    }
+  },
+  "v:01M936HZBPF88EEJYMGBCV3T60": {
+    "mode": "code",
+    "prompt": "Fix print job ordering using PHP’s SPL queue.\nEdit the implementation of printOrder() without changing its public inputs. Check these cases before submitting — Three jobs keep submission order · Duplicates are independent jobs.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404Y7KTW2FXN6J5FN9SKKP": {
+    "mode": "written",
+    "prompt": "Jobs A and B are enqueued in that order. What must the first two dequeue results be?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "l:01M7K34QS784BR6ECJDD0291GW": {
+    "mode": "written",
+    "prompt": "Why does popping from the tail reverse the processing order of jobs A, B and C?\nUse three items and give the removal order after the operations in the question."
+  },
+  "v:01M8W5V0H2PQXN3H7Q1FMZ02TH": {
+    "mode": "written",
+    "prompt": "Explain the interval invariant for the first-match search.\nSpecify the ordering precondition and trace what happens at a duplicate or absent value."
+  },
+  "v:01M8W5V0H7SKSWHFTKG0GTE6GD": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Returns first of three duplicates\n• Unique tail is found\n• Missing interior value is rejected\n• Empty list is safe\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction firstIndex(array $sorted, int $target): int\n{\n    $low = 0;\n    $high = count($sorted) - 1;\n    $match = -1;\n    while ($low <= $high) {\n        $mid = $low + intdiv($high - $low, 2);\n        if ($sorted[$mid] === $target) {\n            return $mid;\n        } elseif ($sorted[$mid] < $target) {\n            $low = $mid + 1;\n        } else {\n            $high = $mid - 1;\n        }\n    }\n    return $match;\n}\n$found = firstIndex([1, 4, 4, 4, 9], 4);\necho $found, PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Returns first of three duplicates",
+      "reasoning": "Fix binary search to return the first matching offset in a sorted list. Run the starter [1, 4, 4, 4, 9] for target 4. On equality, save the found index and move the right bound left. Verify absent, empty, and unique lookups.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction firstIndex(array $sorted, int $target): int\n{\n    $low = 0;\n    $high = count($sorted) - 1;\n    $match = -1;\n    while ($low <= $high) {\n        $mid = $low + intdiv($high - $low, 2);\n        if ($sorted[$mid] === $target) {\n            return $mid;\n        } elseif ($sorted[$mid] < $target) {\n            $low = $mid + 1;\n        } else {\n            $high = $mid - 1;\n        }\n    }\n    return $match;\n}\n$found = firstIndex([1, 4, 4, 4, 9], 4);\necho $found, PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Returns first of three duplicates', $found === 1);\ncheckCase('Unique tail is found', firstIndex([1, 4, 9], 9) === 2);\ncheckCase('Missing interior value is rejected', firstIndex([1, 4, 9], 8) === -1);\ncheckCase('Empty list is safe', firstIndex([], 7) === -1);"
+    }
+  },
+  "v:01M936HZC4N7X7E4A6KDE8WVP3": {
+    "mode": "code",
+    "prompt": "Fix binary search to return the first matching offset in a sorted list.\nEdit the implementation of firstIndex() without changing its public inputs. Check these cases before submitting — Returns first of three duplicates · Empty list is safe.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404Y89S7PDANNANGXMCB5R": {
+    "mode": "written",
+    "prompt": "In [2, 4, 4, 9], what should a first-match search for 4 and then for 7 return?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "l:01M7K34QSA57F0DYDD5N7617MX": {
+    "mode": "written",
+    "prompt": "Why does returning at the first matching midpoint fail to return the earliest duplicate?\nSpecify the ordering precondition and trace what happens at a duplicate or absent value."
+  },
+  "v:01M8W5V0J0K2PW1CR6S5718Q6Z": {
+    "mode": "written",
+    "prompt": "Explain the heap invariant after each sample.\nExplain which item is removed when capacity is exceeded and how much state must be retained."
+  },
+  "v:01M8W5V0J78WJA020D43EED0YE": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Keeps the top three\n• Retains both equal winning scores\n• Handles fewer than k\n• Zero k returns nothing\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction largest(iterable $scores, int $k): array\n{\n    if ($k <= 0) { return []; }\n    $heap = new SplMinHeap();\n    foreach ($scores as $score) {\n        if ($heap->count() === $k) {\n            $heap->extract();\n        }\n        $heap->insert($score);\n    }\n    $values = [];\n    while (!$heap->isEmpty()) { $values[] = $heap->extract(); }\n    return array_reverse($values);\n}\n$result = largest([99, 90, 87, 1, 2], 3);\necho implode(', ', $result), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Keeps the top three",
+      "reasoning": "Keep the three largest scores without sorting or storing the entire stream. Run the bounded heap against late low scores. When the heap is full, replace its minimum only with a larger score. Check duplicate scores and a stream smaller than k.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction largest(iterable $scores, int $k): array\n{\n    if ($k <= 0) { return []; }\n    $heap = new SplMinHeap();\n    foreach ($scores as $score) {\n        if ($heap->count() === $k) {\n            $heap->extract();\n        }\n        $heap->insert($score);\n    }\n    $values = [];\n    while (!$heap->isEmpty()) { $values[] = $heap->extract(); }\n    return array_reverse($values);\n}\n$result = largest([99, 90, 87, 1, 2], 3);\necho implode(', ', $result), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Keeps the top three', $result === [99, 90, 87]);\ncheckCase('Retains both equal winning scores', largest([5, 2, 5], 2) === [5, 5]);\ncheckCase('Handles fewer than k', largest([1, 8], 4) === [8, 1]);\ncheckCase('Zero k returns nothing', largest([8], 0) === []);"
+    }
+  },
+  "v:01M936HZCHEDTF7DHG36DQYESY": {
+    "mode": "code",
+    "prompt": "Keep the three largest scores without sorting or storing the entire stream.\nEdit the implementation of largest() without changing its public inputs. Check these cases before submitting — Keeps the top three · Zero k returns nothing.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404Y8YK522D1PDRNWDVDZZ": {
+    "mode": "written",
+    "prompt": "The retained scores are 90, 80, 70. What should be retained after reading 75?\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct.",
+    "material": ""
+  },
+  "l:01M7K34QSD7CY4RNVR0C5RYPWH": {
+    "mode": "written",
+    "prompt": "Why does replacing the smallest retained score every time lose a valid top score?\nExplain which item is removed when capacity is exceeded and how much state must be retained."
+  },
+  "v:01M8W5V0K0WFE07NHJR2HCV706": {
+    "mode": "written",
+    "prompt": "Describe BFS for the requested short path and explain termination.\nShow the visit order for one branching path and explain how repeated vertices are handled."
+  },
+  "v:01M8W5V0K7MAYFZ3XZ1RD62H1A": {
+    "mode": "written",
+    "prompt": "Give two cases that would fail under common implementation mistakes.\nShow the visit order for one branching path and explain how repeated vertices are handled."
+  },
+  "v:01M9404Y9MY7CJK25NATMF0X47": {
+    "mode": "written",
+    "prompt": "A connects to B and C. B connects to A and D. C connects to D. How many hops does breadth-first search report from A to D?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation.",
+    "material": ""
+  },
+  "l:01M7K34QSGNTVP1GVASQDB4NYS": {
+    "mode": "written",
+    "prompt": "How does the search avoid cycling between A and B and recover the fewest-hop route to E?\nShow the visit order for one branching path and explain how repeated vertices are handled."
+  },
+  "v:01M8W5V0M6PX752MRTV1DHXHSF": {
+    "mode": "written",
+    "prompt": "Propose a storage design and give the workload reason.\nName the most frequent operation and the lookup or update cost that drives your choice."
+  },
+  "v:01M8W5V0MDY0777CN34GQR6VQC": {
+    "mode": "written",
+    "prompt": "What is a realistic test after changing the storage shape?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M9404YAAN1N41P58QHQTMA40": {
+    "mode": "written",
+    "prompt": "A catalog reads products by exact ID on every request and exports sorted data nightly. Which lookup structure should serve the request path?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "l:01M7K34QSK8XECJCY7M5Q6R76P": {
+    "mode": "written",
+    "prompt": "What structure fits frequent ID lookups and occasional sorted catalog downloads?\nName the most frequent operation and the lookup or update cost that drives your choice."
+  },
+  "v:01M8W5V0R0J06JJBXRMD5T3819": {
+    "mode": "written",
+    "prompt": "Explain why sorted output requires both the right order and a tree invariant.\nGive the visit order for a small tree and state how the depth affects memory use."
+  },
+  "v:01M8W5V0R5CR85J48BWR9DFV5D": {
+    "mode": "written",
+    "prompt": "How would you adapt this for very deep trees and large outputs?\nGive the visit order for a small tree and state how the depth affects memory use."
+  },
+  "v:01M936HZD2Q05QQ8RD9892BV0H": {
+    "mode": "code",
+    "prompt": "Restore sorted output from an in-order traversal of a binary search tree.\nEdit the implementation of node() without changing its public inputs. Check these cases before submitting — Sorted values returned · Single root is returned.",
+    "language": "php",
+    "includeChecks": true
+  },
+  "v:01M9404YB1NRMRQTR7CT5FGY0N": {
+    "mode": "written",
+    "prompt": "A search tree has root 8, left child 3, and right child 10. What must in-order traversal emit?\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct.",
+    "material": ""
+  },
+  "l:01M7K34QSNB7VQB17A5K16KZQP": {
+    "mode": "written",
+    "prompt": "Which traversal returns sorted values for a binary search tree, and what does it require?\nGive the visit order for a small tree and state how the depth affects memory use."
+  },
+  "v:01M8W5V0SA57PV6FAZFQ5M64FG": {
+    "mode": "written",
+    "prompt": "Explain why two different pointer speeds detect a cycle.\nTrace both positions through a cycle or to the end of a short list."
+  },
+  "v:01M8W5V0SFCT2K66YWTSYW9VA3": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• No cycle despite repeated values\n• Two nodes form a cycle\n• A self-loop is a cycle\n• Empty list is safe\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfinal class LinkNode\n{\n    public ?LinkNode $next = null;\n    public function __construct(public int $value) {}\n}\nfunction hasCycle(?LinkNode $head): bool\n{\n    $slow = $fast = $head;\n    while ($fast !== null && $fast->next !== null) {\n        $slow = $slow->next;\n        $fast = $fast->next;\n        if ($slow === $fast) { return true; }\n    }\n    return false;\n}\n$a = new LinkNode(7);\n$a->next = new LinkNode(7);\n$a->next->next = new LinkNode(8);\n$b = new LinkNode(1);\n$b->next = new LinkNode(2);\n$b->next->next = $b;\n$self = new LinkNode(3);\n$self->next = $self;\necho json_encode([hasCycle($a), hasCycle($b), hasCycle($self), hasCycle(null)]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• No cycle despite repeated values",
+      "reasoning": "Fix the two-pointer algorithm so it detects cycles and leaves ordinary lists unmarked. Run the starter against an acyclic list and cyclic list. Make the fast pointer advance two nodes while keeping the existing end guard. Verify that equal values in two distinct nodes do not create a cycle.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfinal class LinkNode\n{\n    public ?LinkNode $next = null;\n    public function __construct(public int $value) {}\n}\nfunction hasCycle(?LinkNode $head): bool\n{\n    $slow = $fast = $head;\n    while ($fast !== null && $fast->next !== null) {\n        $slow = $slow->next;\n        $fast = $fast->next;\n        if ($slow === $fast) { return true; }\n    }\n    return false;\n}\n$a = new LinkNode(7);\n$a->next = new LinkNode(7);\n$a->next->next = new LinkNode(8);\n$b = new LinkNode(1);\n$b->next = new LinkNode(2);\n$b->next->next = $b;\n$self = new LinkNode(3);\n$self->next = $self;\necho json_encode([hasCycle($a), hasCycle($b), hasCycle($self), hasCycle(null)]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('No cycle despite repeated values', !hasCycle($a));\ncheckCase('Two nodes form a cycle', hasCycle($b));\ncheckCase('A self-loop is a cycle', hasCycle($self));\ncheckCase('Empty list is safe', !hasCycle(null));"
+    }
+  },
+  "v:01M936HZDG9B482SNKMKNF1NYT": {
+    "mode": "code",
+    "prompt": "Fix the two-pointer algorithm so it detects cycles and leaves ordinary lists unmarked.\nEdit the implementation of hasCycle() without changing its public inputs. Check these cases before submitting — No cycle despite repeated values · Empty list is safe.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404YBP9GKN7NWDPH9SSQF5": {
+    "mode": "written",
+    "prompt": "One list ends A to B to null. A second list points from B back to A. Which has a cycle?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "l:01M7K34QSS4QRMNYTNZTAES9DF": {
+    "mode": "written",
+    "prompt": "Why is it incorrect for both pointers to advance one link at a time?\nTrace both positions through a cycle or to the end of a short list."
+  },
+  "v:01M94CAJ2KQW8XX730Q35HX03Z": {
+    "mode": "written",
+    "prompt": "A linear search scans n distinct values and stops at the first match. Give exact best and worst comparison counts and the expected count for a uniformly distributed successful match. Distinguish a growth bound from a measured runtime.",
+    "material": ""
+  },
+  "v:01M94CAJ30HB4GV6XCETMBRKXN": {
+    "mode": "written",
+    "prompt": "For an unsorted list of eight distinct items, count comparisons for the first item, last item and a miss. Which experiment would distinguish a worst-case bound from a typical successful lookup?",
+    "material": ""
+  },
+  "v:01M94DYCY8STAVTTCHJ19YFRY3": {
+    "mode": "written",
+    "prompt": "How many checks run across all n requests? Give a tight growth bound and explain why counting loop levels alone would mislead the reviewer.",
+    "material": "For each of n requests, inspect exactly 8 policy entries. All eight are checked even if an earlier match exists."
+  },
+  "v:01M94DYCYM7MCCT7YQX1W3X340": {
+    "mode": "written",
+    "prompt": "Double the number of requests while keeping eight policy entries per request. Predict the change in checks and explain which measurement would contradict a quadratic model.",
+    "material": "For each of n requests, inspect exactly 8 policy entries. All eight are checked even if an earlier match exists."
+  },
+  "v:01M9PMB99BC6GFJQGBAXRSJSP3": {
+    "mode": "written",
+    "prompt": "Count policy checks and give a tight growth bound as the request count doubles.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M9PMB99DJFZ5VCG5P3J1QQ3D": {
+    "mode": "written",
+    "prompt": "Request i now checks i entries, starting at 1. How many checks do n requests perform?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "l:01M94CA9SN1677WMXPZ6R2Z4KN": {
+    "mode": "written",
+    "prompt": "Are O, ? and ? interchangeable names for worst, best and average cases?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M94CAJ4ZRQRQGDSG8VRDJANQ": {
+    "mode": "written",
+    "prompt": "A dynamic array starts with capacity one and doubles when full. For nine appends, compute the number of existing elements copied and the worst single resize cost. Explain the amortized bound.",
+    "material": ""
+  },
+  "v:01M94CAJ5EXF9E7ZZH7E63SX93": {
+    "mode": "written",
+    "prompt": "Design an append trace for a capacity-one array that doubles on growth. Record the capacities at which the first nine inserts trigger copying and how many elements each resize moves.",
+    "material": ""
+  },
+  "v:01M94DYD0QHHBXDVD0ENSGGTK4": {
+    "mode": "written",
+    "prompt": "Count the copies needed for the first 16 appends and for append 17 separately. Explain the difference between the cost of one resize and the amortized cost.",
+    "material": "Capacity doubles from 1. Append 16 items, then append item 17. Count existing-element copies separately from the new item writes."
+  },
+  "v:01M94DYD118FKB6GRWQGRJ4Z4Y": {
+    "mode": "written",
+    "prompt": "For the 17th append, distinguish new-item writes from copies. How would you measure the largest per-append latency separately from average cost?",
+    "material": "Capacity doubles from 1. Append 16 items, then append item 17. Count existing-element copies separately from the new item writes."
+  },
+  "v:01M9PMB99S4ST641YGTFDNV320": {
+    "mode": "written",
+    "prompt": "How many existing elements move before and during append 17? Reconcile the spike with the sequence cost.\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "v:01M9PMB99VATPM0WYRA5CQDNSJ": {
+    "mode": "written",
+    "prompt": "What changes if a full array grows by one slot each time instead of doubling?\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct."
+  },
+  "l:01M94CA9V5BJR88PAXGWPQ5JFY": {
+    "mode": "written",
+    "prompt": "How can an append be linear in the worst case yet constant amortized?\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct."
+  },
+  "v:01M94CAJ7G4G519N5FRNR661W2": {
+    "mode": "written",
+    "prompt": "A and B have the same hash but different values. Explain how a chained map should insert and retrieve B. What does the load factor predict under uniform hashing?",
+    "material": ""
+  },
+  "v:01M94CAJ7T1F5CY0X3RDW94R5Y": {
+    "mode": "written",
+    "prompt": "Design a test with keys A and B that share a bucket. State the result of reading both keys after updating B and explain what must be compared.",
+    "material": ""
+  },
+  "v:01M94DYD32CAQVM8J6K4FV4EN5": {
+    "mode": "written",
+    "prompt": "Calculate the load factor and explain how to retrieve the second key without losing the first. What would go wrong if only the bucket number were compared?",
+    "material": "Six distinct keys occupy eight buckets. Two keys share bucket 3 and have different values. Retrieve the second key."
+  },
+  "v:01M94DYD3CZFEE8XEX1XQE8AQ5": {
+    "mode": "written",
+    "prompt": "Design a fixture that detects a lookup returning the first entry in bucket 3 regardless of key. Include expected results for both stored keys and one absent key.",
+    "material": "Six distinct keys occupy eight buckets. Two keys share bucket 3 and have different values. Retrieve the second key."
+  },
+  "v:01M9PMB9A71RMZHVK02XKT62M6": {
+    "mode": "written",
+    "prompt": "Calculate occupancy per bucket and trace retrieval of the second colliding key.\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "v:01M9PMB9AA97MMHJJN7PEJSH5T": {
+    "mode": "written",
+    "prompt": "A chained table doubles from eight buckets to sixteen. Six keys all have the same full hash. What improves?\nState the workload assumption and the measurement you would compare before and after the change."
+  },
+  "l:01M94CA9WBFC10JFWJCEYNERPK": {
+    "mode": "written",
+    "prompt": "Why is matching a bucket insufficient to look up a key?\nState the workload assumption and the measurement you would compare before and after the change."
+  },
+  "v:01M94CAJ9VR5ZKTXDRGJT30GH3": {
+    "mode": "written",
+    "prompt": "Compare plain BST insertion orders [1,2,3,4,5,6,7] and [4,2,6,1,3,5,7]. Count visits when looking for 7 and explain how height constrains search.",
+    "material": ""
+  },
+  "v:01M94CAJA65BQZRW73PD7CPRYE": {
+    "mode": "written",
+    "prompt": "Which two insertion orders for the same seven keys would expose a linear search path in a plain BST? Specify what to count and why timing alone could mislead.",
+    "material": ""
+  },
+  "v:01M94DYD5EHMFV925BW9F4NA0C": {
+    "mode": "written",
+    "prompt": "Trace the search for 1. Count visited nodes and explain how a balanced tree with the same seven keys changes that count.",
+    "material": "Insert 7,6,5,4,3,2,1 in that order into a plain BST with no rebalancing. Search for 1."
+  },
+  "v:01M94DYD5SY19RC3JY0JV4EP7X": {
+    "mode": "written",
+    "prompt": "Which search paths for 7 and 1 distinguish this tree from a balanced tree? List the visited keys and the number of comparisons.",
+    "material": "Insert 7,6,5,4,3,2,1 in that order into a plain BST with no rebalancing. Search for 1."
+  },
+  "v:01M9PMB9ARBVYHZPK0YPWFDA26": {
+    "mode": "written",
+    "prompt": "Draw the search path to 1 and explain what guarantee is missing.\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct."
+  },
+  "v:01M9PMB9AV27FNT3BNKFGXEH6H": {
+    "mode": "written",
+    "prompt": "Choose a different insertion order for keys 1 through 7 that minimizes height in a plain BST.\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct."
+  },
+  "l:01M94CA9XF5BZG867X39BH9PB6": {
+    "mode": "written",
+    "prompt": "Why is logarithmic lookup not guaranteed by the binary-search ordering rule alone?\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct."
+  },
+  "v:01M94CAJC5FTAWBP1CA49F5XTR": {
+    "mode": "written",
+    "prompt": "A trie stores cat, car and cap. Compare a lookup of ca as a prefix and as a complete key. Which marker determines the difference?",
+    "material": ""
+  },
+  "v:01M94CAJCFMN9YGMTK0DQQBATZ": {
+    "mode": "written",
+    "prompt": "Given cat, car and cap, propose three assertions covering exact membership of ca, its prefix match count and a stored complete key.",
+    "material": ""
+  },
+  "v:01M94DYD8E893H4JWW6ECWE123": {
+    "mode": "written",
+    "prompt": "Give the result of each exact and prefix lookup. Explain which part of the stored path distinguishes a whole word from a prefix.",
+    "material": "Store tea and team, but not te. Check exact membership for te and tea, then prefix membership for te."
+  },
+  "v:01M94DYD8VZH0RZG1YM3ZSK7AN": {
+    "mode": "written",
+    "prompt": "After inserting te as another word, which of the three original lookup results should change? Explain how you would check that tea and team remain intact.",
+    "material": "Store tea and team, but not te. Check exact membership for te and tea, then prefix membership for te."
+  },
+  "v:01M9PMB9BHCYHM4WN4EET3WJJ7": {
+    "mode": "written",
+    "prompt": "Which exact and prefix queries succeed, and which marker determines the difference?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "v:01M9PMB9BMGEWFJ054GBXJSXPK": {
+    "mode": "written",
+    "prompt": "Delete tea while keeping team. Which nodes and markers must survive?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "l:01M94CA9YKARHTEE9FJEH087SA": {
+    "mode": "written",
+    "prompt": "Why does the trie find the prefix ca while rejecting ca as an exact key?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  }
+}

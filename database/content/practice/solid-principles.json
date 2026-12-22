@@ -1,0 +1,256 @@
+{
+  "v:01M8VXBE51W6YJFGFEFEMJEYY8": {
+    "mode": "code",
+    "prompt": "Fix reserve so the caller chooses the stock adapter. Preserve the signature, forward the SKU once and return the adapter’s boolean result, including a refusal.",
+    "language": "php",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nfunction reserve(StockPort $stock, string $sku): bool {\n    return $stock->reserve($sku);\n}",
+      "direct": "Call $stock->reserve($sku). Choose the real or fake adapter at the caller or container. Preserve the same success and decline contract for both.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8VXBE54SQH8DFS9RVK4E465": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Injected decline survives\n• Injected approval survives\n• Second decline is independent\n• Approval is unaffected by prior decline\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\ninterface Gateway { public function charge(int $cents): bool; }\nfinal class SandboxGateway implements Gateway {\n    public function charge(int $cents): bool { return true; }\n}\nfinal class DecliningGateway implements Gateway {\n    public function charge(int $cents): bool { return false; }\n}\nfunction checkout(Gateway $gateway, int $cents): string\n{\n    return (new SandboxGateway())->charge($cents) ? 'approved' : 'declined';\n}\necho checkout(new DecliningGateway(), 500), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Injected decline survives\n• Second decline is independent",
+      "reasoning": "Use the injected gateway and surface a decline without substituting a success. The caller passes a fake that declines payment. checkout ignores it and constructs SandboxGateway, which approves every request. Use the injected interface. Production can supply a real adapter and tests can supply a deterministic one.",
+      "code": "<?php\ndeclare(strict_types=1);\n\ninterface Gateway { public function charge(int $cents): bool; }\nfinal class SandboxGateway implements Gateway {\n    public function charge(int $cents): bool { return true; }\n}\nfinal class DecliningGateway implements Gateway {\n    public function charge(int $cents): bool { return false; }\n}\nfunction checkout(Gateway $gateway, int $cents): string\n{\n    return (new SandboxGateway())->charge($cents) ? 'approved' : 'declined';\n}\necho checkout(new DecliningGateway(), 500), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Injected decline survives', checkout(new DecliningGateway(), 500) === \"declined\");\ncheckCase('Injected approval survives', checkout(new SandboxGateway(), 500) === \"approved\");\ncheckCase('Second decline is independent', checkout(new DecliningGateway(), 1) === \"declined\");\ncheckCase('Approval is unaffected by prior decline', checkout(new SandboxGateway(), 1) === \"approved\");"
+    }
+  },
+  "v:01M936HYDBT92956XTG060BXA7": {
+    "mode": "code",
+    "prompt": "Use the injected gateway and surface a decline without substituting a success.\nEdit the implementation of checkout() without changing its public inputs. Check these cases before submitting — Injected decline survives · Approval is unaffected by prior decline.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M93Z7DW5K8700S9SBF3S7RTF": {
+    "mode": "written",
+    "prompt": "A fake stock adapter rejects SKU A while the production adapter would accept it. What return value and fake-call assertion catch hard-coded construction?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch.",
+    "material": ""
+  },
+  "v:01M99N0ZM8VM0314NM06Q670AR": {
+    "mode": "written",
+    "prompt": "Explain what must change in this order service to invert the dependency.\nName the component that chooses the dependency and the behavior a recording fake should observe."
+  },
+  "l:01M7K34Q9QNF3WXPE1686P3J9N": {
+    "mode": "written",
+    "prompt": "Why should a gateway timeout be represented separately from a decline?\nName the component that chooses the dependency and the behavior a recording fake should observe."
+  },
+  "v:01M8VXBE5KHVBR5WH94STWTPYH": {
+    "mode": "code",
+    "prompt": "Refactor invoice creation in PHP. Calculate the subtotal from integer line amounts in cents. Preview must return the summary without producing a PDF or sending mail. The accepted-order path must render once and deliver once.",
+    "language": "php",
+    "starter": "function buildInvoice(array $lines): array { }\nfunction deliverInvoice(array $lines, callable $render, callable $send): void { }",
+    "reference": {
+      "code": "<?php\nfunction buildInvoice(array $lines): array {\n    return ['subtotal' => array_sum($lines)];\n}\nfunction deliverInvoice(array $lines, callable $render, callable $send): void {\n    $send($render(buildInvoice($lines)));\n}\n\n$sent = [];\ndeliverInvoice([100, 250], fn ($data) => (string) $data['subtotal'],\n    function ($body) use (&$sent) { $sent[] = $body; });\nif ($sent !== ['350']) throw new RuntimeException('Wrong invoice');\necho $sent[0];",
+      "direct": "Return an invoice summary from a calculation function. Render that summary separately. Let the accepted-order workflow persist it and request delivery. Preview can reuse calculation and rendering.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8VXBE5P7BS2V3CRTQT47BG6": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Preview does not send\n• Price calculation unchanged\n• Zero quantity produces zero\n• Repeated previews still have no delivery\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction quote(int $quantity, int $price, callable $sendReceipt): int\n{\n    $total = $quantity * $price;\n    $sendReceipt($total);\n    return $total;\n}\n$sends = 0;\n$deliver = function (int $total) use (&$sends): void { $sends++; };\n$total = quote(3, 100, $deliver);\necho \"Total {$total}; sends {$sends}\", PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Preview does not send\n• Repeated previews still have no delivery",
+      "reasoning": "Keep receipts as an explicit action and let preview compute a total with zero sends. quote computes quantity times price. It also executes the mail callback, so preview unexpectedly sends a receipt. Remove delivery from the quote path. The caller can send only when an order is accepted.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction quote(int $quantity, int $price, callable $sendReceipt): int\n{\n    $total = $quantity * $price;\n    $sendReceipt($total);\n    return $total;\n}\n$sends = 0;\n$deliver = function (int $total) use (&$sends): void { $sends++; };\n$total = quote(3, 100, $deliver);\necho \"Total {$total}; sends {$sends}\", PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Preview does not send', $sends === 0);\ncheckCase('Price calculation unchanged', $total === 300);\ncheckCase('Zero quantity produces zero', quote(0, 100, $deliver) === 0);\ncheckCase('Repeated previews still have no delivery', $sends === 0);"
+    }
+  },
+  "v:01M936HYDSBTBPPJSMT94HXTTK": {
+    "mode": "code",
+    "prompt": "Keep receipts as an explicit action and let preview compute a total with zero sends.\nEdit the implementation of quote() without changing its public inputs. Check these cases before submitting — Preview does not send · Repeated previews still have no delivery.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M93Z7DX79DXP1DKXEA7TK42H": {
+    "mode": "written",
+    "prompt": "Preview three items priced at 700 cents using a recording mailer. What total and mail count should the test assert?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M99N0ZNK42XNVKQGVY3GFWJ4": {
+    "mode": "written",
+    "prompt": "Identify the responsibilities in this renewal service and propose a useful split.\nSeparate the returned calculation from the operations that produce external effects."
+  },
+  "l:01M7K34Q9ZJ93RVE1G515JR908": {
+    "mode": "written",
+    "prompt": "A cart preview and a placed order use the same prices. Which calculation should they share? Identify two side effects that must never occur during preview and how you would detect them."
+  },
+  "v:01M8VXBE639ZGRX74QKW4E54ZC": {
+    "mode": "mixed",
+    "prompt": "Refactor the PHP interfaces so a preview can display a cart without promising to save it. Keep the existing save contract for writers. Explain how your types prevent a preview being passed to a persistence client.",
+    "language": "php",
+    "reference": {
+      "code": "<?php\ninterface CartStore { public function save(Cart $cart): void; }\ninterface CartPreview { public function show(Cart $cart): array; }\nfinal class PreviewStore implements CartPreview {\n    public function show(Cart $cart): array { return $cart->items(); }\n}\n\nfinal class Cart { public function items(): array { return ['book']; } }\n$preview = new PreviewStore();\nif ($preview instanceof CartStore || $preview->show(new Cart()) !== ['book']) {\n    throw new RuntimeException('Wrong contract');\n}\necho 'Preview only';",
+      "direct": "Give preview callers a reader or a distinct preview operation. Services that persist carts should depend on CartStore and get an implementation that fulfills its save guarantees.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8VXBE6K2GVAB6RWMAKYQBVJ": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Saved note can be read\n• Unknown key is missing\n• Repository instances are independent\n• A read does not consume the note\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\ninterface Notes {\n    public function save(string $id, string $value): void;\n    public function get(string $id): ?string;\n}\nfinal class CachedNotes implements Notes {\n    private array $notes = [];\n    public function save(string $id, string $value): void { }\n    public function get(string $id): ?string { return $this->notes[$id] ?? null; }\n}\n$notes = new CachedNotes();\n$notes->save('a', 'draft');\necho $notes->get('a') ?? 'missing', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Saved note can be read",
+      "reasoning": "Make the cached repository preserve the same write/read guarantee as its callers expect. The caller saves a note and immediately reads it by ID. The cache implements the same interface but discards writes. Store the value under its ID. An adapter that is truly read-only should implement a separate reader contract.",
+      "code": "<?php\ndeclare(strict_types=1);\n\ninterface Notes {\n    public function save(string $id, string $value): void;\n    public function get(string $id): ?string;\n}\nfinal class CachedNotes implements Notes {\n    private array $notes = [];\n    public function save(string $id, string $value): void { }\n    public function get(string $id): ?string { return $this->notes[$id] ?? null; }\n}\n$notes = new CachedNotes();\n$notes->save('a', 'draft');\necho $notes->get('a') ?? 'missing', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Saved note can be read', $notes->get(\"a\") === \"draft\");\ncheckCase('Unknown key is missing', $notes->get(\"missing\") === null);\ncheckCase('Repository instances are independent', (new CachedNotes())->get(\"a\") === null);\ncheckCase('A read does not consume the note', $notes->get(\"a\") === $notes->get(\"a\"));"
+    }
+  },
+  "v:01M936HYE7F2WSVVHPZ43CA865": {
+    "mode": "code",
+    "prompt": "Make the cached repository preserve the same write/read guarantee as its callers expect.\nEdit the implementation of get() without changing its public inputs. Check these cases before submitting — Saved note can be read · A read does not consume the note.",
+    "language": "php",
+    "reference": {
+      "code": "<?php\ndeclare(strict_types=1);\n\ninterface Notes {\n    public function save(string $id, string $value): void;\n    public function get(string $id): ?string;\n}\nfinal class CachedNotes implements Notes {\n    private array $notes = [];\n    public function save(string $id, string $value): void { $this->notes[$id] = $value; }\n    public function get(string $id): ?string { return $this->notes[$id] ?? null; }\n}\n$notes = new CachedNotes();\n$notes->save('a', 'draft');\necho $notes->get('a') ?? 'missing', PHP_EOL;\nif ($notes->get('a') !== 'draft' || $notes->get('a') !== 'draft') {\n    throw new RuntimeException('Repeated reads must preserve a saved note');\n}"
+    },
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M93Z7DYFF3KBQGBBF78XMFBX": {
+    "mode": "written",
+    "prompt": "A CartStore replacement is supposed to persist writes. After saving cart C7 with two items, what should loading C7 prove?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "v:01M99N0ZQ597KZQ2NPRJQFNR6V": {
+    "mode": "mixed",
+    "prompt": "Write a shared PHPUnit contract test for each ReportStore adapter. Save report ID 7 with an empty description and read it back by ID. Explain the substitution failure the test detects.",
+    "language": "php",
+    "starter": "// Report(int $id, string $description), find(int $id): Report\nfunction checkStore(ReportStore $store): void { }",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nfunction checkStore(ReportStore $store): void {\n    $store->save(new Report(7, ''));\n    PHPUnit\\Framework\\Assert::assertSame('', $store->find(7)->description);\n}",
+      "direct": "Identify the stronger precondition on valid empty descriptions. Allow the input or introduce a different contract and update callers that explicitly accept the restriction. Run the same test against both stores and assert that saving and reading a description-free report succeeds.",
+      "commonMistake": null
+    }
+  },
+  "v:01M9QR24AG81A1RZT9W3FSYN4X": {
+    "mode": "written",
+    "prompt": "A replacement cache passes PHP type checks. Why does the first request for a new customer now fail? Specify an adapter boundary.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "l:01M7K34QA695JGNPCQ78RGFY3G": {
+    "mode": "written",
+    "prompt": "Why can a cached adapter violate substitution even with matching signatures?\nGive one input the original contract permits and compare the outcomes visible to the same caller.",
+    "material": "Run the same contract test against uncached and cached adapters. Read an existing record, update it, and immediately read through the same operation under test."
+  },
+  "v:01M8VXBE81D73Z70M0FB9RJMME": {
+    "mode": "code",
+    "prompt": "Implement shippingFee using the supplied callable. It accepts an Order and returns a nonnegative integer fee in cents. Reject invalid fees. Show how the caller can select either a 500-cent or 900-cent carrier without changing shippingFee.",
+    "language": "php",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nfunction shippingFee(Order $order, callable $rate): int\n{\n    $cents = $rate($order);\n    if (!is_int($cents) || $cents < 0) {\n        throw new InvalidArgumentException('Invalid fee');\n    }\n    return $cents;\n}\n\n$rates = [\n    'standard' => fn (Order $order): int => 500,\n    'express' => fn (Order $order): int => 900,\n];\n$fee = shippingFee($order, $rates[$carrier]);"
+    }
+  },
+  "v:01M8VXBE838SM8K6GBANPXDHCP": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Half-price promotion supported\n• No-op promotion supported\n• Negative result clamped\n• Zero subtotal handled\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction orderTotal(int $subtotal, callable $promotion): int\n{\n    return max(0, $subtotal - 10);\n}\n$half = static fn (int $amount): int => intdiv($amount, 2);\necho orderTotal(100, $half), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Half-price promotion supported\n• No-op promotion supported\n• Negative result clamped",
+      "reasoning": "Allow the caller to supply different discount policies through the same application function. The fixture defines a callable policy that halves a subtotal. The starter application function hard-codes a ten-cent reduction. Use the provided rule. Keep common validation in the calling function if every rule needs it.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction orderTotal(int $subtotal, callable $promotion): int\n{\n    return max(0, $subtotal - 10);\n}\n$half = static fn (int $amount): int => intdiv($amount, 2);\necho orderTotal(100, $half), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Half-price promotion supported', orderTotal(100, $half) === 50);\ncheckCase('No-op promotion supported', orderTotal(75, static fn (int $price): int => $price) === 75);\ncheckCase('Negative result clamped', orderTotal(100, static fn (): int => -1) === 0);\ncheckCase('Zero subtotal handled', orderTotal(0, $half) === 0);"
+    }
+  },
+  "v:01M936HYF23KVV3WP810HYR285": {
+    "mode": "code",
+    "prompt": "Allow the caller to supply different discount policies through the same application function.\nEdit the implementation of orderTotal() without changing its public inputs. Check these cases before submitting — Half-price promotion supported · Zero subtotal handled.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M93Z7E0Z07PJT6RR6TSSY1DA": {
+    "mode": "written",
+    "prompt": "A new carrier is added beside FreePickup. What should the existing FreePickup regression test assert for a 1500-cent order?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "v:01M93ZGTDG3VCHVBAK7ZFYVHYY": {
+    "mode": "written",
+    "prompt": "The old carrier returns a 500-cent shipping fee. A new injected rate returns 800 cents. What should two calls using those policies prove?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "v:01M99N0ZSQC938JKSTTPB5RWHH": {
+    "mode": "written",
+    "prompt": "Prepare this pricing flow for a new campaign without changing existing price rules.\nDescribe adding one implementation. Identify what would change in configuration and in the caller."
+  },
+  "l:01M7K34QANXHRE68ZS08X02PYZ": {
+    "mode": "written",
+    "prompt": "How can a customer-tier discount be added while keeping the price pipeline unchanged?\nDescribe adding one implementation. Identify what would change in configuration and in the caller."
+  },
+  "v:01M8VXBE8GCMVDZ1S05ERFHX6N": {
+    "mode": "code",
+    "prompt": "Redesign downloadReport in PHP. It only lists users. Administrators can also delete users by integer ID. Define the contracts and show a reader-only fake returning two names.",
+    "language": "php",
+    "reference": {
+      "code": "<?php\ninterface UserReader { public function listUsers(): array; }\ninterface UserAdmin extends UserReader { public function delete(int $id): void; }\nfunction downloadReport(UserReader $users): array { return $users->listUsers(); }\n$fake = new class implements UserReader {\n    public function listUsers(): array { return ['Aya', 'Ali']; }\n};\nprint_r(downloadReport($fake));",
+      "direct": "Define a UserReader with listUsers and a separate administrative role. Make the report depend on UserReader. Use a reader-only fake to test reporting.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8VXBE8K4CXAXKPE304XH4BS": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Read-only source accepted\n• Empty source accepted\n• One row counted\n• Repeated rows counted as records\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\ninterface Reader { public function records(): array; }\ninterface Editor extends Reader { public function delete(string $id): void; }\nfinal class Snapshot implements Reader {\n    public function __construct(private array $rows) {}\n    public function records(): array { return $this->rows; }\n}\nfunction summary(Editor $source): int { return count($source->records()); }\nfunction inspect(Reader $input): int|string {\n    try { return summary($input); }\n    catch (TypeError) { return 'TypeError'; }\n}\necho inspect(new Snapshot(['a', 'b'])), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Read-only source accepted\n• Empty source accepted\n• One row counted\n• Repeated rows counted as records",
+      "reasoning": "Report counts from a reader that has no delete operation. Snapshot implements Reader only. The starter summary function requires the broader Editor contract, so PHP rejects Snapshot before the function runs. Require Reader. Editor extends that contract, so existing editors can still serve the report.",
+      "code": "<?php\ndeclare(strict_types=1);\n\ninterface Reader { public function records(): array; }\ninterface Editor extends Reader { public function delete(string $id): void; }\nfinal class Snapshot implements Reader {\n    public function __construct(private array $rows) {}\n    public function records(): array { return $this->rows; }\n}\nfunction summary(Editor $source): int { return count($source->records()); }\nfunction inspect(Reader $input): int|string {\n    try { return summary($input); }\n    catch (TypeError) { return 'TypeError'; }\n}\necho inspect(new Snapshot(['a', 'b'])), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Read-only source accepted', inspect(new Snapshot([\"a\", \"b\"])) === 2);\ncheckCase('Empty source accepted', inspect(new Snapshot([])) === 0);\ncheckCase('One row counted', inspect(new Snapshot([\"a\"])) === 1);\ncheckCase('Repeated rows counted as records', inspect(new Snapshot([\"a\", \"a\"])) === 2);"
+    }
+  },
+  "v:01M936HYFGFGZQFKZ6Q60YCZE5": {
+    "mode": "code",
+    "prompt": "Report counts from a reader that has no delete operation.\nEdit the implementation of inspect() without changing its public inputs. Check these cases before submitting — Read-only source accepted · Repeated rows counted as records.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M93Z7E280N14A1JBE25KWXST": {
+    "mode": "written",
+    "prompt": "A report only counts invoices. What should its fixture implement, and what result should it return for two invoice IDs?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "v:01M99N0ZV08JPAGWNZ2DFN50AJ": {
+    "mode": "code",
+    "prompt": "Define PHP interfaces for the status page and the rotation job. Write a verification test using a replica that can report \"healthy\" but has no key-rotation operation.",
+    "language": "php",
+    "starter": "// Define the two contracts, a status page function and a reader-only fake.",
+    "reference": {
+      "code": "<?php\ninterface IncidentReader { public function incidentStatus(): string; }\ninterface KeyRotation { public function rotateKeys(): void; }\nfunction renderStatus(IncidentReader $source): string {\n    return $source->incidentStatus();\n}\n$replica = new class implements IncidentReader {\n    public function incidentStatus(): string { return 'healthy'; }\n};\nif (!(renderStatus($replica) === 'healthy')) throw new RuntimeException('Check failed');\n\necho renderStatus($replica);",
+      "direct": "Give the status page a read-only role and a separate key-rotation role to the job. Have the read-only replica implement only the status contract and allow a full service to implement both. Verify the status page with a fake that has no rotation method and test authorization and rotation separately.",
+      "commonMistake": null
+    }
+  },
+  "l:01M7K34QARVW687HJ5H4H35YPB": {
+    "mode": "written",
+    "prompt": "What should a count report receive when it uses one operation from a read-write repository?\nList the operations needed by each caller and the minimum behavior its test double must support."
+  },
+  "v:01M99N11NB3SDG49ED695B9Y1E": {
+    "mode": "mixed",
+    "prompt": "Define a PHP interface for a renewal policy to charge integer cents through a provider. Represent acceptance, refusal and an uncertain outcome explicitly. Explain which layer translates vendor replies and how to test each outcome.",
+    "language": "php",
+    "starter": "// Define the application-owned contract and inject it into RenewalService.",
+    "reference": {
+      "code": "<?php\nenum ChargeResult { case Accepted; case Declined; case Unknown; }\ninterface Charger {\n    public function charge(string $operationId, int $cents): ChargeResult;\n}\nfinal class RenewalService {\n    public function __construct(private Charger $charger) {}\n    public function renew(string $id, int $cents): ChargeResult {\n        return $this->charger->charge($id, $cents);\n    }\n}\n\n$fake = new class implements Charger {\n    public function charge(string $operationId, int $cents): ChargeResult {\n        return $cents > 0 ? ChargeResult::Accepted : ChargeResult::Declined;\n    }\n};\necho (new RenewalService($fake))->renew('R1', 250)->name;",
+      "direct": "Define the application-owned charge role and explicit accepted, declined and unknown results. Adapt provider codes in infrastructure and assemble the adapter at the composition boundary. Test policy outcomes using a fake, and test provider mappings separately.",
+      "commonMistake": null
+    }
+  },
+  "v:01M99N11NE8VS8BF7JVM8HA1GN": {
+    "mode": "written",
+    "prompt": "Prioritize the changes that address this scenario. Identify two likely regressions and the tests you would write.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "l:01M99N0WT03GGJ82ZXZ99JBASP": {
+    "mode": "written",
+    "prompt": "A cached adapter unexpectedly returns old data after save, while a report receives mutation methods it never calls. Which changes address each problem?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": "For each scenario, name one caller, state its expected behavior, propose a small change, and describe the test that would prove it."
+  }
+}

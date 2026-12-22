@@ -12,6 +12,164 @@ class QuestionPracticeTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_mcqs_and_distinct_skills_are_available_together(): void
+    {
+        $this->actingAs($owner = User::factory()->create());
+        $lesson = $this->lesson('oop-solid-1', 'encapsulation');
+        DB::table('lessons')->where('id', $lesson)->update(['source_key'=>'01M7K34QAGWZ6FP03YCR4GCTZ9']);
+        $path = '/tracks/oop-solid-1/lessons/encapsulation/practice';
+        $ids = [];
+        foreach (['01M8VXBE7FT5HCCJJS4CDAC7NG', '01M99N0ZRA6QKD5WX9RCWC9XWW',
+            '01M9QR24E8HW8KGC9YYSXR9AXE', 'curated:guard-order-state-transitions',
+            '01M93Z7DZQ71WX9DAFZ781H0KY'] as $key) {
+            $id = $this->variant($lesson, 'short_answer', $key);
+            DB::table('question_variants')->where('id', $id)->update(['source_key'=>$key, 'prompt'=>$key]);
+            $ids[] = $id;
+        }
+        $mcq = $this->variant($lesson, 'single_choice', 'Old MCQ');
+        DB::table('question_variants')->where('id', $mcq)->update(['source_key'=>'curated:reject-reservation-atomically']);
+        $sheet = $this->get("$path/sheet")->assertOk()->assertDontSee('Show Professional Answer');
+        $this->assertSame(7, substr_count($sheet->getContent(), 'data-state="Unanswered"'));
+        $this->assertSame(5, substr_count($sheet->getContent(), 'data-runner="php"'));
+        $this->assertSame(5, substr_count($sheet->getContent(), 'name="explanation"'));
+        $this->get("$path/$mcq")->assertOk()->assertSee('Check answer');
+        $this->postJson("$path/respond/$ids[1]", ['action'=>'submit','written_draft'=>'<?php echo 1;'])
+            ->assertUnprocessable();
+        $this->postJson("$path/respond/$ids[1]", ['action'=>'submit','written_draft'=>'<?php echo 1;', 'explanation'=>'Immutable dates'])
+            ->assertOk()->assertSee('Wrong renewal base');
+        $this->actingAs(User::factory()->create())->get("$path/sheet")->assertOk()
+            ->assertDontSee('Previous work on merged questions')->assertDontSee('Wrong renewal base');
+    }
+
+    public function test_only_a_reviewed_duplicate_moves_to_private_history(): void
+    {
+        $this->actingAs($owner = User::factory()->create());
+        $lesson = $this->lesson('php-fundamentals-0', 'labels');
+        DB::table('lessons')->where('id', $lesson)->update(['source_key'=>'01M7K34Q88ZTK31XHC3CN513TV']);
+        $path = '/tracks/php-fundamentals-0/lessons/labels/practice';
+        $old = $this->variant($lesson, 'short_answer', 'Old label exercise');
+        DB::table('question_variants')->where('id', $old)->update(['source_key'=>'01M936HYB5JEFHZRZC1QXMAYYS']);
+        DB::table('question_variant_drafts')->insert([
+            'user_id'=>$owner->id, 'question_variant_id'=>$old, 'body'=>'My old draft',
+            'submitted_answer'=>'My previous solution', 'submitted_at'=>now(),
+        ]);
+        $sheet = $this->get("$path/sheet")->assertOk()->assertSee('Previous work on merged questions')
+            ->assertDontSee('My previous solution')->assertDontSee('Show Professional Answer');
+        $this->get("$path/$old")->assertOk()->assertSee('My old draft')->assertSee('My previous solution')
+            ->assertDontSee('Submit Answer');
+        $this->postJson("$path/respond/$old", ['action'=>'submit','written_draft'=>'New'])->assertGone();
+        $this->actingAs(User::factory()->create())->get("$path/sheet")->assertDontSee('Previous work on merged questions');
+        $this->get("$path/$old")->assertOk()->assertDontSee('My previous solution')->assertDontSee('My old draft');
+    }
+
+    public function test_seat_reservation_uses_an_editor_and_preserves_previous_submissions(): void
+    {
+        $this->actingAs($owner = User::factory()->create());
+        $lesson = $this->lesson('oop-solid-1', 'encapsulation');
+        $id = $this->variant($lesson, 'short_answer', 'Reserve seats');
+        DB::table('question_variants')->where('id', $id)->update([
+            'source_key'=>'01M8VXBE7FT5HCCJJS4CDAC7NG',
+            'answer'=>'Private reservation solution',
+        ]);
+        $path = '/tracks/oop-solid-1/lessons/encapsulation/practice';
+        foreach (['sheet', $id] as $page) {
+            $this->get("$path/$page")->assertOk()->assertSee('data-kind="Coding"', false)
+                ->assertSee('data-runner="php"', false)->assertSee('public function reserve')
+                ->assertSee('Your explanation')->assertDontSee('Private reservation solution');
+        }
+        DB::table('question_variant_drafts')->insert([
+            'user_id'=>$owner->id, 'question_variant_id'=>$id, 'body'=>'public int $remaining = 3;',
+            'submitted_answer'=>'Earlier work', 'submitted_at'=>now(),
+        ]);
+        $this->get("$path/sheet")->assertOk()->assertSee('public int $remaining = 3;')
+            ->assertSee('<details class="sheet-feedback">', false)->assertSee('Earlier work')
+            ->assertSee('Private reservation solution')->assertSee('private int $remaining = 3;');
+    }
+
+    public function test_sql_and_configuration_editors_keep_case_material_separate_from_code(): void
+    {
+        $this->actingAs(User::factory()->create());
+        foreach ([
+            ['sql-fundamentals', '01M8W5B11YHH568FBDBEYTG492', 'sql', 'LEFT JOIN invoices', false],
+            ['delivery-engineering-git-docker-ci-cd', '01M8QAZ8PHZ60H309DAFG17YER', 'yaml', 'service_healthy', true],
+        ] as [$track, $key, $language, $solution, $mixed]) {
+            $lesson = $this->lesson($track, 'example-'.$language);
+            $id = $this->variant($lesson, 'short_answer', 'Exercise');
+            DB::table('question_variants')->where('id', $id)->update([
+                'source_key'=>$key,
+                'details'=>json_encode(['artifact'=>['kind'=>'case evidence','content'=>'Original evidence.']]),
+            ]);
+            $path = "/tracks/$track/lessons/example-$language/practice";
+            foreach (['sheet', $id] as $page) {
+                $html = $this->get("$path/$page")->assertOk()
+                    ->assertSee('data-editor data-language="'.$language.'"', false)
+                    ->assertDontSee('Run Code')->assertDontSee($solution)->getContent();
+                $this->assertSame($mixed, str_contains($html, 'name="explanation"'));
+                $this->assertStringNotContainsString('Original evidence.', explode('</textarea>', explode('data-editor data-language=', $html)[1])[0]);
+            }
+            $this->postJson("$path/respond/$id", [
+                'action'=>'submit', 'written_draft'=>$mixed ? '# TODO' : '-- TODO', 'explanation'=>'Reason',
+            ])->assertUnprocessable();
+            $this->postJson("$path/respond/$id", [
+                'action'=>'submit', 'written_draft'=>$mixed ? 'services: {}' : 'SELECT 1', 'explanation'=>'Reason',
+            ])->assertOk()->assertSee($solution);
+        }
+    }
+
+    public function test_lesson_interview_can_request_code_with_a_separate_explanation(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $lesson = $this->lesson('demo', 'coding');
+        DB::table('lessons')->where('id', $lesson)->update(['article'=>json_encode([
+            'interview_question'=>'Implement an identity function in PHP and explain its return value.',
+            'model_answer'=>'Return the input directly.',
+        ])]);
+        $path = '/tracks/demo/lessons/coding/practice';
+        $this->get("$path/sheet")->assertOk()->assertSee('Your explanation')
+            ->assertSee('data-kind="Coding"', false)->assertDontSee('Return the input directly.');
+        $this->postJson("$path/respond", ['action'=>'submit', 'written_draft'=>'<?php echo 42;'])->assertUnprocessable();
+        $this->postJson("$path/respond", [
+            'action'=>'submit', 'written_draft'=>'<?php function identity($x) { return $x; }', 'explanation'=>'Identity',
+        ])->assertOk()->assertSee('Return the input directly.');
+        $this->assertDatabaseHas('draft_answers', ['lesson_id'=>$lesson,'submitted_explanation'=>'Identity']);
+    }
+
+    public function test_mixed_code_and_reasoning_are_saved_together_and_revealed_only_to_the_submitter(): void
+    {
+        $owner = User::factory()->create();
+        $this->actingAs($owner);
+        $lesson = $this->lesson('php-fundamentals-0', 'comparison-pitfalls-1');
+        $id = $this->variant($lesson, 'short_answer', 'Repair the validator');
+        $path = '/tracks/php-fundamentals-0/lessons/comparison-pitfalls-1/practice';
+        $starter = "<?php\nfunction acceptsCode(array \$row): bool { return false; }";
+        DB::table('question_variants')->where('id', $id)->update([
+            'source_key' => '01M8VVN50RQ2GE1DNEXY4ZX66S',
+            'details' => json_encode(['artifact'=>['kind'=>'code','language'=>'php','content'=>$starter]]),
+        ]);
+        $this->get("$path/$id")->assertOk()->assertSee('Repair acceptsCode')
+            ->assertSee('Your explanation')->assertSee('data-runner="php"', false)
+            ->assertDontSee('Show Professional Answer')->assertDontSee('is_string');
+        $url = "$path/respond/$id";
+        $code = "<?php\n// My implementation\nreturn true;";
+        $this->postJson($url, ['action'=>'draft','explanation'=>'Initial analysis'])->assertOk()->assertJsonPath('feedback', null);
+        $this->get("$path/sheet")->assertSee('Initial analysis')->assertDontSee('is_string');
+        $this->postJson($url, ['action'=>'submit','written_draft'=>$code])->assertUnprocessable();
+        $this->postJson($url, ['action'=>'submit','written_draft'=>$starter,'explanation'=>'Reason'])->assertUnprocessable();
+        $this->postJson($url, ['action'=>'submit','written_draft'=>$code,'explanation'=>'My reasoning'])->assertOk()
+            ->assertSee('Show Professional Answer')->assertSee('is_string')->assertSee('My reasoning');
+        $this->postJson($url, ['action'=>'draft','written_draft'=>$code,'explanation'=>'Next draft'])->assertOk();
+        $this->assertDatabaseHas('question_variant_drafts', [
+            'question_variant_id'=>$id, 'user_id'=>$owner->id, 'submitted_answer'=>$code,
+            'explanation'=>'Next draft', 'submitted_explanation'=>'My reasoning',
+        ]);
+        foreach (["$path/sheet", "$path/$id"] as $page) {
+            $this->get($page)->assertOk()->assertSee('<details class="sheet-feedback">', false)
+                ->assertSee('My reasoning')->assertSee('Next draft')->assertSee('is_string');
+        }
+        $this->actingAs(User::factory()->create())->get("$path/$id")
+            ->assertDontSee('Next draft')->assertDontSee('My reasoning')->assertDontSee('is_string');
+    }
+
     public function test_php_checks_use_highlighted_code_on_both_practice_views(): void
     {
         $this->actingAs(User::factory()->create());
@@ -112,7 +270,7 @@ class QuestionPracticeTest extends TestCase
             if ($index < 2) {
                 $page->assertSee('Automatic grading')->assertDontSee('Edit code')->assertDontSee('Reset code');
             } else {
-                $page->assertSee('Self-assessment')->assertSee('Save draft');
+                $page->assertSee('Self-assessment')->assertSee('Save Draft')->assertDontSee('Show Professional Answer');
             }
         }
     }
@@ -160,11 +318,9 @@ class QuestionPracticeTest extends TestCase
             ->assertSee('Explain this request')->assertDontSee('Explain another lesson')->assertSee('Choose a response');
         $this->get($path.'/'.$question)->assertOk()
             ->assertSee('Question prompt')
-            ->assertSee('Show Professional Answer')
-            ->assertSee('<script>Reference answer</script>')
-            ->assertDontSee('<script>Reference answer</script>', false)
-            ->assertSee('Your answer (optional)')
-            ->assertSee('<textarea id="practice-answer" name="written_draft" class="form-control mb-2" rows="5">', false);
+            ->assertDontSee('Show Professional Answer')
+            ->assertDontSee('Reference answer')->assertSee('Your answer')
+            ->assertSee('name="written_draft"', false);
         $this->post($path.'/'.$question.'/attempts', ['submission_id' => (string) Str::uuid(), 'options' => [$option]])->assertNotFound();
         $this->get($path.'/'.$otherQuestion)->assertNotFound();
         $this->get('/tracks/storage/lessons/requests/practice/'.$question)->assertNotFound();
@@ -190,7 +346,7 @@ class QuestionPracticeTest extends TestCase
         $draft = "\n    echo '<script>draft</script>';  \n";
 
         $this->put($path.'/draft', ['written_draft' => $draft])->assertRedirect('/login');
-        $this->actingAs($owner)->get($path)->assertOk()->assertSee('Show Professional Answer');
+        $this->actingAs($owner)->get($path)->assertOk()->assertDontSee('Show Professional Answer');
         $this->assertDatabaseCount('question_variant_drafts', 0);
         $this->put($base.$foreign.'/draft', ['written_draft' => $draft])->assertNotFound();
         $this->put($base.$choice.'/draft', ['written_draft' => $draft])->assertNotFound();
@@ -315,6 +471,11 @@ class QuestionPracticeTest extends TestCase
             ->assertSee('Check blank input')->assertSee('Empty value fails')
             ->assertSee('</textarea><script>Exercise</script>')
             ->assertDontSee('</textarea><script>Exercise</script>', false)
+            ->assertDontSee('Reference code')->assertDontSee('Validate input at the boundary.');
+        $this->postJson('/tracks/web/lessons/requests/practice/respond/'.$variant, [
+            'action'=>'submit', 'written_draft'=>'My review',
+        ])->assertOk();
+        $page = $this->get('/tracks/web/lessons/requests/practice/'.$variant)->assertOk()
             ->assertSee('Show Professional Answer')->assertSee('Reference code')
             ->assertSee('<?php echo "safe";')->assertDontSee('"direct"')->assertDontSee('Legacy metadata')
             ->assertSee('data-code="application/x-httpd-php"', false);
@@ -460,7 +621,7 @@ class QuestionPracticeTest extends TestCase
         $this->assertDatabaseCount('mcq_attempts', 1);
     }
 
-    public function test_withdrawn_scaffold_keeps_its_reference_without_an_active_worksheet(): void
+    public function test_withdrawn_scaffold_does_not_expose_an_unearned_reference(): void
     {
         $this->actingAs(User::factory()->create());
         $lesson = $this->lesson('web', 'requests');
@@ -472,7 +633,7 @@ class QuestionPracticeTest extends TestCase
         $this->get($practice)->assertOk()->assertDontSee('Withdrawn scaffold')->assertSee('Retained written question');
         $this->get('/tracks/web/groups/web/review/next')->assertRedirect($practice.'/'.$other.'?review=all');
         $this->get($practice.'/'.$variant)->assertOk()->assertSee('withdrawn from practice')
-            ->assertDontSee('practice-answer')->assertSee('Show Professional Answer')->assertSee('Reference answer');
+            ->assertDontSee('Submit Answer')->assertDontSee('Show Professional Answer')->assertDontSee('Reference answer');
         $this->assertDatabaseCount('mcq_attempts', 0);
     }
 
@@ -489,10 +650,12 @@ class QuestionPracticeTest extends TestCase
 
         $practice = '/tracks/web/lessons/requests/practice';
         $this->get($practice)->assertOk()->assertSee($practice.'/'.$primary)->assertDontSee($practice.'/'.$alternate);
+        $this->get($practice.'/'.$primary)->assertDontSee('Alternate explanation');
+        $this->postJson($practice.'/respond/'.$primary, ['action'=>'submit','written_draft'=>'My answer'])->assertOk();
         $this->get($practice.'/'.$primary)->assertOk()
             ->assertSeeInOrder(['Show Professional Answer', 'Alternate explanation', 'Use an exclusive upper bound.', 'Reference code'])
             ->assertSee('<?php echo "alternate";');
-        $this->get($practice.'/'.$alternate)->assertOk()->assertSee('Use an exclusive upper bound.');
+        $this->get($practice.'/'.$alternate)->assertOk()->assertDontSee('Use an exclusive upper bound.');
         $this->assertDatabaseCount('mcq_attempts', 0);
         $this->assertDatabaseCount('draft_answers', 0);
     }

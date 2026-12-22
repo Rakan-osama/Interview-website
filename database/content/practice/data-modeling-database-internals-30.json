@@ -1,0 +1,155 @@
+{
+  "v:01M8W5B19A78X9CFENPPTQ3ZCT": {
+    "mode": "written",
+    "prompt": "Sketch a recovery drill for a logical delete.\nState the required recovery point and which observation proves the restored data is usable."
+  },
+  "v:01M8W5B19KGNP5TYZYPKYHM8Z6": {
+    "mode": "written",
+    "prompt": "How do you use the drill results to plan improvements?\nState the required recovery point and which observation proves the restored data is usable."
+  },
+  "v:01M93ZGV1BNMQ47GX0TDSCC8VH": {
+    "mode": "written",
+    "prompt": "A restore drill starts at 10:00 and serves a verified correct read at 10:18. What recovery time should the drill record?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail.",
+    "material": ""
+  },
+  "l:01M7K34QQEPWRR1RY79K8KTVNV": {
+    "mode": "written",
+    "prompt": "The last safe point is 14:06:20, the delete is at 14:06:30, and service was down from 14:07 to 14:42. Which targets were met?\nState the required recovery point and which observation proves the restored data is usable."
+  },
+  "v:01M8W6XMBJ9AXA01AM0PBPKYAV": {
+    "mode": "written",
+    "prompt": "Model the classroom relationship and the approved-history requirement.\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M8W6XMBSS146AWYXBRVX1CJS": {
+    "mode": "written",
+    "prompt": "Which regression verifies both requirements after a rename?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M93ZGV66Z0CTEP1N03XQ60Q6": {
+    "mode": "written",
+    "prompt": "Department 7 is renamed from Sales to Revenue. What names should a live directory and a historical expense snapshot show?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail.",
+    "material": ""
+  },
+  "l:01M7K34QZ2RZ9GBE1QPQPR412P": {
+    "mode": "written",
+    "prompt": "Why do two expenses with department ID four show inconsistent current names?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M8W6XMCSXXMM00MXAZWTADV7": {
+    "mode": "written",
+    "prompt": "Propose a candidate and explain why its column order fits.\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M8W6XMD0A0E468M9KE3YBPBG": {
+    "mode": "written",
+    "prompt": "What evidence could justify dropping the candidate after trial?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:01M93ZGV7K3N8HXZ8RKFDE3ZWZ": {
+    "mode": "written",
+    "prompt": "An index trial leaves the target read plan unchanged and increases write latency. What evidence would support removing it?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion.",
+    "material": ""
+  },
+  "l:01M7K34QZ6DZ5W3H146GGRBBF9": {
+    "mode": "written",
+    "prompt": "Why can one index on tenant and another on time perform differently from a combined index?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M8W6XME3EASGMEZ1DT0E015Y": {
+    "mode": "written",
+    "prompt": "Explain how a report can need Repeatable Read and still require operational limits.\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M8W6XME73E8MZW6DM3QPKFBK": {
+    "mode": "written",
+    "prompt": "Show a two-session regression sequence.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M93ZGV8PN91R7DM65XJES9BA": {
+    "mode": "written",
+    "prompt": "Session A has already read price 100 in a repeatable snapshot. Session B commits price 120. What values should A’s next read and a fresh transaction observe?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail.",
+    "material": ""
+  },
+  "l:01M7K34QZ9BGFZ6XNK251FY03Z": {
+    "mode": "written",
+    "prompt": "A long report still sees 20 after an update commits 35. Does this prove that the writer failed?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail.",
+    "material": "A begins Repeatable Read and reads 20.\nB writes 35 and commits.\nA reads again. C starts after B and reads."
+  },
+  "v:01M8W6XMFFJ6MGSY4XT54ZRFGD": {
+    "mode": "written",
+    "prompt": "Explain the difference between local crash recovery and disaster failover.\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "v:01M8W6XMFM9MG60MR0FV7845GC": {
+    "mode": "written",
+    "prompt": "Describe a drill that measures acknowledged loss.\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M93ZGV9PC8GTRWZAHRYHQFCG": {
+    "mode": "written",
+    "prompt": "The client log confirms transactions 1 to 20 before a test crash. Recovery returns rows 1 to 18. How many acknowledged writes were lost?\nGive concrete fixture rows, the operation and the exact result that would expose a regression.",
+    "material": ""
+  },
+  "l:01M7K34QZC1VCYKY6X10JTXDRH": {
+    "mode": "written",
+    "prompt": "Both table pages are dirty after two acknowledgments. What determines which writes survive?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail.",
+    "material": "PostgreSQL case\nA responds after local WAL flush. B responds with asynchronous commit.\nThe host crashes before data pages are flushed. Production storage guarantees remain an explicit assumption."
+  },
+  "v:01M9PMBATK3BW8CAB3819XTTN7": {
+    "mode": "written",
+    "prompt": "What does InnoDB cluster on without an explicit primary key?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBATQ0EFCZECABYZRVC95": {
+    "mode": "written",
+    "prompt": "How does a random wide key affect secondary trees?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBATS8H2H4N8N70WF7FTF": {
+    "mode": "written",
+    "prompt": "Where does the shipping address come from in this query?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBATW2WFRHNRWKXRM3GCR": {
+    "mode": "written",
+    "prompt": "Would selecting id alone permit covering access?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBAV0BZTS27T3N2EN4PM3": {
+    "mode": "written",
+    "prompt": "Why could a scan beat the secondary lookup on a large tenant?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBAV3WQ4WE94YWNNNVAN9": {
+    "mode": "written",
+    "prompt": "Should every export column join the secondary index?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "l:01M9PMAKY3MEYNHVEKXHAVDYC8": {
+    "mode": "written",
+    "prompt": "Where does shipping_address come from when the plan uses an index on tenant_id and status?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBAV7AE451Z83T9N0C62M": {
+    "mode": "written",
+    "prompt": "Why can the same plan slow down after a restart?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBAV9GP6VPBR84JP7C3HM": {
+    "mode": "written",
+    "prompt": "Does committing a transaction immediately flush every changed data page?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBAVB2MM4DFTBFASA4P99": {
+    "mode": "written",
+    "prompt": "What approximate miss fraction do the supplied deltas suggest?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBAVDTSFZ9SM9DS6WPZSQ": {
+    "mode": "written",
+    "prompt": "Why could a two percent miss fraction still be expensive?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBAVGTS2B2SQN76Z15R9R": {
+    "mode": "written",
+    "prompt": "How can you tell whether reporting displaces hot tenant pages?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBAVKP7AMKDSFEF54SM1S": {
+    "mode": "written",
+    "prompt": "What can go wrong when allocating nearly all RAM to InnoDB?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "l:01M9PMAKYDHZ60N2CQM4AR4B6B": {
+    "mode": "written",
+    "prompt": "What is the approximate miss fraction when reads rise by 20,000 and read requests by one million?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "l:supplemental:nosql-storage-model-choice": {
+    "mode": "written",
+    "prompt": "Where do product display attributes, transient lookups and stock reservations belong?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail.",
+    "material": "Model those three paths. Trace a product update, a cache miss and simultaneous stock reservations."
+  },
+  "l:supplemental:innodb-recovery-logs": {
+    "mode": "written",
+    "prompt": "Can a restart reverse the committed deletion?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail.",
+    "material": "09:00 consistent backup → 09:12 valid update → 09:14 accidental committed deletion → 09:15 outage."
+  }
+}

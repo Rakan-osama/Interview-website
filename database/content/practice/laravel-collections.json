@@ -1,0 +1,45 @@
+{
+  "v:01M8W4G8STJ0MVQ1E57RGF8V14": {
+    "mode": "mixed",
+    "prompt": "Replace the dashboard collection pipeline with one Eloquent query that returns the count of new items. Explain where formatting belongs if the page later shows a list as well.",
+    "language": "php",
+    "starter": "$count = Item::query()->get()->where('state', 'new')->count();",
+    "guided": true,
+    "reference": {
+      "code": "<?php\n$count = Item::query()->where('state', 'new')->count();",
+      "direct": "Put filter and count on the builder and retrieve the aggregate. If displaying rows rather than just a number, paginate or limit in SQL and format the bounded result with a collection.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8W4G8SX6TR6PYZ33V5FQR8Z": {
+    "mode": "written",
+    "prompt": "How would you demonstrate less materialized work without changing results?\nIdentify when the query executes and how many rows the application must load."
+  },
+  "v:01M93Z7FD7HK3QBNK1H8JYJRSH": {
+    "mode": "code",
+    "prompt": "Return the two open reports in the same order while materializing only those two rows.\nCorrect the PHP logic while keeping the supplied input values. Check these cases before submitting — Exact order preserved · Source still has all five rows.",
+    "language": "php"
+  },
+  "v:01M93ZAWWPAHDB7KNW65WCY4G5": {
+    "mode": "written",
+    "prompt": "A fixture contains two open reports and one closed report. What should the query log and returned IDs demonstrate?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "l:01M7K34QJZE2BR24991P1GKNED": {
+    "mode": "written",
+    "prompt": "How do you return open report IDs in order without loading closed reports?\nIdentify when the query executes and how many rows the application must load."
+  },
+  "v:01M8WEMKMX5RDD9FQDC09G7K6Y": {
+    "mode": "written",
+    "prompt": "Explain the responsibility of the database and the collection in the export.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8WEMKN6CQ7JNJZ4TRRRVPT4": {
+    "mode": "written",
+    "prompt": "Give verification for a small response and the large-file path.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "l:01M8WEMEB719Y8HYPWG31ZBAHS": {
+    "mode": "written",
+    "prompt": "When should the service call get to produce up to 100 active IDs?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": "With mixed active and inactive users, request the first 100 active IDs ordered by primary key. Compare the SQL limit with the response array shape."
+  }
+}

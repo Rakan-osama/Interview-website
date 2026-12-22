@@ -1,0 +1,191 @@
+{
+  "v:01M8W30QVHH1ET4G7DE24975TM": {
+    "mode": "written",
+    "prompt": "Sketch how to move from one app instance to three without losing state.\nFollow two requests from the same client to different instances and name the state each needs."
+  },
+  "v:01M8W30QVNGFZ1XKS9S5H7SZ0Z": {
+    "mode": "written",
+    "prompt": "How can a test prove the application is independent of sticky routing?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M93ZGTJ0FCSAXERKTAQXDXD5": {
+    "mode": "written",
+    "prompt": "A user adds an item on app instance A. The next request is routed to B with the same session. What should the integration test assert?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": ""
+  },
+  "l:01M7K34QFYTWRANXMJTPH81V71": {
+    "mode": "written",
+    "prompt": "What breaks when the next cart request reaches another server, and how would you verify the fix?\nFollow two requests from the same client to different instances and name the state each needs.",
+    "material": "Synthetic rollout rehearsal\nA stores a cart in its own session directory. B cannot read it.\nA worker produces an invoice on its own disk.\nThe application reports 92% CPU and the database reports 30%."
+  },
+  "v:01M8W30QW26MVZ1DSJ4Q8CXBM6": {
+    "mode": "written",
+    "prompt": "Outline the durable handler and retry configuration.\nIdentify the durable effect and what is observable if the worker stops just before acknowledgement."
+  },
+  "v:01M8W30QW5QMKYQHTGV4DPSX71": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Duplicate delivery creates one invoice\n• Invoice linked to order\n• Other order has independent invoice\n• Retry after another job is safe\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction generate(array &$invoices, int $order): void\n{\n    $invoices[] = \"invoice-{$order}\";\n}\n$invoices = [];\ngenerate($invoices, 9);\ngenerate($invoices, 9);\necho count($invoices), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Duplicate delivery creates one invoice\n• Invoice linked to order\n• Other order has independent invoice\n• Retry after another job is safe",
+      "reasoning": "Generate at most one invoice per order even if a job is delivered twice. The queue supplies the same order in two deliveries. The starter appends an invoice every time a worker handles the order. Use the order’s logical invoice identity as the key. In production, enforce it with persistent uniqueness and update state atomically.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction generate(array &$invoices, int $order): void\n{\n    $invoices[] = \"invoice-{$order}\";\n}\n$invoices = [];\ngenerate($invoices, 9);\ngenerate($invoices, 9);\necho count($invoices), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Duplicate delivery creates one invoice', count($invoices) === 1);\ncheckCase('Invoice linked to order', ($invoices[9] ?? null) === \"invoice-9\");\ncheckCase('Other order has independent invoice', (static function () use (&$invoices): bool { generate($invoices, 11); return ($invoices[11] ?? null) === \"invoice-11\"; })());\ncheckCase('Retry after another job is safe', (static function () use (&$invoices): bool { generate($invoices, 9); return count($invoices) === 2; })());"
+    }
+  },
+  "v:01M936HYZ0K5B46NR40EV6XD9Z": {
+    "mode": "code",
+    "prompt": "Generate at most one invoice per order even if a job is delivered twice.\nEdit the implementation of generate() without changing its public inputs. Check these cases before submitting — Duplicate delivery creates one invoice · Retry after another job is safe.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M93ZGTJV6VXGXBGC1P28DXSM": {
+    "mode": "written",
+    "prompt": "A worker commits the invoice for order 41 and stops before acknowledging the job. The queue delivers it again. How many invoice rows should remain?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation.",
+    "material": ""
+  },
+  "l:01M7K34QG1XZ7VNWR8EZT9TDG5": {
+    "mode": "written",
+    "prompt": "What happens when the worker has recorded an invoice and is terminated before acknowledging work?\nIdentify the durable effect and what is observable if the worker stops just before acknowledgement."
+  },
+  "v:01M8W30QWQ35HRSF1A3GFYC0GV": {
+    "mode": "written",
+    "prompt": "Define a routing policy for a profile confirmation flow and an activity timeline.\nTrace a write and an immediate read. State what freshness the reader requires."
+  },
+  "v:01M8W30QWV6Y166TAY193Q2FN1": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Freshness-sensitive read uses primary\n• Catalogue reads may use replica\n• Ordinary setting read can see old value when policy permits\n• Missing item remains absent\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction preference(array $primary, array $replica, string $key, bool $fresh): ?string\n{\n    $source = $replica;\n    return $source[$key] ?? null;\n}\n$primary = ['setting' => 'new', 'catalogue' => 'latest'];\n$replica = ['setting' => 'old', 'catalogue' => 'previous'];\necho preference($primary, $replica, 'setting', true), '-after-save', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Freshness-sensitive read uses primary",
+      "reasoning": "Read a just-written setting from the primary while keeping stale-tolerant catalogue reads on the replica. The primary holds the new value. The replica holds a previous value. The starter sends both read classes to the replica. Route an explicitly freshness-sensitive read to the primary. Laravel sticky reads apply within the current request unless you add a separate cross-request policy.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction preference(array $primary, array $replica, string $key, bool $fresh): ?string\n{\n    $source = $replica;\n    return $source[$key] ?? null;\n}\n$primary = ['setting' => 'new', 'catalogue' => 'latest'];\n$replica = ['setting' => 'old', 'catalogue' => 'previous'];\necho preference($primary, $replica, 'setting', true), '-after-save', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Freshness-sensitive read uses primary', preference($primary, $replica, \"setting\", true) === \"new\");\ncheckCase('Catalogue reads may use replica', preference($primary, $replica, \"catalogue\", false) === \"previous\");\ncheckCase('Ordinary setting read can see old value when policy permits', preference($primary, $replica, \"setting\", false) === \"old\");\ncheckCase('Missing item remains absent', preference($primary, $replica, \"missing\", true) === null);"
+    }
+  },
+  "v:01M936HYZEFZ8E8BBWBKDQA2AX": {
+    "mode": "code",
+    "prompt": "Read a just-written setting from the primary while keeping stale-tolerant catalogue reads on the replica.\nEdit the implementation of preference() without changing its public inputs. Check these cases before submitting — Freshness-sensitive read uses primary · Missing item remains absent.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M93ZGTKP85T4PM640N29ZMQF": {
+    "mode": "written",
+    "prompt": "A settings write changes old to new while the replica still holds old. The same user reads immediately. Which result must they receive?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "l:01M7K34QG4FSCBVGD7V0ZDA8KS": {
+    "mode": "written",
+    "prompt": "Where should a page read the preference just saved by the same user?\nTrace a write and an immediate read. State what freshness the reader requires."
+  },
+  "v:01M8W30QX9MKG1YEF73RW5B1AN": {
+    "mode": "written",
+    "prompt": "Propose an experiment and state when you would choose a replica instead.\nGive one representative lookup and explain which partitions it needs to visit."
+  },
+  "v:01M8W30QXCGVDW9H4NEC4KJYWC": {
+    "mode": "written",
+    "prompt": "Which checks protect against a misleading proof of improvement?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:01M93ZGTMJZJKWPSCVJV1Z7WYN": {
+    "mode": "written",
+    "prompt": "The operation drops the partition for January. Which two fixture rows should you inspect immediately afterward?\nGive concrete fixture rows, the operation and the exact result that would expose a regression.",
+    "material": ""
+  },
+  "l:01M7K34QG7BB1B9SNYV3DWH2K7": {
+    "mode": "written",
+    "prompt": "Does a monthly retention bottleneck justify sharding customers across database servers?\nGive one representative lookup and explain which partitions it needs to visit.",
+    "material": "Synthetic history table\n400 million rows. Most reads use the past seven days.\nOld-month deletes dominate I/O once per week.\nPrimary CPU is 25% outside retention windows."
+  },
+  "v:01M8VXBFBPVNTTCJE6SVGS1D9E": {
+    "mode": "written",
+    "prompt": "Propose an initial admission and retry policy for this renderer.\nDescribe what happens to queued work and arriving requests when consumers fall behind."
+  },
+  "v:01M8VXBFBSGCCC68957CYBQPSF": {
+    "mode": "written",
+    "prompt": "Describe a load test that demonstrates the policy works during a sustained burst.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M93ZGTN9P8ZK0XST0FGTDV0G": {
+    "mode": "written",
+    "prompt": "The queue grows because arrivals exceed worker throughput. Which rate must admission stay below while draining the backlog?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "v:01M93ZGTNDQ8BT3WY1XK2P17C0": {
+    "mode": "written",
+    "prompt": "During a controlled burst, what two queue observations distinguish useful throttling from dropping work already accepted?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "l:01M7K34QGB3WJBXBCT0BQTTQE4": {
+    "mode": "written",
+    "prompt": "How long does the queue fill under the observed excess rate, and how can it recover?\nDescribe what happens to queued work and arriving requests when consumers fall behind."
+  },
+  "v:01M8W30QXWF5CACS57PAVRCPXC": {
+    "mode": "written",
+    "prompt": "Specify the degraded behavior for quota writes and help reads.\nSpecify what each side may read or accept during a partition and which guarantee that preserves."
+  },
+  "v:01M8W30QXYPTY98PF4Z2MQC4QM": {
+    "mode": "written",
+    "prompt": "How would you verify both sides of the product trade-off?\nSpecify what each side may read or accept during a partition and which guarantee that preserves."
+  },
+  "v:01M93ZGTPABTCQKCZVE2V1YHD8": {
+    "mode": "written",
+    "prompt": "The authoritative credit service is unreachable. What should happen to a credit-limit write and a cached public catalogue read?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "l:01M7K34QGE53TEVJHVY2QQ9HTW": {
+    "mode": "written",
+    "prompt": "Should the isolated region accept an account deduction and serve the public catalogue?\nSpecify what each side may read or accept during a partition and which guarantee that preserves.",
+    "material": "East owns the current balance and accepts an authorized deduction.\nA partition isolates West.\nWest receives a second deduction request and a public catalogue read."
+  },
+  "v:01M8W30QYBNSMBJVQX53CBMA12": {
+    "mode": "written",
+    "prompt": "Describe the endpoint responsibilities without routing every file byte through the application.\nTrace the file from receipt to authorized access. State what happens while processing is incomplete."
+  },
+  "v:01M8W30QYDEGJE9JNBC3BD65Z0": {
+    "mode": "written",
+    "prompt": "What cases verify the handoff and availability check?\nState the workload assumption and the measurement you would compare before and after the change."
+  },
+  "v:01M93ZGTQ4QKXKKYFZJWBTVQA5": {
+    "mode": "written",
+    "prompt": "A file has been uploaded and scanning is still pending. Should the download endpoint return its file bytes or a download link?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "l:01M7K34QGHF8EK9AA3AZ9CWTXZ": {
+    "mode": "written",
+    "prompt": "When is an uploaded document ready to associate with a private record?\nTrace the file from receipt to authorized access. State what happens while processing is incomplete.",
+    "material": "Pending intent ? uploaded private object ? checked ? available\nInvalid content ? rejected and quarantined or removed according to policy\nExpired intent ? discard incomplete data"
+  },
+  "v:01M8W30QYT0FQM60SSB7D7AFYY": {
+    "mode": "written",
+    "prompt": "Propose an incremental design and one evidence-based trigger for making it a service.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8W30QYXXW6QKA2ZNNXEHB1T": {
+    "mode": "written",
+    "prompt": "Which checks prove that separating the worker actually improves the application?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:01M93ZGTR1EDZYWDVDCZHS4RB9": {
+    "mode": "written",
+    "prompt": "At equal report throughput, which two measurements show moving reports out of web workers actually helped?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided.",
+    "material": ""
+  },
+  "l:01M7K34QGM6CJZ4SD556PW1PCM": {
+    "mode": "written",
+    "prompt": "Reports saturate application CPU. What should the team try before splitting orders and billing?\nName the data owner and the operation allowed across each service boundary.",
+    "material": "The report workload makes peak application CPU climb. A shared order-and-billing transaction is healthy.\nA proposed rewrite splits all three concerns into separately deployed services."
+  },
+  "l:supplemental:microservice-service-ownership": {
+    "mode": "written",
+    "prompt": "What must a team decide before extracting reporting from checkout?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": "Reports exhaust application resources. Compare a bounded worker inside the existing deployment with a separate service fed by checkout events. Model backlog recovery and contract testing."
+  },
+  "l:supplemental:video-notification-fanout": {
+    "mode": "written",
+    "prompt": "What changes when a celebrity upload overwhelms one partition?\nState the workload assumption and the measurement you would compare before and after the change.",
+    "material": "POST /videos → video + outbox event → partitioned subscriber scan → preference check → email, SMS or push workers → delivery receipt."
+  },
+  "l:supplemental:url-shortener-design": {
+    "mode": "written",
+    "prompt": "Why might invalidating the server cache be insufficient?\nExplain the cause and its observable consequence. Use a concrete counterexample to show why the distinction matters.",
+    "material": "POST /links → validate destination → insert unique (code, destination, expires_at, owner). GET /r/{code} → cache → database → temporary redirect."
+  }
+}

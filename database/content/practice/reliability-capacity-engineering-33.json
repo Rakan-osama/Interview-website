@@ -1,0 +1,113 @@
+{
+  "v:01M8W7AS7VV57KCKN8ERCS1TPY": {
+    "mode": "written",
+    "prompt": "Write an SLI and SLO statement for shipment lookup.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W7AS8HYF5D57JK08H1G8Y0": {
+    "mode": "written",
+    "prompt": "How would you validate the instrumentation before trusting the dashboard?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M9404Z10VZ36A0HTC243AXAQ": {
+    "mode": "written",
+    "prompt": "A checkout times out with no confirmation. How should it count in a success-within-deadline service indicator?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": ""
+  },
+  "l:01M7K34R0N802YVPGZXM4GHMRZ": {
+    "mode": "written",
+    "prompt": "Did 198,800 good events out of 200,000 meet a 99.5% target?\nGive your decision first. Cite the fact that determines it and describe one change that would alter your answer."
+  },
+  "v:01M8W7ASA7PYNKF8HY1TF1B81M": {
+    "mode": "written",
+    "prompt": "Derive the estimate and state the assumptions.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W7ASAGB89GGMSF0VX7TN7G": {
+    "mode": "written",
+    "prompt": "Which extra observations would you gather for a burst?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "v:01M9404Z1R58BG3Z1146J9CBWM": {
+    "mode": "written",
+    "prompt": "Arrival rate exceeds completion rate and the backlog rises over successive windows. What observation rules out treating the system as steady?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "l:01M7K34R0R6ER64JH8S3TV3BDK": {
+    "mode": "written",
+    "prompt": "What does 120 completions per second at 250 ms mean residence time imply?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": "Stable interval: 120 completions/s and 0.25 s mean residence.\nNext interval: 180 arrivals/s, 120 completions/s and a growing backlog."
+  },
+  "v:01M8W7ASBMCETKXYEPGT2EQNGP": {
+    "mode": "written",
+    "prompt": "Design a bounded retry policy for the three layers.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8W7ASBVS2RGTXBWHHHFYK5D": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Outage makes at most three calls\n• Outage outcome remains failure\n• Successful retry stops early\n• Immediate success calls once\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction attempt(int $limit, callable $call): bool\n{\n    for ($i = 0; $i < $limit; $i++) {\n        if ($call()) { return true; }\n    }\n    return false;\n}\nfunction request(callable $leaf): bool\n{\n    return attempt(3, fn () => attempt(3, fn () => attempt(3, $leaf)));\n}\n$failureCalls = 0;\n$failed = request(function () use (&$failureCalls) { $failureCalls++; return false; });\n$successCalls = 0;\n$succeeded = request(function () use (&$successCalls) { return ++$successCalls === 2; });\necho json_encode([$failed, $failureCalls, $succeeded, $successCalls]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Outage makes at most three calls",
+      "reasoning": "Stop an upstream retry wrapper from multiplying the leaf retry budget. Run the deterministic failure model across gateway, service, and client layers. Leave retry ownership with the downstream client in this model by making upstream layers forward once. Verify the leaf retry count on full failure and on an early success.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction attempt(int $limit, callable $call): bool\n{\n    for ($i = 0; $i < $limit; $i++) {\n        if ($call()) { return true; }\n    }\n    return false;\n}\nfunction request(callable $leaf): bool\n{\n    return attempt(3, fn () => attempt(3, fn () => attempt(3, $leaf)));\n}\n$failureCalls = 0;\n$failed = request(function () use (&$failureCalls) { $failureCalls++; return false; });\n$successCalls = 0;\n$succeeded = request(function () use (&$successCalls) { return ++$successCalls === 2; });\necho json_encode([$failed, $failureCalls, $succeeded, $successCalls]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Outage makes at most three calls', $failureCalls === 3);\ncheckCase('Outage outcome remains failure', $failed === false);\ncheckCase('Successful retry stops early', $succeeded && $successCalls === 2);\ncheckCase('Immediate success calls once', (function () { $calls = 0; return request(function () use (&$calls) { $calls++; return true; }) && $calls === 1; })());"
+    }
+  },
+  "v:01M936HZSK07800RYGRGBEFXQK": {
+    "mode": "code",
+    "prompt": "Stop an upstream retry wrapper from multiplying the leaf retry budget.\nEdit the implementation of request() without changing its public inputs. Check these cases before submitting — Outage makes at most three calls · Immediate success calls once.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404Z2E9QM9MN25MZHDKAWT": {
+    "mode": "written",
+    "prompt": "One user request reaches an unavailable downstream service through two retrying layers. What should a failure test count?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": ""
+  },
+  "l:01M7K34R0ZXSGBZEYB8DPE3X6E": {
+    "mode": "written",
+    "prompt": "How does three attempts per layer across three layers become 27 calls?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8W7ASCTS4P4CWMHQY1FXRGP": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write a PHPUnit acceptance test using the provided local simulator sample(int $rps, int $seconds). It returns offered, completed, errors and p99_ms. Model 100, 400 then 100 arrivals per second for 60 seconds each. Require the full offered load, at least 99% completion, at most 1% errors and p99 at most 800 ms in every phase. Explain the failure each check guards against.",
+    "material": "",
+    "starter": "<?php\nfinal class RegressionTest extends LoadHarnessTest\n{\n    public function test_contract(): void\n    {\n        // Arrange, act and assert.\n    }\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nfinal class RegressionTest extends LoadHarnessTest\n{\n    public function test_contract(): void\n    {\n        $phases = [];\n        foreach ([100, 400, 100] as $rps) {\n            $phases[] = [$rps * 60, $this->sample($rps, 60)];\n        }\n        foreach ($phases as [$count, $report]) {\n            self::assertSame($count, $report['offered']);\n            self::assertGreaterThanOrEqual($count * 0.99, $report['completed']);\n            self::assertLessThanOrEqual($count * 0.01, $report['errors']);\n            self::assertLessThanOrEqual(800, $report['p99_ms']);\n        }\n    }\n}",
+      "direct": "A 4-second p99 and 7% errors fail even if average latency looks good. Sampling all phases before the assertions keeps recovery visible.",
+      "reasoning": "Use representative traffic at steady, peak, and recovery phases. Control arrival model, compare offered and completed rates, and collect correctness, latency distributions, resource usage, and backlog age."
+    }
+  },
+  "v:01M8W7ASD2H1WX9G3V1TE12VK7": {
+    "mode": "written",
+    "prompt": "Explain how low mean latency can coexist with widespread failure.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M9404Z380S9GBJYW49TP66BR": {
+    "mode": "written",
+    "prompt": "A run has a lower mean response time but many instant 503 responses. What metrics should determine whether it improved?\nState the workload assumption and the measurement you would compare before and after the change.",
+    "material": ""
+  },
+  "l:01M7K34R138MSBK8HVX5DGVVXH": {
+    "mode": "written",
+    "prompt": "Does a lower mean in the burst run show that the service meets its performance target?\nState the workload assumption and the measurement you would compare before and after the change.",
+    "material": "Steady: 300 requests/s, mean 170 ms, p99 470 ms, 0.2% errors.\nBurst: 600 requests/s for 90 s, mean 160 ms, p99 3.1 s, 9% errors. Backlog clears 140 s later."
+  },
+  "v:01M8W7ASEGAVW477TYXNQR88KG": {
+    "mode": "written",
+    "prompt": "Design bulkheads and a fallback for the booking feature.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8W7ASEV5RBSQV3W59G9R8CJ": {
+    "mode": "written",
+    "prompt": "How should recovery be verified after the dependency returns?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "v:01M9404Z3Z4GR2B4SNPHKESSKD": {
+    "mode": "written",
+    "prompt": "A slow recommendation dependency recovers. What should you observe before restoring normal recommendation traffic?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "l:01M7K34R1618CYVRJ10ABZ86C1": {
+    "mode": "written",
+    "prompt": "How can checkout continue when recommendations occupy their available slots?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": "Checkout and recommendations currently share 40 slots. Recommendations block under server load. Order storage is required and recommendations are optional."
+  }
+}

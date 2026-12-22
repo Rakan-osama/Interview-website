@@ -1,0 +1,51 @@
+{
+  "v:01M8W4G94HYKXPQ2D7C7PJKPNK": {
+    "mode": "written",
+    "prompt": "Describe the guarantees at the session and cart boundaries.\nShow the starting session data and the values saved by the two concurrent requests."
+  },
+  "v:01M8W4G94PWQH5AB03GQBXBMGD": {
+    "mode": "written",
+    "prompt": "Show how you would reproduce the defect reliably.\nShow the starting session data and the values saved by the two concurrent requests."
+  },
+  "v:01M9404X6EQNHQ3XMMPBD547F4": {
+    "mode": "written",
+    "prompt": "Two tabs add one item to the same cart concurrently. It previously held one item. What final count demonstrates both updates persisted?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided.",
+    "material": ""
+  },
+  "l:01M7K34QMFAZ5RXJ2488MG7A8Z": {
+    "mode": "written",
+    "prompt": "Why do both requests return success while only one item is added?\nShow the starting session data and the values saved by the two concurrent requests.",
+    "material": "Start with tea. Have A add milk and B add bread with overlapping reads. Compare ordinary replacement writes with same-session serialization or independent cart-line mutations."
+  },
+  "v:01M8W4G95T7EYQVBHS5ZE0DPE8": {
+    "mode": "written",
+    "prompt": "Propose a session migration with a clear user-visible impact.\nFollow a second request handled by another application instance and explain how it recovers the session."
+  },
+  "v:01M8W4G980706VMZT30TWSNRW7": {
+    "mode": "written",
+    "prompt": "Which maintenance checks belong in the release verification?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "v:01M9404X87SJPN3E4BCJV7SSBP": {
+    "mode": "written",
+    "prompt": "A client signs in through app instance A and sends the same session cookie to instance B. What result should B return?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "l:01M7K34QMMQS5QE5X013ZJ13NT": {
+    "mode": "written",
+    "prompt": "Which driver fits this deployment and what is one migration concern?\nFollow a second request handled by another application instance and explain how it recovers the session.",
+    "material": "Use the same signed browser session through all three pods without affinity. Test logout, expiry and behavior during a session-store outage."
+  },
+  "v:01M8WEMKPMH3HC17GBKBD1HE4R": {
+    "mode": "written",
+    "prompt": "Choose a session setup for the two-node app and explain how it handles overlapping writes.\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "v:01M8WEMKPXV3BJ2V9XDQKS4RFM": {
+    "mode": "written",
+    "prompt": "Describe a test that distinguishes sticky routing from genuinely shared session storage.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "l:01M8WEMECHTGVM6TFHZ7XEE7BF": {
+    "mode": "written",
+    "prompt": "Why is the stored count 3 after two successful increments from 2?\nExplain the cause and its observable consequence. Use a concrete counterexample to show why the distinction matters.",
+    "material": "Run two concurrent increments against the same session. Check repeat behavior when one lock attempt reaches its wait limit and verify the returned status."
+  }
+}

@@ -1,0 +1,226 @@
+{
+  "v:01M8W4ZF91CCP9M6MP5YEH82F7": {
+    "mode": "written",
+    "prompt": "Allocate the export checks across three levels.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W4ZF9CTENM1K2TWS6SCFAY": {
+    "mode": "written",
+    "prompt": "Give a symptom a fake-storage test could miss.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9404XGQJ2YEWZV55Z7TDBFS": {
+    "mode": "written",
+    "prompt": "Two reservation requests overlap and both may write the final seat. Which test boundary can prove that only one reservation persisted?\nDescribe the starting state, the exact interleaving and the final observations that decide pass or fail.",
+    "material": ""
+  },
+  "l:01M7K34QNTWAM5K6BNBV5P8TQ3": {
+    "mode": "written",
+    "prompt": "Which test should cover each of pricing, duplicate seat allocation and the API conflict response?\nSpecify the initial state, what is repeated and which stored results or side effects you count after each attempt.",
+    "material": "Reservation price rounds incorrectly for three guests.\nThe database must allow at most one active reservation for a seat.\nOn conflict the API promises a particular 409 response body."
+  },
+  "v:01M8W4ZFDZ2MPZG09P0YNNV79M": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write a PHPUnit test for ExpensePolicy::approve(User $user, Expense $expense): bool. Allow only the assigned reviewer in the same organization for pending expenses. Use id, organization_id, reviewer_id and status attributes. Vary one condition per negative case. Explain which defect the checks detect.",
+    "material": "",
+    "starter": "<?php\n\nfinal class RegressionTest extends TestCase\n{\n    public function test_expense_approval(): void\n    {\n        // Arrange, act and assert.\n    }\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\n\nfinal class RegressionTest extends TestCase\n{\n    public function test_expense_approval(): void\n    {\n        $user = new User();\n        $user->id = 5;\n        $user->organization_id = 1;\n        $policy = new ExpensePolicy();\n        foreach ([\n            [1, 5, 'pending', true],\n            [2, 5, 'pending', false],\n            [1, 8, 'pending', false],\n            [1, 5, 'approved', false],\n        ] as [$org, $reviewer, $status, $expected]) {\n            $expense = new Expense();\n            $expense->organization_id = $org;\n            $expense->reviewer_id = $reviewer;\n            $expense->status = $status;\n            self::assertSame($expected, $policy->approve($user, $expense));\n        }\n    }\n}",
+      "direct": "Each failure identifies one missing guard. Rejecting everything also fails the first row.",
+      "reasoning": "Use assigned same-organization pending as the positive case, then change status, assignment, and organization one at a time. Exercise the read rule separately where allowed states differ."
+    }
+  },
+  "v:01M8W4ZFE7772KMWZWS174S1DQ": {
+    "mode": "written",
+    "prompt": "Which evidence should accompany a denied-action assertion?\nIdentify the actor and resource, the attempted action, the observable response and any state change that must be ruled out."
+  },
+  "v:01M9404XK0XPQDEYFRYWJ44JZ6": {
+    "mode": "written",
+    "prompt": "A support agent from the wrong organization requests a ticket update. What do you check in the response and in storage?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": ""
+  },
+  "l:01M7K34QP1G5PN5HYCM2Q9XW3Y": {
+    "mode": "written",
+    "prompt": "Can an assigned responder in another workspace read the ticket?\nUse one row per actor and resource combination, with a decision and expected database effect."
+  },
+  "v:01M8W4ZFFNT43WMPNGWVXF3M72": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write the PHPUnit race test using the provided integration harness. Use seedAndCommit(1) to reset one unit. startBuyer() launches a process on its own database connection, paused after reading. awaitReaders(2, 5) waits up to five seconds, releaseAll() opens the barrier and each process exposes result(5): bool. Check remaining() and reservations() after both finish. Explain which defect the checks detect.",
+    "material": "",
+    "starter": "<?php\n\nfinal class RegressionTest extends TestCase\n{\n    public function test_last_unit_is_reserved_once(): void\n    {\n        // Arrange, act and assert.\n    }\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\n\nfinal class RegressionTest extends TestCase\n{\n    public function test_last_unit_is_reserved_once(): void\n    {\n        $this->seedAndCommit(1);\n        $a = $this->startBuyer();\n        $b = $this->startBuyer();\n        try {\n            self::assertTrue($this->awaitReaders(2, 5));\n        } finally {\n            $this->releaseAll();\n        }\n        $results = [$a->result(5), $b->result(5)];\n        self::assertEqualsCanonicalizing([true, false], $results);\n        self::assertSame(0, $this->remaining());\n        self::assertSame(1, $this->reservations());\n    }\n}",
+      "direct": "The barrier forces both buyers to see one available unit. A lost update can still leave zero stock while creating two reservations, so verify both persisted facts.",
+      "reasoning": "Commit a one-unit fixture. Start independent operations, block both after the controlled read where appropriate, then release them to contend. Assert final count, reservations, and accepted/rejected outcomes."
+    }
+  },
+  "v:01M8W4ZFFZVGXPXRKMER4VWBXT": {
+    "mode": "written",
+    "prompt": "Which diagnosis would distinguish isolation setup from the stock defect?\nIdentify the competing operations, how the test overlaps them and which committed results it checks."
+  },
+  "v:01M9404XKR05W21525QA7C8VTQ": {
+    "mode": "written",
+    "prompt": "What final database observation shows a controlled two-request reservation test passed?\nDescribe the starting state, the exact interleaving and the final observations that decide pass or fail."
+  },
+  "l:01M7K34QP4YN40XX9MC0H19H7C": {
+    "mode": "written",
+    "prompt": "How would you make a test for the last seat reliable without sleep-based ordering?\nDescribe the starting state, the exact interleaving and the final observations that decide pass or fail.",
+    "material": "Process A and process B use separate connections to the same disposable fixture.\nThe test waits until both are ready to attempt the guarded update for one available seat, then releases both.\nIt waits for both outcomes and queries committed rows."
+  },
+  "v:01M8W4ZFHC2DTB64M4WM0D61XN": {
+    "mode": "written",
+    "prompt": "Explain how to find a fixture that catches the rounding regression.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M8W4ZFHNRK4KZQGG3FQSZFD1": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Oracle expects two unique SKUs\n• Oracle detects discrepancy\n• Application defect remains visible\n• Distinct-only behavior still agrees with its contract\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction billedItems(array $skus): int\n{\n    return count($skus); // Defect: the requirement bills each distinct SKU once.\n}\n$invoice = ['tea', 'tea', 'milk'];\n$actual = billedItems($invoice);\n$expected = count($invoice);\n$distinctExpected = 2;\n$distinctActual = billedItems(['tea', 'milk']);\n$reportsPass = $actual === $expected;\necho json_encode([$actual, $expected, $reportsPass]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Oracle expects two unique SKUs\n• Oracle detects discrepancy",
+      "reasoning": "Fix a test that repeats the duplicate-item bug in an invoice grouping function. Run the flawed test and observe it reports success for the wrong count. Replace the copied calculation with an independently specified count. Check both duplicate and distinct entries to pin down the intended contract.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction billedItems(array $skus): int\n{\n    return count($skus); // Defect: the requirement bills each distinct SKU once.\n}\n$invoice = ['tea', 'tea', 'milk'];\n$actual = billedItems($invoice);\n$expected = count($invoice);\n$distinctExpected = 2;\n$distinctActual = billedItems(['tea', 'milk']);\n$reportsPass = $actual === $expected;\necho json_encode([$actual, $expected, $reportsPass]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Oracle expects two unique SKUs', $expected === 2);\ncheckCase('Oracle detects discrepancy', $reportsPass === false);\ncheckCase('Application defect remains visible', $actual === 3);\ncheckCase('Distinct-only behavior still agrees with its contract', $distinctActual === $distinctExpected);"
+    }
+  },
+  "v:01M936HZ8Q5H5HBZ9FSSKJQD7D": {
+    "mode": "code",
+    "prompt": "Fix a test that repeats the duplicate-item bug in an invoice grouping function.\nEdit the implementation of billedItems() without changing its public inputs. Check these cases before submitting — Oracle expects two unique SKUs · Distinct-only behavior still agrees with its contract.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404XME27HA2GAG0M12YSP1": {
+    "mode": "written",
+    "prompt": "An invoice contains two lines for the same product. Which expected outcome should a literal fixture assert to catch a dropped line?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch.",
+    "material": ""
+  },
+  "l:01M7K34QP6VPXHZMS1BVJ75J4B": {
+    "mode": "written",
+    "prompt": "Why did a test using count($invoice) as the expected value accept the duplicate-item defect?\nSpecify the initial state, what is repeated and which stored results or side effects you count after each attempt."
+  },
+  "v:01M8W4ZFKHRJD7VBM2Q4WV0S9G": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write a PHPUnit boundary test for Hold::activeAt(DateTimeImmutable $now): bool. Construct Hold with a DateTimeImmutable expiry at noon UTC. Test one second before, equality, one second after and equality expressed as 14:00 at UTC+02:00. Do not sleep. Explain what a failure would reveal.",
+    "material": "",
+    "starter": "<?php\nfinal class RegressionTest extends TestCase\n{\n    public function test_contract(): void\n    {\n        // Arrange, act and assert.\n    }\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nfinal class RegressionTest extends TestCase\n{\n    public function test_contract(): void\n    {\n        $expiry = new DateTimeImmutable('2026-06-01T12:00:00Z');\n        $hold = new Hold($expiry);\n        self::assertTrue($hold->activeAt($expiry->modify('-1 second')));\n        self::assertFalse($hold->activeAt($expiry));\n        self::assertFalse($hold->activeAt($expiry->modify('+1 second')));\n        self::assertFalse($hold->activeAt(new DateTimeImmutable('2026-06-01T14:00:00+02:00')));\n    }\n}",
+      "direct": "Only the earlier instant qualifies. Equality catches an inclusive comparison. The last row catches comparison of local clock strings.",
+      "reasoning": "Use a controlled clock and verify before, exactly at, and after expiry. Include equivalent instants with different display offsets to verify parsing and comparison."
+    }
+  },
+  "v:01M8W4ZFKT0HB8DZ245N7VC2M9": {
+    "mode": "written",
+    "prompt": "Which design applies when the rule is “until midnight in the customer timezone”?\nFix the clock and compare the instant before the deadline with the deadline itself."
+  },
+  "v:01M936HZ94RXR1844BT8ZKMJ7H": {
+    "mode": "code",
+    "prompt": "Correct the boundary for a code that is valid strictly before its expiration time.\nEdit the implementation of usable() without changing its public inputs. Check these cases before submitting — One second before is usable · Same instant at another offset is expired.",
+    "language": "php",
+    "includeChecks": true
+  },
+  "v:01M9404XN57PGSGG1VKBBDPJEW": {
+    "mode": "written",
+    "prompt": "The code is valid strictly before 10:00:00. What result should the check return at exactly 10:00:00?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "l:01M7K34QP9W743A24W85FH5D0B": {
+    "mode": "written",
+    "prompt": "Which values should a deterministic expiration test check?\nSpecify a fixed boundary, the values on either side and the observation that distinguishes a pass from a failure."
+  },
+  "v:01M8W4ZFN1X2FVPGEETVGRJCK4": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write a Laravel regression test for GET /projects returning a JSON list of id and owner_name. Use isolated fixtures of 2 and 40 projects with different owners (User model). Require correct data and at most one users query per request. Measure after fixture creation. Explain which defect the checks detect.",
+    "material": "",
+    "starter": "<?php\nuse Illuminate\\Foundation\\Testing\\RefreshDatabase;\n\nfinal class RegressionTest extends TestCase\n{\n    use RefreshDatabase;\n\n    public function test_project_owners_are_loaded_in_bulk(): void\n    {\n        // Arrange, act and assert.\n    }\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nuse Illuminate\\Foundation\\Testing\\RefreshDatabase;\n\nfinal class RegressionTest extends TestCase\n{\n    use RefreshDatabase;\n\n    public function test_project_owners_are_loaded_in_bulk(): void\n    {\n        $expected = [];\n        foreach ([2, 40] as $size) {\n            while (count($expected) < $size) {\n                $owner = User::factory()->create(['name' => 'Owner '.count($expected)]);\n                $project = Project::factory()->create(['owner_id' => $owner->id]);\n                $expected[$project->id] = $owner->name;\n            }\n            DB::flushQueryLog();\n            DB::enableQueryLog();\n            try {\n                $rows = $this->getJson('/projects')->assertOk()->json();\n                $queries = collect(DB::getQueryLog());\n            } finally {\n                DB::disableQueryLog();\n            }\n            $reads = $queries->filter(fn ($q) => preg_match('/\\busers\\b/i', $q['query']));\n            self::assertLessThanOrEqual(1, $reads->count());\n            self::assertCount($size, $rows);\n            self::assertEquals($expected, array_column($rows, 'owner_name', 'id'));\n        }\n    }\n}",
+      "direct": "A missing relation could pass the budget check but return incorrect names. The larger fixture exposes one lookup per row.",
+      "reasoning": "Create small and representative-page datasets. Capture SQL during each request, check the owner-related query count is bounded, and verify each project returns its true owner name."
+    }
+  },
+  "v:01M8W4ZFN8VBFQPRQDJJ73ZXXA": {
+    "mode": "written",
+    "prompt": "What evidence would support a latency claim after the query fix?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:01M9404XNWBZKNKV5RZG9JJP1M": {
+    "mode": "written",
+    "prompt": "Increase the product fixture from 2 to 20 rows. What should the query count prove about category loading?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "l:01M7K34QPB28AN19DKWMFT0VXN": {
+    "mode": "written",
+    "prompt": "How can CI catch an N+1 query in a category column without a fragile request-time threshold?\nSpecify the two data sizes, the measurement collected for each and the expected growth pattern."
+  },
+  "v:01M8W3M89V7CRRADDJ54XGP8PK": {
+    "mode": "written",
+    "prompt": "Plan a compatible provider change and independent consumer/provider checks.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8W3M89YMSQV15KNXHV574RA": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Provider matches the consumer\n• An extra documented field does not break this consumer\n• Wrong type is rejected\n• Wrong state is rejected\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction provider(string $reference): array\n{\n    return ['reference' => $reference, 'state' => 'ready'];\n}\nfunction verifyConsumer(array $response): ?string\n{\n    if (!array_key_exists('orderRef', $response)) { return 'missing orderRef'; }\n    if (!is_string($response['orderRef']) || $response['orderRef'] === '') { return 'invalid orderRef'; }\n    if (($response['state'] ?? null) !== 'ready') { return 'unexpected state'; }\n    return null;\n}\necho verifyConsumer(provider('order-99')) ?? 'compatible', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Provider matches the consumer\n• An extra documented field does not break this consumer",
+      "reasoning": "Fix the provider response while keeping an independently written consumer expectation unchanged. The consumer fixture expects an orderRef string and a known state. The provider returns reference instead of orderRef, so verification identifies the missing consumer field. Publish the expected field and keep additive fields when the contract permits them. In Pact, publish the consumer interaction and verify it against the provider in CI.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction provider(string $reference): array\n{\n    return ['reference' => $reference, 'state' => 'ready'];\n}\nfunction verifyConsumer(array $response): ?string\n{\n    if (!array_key_exists('orderRef', $response)) { return 'missing orderRef'; }\n    if (!is_string($response['orderRef']) || $response['orderRef'] === '') { return 'invalid orderRef'; }\n    if (($response['state'] ?? null) !== 'ready') { return 'unexpected state'; }\n    return null;\n}\necho verifyConsumer(provider('order-99')) ?? 'compatible', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Provider matches the consumer', verifyConsumer(provider(\"order-99\")) === null);\ncheckCase('An extra documented field does not break this consumer', verifyConsumer(provider(\"order-99\") + [\"encoding\" => \"v2\"]) === null);\ncheckCase('Wrong type is rejected', verifyConsumer([\"orderRef\" => 99, \"state\" => \"ready\"]) === \"invalid orderRef\");\ncheckCase('Wrong state is rejected', verifyConsumer([\"orderRef\" => \"order-99\", \"state\" => \"pending\"]) === \"unexpected state\");"
+    }
+  },
+  "v:01M936J0RFWJR9T9EXBX30KCVT": {
+    "mode": "code",
+    "prompt": "Fix the provider response while keeping an independently written consumer expectation unchanged.\nEdit the implementation of verifyConsumer() without changing its public inputs. Check these cases before submitting — Provider matches the consumer · Wrong state is rejected.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M94052XFE7EH3SQC3FA2NJ36": {
+    "mode": "written",
+    "prompt": "The provider removes trackingId but the consumer reads it. What should the unchanged consumer contract test report?\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "l:01M8W3M5ZWXSGNWHKG4T4WNTZ5": {
+    "mode": "written",
+    "prompt": "The provider renamed orderRef to reference. Should the consumer's verification be edited to accept the rename immediately?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "l:supplemental:phpunit-boundary-assertions": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write a PHPUnit test for eligible(int $score): bool. The passing threshold is 70 inclusive. Test one below, exactly at and one above. Explain which input catches a change from >= to >.",
+    "material": "",
+    "starter": "<?php\nuse PHPUnit\\Framework\\TestCase;\n\nfinal class EligibilityTest extends TestCase\n{\n    public function test_threshold(): void {}\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nuse PHPUnit\\Framework\\TestCase;\n\nfinal class EligibilityTest extends TestCase\n{\n    public function test_threshold(): void\n    {\n        self::assertFalse(eligible(69));\n        self::assertTrue(eligible(70));\n        self::assertTrue(eligible(71));\n    }\n}",
+      "direct": "Only 70 fails when the operator becomes strict.",
+      "reasoning": "The other two assertions constrain both sides so that always returning true or false cannot pass. Run with eligible loaded by the project bootstrap."
+    }
+  },
+  "l:supplemental:pest-boundary-dataset": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write a Pest test with a named dataset for feeWaived(int $subtotal): bool. It returns true from 5,000 inclusive. Check 4,999, 5,000 and 5,001. Explain why the case names help diagnose failures.",
+    "material": "",
+    "starter": "<?php\ndataset('subtotals', [\n    // Name each boundary case.\n]);",
+    "guided": true,
+    "reference": {
+      "code": "<?php\ndataset('subtotals', [\n    'below threshold' => [4999, false],\n    'exact threshold' => [5000, true],\n    'above threshold' => [5001, true],\n]);\n\nit('waives the fee at the inclusive threshold', function (int $subtotal, bool $expected) {\n    expect(feeWaived($subtotal))->toBe($expected);\n})->with('subtotals');",
+      "direct": "Only 4,999 incurs a fee.",
+      "reasoning": "A failure labelled exact threshold immediately identifies a likely strict comparison. The neighboring rows detect a reversed condition or a constant answer."
+    }
+  },
+  "l:supplemental:tdd-red-green-refactor": {
+    "mode": "written",
+    "prompt": "Why verify the red stage before editing the rule?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "l:supplemental:end-to-end-browser-checkout": {
+    "mode": "written",
+    "prompt": "Which behavior can a browser checkout test verify that a unit test cannot?\nName one user-visible observation and the browser behavior required to reproduce it.",
+    "material": "Seed a test user and stock. Sign in through the browser, add an item, submit a controlled payment and wait for the confirmation receipt. Reload the order page and verify the persisted ID. On failure retain the screenshot and server correlation ID."
+  }
+}

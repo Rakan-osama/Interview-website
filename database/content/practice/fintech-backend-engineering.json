@@ -1,0 +1,1898 @@
+{
+  "v:fintech:l1:q2": {
+    "mode": "written",
+    "prompt": "Why is digitizing a receipt different from introducing instant merchant payouts?\nIdentify the changed promise and who finances the gap."
+  },
+  "v:fintech:l1:q3": {
+    "mode": "written",
+    "prompt": "A wallet has 10,000 piastres posted, an outgoing hold of 2,000 and an unavailable incoming credit of 3,000. What can be spent?\nShow units and both inclusion decisions."
+  },
+  "v:fintech:l1:q4": {
+    "mode": "code",
+    "prompt": "Repair the predicate to accept only positive integer piastres. Reject numeric strings.\nKeep the supplied inputs in order and emit one 1 or 0 for each. Include fractions and zero in the rejected set.",
+    "language": "php"
+  },
+  "v:fintech:l1:q5": {
+    "mode": "written",
+    "prompt": "A checkout HTTP response is 200 with business status pending. What should the receipt say?\nState the supported status and a next action."
+  },
+  "v:fintech:l1:q6": {
+    "mode": "written",
+    "prompt": "An order has two declines and a successful payment. How should you store this history?\nShow cardinality and explain retry identity."
+  },
+  "v:fintech:l1:q7": {
+    "mode": "written",
+    "prompt": "What database rule prevents two workers creating a shipment for the same single-shipment order?\nName the key, transaction and conflict behavior."
+  },
+  "v:fintech:l1:q8": {
+    "mode": "written",
+    "prompt": "Support finds a success email but no corresponding capture. How do you investigate?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l1:q9": {
+    "mode": "written",
+    "prompt": "Two captures of 7,500 exist for one 7,500 order. What is the exposure and next step?\nQuantify the excess and preserve both records."
+  },
+  "v:fintech:l1:q10": {
+    "mode": "written",
+    "prompt": "When can a payment endpoint acknowledge a request before completing it?\nDefine a durable boundary and a polling contract."
+  },
+  "v:fintech:l1:q11": {
+    "mode": "written",
+    "prompt": "Design the boundary between a shopping cart and a payment system.\nSeparate owners, quote version and transition evidence."
+  },
+  "v:fintech:l1:q12": {
+    "mode": "written",
+    "prompt": "An API rolls back after a remote collection. Which fact should survive recovery?\nIdentify the authority and safe replay key."
+  },
+  "v:fintech:l1:q13": {
+    "mode": "written",
+    "prompt": "A failure notice follows a capture confirmation. How should the system react?\nExplain event scope and escalation for unresolved contradictions."
+  },
+  "v:fintech:l1:q14": {
+    "mode": "written",
+    "prompt": "How would you measure collections that never produced a fulfillment decision?\nDefine eligibility, time window, amount and drill-down."
+  },
+  "v:fintech:l1:q15": {
+    "mode": "written",
+    "prompt": "A fraud review service is unavailable. Which checkout operations can continue?\nSpecify permitted transitions, backlog monitoring and recovery."
+  },
+  "v:fintech:l2:q2": {
+    "mode": "written",
+    "prompt": "Does a checkout vendor that collects card data necessarily owe the merchant its payout?\nSeparate technical access from contractual responsibility."
+  },
+  "v:fintech:l2:q3": {
+    "mode": "written",
+    "prompt": "A batch contains sales of 8,000 and 12,000 piastres, a fee of 500 and a return of 3,000. Calculate net cash.\nExplain each signed component."
+  },
+  "v:fintech:l2:q4": {
+    "mode": "code",
+    "prompt": "Fix the lookup so account B never receives account A’s amount for a shared external ID.\nSelect the amount for account B with reference P8. Keep both input rows and print just one amount regardless of their order.",
+    "language": "php"
+  },
+  "v:fintech:l2:q5": {
+    "mode": "written",
+    "prompt": "A processor owes the shop 1,200 after capture. Which merchant account records this before payout?\nExplain when the claim closes."
+  },
+  "v:fintech:l2:q6": {
+    "mode": "written",
+    "prompt": "A provider sends a corrected report with the original filename. How should imports distinguish them?\nExplain how to detect a repeat and represent a supersession."
+  },
+  "v:fintech:l2:q7": {
+    "mode": "written",
+    "prompt": "A payment can contribute to several payouts and each payout covers several payments. Model the relationship.\nShow both cardinalities and the sum constraint."
+  },
+  "v:fintech:l2:q8": {
+    "mode": "written",
+    "prompt": "A 30,000 sale produces 28,800 rather than 29,100 in the bank. What is your investigation sequence?\nQuantify the gap and identify records that distinguish causes."
+  },
+  "v:fintech:l2:q9": {
+    "mode": "written",
+    "prompt": "Which date determines whether a missing payout is overdue?\nAccount for cutoff, timezone and holidays."
+  },
+  "v:fintech:l2:q10": {
+    "mode": "written",
+    "prompt": "Two unreferenced credits match a payout’s amount. Should automatic matching choose the earlier one?\nDescribe a safe ambiguity state and resolution path."
+  },
+  "v:fintech:l2:q11": {
+    "mode": "written",
+    "prompt": "Design three-way reconciliation for a marketplace with split payouts.\nDescribe keys, intermediate controls and exception ownership."
+  },
+  "v:fintech:l2:q12": {
+    "mode": "written",
+    "prompt": "Bank feed delivery stops during closing. Which reports are still trustworthy?\nSpecify completeness signals and reopening steps."
+  },
+  "v:fintech:l2:q13": {
+    "mode": "written",
+    "prompt": "A provider ID collision credited another merchant. What should recovery preserve?\nAddress privacy, financial exposure and scoped uniqueness."
+  },
+  "v:fintech:l2:q14": {
+    "mode": "written",
+    "prompt": "How do you process a large statement without loading every transaction into PHP memory?\nExplain bounded memory, checkpointing and control totals."
+  },
+  "v:fintech:l2:q15": {
+    "mode": "written",
+    "prompt": "A provider changes payout identifiers during migration. How do you protect historical matching?\nExplain dual reading, ambiguity checks and rollback."
+  },
+  "v:fintech:l3:q2": {
+    "mode": "written",
+    "prompt": "Can a mobile-only interface prove the app operator is a licensed bank?\nIdentify the evidence needed for the jurisdiction."
+  },
+  "v:fintech:l3:q3": {
+    "mode": "written",
+    "prompt": "A January statement uses Cairo local time. Where does 22:05 UTC on 10 January 2026 belong?\nState the timezone and distinguish value date."
+  },
+  "v:fintech:l3:q4": {
+    "mode": "code",
+    "prompt": "Fix the projection selector to refresh when the available version is below the required version.\nFor required version 8, print Y when the local copy is usable and N when a refresh is needed. Test versions 7, 8 and 9 in order.",
+    "language": "php"
+  },
+  "v:fintech:l3:q5": {
+    "mode": "written",
+    "prompt": "A teller can view an account. Does that imply permission to withdraw funds?\nSeparate actor, account, action and limit."
+  },
+  "v:fintech:l3:q6": {
+    "mode": "written",
+    "prompt": "A customer retries the same transfer at a branch after mobile timeout. How can support avoid a duplicate?\nExplain how to distinguish legitimate repeated transfers."
+  },
+  "v:fintech:l3:q7": {
+    "mode": "written",
+    "prompt": "A freeze and a debit race on one account. Specify the serialization rule.\nDescribe both possible commit orders."
+  },
+  "v:fintech:l3:q8": {
+    "mode": "written",
+    "prompt": "A deposit receipt exists but mobile history is missing it. What evidence separates lag from a lost write?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:fintech:l3:q9": {
+    "mode": "written",
+    "prompt": "How should you persist a posting affected by a holiday cutoff?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:fintech:l3:q10": {
+    "mode": "written",
+    "prompt": "Which branch activities could continue when the core system is unreachable?\nDefine an explicit pending receipt and expiry."
+  },
+  "v:fintech:l3:q11": {
+    "mode": "written",
+    "prompt": "Design a common money movement interface for mobile and teller software.\nExplain authority, audit evidence and idempotency."
+  },
+  "v:fintech:l3:q12": {
+    "mode": "written",
+    "prompt": "After promoting a replica, recent transfer receipts are absent. How should service resume?\nDefine recovery evidence and staged reopening."
+  },
+  "v:fintech:l3:q13": {
+    "mode": "written",
+    "prompt": "The branch labels a transfer rejected while mobile shows pending. What should customer support trust?\nDistinguish request and instruction outcomes."
+  },
+  "v:fintech:l3:q14": {
+    "mode": "written",
+    "prompt": "A corporate account receives thousands of payroll debits. How do you reduce lock contention safely?\nExplain the aggregate limit and partial failure handling."
+  },
+  "v:fintech:l3:q15": {
+    "mode": "written",
+    "prompt": "How can a bank replace its mobile backend without duplicating transfers?\nCover ownership, cutover and replay."
+  },
+  "v:fintech:l4:q2": {
+    "mode": "written",
+    "prompt": "How do gateway and processor duties differ in an online purchase?\nDescribe one input and output for each."
+  },
+  "v:fintech:l4:q3": {
+    "mode": "written",
+    "prompt": "Why might two requests with the same amount represent different operations?\nGive examples of retry and separate purchase."
+  },
+  "v:fintech:l4:q4": {
+    "mode": "code",
+    "prompt": "Repair this simulated adapter to preserve unknown outcomes instead of labeling them declined.\nMap P to paid and D to declined. For X or any future code, preserve the uncertainty. Emit one space-separated status per input.",
+    "language": "php"
+  },
+  "v:fintech:l4:q5": {
+    "mode": "written",
+    "prompt": "A provider sandbox approves a test card. What does that establish?\nList evidence still needed before any production use."
+  },
+  "v:fintech:l4:q6": {
+    "mode": "written",
+    "prompt": "Which fields should a normalized payment result expose to domain code?\nIdentify both stable fields and unmapped-state handling."
+  },
+  "v:fintech:l4:q7": {
+    "mode": "written",
+    "prompt": "Choose the database identity for a webhook inbox when event IDs are account-scoped.\nSeparate delivery identity from business effects."
+  },
+  "v:fintech:l4:q8": {
+    "mode": "written",
+    "prompt": "A payment succeeds externally, but the API request times out. What happens next?\nInclude customer status, retry conditions and reconciliation."
+  },
+  "v:fintech:l4:q9": {
+    "mode": "written",
+    "prompt": "A capture callback arrives before the authorization callback. How should it be processed?\nExplain validation, storage and monotonic effects."
+  },
+  "v:fintech:l4:q10": {
+    "mode": "written",
+    "prompt": "A client retries after a provider’s idempotency window has expired. What protects the merchant?\nDefine local retention and ambiguous retry behavior."
+  },
+  "v:fintech:l4:q11": {
+    "mode": "written",
+    "prompt": "Design a payment gateway abstraction supporting multiple providers.\nShow a stable core and explicit unsupported operations."
+  },
+  "v:fintech:l4:q12": {
+    "mode": "written",
+    "prompt": "The gateway adapter crashes after receiving success but before saving it. How can a worker recover?\nState persistence order and replay safety."
+  },
+  "v:fintech:l4:q13": {
+    "mode": "written",
+    "prompt": "Provider A becomes unreachable with 300 unresolved attempts. Which traffic may move to B?\nDescribe routing rules, exception tracking and recovery."
+  },
+  "v:fintech:l4:q14": {
+    "mode": "written",
+    "prompt": "What should you optimize first if callback processing falls behind?\nAddress queue durability, ordering and capacity signals."
+  },
+  "v:fintech:l4:q15": {
+    "mode": "written",
+    "prompt": "A provider replaces one status enum with two fields. Plan a safe transition.\nInclude mismatch monitoring and rollback criteria."
+  },
+  "v:fintech:l5:q2": {
+    "mode": "written",
+    "prompt": "Trace a typical authorization request from merchant to cardholder bank.\nExplain routing and decision ownership."
+  },
+  "v:fintech:l5:q3": {
+    "mode": "written",
+    "prompt": "An issuer reserves 9,000 and the merchant finalizes 7,500 with no further captures. How much is unused?\nSeparate reservation release from money returned."
+  },
+  "v:fintech:l5:q4": {
+    "mode": "code",
+    "prompt": "Repair the guard to reject zero and over-capture while allowing exactly the reserved amount.\nThe hold is 10 units. Print one decision bit per input, including −1, 0, the exact limit and one above it.",
+    "language": "php"
+  },
+  "v:fintech:l5:q5": {
+    "mode": "written",
+    "prompt": "A customer pays 12,000 and the acquirer deducts 180 from the merchant. What should each side see?\nExplain who bears the fee and show the subtraction."
+  },
+  "v:fintech:l5:q6": {
+    "mode": "written",
+    "prompt": "Can the merchant use the authorization code alone as a unique payment identifier?\nProvide an identity design and a trace workflow."
+  },
+  "v:fintech:l5:q7": {
+    "mode": "written",
+    "prompt": "How should you represent several captures against one authorization?\nShow how failures release capacity after confirmed rejection."
+  },
+  "v:fintech:l5:q8": {
+    "mode": "written",
+    "prompt": "The merchant cancelled an order but the shopper still sees a hold. What should support investigate?\nDistinguish merchant cancellation from the issuer account state."
+  },
+  "v:fintech:l5:q9": {
+    "mode": "written",
+    "prompt": "Why can a credit card authorization reduce available credit without changing a deposit account balance?\nDescribe the resource being reserved and posting effect."
+  },
+  "v:fintech:l5:q10": {
+    "mode": "written",
+    "prompt": "Why should a refund normally reference its original capture?\nExplain traceability and remaining refundable capacity."
+  },
+  "v:fintech:l5:q11": {
+    "mode": "written",
+    "prompt": "Design support timelines for cardholder and merchant teams without leaking each other’s data.\nSpecify authorization, redaction and audit boundaries."
+  },
+  "v:fintech:l5:q12": {
+    "mode": "written",
+    "prompt": "A settlement file includes a capture absent from the merchant system. How do you investigate?\nShow containment, evidence and correction approval."
+  },
+  "v:fintech:l5:q13": {
+    "mode": "written",
+    "prompt": "A local expiry task runs while a final capture is in flight. How do you avoid premature release?\nExplain the pending state and eventual escalation."
+  },
+  "v:fintech:l5:q14": {
+    "mode": "written",
+    "prompt": "How do you determine whether authorization latency comes from an issuer or the merchant’s own stack?\nSeparate observed timings from inferred causes."
+  },
+  "v:fintech:l5:q15": {
+    "mode": "written",
+    "prompt": "A merchant changes acquiring partners with refunds still possible on older orders. What must remain available?\nCover route retention, access controls and final reconciliation."
+  },
+  "v:fintech:l6:q2": {
+    "mode": "written",
+    "prompt": "A buyer calls the card network about a missing class. Which records should merchant support consult first?\nSeparate course delivery from acceptance."
+  },
+  "v:fintech:l6:q3": {
+    "mode": "written",
+    "prompt": "A 60,000 capture assigns 54,000 to the instructor and 5,500 to the platform. Can distribution close?\nCalculate the residual and specify a safe next action."
+  },
+  "v:fintech:l6:q4": {
+    "mode": "code",
+    "prompt": "Fix the receipt lookup so old purchases keep their seller when the current seller changes.\nPrint the seller attached to the historical receipt for this order. Changing the current listing must leave that receipt unchanged.",
+    "language": "php"
+  },
+  "v:fintech:l6:q5": {
+    "mode": "written",
+    "prompt": "Can an instructor who can read a sale automatically refund it?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l6:q6": {
+    "mode": "written",
+    "prompt": "Disputes rose after a descriptor rollout. How would you test whether recognition fell?\nChoose comparison groups, a time window and one confounding factor that could explain the increase."
+  },
+  "v:fintech:l6:q7": {
+    "mode": "written",
+    "prompt": "Two payment accounts both issue transaction 481. How should support retrieve the right one?\nDescribe a composite index and scope check."
+  },
+  "v:fintech:l6:q8": {
+    "mode": "written",
+    "prompt": "A payout draft uses a new instructor even though the old instructor delivered O6. What do you do?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l6:q9": {
+    "mode": "written",
+    "prompt": "What should a seller CSV include to investigate delayed fulfillment?\nJustify each field and audit access."
+  },
+  "v:fintech:l6:q10": {
+    "mode": "written",
+    "prompt": "A cart contains goods from two independent sellers. Design receipt records when each seller contracts separately.\nTrace a single item to the correct receipt."
+  },
+  "v:fintech:l6:q11": {
+    "mode": "written",
+    "prompt": "A marketplace changes acquiring partners. How will old refunds keep working?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l6:q12": {
+    "mode": "written",
+    "prompt": "An instructor sees another seller’s payouts in a cached report. What is the response?\nCheck export URLs, cache keys and authorization on retrieval."
+  },
+  "v:fintech:l6:q13": {
+    "mode": "written",
+    "prompt": "O6 has two identical instructor payables for one delivery. How do you limit loss?\nReconcile both cash and liability effects."
+  },
+  "v:fintech:l6:q14": {
+    "mode": "written",
+    "prompt": "Design evidence storage for digital delivery disputes after instructor profiles are removed.\nDiscuss integrity, access logs and disposal."
+  },
+  "v:fintech:l6:q15": {
+    "mode": "written",
+    "prompt": "A commission changes at noon. Which version applies to a cart created before noon and paid later?\nDefine the time zone, boundary and replay rule."
+  },
+  "v:fintech:l7:q2": {
+    "mode": "written",
+    "prompt": "How can a finance app use Banking-as-a-Service without embedding finance in a retail checkout?\nIdentify the user-facing and account-providing organizations."
+  },
+  "v:fintech:l7:q3": {
+    "mode": "written",
+    "prompt": "A partner acknowledges receipt of an application. Can the UI show an active account?\nName the missing business decision."
+  },
+  "v:fintech:l7:q4": {
+    "mode": "code",
+    "prompt": "Fix this read permission check. An unexpired permission for statements must never authorize a balance read.\nThe current time is 300. Return read only for a live balance permission. At the exact expiry time return deny.",
+    "language": "php"
+  },
+  "v:fintech:l7:q5": {
+    "mode": "written",
+    "prompt": "A local account shows 4,100 against 4,000 at the bank. Another shows 5,900 against 6,000. What does the aggregate conceal?\nCalculate both signed differences."
+  },
+  "v:fintech:l7:q6": {
+    "mode": "written",
+    "prompt": "How should one customer with two partner accounts be modeled?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:fintech:l7:q7": {
+    "mode": "written",
+    "prompt": "A local permission cache lives for one hour. How would you shorten the risk window for revoked consent?\nSpecify fail-closed behavior for stale sensitive decisions."
+  },
+  "v:fintech:l7:q8": {
+    "mode": "written",
+    "prompt": "A create-account call times out and the customer retries. How do you avoid a second account?\nInclude an unresolved state and escalation path."
+  },
+  "v:fintech:l7:q9": {
+    "mode": "written",
+    "prompt": "A trusted active event version 7 arrives after suspension version 8 for the same account. What is safe?\nCheck sequence scope and monotonicity."
+  },
+  "v:fintech:l7:q10": {
+    "mode": "written",
+    "prompt": "Design a complaint workflow when the app handles contact and a partner resolves account disputes.\nDefine escalation and customer updates."
+  },
+  "v:fintech:l7:q11": {
+    "mode": "written",
+    "prompt": "Which account functions should survive a partner outage under a program requiring live approval for transfers?\nSeparate stale reads from new money movement."
+  },
+  "v:fintech:l7:q12": {
+    "mode": "written",
+    "prompt": "The partner total matches but 800 customers report incorrect balances after migration. Where do you start?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l7:q13": {
+    "mode": "written",
+    "prompt": "An app allows withdrawals after a partner restriction was issued. How do you investigate?\nInclude exposure calculation and partner escalation."
+  },
+  "v:fintech:l7:q14": {
+    "mode": "written",
+    "prompt": "Design an exit plan for a partner that will discontinue its account API.\nInclude approvals, customer communication and rollback boundaries."
+  },
+  "v:fintech:l7:q15": {
+    "mode": "written",
+    "prompt": "Can an Egypt program reuse a US bank partnership checklist as its legal authorization?\nWrite for the person making the next decision. Separate confirmed facts, remaining uncertainty and the action owner."
+  },
+  "v:fintech:l8:q2": {
+    "mode": "written",
+    "prompt": "What does a stored-value wallet show that a token-only wallet does not manage?\nName the authority for the balance."
+  },
+  "v:fintech:l8:q3": {
+    "mode": "written",
+    "prompt": "T8 transfers 1,500 from A with 5,000 to B with 800. What are the two balances?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l8:q4": {
+    "mode": "code",
+    "prompt": "Fix the withdrawal gate to refuse a 10,000 cash-out when the agent has 9,000.\nInputs are positive integer cash amounts. Print approve if the full request can be met, including an exact match. Otherwise print shortage.",
+    "language": "php"
+  },
+  "v:fintech:l8:q5": {
+    "mode": "written",
+    "prompt": "Does disabling a phone erase the wallet balance?\nDistinguish session and account data."
+  },
+  "v:fintech:l8:q6": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write a PHPUnit concurrency test for two simultaneous retries of transfer T7, each moving 50 units from A to B. Use the fixture helpers seedBalances(100, 0), raceTwoRequests($key, 50), effectCount($key), lines($key) and balances(). The harness returns signed amounts keyed by A and B. Explain the failure each check guards against.",
+    "material": "",
+    "starter": "<?php\nfinal class RegressionTest extends LedgerTestCase\n{\n    public function test_contract(): void\n    {\n        // Arrange, act and assert.\n    }\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nfinal class RegressionTest extends LedgerTestCase\n{\n    public function test_contract(): void\n    {\n        $this->seedBalances(100, 0);\n        $this->raceTwoRequests('T7', 50);\n        self::assertSame(1, $this->effectCount('T7'));\n        self::assertSame(['A' => -50, 'B' => 50], $this->lines('T7'));\n        self::assertSame(['A' => 50, 'B' => 50], $this->balances());\n    }\n}",
+      "direct": "A unique transfer ID protects against duplicate effects. The two lines must be committed as a pair.",
+      "reasoning": "Reserve a unique operation key, validate identical semantics and commit both postings atomically."
+    }
+  },
+  "v:fintech:l8:q7": {
+    "mode": "written",
+    "prompt": "A wallet has 8,000 posted and 5,000 reserved for cash-out. May it send 4,000 internally?\nDefine the invariant inside the writer."
+  },
+  "v:fintech:l8:q8": {
+    "mode": "written",
+    "prompt": "The agent claims cash was handed over but the device timed out before completion. What should operations do?\nSpecify how the case reaches completion or release."
+  },
+  "v:fintech:l8:q9": {
+    "mode": "written",
+    "prompt": "How should the UI report a pending card-funded top-up and a posted wallet balance?\nDescribe the transition to posted."
+  },
+  "v:fintech:l8:q10": {
+    "mode": "written",
+    "prompt": "Design controls for a busy agent handling cash-ins and cash-outs.\nExplain reconciliation cutoffs and exception handling."
+  },
+  "v:fintech:l8:q11": {
+    "mode": "written",
+    "prompt": "A popular wallet becomes a hot row. What would you measure and change first?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l8:q12": {
+    "mode": "written",
+    "prompt": "A projected balance differs from journal replay after a deployment. What is the recovery order?\nDistinguish missing history from stale projection."
+  },
+  "v:fintech:l8:q13": {
+    "mode": "written",
+    "prompt": "T8 was posted twice and the recipient already spent the extra credit. What must a correction consider?\nReconcile both counterparties and record approvals."
+  },
+  "v:fintech:l8:q14": {
+    "mode": "written",
+    "prompt": "Design transaction history access for two account holders with similar phone numbers.\nInclude history exports and account recovery in scope."
+  },
+  "v:fintech:l8:q15": {
+    "mode": "written",
+    "prompt": "A mobile money program wants a reconciliation proving customer liability coverage. What evidence should it compare?\nExplain how to surface unsettled differences."
+  },
+  "v:fintech:l9:q2": {
+    "mode": "written",
+    "prompt": "Coverage starts at day 10 and expires at day 20, exclusive. A loss occurs at day 20. Does it pass the time check?\nState both boundaries."
+  },
+  "v:fintech:l9:q3": {
+    "mode": "written",
+    "prompt": "An eight-unit order fills three and then two units. It is subsequently canceled. What remains in holdings from the order?\nDistinguish order state and execution."
+  },
+  "v:fintech:l9:q4": {
+    "mode": "code",
+    "prompt": "Fix the principal calculation so a future scheduled installment does not reduce the due amount.\nUse the posted principal and settled repayments. Print the unpaid principal in minor units for the supplied fixture.",
+    "language": "php"
+  },
+  "v:fintech:l9:q5": {
+    "mode": "written",
+    "prompt": "A customer receives a policy quote and uploads a photo of a damaged phone later that day. Which record proves coverage?\nIdentify missing evidence."
+  },
+  "v:fintech:l9:q6": {
+    "mode": "written",
+    "prompt": "Principal is 120,000. Applied repayments are 90,000 and the lender confirms a 40,000 principal credit. Show the resulting amounts.\nExplain a reviewable credit entry."
+  },
+  "v:fintech:l9:q7": {
+    "mode": "written",
+    "prompt": "Why save the original installments after a confirmed restructuring?\nPropose versioned future rows and links to existing payments."
+  },
+  "v:fintech:l9:q8": {
+    "mode": "written",
+    "prompt": "An installment job collects the same installment twice. What should support investigate first?\nDistinguish principal and cash effects."
+  },
+  "v:fintech:l9:q9": {
+    "mode": "written",
+    "prompt": "What would you capture when approving or denying an insurance claim?\nSeparate the decision from an eventual payout."
+  },
+  "v:fintech:l9:q10": {
+    "mode": "written",
+    "prompt": "Design an investment order read model for partial fills and changing prices.\nInclude cancellations and delayed confirmation."
+  },
+  "v:fintech:l9:q11": {
+    "mode": "written",
+    "prompt": "A return and installment apply simultaneously. How would you protect principal?\nInclude retry and cash reconciliation behavior."
+  },
+  "v:fintech:l9:q12": {
+    "mode": "written",
+    "prompt": "Coverage appears active locally during a lapse dispute. What evidence should the team preserve?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:fintech:l9:q13": {
+    "mode": "written",
+    "prompt": "The platform reports fills totaling nine on an eight-unit order. What do you do?\nTrace instrument, order and execution identity."
+  },
+  "v:fintech:l9:q14": {
+    "mode": "written",
+    "prompt": "Plan storage for loan, insurance and trading features on one application.\nDescribe an integration contract and an independent audit trail."
+  },
+  "v:fintech:l9:q15": {
+    "mode": "written",
+    "prompt": "What should be reviewed before adopting the same BNPL schedule in another country?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "v:fintech:l10:q2": {
+    "mode": "written",
+    "prompt": "The seller bears a 4,000 fee, and an unrelated 2,500 processor cost is absorbed by the platform. How much reaches the seller on a 200,000 sale?\nSeparate cash routing from business cost."
+  },
+  "v:fintech:l10:q3": {
+    "mode": "written",
+    "prompt": "What gives rise to the recurring charge when a seller makes no sales this month?\nIdentify the billing period boundary."
+  },
+  "v:fintech:l10:q4": {
+    "mode": "code",
+    "prompt": "Fix a percentage fee calculator for a tariff expressed in basis points.\nThe basis is 100,000 piastres and the tariff is 125 bps. Keep integer arithmetic and print the fee in piastres.",
+    "language": "php"
+  },
+  "v:fintech:l10:q5": {
+    "mode": "written",
+    "prompt": "A contract charges only on capture. Should an authorization create an assessed charge?\nExplain what event the record should reference."
+  },
+  "v:fintech:l10:q6": {
+    "mode": "written",
+    "prompt": "At 2%, two 25-piastre charges yield one piastre each under half-up rounding. Why does a 50-piastre aggregate yield one?\nState both valid methodologies and their totals."
+  },
+  "v:fintech:l10:q7": {
+    "mode": "written",
+    "prompt": "A merchant disputes a fee after a price change. Which evidence should the system fetch?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:fintech:l10:q8": {
+    "mode": "written",
+    "prompt": "A fee expense report changes after a processor invoice arrives two weeks late. What should finance see?\nSeparate accrual or estimate from billing authority."
+  },
+  "v:fintech:l10:q9": {
+    "mode": "written",
+    "prompt": "A full fee credit occurs, and a processor keeps its 2,500 cost. What is lifetime contribution on the original sale?\nAccount for both fee credit and retained cost."
+  },
+  "v:fintech:l10:q10": {
+    "mode": "written",
+    "prompt": "Design identity for a subscription and a transaction assessment that can each be retried.\nDefine duplicate and conflicting-input behavior."
+  },
+  "v:fintech:l10:q11": {
+    "mode": "written",
+    "prompt": "How would you evaluate two tariffs when one receives higher-volume sellers?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "v:fintech:l10:q12": {
+    "mode": "written",
+    "prompt": "A rollout charged 150 basis points using a 100 denominator. What should be done?\nDistinguish open from paid settlement and preserve revisions."
+  },
+  "v:fintech:l10:q13": {
+    "mode": "written",
+    "prompt": "An export says merchant fees are higher than the ledger. How would you investigate?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l10:q14": {
+    "mode": "written",
+    "prompt": "When is a synchronous quote appropriate and when should pricing affect a later operation?\nShow validation, expiry and replay trace."
+  },
+  "v:fintech:l10:q15": {
+    "mode": "written",
+    "prompt": "Can engineering label the full payment amount as accounting revenue based solely on the receipt?\nSeparate engineering metrics and ledger-derived reporting."
+  },
+  "v:fintech:l11:q2": {
+    "mode": "written",
+    "prompt": "The selected policy ships after verified capture. A matched authorization arrives. May the order ship?\nName the evidence required."
+  },
+  "v:fintech:l11:q3": {
+    "mode": "written",
+    "prompt": "Expected payout is 16,600 and the bank credits 16,000. What should be recorded?\nInclude direction and next evidence."
+  },
+  "v:fintech:l11:q4": {
+    "mode": "code",
+    "prompt": "Fix the handler so an authorization after capture does not downgrade the payment state.\nOnly a submitted payment may accept the authorized event here. Print the state after processing the supplied event.",
+    "language": "php"
+  },
+  "v:fintech:l11:q5": {
+    "mode": "written",
+    "prompt": "Can a dispute be opened after the merchant is already paid?\nGive your decision first. Cite the fact that determines it and describe one change that would alter your answer."
+  },
+  "v:fintech:l11:q6": {
+    "mode": "written",
+    "prompt": "A verified callback uses the correct ID but has an unexpected currency. Should it update the order?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:fintech:l11:q7": {
+    "mode": "written",
+    "prompt": "How do two workers processing duplicate capture notices prove only one fulfillment task exists?\nShow how retry sees the existing result."
+  },
+  "v:fintech:l11:q8": {
+    "mode": "written",
+    "prompt": "A new status appears after a provider update. What should the adapter do?\nGive safe behavior for customers and operators."
+  },
+  "v:fintech:l11:q9": {
+    "mode": "written",
+    "prompt": "Why store captured time, expected payout time and observed bank credit time independently?\nName a meaningful metric per clock."
+  },
+  "v:fintech:l11:q10": {
+    "mode": "written",
+    "prompt": "Design storage for an order permitted to capture in two pieces.\nExplain capture finality and the application’s fulfillment rule."
+  },
+  "v:fintech:l11:q11": {
+    "mode": "written",
+    "prompt": "The capture committed but publication of the fulfillment message failed. How do you resume?\nDescribe retry and consumer idempotency."
+  },
+  "v:fintech:l11:q12": {
+    "mode": "written",
+    "prompt": "Thousands of attempts become unknown during a provider outage. How do you restore throughput safely?\nDefine capacity and age-based prioritization."
+  },
+  "v:fintech:l11:q13": {
+    "mode": "written",
+    "prompt": "A batch closes locally and a later report contains a new adjustment. How do you handle it?\nShow traceability to bank and provider records."
+  },
+  "v:fintech:l11:q14": {
+    "mode": "written",
+    "prompt": "Can all payment rails share a single ordering of ten statuses?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l11:q15": {
+    "mode": "written",
+    "prompt": "Support sees decline, capture and refund for three similar operations under one order. How do you reconstruct the history?\nExplain the result separately for each attempt and for the order."
+  },
+  "v:fintech:l12:q2": {
+    "mode": "written",
+    "prompt": "A prepared adjustment was never posted. Must changing its amount create a reversal?\nName the point of financial finality."
+  },
+  "v:fintech:l12:q3": {
+    "mode": "written",
+    "prompt": "Signed lines 95,000 and −59,000 are proposed as a group. Can it post?\nCalculate the signed sum."
+  },
+  "v:fintech:l12:q4": {
+    "mode": "code",
+    "prompt": "Fix replay to include negative adjustments and exclude lines for another merchant.\nCalculate the net amount for M12 only. Preserve the signs of the entries and print a single integer.",
+    "language": "php"
+  },
+  "v:fintech:l12:q5": {
+    "mode": "written",
+    "prompt": "Will a correcting journal move money back to the customer’s card?\nDescribe how to link the two operations."
+  },
+  "v:fintech:l12:q6": {
+    "mode": "written",
+    "prompt": "A support role can edit a draft and wants to post its own adjustment. What should permission design express?\nIdentify actor, reason and evidence requirements."
+  },
+  "v:fintech:l12:q7": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write a PHPUnit concurrency test for two operators reversing the same original posting P12, restoring 50 units from A to B. Use the fixture helpers seedBalances(100, 0), raceTwoRequests($key, 50), effectCount($key), lines($key) and balances(). The harness returns signed amounts keyed by A and B. Explain the failure each check guards against.",
+    "material": "",
+    "starter": "<?php\nfinal class RegressionTest extends LedgerTestCase\n{\n    public function test_contract(): void\n    {\n        // Arrange, act and assert.\n    }\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nfinal class RegressionTest extends LedgerTestCase\n{\n    public function test_contract(): void\n    {\n        $this->seedBalances(100, 0);\n        $this->raceTwoRequests('P12', 50);\n        self::assertSame(1, $this->effectCount('P12'));\n        self::assertSame(['A' => -50, 'B' => 50], $this->lines('P12'));\n        self::assertSame(['A' => 50, 'B' => 50], $this->balances());\n    }\n}",
+      "direct": "Uniqueness belongs on the original posting being reversed. Different approval IDs must still produce a single compensating entry.",
+      "reasoning": "Enforce a unique reversal reference and perform the reversal, lines and projection in one transaction."
+    }
+  },
+  "v:fintech:l12:q8": {
+    "mode": "written",
+    "prompt": "Only one line of a transfer is visible after a worker crash. Where do you look?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:fintech:l12:q9": {
+    "mode": "written",
+    "prompt": "A past event is discovered after the accounting period was closed. What metadata supports review?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:fintech:l12:q10": {
+    "mode": "written",
+    "prompt": "How can a team rebuild balances while postings continue?\nDescribe how reads remain consistent at the switch."
+  },
+  "v:fintech:l12:q11": {
+    "mode": "written",
+    "prompt": "When would you choose linked compensation over reloading corrected source records in a close process?\nInclude reporting and external servicing implications."
+  },
+  "v:fintech:l12:q12": {
+    "mode": "written",
+    "prompt": "A card was charged 95,000 and the correct amount is 59,000. Finance proposes a local reversal plus new posting only. What is missing?\nDescribe pending refund evidence and safeguards."
+  },
+  "v:fintech:l12:q13": {
+    "mode": "written",
+    "prompt": "The group balances but applied the credit to another tenant’s merchant. How do you respond?\nExplain tenant reconciliation and authorization checks."
+  },
+  "v:fintech:l12:q14": {
+    "mode": "written",
+    "prompt": "A reporting migration rewrites projections. How would you demonstrate it preserved financial history?\nDefine snapshot, exact comparison and deployment rollback conditions."
+  },
+  "v:fintech:l12:q15": {
+    "mode": "written",
+    "prompt": "How can teams retain posting evidence while honoring an approved retention and deletion policy?\nPropose access controls and a retention boundary."
+  },
+  "v:fintech:l13:q2": {
+    "mode": "written",
+    "prompt": "Why store EGP beside an amount displayed with a local currency symbol?\nDistinguish presentation and persisted identity."
+  },
+  "v:fintech:l13:q3": {
+    "mode": "written",
+    "prompt": "A learning app gives 500 points. Does the number alone make the points fiat currency?\nIdentify what the user owns or may redeem."
+  },
+  "v:fintech:l13:q4": {
+    "mode": "code",
+    "prompt": "Repair the report so the EGP total only includes entries in EGP.\nUse the currency code on each row. Print a single integer total without converting or counting the SAR entry.",
+    "language": "php"
+  },
+  "v:fintech:l13:q5": {
+    "mode": "written",
+    "prompt": "An API catalog recognizes KWD, but your collection route does not. Can your app pass it through?\nReport the unsupported combination to checkout."
+  },
+  "v:fintech:l13:q6": {
+    "mode": "written",
+    "prompt": "What evidence makes a USD preview usable for a binding EGP conversion?\nDescribe the pair and direction and how it becomes binding."
+  },
+  "v:fintech:l13:q7": {
+    "mode": "written",
+    "prompt": "How would you handle an ISO code withdrawn after an order was paid?\nSpecify effective dates and retention of the native unit."
+  },
+  "v:fintech:l13:q8": {
+    "mode": "written",
+    "prompt": "A group of EGP purchases shows healthy amounts with EUR in provider records. What do you investigate?\nTrace scope, time and adapter version."
+  },
+  "v:fintech:l13:q9": {
+    "mode": "written",
+    "prompt": "A settlement file’s currency column contains blank for one row. How should ingestion behave?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:fintech:l13:q10": {
+    "mode": "written",
+    "prompt": "Design the fields for an EGP order paid in USD under an agreed conversion and settled to the merchant in SAR.\nExplain reconciling each unit independently."
+  },
+  "v:fintech:l13:q11": {
+    "mode": "written",
+    "prompt": "A regulator or standard changes a currency denomination. What architecture protects historical reports?\nDescribe processing during coexistence and cutover."
+  },
+  "v:fintech:l13:q12": {
+    "mode": "written",
+    "prompt": "A dashboard totals EGP 2,000 and USD 300 as 2,300. How should finance correct the report?\nDefine rate source and rounding variance."
+  },
+  "v:fintech:l13:q13": {
+    "mode": "written",
+    "prompt": "A partner sends a three-character proprietary code that also exists in ISO. What should the ingest service require?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "v:fintech:l13:q14": {
+    "mode": "written",
+    "prompt": "Two ledgers operate in different functional currencies. How would you prove their intercompany positions reconcile?\nSeparate open principal from valuation effects."
+  },
+  "v:fintech:l13:q15": {
+    "mode": "written",
+    "prompt": "A new market launch needs a valid currency code. What else must engineering verify before enabling it?\nDefine safe behavior if the provider rejects the route."
+  },
+  "v:fintech:l14:q2": {
+    "mode": "written",
+    "prompt": "What should a whole-yen-only input API do with the string 19.25 JPY?\nExplain the required product decision if fractions are accepted elsewhere."
+  },
+  "v:fintech:l14:q3": {
+    "mode": "written",
+    "prompt": "Do 2.4 and 2.40 EGP represent equal value for a scale-two contract?\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:fintech:l14:q4": {
+    "mode": "code",
+    "prompt": "Fix conversion of the validated decimal string 2.70 EGP.\nThe input has exactly two fractional digits. Print integer piastres and preserve leading zeroes in the fractional part when parsing.",
+    "language": "php"
+  },
+  "v:fintech:l14:q5": {
+    "mode": "written",
+    "prompt": "A field called amount receives 500. Can the consumer assume that means 500 piastres?\nPropose a field name and validation rule."
+  },
+  "v:fintech:l14:q6": {
+    "mode": "written",
+    "prompt": "An Adyen API uses two wire decimals for ISK. What should an adapter send for ten internally stored whole ISK?\nState that only the adapter scales wire values."
+  },
+  "v:fintech:l14:q7": {
+    "mode": "written",
+    "prompt": "An ISK adapter receives wire value 1001 under scale two while the canonical amount scale is zero. What should it do?\nQuantify the fraction and retain the raw value."
+  },
+  "v:fintech:l14:q8": {
+    "mode": "written",
+    "prompt": "Payout totals look exactly 100 times greater after switching adapters. How do you contain it?\nDefine cohorts and reconcile actual cash separately."
+  },
+  "v:fintech:l14:q9": {
+    "mode": "written",
+    "prompt": "How should a Cairo-facing form accept locale separators while keeping API parsing unambiguous?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:fintech:l14:q10": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write a PHPUnit test for parseMinor(string $amount, string $currency): int and renderMinor(int $units, string $currency): string. Check EGP 0.01, 1.20 and 10.00 through both conversions. Explain which failure each case detects.",
+    "material": "",
+    "starter": "<?php\nfinal class RoundTripTest extends TestCase\n{\n    public function test_cases(): void\n    {\n        // Add assertions.\n    }\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nfinal class RoundTripTest extends TestCase\n{\n    public function test_cases(): void\n    {\n        foreach ([['0.01', 1], ['1.20', 120], ['10.00', 1000]] as [$amount, $units]) {\n            self::assertSame($units, parseMinor($amount, 'EGP'));\n            self::assertSame($amount, renderMinor($units, 'EGP'));\n        }\n    }\n}",
+      "direct": "Explicit unit checks catch matching conversion bugs. The string checks catch a missing leading zero and lost trailing zeros.",
+      "reasoning": "Validate the input, normalize, render to canonical two-place form and compare canonical value and currency."
+    }
+  },
+  "v:fintech:l14:q11": {
+    "mode": "written",
+    "prompt": "When may 1 minor unit be valid for the ledger and unacceptable for a cash operation?\nState both checks and their ownership."
+  },
+  "v:fintech:l14:q12": {
+    "mode": "written",
+    "prompt": "An API used a decimal string and wants a minor-unit integer. How do you avoid misinterpreting clients during migration?\nDefine a migration path without implicit scale guessing."
+  },
+  "v:fintech:l14:q13": {
+    "mode": "written",
+    "prompt": "A currency changes unit through a legal conversion. How should historical amounts be compared over the boundary?\nSeparate display history, conversion and audit evidence."
+  },
+  "v:fintech:l14:q14": {
+    "mode": "written",
+    "prompt": "A bulk file has very long unsigned decimal text. How do you validate it before integer conversion?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:fintech:l14:q15": {
+    "mode": "written",
+    "prompt": "One provider has scale mismatches, and another has legitimate fee residuals. How do you distinguish them?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "v:fintech:l15:q2": {
+    "mode": "written",
+    "prompt": "PHP displays a result of 0.30. Can the stored value still differ from literal 0.3?\nExplain the difference without rounding the comparison."
+  },
+  "v:fintech:l15:q3": {
+    "mode": "written",
+    "prompt": "Why can casting 0.29 times 100 to int produce 28 on binary64 PHP?\nShow a decimal-string path."
+  },
+  "v:fintech:l15:q4": {
+    "mode": "code",
+    "prompt": "Repair the recurring fee sum. Ten fees of 0.10 EGP are a total of 100 piastres.\nKeep the ten iterations. Compare the accumulated value with one EGP using exact arithmetic and print exact or different.",
+    "language": "php"
+  },
+  "v:fintech:l15:q5": {
+    "mode": "written",
+    "prompt": "What does FLOAT change when replacing an exact DECIMAL column?\nState how to preserve existing exact values."
+  },
+  "v:fintech:l15:q6": {
+    "mode": "written",
+    "prompt": "A decimal amount moved through a CSV importer and now differs by a piastre. Where do you inspect first?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l15:q7": {
+    "mode": "written",
+    "prompt": "Why can an amount be exact in PHP and approximate after a JavaScript client receives it?\nPropose an agreed digit-string representation and range validation."
+  },
+  "v:fintech:l15:q8": {
+    "mode": "written",
+    "prompt": "A monthly report sums many tiny floating-point fees and differs from settlement. How should the team proceed?\nSeparate representation errors from business rounding differences."
+  },
+  "v:fintech:l15:q9": {
+    "mode": "written",
+    "prompt": "Can an approximate value be used for a learning dashboard forecast?\nExplain which data path owns final cash amounts."
+  },
+  "v:fintech:l15:q10": {
+    "mode": "written",
+    "prompt": "How would you permit a contractual one-piastre fee discrepancy without masking a payment mismatch?\nDescribe machine and audit outputs."
+  },
+  "v:fintech:l15:q11": {
+    "mode": "written",
+    "prompt": "Can converting historical FLOAT to DECIMAL restore all original values?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l15:q12": {
+    "mode": "written",
+    "prompt": "Two services disagree by a piastre on identical-rate fees. One uses binary arithmetic. What do you check before changing results?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "v:fintech:l15:q13": {
+    "mode": "written",
+    "prompt": "A report shows 9,007,199,254,740,992 before and after a one-unit increase. Where should a team look?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l15:q14": {
+    "mode": "written",
+    "prompt": "Does choosing a better float summation algorithm solve fees requiring exact decimal rounding?\nCompare two legitimate uses of the algorithms."
+  },
+  "v:fintech:l15:q15": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write PHPUnit assertions for PHP and a second runtime via phpMinor($decimal) and otherMinor($decimal). Both return canonical integer strings using scale 2 and half-even rounding. Cover 1.005, 1.015, -1.015 and 90071992547409.93. Explain which failure each case detects.",
+    "material": "",
+    "starter": "<?php\nfinal class RuntimeParityTest extends TestCase\n{\n    public function test_cases(): void\n    {\n        // Add assertions.\n    }\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nfinal class RuntimeParityTest extends TestCase\n{\n    public function test_cases(): void\n    {\n        foreach ([['1.005', '100'], ['1.015', '102'], ['-1.015', '-102'], ['90071992547409.93', '9007199254740993']] as [$input, $expected]) {\n            self::assertSame($expected, phpMinor($input));\n            self::assertSame($expected, otherMinor($input));\n        }\n    }\n}",
+      "direct": "The ties test parity and sign. The last case exceeds the consecutive exact integer range of a binary64 value.",
+      "reasoning": "Use language-neutral golden cases with exact units, tie and range examples, and versioned rounding rules. Compare normalized outputs."
+    }
+  },
+  "v:fintech:l16:q2": {
+    "mode": "written",
+    "prompt": "Why might a journal allow negative amounts while a debit request rejects them?\nShow the sign contract for each record."
+  },
+  "v:fintech:l16:q3": {
+    "mode": "written",
+    "prompt": "Eleven piastres are distributed as four to each of the first two recipients. What must the third receive for exact conservation?\nCalculate the total and residual."
+  },
+  "v:fintech:l16:q4": {
+    "mode": "code",
+    "prompt": "Fix the positive integer multiplication check when the amount exceeds the safe limit for rate numerator 9.\nAssume a positive integer amount and multiplier 9. Return accept at the largest safe amount and reject above it without attempting an overflowing product.",
+    "language": "php"
+  },
+  "v:fintech:l16:q5": {
+    "mode": "written",
+    "prompt": "What fields make 72 financially meaningful in an integer-money schema?\nIdentify required persisted metadata or version."
+  },
+  "v:fintech:l16:q6": {
+    "mode": "written",
+    "prompt": "Why wrap an integer transfer in a database transaction if arithmetic is exact?\nName the two invariants."
+  },
+  "v:fintech:l16:q7": {
+    "mode": "written",
+    "prompt": "An amount greater than JavaScript’s safe integer range fits into a 64-bit signed column. How should it travel to the client?\nShow end-to-end validation and canonical serialization."
+  },
+  "v:fintech:l16:q8": {
+    "mode": "written",
+    "prompt": "A ledger job produced unexpectedly large scientific notation in an amount column before failing. What do you inspect?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:fintech:l16:q9": {
+    "mode": "written",
+    "prompt": "Why can negating the smallest runtime integer overflow even when it is stored exactly?\nExplain how to validate before negation."
+  },
+  "v:fintech:l16:q10": {
+    "mode": "written",
+    "prompt": "Design a way to compute a fractional fee from bounded integer money.\nState sign semantics and the multiplication bound."
+  },
+  "v:fintech:l16:q11": {
+    "mode": "written",
+    "prompt": "Should every system use the database’s maximum representable amount as its product limit?\nExplain independent limits, scaling and monitoring."
+  },
+  "v:fintech:l16:q12": {
+    "mode": "written",
+    "prompt": "A credit reversal competes with a withdrawal that depends on the credit. How do you preserve correctness?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l16:q13": {
+    "mode": "written",
+    "prompt": "Only high balances diverge after a new API consumer launches. What diagnostic comparison helps?\nIdentify first precision loss and verify ledger state."
+  },
+  "v:fintech:l16:q14": {
+    "mode": "written",
+    "prompt": "Two services each allocate a payout and choose different recipients for the remainder. How do you remove ambiguity?\nInclude tie cases and audit record of the allocation."
+  },
+  "v:fintech:l16:q15": {
+    "mode": "written",
+    "prompt": "How do you change integer limits without making old operations impossible to reproduce?\nCompare replaying a decision made before the change with evaluating a new operation after it."
+  },
+  "v:fintech:l17:q2": {
+    "mode": "written",
+    "prompt": "At scale three, which coefficient represents 2.34 from scale two?\nState the workload assumption and the measurement you would compare before and after the change."
+  },
+  "v:fintech:l17:q3": {
+    "mode": "written",
+    "prompt": "How do half-up and half-even round positive 1.005 to two places?\nIdentify both outcomes and the reason."
+  },
+  "v:fintech:l17:q4": {
+    "mode": "code",
+    "prompt": "Fix multiplication of exact 1.25 by 0.040, returning the coefficient at scale five.\nThe price and rate are stored as integer coefficients at scales two and three. Emit the product coefficient as an integer without discarding fractional precision.",
+    "language": "php"
+  },
+  "v:fintech:l17:q5": {
+    "mode": "written",
+    "prompt": "Why can the ledger store scale two while a rate uses scale six?\nName the boundary at which rounding is needed."
+  },
+  "v:fintech:l17:q6": {
+    "mode": "written",
+    "prompt": "Two fees of 0.005 are rounded half-up to cents at different levels. What is the per-line total and the batch-first total?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:fintech:l17:q7": {
+    "mode": "written",
+    "prompt": "A scale-three fee is truncated at every intermediate step before final cent rounding. What risk follows?\nExplain retaining sufficient intermediate precision."
+  },
+  "v:fintech:l17:q8": {
+    "mode": "written",
+    "prompt": "The billing job and external invoice disagree only for rates that produce ties. What should operations compare?\nIdentify affected fee rule versions and cases."
+  },
+  "v:fintech:l17:q9": {
+    "mode": "written",
+    "prompt": "Why store an approved rounded tax total beside the exact basis and allocated line values?\nInclude a documented allocation rule."
+  },
+  "v:fintech:l17:q10": {
+    "mode": "written",
+    "prompt": "How should reversal rounding work for a previously posted fee?\nDistinguish full compensation from new calculation."
+  },
+  "v:fintech:l17:q11": {
+    "mode": "written",
+    "prompt": "A column changes from DECIMAL with scale three to scale two. How should the migration handle old values?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:fintech:l17:q12": {
+    "mode": "written",
+    "prompt": "A release changed BCMath calculation scale and invoices fell by small amounts. How do you trace exposure?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "v:fintech:l17:q13": {
+    "mode": "written",
+    "prompt": "A transfer rate has 12 decimal places and the integer coefficient approaches PHP_INT_MAX. How do you compute the converted amount reliably?\nShow the intermediate coefficient bound and output rule."
+  },
+  "v:fintech:l17:q14": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write a PHPUnit comparison of feeA and feeB. Each accepts currency, integer minor units and basis points. Both round a 50 basis point fee half up to the nearest minor unit. Test 99, 100 and 101 units for USD and JPY. Explain which failure each case detects.",
+    "material": "",
+    "starter": "<?php\nfinal class FeesTest extends TestCase\n{\n    public function test_cases(): void\n    {\n        // Add assertions.\n    }\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nfinal class FeesTest extends TestCase\n{\n    public function test_cases(): void\n    {\n        foreach (['USD', 'JPY'] as $currency) {\n            foreach ([[99, 0], [100, 1], [101, 1]] as [$units, $expected]) {\n                self::assertSame($expected, feeA($currency, $units, 50));\n                self::assertSame($expected, feeB($currency, $units, 50));\n            }\n        }\n    }\n}",
+      "direct": "The raw fees are 0.495, 0.500 and 0.505 minor units. Checking each engine against known answers catches shared mistakes.",
+      "reasoning": "Use financially reviewed exact inputs, expected outputs and rounding boundaries, then compare by unit and policy version."
+    }
+  },
+  "v:fintech:l17:q15": {
+    "mode": "written",
+    "prompt": "How can a settlement switch from per-line to batch rounding without changing prior unpaid balances silently?\nTrace original inputs, adjustment and new representation."
+  },
+  "v:fintech:l18:q2": {
+    "mode": "written",
+    "prompt": "How many digits before the decimal point can DECIMAL(9,3) hold?\nShow the subtraction."
+  },
+  "v:fintech:l18:q3": {
+    "mode": "written",
+    "prompt": "Why give an FX-rate column more scale than a two-place price column if the contract requires six-place rates?\nName where to round the converted amount."
+  },
+  "v:fintech:l18:q4": {
+    "mode": "code",
+    "prompt": "Repair the validation so a DECIMAL(7,3) field rejects 10000.000.\nAssume a normalized nonnegative whole part and exactly three fractional digits. Return in range or out of range at the four-to-five-digit boundary.",
+    "language": "php"
+  },
+  "v:fintech:l18:q5": {
+    "mode": "written",
+    "prompt": "When could DOUBLE be appropriate in a fintech database?\nGive a specific example and boundary."
+  },
+  "v:fintech:l18:q6": {
+    "mode": "written",
+    "prompt": "How can a literal in exponent form affect MySQL’s exact arithmetic?\nDescribe an explicit CAST for decimal strings."
+  },
+  "v:fintech:l18:q7": {
+    "mode": "written",
+    "prompt": "A decimal column returns a string. Why might adding a float cast to the resource be a regression?\nDefine a compatible numeric wire contract."
+  },
+  "v:fintech:l18:q8": {
+    "mode": "written",
+    "prompt": "A statement importer inserted more fractional digits than the target DECIMAL supports. Where do you look for lost amounts?\nCompare per-line differences and isolate scope."
+  },
+  "v:fintech:l18:q9": {
+    "mode": "written",
+    "prompt": "Why does exact decimal storage not promise an exact decimal quotient for one third?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "v:fintech:l18:q10": {
+    "mode": "written",
+    "prompt": "Design storage for booked piastres and fractional FX rates in the same transfer.\nDescribe how to recover the calculation and verify posted results."
+  },
+  "v:fintech:l18:q11": {
+    "mode": "written",
+    "prompt": "An aggregation is correct until a DOUBLE cost column enters the expression. How would you preserve monetary correctness?\nTrace the changed expression and data provenance."
+  },
+  "v:fintech:l18:q12": {
+    "mode": "written",
+    "prompt": "How do you migrate a historical DECIMAL(10,4) booked field to integer piastres safely?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:fintech:l18:q13": {
+    "mode": "written",
+    "prompt": "Per-row values fit DECIMAL. Why can a downstream report still exceed its target range?\nCheck accumulator, SQL result and API schema bounds."
+  },
+  "v:fintech:l18:q14": {
+    "mode": "mixed",
+    "language": "sql",
+    "prompt": "Write a portable SQL regression check for decimal money on MySQL and MariaDB. Multiply 19.99 by 3, compare with 59.97 and include the server version and SQL mode. Explain which result signals a failure.",
+    "material": "",
+    "starter": "SELECT VERSION(), @@sql_mode;\n-- Check the exact product.",
+    "guided": true,
+    "reference": {
+      "code": "SELECT VERSION(), @@sql_mode,\n       CAST('19.99' AS DECIMAL(10,2)) * 3 AS actual,\n       CAST('19.99' AS DECIMAL(10,2)) * 3 = CAST('59.97' AS DECIMAL(10,2)) AS ok;",
+      "direct": "Both engines should return 59.97 and ok = 1. Treat any other result or warning as a failed comparison. Repeat through the application driver with decimal strings.",
+      "reasoning": "Run version-specific fixtures with known exact results and bound parameter types under the effective SQL modes."
+    }
+  },
+  "v:fintech:l18:q15": {
+    "mode": "written",
+    "prompt": "A conversion script changed several stored tax amounts. How should operations recover?\nDefine reconstruction and variance evidence."
+  },
+  "v:fintech:l19:q2": {
+    "mode": "written",
+    "prompt": "Why pass '0.01' as a decimal string to BCMath instead of calculating a float first?\nIdentify where to reject a float."
+  },
+  "v:fintech:l19:q3": {
+    "mode": "written",
+    "prompt": "Does using scale two in bcmul guarantee the fee is correctly rounded to cents?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l19:q4": {
+    "mode": "code",
+    "prompt": "Fix the calculation of a fee of 0.035 so half away from zero gives the declared two-place result.\nUse BCMath for the supplied positive decimal strings. Round only the final fee and print two decimal places.",
+    "language": "php"
+  },
+  "v:fintech:l19:q5": {
+    "mode": "written",
+    "prompt": "What should happen to the original price after calling add on an immutable Money object?\nDescribe a simple equality assertion."
+  },
+  "v:fintech:l19:q6": {
+    "mode": "written",
+    "prompt": "Design major-unit and minor-unit inputs for a money library.\nGive a boundary case and an invalid input."
+  },
+  "v:fintech:l19:q7": {
+    "mode": "written",
+    "prompt": "A worker sets bcscale to four, and a shared library returns a different result than in web requests. What should change?\nShow how to test under different settings."
+  },
+  "v:fintech:l19:q8": {
+    "mode": "written",
+    "prompt": "A browser reports an undefined bcround function but CLI PHP works. What should the lab do?\nState the dependencies and how to verify result equivalence."
+  },
+  "v:fintech:l19:q9": {
+    "mode": "written",
+    "prompt": "Should strict string equality define numeric equality for '4.0' and '4.00' in a Money object?\nDiscuss conceptual equality and serialized format."
+  },
+  "v:fintech:l19:q10": {
+    "mode": "written",
+    "prompt": "How should a Money object support multiplication by an FX rate?\nTrace input and target currencies, rate direction and date."
+  },
+  "v:fintech:l19:q11": {
+    "mode": "written",
+    "prompt": "Arbitrary-precision inputs let a caller send millions of digits. What design keeps calculations bounded?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "v:fintech:l19:q12": {
+    "mode": "written",
+    "prompt": "One process multiplies at scale two and another at scale four. Effects differ in low-value fees. How do you recover?\nReport both computed and external cash outcomes."
+  },
+  "v:fintech:l19:q13": {
+    "mode": "written",
+    "prompt": "How can a team switch money libraries safely in a high-volume posting path?\nDefine promotion and rollback criteria for operations already posted."
+  },
+  "v:fintech:l19:q14": {
+    "mode": "written",
+    "prompt": "Does immutability of a Money value object prevent two withdrawals from reading the same valid balance?\nName an atomic condition or transaction design."
+  },
+  "v:fintech:l19:q15": {
+    "mode": "written",
+    "prompt": "How can the same application format old and new Money values correctly after a scale policy revision?\nDescribe how new postings start using the new policy."
+  },
+  "v:fintech:l20:q2": {
+    "mode": "written",
+    "prompt": "At scale two, why does half even round 1.245 to 1.24?\nExplain the two adjacent candidates."
+  },
+  "v:fintech:l20:q3": {
+    "mode": "written",
+    "prompt": "What is floor at whole units for −1.1, and what is truncation toward zero?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:fintech:l20:q4": {
+    "mode": "code",
+    "prompt": "Repair rounding 4.1249 to cents so the calculation avoids the extra scale-three rounding stage.\nKeep the requested rounding mode. Print the value at two decimals directly from the supplied full-precision amount.",
+    "language": "php"
+  },
+  "v:fintech:l20:q5": {
+    "mode": "written",
+    "prompt": "Can an amount recorded exactly to one piastre still be rounded for a cash settlement using a five-piastre increment?\nShow how the two figures remain visible."
+  },
+  "v:fintech:l20:q6": {
+    "mode": "written",
+    "prompt": "Why specify rounding policy on a component instead of one global application setting?\nDefine policy lookup and version."
+  },
+  "v:fintech:l20:q7": {
+    "mode": "written",
+    "prompt": "A booked fee of 150 piastres should be fully reversed after a policy update. What value should reverse it?\nCheck both account effects."
+  },
+  "v:fintech:l20:q8": {
+    "mode": "written",
+    "prompt": "Backend and browser compute different results exactly at decimal ties. What should you verify?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "v:fintech:l20:q9": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write a PHPUnit test for roundEven(string $amount): string returning two decimal places. Test both signs immediately below, at and above 1.225 and 1.235. Explain which failure each case detects.",
+    "material": "",
+    "starter": "<?php\nfinal class SignedTiesTest extends TestCase\n{\n    public function test_cases(): void\n    {\n        // Add assertions.\n    }\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nfinal class SignedTiesTest extends TestCase\n{\n    public function test_cases(): void\n    {\n        foreach (['', '-'] as $sign) {\n            foreach ([['1.224','1.22'], ['1.225','1.22'], ['1.226','1.23'],\n                      ['1.234','1.23'], ['1.235','1.24'], ['1.236','1.24']] as [$input, $expected]) {\n                self::assertSame($sign.$expected, roundEven($sign.$input));\n            }\n        }\n    }\n}",
+      "direct": "At a tie the retained digit must be even. Check positive and negative inputs to catch implementations that always round toward positive infinity.",
+      "reasoning": "Values just below, exactly at and just above a tie, for both signs and retained parities where relevant."
+    }
+  },
+  "v:fintech:l20:q10": {
+    "mode": "written",
+    "prompt": "How would you model the difference between a cash rounded payout and a signed ledger liability?\nExplain the balancing entry or tracked variance."
+  },
+  "v:fintech:l20:q11": {
+    "mode": "written",
+    "prompt": "A policy permits per-line rounding and asks for exact total allocation. How do you reconcile the two goals?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:fintech:l20:q12": {
+    "mode": "written",
+    "prompt": "A provider receives fractional values after a scale bug. Some were rounded on its side. What should the team do?\nState the workload assumption and the measurement you would compare before and after the change."
+  },
+  "v:fintech:l20:q13": {
+    "mode": "written",
+    "prompt": "A new tax calculation policy moves rounding from lines to invoice subtotal. How do you preserve existing calculations?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "v:fintech:l20:q14": {
+    "mode": "written",
+    "prompt": "Can a blanket epsilon around every half-unit resolve decimal input rounding reliably?\nExplain how fixed-point arithmetic handles the boundary."
+  },
+  "v:fintech:l20:q15": {
+    "mode": "written",
+    "prompt": "Two providers apply different legitimate fee rounding on settlement. How would you explain differences to operations?\nShow expected difference and unresolved residual separately."
+  },
+  "v:fintech:l21:q2": {
+    "mode": "written",
+    "prompt": "An interest rate moves from 4% to 4.25%. What is the absolute change in basis points?\nName the prior rate needed for a relative comparison."
+  },
+  "v:fintech:l21:q3": {
+    "mode": "written",
+    "prompt": "Does a 2% tariff by itself define the fee on a purchase with discounts and tax?\nIdentify potential alternative bases from the contract."
+  },
+  "v:fintech:l21:q4": {
+    "mode": "code",
+    "prompt": "Fix the calculation of 180 bps on an 85,000-piastre basis.\nKeep the basis and rate as integers. Print the fee in piastres for this exact division.",
+    "language": "php"
+  },
+  "v:fintech:l21:q5": {
+    "mode": "written",
+    "prompt": "A percentage fee calculates 950 and the configured cap is 800 piastres. The cap applies after all charge components in this fixture. What fee posts?\nName the stage the cap applies to."
+  },
+  "v:fintech:l21:q6": {
+    "mode": "written",
+    "prompt": "The tariff contains 12.5 basis points. How can exact code store it?\nExplain equivalent representations."
+  },
+  "v:fintech:l21:q7": {
+    "mode": "written",
+    "prompt": "An API receives a rate text of 1.25. What would keep it from being interpreted as 1.25 versus 1.25%?\nGive a deterministic normalization example."
+  },
+  "v:fintech:l21:q8": {
+    "mode": "written",
+    "prompt": "A new fee implementation is collecting one hundred times what the contract specifies. What is the immediate triage?\nIdentify safe classification of drafts, assessed fees and settled fees."
+  },
+  "v:fintech:l21:q9": {
+    "mode": "written",
+    "prompt": "How do you compare a 150-bps plus flat fee plan against a uniform 200-bps plan?\nShow where the plans can cross."
+  },
+  "v:fintech:l21:q10": {
+    "mode": "written",
+    "prompt": "A customer receives a partial refund. How should the fee service determine any associated fee credit?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l21:q11": {
+    "mode": "written",
+    "prompt": "A displayed fee came from one tariff version and capture happens after a price update. When are the old terms used?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l21:q12": {
+    "mode": "written",
+    "prompt": "An amount and bps both fit 64-bit integer types. Why is the multiplication still unsafe without a check?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l21:q13": {
+    "mode": "written",
+    "prompt": "A fee-to-volume rate increases after average order value falls. Does it prove the bps tariff changed?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:fintech:l21:q14": {
+    "mode": "written",
+    "prompt": "Different product teams want percentage models with different minimums and rounding boundaries. Design a safe representation.\nTrace one contract through pricing, refund and settlement."
+  },
+  "v:fintech:l21:q15": {
+    "mode": "written",
+    "prompt": "How do you independently prove that a provider applied a different rate than contracted?\nShow a line-by-line reconstruction and residual."
+  },
+  "v:fintech:l22:q2": {
+    "mode": "written",
+    "prompt": "Which entity bears a payment processing cost when the merchant contract states the platform absorbs it?\nDescribe the impact on contribution."
+  },
+  "v:fintech:l22:q3": {
+    "mode": "written",
+    "prompt": "A synthetic invoice has a taxable base of 4,000 and a 10% exclusive tax. What does the customer pay?\nState amount, currency scale and component breakdown."
+  },
+  "v:fintech:l22:q4": {
+    "mode": "code",
+    "prompt": "Fix the report parser when aggregate commission is populated along with repeated summary components from another input view.\nUse the aggregate whenever it is present, including zero. If absent, derive the total from its components. Never count the same fee twice.",
+    "language": "php"
+  },
+  "v:fintech:l22:q5": {
+    "mode": "written",
+    "prompt": "May a developer set a live Egyptian tax rate based on the examples in this lesson?\nName the responsible review and configuration facts."
+  },
+  "v:fintech:l22:q6": {
+    "mode": "written",
+    "prompt": "Why can two correctly configured invoices with identical item totals show different tax pennies?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l22:q7": {
+    "mode": "written",
+    "prompt": "Are all fees automatically included in the taxable base?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:fintech:l22:q8": {
+    "mode": "written",
+    "prompt": "An import sees both a total commission field and a new interchange field and totals jump. What do you check?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:fintech:l22:q9": {
+    "mode": "written",
+    "prompt": "How should the system represent a partial product refund when the fee policy and tax adjustment differ?\nTrace amount and approval across the ledger and settlement."
+  },
+  "v:fintech:l22:q10": {
+    "mode": "written",
+    "prompt": "Design an explanation for a seller who expected gross invoice amount but received less cash.\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l22:q11": {
+    "mode": "written",
+    "prompt": "An app collected an amount labeled tax and transferred the gross to a seller. Can it close tax liability solely from payout?\nSeparate evidence for collection and disposition."
+  },
+  "v:fintech:l22:q12": {
+    "mode": "written",
+    "prompt": "A tax table update applies future terms to old invoices and differences leak into statements. What is the response?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "v:fintech:l22:q13": {
+    "mode": "written",
+    "prompt": "The internal tariff agrees with the provider account contract but a new settlement file shows mismatches. How do you investigate?\nSeparate representational mismatch from a real overcharge."
+  },
+  "v:fintech:l22:q14": {
+    "mode": "written",
+    "prompt": "A single cart includes sellers with different commission and tax arrangements. How should component pricing be modeled?\nDescribe the invoice and settlement references used for a refund."
+  },
+  "v:fintech:l22:q15": {
+    "mode": "written",
+    "prompt": "Why do received cash and recognized commission revenue differ across the same period?\nShow separate reconciliations and reporting ownership."
+  },
+  "v:fintech:l23:q2": {
+    "mode": "written",
+    "prompt": "Do allocation weights need to total 100?\nDistinguish ratio and percentage inputs."
+  },
+  "v:fintech:l23:q3": {
+    "mode": "written",
+    "prompt": "On 1,001 units at weights 5, 3 and 2, what are the floor shares?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l23:q4": {
+    "mode": "code",
+    "prompt": "Repair the allocation so seven piastres can be split equally among three with the first recipient winning a tie.\nPrint all three shares in recipient order as integers separated by spaces. Their sum must equal the original amount.",
+    "language": "php"
+  },
+  "v:fintech:l23:q5": {
+    "mode": "written",
+    "prompt": "Can a positive allocation total have a zero share for an eligible recipient?\nShow the case of two units and three equal recipients."
+  },
+  "v:fintech:l23:q6": {
+    "mode": "written",
+    "prompt": "A payee is deactivated after an allocation is committed. Can the job allocate their share to others?\nTrace committed allocations separately from delivery."
+  },
+  "v:fintech:l23:q7": {
+    "mode": "written",
+    "prompt": "How can calculating amount times weight overflow even with small final shares?\nExplain safe validation or a suitable exact library."
+  },
+  "v:fintech:l23:q8": {
+    "mode": "written",
+    "prompt": "One of five bank instructions lacks a response. What should the allocation status and payout status show?\nDescribe the correlation reference used to reconcile."
+  },
+  "v:fintech:l23:q9": {
+    "mode": "written",
+    "prompt": "Two merchants have identical remainder and the same merchant always wins a recurring tie. What may improve fairness?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l23:q10": {
+    "mode": "written",
+    "prompt": "Design an allocation for recipients with disabled accounts and a program that requires holding their money.\nExplain authorization and release criteria."
+  },
+  "v:fintech:l23:q11": {
+    "mode": "written",
+    "prompt": "How do you reproduce a historical allocation after recipient weights changed?\nSpecify which inputs to retrieve and how to distinguish a successful replay from a new allocation."
+  },
+  "v:fintech:l23:q12": {
+    "mode": "written",
+    "prompt": "A batch payout is short by several units after a library update. What would you compare?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "v:fintech:l23:q13": {
+    "mode": "written",
+    "prompt": "What would you consider before using full remainder sorting for very large allocations?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l23:q14": {
+    "mode": "written",
+    "prompt": "How can you reverse an original multi-party allocation when the payout must be fully undone?\nTrace accounts, effects and authorization."
+  },
+  "v:fintech:l23:q15": {
+    "mode": "written",
+    "prompt": "Different providers split disbursement fees before applying recipient credits. How can reconciliation preserve total ownership?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l24:q2": {
+    "mode": "written",
+    "prompt": "Does a one-piastre variance alone prove rounding caused it?\nDistinguish size and cause."
+  },
+  "v:fintech:l24:q3": {
+    "mode": "written",
+    "prompt": "Line A is short by two and line B is over by two. How many lines still have a discrepancy?\nShow all three residual values."
+  },
+  "v:fintech:l24:q4": {
+    "mode": "code",
+    "prompt": "Repair a residual calculation when observed is 201 and expected is 200.\nThe sign convention is positive for a shortfall and negative for excess. Print a signed difference in minor units.",
+    "language": "php"
+  },
+  "v:fintech:l24:q5": {
+    "mode": "written",
+    "prompt": "What does an approved rounding threshold control?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l24:q6": {
+    "mode": "written",
+    "prompt": "Expected total covers all sales until midnight. Bank data includes postings through noon. Can their residual be labeled rounding?\nDefine a common comparison window."
+  },
+  "v:fintech:l24:q7": {
+    "mode": "written",
+    "prompt": "How can tax rounded per line differ from tax rounded on invoice subtotal?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "v:fintech:l24:q8": {
+    "mode": "written",
+    "prompt": "A one-unit residual occurs in thousands of payments after rollout. Where should operations begin?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l24:q9": {
+    "mode": "written",
+    "prompt": "Which records should a rounding adjustment retain when approved?\nDescribe original and correction entries separately."
+  },
+  "v:fintech:l24:q10": {
+    "mode": "written",
+    "prompt": "Design a reconciliation report distinguishing explained rounding and missing movements.\nIdentify the audit fields that let a reviewer recompute."
+  },
+  "v:fintech:l24:q11": {
+    "mode": "written",
+    "prompt": "How would you detect a systematic fee bias while allowing authorized one-unit differences?\nExplain how to compare cohorts at a consistent cutoff."
+  },
+  "v:fintech:l24:q12": {
+    "mode": "written",
+    "prompt": "What if a rounding policy was applied incorrectly in a period already reported?\nExplain correction trace and materiality review."
+  },
+  "v:fintech:l24:q13": {
+    "mode": "written",
+    "prompt": "Two rounding errors offset across separate currencies after conversion. How should finance review them?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:fintech:l24:q14": {
+    "mode": "written",
+    "prompt": "A repeat recon job labels the same file balanced after tolerance policy changed. How can the original be reproduced?\nDescribe versioned replay for audit."
+  },
+  "v:fintech:l24:q15": {
+    "mode": "written",
+    "prompt": "When should an operator escalate a surprisingly high number of individually small variances?\nDefine count and cumulative controls."
+  },
+  "v:fintech:l25:q2": {
+    "mode": "written",
+    "prompt": "A quote is valid up to but excluding 13:00. Is it valid at 13:00?\nState the comparison and time basis."
+  },
+  "v:fintech:l25:q3": {
+    "mode": "written",
+    "prompt": "Can 50,000 EGP minor units and 2,000 USD minor units be combined to check a balanced transfer journal?\nDescribe the counterparties or clearing obligations."
+  },
+  "v:fintech:l25:q4": {
+    "mode": "code",
+    "prompt": "Repair conversion of 50,000 EGP minor units at 0.02 USD per EGP.\nBoth currencies have two decimal places. Return USD major units to two decimals using exact decimal arithmetic.",
+    "language": "php"
+  },
+  "v:fintech:l25:q5": {
+    "mode": "written",
+    "prompt": "Does displaying a converted price establish the exchange rate for the eventual payment?\nName the expected accepted artifact."
+  },
+  "v:fintech:l25:q6": {
+    "mode": "written",
+    "prompt": "Why can the inverse of a provider’s EGP-to-USD displayed quote differ from its USD-to-EGP offer?\nState the source for a new directional quote."
+  },
+  "v:fintech:l25:q7": {
+    "mode": "written",
+    "prompt": "What is the difference between a fee deducted before conversion and a fee charged to the target?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "v:fintech:l25:q8": {
+    "mode": "written",
+    "prompt": "Expected customer conversion and observed provider settlement are different. What do you verify first?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:fintech:l25:q9": {
+    "mode": "written",
+    "prompt": "Can a valid quote made for wallet A be consumed for wallet B in the same currency?\nIdentify relevant principal and amount fields."
+  },
+  "v:fintech:l25:q10": {
+    "mode": "written",
+    "prompt": "How do you handle an order accepted before expiry but submitted after expiry?\nName the states that need customer action."
+  },
+  "v:fintech:l25:q11": {
+    "mode": "written",
+    "prompt": "Design a one-time quote binding to a transfer with idempotent retries.\nDescribe uniqueness and external submission boundaries."
+  },
+  "v:fintech:l25:q12": {
+    "mode": "written",
+    "prompt": "An adapter inverted the intended rate for a few minutes. How do you recover?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:fintech:l25:q13": {
+    "mode": "written",
+    "prompt": "How do you compare a direct quote to conversion through an intermediate currency?\nState which rate units cancel at each step."
+  },
+  "v:fintech:l25:q14": {
+    "mode": "written",
+    "prompt": "How should a statement reproduce old converted amounts when a market data feed changes its historical estimates?\nIdentify evidence needed to separate legacy amounts and revaluations."
+  },
+  "v:fintech:l25:q15": {
+    "mode": "written",
+    "prompt": "What does balanced-by-currency prove about a cross-currency transfer, and what remains to validate?\nList independent controls and reconciliation tests."
+  },
+  "v:fintech:l26:q2": {
+    "mode": "written",
+    "prompt": "This API accepts canonical positive minor-unit digit strings. Should it accept '1e3' as 1,000?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:fintech:l26:q3": {
+    "mode": "written",
+    "prompt": "What does CHECK(amount_minor > 0) on a withdrawal table enforce?\nName missing constraints and protected writes."
+  },
+  "v:fintech:l26:q4": {
+    "mode": "code",
+    "prompt": "Repair the request check to refuse a correct amount in the wrong currency.\nThe contract is for 2,500 EGP minor units. Print apply only on a full match, otherwise review.",
+    "language": "php"
+  },
+  "v:fintech:l26:q5": {
+    "mode": "written",
+    "prompt": "Does a valid amount and account ID authorize a withdrawal?\nDescribe one required policy check."
+  },
+  "v:fintech:l26:q6": {
+    "mode": "written",
+    "prompt": "What should a conditional debit do when it affects zero rows?\nShow how transaction boundaries prevent partial writes."
+  },
+  "v:fintech:l26:q7": {
+    "mode": "written",
+    "prompt": "Account data shows 100,000 posted and 90,000 held. Why can a 15,000 debit still fail?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:fintech:l26:q8": {
+    "mode": "written",
+    "prompt": "A retry reuses the same operation key with a different currency. What should the writer do?\nCompare authorized scope and frozen payload."
+  },
+  "v:fintech:l26:q9": {
+    "mode": "written",
+    "prompt": "A transfer posted successfully and the projected balance differs after commit. What should a reliable design prove?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l26:q10": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write a PHPUnit integration test using the provided seedBalance(int $egp), raceWithdrawals(array $requests), balance() and postedDebits() helpers. The race starts independent transactions at a barrier and returns one boolean per withdrawal. Request 800 EGP twice against 1,000 EGP and verify the posted debit amounts and final balance. Explain which failure each case detects.",
+    "material": "",
+    "starter": "<?php\nfinal class ConcurrentDebitTest extends TestCase\n{\n    public function test_cases(): void\n    {\n        // Add assertions.\n    }\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nfinal class ConcurrentDebitTest extends TestCase\n{\n    public function test_cases(): void\n    {\n        $this->seedBalance(1000);\n        $results = $this->raceWithdrawals([800, 800]);\n        self::assertEqualsCanonicalizing([true, false], $results);\n        self::assertSame(200, $this->balance());\n        self::assertSame([800], $this->postedDebits());\n    }\n}",
+      "direct": "Exactly one buyer succeeds. Checking the ledger alongside the balance detects a lost update that conceals a duplicate posting.",
+      "reasoning": "Start both against the same 1,000 EGP fixture with independent transactions and assert one eligible debit, no negative balance and correctly matched entries."
+    }
+  },
+  "v:fintech:l26:q11": {
+    "mode": "written",
+    "prompt": "What ensures no available debit is committed without the corresponding journal?\nExplain the tested failure boundary."
+  },
+  "v:fintech:l26:q12": {
+    "mode": "written",
+    "prompt": "An authorized product permits overdraft for selected accounts. How do you avoid a universal nonnegative rule hiding valid draws?\nState the new lower bound and permissions."
+  },
+  "v:fintech:l26:q13": {
+    "mode": "written",
+    "prompt": "Which invariants belong in database constraints and which need application-managed transactions?\nGive an example of each and test bypasses."
+  },
+  "v:fintech:l26:q14": {
+    "mode": "written",
+    "prompt": "A setter accepts a negative amount and the service validates group sums only. What extra checks are necessary?\nTrace both economic effects and authorization."
+  },
+  "v:fintech:l26:q15": {
+    "mode": "written",
+    "prompt": "Thousands of requests may have overdrawn due to an unprotected read. What recovery should come first?\nQuantify actual exposure and preserve evidence."
+  },
+  "v:fintech:l27:q2": {
+    "mode": "written",
+    "prompt": "Can PHP_INT_MIN always be negated within a PHP signed int?\nState when to promote to exact wider arithmetic."
+  },
+  "v:fintech:l27:q3": {
+    "mode": "written",
+    "prompt": "Two quantities both equal 200 minor units, one EGP and one KWD. Can they be directly subtracted?\nDescribe a controlled conversion path."
+  },
+  "v:fintech:l27:q4": {
+    "mode": "code",
+    "prompt": "Fix the negative addition guard when the current value is at PHP_INT_MIN and the adjustment is −1.\nThe adjustment is negative. Test whether it can be applied without crossing the platform integer minimum. Avoid evaluating an unsafe sum.",
+    "language": "php"
+  },
+  "v:fintech:l27:q5": {
+    "mode": "written",
+    "prompt": "Why can an unsigned SQL column still be too large for a signed PHP int?\nPropose exact string transport or a stricter domain bound."
+  },
+  "v:fintech:l27:q6": {
+    "mode": "written",
+    "prompt": "How can you validate a very long normalized unsigned integer string against a smaller domain bound without casting?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l27:q7": {
+    "mode": "written",
+    "prompt": "A final fee is small but price times numerator is near PHP_INT_MAX. What should the code check?\nShow which numerator range is safe."
+  },
+  "v:fintech:l27:q8": {
+    "mode": "written",
+    "prompt": "A related service applied an EGP payout to a SAR ledger because both had exponent two. How should operations isolate the defect?\nSeparate unexecuted instructions from externally confirmed cash."
+  },
+  "v:fintech:l27:q9": {
+    "mode": "written",
+    "prompt": "Why are signed journal deltas valid even if the public API refuses negative withdrawals?\nDescribe an authenticated correction workflow."
+  },
+  "v:fintech:l27:q10": {
+    "mode": "written",
+    "prompt": "An overflow check fails while processing an adapter acknowledgment. What should the state show if collection may have occurred?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l27:q11": {
+    "mode": "written",
+    "prompt": "How can a product guarantee safe monetary round trips through PHP, MariaDB and browser JavaScript?\nInclude max and min values, mixed currencies and invalid types."
+  },
+  "v:fintech:l27:q12": {
+    "mode": "written",
+    "prompt": "A new customer tier needs greater amounts than current integer arithmetic supports. What must change besides the database column?\nDefine end-to-end tests and scope of rollout."
+  },
+  "v:fintech:l27:q13": {
+    "mode": "written",
+    "prompt": "Settlement uses scientific notation unexpectedly in a normalized amount field. What diagnostic evidence should you collect?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l27:q14": {
+    "mode": "written",
+    "prompt": "How do you represent an exact cross-currency move without confusing positive commands and signed ledger effects?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "v:fintech:l27:q15": {
+    "mode": "written",
+    "prompt": "A shared metadata service changes a currency exponent. What protects historical amount bounds and arithmetic?\nShow replay and migration tests including money during cutover."
+  },
+  "v:fintech:l28:q2": {
+    "mode": "written",
+    "prompt": "How do journal and ledger views differ?\nTrace one entry from event to account."
+  },
+  "v:fintech:l28:q3": {
+    "mode": "written",
+    "prompt": "What is the offset when an owner contributes cash in the fixture?\nExplain whose contribution occurred."
+  },
+  "v:fintech:l28:q4": {
+    "mode": "code",
+    "prompt": "Fix the replay so two confirmed messages for T28 produce one recognized funding entry.\nRetain each distinct confirmed reference once and print the number of recognized entries after replay.",
+    "language": "php"
+  },
+  "v:fintech:l28:q5": {
+    "mode": "written",
+    "prompt": "Which question does a statement of position help answer?\nState the date and entity scope."
+  },
+  "v:fintech:l28:q6": {
+    "mode": "written",
+    "prompt": "Why save both the bank’s event date and the delivery timestamp?\nExplain how to reconstruct both views."
+  },
+  "v:fintech:l28:q7": {
+    "mode": "written",
+    "prompt": "Can the final bank statement alone classify a cash receipt as wallet funding?\nDescribe a stable match reference and review step."
+  },
+  "v:fintech:l28:q8": {
+    "mode": "written",
+    "prompt": "The provider and bank confirm T28 but the wallet shows no credit. What should support do?\nSeparate app display, journal and cash state."
+  },
+  "v:fintech:l28:q9": {
+    "mode": "written",
+    "prompt": "When should W recognize a submitted but unconfirmed funding request under the fixture policy?\nDescribe the guard at the writer."
+  },
+  "v:fintech:l28:q10": {
+    "mode": "written",
+    "prompt": "Which facts let an accountant trace a statement line to a bank receipt?\nDescribe paths from report to source and source to report."
+  },
+  "v:fintech:l28:q11": {
+    "mode": "written",
+    "prompt": "How would you reproduce yesterday’s report after a late-arriving correction?\nDistinguish original and restated views."
+  },
+  "v:fintech:l28:q12": {
+    "mode": "written",
+    "prompt": "A platform manages two legal entities with shared services. How must it preserve account perspectives?\nExplain scopes, permissions and balancing controls."
+  },
+  "v:fintech:l28:q13": {
+    "mode": "written",
+    "prompt": "A job sent a notification but crashed before recording the funding outcome. What evidence determines the next action?\nExplain how to avoid double credit and prove final state."
+  },
+  "v:fintech:l28:q14": {
+    "mode": "written",
+    "prompt": "How do you scale reports without sacrificing cutoff traceability?\nDescribe replay and verification."
+  },
+  "v:fintech:l28:q15": {
+    "mode": "written",
+    "prompt": "A payment app calls an attempt successful and finance has no recognized sale yet. How can both be correct?\nGive an example with separate records."
+  },
+  "v:fintech:l29:q2": {
+    "mode": "written",
+    "prompt": "W incurs 200 piastres of processing expense and will pay later. Which two effects occur now?\nGive debit expense and credit payable directions."
+  },
+  "v:fintech:l29:q3": {
+    "mode": "written",
+    "prompt": "Does the owner’s capital contribution go into earned fee income?\nTrace cash and contributed equity."
+  },
+  "v:fintech:l29:q4": {
+    "mode": "code",
+    "prompt": "Fix cumulative expense after paying a payable that was already recognized as 200.\nThe settlement clears the previously recorded liability. Print cumulative expense after the cash payment.",
+    "language": "php"
+  },
+  "v:fintech:l29:q5": {
+    "mode": "written",
+    "prompt": "Can wallet fee F29 affect W’s performance with no change in cash?\nDescribe the two journal sides."
+  },
+  "v:fintech:l29:q6": {
+    "mode": "written",
+    "prompt": "How do you design event codes so a processor receipt is classified consistently?\nState review and testing for new mappings."
+  },
+  "v:fintech:l29:q7": {
+    "mode": "written",
+    "prompt": "A customer-facing total matches 9,500. Is that sufficient to prove W’s wallet liability?\nDescribe a reproducible tie-out."
+  },
+  "v:fintech:l29:q8": {
+    "mode": "written",
+    "prompt": "A cost was accrued but payment later was booked again as expense. How do you diagnose it?\nShow expected debit payable and credit cash."
+  },
+  "v:fintech:l29:q9": {
+    "mode": "written",
+    "prompt": "A processor receivable in one entity is payable in another. What must an import preserve?\nExplain matching and intercompany reconciliation."
+  },
+  "v:fintech:l29:q10": {
+    "mode": "written",
+    "prompt": "Propose a data model for earned fees, already-incurred costs and outstanding payouts.\nTrace one fee and one cost."
+  },
+  "v:fintech:l29:q11": {
+    "mode": "written",
+    "prompt": "What facts determine whether cash received before a service is earned can be recognized as revenue?\nSeparate evidence capture from the accounting decision."
+  },
+  "v:fintech:l29:q12": {
+    "mode": "written",
+    "prompt": "A wallet operator posted top-ups as revenue for a release window. What remediation evidence matters?\nShow economic exposure and a durable correction trail."
+  },
+  "v:fintech:l29:q13": {
+    "mode": "written",
+    "prompt": "A wallet subsidiary transfers cash to its parent. What should the accounting adapter avoid assuming?\nDescribe intercompany references and approvals."
+  },
+  "v:fintech:l29:q14": {
+    "mode": "written",
+    "prompt": "How can revenue rise while W has less cash and why is this not automatically a defect?\nExplain an example and reconcile to cash movements."
+  },
+  "v:fintech:l29:q15": {
+    "mode": "written",
+    "prompt": "What should engineering do if finance changes an account’s reporting classification?\nDescribe durable mapping and cutover checks."
+  },
+  "v:fintech:l30:q2": {
+    "mode": "written",
+    "prompt": "What changes when a redeemable top-up of 10,000 is recognized?\nShow that the residual remains zero."
+  },
+  "v:fintech:l30:q3": {
+    "mode": "written",
+    "prompt": "W recognizes 200 processor expense and no payment yet. What happens to liabilities and equity?\nCheck that their net effect balances unchanged assets."
+  },
+  "v:fintech:l30:q4": {
+    "mode": "code",
+    "prompt": "Fix the equity calculation so the 500 revenue and 200 expense affect it appropriately.\nStart with capital of 50,000. Print ending equity after recognizing the period’s revenue and expense.",
+    "language": "php"
+  },
+  "v:fintech:l30:q5": {
+    "mode": "written",
+    "prompt": "Why do we compare balances at the same reporting date?\nName the entity, cutoff and currency."
+  },
+  "v:fintech:l30:q6": {
+    "mode": "written",
+    "prompt": "If a whole 10,000 top-up is missing, can the equation still balance?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l30:q7": {
+    "mode": "written",
+    "prompt": "An authorized distribution pays 2,000 cash to owners in the model. How is position affected?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "v:fintech:l30:q8": {
+    "mode": "written",
+    "prompt": "Yesterday’s snapshot leaves a residual of 300. What do you inspect first?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:fintech:l30:q9": {
+    "mode": "written",
+    "prompt": "Can you test the equation by summing EGP and USD minor coefficients together?\nState what valuation records are needed."
+  },
+  "v:fintech:l30:q10": {
+    "mode": "written",
+    "prompt": "Design a reconstructible equation overview for dashboard use.\nDescribe included accounts and source time."
+  },
+  "v:fintech:l30:q11": {
+    "mode": "written",
+    "prompt": "A snapshot balances at zero but some liabilities are assigned to the wrong entity. What controls detect the error?\nShow data and authorization evidence for corrections."
+  },
+  "v:fintech:l30:q12": {
+    "mode": "written",
+    "prompt": "An approved debt-to-equity conversion changes no cash in this illustration. What effects must the entry preserve?\nState that actual recognition needs approved finance terms."
+  },
+  "v:fintech:l30:q13": {
+    "mode": "written",
+    "prompt": "A report queries assets and liabilities separately during a high-volume posting run. How do you avoid inconsistent totals?\nSpecify complete group visibility and cutoff semantics."
+  },
+  "v:fintech:l30:q14": {
+    "mode": "written",
+    "prompt": "How do you incorporate a formally corrected posting into an already issued equation report?\nInclude effective date and decision evidence."
+  },
+  "v:fintech:l30:q15": {
+    "mode": "written",
+    "prompt": "What independence does a trial balance or equation check provide alongside external reconciliation?\nGive examples detected by each control."
+  },
+  "v:fintech:l31:q2": {
+    "mode": "written",
+    "prompt": "Which side typically increases a debit-normal cash asset?\nState whose books are represented."
+  },
+  "v:fintech:l31:q3": {
+    "mode": "written",
+    "prompt": "What accounts are affected by 200 processing cost due later?\nExplain each side and its category."
+  },
+  "v:fintech:l31:q4": {
+    "mode": "code",
+    "prompt": "Repair the code so a debit of 500 decreases the credit-normal wallet payable.\nUse the 9,500 opening balance and the supplied debit. Print the closing payable in the same unit.",
+    "language": "php"
+  },
+  "v:fintech:l31:q5": {
+    "mode": "written",
+    "prompt": "Are there asset-related accounts with a credit-normal balance?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l31:q6": {
+    "mode": "written",
+    "prompt": "Should a signed numeric coefficient and a journal side independently decide whether funds move up or down?\nDefine interpretation of each field."
+  },
+  "v:fintech:l31:q7": {
+    "mode": "written",
+    "prompt": "A withdrawal group credits the wallet payable and debits cash for the same amount. Does balance prove it is valid?\nCompare policy directions and account ownership."
+  },
+  "v:fintech:l31:q8": {
+    "mode": "written",
+    "prompt": "A group debits 500 EGP minor units and credits 500 SAR minor units. Is it balanced under the teaching policy?\nDescribe additional FX clearing lines if authorized."
+  },
+  "v:fintech:l31:q9": {
+    "mode": "written",
+    "prompt": "Why might the word debit on a bank statement need translation before posting to W’s cash ledger?\nState the preferred mapping inputs."
+  },
+  "v:fintech:l31:q10": {
+    "mode": "written",
+    "prompt": "How should a Laravel journal writer validate that a withdrawal has the right effects?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:fintech:l31:q11": {
+    "mode": "written",
+    "prompt": "A legacy ledger stores negative credits and positive debits. How do you migrate to explicit side and positive amount?\nCheck bounds and stable references."
+  },
+  "v:fintech:l31:q12": {
+    "mode": "written",
+    "prompt": "A provider reports a net cash movement covering fees and principal. Which entries are needed in the internal books?\nDescribe how reference details and component evidence are linked."
+  },
+  "v:fintech:l31:q13": {
+    "mode": "written",
+    "prompt": "A legacy writer recorded an expense debit but no payable credit. What production response is safe?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:fintech:l31:q14": {
+    "mode": "written",
+    "prompt": "How can finance reconstruct historic account balances from signed posting lines after a new chart is introduced?\nCompare reported versions and record restatements explicitly."
+  },
+  "v:fintech:l31:q15": {
+    "mode": "written",
+    "prompt": "Why should an access control test check an unauthorized debit even if the proposed group balances?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "v:fintech:l32:q2": {
+    "mode": "written",
+    "prompt": "Can a double-entry group have one debit of 500 and two credits of 200 and 300?\nGive your decision first. Cite the fact that determines it and describe one change that would alter your answer."
+  },
+  "v:fintech:l32:q3": {
+    "mode": "written",
+    "prompt": "What is a valid use of a one-sided bank movement list?\nDescribe how to match it to a posting group."
+  },
+  "v:fintech:l32:q4": {
+    "mode": "code",
+    "prompt": "Fix the group check so empty debit and credit lists cannot pass.\nFor positive lines in one currency, print balanced only if both sides contain postings and the totals match. Otherwise print reject.",
+    "language": "php"
+  },
+  "v:fintech:l32:q5": {
+    "mode": "written",
+    "prompt": "Does a balanced group posted twice produce a correct ledger?\nName an operation identity to enforce."
+  },
+  "v:fintech:l32:q6": {
+    "mode": "written",
+    "prompt": "Which additional facts should a posting writer verify beyond equal debit and credit totals?\nList enforceable controls and evidence-check boundaries."
+  },
+  "v:fintech:l32:q7": {
+    "mode": "written",
+    "prompt": "Why might a cash list make exposure unclear after a marketplace payout?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:fintech:l32:q8": {
+    "mode": "written",
+    "prompt": "A crash leaves only the debit to cash. What should the team do before completing it?\nTrace transaction boundaries and verify actual funds."
+  },
+  "v:fintech:l32:q9": {
+    "mode": "written",
+    "prompt": "What records let an operator reproduce a subledger balance from double-entry history?\nDescribe a per-account replay test."
+  },
+  "v:fintech:l32:q10": {
+    "mode": "written",
+    "prompt": "Design the accounting group for 500 expense with 200 cash paid and 300 remaining due.\nTrace amount, evidence and effective dates."
+  },
+  "v:fintech:l32:q11": {
+    "mode": "written",
+    "prompt": "Can existing single-entry cash records be converted to complete double-entry by adding every offset to revenue?\nDescribe verification and limited authority for migration."
+  },
+  "v:fintech:l32:q12": {
+    "mode": "written",
+    "prompt": "In a batch of postings, should one invalid group prevent all valid groups?\nDescribe idempotent references for either policy."
+  },
+  "v:fintech:l32:q13": {
+    "mode": "written",
+    "prompt": "An internal journal fully balances, but the bank statement lacks the expected movement. What reconciliation evidence do you need?\nState which facts distinguish timing and failed delivery."
+  },
+  "v:fintech:l32:q14": {
+    "mode": "written",
+    "prompt": "A high-volume wallet wants a single current balance for spending. What relationship should it have to double-entry history?\nExplain compare-and-repair and transaction scope."
+  },
+  "v:fintech:l32:q15": {
+    "mode": "written",
+    "prompt": "Two accounts belong to distinct legal entities but a proposed group balances overall. Why may the group still be invalid?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  }
+}

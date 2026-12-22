@@ -1,0 +1,100 @@
+{
+  "v:01M8W985QW9CD75BQSYAY3DTRV": {
+    "mode": "written",
+    "prompt": "Describe the defense in depth for a tenant-local task object.\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "v:01M8W985R00DCTBJTSZJ9Q874N": {
+    "mode": "written",
+    "prompt": "Give a fixture measuring read, relationship and background isolation.\nGive concrete fixture rows, the operation and the exact result that would expose a regression."
+  },
+  "v:01M94050J2RH5VHJ5QM5K6HTGE": {
+    "mode": "written",
+    "prompt": "Workspace A and B both have customer 17. Which two values must scope a lookup for A's customer?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "l:01M7K34RA2BEW999M7S6V8QGMY": {
+    "mode": "written",
+    "prompt": "How can a note safely refer to customer 18 when two tenants each have that ID?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "v:01M8W985RP7B86534EY2J771C5": {
+    "mode": "written",
+    "prompt": "Write the trust boundary for workspace selection and propagation.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8W985RV0Z8BY82XBDT7BKPZ": {
+    "mode": "written",
+    "prompt": "Give a regression with same-user distinct roles.\nIdentify the actor and resource, the attempted action, the observable response and any state change that must be ruled out."
+  },
+  "v:01M94050JPX559B8736FY4R2VR": {
+    "mode": "written",
+    "prompt": "A signed-in user from A sends a workspace selector for B. What should happen if they lack membership in B?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "l:01M7K34RA6G2H0RQFTHDW8KX07": {
+    "mode": "written",
+    "prompt": "Can a W8 editor edit in W4 after setting the selection header to W4?\nGive your decision first. Cite the fact that determines it and describe one change that would alter your answer.",
+    "material": "User 12 is viewer in W4 and editor in W8. They request a W4 edit."
+  },
+  "v:01M8W985SAKCA0FJBTRENKKHQH": {
+    "mode": "written",
+    "prompt": "Give setup, execution, and cleanup rules for each job.\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "v:01M8W985SCX38VZEKJKNK9ZJND": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Failure leaves no tenant context\n• Later job sees its own tenant\n• Success leaves worker clean too\n• Original exception stays visible\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction executeTenantJob(?int &$context, int $tenant, callable $handler): int\n{\n    $context = $tenant;\n    $result = $handler($context);\n    $context = null;\n    return $result;\n}\n$context = null;\n$message = '';\ntry {\n    executeTenantJob($context, 4, fn () => throw new RuntimeException('import failed'));\n} catch (RuntimeException $failure) {\n    $message = $failure->getMessage();\n}\n$afterFailure = $context;\n$second = executeTenantJob($context, 8, fn (int $active) => $active);\necho json_encode([$afterFailure, $second, $context, $message]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Failure leaves no tenant context",
+      "reasoning": "Clear tenant context when a worker handler fails. Run a failing tenant 4 job and inspect the worker context immediately afterward. Put context cleanup in a `finally` block around the job. Verify tenant 8 is seen independently and no context remains after either path.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction executeTenantJob(?int &$context, int $tenant, callable $handler): int\n{\n    $context = $tenant;\n    $result = $handler($context);\n    $context = null;\n    return $result;\n}\n$context = null;\n$message = '';\ntry {\n    executeTenantJob($context, 4, fn () => throw new RuntimeException('import failed'));\n} catch (RuntimeException $failure) {\n    $message = $failure->getMessage();\n}\n$afterFailure = $context;\n$second = executeTenantJob($context, 8, fn (int $active) => $active);\necho json_encode([$afterFailure, $second, $context, $message]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Failure leaves no tenant context', $afterFailure === null);\ncheckCase('Later job sees its own tenant', $second === 8);\ncheckCase('Success leaves worker clean too', $context === null);\ncheckCase('Original exception stays visible', $message === \"import failed\");"
+    }
+  },
+  "v:01M936J03XCZ2G31M8WENVGS17": {
+    "mode": "code",
+    "prompt": "Clear tenant context when a worker handler fails.\nEdit the implementation of executeTenantJob() without changing its public inputs. Check these cases before submitting — Failure leaves no tenant context · Original exception stays visible.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M94050KAX5F8AK24XZF0XST3": {
+    "mode": "written",
+    "prompt": "A worker crashes out of a tenant A handler by throwing. Its next job is for B. What tenant state must it use when serving B?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "l:01M7K34RA9GBPDDB1WG3QG4EQW": {
+    "mode": "written",
+    "prompt": "A worker sets the active tenant, invokes a handler and then clears the tenant. The handler throws. Trace the next job’s state and describe how to guarantee cleanup on both paths."
+  },
+  "v:01M8W985SYR8GQ2ASSATSQFB45": {
+    "mode": "written",
+    "prompt": "Propose the cache and export identity shapes.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8W985T1BRE1THCYH0F726H7": {
+    "mode": "written",
+    "prompt": "Which end-to-end test covers information, effects, and authorization?\nIdentify the actor and resource, the attempted action, the observable response and any state change that must be ruled out."
+  },
+  "v:01M94050KZW11K0XGFK6D2AW7Q": {
+    "mode": "written",
+    "prompt": "Both tenants request export 42. Which value must differentiate their cache and storage identities?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "l:01M7K34RAC3TGDANFBK2BQEH2M": {
+    "mode": "written",
+    "prompt": "How can two analysts requesting the same date range receive their own reports?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": "Both tenants request the same month. Current cache and file names are global."
+  },
+  "v:01M8W985THARM5R1WNY6FB150G": {
+    "mode": "written",
+    "prompt": "Define a provisioning state model and retry contract.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8W985TNXAXFYJGTXB365B88": {
+    "mode": "written",
+    "prompt": "Which verification proves no early readiness and no duplicate resources?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M94050MM600BBWAGK3JTQBKE": {
+    "mode": "written",
+    "prompt": "Workspace creation timed out after its storage directory was made. What stable value should a retry use to find or create that directory?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "l:01M7K34RAG3HBGCA0MN97PGD8B": {
+    "mode": "written",
+    "prompt": "What should a retry do when storage succeeded but the worker never recorded success?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": "T24 committed a workspace, created its private storage boundary, then crashed before recording storage success."
+  }
+}

@@ -15,6 +15,18 @@ class FintechTest extends TestCase
 
     private const PATH = '/tracks/fintech-backend-engineering';
 
+    private function assertPracticeLevels($sheet, int $number): void
+    {
+        $expected = \App\Models\QuestionVariant::forRoutinePractice()
+            ->join('questions', 'questions.id', '=', 'question_variants.question_id')
+            ->where('question_variants.source_key', 'like', "fintech:l$number:q%")
+            ->pluck('questions.difficulty')->countBy();
+        $this->assertNotEmpty($expected);
+        foreach (['Junior', 'Mid-Level', 'Senior'] as $level) {
+            $this->assertSame($expected->get($level, 0), substr_count($sheet->getContent(), 'data-level="'.$level.'"'));
+        }
+    }
+
     public function test_fixtures_accept_only_known_examples_and_use_bound_parameters(): void
     {
         $this->get('/tracks/labs/fintech/1/0')->assertRedirect('/login');
@@ -86,9 +98,7 @@ class FintechTest extends TestCase
             $lesson = self::PATH."/lessons/fintech-$i";
             $this->get($lesson)->assertOk()->assertSee('Core ideas')->assertSee('Example 3 of 3');
             $sheet = $this->get($lesson.'/practice/sheet')->assertOk()->assertDontSee('Professional answer');
-            foreach (['Junior','Mid-Level','Senior'] as $level) {
-                $this->assertSame(5,substr_count($sheet->getContent(),'data-level="'.$level.'"'));
-            }
+            $this->assertPracticeLevels($sheet, $i);
         }
         $id = DB::table('question_variants')->where('source_key','fintech:l1:q11')->value('id');
         $filters = ['mode'=>'fintech','level'=>'Senior','module'=>1,'status'=>'unanswered'];
@@ -118,9 +128,7 @@ class FintechTest extends TestCase
             $path = self::PATH."/lessons/fintech-$number";
             $this->get($path)->assertOk()->assertSee('Core ideas')->assertSee('Example 3 of 3');
             $sheet = $this->get($path.'/practice/sheet')->assertOk()->assertDontSee('Professional answer');
-            foreach (['Junior', 'Mid-Level', 'Senior'] as $level) {
-                $this->assertSame(5, substr_count($sheet->getContent(), 'data-level="'.$level.'"'));
-            }
+            $this->assertPracticeLevels($sheet, $number);
         }
     }
 
@@ -134,9 +142,7 @@ class FintechTest extends TestCase
             $path = self::PATH."/lessons/fintech-$number";
             $this->get($path)->assertOk()->assertSee('Core ideas')->assertSee('References')->assertSee('Example 3 of 3');
             $sheet = $this->get($path.'/practice/sheet')->assertOk()->assertDontSee('Professional answer');
-            foreach (['Junior', 'Mid-Level', 'Senior'] as $level) {
-                $this->assertSame(5, substr_count($sheet->getContent(), 'data-level="'.$level.'"'));
-            }
+            $this->assertPracticeLevels($sheet, $number);
         }
     }
 
@@ -167,9 +173,7 @@ class FintechTest extends TestCase
             $path = self::PATH."/lessons/fintech-$number";
             $this->get($path)->assertOk()->assertSee('Example 3 of 3')->assertSee('References');
             $sheet = $this->get($path.'/practice/sheet')->assertOk()->assertDontSee('Professional answer');
-            foreach (['Junior', 'Mid-Level', 'Senior'] as $level) {
-                $this->assertSame(5, substr_count($sheet->getContent(), 'data-level="'.$level.'"'));
-            }
+            $this->assertPracticeLevels($sheet, $number);
         }
     }
 
@@ -183,9 +187,7 @@ class FintechTest extends TestCase
             $path = self::PATH."/lessons/fintech-$number";
             $this->get($path)->assertOk()->assertSee('Example 3 of 3')->assertSee('References');
             $sheet = $this->get($path.'/practice/sheet')->assertOk()->assertDontSee('Professional answer');
-            foreach (['Junior', 'Mid-Level', 'Senior'] as $level) {
-                $this->assertSame(5, substr_count($sheet->getContent(), 'data-level="'.$level.'"'));
-            }
+            $this->assertPracticeLevels($sheet, $number);
         }
     }
 }

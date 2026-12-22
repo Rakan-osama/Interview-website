@@ -1,0 +1,37 @@
+{
+  "v:01M8W4NJ4GJTRQYTV0ZPRE524X": {
+    "mode": "written",
+    "prompt": "Describe the information and rendering boundary for a localized queued notification.\nCompare the language selected when work is queued with the one used when the message is rendered."
+  },
+  "v:01M8W4NJ4K8NH5X0Y2D5RBJ3QH": {
+    "mode": "written",
+    "prompt": "Define the smallest regression test for the mixed-language output.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M93Z7FM520EH3DWFKJY6A2WC": {
+    "mode": "code",
+    "prompt": "Fix a Laravel translation fixture so each recipient gets the correct subject even when the worker default is English.\nEdit the implementation of receiptSubject() without changing its public inputs. Check these cases before submitting — French has translated subject and name · Worker default stays English.",
+    "language": "php"
+  },
+  "v:01M93ZAX2EBRQ2X11J8ATD8G2Y": {
+    "mode": "written",
+    "prompt": "A French recipient’s receipt is followed by an English recipient’s receipt in the same worker. Which locale should each subject use?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided.",
+    "material": ""
+  },
+  "l:01M7K34QMZG3MT2CG9BB4FZCQN": {
+    "mode": "written",
+    "prompt": "How do you keep a French receipt from changing the next recipient's subject language?\nCompare the language selected when work is queued with the one used when the message is rendered."
+  },
+  "v:01M8WEMKTF8Z5XCMA2J2K9MXSN": {
+    "mode": "written",
+    "prompt": "Specify how location-independent queued reminders can still choose the right language and plural form.\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "v:01M8WEMKTMDYZXFNWMJXP95MV6": {
+    "mode": "written",
+    "prompt": "Give tests for missing translation and multiple recipients on the same worker.\nDescribe the starting state, the exact interleaving and the final observations that decide pass or fail."
+  },
+  "l:01M8WEMEH2YATXG1WAW4PH3N6M": {
+    "mode": "written",
+    "prompt": "Why does appending items fail for a notification localized to French?\nExplain the cause and its observable consequence. Use a concrete counterexample to show why the distinction matters.",
+    "material": "Render one and two items in French while the worker default is English. Render a following recipient in English and then exercise the fallback for a missing translation."
+  }
+}

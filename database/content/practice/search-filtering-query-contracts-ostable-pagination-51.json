@@ -1,0 +1,121 @@
+{
+  "v:01M8W9MAM69MNQQZ321JHEJD27": {
+    "mode": "mixed",
+    "prompt": "Write the SQL continuation query on products(id, price). Accept a price and ID cursor as bound inputs and return the next 20 items. Explain which sample rows follow (7, 12) and in what order.",
+    "language": "sql",
+    "starter": "SELECT id, price FROM products\nWHERE ",
+    "reference": {
+      "code": "SELECT id, price FROM products\nWHERE price > :price OR (price = :same_price AND id > :id)\nORDER BY price ASC, id ASC\nLIMIT 20;",
+      "direct": "Bind both price parameters to 7 and the ID to 12. The continuation returns (7, 13) then (8, 1). A price-only comparison would skip the first row.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8W9MAMA1FYSS1PC5V0AJJ19": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Tied record and next older record are included\n• Page limit is applied\n• Older strict boundary continues correctly\n• No remaining records returns empty list\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction nextIds(array $sorted, array $cursor, int $limit): array\n{\n    $eligible = array_filter($sorted, function (array $row) use ($cursor): bool {\n        return $row['time'] < $cursor['time'];\n    });\n    return array_column(array_slice($eligible, 0, $limit), 'id');\n}\n$records = [['time' => 100, 'id' => 9], ['time' => 100, 'id' => 8], ['time' => 99, 'id' => 7], ['time' => 97, 'id' => 6]];\n$cursor = ['time' => 100, 'id' => 9];\necho json_encode(nextIds($records, $cursor, 2)), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Tied record and next older record are included\n• Page limit is applied",
+      "reasoning": "Keep same-timestamp records in the next page. Run the cursor after record 9 at time 100. Include the ID tie-breaker in the next-page predicate. Verify page size, ordinary older records, and an exhausted cursor.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction nextIds(array $sorted, array $cursor, int $limit): array\n{\n    $eligible = array_filter($sorted, function (array $row) use ($cursor): bool {\n        return $row['time'] < $cursor['time'];\n    });\n    return array_column(array_slice($eligible, 0, $limit), 'id');\n}\n$records = [['time' => 100, 'id' => 9], ['time' => 100, 'id' => 8], ['time' => 99, 'id' => 7], ['time' => 97, 'id' => 6]];\n$cursor = ['time' => 100, 'id' => 9];\necho json_encode(nextIds($records, $cursor, 2)), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Tied record and next older record are included', nextIds($records, $cursor, 2) === [8, 7]);\ncheckCase('Page limit is applied', nextIds($records, $cursor, 1) === [8]);\ncheckCase('Older strict boundary continues correctly', nextIds($records, [\"time\" => 99, \"id\" => 7], 3) === [6]);\ncheckCase('No remaining records returns empty list', nextIds($records, [\"time\" => 97, \"id\" => 6], 3) === []);"
+    }
+  },
+  "v:01M936J05HJQ53CBJN6BP6SF2E": {
+    "mode": "code",
+    "prompt": "Keep same-timestamp records in the next page.\nEdit the implementation of nextIds() without changing its public inputs. Check these cases before submitting — Tied record and next older record are included · No remaining records returns empty list.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M94050WKGZMQ1E56N5CT1ENT": {
+    "mode": "written",
+    "prompt": "Two products share updated_at and have IDs 12 and 13. With ascending (updated_at, id), what row follows the cursor at ID 12?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "l:01M7K34REM050CXTT0YB3EPYH0": {
+    "mode": "written",
+    "prompt": "Which rows follow (100, 9) when the sort is creation time descending and then ID descending?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "v:01M8W9MAMQQ6FYA4H6AYKQ3GF9": {
+    "mode": "written",
+    "prompt": "Define the filter controls from request validation through execution.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W9MAMTHBGVQV6279R97XEW": {
+    "mode": "written",
+    "prompt": "Which test proves scoping happens before pagination?\nIdentify the actor and resource, the attempted action, the observable response and any state change that must be ruled out."
+  },
+  "v:01M94050X8VZSP72KK1917ESPN": {
+    "mode": "written",
+    "prompt": "A tenant asks for an elective category filter. Which scope must remain in both filtered and unfiltered database queries?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "l:01M7K34RER73HHHYQJM67BH8TH": {
+    "mode": "written",
+    "prompt": "Where do you put the active tenant filter when a query contains an optional OR group?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail.",
+    "material": "Evaluate category=books, price_min=500, price_max=1500 and sort=price. Then evaluate sort=unrecognized, max below min, and page_size=51. Use a second tenant with matching rows as a negative test."
+  },
+  "v:01M8W9MAN6T5SJTKAT286C43XW": {
+    "mode": "written",
+    "prompt": "Explain the flow from search hint to authoritative allocation.\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct."
+  },
+  "v:01M8W9MAN93ENQ3SQ1MTTTX5EC": {
+    "mode": "written",
+    "prompt": "Give a safe recovery test with delayed index work.\nGive concrete fixture rows, the operation and the exact result that would expose a regression."
+  },
+  "v:01M94050XWXN1PV26SKBWBBQDH": {
+    "mode": "written",
+    "prompt": "Search returns an item card from a slightly stale index, but checkout's stock write finds zero remaining. What result should the buyer see?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "l:01M7K34REW3H0AJNRMZBHVNBAW": {
+    "mode": "written",
+    "prompt": "Who decides if a cart item can be reserved when the index and inventory disagree?\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct.",
+    "material": "Search card at revision 24 shows two items. Inventory revision 25 has zero. Customer attempts to reserve one. Trace the guarded write, the response and the later indexing event."
+  },
+  "v:01M8W9MANQQ5DG2VKD42YE561Q": {
+    "mode": "written",
+    "prompt": "Explain the state held for both live records and tombstones.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W9MANTHKDR881W2DMJTYZ7": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• First version is applied\n• Late old event cannot replace tombstone\n• Repeated deletion is safe\n• Allowed newer creation applies\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction project(?array $current, array $event): array\n{\n    return $event;\n}\n$v4 = ['version' => 4, 'visible' => true];\n$v5 = ['version' => 5, 'visible' => true];\n$v6 = ['version' => 6, 'visible' => false];\n$v7 = ['version' => 7, 'visible' => true];\n$after = project(project(project(null, $v4), $v6), $v5);\necho json_encode($after), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Late old event cannot replace tombstone",
+      "reasoning": "Prevent a deleted item from coming back after a delayed event. Run update v4, delete v6, and delayed update v5. Ignore versions no newer than the stored record, including a tombstone. Verify a legitimate later update is accepted only because this fixture explicitly allows re-creation.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction project(?array $current, array $event): array\n{\n    return $event;\n}\n$v4 = ['version' => 4, 'visible' => true];\n$v5 = ['version' => 5, 'visible' => true];\n$v6 = ['version' => 6, 'visible' => false];\n$v7 = ['version' => 7, 'visible' => true];\n$after = project(project(project(null, $v4), $v6), $v5);\necho json_encode($after), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('First version is applied', project(null, $v4) === $v4);\ncheckCase('Late old event cannot replace tombstone', $after === $v6);\ncheckCase('Repeated deletion is safe', project($v6, $v6) === $v6);\ncheckCase('Allowed newer creation applies', project($after, $v7) === $v7);"
+    }
+  },
+  "v:01M936J0618QKYQGQGK3V1A3GV": {
+    "mode": "code",
+    "prompt": "Prevent a deleted item from coming back after a delayed event.\nEdit the implementation of project() without changing its public inputs. Check these cases before submitting — First version is applied · Allowed newer creation applies.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M94050YGJNC2KCHEC73MWPNX": {
+    "mode": "written",
+    "prompt": "A deletion at version 6 is applied. An update at version 5 then arrives. Should the card reappear?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "l:01M7K34RF00RYB43QZPG16Y28D": {
+    "mode": "written",
+    "prompt": "A listing is deleted at version 8. A delayed search update for version 7 arrives afterward. Which facts must survive deletion to keep the item absent, and what should the consumer do?"
+  },
+  "v:01M8W9MAP7SX3AG1ZN369TTRPQ": {
+    "mode": "written",
+    "prompt": "Make a recommendation framed as a decision under evidence.\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct."
+  },
+  "v:01M8W9MAPBMY3MJJNC8T078TJA": {
+    "mode": "written",
+    "prompt": "Which metrics will tell you if the decision works after rollout?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:01M94050Z48KBMMKV7C9R6PTBJ": {
+    "mode": "written",
+    "prompt": "Database search meets the current feature requirements and latency objective. What evidence would justify introducing a separate search projection?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "l:01M7K34RF3NYC1A9ECAQ6VD3SN": {
+    "mode": "written",
+    "prompt": "The database answers in 70 ms against a 100 ms target. Which experiment would justify adding a dedicated search service?\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct.",
+    "material": "Sample real query classes and label relevant results. Compare top-five relevance, empty result rate and p95 under comparable load. Test a lagging projection and a rebuild while catalog updates continue."
+  }
+}

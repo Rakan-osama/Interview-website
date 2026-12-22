@@ -1,0 +1,353 @@
+{
+  "v:01M8W5B11YHH568FBDBEYTG492": {
+    "mode": "code",
+    "prompt": "Write a SQL report using customers(id) and invoices(id, customer_id, state). Return customer ID and paid invoice ID, one row per paid invoice. Customers with no paid invoices must appear once with a null invoice ID.",
+    "language": "sql",
+    "starter": "SELECT /* customer and invoice identifiers */\nFROM customers AS c",
+    "reference": {
+      "code": "SELECT c.id AS customer_id, i.id AS invoice_id\nFROM customers AS c\nLEFT JOIN invoices AS i\n  ON i.customer_id = c.id AND i.state = 'paid';",
+      "direct": "LEFT JOIN invoices ON invoices.customer_id = customers.id AND invoices.state = paid, using the proper literal or binding. Keep any left-customer filters separate.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8W5B12907293JAQRP5P7JRP": {
+    "mode": "written",
+    "prompt": "What test verifies this query handles both unmatched cases?\nGive concrete fixture rows, the operation and the exact result that would expose a regression."
+  },
+  "v:01M93Z7FRF5NEP6DC35DFXC3N1": {
+    "mode": "code",
+    "prompt": "Keep every team visible when matching only active members.\nCorrect the PHP logic while keeping the supplied input values. Check these cases before submitting — All teams are preserved · Empty team stays unmatched.",
+    "language": "php"
+  },
+  "v:01M93Z7FRM835FTQZ64JQV9YC4": {
+    "mode": "written",
+    "prompt": "A report must show teams with no members and teams with only inactive members. Where should members.active = 1 go, and what count should both teams show?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation.",
+    "material": ""
+  },
+  "l:01M7K34QQ3TAF1MCMGK3G3DE4G": {
+    "mode": "written",
+    "prompt": "Where does the active predicate belong when the result must include all teams?\nInclude a parent without a matching child and one whose children fail the filter."
+  },
+  "v:01M8W5B13NDWYHJ99FZA6R2BH4": {
+    "mode": "mixed",
+    "language": "sql",
+    "prompt": "Write SQL returning one row per orders(id) with total quantity from items(order_id, quantity) and total cents from payments(order_id, cents). Include empty orders with zeros. In your explanation, check three items of quantity 1 and two equal payments of 800. Why does SUM(DISTINCT cents) fail?",
+    "material": "",
+    "starter": "SELECT o.id\nFROM orders AS o\n-- Add the independent totals.",
+    "guided": true,
+    "reference": {
+      "code": "SELECT o.id, COALESCE(i.qty, 0) AS quantity, COALESCE(p.paid, 0) AS cents\nFROM orders AS o\nLEFT JOIN (\n    SELECT order_id, SUM(quantity) AS qty FROM items GROUP BY order_id\n) AS i ON i.order_id = o.id\nLEFT JOIN (\n    SELECT order_id, SUM(cents) AS paid FROM payments GROUP BY order_id\n) AS p ON p.order_id = o.id;",
+      "direct": "Expect 3 and 1600. Joining the raw rows creates six combinations. DISTINCT would discard a legitimate second 800 payment. An empty order has two zero totals.",
+      "reasoning": "Build one line-item aggregate per order and one payment aggregate per order. Join them to a single order row and define how to represent missing aggregates."
+    }
+  },
+  "v:01M8W5B13Y8P7Z707SP1Y6965F": {
+    "mode": "written",
+    "prompt": "Give a regression fixture for a missing and a multiplied outcome.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M93ZGTYSBNYKKZYYX8ANRETS": {
+    "mode": "written",
+    "prompt": "One order has two charge rows and three refund rows. How many raw child pairs does joining both tables on order_id produce?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation.",
+    "material": ""
+  },
+  "v:01M93ZGTYWVAPQJ05GK60J9ZS4": {
+    "mode": "written",
+    "prompt": "What two fixtures catch inflated totals and lost orders in a one-row-per-order report?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "l:01M7K34QQ6GFSH818FEH9VY9Z4": {
+    "mode": "written",
+    "prompt": "How can two equal 800-cent charges be counted correctly when there are also two refunds?\nCount the joined rows before computing the aggregate. Account for a missing child and repeated values."
+  },
+  "v:01M8W5B1B06FV6WZ22PSRBHSYY": {
+    "mode": "code",
+    "prompt": "Write a SQL query for shipment_events(id, shipment_id, occurred_at, status). Return shipment_id and status for each shipment with events. Choose the latest timestamp and then the highest ID if timestamps tie.",
+    "language": "sql",
+    "starter": "-- One row per shipment with events\n",
+    "reference": {
+      "code": "WITH ranked AS (\n    SELECT shipment_id, status,\n           ROW_NUMBER() OVER (PARTITION BY shipment_id ORDER BY occurred_at DESC, id DESC) AS rn\n    FROM shipment_events\n)\nSELECT shipment_id, status FROM ranked WHERE rn = 1;",
+      "direct": "Rank events with ROW_NUMBER partitioned by shipment and ordered by timestamp then event ID. Use an outer query to keep row number one.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8W5B1B9M2JTTJF179WBQNQF": {
+    "mode": "written",
+    "prompt": "Which two conditions should the ranking fixture include?\nSpecify a fixed boundary, the values on either side and the observation that distinguishes a pass from a failure."
+  },
+  "v:01M93Z7FT4TJPY9FJB4D5CA2NV": {
+    "mode": "code",
+    "prompt": "Return the latest activity per project, breaking timestamp ties by event ID.\nCorrect the PHP logic while keeping the supplied input values. Check these cases before submitting — Exactly two project entries · Entries stay ordered by project.",
+    "language": "php"
+  },
+  "v:01M93Z7FT9QX3T0A3JD2V3WM5R": {
+    "mode": "written",
+    "prompt": "Two events from the same project share a timestamp and have IDs 18 and 19. If the tie-break is ID descending, which event must the query return?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "l:01M7K34QQGGFESYCQW9P5Y1FE0": {
+    "mode": "written",
+    "prompt": "What happens if the window has ORDER BY but no PARTITION BY project_id?\nUse two groups and a timestamp tie to demonstrate which row should be selected for each group."
+  },
+  "v:01M8W6XMGF62MZRP9D250QHZYW": {
+    "mode": "written",
+    "prompt": "Explain why zero tasks can produce one row but zero counted identifiers.\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M8W6XMGKY9FY6M86P61E6EA3": {
+    "mode": "written",
+    "prompt": "Give a fixture that distinguishes count-star, optional field, and real task count.\nGive concrete fixture rows, the operation and the exact result that would expose a regression."
+  },
+  "v:01M93Z7GNXN2EFC5418C6SD9GH": {
+    "mode": "code",
+    "prompt": "Fix a report that counts one ticket for a user with no ticket.\nCorrect the PHP logic while keeping the supplied input values. Check these cases before submitting — All users still appear · Two real tickets counted.",
+    "language": "php"
+  },
+  "v:01M93Z7GP63V26R32S3808Z51P": {
+    "mode": "written",
+    "prompt": "After a LEFT JOIN a user has no matching ticket. What do COUNT(*) and COUNT(ticket_id) return for that user’s group?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "l:01M7K34QZFRZ6CMRSTVG9GJ469": {
+    "mode": "written",
+    "prompt": "A users report must return one row per user and a ticket count, including users without tickets. Explain the join, the counted column and the result for a user with no match."
+  },
+  "v:01M8WECBENTY612EH7966S8T3Q": {
+    "mode": "mixed",
+    "prompt": "Write the intended seat update and describe how you would bind its inputs. Use named placeholders. Explain which key values you bind and how you verify the other show was unaffected.",
+    "language": "sql",
+    "starter": "UPDATE seats\nSET occupied = /* available */\nWHERE ",
+    "reference": {
+      "code": "UPDATE seats SET occupied = FALSE\nWHERE show_id = :show_id AND seat_no = :seat_no;",
+      "direct": "Update occupied to false with a WHERE predicate on both show_id and seat_no. Bind separate values for the two key columns and authorize the show before starting the write.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8WECBF4NMWHM0MH64A8JH2E": {
+    "mode": "written",
+    "prompt": "Give a fixture that detects updating too many seats.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M93Z7HEGZ31260W9Y0R1AKZ5": {
+    "mode": "code",
+    "prompt": "Update one inventory row and prove other warehouses and item codes stay untouched.\nCorrect the PHP logic while keeping the supplied input values. Check these cases before submitting — Exactly one row updates · Other warehouse unchanged.",
+    "language": "php"
+  },
+  "v:01M93Z7HEM0HWE5GJMGE26TP44": {
+    "mode": "written",
+    "prompt": "Warehouses 1 and 2 both stock SKU A. A command subtracts two units for warehouse 1. What should you assert about warehouse 2?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "l:01M8WEC4WT989PE4373YC94YQX": {
+    "mode": "written",
+    "prompt": "Which conditions allow decrementing warehouse 1 SKU A without touching the same SKU elsewhere?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M8WECBH8RVX3470RD8AMXTJC": {
+    "mode": "code",
+    "prompt": "Rewrite the task query to guarantee organization scope and a stable first page. Return the first five urgent or normal task IDs for a bound organization, earliest creation time first. Break ties by ascending ID.",
+    "language": "sql",
+    "starter": "SELECT id FROM tasks WHERE org_id = 4 AND priority = 'urgent' OR priority = 'normal' ORDER BY created_at LIMIT 5;",
+    "material": "",
+    "reference": {
+      "code": "SELECT id FROM tasks\nWHERE org_id = :org_id AND priority IN ('urgent', 'normal')\nORDER BY created_at ASC, id ASC\nLIMIT 5;",
+      "direct": "Use a bound organization parameter, limit the priority to the two allowed values, and order by created_at and a unique ID. Apply the limit after filtering and ordering.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8WECBHPFZ5RZVR50A1KTZWH": {
+    "mode": "written",
+    "prompt": "Specify rows that reveal both original SQL defects.\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M93Z7HFQMMYB9C7FNV64R2D9": {
+    "mode": "code",
+    "prompt": "Return only this account’s open and pending orders and make the row order deterministic.\nCorrect the PHP logic while keeping the supplied input values. Check these cases before submitting — Only expected orders appear · Tied timestamps ordered by ID.",
+    "language": "php"
+  },
+  "v:01M93Z7HFVJK46V6143QA626A9": {
+    "mode": "written",
+    "prompt": "Accounts 7 and 8 each have a pending order. Which rows should a query for account 7 with status IN (open, pending) return from this fixture?\nGive concrete fixture rows, the operation and the exact result that would expose a regression."
+  },
+  "l:01M8WEC4YJJNHM4HDW0VGMFSG0": {
+    "mode": "written",
+    "prompt": "Why can a pending order from account 8 appear when account 7 was requested?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M8WF33RD5RNZN9VR0Y89TEPD": {
+    "mode": "written",
+    "prompt": "Describe an organization report that returns gross billings and adjustment totals without multiplying either measure.\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "v:01M8WF33RP0FFQ04ABQX4C0SV5": {
+    "mode": "written",
+    "prompt": "Provide test fixtures that catch the many-row join bug and the DISTINCT trap.\nGive concrete fixture rows, the operation and the exact result that would expose a regression."
+  },
+  "v:01M93Z7HMM24FWQFFRSX8VBZCR": {
+    "mode": "code",
+    "prompt": "Produce one revenue total and shipment count for each requested account.\nCorrect the PHP logic while keeping the supplied input values. Check these cases before submitting — Order revenue counted once · One row per account.",
+    "language": "php"
+  },
+  "v:01M940538YSF697QH0Z3GEFS1J": {
+    "mode": "written",
+    "prompt": "An account has invoice totals 10 and 15 plus three shipment rows. After pre-aggregating the two tables, what totals should the query output?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "l:01M8WF2ZMHCESFBKP2Y16YQCSS": {
+    "mode": "written",
+    "prompt": "Why can joining shipments before totaling revenue overcount it?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBANC567JMCW2SRMD03K5": {
+    "mode": "written",
+    "prompt": "How does a window sum differ from GROUP BY account?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "v:01M9PMBANG53P02W25G70EVPDP": {
+    "mode": "written",
+    "prompt": "Which rows are peers when ordering only by minute?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBANK49Z3TZP1QBJYFK2R": {
+    "mode": "written",
+    "prompt": "What does the default ordered SUM return for the three entries in MySQL 8.4?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "v:01M9PMBANP3Q4F7B44E8133Q0X": {
+    "mode": "written",
+    "prompt": "How would you calculate an auditable balance per posting?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "v:01M9PMBANTKWXVSWQZRE6BQX6E": {
+    "mode": "written",
+    "prompt": "Which balances change when the fourth posting arrives?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBANYBPMP88H07P8ZJY0T": {
+    "mode": "written",
+    "prompt": "Does ROWS BETWEEN 6 PRECEDING AND CURRENT ROW cover one calendar week?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9QR259Q1CKDM7SGGRYWQZY8": {
+    "mode": "mixed",
+    "prompt": "Predict the first two balances in MySQL 8.4. The contract requires one balance per posting in ascending posting ID within a timestamp. Write the window clause. Use postings(id, posted_at, delta). Return id and running balance in posting order. Explain the difference between the original and corrected balances.",
+    "language": "sql",
+    "starter": "SELECT id, SUM(delta) OVER (ORDER BY posted_at) AS balance\nFROM postings;",
+    "reference": {
+      "code": "SELECT id, SUM(delta) OVER (\n    ORDER BY posted_at, id\n    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n) AS balance\nFROM postings\nORDER BY posted_at, id;",
+      "direct": "Both original 09:00 rows show 60 because they are peers in the default frame. The explicit row frame with ID ordering yields 80, 60 and 70.",
+      "commonMistake": null
+    }
+  },
+  "l:01M9PMAKQ0ZKS8545JAXPTFB6F": {
+    "mode": "written",
+    "prompt": "What balances appear with tied times and an implicit ordered frame?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "v:01M9PMBAP2SVBAV0G6HWH8XWBW": {
+    "mode": "written",
+    "prompt": "Why partition the offset by customer?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBAP6DEKA9ARDSXTPWR1H": {
+    "mode": "written",
+    "prompt": "How can the first row be distinguished from a previous null total?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "v:01M9PMBAP92WK814NQNGA3Z2FB": {
+    "mode": "written",
+    "prompt": "What previous value appears for A in March?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBAPD8B1F0RFKBHTD084E": {
+    "mode": "mixed",
+    "language": "sql",
+    "prompt": "Write MySQL 8 SQL for monthly(customer, month, total), one row per customer and month start. Compare each total only with the previous calendar month. Return NULL for a gap, missing value or zero denominator. Explain March’s percentage when January and March are the only rows.",
+    "material": "",
+    "starter": "WITH history AS (SELECT * FROM monthly)\nSELECT * FROM history;",
+    "guided": true,
+    "reference": {
+      "code": "WITH history AS (\n    SELECT customer, month, total,\n           LAG(month) OVER w AS prior_month,\n           LAG(total) OVER w AS prior_total\n    FROM monthly\n    WINDOW w AS (PARTITION BY customer ORDER BY month)\n)\nSELECT customer, month, total,\n    CASE WHEN prior_month = month - INTERVAL 1 MONTH\n         THEN 100 * (total - prior_total) / NULLIF(prior_total, 0)\n    END AS pct_change\nFROM history;",
+      "direct": "March has no February comparison. LAG alone would compare with January. NULLIF prevents division by zero.",
+      "reasoning": "Join each customer to a month spine before applying LAG, or check that the previous period equals the expected month."
+    }
+  },
+  "v:01M9PMBAPG5DCTH6QN5K7Z4V3Y": {
+    "mode": "written",
+    "prompt": "What percentage should March show after a verified zero in February?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "v:01M9PMBAPMPV17S2JN0AY7MCFJ": {
+    "mode": "written",
+    "prompt": "How do you retain prior context while returning only March?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "l:01M9PMAKQVET6K64PSWSC7T76H": {
+    "mode": "written",
+    "prompt": "What value does A's March row see when February is absent?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBAPSR3HCGPYG0MA6N9WP": {
+    "mode": "written",
+    "prompt": "Why normalize timestamps before finding daily streaks?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBAPW93EV7S767P8FT2GJ": {
+    "mode": "written",
+    "prompt": "What are the expected runs for A and B?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBAQ0CZXAMWX4FKQB0BAS": {
+    "mode": "written",
+    "prompt": "Why is the row number over raw visits insufficient?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBAQ3NP7MMMK69R5JK2ZK": {
+    "mode": "mixed",
+    "language": "sql",
+    "prompt": "Write MySQL 8 SQL returning each user’s consecutive daily streaks from visits(user_id, day). Return the first day, last day and length. Explain the effect of visits on days 1, 1, 2 and 4.",
+    "material": "",
+    "starter": "WITH days AS (SELECT user_id, day FROM visits)\nSELECT * FROM days;",
+    "guided": true,
+    "reference": {
+      "code": "WITH days AS (SELECT DISTINCT user_id, day FROM visits),\nranked AS (\n    SELECT user_id, day, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day) AS rn\n    FROM days\n)\nSELECT user_id, MIN(day) AS first_day, MAX(day) AS last_day, COUNT(*) AS length\nFROM ranked\nGROUP BY user_id, DATE_SUB(day, INTERVAL rn DAY);",
+      "direct": "The two streaks have lengths 2 and 1. Deduplicate before numbering so each consecutive day advances the date and rank by the same amount.",
+      "reasoning": "Select distinct user_id and day, calculate ROW_NUMBER per user, then group by user_id and DATE_SUB(day, INTERVAL rn DAY) in an outer query."
+    }
+  },
+  "v:01M9PMBAQ7CT9GBJP6N288DQMW": {
+    "mode": "written",
+    "prompt": "What changes when A visits on January 3?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBAQAS9N98M9XC77CRC68": {
+    "mode": "written",
+    "prompt": "How would a 30-minute session differ from a daily streak?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "l:01M9PMAKR87WAMV3F1CQJRDXHJ": {
+    "mode": "written",
+    "prompt": "Why should repeat visits on day 2 be removed before ranking?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBAQEPXZ4MFBNEN92DWH7": {
+    "mode": "written",
+    "prompt": "Which customer satisfies the complete product requirement?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBAQJVBRGZYJ2EK1ZN604": {
+    "mode": "written",
+    "prompt": "When would UNION ALL be preferable while assembling purchases?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBAQNN703MRJ7TTQFMNVC": {
+    "mode": "written",
+    "prompt": "What does the proposed HAVING clause return?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "v:01M9PMBAQRWHGVNWTYDE61YPBQ": {
+    "mode": "mixed",
+    "language": "sql",
+    "prompt": "Write SQL listing customers(id) who bought every product in required(product_id), using purchases(customer_id, product_id). Explain how duplicates and an empty requirement set affect the result.",
+    "material": "",
+    "starter": "SELECT c.id FROM customers c\nWHERE NOT EXISTS (\n    -- Find a missing requirement.\n);",
+    "guided": true,
+    "reference": {
+      "code": "SELECT c.id FROM customers c\nWHERE NOT EXISTS (\n    SELECT 1 FROM required r\n    WHERE NOT EXISTS (\n        SELECT 1 FROM purchases p\n        WHERE p.customer_id = c.id AND p.product_id = r.product_id\n    )\n);",
+      "direct": "Each customer qualifies when no required product lacks a purchase. Duplicates cannot replace a missing product. Empty requirements admit everyone.",
+      "reasoning": "SELECT c.id FROM customers c WHERE NOT EXISTS (SELECT 1 FROM required r WHERE NOT EXISTS (SELECT 1 FROM purchases p WHERE p.customer_id=c.id AND p.product_id=r.id))."
+    }
+  },
+  "v:01M9PMBAQW5BE2G8S0NYXENJR5": {
+    "mode": "written",
+    "prompt": "Who qualifies when the required set is empty?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBAQYMGM72VRHPAA09QRS": {
+    "mode": "written",
+    "prompt": "Which physical design helps the correlated lookup?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "l:01M9PMAKRGPKA586P0E5V8GXWB": {
+    "mode": "written",
+    "prompt": "Who qualifies when customer 1 buys X twice, customer 2 buys X, Y and Z, and X and Y are required?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "l:supplemental:bounded-recursive-cte": {
+    "mode": "mixed",
+    "language": "sql",
+    "prompt": "Write a MariaDB recursive CTE that generates exactly 1 through 4 in ascending order. Do not use LIMIT. Explain where termination is enforced and why an outer limit alone can waste work.",
+    "material": "",
+    "starter": "WITH RECURSIVE seq(n) AS (\n    SELECT 1\n    -- Add the recursive member.\n)\nSELECT n FROM seq ORDER BY n;",
+    "guided": true,
+    "reference": {
+      "code": "WITH RECURSIVE seq(n) AS (\n    SELECT 1\n    UNION ALL\n    SELECT n + 1 FROM seq WHERE n < 4\n)\nSELECT n FROM seq ORDER BY n;",
+      "direct": "Rows are 1, 2, 3 and 4. Only 1 through 3 create successors, so no fifth row is generated.",
+      "reasoning": "The engine may build intermediate rows before it applies the final limit. Put the bound in the recursive member and size the anchor columns for the longest output."
+    }
+  }
+}

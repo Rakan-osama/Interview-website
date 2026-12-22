@@ -1,0 +1,100 @@
+{
+  "v:01M8W8QZBWMTZHYZN3DYCCH9VR": {
+    "mode": "written",
+    "prompt": "Specify the authoritative refund reservation invariant.\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8W8QZC83FD344ECPD7PE8TP": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Above-cap claim rejected\n• Denied claim has no effect\n• Exact remaining amount succeeds\n• Subsequent claim is denied\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction requestRefund(array &$state, int $amount): bool\n{\n    $available = $state['captured'] - $state['refunded'];\n    if ($amount <= 0 || $amount > $available) { return false; }\n    $state['pending'] += $amount;\n    return true;\n}\n$base = ['captured' => 100, 'refunded' => 30, 'pending' => 50];\n$state = $base;\n$tooMuch = requestRefund($state, 25);\n$afterDenied = $state;\n$state = $base;\n$boundary = requestRefund($state, 20);\n$more = requestRefund($state, 1);\necho json_encode([$tooMuch, $boundary, $more, $state]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Above-cap claim rejected\n• Denied claim has no effect\n• Exact remaining amount succeeds\n• Subsequent claim is denied",
+      "reasoning": "Reject a second refund that would exceed the remaining captured amount. Start with captured 100, refunded 30, and pending reservations of 50. Deduct pending reservations from the amount available to request. Verify an exact remaining claim succeeds and the next claim fails.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction requestRefund(array &$state, int $amount): bool\n{\n    $available = $state['captured'] - $state['refunded'];\n    if ($amount <= 0 || $amount > $available) { return false; }\n    $state['pending'] += $amount;\n    return true;\n}\n$base = ['captured' => 100, 'refunded' => 30, 'pending' => 50];\n$state = $base;\n$tooMuch = requestRefund($state, 25);\n$afterDenied = $state;\n$state = $base;\n$boundary = requestRefund($state, 20);\n$more = requestRefund($state, 1);\necho json_encode([$tooMuch, $boundary, $more, $state]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Above-cap claim rejected', !$tooMuch);\ncheckCase('Denied claim has no effect', $afterDenied === $base);\ncheckCase('Exact remaining amount succeeds', $boundary && $state[\"pending\"] === 70);\ncheckCase('Subsequent claim is denied', !$more);"
+    }
+  },
+  "v:01M936J01H1AZD95DHACS75X5R": {
+    "mode": "code",
+    "prompt": "Reject a second refund that would exceed the remaining captured amount.\nEdit the implementation of requestRefund() without changing its public inputs. Check these cases before submitting — Above-cap claim rejected · Subsequent claim is denied.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M940503J5QS67EAMY2NKHKS0": {
+    "mode": "written",
+    "prompt": "A capture is 70 units and 45 have already been refunded. A new refund requests 30. What should happen?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "l:01M7K34R77KQEZ2Q61DC00SVGN": {
+    "mode": "written",
+    "prompt": "Why must a request for 25 be rejected when captured is 100, refunded 30 and pending 50?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8W8QZDWSKQJSDK2MR03TC18": {
+    "mode": "written",
+    "prompt": "Describe when inventory may move and which record owns that fact.\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8W8QZE8B8WK6H29G32DG9XT": {
+    "mode": "written",
+    "prompt": "Give tests for sellable, damaged, and refund-only cases.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9405049TMF8VKD586621V00": {
+    "mode": "written",
+    "prompt": "Two eligible items are returned and one is too damaged to resell. Which items may be refunded and which may rejoin sellable stock?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "l:01M7K34R7BN0RGTDH440W06V15": {
+    "mode": "written",
+    "prompt": "Does either case add goods to sellable stock automatically?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": "A is refunded without return. B arrives damaged and its receipt event repeats."
+  },
+  "v:01M8W8QZFTTANE1M360ZCD6763": {
+    "mode": "written",
+    "prompt": "Show the calculation and source fields.\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "v:01M8W8QZG3JJWTEFJ4FAQ8VGAC": {
+    "mode": "written",
+    "prompt": "How would you test incomplete and final refunds on a three-unit discounted line?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9405050FNZFD81ED3CXE61T": {
+    "mode": "written",
+    "prompt": "A returned line was purchased for 1,200 cents and now lists for 1,500. Before any other policy adjustments, which value applies to the return?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "l:01M7K34R7EGGGR7DKM5CNWH5CP": {
+    "mode": "written",
+    "prompt": "What refund applies if only A is returned and shipping is refundable only for a full return?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "v:01M8W8QZHJTP864Q9MNWRWVAPR": {
+    "mode": "written",
+    "prompt": "Describe local and provider state after timeout and eventual successful reconciliation.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8W8QZHWDJRHRZGGNAVGZNKA": {
+    "mode": "written",
+    "prompt": "Specify a test proving the system cannot overrefund across that uncertainty.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M940505RTRZE70S1Y6STN24K": {
+    "mode": "written",
+    "prompt": "The provider might have executed a refund before its response was lost. What identity should a reconciliation lookup use?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "l:01M7K34R7J603TA4M3FTBFRCPW": {
+    "mode": "written",
+    "prompt": "Can a refund of 60 be accepted after an uncertain refund of 70 on captured funds of 120?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": "R17 reserves 70 and may have been accepted. A request for 60 follows the lost response."
+  },
+  "v:01M8W8QZKCTPMFR10QCC6PF0BC": {
+    "mode": "written",
+    "prompt": "Design an overlap case review procedure.\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "v:01M8W8QZKNH54KMJYSMTDKFRHA": {
+    "mode": "written",
+    "prompt": "Which test demonstrates the two workflows do not duplicate compensation?\nSpecify the initial state, what is repeated and which stored results or side effects you count after each attempt."
+  },
+  "v:01M940506EWWN0YDY9KNZDKZ76": {
+    "mode": "written",
+    "prompt": "A pending refund and a new dispute refer to the same capture. Which records must an operator correlate before issuing more funds?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "l:01M7K34R7Q1P5MMS7BANW89N2P": {
+    "mode": "written",
+    "prompt": "What should support do when a pending refund and an open dispute cover the same 65?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": "R43 refund pending for 65. D12 covers the original 65. Evidence due in four days."
+  }
+}

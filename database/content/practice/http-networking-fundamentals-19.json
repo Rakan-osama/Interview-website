@@ -1,0 +1,122 @@
+{
+  "v:01M8W544K3KW56W20QCSY10Z3V": {
+    "mode": "written",
+    "prompt": "Give a procedure for investigating the first-byte gap.\nPut the network and application steps in order and identify which observation distinguishes them."
+  },
+  "v:01M8W544KDRX8T9TMCM9GW0D14": {
+    "mode": "written",
+    "prompt": "What comparison tests the benefit of connection reuse?\nPut the network and application steps in order and identify which observation distinguishes them."
+  },
+  "v:01M9404XPKAYGRCZ53XC70CBW8": {
+    "mode": "written",
+    "prompt": "DNS takes 12 ms, TCP 40 ms, TLS 35 ms, and the server waits 480 ms before sending headers. Which interval is largest?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "l:01M7K34QPEMGME7Z5AB60A643S": {
+    "mode": "written",
+    "prompt": "Which interval dominates this trace and what would you inspect next?\nPut the network and application steps in order and identify which observation distinguishes them.",
+    "material": "Synthetic cold navigation\nDNS: 0?12 ms. TCP and TLS: 12?70 ms.\nRequest sent: 72 ms. First byte: 510 ms. Last byte: 540 ms.\nInstrumented application handler: 30 ms."
+  },
+  "v:01M8W544MQHBTH3AACH0KG8GX8": {
+    "mode": "written",
+    "prompt": "Explain how to split browser and application checks for this feature.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W544N0ME6G2615X0HAB4H5": {
+    "mode": "written",
+    "prompt": "Give one positive and one negative test for the mutation.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9404XQACJR2DYZFXJR56X9M": {
+    "mode": "written",
+    "prompt": "The settings API accepts the dashboard origin. A signed-in viewer sends the update request for their workspace. What authorization outcome should the test expect?\nIdentify the actor and resource, the attempted action, the observable response and any state change that must be ruled out.",
+    "material": ""
+  },
+  "l:01M7K34QPH44809VS1BWGEP2BC": {
+    "mode": "written",
+    "prompt": "Does allowing the known UI origin in CORS replace a CSRF check on the update route?\nGive your decision first. Cite the fact that determines it and describe one change that would alter your answer.",
+    "material": "UI: https://app.example.test. API: https://api.example.test.\nThe API uses a session cookie and accepts a preference update.\nCases: allowed UI request, missing CSRF token, authenticated wrong owner."
+  },
+  "v:01M8W544PJWYX3SVJMF3QY6763": {
+    "mode": "written",
+    "prompt": "Explain how the deadline should flow through three sequential dependencies.\nShow the available time before each call and what happens when the budget is exhausted."
+  },
+  "v:01M8W544PXRTXWJC9YCTKXQET1": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Long budget honors the cap\n• Short budget honors the deadline\n• Exceeded reserve gives zero\n• Exact reserve gives zero\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction timeoutBudget(int $total, int $elapsed, int $reserve, int $cap): int\n{\n    return $cap;\n}\n$long = timeoutBudget(1000, 50, 100, 450);\n$short = timeoutBudget(500, 320, 100, 450);\n$exhausted = timeoutBudget(500, 440, 100, 450);\n$exact = timeoutBudget(500, 400, 100, 450);\necho implode(', ', [$long, $short, $exhausted, $exact]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Short budget honors the deadline\n• Exceeded reserve gives zero\n• Exact reserve gives zero",
+      "reasoning": "Fix a deadline helper that gives a downstream service more time than the request can afford. Run the normal, short-budget, and exhausted cases. Subtract elapsed time and reserved response time before applying the per-attempt cap. Clamp the result at zero and verify the caller can skip a downstream attempt when exhausted.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction timeoutBudget(int $total, int $elapsed, int $reserve, int $cap): int\n{\n    return $cap;\n}\n$long = timeoutBudget(1000, 50, 100, 450);\n$short = timeoutBudget(500, 320, 100, 450);\n$exhausted = timeoutBudget(500, 440, 100, 450);\n$exact = timeoutBudget(500, 400, 100, 450);\necho implode(', ', [$long, $short, $exhausted, $exact]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Long budget honors the cap', $long === 450);\ncheckCase('Short budget honors the deadline', $short === 80);\ncheckCase('Exceeded reserve gives zero', $exhausted === 0);\ncheckCase('Exact reserve gives zero', $exact === 0);"
+    }
+  },
+  "v:01M936HZ9PT4S2R4Z360KWDZV5": {
+    "mode": "code",
+    "prompt": "Fix a deadline helper that gives a downstream service more time than the request can afford.\nEdit the implementation of timeoutBudget() without changing its public inputs. Check these cases before submitting — Long budget honors the cap · Exact reserve gives zero.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404XR11G2NGYCYS3PZWDPS": {
+    "mode": "written",
+    "prompt": "A request has 120 ms left and needs 30 ms to serialize and send the response. What is the maximum budget for its downstream call?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": ""
+  },
+  "l:01M7K34QPKPWYJYBA6Q4BZVQG2": {
+    "mode": "written",
+    "prompt": "The parent request has 500 ms, has already used 320 ms and reserves 100 ms for its response. What timeout can the next call receive?\nShow the available time before each call and what happens when the budget is exhausted."
+  },
+  "v:01M8W544RASF4W43T4KD28FBD8": {
+    "mode": "written",
+    "prompt": "Define a credential lifecycle for these independent clients.\nName the credential sent with each request and explain which party controls its lifetime."
+  },
+  "v:01M8W544RMN7N13WYWGMGR7SSB": {
+    "mode": "written",
+    "prompt": "Give one test for each credential boundary.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9404XRTRYAXYCMFB5NJC389": {
+    "mode": "written",
+    "prompt": "A same-site dashboard uses a session and a CLI authenticates with a scoped API token. Where should each send its credential?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": ""
+  },
+  "l:01M7K34QPPRPQZAPKDN1DQCJCP": {
+    "mode": "written",
+    "prompt": "How can a user sign out of the dashboard while a separately authenticated CLI keeps working?\nName the credential sent with each request and explain which party controls its lifetime.",
+    "material": "Browser dashboard uses a server-managed session.\nCLI uses a separately issued scoped token.\nThe user signs out of the browser."
+  },
+  "v:01M8W544T7EV7Z48X37K7PVG33": {
+    "mode": "written",
+    "prompt": "Describe the public cache behavior through a new version.\nCompare what a shared cache can store with what a private browser cache may reuse."
+  },
+  "v:01M8W544TJ55C8FQWYCMCKTKE1": {
+    "mode": "written",
+    "prompt": "Which checks prove personalization and freshness policies are applied?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:01M9404XTSY3A5VDXW35ETGJYZ": {
+    "mode": "written",
+    "prompt": "A personalized settings response may be stored by the browser and must revalidate on reuse. What directives express those two rules?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": ""
+  },
+  "l:01M7K34QPRVEQ210GRVN7YRV93": {
+    "mode": "written",
+    "prompt": "Which cache headers fit a public catalogue that may be 60 seconds stale versus private preferences?\nCompare what a shared cache can store with what a private browser cache may reuse.",
+    "material": "GET /catalog: identical for all callers. Freshness budget: 60 seconds. Validator: \"rev-15\".\nGET /account/preferences: personalized and must not be reused by a shared cache."
+  },
+  "v:01M8W544VVWBA4W613PXVR0EHG": {
+    "mode": "written",
+    "prompt": "Explain the choice and fallback for an interactive client.\nState the update frequency, delivery delay and behavior when the connection drops."
+  },
+  "v:01M8W544W4KDTW4CME01FXFTAD": {
+    "mode": "written",
+    "prompt": "Design a reconnect test that catches duplicate or missing state.\nSpecify the initial state, what is repeated and which stored results or side effects you count after each attempt."
+  },
+  "v:01M9404XW1QGC4G6XZYMY45KS3": {
+    "mode": "written",
+    "prompt": "Three hundred open dashboards poll once per ten seconds. What average request rate reaches the API?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "l:01M7K34QPVZMGYBP18Y29T28V1": {
+    "mode": "written",
+    "prompt": "What request load does polling create for 1,000 tabs at a 20-second interval, and how does the shared editor differ?\nState the update frequency, delivery delay and behavior when the connection drops.",
+    "material": "Status page updates about five times a day and accepts a 20-second delay.\nAn interactive editor sends and receives changes rapidly and must recover after reconnect."
+  }
+}

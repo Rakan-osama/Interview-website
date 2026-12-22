@@ -1,0 +1,116 @@
+{
+  "v:01M8W26J1C1ADMFGKCY03HVDDM": {
+    "mode": "written",
+    "prompt": "Propose one flow for each client and name their shared authorization boundary.\nIdentify the client type, credential transport and how the credential can be invalidated."
+  },
+  "v:01M8W26J1F1ARRJBXSGQHVZB3P": {
+    "mode": "written",
+    "prompt": "Design a verification matrix for the two clients.\nIdentify the client type, credential transport and how the credential can be invalidated."
+  },
+  "v:01M9404VX18E7YVQTJ6K3YGYT5": {
+    "mode": "written",
+    "prompt": "A scheduled command has no interactive browser and needs read-only report access. Which credential should it present?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": ""
+  },
+  "l:01M7K34QCFESQKRF0RP2CJARZC": {
+    "mode": "written",
+    "prompt": "How should a first-party SPA and a native client authenticate to the same application?\nIdentify the client type, credential transport and how the credential can be invalidated.",
+    "material": "First-party account SPA: compatible stateful domains and cookies.\nNative mobile integration: no browser session.\nBoth attempt to read a private account resource."
+  },
+  "v:01M8W4G8VJX641P4S95VKZH094": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "In Laravel write the auth.php guards fragment for web sessions using customers and an API token guard using integrations. Protect POST /publish with the API guard and the publish gate. Explain the expected outcomes for a customer cookie, a token lacking permission and a permitted token.",
+    "material": "",
+    "starter": "<?php\n// Both providers are already configured.\n$guards = [];",
+    "guided": true,
+    "reference": {
+      "code": "<?php\n$guards = [\n    'web' => ['driver' => 'session', 'provider' => 'customers'],\n    'api' => ['driver' => 'token', 'provider' => 'integrations', 'hash' => true],\n];\n\n// In routes/api.php\nRoute::post('/publish', PublishController::class)\n    ->middleware(['auth:api', 'can:publish']);",
+      "direct": "Assume hashed API tokens and a registered publish gate. The cookie alone gives 401. A recognized integration without permission gets 403. Only a permitted integration reaches the controller.",
+      "reasoning": "Declare the session and API authentication mechanisms in the applicable configuration and middleware. Use their intended identity sources and apply the required action policies to the resolved principal."
+    }
+  },
+  "v:01M8W4G8VNQ3TPFRS14BPXZRTN": {
+    "mode": "written",
+    "prompt": "What integration cases should pass before rollout?\nIdentify the identity source and how the caller stays authenticated between requests."
+  },
+  "v:01M9404WW2EKRDK6VCQ7VT2F3Q": {
+    "mode": "written",
+    "prompt": "An API token authenticates an agent, but the report policy denies access. Should the report endpoint treat the actor as anonymous or authenticated and unauthorized?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": ""
+  },
+  "l:01M7K34QK73E5VA024S61E15GR": {
+    "mode": "written",
+    "prompt": "Which parts resolve browser session identity, API credentials and permission to run a support action?\nIdentify the identity source and how the caller stays authenticated between requests.",
+    "material": "Browser dashboard: session-based identity.\nIntegration: a revocable credential assigned to a client.\nProtected operation: modify one company's support request."
+  },
+  "v:01M8W4G8W2A7MZKVVDN0XQXHCP": {
+    "mode": "code",
+    "prompt": "Implement Laravel browser login and logout handlers. Use validated credentials, leave a failed login unauthenticated, prevent session fixation and invalidate the session on logout. Include CSRF token handling.",
+    "language": "php",
+    "starter": "function login(Request $request, array $credentials): bool { }\nfunction logout(Request $request): void { }",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nfunction login(Request $request, array $credentials): bool {\n    if (!Auth::attempt($credentials)) { return false; }\n    $request->session()->regenerate();\n    return true;\n}\nfunction logout(Request $request): void {\n    Auth::logout();\n    $request->session()->invalidate();\n    $request->session()->regenerateToken();\n}",
+      "direct": "Authenticate through the configured guard and regenerate the session on verified success. On logout, call the guard logout, invalidate the session, and regenerate the CSRF token. Keep sensitive credentials out of session data.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8W4G8W55QP7Z4P6MAWRE353": {
+    "mode": "written",
+    "prompt": "Which integration assertions verify both transitions?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M93Z7FFW63HPQPNVGCTFZVV4": {
+    "mode": "code",
+    "prompt": "Use the framework session API to rotate the identifier only when the simulated authentication result is successful.\nEdit the implementation of login() without changing its public inputs. Check these cases before submitting — Successful login rotates identifier · Rejected login does not enter success lifecycle.",
+    "language": "php"
+  },
+  "v:01M93ZAWYNJSSXJTY4PZSK6J5B": {
+    "mode": "written",
+    "prompt": "Record the session identifier before login. Which login outcome should cause that identifier to change?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "l:01M7K34QKA40040ZJCYGV5NX2W": {
+    "mode": "written",
+    "prompt": "Should a failed login create authenticated session state or perform the same success transition?\nCompare the session identifier and authentication state before login, after success and after logout."
+  },
+  "v:01M8W4G8XQXJ1W69B0NQ279TEP": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write a PHPUnit test using the provided requestReset($email): string, latestToken(), expire($token), reset($token): bool and passwordVersion(): int helpers. The known account is person@example.test. Compare the public response for an unknown account. Test expired, valid and reused grants. Explain the failure each check guards against.",
+    "material": "",
+    "starter": "<?php\nfinal class RegressionTest extends ResetTestCase\n{\n    public function test_contract(): void\n    {\n        // Arrange, act and assert.\n    }\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nfinal class RegressionTest extends ResetTestCase\n{\n    public function test_contract(): void\n    {\n        $version = $this->passwordVersion();\n        $reply = $this->requestReset('person@example.test');\n        $old = $this->latestToken();\n        self::assertSame($reply, $this->requestReset('absent@example.test'));\n        $this->expire($old);\n        self::assertFalse($this->reset($old));\n        self::assertSame($version, $this->passwordVersion());\n        $this->requestReset('person@example.test');\n        $current = $this->latestToken();\n        self::assertTrue($this->reset($current));\n        self::assertFalse($this->reset($current));\n        self::assertSame($version + 1, $this->passwordVersion());\n    }\n}",
+      "direct": "The response should be independent of account existence. Only the first valid redemption advances the password version.",
+      "reasoning": "Use the broker with generic request responses and bounded issuance. Verify a current grant before changing the password, consume it on success, and handle related sessions under a documented policy."
+    }
+  },
+  "v:01M8W4G8XSV5KDMJJ7YPY8RT1R": {
+    "mode": "written",
+    "prompt": "Propose a regression for expiration and single use.\nSpecify a fixed boundary, the values on either side and the observation that distinguishes a pass from a failure."
+  },
+  "v:01M9404WYQNT1N3ZM6XH4AYEHE": {
+    "mode": "written",
+    "prompt": "A reset token changes the password successfully. What should happen if the token is presented again?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": ""
+  },
+  "l:01M7K34QKHJNPTRPSTKVQMC299": {
+    "mode": "written",
+    "prompt": "What contract should the reset request and completion endpoints expose?\nCompare the first successful use with a later attempt using the same reset link.",
+    "material": "Request cases: known address, unknown address and excess attempts.\nCompletion cases: valid grant, expired grant and replay after successful reset."
+  },
+  "v:01M8WEMKQSY8SY88KKPYV67GSK": {
+    "mode": "written",
+    "prompt": "Design distinct login and revocation flows for the first-party SPA and the automation client.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8WEMKQY6TVDBTN7CNQV4NCZ": {
+    "mode": "written",
+    "prompt": "Describe a test proving token revocation is effective and isolated.\nIdentify the actor and resource, the attempted action, the observable response and any state change that must be ruled out."
+  },
+  "l:01M8WEMEE05KHBSWZYVEH6MM63": {
+    "mode": "written",
+    "prompt": "How would you fix a login that authenticates credentials and redirects without regenerating the session ID?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": "Before: successful web credentials lead directly to a redirect.\nCase A: valid web credentials.\nCase B: invalid web credentials.\nCase C: an authenticated API caller requests another user's resource."
+  }
+}

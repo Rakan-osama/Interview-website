@@ -1,0 +1,101 @@
+{
+  "v:01M8W8W2EV26Z6XMS7GQ06PS5D": {
+    "mode": "written",
+    "prompt": "Explain how one paid month maps to one access grant after retries.\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8W8W2F4P1DQEW4XTRBJHPZN": {
+    "mode": "written",
+    "prompt": "Which regression detects paid-period multiplication?\nSpecify the initial state, what is repeated and which stored results or side effects you count after each attempt."
+  },
+  "v:01M940507318N1T578QGVB5T9G": {
+    "mode": "written",
+    "prompt": "Last month's invoice is paid and this month's invoice is past due outside grace. Should the old payment keep current access active?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "l:01M7K34R7W15WH7T0T5NTG1XT7": {
+    "mode": "written",
+    "prompt": "An invoice for June is paid on its second attempt and July remains unpaid. What is the direct access evidence?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": "I7 pays for June. I8 for July is unpaid. Both belong to Pro subscription S."
+  },
+  "v:01M8W8W2GFQN4Y2M800HA9BNHM": {
+    "mode": "written",
+    "prompt": "Write paid, grace, blocked and recovered conditions.\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "v:01M8W8W2GPZRTKDPFHJ2RNZJ1V": {
+    "mode": "written",
+    "prompt": "How would you verify retries do not change deadlines?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:01M940507TVVTHTMC3V6Z7TKR5": {
+    "mode": "written",
+    "prompt": "Grace lasts 72 hours after the missed renewal and no renewal has succeeded. What should happen at hour 73?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "l:01M7K34R80WNGYY2B9RH0SHXWN": {
+    "mode": "written",
+    "prompt": "When does the 72-hour renewal grace end if it starts August 1 at midnight UTC?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": "Renewal fails at Aug 1 00:00 UTC. Policy permits grace for 72 hours."
+  },
+  "v:01M8W8W2J3DA3CSCBZ3CM9VVTZ": {
+    "mode": "written",
+    "prompt": "Explain how to retain financial history without reactivating current access.\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8W8W2JCWGWV4PECB40A8XQQ": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Late arrival does not grant March\n• January is covered\n• Period ending boundary is exclusive\n• Unconfirmed invoice never grants access\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction grantsAccess(array $invoice, string $current): bool\n{\n    if (!$invoice['confirmed']) { return false; }\n    $start = $invoice['arrived'];\n    $end = (new DateTimeImmutable($start))->modify('+1 month')->format('Y-m-d');\n    return $current >= $start && $current < $end;\n}\n$paid = ['confirmed' => true, 'start' => '2025-01-01', 'end' => '2025-02-01', 'arrived' => '2025-03-02'];\necho grantsAccess($paid, '2025-03-04') ? 'granted' : 'denied', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Late arrival does not grant March\n• January is covered",
+      "reasoning": "Fix an old paid-invoice event that incorrectly creates current premium access. Run a January invoice paid event observed in March. Use the invoice’s stored period when deciding which date it covers. Verify exclusive end and a date inside the covered period.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction grantsAccess(array $invoice, string $current): bool\n{\n    if (!$invoice['confirmed']) { return false; }\n    $start = $invoice['arrived'];\n    $end = (new DateTimeImmutable($start))->modify('+1 month')->format('Y-m-d');\n    return $current >= $start && $current < $end;\n}\n$paid = ['confirmed' => true, 'start' => '2025-01-01', 'end' => '2025-02-01', 'arrived' => '2025-03-02'];\necho grantsAccess($paid, '2025-03-04') ? 'granted' : 'denied', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Late arrival does not grant March', !grantsAccess($paid, \"2025-03-04\"));\ncheckCase('January is covered', grantsAccess($paid, \"2025-01-17\"));\ncheckCase('Period ending boundary is exclusive', !grantsAccess($paid, \"2025-02-01\"));\ncheckCase('Unconfirmed invoice never grants access', !grantsAccess(array_replace($paid, [\"confirmed\" => false]), \"2025-01-17\"));"
+    }
+  },
+  "v:01M936J026JS35W6PGG7DVFZQG": {
+    "mode": "code",
+    "prompt": "Fix an old paid-invoice event that incorrectly creates current premium access.\nEdit the implementation of grantsAccess() without changing its public inputs. Check these cases before submitting — Late arrival does not grant March · Unconfirmed invoice never grants access.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M940508EH7BXR7HN56XYQJ58": {
+    "mode": "written",
+    "prompt": "The current premium period is unpaid. A delayed success event arrives for the previous period. Which period may that event update?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "l:01M7K34R84T1CCJX2GJV8TCMEJ": {
+    "mode": "written",
+    "prompt": "Why does a January invoice arriving in March not unlock March access?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "v:01M8W8W2KP8CRM66AYXPJ3VX8A": {
+    "mode": "written",
+    "prompt": "Write the accepted quote fields and later activation preconditions.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W8W2KZC8HSSZJDFERBX6MX": {
+    "mode": "written",
+    "prompt": "Give a test for late payment after cancellation or supersession.\nSpecify a fixed boundary, the values on either side and the observation that distinguishes a pass from a failure."
+  },
+  "v:01M9405095KN2JY6EE9MHXJ5RE": {
+    "mode": "written",
+    "prompt": "A payment arrives for an accepted upgrade quote after the subscription moved to a new revision. Should the handler overwrite the newer plan immediately?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "l:01M7K34R8BPHAWDXWKCNJ8ECSJ": {
+    "mode": "written",
+    "prompt": "Should payment for Q3 activate Pro after the customer schedules a conflicting cancellation?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": "Q3 quotes Pro v4. The user later schedules cancellation while payment remains pending."
+  },
+  "v:01M8W8W2NF20SVMHVRAR2BH52D": {
+    "mode": "written",
+    "prompt": "Give the decision sequence for tenant, entitlement and quota.\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "v:01M8W8W2NSKDFGBJJKYCNKY2AT": {
+    "mode": "written",
+    "prompt": "Specify expiration and concurrency regression checks.\nDescribe the starting state, the exact interleaving and the final observations that decide pass or fail."
+  },
+  "v:01M940509T4YCQNKBFWEZNCWRA": {
+    "mode": "written",
+    "prompt": "The only premium entitlement is a support override that expired at 12:00. Can it authorize an export requested at 12:01?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "l:01M7K34R8HT72NQKQPV4XFC4NV": {
+    "mode": "written",
+    "prompt": "How do two workers compete for the final included export without double consumption?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided.",
+    "material": "Tenant A has one export left. Two workers request it. Support has a scoped temporary override."
+  }
+}

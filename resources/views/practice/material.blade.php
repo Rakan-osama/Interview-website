@@ -4,7 +4,7 @@
 @if (filled($artifact['content'] ?? null))
     <section class="mb-3">
         <h2 class="h6">Exercise material</h2>
-        @if (!empty($inline) && $kind==='Coding' && filled($starter))
+        @if (!empty($inline) && $kind==='Coding' && $card['editMaterial'])
             <p class="small muted">Edit the starter code below.</p>
         @elseif (\App\Support\CodeLanguage::mode($artifact['language'] ?? null, $artifact['content']))
             <x-code-block :language="$artifact['language'] ?? null" label="Exercise material" :code="$artifact['content']" />

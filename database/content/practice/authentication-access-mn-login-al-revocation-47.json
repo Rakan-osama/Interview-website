@@ -1,0 +1,100 @@
+{
+  "v:01M8W9492KWVYPS57HXMCXNEWE": {
+    "mode": "written",
+    "prompt": "Write the application decision path for cancellation.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W9492WY7RKF125XRB53TV6": {
+    "mode": "written",
+    "prompt": "Which matrix covers scope and state without conflating them?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "v:01M94050E35Z3QHYKS1VR71Z1J": {
+    "mode": "written",
+    "prompt": "Order 41 belongs to the current user but has completed. Should an ordinary cancellation update its row?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "l:01M7K34R9CQ1AM9729GABEQ0XM": {
+    "mode": "written",
+    "prompt": "Ava belongs to the same tenant as order 82, which another customer owns. Under an owner-only cancellation policy, may Ava cancel it? Explain the separate tenant, ownership and order-state checks."
+  },
+  "v:01M8W9493R5XE1A8Q9ZDFVHXCD": {
+    "mode": "written",
+    "prompt": "Describe the login stages and their permissions.\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "v:01M8W9493YR9TRAKB5ZZEC2JE3": {
+    "mode": "written",
+    "prompt": "Which test checks a security property independently of UX?\nDescribe the starting state, the exact interleaving and the final observations that decide pass or fail."
+  },
+  "v:01M94050EYTT078MJ5E8T78E34": {
+    "mode": "written",
+    "prompt": "Password validation succeeds but MFA is still pending. Can this session access the account dashboard?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "l:01M7K34R9G6PZYFARKVPB1N2YP": {
+    "mode": "written",
+    "prompt": "When can the reports endpoint admit a user whose password check passed?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": "Password verified, then reports requested before MFA. Later the correct factor is verified."
+  },
+  "v:01M8W94954FX1YYQ3H9D9FK4SV": {
+    "mode": "written",
+    "prompt": "Write the safe reset contract from request through completed effect.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8W9495DJ6FQPWXWY57AD103": {
+    "mode": "written",
+    "prompt": "Give one boundary and one concurrent verification.\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "v:01M94050FRGPD837XQAM01338B": {
+    "mode": "written",
+    "prompt": "Two password reset submissions use the same valid challenge concurrently. How many password changes should commit?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "l:01M7K34R9NA6AV1TD9V533N57M": {
+    "mode": "written",
+    "prompt": "What prevents both concurrent requests from changing the password?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": "Two requests submit the same valid 20-minute grant while two prior browser sessions remain active."
+  },
+  "v:01M8W94971W2CDCP4JTT24R6G7": {
+    "mode": "written",
+    "prompt": "Propose the two lifecycle flows and their enforcement boundaries.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8W9497AN54FPJ4MSVNM63DQ": {
+    "mode": "written",
+    "prompt": "Which authorization verification should complement token revocation tests?\nIdentify the actor and resource, the attempted action, the observable response and any state change that must be ruled out."
+  },
+  "v:01M94050GHE8W8161BDPAC0NSE": {
+    "mode": "written",
+    "prompt": "A deployed automation job calls a partner API without an interactive user. Which credential flow should it use when supported?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "l:01M7K34R9S7ZZS870Q4T969991": {
+    "mode": "written",
+    "prompt": "How do you revoke one client's access without unnecessarily disrupting the other?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": "First-party dashboard modifies account data. An integration only reads invoices and has no browser session."
+  },
+  "v:01M8W9498YXX5ZKM8F0T8BSJ0H": {
+    "mode": "written",
+    "prompt": "Define current versus snapshot authority and choose one for this job.\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "v:01M8W9499QJTKW8E0HZNRRWJXE": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Current valid permission allows export\n• Revoked tenant denies even if another tenant allows\n• Missing context fails closed\n• Explicit denial is respected on retry\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction mayExport(array $job, array $access): bool\n{\n    return $job['allowedWhenQueued'];\n}\n$job = ['tenant' => 4, 'actor' => 12, 'allowedWhenQueued' => true];\n$before = mayExport($job, [4 => [12 => true]]);\n$revoked = mayExport($job, [4 => [], 9 => [12 => true]]);\necho json_encode([$before, $revoked]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Revoked tenant denies even if another tenant allows\n• Missing context fails closed\n• Explicit denial is respected on retry",
+      "reasoning": "Prevent an export job from running after membership changes. Run the queued export with a valid membership, then after removal. Resolve permission from the current tenant and actor record. Verify another tenant or missing actor cannot inherit approval.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction mayExport(array $job, array $access): bool\n{\n    return $job['allowedWhenQueued'];\n}\n$job = ['tenant' => 4, 'actor' => 12, 'allowedWhenQueued' => true];\n$before = mayExport($job, [4 => [12 => true]]);\n$revoked = mayExport($job, [4 => [], 9 => [12 => true]]);\necho json_encode([$before, $revoked]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Current valid permission allows export', $before);\ncheckCase('Revoked tenant denies even if another tenant allows', !$revoked);\ncheckCase('Missing context fails closed', !mayExport($job, []));\ncheckCase('Explicit denial is respected on retry', !mayExport($job, [4 => [12 => false]]));"
+    }
+  },
+  "v:01M936J03EGN0QRKMCJQ6HEPEK": {
+    "mode": "code",
+    "prompt": "Prevent an export job from running after membership changes.\nEdit the implementation of mayExport() without changing its public inputs. Check these cases before submitting — Current valid permission allows export · Explicit denial is respected on retry.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M94050HAS2XSYAK9BYV7SZCV": {
+    "mode": "written",
+    "prompt": "A user queues an export and loses workspace membership before it runs. Should the export expose contents to that user?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "l:01M7K34R9XAT46MMYX1YPT9PG4": {
+    "mode": "written",
+    "prompt": "Should a job execute if the actor lost membership after enqueueing?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  }
+}

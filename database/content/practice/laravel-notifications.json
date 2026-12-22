@@ -1,0 +1,33 @@
+{
+  "v:01M8W4NJ3VN9J0FCJAEHX4EGYR": {
+    "mode": "written",
+    "prompt": "Describe how you would handle a retry after an uncertain outcome.\nDescribe what happens to queued notification work if the triggering operation fails."
+  },
+  "v:01M8W4NJ3YD9HQGNN5S07BJJPD": {
+    "mode": "written",
+    "prompt": "Design an after-commit regression check.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9404XABN83TPCXSVQXCN5XA": {
+    "mode": "written",
+    "prompt": "The provider accepts an email but the job misses its response and retries. What identifier should connect the two delivery attempts?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": ""
+  },
+  "l:01M7K34QMW6FRRRP3Y87J0C7P8": {
+    "mode": "written",
+    "prompt": "What key should attempt 2 use after attempt 1 timed out following provider acceptance?\nDescribe what happens to queued notification work if the triggering operation fails.",
+    "material": "Deliver booking.confirmed/84 twice with the same channel and recipient. Simulate a lost response after acceptance and trace a retry within the retention window."
+  },
+  "v:01M8WET3E15H9PE6BP0Q535ET5": {
+    "mode": "written",
+    "prompt": "Describe how queued delivery honors an opt-out that occurred after dispatch.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8WET3EHEEPGYW89SK5Q60MQ": {
+    "mode": "written",
+    "prompt": "How would you test the race between a preference change and a queued send?\nDescribe the starting state, the exact interleaving and the final observations that decide pass or fail."
+  },
+  "l:01M8WESVR5TCP06VRJ70AFZJ38": {
+    "mode": "written",
+    "prompt": "How do you avoid abandoned checkouts generating receipts and respect channel selections?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": "Test one rolled-back checkout and a committed checkout with email disabled and database receipts enabled. Change the preferences before the worker runs to test the documented delivery policy."
+  }
+}

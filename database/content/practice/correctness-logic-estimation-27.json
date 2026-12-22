@@ -1,0 +1,110 @@
+{
+  "v:01M8W6HWNRWD2SCPEWQW4CD802": {
+    "mode": "written",
+    "prompt": "Write the initialization, maintenance, and exit arguments.\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct."
+  },
+  "v:01M8W6HWNX6Q61SZ82NNSWFNM2": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Qualifying midpoint is retained\n• Duplicated target gives earliest index\n• Upper sentinel works\n• Independent scan agrees over all fixtures\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction lower(array $values, int $target): int\n{\n    $low = 0;\n    $high = count($values);\n    while ($low < $high) {\n        $mid = $low + intdiv($high - $low, 2);\n        if ($values[$mid] < $target) {\n            $low = $mid + 1;\n        } else {\n            $high = $mid - 1;\n        }\n    }\n    return $low;\n}\n$agrees = true;\nforeach ([[], [1], [1, 3, 3, 7], [2, 4, 5, 8, 8]] as $values) {\n    for ($target = 0; $target <= 9; $target++) {\n        $expected = 0;\n        while ($expected < count($values) && $values[$expected] < $target) { $expected++; }\n        $agrees = $agrees && lower($values, $target) === $expected;\n    }\n}\necho lower([1, 3, 7], 3), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Qualifying midpoint is retained\n• Independent scan agrees over all fixtures",
+      "reasoning": "Repair a binary search that throws away its earliest qualifying midpoint. Inspect the failing result when the midpoint is the first qualifying value. Retain the midpoint as the upper boundary. Compare the repair with a simple linear oracle across small sorted lists and targets.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction lower(array $values, int $target): int\n{\n    $low = 0;\n    $high = count($values);\n    while ($low < $high) {\n        $mid = $low + intdiv($high - $low, 2);\n        if ($values[$mid] < $target) {\n            $low = $mid + 1;\n        } else {\n            $high = $mid - 1;\n        }\n    }\n    return $low;\n}\n$agrees = true;\nforeach ([[], [1], [1, 3, 3, 7], [2, 4, 5, 8, 8]] as $values) {\n    for ($target = 0; $target <= 9; $target++) {\n        $expected = 0;\n        while ($expected < count($values) && $values[$expected] < $target) { $expected++; }\n        $agrees = $agrees && lower($values, $target) === $expected;\n    }\n}\necho lower([1, 3, 7], 3), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Qualifying midpoint is retained', lower([1, 3, 7], 3) === 1);\ncheckCase('Duplicated target gives earliest index', lower([1, 4, 4, 9], 4) === 1);\ncheckCase('Upper sentinel works', lower([3, 4], 9) === 2);\ncheckCase('Independent scan agrees over all fixtures', $agrees);"
+    }
+  },
+  "v:01M936HZP7D8293GVW4S17Q45B": {
+    "mode": "code",
+    "prompt": "Repair a binary search that throws away its earliest qualifying midpoint.\nEdit the implementation of lower() without changing its public inputs. Check these cases before submitting — Qualifying midpoint is retained · Independent scan agrees over all fixtures.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404YN7Z94W5C7P53YC73EQ": {
+    "mode": "written",
+    "prompt": "Find the first value >= 4 in [2, 4, 4, 8]. What zero-based index should the regression expect?\nGive concrete fixture rows, the operation and the exact result that would expose a regression."
+  },
+  "l:01M7K34QX34CSZW486RJSGFVZ8": {
+    "mode": "written",
+    "prompt": "Why does high = mid - 1 break lower bound in a half-open search?\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct."
+  },
+  "v:01M8W6HWPKTFH82HHTMWFW74D5": {
+    "mode": "written",
+    "prompt": "Write the ticket identity invariant and enforce it across entry points.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W6HWPSNTWZGGCW1PE0R4AM": {
+    "mode": "written",
+    "prompt": "Which concurrent test verifies the rule directly?\nDescribe the starting state, the exact interleaving and the final observations that decide pass or fail."
+  },
+  "v:01M9404YNYC83F6X18KA5158DR": {
+    "mode": "written",
+    "prompt": "Organizations 1 and 2 each have invoice number 17. Which compound identity distinguishes their records?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "l:01M7K34QX6DAKXJGXR6KP7Z7RX": {
+    "mode": "written",
+    "prompt": "How do you let two organizations issue INV-10 while rejecting a duplicate within one organization?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8W6HWQFS68SBBKJ13KX8381": {
+    "mode": "written",
+    "prompt": "Derive throughput and retention estimates with units.\nState the workload assumption and the measurement you would compare before and after the change."
+  },
+  "v:01M8W6HWQK29GMV61EZ0SBMKEB": {
+    "mode": "written",
+    "prompt": "Propose a load test to check the burst assumption.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9404YPNFBD2GKKTQEM8QESR": {
+    "mode": "written",
+    "prompt": "A service stores 100 events per second for seven days. Ignoring overhead and compression, how many events are retained?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation.",
+    "material": ""
+  },
+  "l:01M7K34QX955P9QZNP6THZRSWA": {
+    "mode": "written",
+    "prompt": "What raw storage and peak payload throughput follow from 250 average events per second, 1,000 peak and 400 bytes per event?\nState the workload assumption and the measurement you would compare before and after the change."
+  },
+  "v:01M8W6HWR8T95STZSGE3S4JGBN": {
+    "mode": "written",
+    "prompt": "Explain the distinction using the two release criteria.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W6HWRDY586J22105139Y96": {
+    "mode": "written",
+    "prompt": "What test exposes uniqueness failures a random sample could miss?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9404YQDDXN9C590BN8FVMST": {
+    "mode": "written",
+    "prompt": "A build passed unit tests. What evidence would separately support the claim that real production users completed the new flow?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch.",
+    "material": ""
+  },
+  "l:01M7K34QXCNRRZ1E0D67QD995J": {
+    "mode": "written",
+    "prompt": "Does observing no duplicates across 10,000 requests establish exactly one confirmed reservation per seat?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": "Two acceptance claims\nA: 99.9% of eligible requests succeed in a month.\nB: at most one active confirmation exists for each seat.\nA load test recorded no duplicates in 10,000 requests."
+  },
+  "v:01M8W6HWS2NR74VVX7W34F23W8": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write a PHPUnit regression for a cached balance exporter. Given setAndCommit($id, $amount) and exportBalance($id): int, warm two accounts, change one balance and verify the next reads. Explain which defect the checks detect.",
+    "material": "",
+    "starter": "<?php\n\nfinal class RegressionTest extends TestCase\n{\n    public function test_export_reads_current_balances(): void\n    {\n        // Arrange, act and assert.\n    }\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\n\nfinal class RegressionTest extends TestCase\n{\n    public function test_export_reads_current_balances(): void\n    {\n        $this->setAndCommit(1, 10);\n        $this->setAndCommit(2, 30);\n        self::assertSame(10, $this->exportBalance(1));\n        self::assertSame(30, $this->exportBalance(2));\n        $this->setAndCommit(1, 15);\n        self::assertSame(15, $this->exportBalance(1));\n        self::assertSame(30, $this->exportBalance(2));\n    }\n}",
+      "direct": "A stale cache returns 10 after the commit. Cross-account cache contamination can change the control value of 30.",
+      "reasoning": "Use a known initial row, commit a new balance, and require the next read to reflect that value under the stated contract. Check unaffected and denied cases as applicable."
+    }
+  },
+  "v:01M8W6HWS7AYFFHMV6VQSYSYXV": {
+    "mode": "written",
+    "prompt": "What should be measured once the candidate passes?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "v:01M9404YR7EP1HS6D5228VDQ8X": {
+    "mode": "written",
+    "prompt": "Two invoices share reference R1. The public contract returns the newest. What test fixture exposes a faster lookup that returns the oldest?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch.",
+    "material": ""
+  },
+  "l:01M7K34QXFHPRXH7110FJQSFQT": {
+    "mode": "written",
+    "prompt": "How should you evaluate a faster invoice filter that keeps the last copy of a reference?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  }
+}

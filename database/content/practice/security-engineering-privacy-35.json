@@ -1,0 +1,105 @@
+{
+  "v:01M8W7K269R7571DQ5HG08F0YA": {
+    "mode": "written",
+    "prompt": "Choose a primitive for each protected asset and justify key ownership.\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct."
+  },
+  "v:01M8W7K26EQKT7S105XZD0MFQ2": {
+    "mode": "written",
+    "prompt": "Give negative tests that verify the chosen properties.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9404Z4YFY8YYVTCC91EWVWT": {
+    "mode": "written",
+    "prompt": "The service needs to verify login passwords without recovering their originals. What property should its stored representation have?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": ""
+  },
+  "l:01M7K34R1TFV490363XE7PXN6Q": {
+    "mode": "written",
+    "prompt": "Which operations require the verifier to hold a secret?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": "Compare login verification, recovery of a private customer reference, a callback shared between two services and verification of a release manifest."
+  },
+  "v:01M8W7K278B1411ZZ6G47WWDD2": {
+    "mode": "written",
+    "prompt": "State the immediate recovery order and the verification.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8W7K27CZC5RFS3J80BS80WT": {
+    "mode": "written",
+    "prompt": "Which evidence should survive without redistributing the token itself?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:01M9404Z5Q36Y1X373VH6SW5VX": {
+    "mode": "written",
+    "prompt": "After revoking a test credential found in build logs, what result should a controlled provider request using that credential show?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch.",
+    "material": ""
+  },
+  "l:01M7K34R1XX0F4YYQKFWTBD337": {
+    "mode": "written",
+    "prompt": "What are the first decisions after finding a billing-export credential in a build log?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": "Synthetic incident. A read-only export credential was visible for two hours. The provider supports independent revocation."
+  },
+  "v:01M8W7K283T0JYFDBX7WY4MQAD": {
+    "mode": "written",
+    "prompt": "Draft the minimum inventory entry for an email field used in case lookup.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W7K288EZPV85MBH1NES1EX": {
+    "mode": "written",
+    "prompt": "Describe how to validate the expiry path end to end.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M9404Z6E05HJTA2DKWVPD8GP": {
+    "mode": "written",
+    "prompt": "A user’s record is deleted from the database. What should a test verify after the documented search cleanup window?\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct.",
+    "material": ""
+  },
+  "l:01M7K34R20A5K6ETVXXYNCDK87": {
+    "mode": "written",
+    "prompt": "Where must you account for email when support needs the search link for 30 days after closure?\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct.",
+    "material": "Data flow: support database ? search index. Telemetry needs aggregate counts only. Backups contain point-in-time copies."
+  },
+  "v:01M8W7K294KB353WJF4SMT8SR6": {
+    "mode": "written",
+    "prompt": "Propose three controls and where each is enforced.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8W7K29AE7QK9GX4587XFQYY": {
+    "mode": "written",
+    "prompt": "Describe a negative test with an expected auditable outcome.\nGive concrete fixture rows, the operation and the exact result that would expose a regression."
+  },
+  "v:01M9404Z77TPSDQ0N655MRVW3D": {
+    "mode": "written",
+    "prompt": "A requester’s support role is removed after export creation and before download. What should the next download request return?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "l:01M7K34R23V6B5XNKWCWDBX7ZJ": {
+    "mode": "written",
+    "prompt": "What happens if a manager's role is revoked while their requested export is running?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": "Request: manager in workspace W. Worker generates a private archive. Download window: 12 hours. Role may be revoked after request."
+  },
+  "v:01M8W7K2A3V4NG2Y5TTADEVRSR": {
+    "mode": "written",
+    "prompt": "Define the outbound boundary for support categorization.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8W7K2A8CWFYXC3JZ79M3A7C": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Exact approved schema\n• Approved data retained\n• Contact and attachment excluded\n• Unrecognized nested fields excluded\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction assistantInput(array $ticket): array\n{\n    return $ticket;\n}\n$ticket = [\n    'category' => 'shipping', 'tags' => ['late', 'tracking'],\n    'contact' => 'customer@example.test',\n    'attachments' => ['SYNTHETIC_PRIVATE_FILE'],\n    'later' => ['reference' => 'SYNTHETIC_FUTURE_REGION'],\n];\n$payload = assistantInput($ticket);\n$bytes = json_encode($payload, JSON_THROW_ON_ERROR);\necho $bytes, PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Exact approved schema\n• Approved data retained\n• Contact and attachment excluded\n• Unrecognized nested fields excluded",
+      "reasoning": "Construct a minimal AI support request from approved tags and issue category. Run the fixture with fake contact and attachment data. Build the provider payload with only the approved fields. Check that a future unknown field never reaches the example request.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction assistantInput(array $ticket): array\n{\n    return $ticket;\n}\n$ticket = [\n    'category' => 'shipping', 'tags' => ['late', 'tracking'],\n    'contact' => 'customer@example.test',\n    'attachments' => ['SYNTHETIC_PRIVATE_FILE'],\n    'later' => ['reference' => 'SYNTHETIC_FUTURE_REGION'],\n];\n$payload = assistantInput($ticket);\n$bytes = json_encode($payload, JSON_THROW_ON_ERROR);\necho $bytes, PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Exact approved schema', array_keys($payload) === [\"category\", \"tags\"]);\ncheckCase('Approved data retained', $payload === [\"category\" => \"shipping\", \"tags\" => [\"late\", \"tracking\"]]);\ncheckCase('Contact and attachment excluded', !str_contains($bytes, \"customer@example.test\") && !str_contains($bytes, \"SYNTHETIC_PRIVATE_FILE\"));\ncheckCase('Unrecognized nested fields excluded', !str_contains($bytes, \"SYNTHETIC_FUTURE_REGION\"));"
+    }
+  },
+  "v:01M936HZV8J2B3E32PDGWWBE6V": {
+    "mode": "code",
+    "prompt": "Construct a minimal AI support request from approved tags and issue category.\nEdit the implementation of assistantInput() without changing its public inputs. Check these cases before submitting — Exact approved schema · Unrecognized nested fields excluded.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404Z7ZGXJT8QXSWK1DDVFQ": {
+    "mode": "written",
+    "prompt": "Support data includes an approved issue category and free text containing personal data. Which fields should an outbound request test expect?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "l:01M7K34R26SGQ3RNNJRZR7TX3T": {
+    "mode": "written",
+    "prompt": "Why is deleting contact and attachments from the known ticket fields insufficient?\nExplain the cause and its observable consequence. Use a concrete counterexample to show why the distinction matters."
+  }
+}

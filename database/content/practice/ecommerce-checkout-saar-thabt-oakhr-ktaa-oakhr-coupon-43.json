@@ -1,0 +1,101 @@
+{
+  "v:01M8W8M8NHZ2YCQTQ5J22ZR6FX": {
+    "mode": "written",
+    "prompt": "Write the transaction sequence for checkout acceptance.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W8M8NWDYGT8GWY38JGAX30": {
+    "mode": "written",
+    "prompt": "Which fixture proves earlier successful writes are rolled back?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9405007CHEGJTG0E9FVN5RP": {
+    "mode": "written",
+    "prompt": "Item B sells out while reserving items A, B, and C in an all-or-nothing checkout. What payment and reservation effects should the test expect?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "l:01M7K34R6KQS9N4C6NYMG6HZMY": {
+    "mode": "written",
+    "prompt": "What should happen when one line of a three-line accepted quote is unavailable?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": "SKU 15 needs one, SKU 21 one, SKU 37 two. Available quantities are four, zero and five."
+  },
+  "v:01M8W8M8QD3G5JJVSFYWN9MN2N": {
+    "mode": "written",
+    "prompt": "List the accepted price data needed for charge and refund.\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8W8M8QQ9PGSPGYWEXDRTJX6": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Charge uses accepted total\n• Further repricing has no effect\n• No discount restores its accepted amount\n• Accepted results still add across lines\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction chargeAmount(array $order, array $catalog): int\n{\n    $total = 0;\n    foreach ($order as $line) {\n        $total += $catalog[$line['sku']] * $line['qty'] - $line['discount'] + $line['tax'];\n    }\n    return $total;\n}\n$line = ['sku' => 'tea', 'unit' => 1000, 'qty' => 2, 'discount' => 150, 'tax' => 200];\n$catalog = ['tea' => 1200];\necho chargeAmount([$line], $catalog), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Charge uses accepted total\n• Further repricing has no effect\n• No discount restores its accepted amount\n• Accepted results still add across lines",
+      "reasoning": "Stop a payment from recalculating its accepted order total using a newer catalog price. Run an accepted quote after the catalog price is raised. Use the unit price already captured in the accepted lines. Check that discount, tax, and quantities still affect the result.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction chargeAmount(array $order, array $catalog): int\n{\n    $total = 0;\n    foreach ($order as $line) {\n        $total += $catalog[$line['sku']] * $line['qty'] - $line['discount'] + $line['tax'];\n    }\n    return $total;\n}\n$line = ['sku' => 'tea', 'unit' => 1000, 'qty' => 2, 'discount' => 150, 'tax' => 200];\n$catalog = ['tea' => 1200];\necho chargeAmount([$line], $catalog), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Charge uses accepted total', chargeAmount([$line], $catalog) === 2050);\ncheckCase('Further repricing has no effect', chargeAmount([$line], [\"tea\" => 4000]) === 2050);\ncheckCase('No discount restores its accepted amount', chargeAmount([array_replace($line, [\"discount\" => 0])], $catalog) === 2200);\ncheckCase('Accepted results still add across lines', chargeAmount([$line, $line], $catalog) === 4100);"
+    }
+  },
+  "v:01M936J00ZP3XJN1DQAEKQ2M3K": {
+    "mode": "code",
+    "prompt": "Stop a payment from recalculating its accepted order total using a newer catalog price.\nEdit the implementation of chargeAmount() without changing its public inputs. Check these cases before submitting — Charge uses accepted total · Accepted results still add across lines.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M940500WKAH6S7AF21S5XJN9": {
+    "mode": "written",
+    "prompt": "The customer accepted 2,000 cents. The live catalog now totals 2,300. What should the existing payment request charge?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "l:01M7K34R6QKM3XQPXCPJ0F4M16": {
+    "mode": "written",
+    "prompt": "How much should payment request after the catalogue unit price rises to 1,200 cents?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "v:01M8W8M8SB3XJZNR1G46BARYRD": {
+    "mode": "written",
+    "prompt": "Write briefly how eligibility, quota and per-customer limits are enforced.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W8M8SQ7987CJJTC21PQ9GB": {
+    "mode": "written",
+    "prompt": "Give a regression where counting redemptions at final payment only is insufficient.\nSpecify a fixed boundary, the values on either side and the observation that distinguishes a pass from a failure."
+  },
+  "v:01M940501H1HYC2PQBJBKXQMZJ": {
+    "mode": "written",
+    "prompt": "The coupon has one use left and customer A retries the same accepted reservation request. How many coupon uses should that operation occupy?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "l:01M7K34R6VXC9AXNQPVND7JX9K": {
+    "mode": "written",
+    "prompt": "How do two eligible accounts compete safely for the last coupon?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": "Limit 100, active uses and holds 99. Two customers request the last slot. One request may retry."
+  },
+  "v:01M8W8M8V74GNEDXXD6828XCMC": {
+    "mode": "written",
+    "prompt": "Describe the decision for both available and unavailable replacement stock.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W8M8VG1DF61X2Y12H3FB5D": {
+    "mode": "written",
+    "prompt": "Which scenario tests that the application does not overbook after an expired hold?\nSpecify a fixed boundary, the values on either side and the observation that distinguishes a pass from a failure."
+  },
+  "v:01M9405028XAEYQPK196ZB3DPX": {
+    "mode": "written",
+    "prompt": "A payment is captured after the reservation expires and the item is out of stock. Should fulfillment start?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "l:01M7K34R6Z2P7V7AE8TK06CVXN": {
+    "mode": "written",
+    "prompt": "How should the handler resolve A's capture after B reserved the last unit?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": "A expires at 15:00, B reserves at 15:01 and A's capture arrives at 15:02."
+  },
+  "v:01M8W8M8WTF5NTJVFKFJ07BWPV": {
+    "mode": "written",
+    "prompt": "Draw the state owners for one paid but blocked order.\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "v:01M8W8M8X3QDDXEGQVW4V7J3F1": {
+    "mode": "written",
+    "prompt": "Which test catches state coupling?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M940502XWV2CCSW1BZVG2K9N": {
+    "mode": "written",
+    "prompt": "Payment is captured but no shipment is created. What two states should the order expose?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "l:01M7K34R72MEEHTY6AF9S0800B": {
+    "mode": "written",
+    "prompt": "Why is a single paid flag insufficient for deciding whether an order can ship?\nExplain the cause and its observable consequence. Use a concrete counterexample to show why the distinction matters.",
+    "material": "The cart is editable. Order pricing is accepted. Payment is captured. Stock is held. A promotion remains reserved until its consume event."
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "v:01M8W8807A28R3CGN99CWFMMPN": {
+    "mode": "written",
+    "prompt": "Describe what happens from the timeout through a second click.\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "v:01M8W8807SWDZMN1JWB9KBH261": {
+    "mode": "written",
+    "prompt": "What effect test would catch a race between callback and user retry?\nDescribe the starting state, the exact interleaving and the final observations that decide pass or fail."
+  },
+  "v:01M9404ZKXGN81RTBRJRYJP4MQ": {
+    "mode": "written",
+    "prompt": "A charge request timed out after sending. Which value should the recovery worker use to query or retry the original operation?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "l:01M7K34R4DQV138S936YB4PTG9": {
+    "mode": "written",
+    "prompt": "What should another Pay click do after the first request timed out?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": "Local p-71 uses provider key pk-71. The response is lost before fulfillment."
+  },
+  "v:01M8W880AAZHM8EMXDAZY0MAKS": {
+    "mode": "written",
+    "prompt": "Write the receive and process sequence for verified payment events.\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8W880B07JAEW5NHV5ZD883D": {
+    "mode": "written",
+    "prompt": "Which four tests cover distinct concerns?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9404ZMKYCDJ94T5X5PGYZJ7": {
+    "mode": "written",
+    "prompt": "A verified payment event names account A, but the stored payment belongs to account B. Should the worker change payment B?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided.",
+    "material": ""
+  },
+  "l:01M7K34R4H8GJG901G5RV5ESKW": {
+    "mode": "written",
+    "prompt": "What needs checking after signature verification?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": "Operation 824 expects acct_test_A and EUR 29.00. A verified event arrives for another account or mismatched currency."
+  },
+  "v:01M8W880DB0JKT21G9YMXDNBEF": {
+    "mode": "written",
+    "prompt": "Explain delivery, business-effect, and downstream replay identities.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8W880DS476XZH8KFT82ZXY1": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• First and second orders dispatch once\n• Original delivery recorded\n• Distinct duplicate outcome marked seen\n• Three distinct deliveries retained\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction processPaid(array &$state, string $event, int $order): void\n{\n    if (isset($state['inbox'][$event])) { return; }\n    $state['inbox'][$event] = true;\n    $state['dispatch'][] = $order;\n}\n$state = ['inbox' => [], 'dispatch' => []];\nprocessPaid($state, 'invoice.paid-17', 71);\nprocessPaid($state, 'invoice.paid-17', 71);\nprocessPaid($state, 'checkout.complete-28', 71);\nprocessPaid($state, 'invoice.paid-19', 73);\necho json_encode($state), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• First and second orders dispatch once",
+      "reasoning": "Prevent two distinct payment events from creating two dispatch requests. Replay a delivery with the same delivery ID and then send a distinct ID for the same order. Track a separate durable-effect identity using the order under this fixture’s one-dispatch policy. Confirm a different order still dispatches.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction processPaid(array &$state, string $event, int $order): void\n{\n    if (isset($state['inbox'][$event])) { return; }\n    $state['inbox'][$event] = true;\n    $state['dispatch'][] = $order;\n}\n$state = ['inbox' => [], 'dispatch' => []];\nprocessPaid($state, 'invoice.paid-17', 71);\nprocessPaid($state, 'invoice.paid-17', 71);\nprocessPaid($state, 'checkout.complete-28', 71);\nprocessPaid($state, 'invoice.paid-19', 73);\necho json_encode($state), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('First and second orders dispatch once', $state[\"dispatch\"] === [71, 73]);\ncheckCase('Original delivery recorded', isset($state[\"inbox\"][\"invoice.paid-17\"]));\ncheckCase('Distinct duplicate outcome marked seen', isset($state[\"inbox\"][\"checkout.complete-28\"]));\ncheckCase('Three distinct deliveries retained', count($state[\"inbox\"]) === 3);"
+    }
+  },
+  "v:01M936HZZ7G5TN6GCZZSA7S9N1": {
+    "mode": "code",
+    "prompt": "Prevent two distinct payment events from creating two dispatch requests.\nEdit the implementation of processPaid() without changing its public inputs. Check these cases before submitting — First and second orders dispatch once · Three distinct deliveries retained.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404ZNBKZAV8NHX3G1RKPSM": {
+    "mode": "written",
+    "prompt": "Two verified events with different IDs both report that payment 42 was captured. How many dispatch jobs may be created for its sole order?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation.",
+    "material": ""
+  },
+  "l:01M7K34R4NPJ7S2V7DSBZ9K2WX": {
+    "mode": "written",
+    "prompt": "A payment provider sends two verified events with different IDs for the same paid order. How could both trigger dispatch? Identify the durable business identity that must stay unique and what to check after replay."
+  },
+  "v:01M8W880ETMBXMTF6S4DXXY5EW": {
+    "mode": "written",
+    "prompt": "Explain the stages to an engineer designing order and accounting status.\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8W880EZCG1H6D7FAY64SY8M": {
+    "mode": "written",
+    "prompt": "Give an acceptance sequence that checks partial capture and later refund.\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M9404ZP57YC5BD4Z32SSBRWK": {
+    "mode": "written",
+    "prompt": "The provider timeline shows authorized but no capture. What status should the application report?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": ""
+  },
+  "l:01M7K34R4SSR98YFD3DAX3W66D": {
+    "mode": "written",
+    "prompt": "An order requires a payment of 100. The provider authorizes 120, captures 100 and later lists fees in settlement. Which verified event permits shipping? Explain how a later refund request affects the event history."
+  },
+  "v:01M8W880FM4EYWBSK1E5MST768": {
+    "mode": "mixed",
+    "language": "sql",
+    "prompt": "Write SQL DDL for refund_requests with a unique key per merchant, action and client key. Store order, amount in cents, currency and outcome. Explain retries for A refund P on order 11 at USD 25, B using P, then A changing to USD 35.",
+    "material": "",
+    "starter": "CREATE TABLE refund_requests (\n    merchant_id BIGINT NOT NULL\n);",
+    "guided": true,
+    "reference": {
+      "code": "CREATE TABLE refund_requests (\n    merchant_id BIGINT NOT NULL,\n    action VARCHAR(32) NOT NULL,\n    client_key VARCHAR(128) NOT NULL,\n    order_id BIGINT NOT NULL,\n    cents BIGINT NOT NULL CHECK (cents > 0),\n    currency CHAR(3) NOT NULL,\n    outcome VARCHAR(32) NOT NULL,\n    PRIMARY KEY (merchant_id, action, client_key)\n);",
+      "direct": "On conflict load the existing request and compare normalized order, cents and currency. Return the stored outcome for an exact retry. B has an independent key. Reject A’s changed 3500 cents as a conflict.",
+      "reasoning": "Use a durable unique actor/action/client-key identifier and a canonical payload fingerprint covering target, amount and currency. Return existing state for valid replays; reject conflicting content."
+    }
+  },
+  "v:01M8W880FSPECYKWRDWN93FYRP": {
+    "mode": "written",
+    "prompt": "Which tests verify provider expiry and concurrent arrival?\nDescribe the starting state, the exact interleaving and the final observations that decide pass or fail."
+  },
+  "v:01M9404ZPX53D6BTX2RW9XVM67": {
+    "mode": "written",
+    "prompt": "A key was used to charge 500 cents. The caller retries it with 700 cents. What should the API do?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": ""
+  },
+  "l:01M7K34R4XEMFCHC5XRWHTP2H1": {
+    "mode": "written",
+    "prompt": "What happens when merchant M1 uses K7 for EUR 15 and later for EUR 19?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": "M1 repeats K7 unchanged, then changes amount. M2 independently submits K7."
+  }
+}

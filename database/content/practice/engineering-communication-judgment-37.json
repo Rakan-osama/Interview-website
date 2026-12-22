@@ -1,0 +1,91 @@
+{
+  "v:01M8W7VGGVQGFKBRVQHQWZG9HX": {
+    "mode": "written",
+    "prompt": "Draft four short ADR fields for this broker decision.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W7VGH76RZYN6NCVPFPZ26V": {
+    "mode": "written",
+    "prompt": "Which experiment distinguishes the proposed choices?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "v:01M93ZGVPR7JK1KPHVWCNVP2YC": {
+    "mode": "written",
+    "prompt": "The proposal claims Redis reduces report latency. What two measurements should you compare at the same load?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision.",
+    "material": ""
+  },
+  "l:01M7K34R2V2E8W4Z47CQNASBST": {
+    "mode": "written",
+    "prompt": "How should the ADR justify keeping status in SQL when Redis was faster in a trial?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail.",
+    "material": "Upload status is needed for 15 minutes. Measured p95 is 18 ms in SQL and 5 ms in Redis. Target is below 50 ms. Only SQL already has operational ownership."
+  },
+  "v:01M8W7VGJ6EWSB6DZXQTFWZF3T": {
+    "mode": "written",
+    "prompt": "Write the blocking feedback as you would send it to a colleague.\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "v:01M8W7VGJB2FMD1W1VJ689N9H7": {
+    "mode": "written",
+    "prompt": "Give a regression check that distinguishes the smallest valid repair from a blanket denial.\nIdentify the actor and resource, the attempted action, the observable response and any state change that must be ruled out."
+  },
+  "v:01M93ZGVQEEK7V6V2SQV62SMRP": {
+    "mode": "written",
+    "prompt": "One change doubles the refund amount. The second gives a variable an unclear name. Which should block merge and why?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided.",
+    "material": ""
+  },
+  "l:01M7K34R2Y2QNK5Z2EPPAXG71J": {
+    "mode": "written",
+    "prompt": "What should the reviewer say about min(request, original_payment) after a prior refund?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8W7VGK4DHWBYKXHT9W9YVFS": {
+    "mode": "written",
+    "prompt": "Write an update for support staff during the rollback.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8W7VGKANQ135SF006SMCCQS": {
+    "mode": "written",
+    "prompt": "Give a follow-up action that turns the uncertainty into prevention or earlier detection.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M93ZGVR4TZV7EGX9BGCWW29K": {
+    "mode": "written",
+    "prompt": "The team suspects a retry duplicated invoices. Name one follow-up test that detects that failure before the next release.\nSpecify the initial state, what is repeated and which stored results or side effects you count after each attempt.",
+    "material": ""
+  },
+  "l:01M7K34R30E0MTDCFPASVQ5V4N": {
+    "mode": "written",
+    "prompt": "How should you rewrite 'the rollback fixed everything' when queue recovery is unconfirmed?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": "13:00 deploy. 13:05 about 12% of exports fail in one region. 13:10 rollback starts. 13:12 failure rate falls. Queue status unconfirmed."
+  },
+  "v:01M8W7VGM404PX8S9EA3BFGBYK": {
+    "mode": "written",
+    "prompt": "Write a concise evidence entry for the retry claim.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8W7VGM94KE6X9R8C9G05EHA": {
+    "mode": "written",
+    "prompt": "How would you communicate a partial result?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "v:01M93ZGVRSVN0X0HV3HTSKZTMS": {
+    "mode": "written",
+    "prompt": "The desktop test passed and the mobile test has not run. What should your completion update say in one sentence?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "l:01M7K34R33ARY4YJ5EHZP3TPW7": {
+    "mode": "written",
+    "prompt": "What evidence is missing before accepting cross-device persistence?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion.",
+    "material": "The issue is marked complete and a successful save screenshot is attached. A second-device reload and an ownership test are absent."
+  },
+  "v:01M8W7VGMZBRT7ADK7G4AXPG2W": {
+    "mode": "written",
+    "prompt": "Draft a decision note with the scope you would release and hold.\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8W7VGN36BRTYTFQGTRHX1R9": {
+    "mode": "written",
+    "prompt": "What observations would permit gradually releasing the second capability?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M93ZGVSDV7J7V87E1SMPYB6W": {
+    "mode": "written",
+    "prompt": "A duplicate-payment path is untested. Which one regression result would justify considering a canary?\nSpecify the initial state, what is repeated and which stored results or side effects you count after each attempt.",
+    "material": ""
+  },
+  "l:01M7K34R36E97N7R10V2AB1TSP": {
+    "mode": "written",
+    "prompt": "How can the team retain the launch date without accepting duplicate-charge risk?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": "Quotes passed staging. Charges have no timeout-retry evidence. Separate feature flags exist."
+  }
+}

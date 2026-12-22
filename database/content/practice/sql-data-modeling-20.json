@@ -1,0 +1,155 @@
+{
+  "v:01M8W5B0Y9SFMM2RJJVSQCK58D": {
+    "mode": "written",
+    "prompt": "Write the availability invariant and where it should be enforced.\nGive a valid row and a conflicting write. Identify the boundary that must reject the conflict."
+  },
+  "v:01M8W5B0YMZKBJ5R48DTCNWX7Z": {
+    "mode": "written",
+    "prompt": "Which existing-data evidence is needed before rollout?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M93Z7FQ5NJ97MC4MCEPKF1AV": {
+    "mode": "code",
+    "prompt": "Add a database invariant that accepts zero stock and rejects negative stock.\nEdit the implementation of put() without changing its public inputs. Check these cases before submitting — Boundary zero is allowed · Negative is rejected without leaving a row.",
+    "language": "php"
+  },
+  "v:01M93ZGTX82ECKMX6X8XCEGPQE": {
+    "mode": "written",
+    "prompt": "Which stock values would prevent safely applying CHECK (quantity >= 0) to the existing table?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "l:01M7K34QPYX6H4HVNKP1E0R4QF": {
+    "mode": "written",
+    "prompt": "Why should a stock column have both NOT NULL and CHECK (quantity >= 0)?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M8W5B104AN9KX46PD0VSQTQT": {
+    "mode": "written",
+    "prompt": "Choose the persisted fields for an issued quote and current account view.\nDistinguish the current source of truth from facts that must remain fixed at the time of a transaction."
+  },
+  "v:01M8W5B10FK9MSJE8H51T5EGY7": {
+    "mode": "written",
+    "prompt": "How would you test both behaviors together?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M93ZGTXZMEE34DPT8YFF7W4P": {
+    "mode": "written",
+    "prompt": "A customer changes their address after an invoice is issued. Which address should reprinting that invoice use?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "v:01M93ZGTY318JAKKGPH2HYT7NP": {
+    "mode": "written",
+    "prompt": "The customer address changes from A to B. Which value should an existing invoice show, and which value should the current customer page show?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "l:01M7K34QQ0C6N19NPBHC8BTAXH": {
+    "mode": "written",
+    "prompt": "Should changing the customer's legal name alter an already issued invoice?\nDistinguish the current source of truth from facts that must remain fixed at the time of a transaction."
+  },
+  "v:01M8W5B15JP20BE2STJQC3J4AT": {
+    "mode": "code",
+    "prompt": "Implement a PDO lookup over customers(id, display_name, created_at). Match a name exactly. Support alphabetical and recently_added modes with stable ID ties. Reject other modes and handle names containing apostrophes.",
+    "language": "php",
+    "starter": "function lookup(PDO $db, string $name, string $sort): array { }",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nfunction lookup(PDO $db, string $name, string $sort): array {\n    $order = match ($sort) {\n        'alphabetical' => 'display_name ASC, id ASC',\n        'recently_added' => 'created_at DESC, id DESC',\n        default => throw new InvalidArgumentException('Unsupported sort'),\n    };\n    $query = $db->prepare(\"SELECT id FROM customers WHERE display_name = :name ORDER BY $order\");\n    $query->execute(['name' => $name]);\n    return $query->fetchAll(PDO::FETCH_COLUMN);\n}",
+      "direct": "Parse the sort as a supported enum. Choose its fixed clause and prepare the statement with a value placeholder for the name. Execute with the display name bound as data.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8W5B15Z86J1CXMJ0NZTB0JW": {
+    "mode": "written",
+    "prompt": "Describe three regression inputs for the lookup.\nGive concrete fixture rows, the operation and the exact result that would expose a regression."
+  },
+  "v:01M93ZGTZJBFDJ9XYSMSJVHCHD": {
+    "mode": "written",
+    "prompt": "The API accepts public sort name. Which part is selected from an allowlist, and which input does a prepared statement bind?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail.",
+    "material": ""
+  },
+  "v:01M93ZGTZPYFFX30TXQRB7B9FX": {
+    "mode": "written",
+    "prompt": "What should happen when the lookup receives sort=internal_notes and a valid product filter?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "l:01M7K34QQ91SXG8AJ447VR0ZRM": {
+    "mode": "written",
+    "prompt": "How do you support two public sort values and a product name containing an apostrophe?\nSeparate user-supplied data from choices that determine the structure of the query."
+  },
+  "v:01M8W5B17HDD983PB0PJ3V60BB": {
+    "mode": "written",
+    "prompt": "Describe the commitment and retry boundaries.\nName the local commit point and the outcome of a failure during the remote operation."
+  },
+  "v:01M8W5B17WRNGDBJN5TNTSRA42": {
+    "mode": "written",
+    "prompt": "Give a regression that detects lost notifications after commit.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M93ZGV0G0NSFRTKQ5064KM5W": {
+    "mode": "written",
+    "prompt": "The database commits an order, then the process stops before sending its confirmation. What persisted record lets a worker recover?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail.",
+    "material": ""
+  },
+  "l:01M7K34QQB059BRVJVM6V4JF8P": {
+    "mode": "written",
+    "prompt": "How does an outbox prevent a confirmation from referring to an order that never committed?\nName the local commit point and the outcome of a failure during the remote operation."
+  },
+  "v:01M8W5B1CPB9XA90W8MSTPXFV8": {
+    "mode": "mixed",
+    "language": "sql",
+    "prompt": "Write SQL foreign keys for draft_preferences.team_id, incidents.team_id and aliases.contact_id referencing teams(id) or contacts(id). Delete disposable preferences with the team, block removal of a team with incidents, and detach aliases when a contact is deleted. Explain the nullability requirement and how you would check each delete.",
+    "material": "",
+    "starter": "ALTER TABLE draft_preferences\n-- Add all three constraints.",
+    "guided": true,
+    "reference": {
+      "code": "ALTER TABLE draft_preferences ADD FOREIGN KEY (team_id)\n    REFERENCES teams(id) ON DELETE CASCADE;\nALTER TABLE incidents ADD FOREIGN KEY (team_id)\n    REFERENCES teams(id) ON DELETE RESTRICT;\nALTER TABLE aliases ADD FOREIGN KEY (contact_id)\n    REFERENCES contacts(id) ON DELETE SET NULL;",
+      "direct": "Make aliases.contact_id nullable and incidents.team_id required. Delete separate parent fixtures and check that the draft disappeared, the incident prevented deletion, and the alias survived with a null link.",
+      "reasoning": "Cascade only disposable owned drafts, retain required evidence and the relevant historical identity, and detach optional nullable assignments with SET NULL."
+    }
+  },
+  "v:01M8W5B1CZGT3FYXENCF83N9F0": {
+    "mode": "written",
+    "prompt": "Write a small deletion-policy integration test plan.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M93ZGV2467QEQDRKFFSCEK8C": {
+    "mode": "written",
+    "prompt": "A failed deletion must preserve attached payment evidence. Which database assertion proves the policy actually held?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch.",
+    "material": ""
+  },
+  "l:01M7K34QQK8EN88BXT6DN9G6Y4": {
+    "mode": "written",
+    "prompt": "Why should payment evidence, draft items and an optional coordinator have different foreign-key policies?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBAR1G5T488FHDTXVMV6G": {
+    "mode": "written",
+    "prompt": "Which price belongs on the original invoice?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBAR4SQ43CTEYMGZYRF3A": {
+    "mode": "written",
+    "prompt": "When is valid time insufficient?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBAR7F5702SWGABHFWPW1": {
+    "mode": "written",
+    "prompt": "Why does the proposed export return 120?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "v:01M9PMBARBRGXAACGK50EP08G7": {
+    "mode": "mixed",
+    "language": "sql",
+    "prompt": "Write SQL to price each orders(id, product_id, placed_at) row at purchase time using prices(product_id, valid_from, valid_to, cents). NULL ends are open. Preserve orders missing a price. Explain a purchase exactly at the June 1 handover.",
+    "material": "",
+    "starter": "SELECT o.id, p.cents FROM orders o\nLEFT JOIN prices p ON p.product_id = o.product_id",
+    "guided": true,
+    "reference": {
+      "code": "SELECT o.id, p.cents FROM orders o\nLEFT JOIN prices p ON p.product_id = o.product_id\n    AND o.placed_at >= p.valid_from\n    AND (o.placed_at < p.valid_to OR p.valid_to IS NULL);",
+      "direct": "Only the new price matches midnight. Keeping time filters in ON retains unpriced orders with NULL cents. This assumes versions do not overlap.",
+      "reasoning": "Use an inclusive start and exclusive end, so the June 1 boundary belongs only to the second interval."
+    }
+  },
+  "v:01M9PMBARFRKHMC7JWWJ2NDVQH": {
+    "mode": "written",
+    "prompt": "How should overlapping price versions be detected?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBARJN8G3HWA6RKNPQN9J": {
+    "mode": "written",
+    "prompt": "What audit record would you keep for a correction?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "l:01M9PMAKSNS4668DTJ4ZT8K0F2": {
+    "mode": "written",
+    "prompt": "Why does a July export show 120 for a product purchased in May, and what does a later correction to 95 change?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail.",
+    "material": "A May order accepted 100. Current list price becomes 120 on June 1.\nIn July a query joins the May order to products.current_price.\nIn August a correction records the historical May list price as 95."
+  }
+}

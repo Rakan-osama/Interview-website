@@ -1,0 +1,701 @@
+{
+  "v:01M8QAYQG1H116HF925CR77279": {
+    "mode": "mixed",
+    "prompt": "Implement twoSum in PHP. Return two distinct original indices that sum to the target, or null. Scan left to right and prefer the earliest previously seen match.\nInclude executable examples for [3, 3] and [3] with target 6. Justify time and space complexity.",
+    "generic": true,
+    "language": "php",
+    "reference": {
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction twoSum(array $values, int $target): ?array\n{\n    $firstIndex = [];\n    foreach ($values as $index => $value) {\n        $other = $target - $value;\n        if (isset($firstIndex[$other])) {\n            return [$firstIndex[$other], $index];\n        }\n        $firstIndex[$value] ??= $index;\n    }\n\n    return null;\n}\n\nforeach ([[[3], 6], [[3, 3], 6], [[2, 2, 7, 4], 9], [[-2, 6, 9], 4]] as [$values, $target]) {\n    echo json_encode(twoSum($values, $target), JSON_THROW_ON_ERROR), PHP_EOL;\n}\n",
+      "direct": "Search previously visited values before adding the current value. This guarantees distinct indices, even when two equal numbers are needed. Store original positions and retain the earliest stored occurrence for deterministic lookup.",
+      "commonMistake": null,
+      "reasoning": "Expected O(n) time and O(n) space. With target 6, [3, 3] yields [0, 1] and [3] yields null."
+    }
+  },
+  "v:01M8W6A1RSW0DS9RSCZGZBXBY3": {
+    "mode": "written",
+    "prompt": "Describe the one-pass algorithm for signed integers with representable complements.\nTrace the earlier values available at each index and explain when an index becomes eligible for a pair."
+  },
+  "v:01M8W6A1RZ3GMVHHF86P9ZYDME": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Single element cannot match itself\n• Equal values can pair at different positions\n• Earliest earlier index retained\n• Unordered input keeps original offsets\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction pair(array $nums, int $target): ?array\n{\n    $seen = [];\n    foreach ($nums as $index => $value) {\n        $seen[$value] ??= $index;\n        $needed = $target - $value;\n        if (isset($seen[$needed])) {\n            return [$seen[$needed], $index];\n        }\n    }\n    return null;\n}\necho json_encode(pair([3], 6)), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Single element cannot match itself\n• Equal values can pair at different positions",
+      "reasoning": "Repair Two Sum so one element cannot be used twice. Run a one-element target match and a two-duplicate match. Move insertion below the complement check and retain the earliest stored index. Check valid unordered values, no match, and duplicates.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction pair(array $nums, int $target): ?array\n{\n    $seen = [];\n    foreach ($nums as $index => $value) {\n        $seen[$value] ??= $index;\n        $needed = $target - $value;\n        if (isset($seen[$needed])) {\n            return [$seen[$needed], $index];\n        }\n    }\n    return null;\n}\necho json_encode(pair([3], 6)), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Single element cannot match itself', pair([3], 6) === null);\ncheckCase('Equal values can pair at different positions', pair([3, 3], 6) === [0, 1]);\ncheckCase('Earliest earlier index retained', pair([4, 4, 2], 6) === [0, 2]);\ncheckCase('Unordered input keeps original offsets', pair([9, 1, -2], 7) === [0, 2]);"
+    }
+  },
+  "v:01M936HZEWGVC7110R8X8ZPBND": {
+    "mode": "code",
+    "prompt": "Repair Two Sum so one element cannot be used twice.\nEdit the implementation of pair() without changing its public inputs. Check these cases before submitting — Single element cannot match itself · Unordered input keeps original offsets.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M93Z7FXZAH81WJ8SH4XFQA87": {
+    "mode": "written",
+    "prompt": "For target 6, what should Two Sum return for [3] and [3, 3]?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "l:01M7K34QTGMR602TP5Y1Z6GX8Q": {
+    "mode": "written",
+    "prompt": "How can a one-element input produce an invalid pair in an implementation that inserts first?\nTrace the earlier values available at each index and explain when an index becomes eligible for a pair."
+  },
+  "v:01M8QAYQJREY49NATZMTEYMKZ3": {
+    "mode": "mixed",
+    "prompt": "Implement firstUniqueByte in PHP. Return the zero-based offset of the first nonrepeating ASCII byte, or -1 if none exists.\nInclude executable examples for \"swiss\" and \"aabb\". Justify time and space complexity.",
+    "generic": true,
+    "language": "php",
+    "reference": {
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction firstUniqueByte(string $text): int\n{\n    $counts = count_chars($text, 1);\n    for ($index = 0, $length = strlen($text); $index < $length; $index++) {\n        if ($counts[ord($text[$index])] === 1) {\n            return $index;\n        }\n    }\n\n    return -1;\n}\n\nforeach (['swiss', 'aabb', '', 'x'] as $input) {\n    echo firstUniqueByte($input), PHP_EOL;\n}\n",
+      "direct": "Count occurrences by byte, then scan the original string to preserve first appearance. ord yields the numeric byte value, while the function's requested result is an offset. Unicode character or grapheme indexing needs a different contract.",
+      "commonMistake": null,
+      "reasoning": "Two passes take O(n) time with O(1) space for the fixed alphabet. The offsets are 1 and -1."
+    }
+  },
+  "v:01M8W6A1SPCSQEYTNNPN9T9ZAK": {
+    "mode": "written",
+    "prompt": "Give the two passes and expected complexity.\nGive the byte value and original offset separately. Explain how later occurrences affect the choice."
+  },
+  "v:01M8W6A1SVX6ZA51AH2HMYEA39": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Swiss has first unique byte at index one\n• No unique result\n• Empty input\n• First byte wins in original order\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction firstUniqueByte(string $text): int\n{\n    $counts = count_chars($text, 1);\n    for ($index = 0; $index < strlen($text); $index++) {\n        $byte = ord($text[$index]);\n        if ($counts[$byte] === 1) {\n            return $byte;\n        }\n    }\n    return -1;\n}\necho firstUniqueByte('swiss'), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Swiss has first unique byte at index one\n• First byte wins in original order",
+      "reasoning": "Keep the original offset when choosing the first unique byte. Run the starter on `swiss`. Return the loop index for the first byte with frequency one. Verify the no-unique and empty cases use -1.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction firstUniqueByte(string $text): int\n{\n    $counts = count_chars($text, 1);\n    for ($index = 0; $index < strlen($text); $index++) {\n        $byte = ord($text[$index]);\n        if ($counts[$byte] === 1) {\n            return $byte;\n        }\n    }\n    return -1;\n}\necho firstUniqueByte('swiss'), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Swiss has first unique byte at index one', firstUniqueByte(\"swiss\") === 1);\ncheckCase('No unique result', firstUniqueByte(\"aabb\") === -1);\ncheckCase('Empty input', firstUniqueByte(\"\") === -1);\ncheckCase('First byte wins in original order', firstUniqueByte(\"zabbx\") === 0);"
+    }
+  },
+  "v:01M936HZF9YQ3WG5WTQBQSWB6M": {
+    "mode": "code",
+    "prompt": "Keep the original offset when choosing the first unique byte.\nEdit the implementation of firstUniqueByte() without changing its public inputs. Check these cases before submitting — Swiss has first unique byte at index one · First byte wins in original order.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M93Z7FZ8CR9ZS3R3B8A5G36V": {
+    "mode": "written",
+    "prompt": "The first unique ASCII byte in \"aabbc\" is c. What zero-based offset should the function return?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "l:01M7K34QTKHVYEXJ1VFX83DKJ9": {
+    "mode": "written",
+    "prompt": "For swiss, why is returning ord(w) incorrect?\nGive the byte value and original offset separately. Explain how later occurrences affect the choice."
+  },
+  "v:01M8QAYQNFFWB8Z50SKR7C698C": {
+    "mode": "mixed",
+    "prompt": "Implement balanced in PHP. Accept only properly nested pairs from ()[]{}. Empty input is valid.\nInclude executable examples for \"([])\" and \"([)]\". Justify time and space complexity.",
+    "generic": true,
+    "language": "php",
+    "reference": {
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction balanced(string $text): bool\n{\n    $pairs = [')' => '(', ']' => '[', '}' => '{'];\n    $stack = [];\n    foreach (str_split($text) as $token) {\n        if (isset($pairs[$token])) {\n            if (array_pop($stack) !== $pairs[$token]) {\n                return false;\n            }\n        } elseif (in_array($token, $pairs, true)) {\n            $stack[] = $token;\n        } else {\n            return false;\n        }\n    }\n\n    return $stack === [];\n}\n\necho json_encode(array_map('balanced', ['([', '([{}])', '([)]', ']', '', '(x)']), JSON_THROW_ON_ERROR), PHP_EOL;\n",
+      "direct": "A bracket stack stores unmatched openers. Each closer must match the top, and acceptance also requires an empty stack at the end. This exercise rejects all non-bracket characters.",
+      "commonMistake": null,
+      "reasoning": "O(n) time and O(n) stack space. The first is valid. The second closes the wrong pair."
+    }
+  },
+  "v:01M8W6A1TP4CZDA50CHSHPJ355": {
+    "mode": "written",
+    "prompt": "Describe the parser invariant after each processed prefix.\nShow the pending opening brackets after each relevant character and the condition at the end."
+  },
+  "v:01M8W6A1TWMYCBSSHGSG3G04ES": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Incomplete input fails\n• Nested valid pairs pass\n• Mismatched type fails\n• Unexpected closer fails\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction balanced(string $text): bool\n{\n    $pairs = [')' => '(', ']' => '[', '}' => '{'];\n    $stack = [];\n    foreach (str_split($text) as $token) {\n        if (isset($pairs[$token])) {\n            if (array_pop($stack) !== $pairs[$token]) { return false; }\n        } else {\n            $stack[] = $token;\n        }\n    }\n    return true;\n}\necho balanced('([') ? 'balanced' : 'unbalanced', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Incomplete input fails",
+      "reasoning": "Reject an incomplete bracket sequence after scanning all its input. Run the starter with `([` and `([])`. Require the stack to be empty at the end. Check a wrong closing type and a closer with no opener.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction balanced(string $text): bool\n{\n    $pairs = [')' => '(', ']' => '[', '}' => '{'];\n    $stack = [];\n    foreach (str_split($text) as $token) {\n        if (isset($pairs[$token])) {\n            if (array_pop($stack) !== $pairs[$token]) { return false; }\n        } else {\n            $stack[] = $token;\n        }\n    }\n    return true;\n}\necho balanced('([') ? 'balanced' : 'unbalanced', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Incomplete input fails', !balanced(\"([\"));\ncheckCase('Nested valid pairs pass', balanced(\"([]{})\"));\ncheckCase('Mismatched type fails', !balanced(\"([)]\"));\ncheckCase('Unexpected closer fails', !balanced(\"]\") && balanced(\"\"));"
+    }
+  },
+  "v:01M936HZFP4Z7B93Z0QQDS79KR": {
+    "mode": "code",
+    "prompt": "Reject an incomplete bracket sequence after scanning all its input.\nEdit the implementation of balanced() without changing its public inputs. Check these cases before submitting — Incomplete input fails · Unexpected closer fails.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M93Z7G0TC7CH6HM2807XSVZ8": {
+    "mode": "written",
+    "prompt": "Which of \"([])\", \"([)]\" and \"([\" is balanced? Name the first failure for each rejected input.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "l:01M7K34QTQ2YRBQCNYPD9DF0RW": {
+    "mode": "written",
+    "prompt": "Why must a bracket parser check the stack after scanning the whole string?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8QAYQR4YSENDE6RQ39CARQG": {
+    "mode": "mixed",
+    "prompt": "Implement longestUnique in PHP. Return the length of the longest contiguous sequence of distinct ASCII bytes.\nInclude executable examples for \"abba\" and \"\". Justify time and space complexity.",
+    "generic": true,
+    "language": "php",
+    "reference": {
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction longestUnique(string $input): int\n{\n    $left = $best = 0;\n    $last = [];\n    for ($right = 0, $length = strlen($input); $right < $length; $right++) {\n        $byte = $input[$right];\n        if (isset($last[$byte])) {\n            $left = max($left, $last[$byte] + 1);\n        }\n        $last[$byte] = $right;\n        $best = max($best, $right - $left + 1);\n    }\n\n    return $best;\n}\n\necho json_encode(array_map('longestUnique', ['abba', 'abcabcbb', '', 'bbbb']), JSON_THROW_ON_ERROR), PHP_EOL;\n",
+      "direct": "Maintain a window of distinct bytes and the last position of each byte. The left boundary must never move backwards when a byte repeats outside the current window. The implementation operates on bytes.",
+      "commonMistake": null,
+      "reasoning": "O(n) time with bounded alphabet storage. The longest lengths are 2 and 0."
+    }
+  },
+  "v:01M8W6A1VKTFZJQJXMNVNQ5NB4": {
+    "mode": "written",
+    "prompt": "State what the left pointer and last-position map represent.\nTrace the window boundaries across a repeated character and show how the maximum is updated."
+  },
+  "v:01M8W6A1VS1SAX0A0G729QAWH8": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Old occurrence cannot reopen the window\n• Middle window counted\n• Unique whole input counted\n• Empty input gives zero\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction longestUnique(string $input): int\n{\n    $left = $best = 0;\n    $last = [];\n    for ($right = 0; $right < strlen($input); $right++) {\n        $byte = $input[$right];\n        if (isset($last[$byte])) { $left = $last[$byte] + 1; }\n        $last[$byte] = $right;\n        $best = max($best, $right - $left + 1);\n    }\n    return $best;\n}\necho longestUnique('abba'), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Old occurrence cannot reopen the window",
+      "reasoning": "Repair the longest unique substring calculation for `abba`. Trace the window at each byte of `abba`. Prevent the last a from moving the left edge backwards. Check empty input and input whose winning window starts in the middle.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction longestUnique(string $input): int\n{\n    $left = $best = 0;\n    $last = [];\n    for ($right = 0; $right < strlen($input); $right++) {\n        $byte = $input[$right];\n        if (isset($last[$byte])) { $left = $last[$byte] + 1; }\n        $last[$byte] = $right;\n        $best = max($best, $right - $left + 1);\n    }\n    return $best;\n}\necho longestUnique('abba'), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Old occurrence cannot reopen the window', longestUnique(\"abba\") === 2);\ncheckCase('Middle window counted', longestUnique(\"pwwkew\") === 3);\ncheckCase('Unique whole input counted', longestUnique(\"abcd\") === 4);\ncheckCase('Empty input gives zero', longestUnique(\"\") === 0);"
+    }
+  },
+  "v:01M936HZG3M6F3M1870MD55V72": {
+    "mode": "code",
+    "prompt": "Repair the longest unique substring calculation for `abba`.\nEdit the implementation of longestUnique() without changing its public inputs. Check these cases before submitting — Old occurrence cannot reopen the window · Empty input gives zero.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M93Z7G2DXR4MX4EY4Z1MQK6K": {
+    "mode": "written",
+    "prompt": "What is the longest no-repeat substring length for \"abba\"? Name one valid longest substring.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "l:01M7K34QTWHENM6R813QBJR326": {
+    "mode": "written",
+    "prompt": "Why does the final a in abba need to keep the existing left boundary?\nTrace the window boundaries across a repeated character and show how the maximum is updated."
+  },
+  "v:01M8QAYQTWH38B85N2A59JWP4M": {
+    "mode": "mixed",
+    "prompt": "Implement lowerBound in PHP. Return the first index whose value is at least the target in a sorted integer list, or the length if all values are smaller. Do not scan linearly.\nInclude executable examples for [1,4,4,9] with targets 4 and 10. Justify time and space complexity.",
+    "generic": true,
+    "language": "php",
+    "reference": {
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction lowerBound(array $values, int $target): int\n{\n    $low = 0;\n    $high = count($values);\n    while ($low < $high) {\n        $mid = $low + intdiv($high - $low, 2);\n        if ($values[$mid] < $target) {\n            $low = $mid + 1;\n        } else {\n            $high = $mid;\n        }\n    }\n\n    return $low;\n}\n\n$values = [1, 4, 4, 9];\necho json_encode([lowerBound($values, 4), lowerBound($values, 0), lowerBound($values, 10), lowerBound([], 2)], JSON_THROW_ON_ERROR), PHP_EOL;\n",
+      "direct": "Lower bound is the first position whose value is greater than or equal to the target. If there is no such value, it is the list length. Equality shrinks the upper side, keeping the first equal position in play.",
+      "commonMistake": null,
+      "reasoning": "O(log n) time with O(1) auxiliary space. The insertion indices are 1 and 4."
+    }
+  },
+  "v:01M8W6A1WD1GRGKNQW3J56DEYK": {
+    "mode": "written",
+    "prompt": "Describe why keeping mid in the upper side is correct on equality.\nList the candidate interval after each comparison and account for equal elements."
+  },
+  "v:01M8W6A1WJM3PAANQD8H7X3GQV": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• First equal member chosen\n• Between values gives insertion point\n• Beyond all values returns length\n• Empty list insertion point is zero\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction lowerBound(array $values, int $target): int\n{\n    $low = 0;\n    $high = count($values);\n    while ($low < $high) {\n        $mid = $low + intdiv($high - $low, 2);\n        if ($values[$mid] <= $target) {\n            $low = $mid + 1;\n        } else {\n            $high = $mid;\n        }\n    }\n    return $low;\n}\necho lowerBound([1, 4, 4, 9], 4), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• First equal member chosen",
+      "reasoning": "Fix lower bound so equal values do not force insertion after duplicates. Run the starter with [1,4,4,9] and target 4. Classify equality on the qualifying side of the binary-search decision. Verify empty input and targets between or beyond values.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction lowerBound(array $values, int $target): int\n{\n    $low = 0;\n    $high = count($values);\n    while ($low < $high) {\n        $mid = $low + intdiv($high - $low, 2);\n        if ($values[$mid] <= $target) {\n            $low = $mid + 1;\n        } else {\n            $high = $mid;\n        }\n    }\n    return $low;\n}\necho lowerBound([1, 4, 4, 9], 4), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('First equal member chosen', lowerBound([1, 4, 4, 9], 4) === 1);\ncheckCase('Between values gives insertion point', lowerBound([1, 4, 9], 2) === 1);\ncheckCase('Beyond all values returns length', lowerBound([1, 4, 9], 10) === 3);\ncheckCase('Empty list insertion point is zero', lowerBound([], 10) === 0);"
+    }
+  },
+  "v:01M936HZGJCCPCYPY1A0H28KR3": {
+    "mode": "code",
+    "prompt": "Fix lower bound so equal values do not force insertion after duplicates.\nEdit the implementation of lowerBound() without changing its public inputs. Check these cases before submitting — First equal member chosen · Empty list insertion point is zero.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M93Z7G3T50GJD2TSZDRGKZJ2": {
+    "mode": "written",
+    "prompt": "In [1, 3, 3, 7], what zero-based lower-bound index should the implementation return for 3 and for 9?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "l:01M7K34QV0N1FFREZYT63E3M2Q": {
+    "mode": "written",
+    "prompt": "Where should a lower bound for 4 in [1, 4, 4, 9] point?\nList the candidate interval after each comparison and account for equal elements."
+  },
+  "v:01M8QAYQXMGCA8GPQ8W776RHT2": {
+    "mode": "mixed",
+    "prompt": "Implement mergeIntervals in PHP. Merge unsorted closed intervals into disjoint intervals ordered by start. Touching endpoints overlap.\nInclude executable examples for [[3,5],[1,3]] and []. Justify time and space complexity.",
+    "generic": true,
+    "language": "php",
+    "reference": {
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction mergeIntervals(array $items): array\n{\n    usort($items, static fn (array $a, array $b): int => $a[0] <=> $b[0]);\n    $result = [];\n    foreach ($items as [$start, $end]) {\n        if ($start > $end) {\n            throw new InvalidArgumentException('Invalid interval');\n        }\n        $last = array_key_last($result);\n        if ($last !== null && $start <= $result[$last][1]) {\n            $result[$last][1] = max($result[$last][1], $end);\n        } else {\n            $result[] = [$start, $end];\n        }\n    }\n\n    return $result;\n}\n\nforeach ([[[1, 8], [2, 3], [7, 9]], [[7, 8], [1, 3], [3, 5]], []] as $items) {\n    echo json_encode(mergeIntervals($items), JSON_THROW_ON_ERROR), PHP_EOL;\n}\n",
+      "direct": "Sort closed intervals by starting point. If the next interval overlaps the accumulated interval, extend the end to the maximum endpoint. A nested interval must never shorten the accumulated range.",
+      "commonMistake": null,
+      "reasoning": "Sorting dominates at O(n log n) time. Allow O(n) space for results. Expect [[1,5]] and []."
+    }
+  },
+  "v:01M8W6A1XN6NBKT1P6RSFQZBKV": {
+    "mode": "written",
+    "prompt": "State the sweep invariant after processing an interval.\nShow which endpoints are retained after each merge and how touching intervals are treated."
+  },
+  "v:01M8W6A1XTDJD20RA0QS3XKB4C": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Nested range cannot shorten the union\n• Touching closed ranges overlap\n• Disjoint ranges remain separate\n• Empty input works\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction intervals(array $items): array\n{\n    usort($items, fn (array $a, array $b) => $a[0] <=> $b[0]);\n    $merged = [];\n    foreach ($items as [$start, $end]) {\n        $last = count($merged) - 1;\n        if ($last >= 0 && $start <= $merged[$last][1]) {\n            $merged[$last][1] = $end;\n        } else {\n            $merged[] = [$start, $end];\n        }\n    }\n    return $merged;\n}\necho json_encode(intervals([[1, 8], [2, 3], [7, 9]])), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Nested range cannot shorten the union",
+      "reasoning": "Keep an enclosing interval when a smaller one is nested inside it. Run the starter against [1,8], [2,3], and [7,9]. When absorbing an overlap, preserve the greatest end seen. Check disjoint intervals, touching endpoints, and empty input.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction intervals(array $items): array\n{\n    usort($items, fn (array $a, array $b) => $a[0] <=> $b[0]);\n    $merged = [];\n    foreach ($items as [$start, $end]) {\n        $last = count($merged) - 1;\n        if ($last >= 0 && $start <= $merged[$last][1]) {\n            $merged[$last][1] = $end;\n        } else {\n            $merged[] = [$start, $end];\n        }\n    }\n    return $merged;\n}\necho json_encode(intervals([[1, 8], [2, 3], [7, 9]])), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Nested range cannot shorten the union', intervals([[1, 8], [2, 3], [7, 9]]) === [[1, 9]]);\ncheckCase('Touching closed ranges overlap', intervals([[5, 8], [2, 5]]) === [[2, 8]]);\ncheckCase('Disjoint ranges remain separate', intervals([[6, 7], [1, 2]]) === [[1, 2], [6, 7]]);\ncheckCase('Empty input works', intervals([]) === []);"
+    }
+  },
+  "v:01M936HZGZ2CQW90RE6G9AA5SK": {
+    "mode": "code",
+    "prompt": "Keep an enclosing interval when a smaller one is nested inside it.\nEdit the implementation of intervals() without changing its public inputs. Check these cases before submitting — Nested range cannot shorten the union · Empty input works.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M93Z7G520XAGD0KNJ30EXTKR": {
+    "mode": "written",
+    "prompt": "Merge the closed intervals [1, 9], [2, 3] and [8, 11]. What should the final interval be?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "l:01M7K34QV3B1VY0RMFH680VZP8": {
+    "mode": "written",
+    "prompt": "Why does replacing the current end with the next interval's end lose coverage?\nShow which endpoints are retained after each merge and how touching intervals are treated."
+  },
+  "v:01M8QAYR0BREW45KW1QVWT4001": {
+    "mode": "mixed",
+    "prompt": "Implement countTargetSubarrays in PHP. Count nonempty contiguous subarrays whose sum equals k. Negative numbers are allowed.\nInclude executable examples for [1,-1,1] and [0,0] with k = 0. Justify time and space complexity.",
+    "generic": true,
+    "language": "php",
+    "reference": {
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction countTargetSubarrays(array $values, int $target): int\n{\n    $prefixes = [0 => 1];\n    $running = $total = 0;\n    foreach ($values as $value) {\n        $running += $value;\n        $total += $prefixes[$running - $target] ?? 0;\n        $prefixes[$running] = ($prefixes[$running] ?? 0) + 1;\n    }\n\n    return $total;\n}\n\nforeach ([[[1, -1, 1], 1], [[0, 0], 0], [[2, 4], 1], [[], 0]] as [$items, $target]) {\n    echo countTargetSubarrays($items, $target), PHP_EOL;\n}\n",
+      "direct": "Two prefix sums delimit a subarray. Match the current total against previously observed totals equal to current minus target. Seed the prefix multiset with zero so subarrays starting at index zero are counted.",
+      "commonMistake": null,
+      "reasoning": "Expected O(n) time and O(n) storage. The counts are 2 and 3. Repeated prefix sums contribute multiple ranges."
+    }
+  },
+  "v:01M8W6A1YNAJVK7QQ81ZKW1Z2Q": {
+    "mode": "written",
+    "prompt": "Derive the required earlier sum when current sum is S.\nTrace the running sum and the number of earlier positions that form a qualifying range."
+  },
+  "v:01M8W6A1YTCBVZ1XT3A7ADDVPB": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Subarray starting at zero is counted\n• Negative values and multiple paths\n• Repeated zero prefixes carry frequencies\n• No empty subarray counted\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction counts(array $values, int $target): int\n{\n    $prefixes = [];\n    $running = $total = 0;\n    foreach ($values as $value) {\n        $running += $value;\n        $total += $prefixes[$running - $target] ?? 0;\n        $prefixes[$running] = ($prefixes[$running] ?? 0) + 1;\n    }\n    return $total;\n}\necho counts([1, -1, 1], 1), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Subarray starting at zero is counted\n• Negative values and multiple paths\n• Repeated zero prefixes carry frequencies",
+      "reasoning": "Count target-sum subarrays that start at the first element as well as those later in the list. Run [3] and [1,-1,1] against target 3 and target 1 respectively. Seed the prefix frequency map with one zero-sum prefix. Check repeated zeros and negative input.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction counts(array $values, int $target): int\n{\n    $prefixes = [];\n    $running = $total = 0;\n    foreach ($values as $value) {\n        $running += $value;\n        $total += $prefixes[$running - $target] ?? 0;\n        $prefixes[$running] = ($prefixes[$running] ?? 0) + 1;\n    }\n    return $total;\n}\necho counts([1, -1, 1], 1), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Subarray starting at zero is counted', counts([3], 3) === 1);\ncheckCase('Negative values and multiple paths', counts([1, -1, 1], 1) === 3);\ncheckCase('Repeated zero prefixes carry frequencies', counts([0, 0], 0) === 3);\ncheckCase('No empty subarray counted', counts([], 0) === 0);"
+    }
+  },
+  "v:01M936HZHDBEZDF27ZZ68XD8Q9": {
+    "mode": "code",
+    "prompt": "Count target-sum subarrays that start at the first element as well as those later in the list.\nEdit the implementation of counts() without changing its public inputs. Check these cases before submitting — Subarray starting at zero is counted · No empty subarray counted.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M93Z7G6BDD8M7A12C9130DB7": {
+    "mode": "written",
+    "prompt": "How many contiguous subarrays of [0, 0] sum to 0? List them by index range.\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "l:01M7K34QV6P2XYM51YGSRWH859": {
+    "mode": "written",
+    "prompt": "Why initialize the zero prefix with one occurrence?\nTrace the running sum and the number of earlier positions that form a qualifying range."
+  },
+  "v:01M8QAYR32T483ZAHTWES8DBGT": {
+    "mode": "mixed",
+    "prompt": "Implement shortestPath in PHP. Return the minimum number of edges from source to target in a directed unweighted adjacency list. Return -1 if unreachable. Missing keys have no outgoing edges.\nInclude executable examples for A → B → C with C → A absent, for A to C and C to A. Justify time and space complexity.",
+    "generic": true,
+    "language": "php",
+    "reference": {
+      "code": "<?php\nfunction shortestPath(array $graph, string $source, string $target): int {\n    $queue = new SplQueue();\n    $queue->enqueue([$source, 0]);\n    $seen = [$source => true];\n    while (!$queue->isEmpty()) {\n        [$vertex, $distance] = $queue->dequeue();\n        if ($vertex === $target) { return $distance; }\n        foreach ($graph[$vertex] ?? [] as $next) {\n            if (!isset($seen[$next])) {\n                $seen[$next] = true;\n                $queue->enqueue([$next, $distance + 1]);\n            }\n        }\n    }\n    return -1;\n}\n\n$graph = ['A' => ['B', 'C'], 'B' => ['A', 'D'], 'C' => ['D']];\nforeach (['D' => 2, 'A' => 0, 'X' => -1] as $end => $expected) {\n    $distance = shortestPath($graph, 'A', $end);\n    if ($distance !== $expected) throw new RuntimeException('Unexpected distance');\n    echo $end, ' ', $distance, PHP_EOL;\n}",
+      "direct": "Visit each vertex once in increasing distance order. Mark it when queued to avoid cycles and duplicate visits. The distances are 2 and -1. Time is O(V + E), extra space O(V).",
+      "commonMistake": null
+    }
+  },
+  "v:01M8W6A1ZNY4EEA7613WH9SK09": {
+    "mode": "written",
+    "prompt": "Explain why first discovery establishes shortest distance.\nList the frontier in processing order and indicate when a vertex can first be reached."
+  },
+  "v:01M8W6A1ZTV4SXEBF33BG9DKJW": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Shortest route chosen\n• Start equals end\n• Unreachable target returns null\n• Edges remain directed\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction path(array $graph, string $start, string $end): ?array\n{\n    $frontier = new SplQueue();\n    $frontier->enqueue($start);\n    $parent = [$start => null];\n    while (!$frontier->isEmpty()) {\n        $node = $frontier->pop();\n        if ($node === $end) {\n            $answer = [];\n            for ($at = $node; $at !== null; $at = $parent[$at]) { $answer[] = $at; }\n            return array_reverse($answer);\n        }\n        foreach ($graph[$node] ?? [] as $neighbor) {\n            if (array_key_exists($neighbor, $parent)) { continue; }\n            $parent[$neighbor] = $node;\n            $frontier->enqueue($neighbor);\n        }\n    }\n    return null;\n}\n$graph = ['A' => ['B', 'C'], 'B' => ['E'], 'C' => ['D'], 'D' => ['A', 'E']];\necho json_encode(path($graph, 'A', 'E')), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Shortest route chosen",
+      "reasoning": "Find a shortest path even when the last enqueued branch leads to a longer route. Run the graph with a short B branch and longer C branch. Replace removal from the tail with FIFO removal. Check direction, unreachable target, and start equal to end.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction path(array $graph, string $start, string $end): ?array\n{\n    $frontier = new SplQueue();\n    $frontier->enqueue($start);\n    $parent = [$start => null];\n    while (!$frontier->isEmpty()) {\n        $node = $frontier->pop();\n        if ($node === $end) {\n            $answer = [];\n            for ($at = $node; $at !== null; $at = $parent[$at]) { $answer[] = $at; }\n            return array_reverse($answer);\n        }\n        foreach ($graph[$node] ?? [] as $neighbor) {\n            if (array_key_exists($neighbor, $parent)) { continue; }\n            $parent[$neighbor] = $node;\n            $frontier->enqueue($neighbor);\n        }\n    }\n    return null;\n}\n$graph = ['A' => ['B', 'C'], 'B' => ['E'], 'C' => ['D'], 'D' => ['A', 'E']];\necho json_encode(path($graph, 'A', 'E')), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Shortest route chosen', path($graph, \"A\", \"E\") === [\"A\", \"B\", \"E\"]);\ncheckCase('Start equals end', path($graph, \"C\", \"C\") === [\"C\"]);\ncheckCase('Unreachable target returns null', path($graph, \"A\", \"Z\") === null);\ncheckCase('Edges remain directed', path($graph, \"E\", \"A\") === null);"
+    }
+  },
+  "v:01M936HZJFTRHEPQS7GPX95HBK": {
+    "mode": "code",
+    "prompt": "Find a shortest path even when the last enqueued branch leads to a longer route.\nEdit the implementation of path() without changing its public inputs. Check these cases before submitting — Shortest route chosen · Edges remain directed.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M93Z7G7N30GA2BSF4MYD4VD1": {
+    "mode": "written",
+    "prompt": "The graph has routes A → B → D and A → C → E → D. What path length in edges should the unweighted shortest-path test expect?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch.",
+    "material": ""
+  },
+  "l:01M7K34QVBEYCKKMNPPZYF5C7N": {
+    "mode": "written",
+    "prompt": "Why can popping the most recently enqueued node break the shortest-path guarantee?\nList the frontier in processing order and indicate when a vertex can first be reached."
+  },
+  "v:01M8QAYR5T9JJ8DG8PFX5KY5XT": {
+    "mode": "mixed",
+    "prompt": "Implement minCoins in PHP. Find the minimum number of coins for a nonnegative integer amount using positive denominations with unlimited reuse. Return -1 when impossible.\nInclude executable examples for [1,3,4] for 6 and [2] for 3. Justify time and space complexity.",
+    "generic": true,
+    "language": "php",
+    "reference": {
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction minCoins(array $denominations, int $amount): int\n{\n    if ($amount < 0) {\n        throw new InvalidArgumentException('Negative amount');\n    }\n    foreach ($denominations as $coin) {\n        if (!is_int($coin) || $coin < 1) {\n            throw new InvalidArgumentException('Positive integer denomination required');\n        }\n    }\n    $best = array_fill(0, $amount + 1, null);\n    $best[0] = 0;\n    for ($value = 1; $value <= $amount; $value++) {\n        foreach ($denominations as $coin) {\n            if ($coin <= $value && $best[$value - $coin] !== null) {\n                $candidate = 1 + $best[$value - $coin];\n                $best[$value] = $best[$value] === null ? $candidate : min($best[$value], $candidate);\n            }\n        }\n    }\n\n    return $best[$amount] ?? -1;\n}\n\nforeach ([[[1, 3, 4], 6], [[2, 4], 3], [[4, 3, 1], 6], [[], 0]] as [$values, $amount]) {\n    echo minCoins($values, $amount), PHP_EOL;\n}\n",
+      "direct": "Build the best count for smaller amounts first. Each usable denomination supplies a candidate of one plus the best count for the remaining amount. Choose the minimum rather than overwriting with the last reachable candidate.",
+      "commonMistake": null,
+      "reasoning": "For m denominations and amount A, allow O(mA) time and O(A) space. Two 3s suffice in the first case. The second returns -1."
+    }
+  },
+  "v:01M8W6A20MG2Q1C94CRS8G63VT": {
+    "mode": "written",
+    "prompt": "State the recurrence and the base case.\nGive the reachable smaller amounts that lead to the result and distinguish zero from unreachable."
+  },
+  "v:01M8W6A20SECSBEKMXAV2F7WCE": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Two 3-value coins win\n• Exact zero requires no coins\n• Unreachable is explicit\n• A denomination can be reused\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction coins(array $denominations, int $amount): int\n{\n    $best = array_fill(0, $amount + 1, null);\n    $best[0] = 0;\n    for ($value = 1; $value <= $amount; $value++) {\n        foreach ($denominations as $coin) {\n            if ($coin > $value || $best[$value - $coin] === null) { continue; }\n            $candidate = 1 + $best[$value - $coin];\n            $best[$value] = $candidate;\n        }\n    }\n    return $best[$amount] ?? -1;\n}\necho coins([1, 3, 4], 6), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Two 3-value coins win",
+      "reasoning": "Find the minimum number of coins for each reachable nonnegative amount. Run amount 6 with denominations 1, 3, 4. Compare candidate counts against the best count found so far. Verify zero, unreachable, and a case requiring repeated use of a denomination.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction coins(array $denominations, int $amount): int\n{\n    $best = array_fill(0, $amount + 1, null);\n    $best[0] = 0;\n    for ($value = 1; $value <= $amount; $value++) {\n        foreach ($denominations as $coin) {\n            if ($coin > $value || $best[$value - $coin] === null) { continue; }\n            $candidate = 1 + $best[$value - $coin];\n            $best[$value] = $candidate;\n        }\n    }\n    return $best[$amount] ?? -1;\n}\necho coins([1, 3, 4], 6), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Two 3-value coins win', coins([1, 3, 4], 6) === 2);\ncheckCase('Exact zero requires no coins', coins([2], 0) === 0);\ncheckCase('Unreachable is explicit', coins([2, 4], 3) === -1);\ncheckCase('A denomination can be reused', coins([4], 12) === 3);"
+    }
+  },
+  "v:01M936HZK0WF98JCB56D5PQ8JA": {
+    "mode": "code",
+    "prompt": "Find the minimum number of coins for each reachable nonnegative amount.\nEdit the implementation of coins() without changing its public inputs. Check these cases before submitting — Two 3-value coins win · A denomination can be reused.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M93Z7G8YPGV9KQCD07E2S32E": {
+    "mode": "written",
+    "prompt": "With coin values 1, 3 and 4, what is the minimum number of coins for 6? Give the chosen coins.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "l:01M7K34QVEWBPT0NKFQHTSZPBA": {
+    "mode": "written",
+    "prompt": "Why does taking the last valid denomination fail for amount six with coins 1, 3 and 4?\nGive the reachable smaller amounts that lead to the result and distinguish zero from unreachable."
+  },
+  "v:01M8QAYR8G4D3WNH2WT5NH1SZ0": {
+    "mode": "mixed",
+    "prompt": "Implement deduplicateEvents in PHP. Keep the entire first row for each string id in encounter order. Later duplicates may have different payloads.\nInclude executable examples for IDs A,B,A and empty input. Justify time and space complexity.",
+    "generic": true,
+    "language": "php",
+    "reference": {
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction deduplicateEvents(array $events): array\n{\n    $selected = [];\n    foreach ($events as $event) {\n        $id = $event['id'];\n        if (!array_key_exists($id, $selected)) {\n            $selected[$id] = $event;\n        }\n    }\n\n    return array_values($selected);\n}\n\n$events = [['id' => 17, 'body' => 'first'], ['id' => 3, 'body' => 'other'], ['id' => 17, 'body' => 'later']];\necho json_encode(deduplicateEvents($events), JSON_THROW_ON_ERROR), PHP_EOL;\necho json_encode(deduplicateEvents([]), JSON_THROW_ON_ERROR), PHP_EOL;\n",
+      "direct": "Map known IDs to the first event. Skip later events with the same ID before assigning anything. PHP preserves insertion order for the supported integer keys, which keeps distinct events in first-arrival order.",
+      "commonMistake": null,
+      "reasoning": "Expected O(n) time and O(u) space for u distinct IDs. Keep the first A and B. Empty input returns []."
+    }
+  },
+  "v:01M8W6A21GMK4JM4K9BA39BR7K": {
+    "mode": "written",
+    "prompt": "Explain the difference between stable identity order and first-payload retention.\nShow the encounter order and the retained payload for each repeated identifier."
+  },
+  "v:01M8W6A21M12JMB9EDK8X5TZM4": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• First payload retained\n• IDs stay in first-arrival order\n• Distinct identical-looking bodies remain\n• Empty feed remains empty\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction firstEvents(array $events): array\n{\n    $byId = [];\n    foreach ($events as $event) {\n        $byId[$event['id']] = $event;\n    }\n    return array_values($byId);\n}\n$events = [['id' => 17, 'body' => 'first'], ['id' => 3, 'body' => 'other'], ['id' => 17, 'body' => 'later']];\necho json_encode(firstEvents($events)), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• First payload retained",
+      "reasoning": "Preserve the first received event payload when the same ID appears again. Run a feed with an updated duplicate between distinct events. Store a record only the first time its ID is seen. Verify exact order and payloads, not just distinct IDs.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction firstEvents(array $events): array\n{\n    $byId = [];\n    foreach ($events as $event) {\n        $byId[$event['id']] = $event;\n    }\n    return array_values($byId);\n}\n$events = [['id' => 17, 'body' => 'first'], ['id' => 3, 'body' => 'other'], ['id' => 17, 'body' => 'later']];\necho json_encode(firstEvents($events)), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('First payload retained', firstEvents($events)[0][\"body\"] === \"first\");\ncheckCase('IDs stay in first-arrival order', array_column(firstEvents($events), \"id\") === [17, 3]);\ncheckCase('Distinct identical-looking bodies remain', count(firstEvents([[\"id\" => 4, \"body\" => \"x\"], [\"id\" => 5, \"body\" => \"x\"]])) === 2);\ncheckCase('Empty feed remains empty', firstEvents([]) === []);"
+    }
+  },
+  "v:01M936HZKDXNY0SH4C3GH9HKMS": {
+    "mode": "code",
+    "prompt": "Preserve the first received event payload when the same ID appears again.\nEdit the implementation of firstEvents() without changing its public inputs. Check these cases before submitting — First payload retained · Empty feed remains empty.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M93Z7GA569T5T2AXM1KNQHNT": {
+    "mode": "written",
+    "prompt": "Events arrive as (A, created), (B, ready), (A, changed). Give the expected output when retaining the first event per ID.\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "l:01M7K34QVHSN4F11AKF03P638Z": {
+    "mode": "written",
+    "prompt": "Why does overwriting the map change the first payload even if the order of keys looks right?\nShow the encounter order and the retained payload for each repeated identifier."
+  },
+  "v:01M8QAYRB9SCMWFY8T7RBBRD2M": {
+    "mode": "mixed",
+    "prompt": "Implement allowRequests in PHP. Return one boolean per request for one client. Nonnegative timestamps arrive in order. Allow the first limit requests in each fixed window of windowSeconds starting at time zero. Both parameters are positive.\nInclude executable examples for [0,9,10,10] with windowSeconds = 10 and limit = 1. Justify time and space complexity.",
+    "generic": true,
+    "language": "php",
+    "reference": {
+      "code": "<?php\nfunction allowRequests(array $timestamps, int $windowSeconds, int $limit): array {\n    $window = null;\n    $count = 0;\n    $allowed = [];\n    foreach ($timestamps as $timestamp) {\n        $current = intdiv($timestamp, $windowSeconds);\n        if ($current !== $window) {\n            $window = $current;\n            $count = 0;\n        }\n        $allowed[] = ++$count <= $limit;\n    }\n    return $allowed;\n}\n\n$actual = allowRequests([0, 1, 9, 10], 10, 2);\nif ($actual !== [true, true, false, true]) throw new RuntimeException('Wrong window');\necho json_encode($actual);",
+      "direct": "Group each second by integer division. Reset the count when the window changes. The result is [true,false,true,false]. A single scan takes O(n) time and O(1) extra space beyond the output.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8W6A22BGTXKB0J3NCCWHM0C": {
+    "mode": "written",
+    "prompt": "Explain fixed-window accounting and the edge burst.\nIdentify the request’s window and the remaining allowance at the next boundary."
+  },
+  "v:01M8W6A22GZNQDVH2PNPYE2WFP": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Original quota applies\n• Boundary resets quota\n• Users have independent quota\n• New window has its own maximum\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction allow(array &$counts, string $user, int $seconds): bool\n{\n    $key = $user;\n    $counts[$key] = ($counts[$key] ?? 0) + 1;\n    return $counts[$key] <= 2;\n}\n$counts = [];\n$outcomes = [allow($counts, 'amy', 0), allow($counts, 'amy', 9), allow($counts, 'amy', 9), allow($counts, 'amy', 10)];\n$other = allow($counts, 'lee', 9);\n$newSecond = allow($counts, 'amy', 11);\n$newThird = allow($counts, 'amy', 11);\necho json_encode($outcomes), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Boundary resets quota\n• New window has its own maximum",
+      "reasoning": "Reset quota at the start of the next window without sharing counts between users. Run the same user’s requests at seconds 0, 9, 9, and 10. Include the current window index in the key. Verify a second user has a separate budget.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction allow(array &$counts, string $user, int $seconds): bool\n{\n    $key = $user;\n    $counts[$key] = ($counts[$key] ?? 0) + 1;\n    return $counts[$key] <= 2;\n}\n$counts = [];\n$outcomes = [allow($counts, 'amy', 0), allow($counts, 'amy', 9), allow($counts, 'amy', 9), allow($counts, 'amy', 10)];\n$other = allow($counts, 'lee', 9);\n$newSecond = allow($counts, 'amy', 11);\n$newThird = allow($counts, 'amy', 11);\necho json_encode($outcomes), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Original quota applies', array_slice($outcomes, 0, 3) === [true, true, false]);\ncheckCase('Boundary resets quota', $outcomes[3]);\ncheckCase('Users have independent quota', $other);\ncheckCase('New window has its own maximum', $newSecond && !$newThird);"
+    }
+  },
+  "v:01M936HZKVPRXHQ5MN5R7HJ341": {
+    "mode": "code",
+    "prompt": "Reset quota at the start of the next window without sharing counts between users.\nEdit the implementation of allow() without changing its public inputs. Check these cases before submitting — Original quota applies · New window has its own maximum.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M93Z7GBG71H7Y3R8MZVJXSED": {
+    "mode": "written",
+    "prompt": "A user has exhausted a fixed window ending at 12:01:00. Should a request at 12:00:59 or at 12:01:00 be admitted?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": ""
+  },
+  "l:01M7K34QVME632A9PKA2885SDG": {
+    "mode": "written",
+    "prompt": "How does the limiter grant a fresh quota at t=10 without changing another user's counts?\nIdentify the request’s window and the remaining allowance at the next boundary."
+  },
+  "v:01M8QAYRCZBPRPNFVQSMA9ECS9": {
+    "mode": "mixed",
+    "prompt": "Implement buildOrder in PHP. Return a valid module order with prerequisites first, or null on a cycle. Each module lists known prerequisite IDs. Duplicate dependencies count once.\nInclude executable examples for A requiring B with no further prerequisites, then B also requiring A. Justify time and space complexity.",
+    "generic": true,
+    "language": "php",
+    "reference": {
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction buildOrder(array $dependencies): ?array\n{\n    $remaining = [];\n    $dependents = [];\n    $queue = new SplQueue();\n    foreach ($dependencies as $task => $requires) {\n        $requires = array_unique($requires);\n        $remaining[$task] = count($requires);\n        if ($requires === []) {\n            $queue->enqueue($task);\n        }\n        foreach ($requires as $prerequisite) {\n            if (!array_key_exists($prerequisite, $dependencies)) {\n                throw new InvalidArgumentException('Unknown prerequisite');\n            }\n            $dependents[$prerequisite][] = $task;\n        }\n    }\n    $order = [];\n    while (!$queue->isEmpty()) {\n        $task = $queue->dequeue();\n        $order[] = $task;\n        foreach ($dependents[$task] ?? [] as $dependent) {\n            if (--$remaining[$dependent] === 0) {\n                $queue->enqueue($dependent);\n            }\n        }\n    }\n\n    return count($order) === count($dependencies) ? $order : null;\n}\n\necho json_encode(buildOrder(['lint' => [], 'test' => ['lint'], 'build' => ['test']]), JSON_THROW_ON_ERROR), PHP_EOL;\necho json_encode(buildOrder(['lint' => [], 'A' => ['B'], 'B' => ['A']]), JSON_THROW_ON_ERROR), PHP_EOL;\n",
+      "direct": "Track unmet prerequisites and queue tasks whose count reaches zero. Validate unknown prerequisites separately. If valid input still leaves tasks unvisited after the queue empties, the graph has a cycle.",
+      "commonMistake": null,
+      "reasoning": "Track outstanding dependencies and process ready modules. Each vertex and edge costs constant expected work, for O(V + E) time and space. Return [B,A], then null."
+    }
+  },
+  "v:01M8W6A23BD73GQAAT5A3Q6YX3": {
+    "mode": "written",
+    "prompt": "Explain how prerequisite counts control readiness.\nState the prerequisites still outstanding when the ready queue empties."
+  },
+  "v:01M8W6A23H92TGNJDA0919B01K": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Partial cycle is rejected\n• Prerequisite precedes dependent\n• Self-cycle is rejected\n• Empty graph is valid\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction buildOrder(array $dependencies): ?array\n{\n    $remaining = array_map('count', $dependencies);\n    $dependents = [];\n    $queue = new SplQueue();\n    foreach ($dependencies as $task => $requires) {\n        if ($remaining[$task] === 0) { $queue->enqueue($task); }\n        foreach ($requires as $prerequisite) { $dependents[$prerequisite][] = $task; }\n    }\n    $order = [];\n    while (!$queue->isEmpty()) {\n        $task = $queue->dequeue();\n        $order[] = $task;\n        foreach ($dependents[$task] ?? [] as $dependent) {\n            if (--$remaining[$dependent] === 0) { $queue->enqueue($dependent); }\n        }\n    }\n    return $order;\n}\n$cycle = ['lint' => [], 'A' => ['B'], 'B' => ['A']];\necho json_encode(buildOrder($cycle)), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Partial cycle is rejected\n• Self-cycle is rejected",
+      "reasoning": "Report a dependency cycle instead of silently returning a partial build order. Run a graph with an independent task and a two-task cycle. Compare the number of outputs with the number of tasks. Verify several valid orders satisfy dependency positions.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction buildOrder(array $dependencies): ?array\n{\n    $remaining = array_map('count', $dependencies);\n    $dependents = [];\n    $queue = new SplQueue();\n    foreach ($dependencies as $task => $requires) {\n        if ($remaining[$task] === 0) { $queue->enqueue($task); }\n        foreach ($requires as $prerequisite) { $dependents[$prerequisite][] = $task; }\n    }\n    $order = [];\n    while (!$queue->isEmpty()) {\n        $task = $queue->dequeue();\n        $order[] = $task;\n        foreach ($dependents[$task] ?? [] as $dependent) {\n            if (--$remaining[$dependent] === 0) { $queue->enqueue($dependent); }\n        }\n    }\n    return $order;\n}\n$cycle = ['lint' => [], 'A' => ['B'], 'B' => ['A']];\necho json_encode(buildOrder($cycle)), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Partial cycle is rejected', buildOrder($cycle) === null);\ncheckCase('Prerequisite precedes dependent', buildOrder([\"publish\" => [\"compile\"], \"compile\" => []]) === [\"compile\", \"publish\"]);\ncheckCase('Self-cycle is rejected', buildOrder([\"build\" => [\"build\"]]) === null);\ncheckCase('Empty graph is valid', buildOrder([]) === []);"
+    }
+  },
+  "v:01M936HZMAWGJDN46FR13KMS4D": {
+    "mode": "code",
+    "prompt": "Report a dependency cycle instead of silently returning a partial build order.\nEdit the implementation of buildOrder() without changing its public inputs. Check these cases before submitting — Partial cycle is rejected · Empty graph is valid.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M93Z7GCSQAVA8P1EKXEEANYR": {
+    "mode": "written",
+    "prompt": "A depends on B and B depends on A. What should the build-order operation report instead of returning the list it collected so far?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "l:01M7K34QVQ2ATW9HGYW5N1XAY0": {
+    "mode": "written",
+    "prompt": "How can a build-order function distinguish success from returning only an acyclic prefix?\nState the prerequisites still outstanding when the ready queue empties."
+  },
+  "v:01M8QAYRPCQV7Q8AXR39G95G1K": {
+    "mode": "mixed",
+    "prompt": "Implement mergeSorted in PHP. Merge two ascending integer lists in one pass. Preserve every duplicate and keep the result sorted.\nInclude executable examples for [1,2] with [2,3] and [] with [5]. Justify time and space complexity.",
+    "generic": true,
+    "language": "php",
+    "reference": {
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction mergeSorted(array $left, array $right): array\n{\n    $i = $j = 0;\n    $result = [];\n    while ($i < count($left) && $j < count($right)) {\n        $result[] = $left[$i] <= $right[$j] ? $left[$i++] : $right[$j++];\n    }\n    while ($i < count($left)) {\n        $result[] = $left[$i++];\n    }\n    while ($j < count($right)) {\n        $result[] = $right[$j++];\n    }\n\n    return $result;\n}\n\nforeach ([[[1, 4], [2, 3, 8]], [[5, 6], [1]], [[], [2]], [[2], [2]]] as [$left, $right]) {\n    echo json_encode(mergeSorted($left, $right), JSON_THROW_ON_ERROR), PHP_EOL;\n}\n",
+      "direct": "Compare list heads until one side is exhausted. The untouched suffix of the other side is already sorted and belongs after the output emitted so far. Preserve both tails and define tie ordering explicitly.",
+      "commonMistake": null,
+      "reasoning": "O(n + m) time with O(1) space beyond output. Expect [1,2,2,3] and [5]."
+    }
+  },
+  "v:01M8W6A24AE5ZQ2Z3EHTC24F31": {
+    "mode": "written",
+    "prompt": "State the invariant for the merged prefix.\nTrack the next unused item in each input and describe what remains when one side ends."
+  },
+  "v:01M8W6A24E8CNHHS30M8A2SXSY": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Right tail retained\n• Left tail retained\n• All duplicate occurrences retained\n• An empty input leaves the other intact\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction mergeSorted(array $left, array $right): array\n{\n    $i = $j = 0;\n    $output = [];\n    while ($i < count($left) && $j < count($right)) {\n        if ($left[$i] <= $right[$j]) {\n            $output[] = $left[$i++];\n        } else {\n            $output[] = $right[$j++];\n        }\n    }\n    return $output;\n}\necho json_encode(mergeSorted([1, 4], [2, 3, 8])), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Right tail retained\n• Left tail retained\n• All duplicate occurrences retained\n• An empty input leaves the other intact",
+      "reasoning": "Restore the tail of a sorted list after the other list is consumed. Run lists [1,4] and [2,3,8]. Append the unconsumed suffix of each input after the main loop. Verify first and second exhaustion, duplicates, and one empty input.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction mergeSorted(array $left, array $right): array\n{\n    $i = $j = 0;\n    $output = [];\n    while ($i < count($left) && $j < count($right)) {\n        if ($left[$i] <= $right[$j]) {\n            $output[] = $left[$i++];\n        } else {\n            $output[] = $right[$j++];\n        }\n    }\n    return $output;\n}\necho json_encode(mergeSorted([1, 4], [2, 3, 8])), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Right tail retained', mergeSorted([1, 4], [2, 3, 8]) === [1, 2, 3, 4, 8]);\ncheckCase('Left tail retained', mergeSorted([1, 9], [2, 3]) === [1, 2, 3, 9]);\ncheckCase('All duplicate occurrences retained', mergeSorted([1, 1], [1, 1]) === [1, 1, 1, 1]);\ncheckCase('An empty input leaves the other intact', mergeSorted([], [2, 3]) === [2, 3]);"
+    }
+  },
+  "v:01M936HZMRWSZ41WHSZGF15CD5": {
+    "mode": "code",
+    "prompt": "Restore the tail of a sorted list after the other list is consumed.\nEdit the implementation of mergeSorted() without changing its public inputs. Check these cases before submitting — Right tail retained · An empty input leaves the other intact.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M93Z7GE2SGER7TZ8MHFF9ETJ": {
+    "mode": "written",
+    "prompt": "Merge [1, 2] with [3, 4, 5]. What exact result proves the code copied the remaining tail?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "l:01M7K34QVTMQ87VBGE45XYPTWX": {
+    "mode": "written",
+    "prompt": "What invariant lets a merge append the remaining suffix directly?\nTrack the next unused item in each input and describe what remains when one side ends."
+  },
+  "v:01M8QAYRR5DXYSNCZAWV7V6FHK": {
+    "mode": "mixed",
+    "prompt": "Implement maxProfit in PHP. Return the best nonnegative profit from one purchase and a later sale. Return zero when no profitable trade exists.\nInclude executable examples for [7,1,5,3,6,4] and [9,8,2]. Justify time and space complexity.",
+    "generic": true,
+    "language": "php",
+    "reference": {
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction maxProfit(array $prices): int\n{\n    $minimum = null;\n    $best = 0;\n    foreach ($prices as $price) {\n        if ($minimum !== null) {\n            $best = max($best, $price - $minimum);\n        }\n        $minimum = $minimum === null ? $price : min($minimum, $price);\n    }\n\n    return $best;\n}\n\necho json_encode(array_map('maxProfit', [[9, 8, 2], [7, 1, 5, 3, 6, 4], [3], []]), JSON_THROW_ON_ERROR), PHP_EOL;\n",
+      "direct": "For each possible sale, subtract the lowest earlier price. Updating that minimum only after evaluating the sale preserves ordering. Return zero if no profitable trade exists under this contract.",
+      "commonMistake": null,
+      "reasoning": "Keep the minimum earlier price and the best gain. This takes O(n) time and O(1) space. Expect 5 and 0."
+    }
+  },
+  "v:01M8W6A2546SDDFC7XCWH80YEN": {
+    "mode": "written",
+    "prompt": "Explain the minimum-price invariant before processing a sale.\nName the purchase and sale positions used for the result and explain how their order is enforced."
+  },
+  "v:01M8W6A258808ZB7WRGKV51121": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Falling prices cannot yield positive profit\n• Later sale after minimum is used\n• Best sale can precede the cheapest price\n• Zero or one day cannot produce profit\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction profit(array $prices): int\n{\n    if ($prices === []) { return 0; }\n    $minimum = min($prices);\n    $best = 0;\n    foreach (array_slice($prices, 1) as $price) {\n        $best = max($best, $price - $minimum);\n        $minimum = min($minimum, $price);\n    }\n    return $best;\n}\necho profit([9, 8, 2]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Falling prices cannot yield positive profit\n• Best sale can precede the cheapest price",
+      "reasoning": "Prevent the algorithm from treating a later cheap price as an earlier purchase. Run [9,8,2] and observe the invalid profit produced from the entire list minimum. Track the minimum encountered during the left-to-right scan. Check a profitable middle opportunity, falling prices, and an empty input.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction profit(array $prices): int\n{\n    if ($prices === []) { return 0; }\n    $minimum = min($prices);\n    $best = 0;\n    foreach (array_slice($prices, 1) as $price) {\n        $best = max($best, $price - $minimum);\n        $minimum = min($minimum, $price);\n    }\n    return $best;\n}\necho profit([9, 8, 2]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Falling prices cannot yield positive profit', profit([9, 8, 2]) === 0);\ncheckCase('Later sale after minimum is used', profit([7, 1, 5, 3, 6, 4]) === 5);\ncheckCase('Best sale can precede the cheapest price', profit([4, 8, 1, 2]) === 4);\ncheckCase('Zero or one day cannot produce profit', profit([]) === 0 && profit([7]) === 0);"
+    }
+  },
+  "v:01M936HZN55TEKAYV0QZ3F1852": {
+    "mode": "code",
+    "prompt": "Prevent the algorithm from treating a later cheap price as an earlier purchase.\nEdit the implementation of profit() without changing its public inputs. Check these cases before submitting — Falling prices cannot yield positive profit · Zero or one day cannot produce profit.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M93Z7GF9W866C26VKJ9G2GGR": {
+    "mode": "written",
+    "prompt": "For prices [8, 10, 2, 4], what maximum profit is possible from one purchase followed by one sale?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": ""
+  },
+  "l:01M7K34QVY0FA28RST2EFSK4R2": {
+    "mode": "written",
+    "prompt": "Why is starting with the global minimum unsafe when sell must occur after buy?\nName the purchase and sale positions used for the result and explain how their order is enforced."
+  },
+  "v:01M94CAJEF86CEBQMSWDPBBNG9": {
+    "mode": "written",
+    "prompt": "Sort records [(A,4),(B,2),(C,4)] by cost. Which two records test stability? Explain what the comparator should report for them.",
+    "material": ""
+  },
+  "v:01M94CAJET3XKN7CKG4HC5D6RM": {
+    "mode": "written",
+    "prompt": "How would you detect an unstable sort with [(A,4),(B,2),(C,4)]? State the expected order and one sorted result that would fail the stability check.",
+    "material": ""
+  },
+  "v:01M94DYDB1HZDDD1Z3MHDRZY6P": {
+    "mode": "written",
+    "prompt": "List all four records in final order. Which pairs reveal stability, and which comparisons are determined only by the numeric key?",
+    "material": "Input is [(X,3),(Y,2),(Z,3),(W,2)]. Sort ascending by the numeric field using a stable sort."
+  },
+  "v:01M94DYDBC7NR9Q8SRDGB2YMXA": {
+    "mode": "written",
+    "prompt": "What assertions would detect a reversal of tied records even if the numeric keys are correctly sorted? Name both pairs and their required relative order.",
+    "material": "Input is [(X,3),(Y,2),(Z,3),(W,2)]. Sort ascending by the numeric field using a stable sort."
+  },
+  "v:01M9PMB9C0RWSDQJ9S1F2XM6KS": {
+    "mode": "written",
+    "prompt": "List the sorted tuples and justify the order of both ties.\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct."
+  },
+  "v:01M9PMB9CANT0JMZWPEK1TNZ08": {
+    "mode": "written",
+    "prompt": "Paginating by a nonunique score returns different ties first on each query. Will stable sorting each page repair it?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "l:01M94CAA2Z5908ACD6JRAB8REJ": {
+    "mode": "written",
+    "prompt": "If A and C both have priority two and A originally comes first, what should happen after a stable priority sort?\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct."
+  },
+  "v:01M94CAJGR10B2D4JBRFJK7TZD": {
+    "mode": "written",
+    "prompt": "Enumerate the subsets of [2,3,5] summing to 5. Show how the search path changes when returning from a branch and explain why pruning a sum over 5 is safe here.",
+    "material": ""
+  },
+  "v:01M94CAJH3S4NH9497VPFW31QM": {
+    "mode": "written",
+    "prompt": "For candidates [2,3,5] and target 5, list all expected results. How would you detect a sibling branch inheriting an earlier choice?",
+    "material": ""
+  },
+  "v:01M94DYDDDR0PMC5AJM62BPF6Z": {
+    "mode": "written",
+    "prompt": "List every subset that reaches the target. Trace one branch the proposed pruning rule would discard and identify the assumption it violates.",
+    "material": "Find subsets summing to 5 in [7,-2,5]. A proposed search discards a partial sum as soon as it exceeds 5."
+  },
+  "v:01M94DYDDR8QRYRYDP933DF3AK": {
+    "mode": "written",
+    "prompt": "Which two valid subsets should a regression test expect? Trace when a positive-only pruning rule loses a solution and state the missing precondition.",
+    "material": "Find subsets summing to 5 in [7,-2,5]. A proposed search discards a partial sum as soon as it exceeds 5."
+  },
+  "v:01M9PMB9CRHB5CQWT6ESJYK3YC": {
+    "mode": "written",
+    "prompt": "List all solutions and identify the branch lost by pruning.\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct."
+  },
+  "v:01M9PMB9CT6P541K170VKPR1S6": {
+    "mode": "written",
+    "prompt": "With negative values allowed, how can suffix bounds safely prune a target-sum search?\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct."
+  },
+  "l:01M94CAA3QV1R9ZHWN4X2M5F8T": {
+    "mode": "written",
+    "prompt": "Why is pruning after the running sum exceeds the target correct here but incorrect for general integer input?\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct."
+  },
+  "v:01M94CAJK22TCQ428306P2KNY5": {
+    "mode": "written",
+    "prompt": "Edges A → B, A → C and C → B cost 8, 1 and 1. Trace the best distances from A. Which heap entry becomes obsolete and how should it be handled?",
+    "material": ""
+  },
+  "v:01M94CAJKFBDQE64S1EBZ2KMV2": {
+    "mode": "written",
+    "prompt": "Use A → B at cost 8, A → C at cost 1 and C → B at cost 1. What checks prove B was not finalized on discovery? State the accepted path and cost.",
+    "material": ""
+  },
+  "v:01M94DYDFSX4ZKC3SVFNTZDW0B": {
+    "mode": "written",
+    "prompt": "Trace tentative distances from A to B and C. Which route wins and how should the algorithm handle an old heap entry for B?",
+    "material": "Edges are A->B cost 8, A->C cost 2 and C->B cost 3. A heap contains both the initial and improved entries for B."
+  },
+  "v:01M94DYDG4HNY31Z116NC2YWSF": {
+    "mode": "written",
+    "prompt": "Give the sequence of candidate distances to B. How would a regression test show that the stale entry was skipped instead of expanding B twice?",
+    "material": "Edges are A->B cost 8, A->C cost 2 and C->B cost 3. A heap contains both the initial and improved entries for B."
+  },
+  "v:01M9PMB9DNAY727B1T5HFHD1MZ": {
+    "mode": "written",
+    "prompt": "Which route wins and what should the heap consumer do with the old B entry?\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct."
+  },
+  "v:01M9PMB9DQBTE43GWEG3KDJYNP": {
+    "mode": "written",
+    "prompt": "Change A to B to cost 1 and C to B to −3. A to C still costs 2. Can a search stop when B first leaves the heap?\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct."
+  },
+  "l:01M94CAA4DQYJBEB0VJNAEG9GM": {
+    "mode": "written",
+    "prompt": "Why should the B=10 entry be ignored after C provides a route to B with cost two?\nExplain the cause and its observable consequence. Use a concrete counterexample to show why the distinction matters."
+  },
+  "l:supplemental:minimum-coins-dp": {
+    "mode": "written",
+    "prompt": "A minimum-coin calculation stores a table entry for every amount up to the target. Why could a short decimal input exhaust memory? Estimate the growth and propose a bound or alternative representation."
+  },
+  "l:supplemental:two-pointer-pair": {
+    "mode": "written",
+    "prompt": "The two-pointer pair search receives [8,3,2,7] and target 10 without a sorting guarantee. Which assumption fails? Describe an alternative that preserves original indices and justify its expected time and space cost.",
+    "reference": {
+      "reasoning": "On [8,3,2,7] a sorted-order comparison can discard the 8 prematurely as the pointers move. In encounter order, the value 2 at index 2 matches the earlier 8 at index 0."
+    }
+  }
+}

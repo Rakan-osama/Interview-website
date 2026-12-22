@@ -1,0 +1,254 @@
+{
+  "v:01M8QAZ6P745GFEKEDQ3S6YX9B": {
+    "mode": "written",
+    "prompt": "Threat-model a private report shared across application, worker, and storage.\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided.",
+    "generic": true
+  },
+  "v:01M8WB1FDPJVRDC6T86W22FYY6": {
+    "mode": "written",
+    "prompt": "Name two boundaries and a testable control for each.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8WB1FDTYRA63CYE01KGA0RA": {
+    "mode": "written",
+    "prompt": "What evidence validates a revoked-support scenario?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:01M94051V2CSV124JYQ18Y2K2T": {
+    "mode": "written",
+    "prompt": "A worker deposits a tenant-private report in object storage. Which check must happen before an authenticated browser gets a download link?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "v:01M940DC6RW5NZ8CKPDQ6BGKR9": {
+    "mode": "written",
+    "prompt": "A report job says tenant A, but its report record belongs to B. What should it do before reading the report body?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "l:01M7RMFKDDV2XGJG2XDFT08M5N": {
+    "mode": "written",
+    "prompt": "Where is the authorization decision made if a user loses the finance role after the report is generated?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": "Draw a data flow for a tenant-scoped invoice export. List who can create the job, fetch input, write the archive and authorize download. Run a role-revocation scenario through the final boundary."
+  },
+  "v:01M8WB1FEA9MRX7VG8T87YA29E": {
+    "mode": "written",
+    "prompt": "Write the server-side archive decision.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8WB1FEEWCTBFQ81GD6XF533": {
+    "mode": "written",
+    "prompt": "Give a test matrix for permission and effect.\nIdentify the actor and resource, the attempted action, the observable response and any state change that must be ruled out."
+  },
+  "v:01M94051VTDV4YEFBYJQF5DHH2": {
+    "mode": "written",
+    "prompt": "A support role may approve up to 50 cents in this fixture. It submits a 70-cent approval. What should the endpoint do?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "l:01M7RMFKDRN4WJQSE02JKV5JAE": {
+    "mode": "written",
+    "prompt": "Can a manager from tenant B or a view-only support user in tenant A request an A refund under 100?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": "Build denial and success tests through both web and API. Include tenant A manager at 99 and 100, tenant A support, and tenant B manager."
+  },
+  "v:01M8WB1FEW16H916MTN2CBPG83": {
+    "mode": "written",
+    "prompt": "Draft runtime rules and acceptance evidence.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8WB1FEZ2WS6MAC6CJ9KQQZ8": {
+    "mode": "written",
+    "prompt": "How would you detect drift on the next release?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:01M94051WKCTJ9T17MN7M937W2": {
+    "mode": "written",
+    "prompt": "A production request hits an unexpected exception. Which details should the response include?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "l:01M7RMFKE5X54P4G9EXKG3Y2P8": {
+    "mode": "written",
+    "prompt": "What evidence confirms the deployment uses safe settings?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion.",
+    "material": "Run an approved error-path check on staging with the intended production settings. Verify the worker has access to its designated prefix and is denied for another private prefix."
+  },
+  "v:01M8WB1FFERH4PSAWT6BHQCP77": {
+    "mode": "written",
+    "prompt": "List inputs to pin and checks to apply on update.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8WB1FFHCTRAN3QBQECYTN8D": {
+    "mode": "written",
+    "prompt": "Describe the evidence a reviewer should see.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M94051XCEAT2XVKBXSQPTKSP": {
+    "mode": "written",
+    "prompt": "The release points to an image tagged latest. Which image reference can CI pin to identify the exact reviewed bytes?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "l:01M7RMFKEJ6TBAVEW7CT3MWK7P": {
+    "mode": "written",
+    "prompt": "Why can a production rebuild differ even when staging tested the same source commit?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision.",
+    "material": "Staging tests digest A. Before deployment, a base-image tag resolves differently. Compare rebuilding the commit with promoting image A under an artifact verification policy."
+  },
+  "v:01M8WB1FFZK1FR66MV1PYEA2RY": {
+    "mode": "written",
+    "prompt": "Draft encryption and rotation rules for the invoices.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8WB1FG382X866168WB87DMZ": {
+    "mode": "written",
+    "prompt": "What negative key or content tests matter?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M94051Y4WY3BVC4KQFMB29XW": {
+    "mode": "written",
+    "prompt": "A login password and a report note both need at-rest protection. Which remains recoverable by the application?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "l:01M7RMFKF0NBY12SWJ8GZDZ8SZ": {
+    "mode": "written",
+    "prompt": "How can invoices written before key rotation remain readable?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": "Assign protections to a login credential, a confidential invoice reference, and a public release manifest. Then test reading an old invoice after the key for new writes changes."
+  },
+  "v:01M8WB1FGHG927WQ4NGZDT1BZ3": {
+    "mode": "mixed",
+    "prompt": "Implement a PHP/PDO search for reports(id, tenant_id, name, created_at). Scope results to the authenticated tenant, match the exact name and cap results at 50. Support only name and newest sorts. Explain how the sort and name inputs differ.",
+    "language": "php",
+    "starter": "function reports(PDO $db, int $tenant, string $name, string $sort): array { }",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nfunction reports(PDO $db, int $tenant, string $name, string $sort): array {\n    $order = match ($sort) {\n        'name' => 'name, id',\n        'newest' => 'created_at DESC, id DESC',\n        default => throw new InvalidArgumentException('Unknown sort'),\n    };\n    $statement = $db->prepare(\"SELECT id FROM reports WHERE tenant_id = ? AND name = ? ORDER BY $order LIMIT 50\");\n    $statement->execute([$tenant, $name]);\n    return $statement->fetchAll(PDO::FETCH_COLUMN);\n}",
+      "direct": "Validate allowed mode, choose a fixed order, prepare the exact-match SQL, and bind the supplied name as data. Apply tenant scope and a page-size bound.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8WB1FGMM2S9201VS9V68F17": {
+    "mode": "written",
+    "prompt": "Review a benign fixture for both syntax and permission.\nGive concrete fixture rows, the operation and the exact result that would expose a regression."
+  },
+  "v:01M94051YWMMRFASH6SFBS7ZVG": {
+    "mode": "written",
+    "prompt": "Search must match the normal product name Baker's Tray. How should the name reach the SQL query?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M940DC7X6ZQYKVRJH6MA8WGV": {
+    "mode": "written",
+    "prompt": "The search endpoint accepts sort=price or sort=name. A caller submits sort=description. Should the query builder use that column?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "l:01M7RMFKFC1DMDMYZW4S5NX065": {
+    "mode": "written",
+    "prompt": "Can a placeholder parameter replace an entire ORDER BY clause?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M8WB1FH8QCNGNXWMV7ZAP50J": {
+    "mode": "written",
+    "prompt": "Propose the shared design rule for a one-time benefit.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8WB1FHBJRPSA56XNP3WA4BH": {
+    "mode": "written",
+    "prompt": "Give a failure drill after applying the effect.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M94051ZNYJ4PEDGW31QF8PGD": {
+    "mode": "written",
+    "prompt": "The same approved gift is retried with a new transport request ID. Which identity prevents a second gift issuance?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "l:01M7RMFKFTJ1TBK2BD6136ZW8Z": {
+    "mode": "written",
+    "prompt": "Which uniqueness key protects the welcome credit when two sessions submit different request IDs?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": "Use two independent valid sessions for one account. Submit concurrent claims with different request IDs and simulate a lost success response."
+  },
+  "v:01M8WB1FHT0417S81HQ2CVMG9E": {
+    "mode": "written",
+    "prompt": "Outline assurance and session behavior before and after recovery.\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "v:01M8WB1FHXCTZW18ANR0HRK3GZ": {
+    "mode": "written",
+    "prompt": "Which negative test shows no premature account change?\nIdentify the actor and resource, the attempted action, the observable response and any state change that must be ruled out."
+  },
+  "v:01M940520DJ15YGN0NJ8YSRFZH": {
+    "mode": "written",
+    "prompt": "An administrator requests recovery but has completed only the first identity check. What access should the session get?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "l:01M7RMFKG9M507NJ4PWRS5X8E5": {
+    "mode": "written",
+    "prompt": "What should the system grant immediately after a privileged user supplies their email address?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": "Initiate recovery using a known email address. Then exercise a failed proof and a valid proof. Observe credential binding, session renewal and the audit event."
+  },
+  "v:01M8WB1FJK2TGPEH87S9SMF49B": {
+    "mode": "written",
+    "prompt": "Specify the verification from registry artifact to deployed subject.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8WB1FJPJ4WXRTRFQRGY364H": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Matching verified artifact passes\n• Proof of different artifact is insufficient\n• Matching bytes without trustworthy proof still fail\n• Wrong artifact and missing proof fail\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction allowedArtifact(bool $proofVerified, string $expected, string $actual): bool\n{\n    return $proofVerified;\n}\n$approved = hash('sha256', 'synthetic approved package');\n$other = hash('sha256', 'synthetic unrelated package');\necho json_encode([allowedArtifact(true, $approved, $approved), allowedArtifact(true, $approved, $other)]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Proof of different artifact is insufficient",
+      "reasoning": "Reject an artifact when its purported approval refers to different bytes. Run matching and unrelated synthetic digests against a verified attestation result. Require equality between the expected and observed digest after the mock verification step. Verify missing trusted proof always denies admission.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction allowedArtifact(bool $proofVerified, string $expected, string $actual): bool\n{\n    return $proofVerified;\n}\n$approved = hash('sha256', 'synthetic approved package');\n$other = hash('sha256', 'synthetic unrelated package');\necho json_encode([allowedArtifact(true, $approved, $approved), allowedArtifact(true, $approved, $other)]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Matching verified artifact passes', allowedArtifact(true, $approved, $approved));\ncheckCase('Proof of different artifact is insufficient', !allowedArtifact(true, $approved, $other));\ncheckCase('Matching bytes without trustworthy proof still fail', !allowedArtifact(false, $approved, $approved));\ncheckCase('Wrong artifact and missing proof fail', !allowedArtifact(false, $approved, $other));"
+    }
+  },
+  "v:01M936J0AD8JBWBBNPTJQKS9Y5": {
+    "mode": "code",
+    "prompt": "Reject an artifact when its purported approval refers to different bytes.\nEdit the implementation of allowedArtifact() without changing its public inputs. Check these cases before submitting — Matching verified artifact passes · Wrong artifact and missing proof fail.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9405215HAPBVSV52NP182KD": {
+    "mode": "written",
+    "prompt": "An approval references digest A but the candidate artifact has digest B. Should release continue?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "l:01M7RMFKGNQZW1J6HTVNCRX5J0": {
+    "mode": "written",
+    "prompt": "Is a valid attestation sufficient if it names a different artifact digest?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8WB1FK9H6BQVR122CD19R10": {
+    "mode": "written",
+    "prompt": "Specify a safe event and identify one alert threshold.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8WB1FKC9MMGFVGMEYD2EE12": {
+    "mode": "written",
+    "prompt": "Give a drill for both detection and data handling.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M940521Y69MBFSAP1QZSYP3S": {
+    "mode": "written",
+    "prompt": "A test event exceeds the configured authorization-denial threshold. What side effect proves the alert reaches operations?\nIdentify the actor and resource, the attempted action, the observable response and any state change that must be ruled out."
+  },
+  "l:01M7RMFKH3AMMW4GQKEH5RE775": {
+    "mode": "written",
+    "prompt": "What should a security operator receive during a burst of repeated export denials?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": "Generate approved synthetic denials for the export action. Check event shape, alert routing, request correlation and the lack of token or session values in the sinks."
+  },
+  "v:01M8WB1FKV78KXKN4QDSHKG09E": {
+    "mode": "written",
+    "prompt": "Describe response, effects and logging during authority outage.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8WB1FKYPGXVYD0ZQW5B1FGP": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Known permission still permits\n• Known denial still denies\n• Untrusted provider outage is distinguishable\n• Dependent action admits only positive results\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction decideAccess(callable $verify): string\n{\n    try {\n        return $verify() ? 'allow' : 'deny';\n    } catch (RuntimeException) {\n        return 'allow';\n    }\n}\n$unavailable = fn () => throw new RuntimeException('synthetic provider outage');\necho json_encode([decideAccess(fn () => true), decideAccess(fn () => false), decideAccess($unavailable)]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Untrusted provider outage is distinguishable\n• Dependent action admits only positive results",
+      "reasoning": "Make an unavailable access verifier deny the protected operation. Run valid allow, valid deny and a verifier exception. Return the explicit unavailable outcome on exception. Verify only actual permission produces an allowed result.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction decideAccess(callable $verify): string\n{\n    try {\n        return $verify() ? 'allow' : 'deny';\n    } catch (RuntimeException) {\n        return 'allow';\n    }\n}\n$unavailable = fn () => throw new RuntimeException('synthetic provider outage');\necho json_encode([decideAccess(fn () => true), decideAccess(fn () => false), decideAccess($unavailable)]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Known permission still permits', decideAccess(fn () => true) === \"allow\");\ncheckCase('Known denial still denies', decideAccess(fn () => false) === \"deny\");\ncheckCase('Untrusted provider outage is distinguishable', decideAccess($unavailable) === \"unavailable\");\ncheckCase('Dependent action admits only positive results', count(array_filter([decideAccess($unavailable), decideAccess(fn () => false), decideAccess(fn () => true)], fn ($outcome) => $outcome === \"allow\")) === 1);"
+    }
+  },
+  "v:01M936J0AWNE9BWQRQ7YV1N1DN": {
+    "mode": "code",
+    "prompt": "Make an unavailable access verifier deny the protected operation.\nEdit the implementation of decideAccess() without changing its public inputs. Check these cases before submitting — Known permission still permits · Dependent action admits only positive results.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M940522TQ50RHSN06QSWSVDQ": {
+    "mode": "written",
+    "prompt": "The authorization verifier times out before returning a decision. May the refund transition run?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "l:01M7RMFKHG4J2YCAH36V49BK1Z": {
+    "mode": "written",
+    "prompt": "What is the distinction between a false result and a temporary verifier outage?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "v:01M8WB1FMDBEV36TFV50T1FPTC": {
+    "mode": "written",
+    "prompt": "Describe one rule per boundary for this dashboard.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8WB1FMGNV88ECPJXA3P9H80": {
+    "mode": "written",
+    "prompt": "Write the verification plan for a new forbidden fixture in each boundary.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M940523M3WYEW6ZJ19126QGX": {
+    "mode": "written",
+    "prompt": "A report lookup allows only its registered partner host. The client supplies a different URL. What should happen before any request is sent?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "l:01M7RMFKHW6KX0CY32XSVR561D": {
+    "mode": "written",
+    "prompt": "Does allowing the dashboard origin decide whether a user can change account settings or whether the server can fetch a partner URL?\nGive your decision first. Cite the fact that determines it and describe one change that would alter your answer.",
+    "material": "Review the browser-based settings action and the server's partner report adapter. Verify an authorized mutation, rejected invalid CSRF proof, and a partner response redirect outside the configured destination policy."
+  }
+}

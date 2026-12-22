@@ -149,15 +149,19 @@ final class FintechCurriculum
             || count($guide['ready']) < 3 || !$guide['advanced'] || blank($entry['objective']) || blank($entry['definition'])) {
             throw new RuntimeException("Missing evidence or objectives on lesson $n");
         }
-        $levels = array_count_values(array_column($entry['questions'], 'difficulty'));
-        foreach ($plan['minimumQuestionsPerLesson'] as $level => $minimum) {
-            if (($levels[$level] ?? 0) < $minimum) {
-                throw new RuntimeException("Too few $level questions on lesson $n");
+        if (!$entry['questions']) {
+            throw new RuntimeException("No questions on lesson $n");
+        }
+        $inventory = [];
+        foreach ($entry['questions'] as $index => $question) {
+            if (!QuestionType::from($question['type'])->isChoice()) {
+                $inventory["v:fintech:l$n:q".($index+1)] = $question['prompt'];
             }
         }
+        app(\App\Support\PracticeIdeas::class)->validateLesson("fintech:l$n", $inventory);
         foreach ($entry['questions'] as $q) {
             $prompt = preg_replace('/[^\pL\pN]+/u', '', mb_strtolower($q['prompt']));
-            if (!$prompt || isset($seen[$prompt]) || blank($q['title']) || !isset($plan['minimumQuestionsPerLesson'][$q['difficulty']])) {
+            if (!$prompt || isset($seen[$prompt]) || blank($q['title']) || !in_array($q['difficulty'], $plan['difficulties'], true)) {
                 throw new RuntimeException("Duplicate or invalid question on lesson $n");
             }
             $seen[$prompt] = true;

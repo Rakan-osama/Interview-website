@@ -1,0 +1,105 @@
+{
+  "v:01M8W26HX486WE92Q25PN0MPS2": {
+    "mode": "written",
+    "prompt": "Design the binding so a local implementation and a production implementation can be exchanged.\nFollow constructor dependencies until the first unresolved type and identify where it should be configured."
+  },
+  "v:01M8W26HXDYZZ0YTZM2KB0GBN5": {
+    "mode": "written",
+    "prompt": "What two tests distinguish broken wiring from a broken service?\nFollow constructor dependencies until the first unresolved type and identify where it should be configured."
+  },
+  "v:01M93Z7EAJ49EX09PYK4Q4DBX4": {
+    "mode": "code",
+    "prompt": "Resolve a report service through its ReportSource contract.\nEdit the implementation of report() without changing its public inputs. Check these cases before submitting — Bound source resolves · Alternate implementation participates.",
+    "language": "php"
+  },
+  "v:01M93ZAWDQZ5RN5RKPCD6D2157": {
+    "mode": "written",
+    "prompt": "A test binds FakeReportSource to ReportSource before resolving ReportService. What assertion proves the injection worked?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch.",
+    "material": ""
+  },
+  "l:01M7K34QBXANQEB096YKCG8DG5": {
+    "mode": "written",
+    "prompt": "ReportService requires an interface named ReportSource in its constructor. The Laravel container can find ReportService but resolution fails. Trace the missing decision and explain where the production and fake implementations should be selected."
+  },
+  "v:01M8W26HZT39NS01AEM1ZE25VG": {
+    "mode": "code",
+    "prompt": "Refactor the workflow to send Ready exactly once through the injected Notifier. Remove the direct facade call. Keep the public method and make the interaction observable with a fake.",
+    "language": "php",
+    "starter": "final class Workflow {\n    public function run(Notifier $notifier): void { Alerts::send(\"Ready\"); }\n}",
+    "guided": true,
+    "material": "",
+    "reference": {
+      "code": "<?php\nfinal class Workflow {\n    public function run(Notifier $notifier): void {\n        $notifier->send('Ready');\n    }\n}",
+      "direct": "Identify the actual operations the class needs and inject those contracts. Keep framework wiring outside the workflow. A test can then record calls without changing unrelated global bindings.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8W26HZZHFTDVWWN1YH9RG4S": {
+    "mode": "written",
+    "prompt": "How would you detect accidentally keeping a facade call during the refactor?\nDescribe how a fake can confirm the selected dependency was actually called."
+  },
+  "v:01M93Z7EEJ2A1MWSPCB6XG4B8B": {
+    "mode": "code",
+    "prompt": "Make the formatter supplied to the report service control its output.\nEdit the implementation of render() without changing its public inputs. Check these cases before submitting — Injected brackets are used · Facade still resolves its own binding.",
+    "language": "php"
+  },
+  "v:01M93ZAWFYY16YN681A1BZ885D": {
+    "mode": "written",
+    "prompt": "A recording formatter returns \"fixture report\". Which response and call assertion show the service stopped bypassing the injected formatter?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch.",
+    "material": ""
+  },
+  "l:01M7K34QC82HB8AD6J3XNFMG8W": {
+    "mode": "written",
+    "prompt": "Why does a report configured with Brackets still produce uppercase if render calls a facade?\nDescribe how a fake can confirm the selected dependency was actually called."
+  },
+  "v:01M8W26J0QZ9XNTDK9BB1QNWBC": {
+    "mode": "mixed",
+    "prompt": "Configure Laravel to give each job its own ImportContext while reusing one instance within that job. Explain how two consecutive batches on the same queue worker should behave.",
+    "language": "php",
+    "guided": true,
+    "reference": {
+      "code": "<?php\n$container->scoped(ImportContext::class, fn () => new ImportContext());",
+      "direct": "Pass the batch metadata explicitly or resolve a scoped context within each job. Keep the importer stateless with respect to job metadata and avoid capturing scoped instances in its singleton constructor.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8W26J0VF1TETGYFWS9YN8CS": {
+    "mode": "written",
+    "prompt": "Describe a worker-level regression test.\nDescribe the starting state, the exact interleaving and the final observations that decide pass or fail."
+  },
+  "v:01M93Z7EFVY1EP0JGFGW16PG7S": {
+    "mode": "code",
+    "prompt": "Give each worker lifecycle a fresh context while keeping one instance within that lifecycle.\nEdit the implementation of worker() without changing its public inputs. Check these cases before submitting — Reused inside first lifecycle · Reused inside second lifecycle.",
+    "language": "php"
+  },
+  "v:01M93ZAWGND8RPTPRCBD09RACA": {
+    "mode": "written",
+    "prompt": "A worker processes jobs for accounts 7 and 8 in the same process. What should the second job observe when reading the scoped account context?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided.",
+    "material": ""
+  },
+  "l:01M7K34QCA0C110ZQQPVDET39K": {
+    "mode": "written",
+    "prompt": "A queue worker processes import A with a batch reference, then import B without one. What lifetime should JobContext have? Explain which boundary clears the reference and how you would detect leakage."
+  },
+  "v:01M8WECBC20SEAT33EMQ5KPZ2J": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write the register method of a Laravel service provider. InvoiceController directly needs Transport implemented by SmtpTransport. PreviewController needs FileTransport instead. Share one RequestTrace within a lifecycle. Explain what two resolutions in one request and one in the next should return.",
+    "material": "",
+    "starter": "<?php\nclass BillingProvider extends ServiceProvider {\n    public function register(): void {}\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nclass BillingProvider extends ServiceProvider\n{\n    public function register(): void\n    {\n        $this->app->when(InvoiceController::class)->needs(Transport::class)->give(SmtpTransport::class);\n        $this->app->when(PreviewController::class)->needs(Transport::class)->give(FileTransport::class);\n        $this->app->scoped(RequestTrace::class, fn () => new RequestTrace());\n    }\n}",
+      "direct": "Contextual bindings select the transport by the consuming class. Same-request trace resolutions are identical. The next lifecycle gets a fresh trace.",
+      "reasoning": "Register transport bindings in the relevant provider. Use contextual bindings for consumers requiring different implementations, and bind RequestTrace as scoped for the supported lifecycle. Keep customer state out of global singletons."
+    }
+  },
+  "v:01M8WECBCHKJ2Q44VZ6BF7XQHV": {
+    "mode": "written",
+    "prompt": "How would you tell whether the trace lifetime is correct on Octane?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "l:01M8WEC3Q2MJ0YG2GQ8FTEVDJ7": {
+    "mode": "written",
+    "prompt": "A Laravel worker cannot resolve ReceiptStore and a later job reads the previous customer’s JobContext. Explain the binding and lifetime needed for each dependency. Describe how two consecutive jobs would verify the fix."
+  }
+}

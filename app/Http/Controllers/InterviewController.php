@@ -48,6 +48,7 @@ class InterviewController extends Controller
         $request->validate(['saved'=>'required|boolean']);
         $key = ['user_id'=>$request->user()->id, 'question_variant_id'=>$variant->id];
         if ($request->boolean('saved')) {
+            abort_if(app(\App\Support\PracticeIdeas::class)->archived($variant->question->lesson, $variant), 410);
             DB::table('question_bookmarks')->insertOrIgnore($key);
         } else {
             DB::table('question_bookmarks')->where($key)->delete();

@@ -1,0 +1,101 @@
+{
+  "v:01M8W9C5P4RV3GNXT9XZMBCERQ": {
+    "mode": "written",
+    "prompt": "Write the upload intent and acceptance workflow.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8W9C5PCHGXSXZ57YZPT8028": {
+    "mode": "written",
+    "prompt": "Which test catches trusting a completion call before verifying storage?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M94050N8XQ5Q94ZW3Q5SPY91": {
+    "mode": "written",
+    "prompt": "A direct upload completes but its scan status is still pending. Should the expense viewer allow download?\nState the workload assumption and the measurement you would compare before and after the change."
+  },
+  "l:01M7K34RCC8VKG5S7JBQ30CP57": {
+    "mode": "written",
+    "prompt": "When may the uploaded receipt become a usable expense attachment?\nState the workload assumption and the measurement you would compare before and after the change.",
+    "material": "Tenant 4 can attach to draft expense 81. The object may be at most 4 MiB. The server learns transfer succeeded."
+  },
+  "v:01M8W9C5QENHB7R7GPRF3AD3Z8": {
+    "mode": "written",
+    "prompt": "Describe the layers between upload and serving.\nState the workload assumption and the measurement you would compare before and after the change."
+  },
+  "v:01M8W9C5QR08CHPY21PQK0BAF9": {
+    "mode": "written",
+    "prompt": "Which test proves mislabeled content cannot become an active attachment?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M94050NWRM063N9ZA4NAGY5B": {
+    "mode": "written",
+    "prompt": "The upload declares image/png but the controlled image decoder rejects its bytes. Should preview generation continue?\nState the workload assumption and the measurement you would compare before and after the change."
+  },
+  "l:01M7K34RCGTMPCSE1QXP4YV3VB": {
+    "mode": "written",
+    "prompt": "Will a text file named vacation.png pass the image pipeline?\nGive your decision first. Cite the fact that determines it and describe one change that would alter your answer.",
+    "material": "Allow JPEG or PNG up to 3 MiB and 4000?4000 decoded. The extension-matching text fixture is malformed for this contract."
+  },
+  "v:01M8W9C5S3P7NE4HJWNX2SQH1G": {
+    "mode": "written",
+    "prompt": "Explain the commit gap and how restart closes it.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8W9C5SBDEHKZR3E8QNSA85R": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Retry chooses original output\n• Different input versions remain distinct\n• Different pipelines remain distinct\n• Another document keeps its own identity\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction outputKey(int $document, int $inputVersion, int $pipelineVersion, int $attempt): string\n{\n    return \"preview/$document/$inputVersion/$pipelineVersion/$attempt\";\n}\n$first = outputKey(40, 5, 2, 1);\n$retry = outputKey(40, 5, 2, 2);\n$newInput = outputKey(40, 6, 2, 1);\n$newPipeline = outputKey(40, 5, 3, 1);\necho json_encode([$first, $retry, $newInput, $newPipeline]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Retry chooses original output",
+      "reasoning": "Make a crashed-then-retried file job resolve one output identity. Run two attempts for the same input version. Build the output key from the input identity and pipeline version, not the attempt. Verify changed input versions and changed pipelines remain distinct.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction outputKey(int $document, int $inputVersion, int $pipelineVersion, int $attempt): string\n{\n    return \"preview/$document/$inputVersion/$pipelineVersion/$attempt\";\n}\n$first = outputKey(40, 5, 2, 1);\n$retry = outputKey(40, 5, 2, 2);\n$newInput = outputKey(40, 6, 2, 1);\n$newPipeline = outputKey(40, 5, 3, 1);\necho json_encode([$first, $retry, $newInput, $newPipeline]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Retry chooses original output', $first === $retry);\ncheckCase('Different input versions remain distinct', $newInput !== $first);\ncheckCase('Different pipelines remain distinct', $newPipeline !== $first);\ncheckCase('Another document keeps its own identity', outputKey(41, 5, 2, 1) !== $first);"
+    }
+  },
+  "v:01M936J04FV1M6Q4TCRB38H4ZH": {
+    "mode": "code",
+    "prompt": "Make a crashed-then-retried file job resolve one output identity.\nEdit the implementation of outputKey() without changing its public inputs. Check these cases before submitting — Retry chooses original output · Another document keeps its own identity.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M94050PGT834RWHYZHEJQH80": {
+    "mode": "written",
+    "prompt": "A converter writes output and crashes before recording success. What should its retry use to identify the existing derivative?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "l:01M7K34RCR0RMNJAKZZ051GK9W": {
+    "mode": "written",
+    "prompt": "Why should a retry avoid an attempt number in the final preview identity?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8W9C5V4RKS06WY1KEKQ6S56": {
+    "mode": "written",
+    "prompt": "Choose between issuance and per-use authorization for this policy.\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "v:01M8W9C5VC9JPNSX5YK7K5AAWF": {
+    "mode": "written",
+    "prompt": "Give a verification for role loss and capability leakage.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M94050Q5E7RVSD3HM21F8DVY": {
+    "mode": "written",
+    "prompt": "An already issued link remains valid for ten minutes and the policy requires immediate revocation. Which access path can recheck permission on the next request?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "l:01M7K34RDP9VSMDWZNM8W02HCQ": {
+    "mode": "written",
+    "prompt": "Does a 10-minute presigned URL meet a requirement to reject the next retrieval after permission is revoked?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": "A manager receives a link, loses access and tries to retrieve the report again before link expiry."
+  },
+  "v:01M8W9C5WH5ZZK325K9KZPP12C": {
+    "mode": "written",
+    "prompt": "Outline the state changes from approved request through complete cleanup.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8W9C5WRC00BCAGZ120A55B2": {
+    "mode": "written",
+    "prompt": "How would you test partial deletion and reconciliation?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M94050QW3CRZG92BVB1W634S": {
+    "mode": "written",
+    "prompt": "Original bytes have been removed but derivative storage is unavailable. What should the deletion record show?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "l:01M7K34RDWADK69VRM4Z62E4JA": {
+    "mode": "written",
+    "prompt": "Can the system declare deletion complete when the OCR store timed out?\nGive your decision first. Cite the fact that determines it and describe one change that would alter your answer.",
+    "material": "D82 has original, preview and OCR output. Original and preview are gone, OCR delete is uncertain."
+  }
+}

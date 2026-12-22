@@ -1,0 +1,33 @@
+{
+  "v:01M8W5ZV2VTYH3H0HH73M1Q5EW": {
+    "mode": "written",
+    "prompt": "Explain a go/no-go decision for the compatible PDF library.\nIdentify one compatibility check, one operational risk and a criterion for accepting the package."
+  },
+  "v:01M8W5ZV30X82QQZE2VGQ9YW2P": {
+    "mode": "written",
+    "prompt": "How would you prove replacement would be manageable?\nIdentify one compatibility check, one operational risk and a criterion for accepting the package."
+  },
+  "v:01M9404YD1JC0M9T02EXGP1PYT": {
+    "mode": "written",
+    "prompt": "Both packages export 20 rows correctly. Which measurement would inform a choice for a million-row export?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "l:01M7K34QT0RG0Y2Y02SJR5PYHN": {
+    "mode": "written",
+    "prompt": "Which package should enter a proof of concept for a 500,000-row export under a 128 MiB memory limit?\nIdentify one compatibility check, one operational risk and a criterion for accepting the package.",
+    "material": "Package A materializes results as an array and targets an older framework major.\nPackage B supports the runtime and exposes an iterator. Its transitive dependencies and license have not been reviewed."
+  },
+  "v:01M8WET3K95P6VYHNHTQT4AM9F": {
+    "mode": "written",
+    "prompt": "Describe the steps that would let the host app adopt version 2 with predictable configuration.\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "v:01M8WET3KQNRGF5ESG9ZKJMH8D": {
+    "mode": "written",
+    "prompt": "Give two tests for installation and upgrade of this audit package.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "l:01M8WESVTNZ75KX7FJB347PX7P": {
+    "mode": "written",
+    "prompt": "How do you integrate a discovered package without replacing the application's approved report store?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": "Discovery enables ReportsServiceProvider, which supplies a default ReportStore and reports.php.\nThe application requires its own account-scoped ReportStore and a shorter retention setting."
+  }
+}

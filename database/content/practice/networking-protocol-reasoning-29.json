@@ -1,0 +1,110 @@
+{
+  "v:01M8W6ST0B1CK9SSBGKNEHJPTM": {
+    "mode": "written",
+    "prompt": "Explain why reliability of the stream does not settle whether the order committed.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W6ST0JW3G5V59KWV5ATB66": {
+    "mode": "written",
+    "prompt": "Design a test proving duplicate prevention across an ambiguous failure.\nSpecify the initial state, what is repeated and which stored results or side effects you count after each attempt."
+  },
+  "v:01M9404YWP8DT3CYSPSAJ78695": {
+    "mode": "written",
+    "prompt": "An invoice POST commits, but the response times out. What should a retry with the same idempotency key and payload return?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "l:01M7K34QY6KD7AN1BMR92DVP5W": {
+    "mode": "written",
+    "prompt": "Did the missing response prove the invoice transaction rolled back?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8W6ST1CZQMA78ZDTPRE5Q2Q": {
+    "mode": "written",
+    "prompt": "Plan a safe cutover with overlap.\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "v:01M8W6ST1HN3MV1CZ70HW4RKZR": {
+    "mode": "written",
+    "prompt": "Describe two measurements that isolate the old-traffic causes.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M9404YXD8CZ58D201NYKDH3H": {
+    "mode": "written",
+    "prompt": "A resolver cached the old address just before cutover with a five-minute TTL. Where may it send requests two minutes later?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": ""
+  },
+  "l:01M7K34QY90JEGF3F5JMN1722V": {
+    "mode": "written",
+    "prompt": "Why might the old origin still receive traffic after the address change?\nExplain the cause and its observable consequence. Use a concrete counterexample to show why the distinction matters.",
+    "material": "09:00 cached answer gets TTL 3,600 seconds.\n09:10 authoritative TTL changes to 60 seconds.\n09:12 authoritative address changes. Some clients reuse open connections."
+  },
+  "v:01M8W6ST2AEDM7BQKWX90W1Q5E": {
+    "mode": "written",
+    "prompt": "Specify the reverse proxy and application trust boundaries.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W6ST2GVFQEAWWAM4210XQQ": {
+    "mode": "written",
+    "prompt": "Give a deterministic acceptance test.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9404YY5KX9CVKNHJWXV94E2": {
+    "mode": "written",
+    "prompt": "A request bypasses the designated edge and includes forwarded scheme and address headers. Should the app trust those values?\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome.",
+    "material": ""
+  },
+  "l:01M7K34QYCEKMKDPM60MDHV1A3": {
+    "mode": "written",
+    "prompt": "How can an app create HTTPS redirect URLs when TLS terminates at its proxy?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": "Browser speaks HTTPS to a configured edge. The edge forwards privately to the application.\nThe application needs HTTPS redirect generation and meaningful diagnostic client addresses."
+  },
+  "v:01M8W6ST3HDQ8HACGHSJTD4T1K": {
+    "mode": "written",
+    "prompt": "Explain the repair sequence for a misconfigured certificate.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W6ST3RE55V4BVKZ29HKP3T": {
+    "mode": "written",
+    "prompt": "Identify minimum positive and negative fixtures.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M9404YYWAJDTRZ1Q20PRD9YW": {
+    "mode": "written",
+    "prompt": "The client calls status.new.example, but the trusted certificate only covers status.old.example. What must happen?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": ""
+  },
+  "l:01M7K34QYFVKWHBDATDTSCSW4V": {
+    "mode": "written",
+    "prompt": "What should the client do when the new certificate covers billing.example.test and it requests payments.example.test?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": "Expected endpoint: https://payments.example.test.\nThe new certificate covers billing.example.test only.\nThe client has a bearer credential scoped to the intended payments service."
+  },
+  "v:01M8W6ST4RTJ9Z1BP5542F45ER": {
+    "mode": "written",
+    "prompt": "Describe a framing contract sufficient for two implementations to agree.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8W6ST4Y79GQDJJ6R314R2QS": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Incomplete frame emits no message\n• Cross-chunk and coalesced complete frames decoded\n• Incomplete suffix is retained\n• Final input completes exactly one frame\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction readFrames(string &$buffer, string $chunk): array\n{\n    $parts = explode(\"\\n\", $buffer.$chunk);\n    $last = array_pop($parts);\n    $buffer = '';\n    return $parts;\n}\n$buffer = '';\n$first = readFrames($buffer, 'hel');\n$second = readFrames($buffer, \"lo\\nok\\npar\");\n$remainder = $buffer;\n$third = readFrames($buffer, \"tial\\n\");\necho json_encode([$first, $second, $remainder, $third]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Cross-chunk and coalesced complete frames decoded\n• Incomplete suffix is retained\n• Final input completes exactly one frame",
+      "reasoning": "Decode LF-delimited status messages across synthetic input chunks. Run chunks that split one message and contain a second complete message. Keep the unfinished line in the buffer instead of dropping it. Verify another chunk can complete the buffer and two messages can arrive together.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction readFrames(string &$buffer, string $chunk): array\n{\n    $parts = explode(\"\\n\", $buffer.$chunk);\n    $last = array_pop($parts);\n    $buffer = '';\n    return $parts;\n}\n$buffer = '';\n$first = readFrames($buffer, 'hel');\n$second = readFrames($buffer, \"lo\\nok\\npar\");\n$remainder = $buffer;\n$third = readFrames($buffer, \"tial\\n\");\necho json_encode([$first, $second, $remainder, $third]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Incomplete frame emits no message', $first === []);\ncheckCase('Cross-chunk and coalesced complete frames decoded', $second === [\"hello\", \"ok\"]);\ncheckCase('Incomplete suffix is retained', $remainder === \"par\");\ncheckCase('Final input completes exactly one frame', $third === [\"partial\"] && $buffer === \"\");"
+    }
+  },
+  "v:01M936HZQP68KH5NHSGAZEC7GT": {
+    "mode": "code",
+    "prompt": "Decode LF-delimited status messages across synthetic input chunks.\nEdit the implementation of readFrames() without changing its public inputs. Check these cases before submitting — Incomplete frame emits no message · Final input completes exactly one frame.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404YZMW306656YXRZZHE98": {
+    "mode": "written",
+    "prompt": "The decoder receives \"rea\" and then \"dy\\nnext\". What message is emitted and what remains buffered?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": ""
+  },
+  "l:01M7K34QYH661GDKSZDHVY234V": {
+    "mode": "written",
+    "prompt": "If one read ends in the middle of a status record, what should the decoder do?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "l:supplemental:ip-routing-and-tcp-connections": {
+    "mode": "written",
+    "prompt": "Does a TCP acknowledgment prove the application committed an order?\nGive your decision first. Cite the fact that determines it and describe one change that would alter your answer.",
+    "material": "Trace an allowed local HTTP request from address lookup through TCP connection setup and the first application data. Compare a split read with application-level request framing."
+  }
+}

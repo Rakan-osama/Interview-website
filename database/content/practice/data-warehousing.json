@@ -1,0 +1,293 @@
+{
+  "v:01M9PMBAVPWPPSD7E8311M72HA": {
+    "mode": "written",
+    "prompt": "Why separate operational writes from financial reporting?\nExplain the cause and its observable consequence. Use a concrete counterexample to show why the distinction matters."
+  },
+  "v:01M9PMBAVS39RS0WXVCNT8MCAW": {
+    "mode": "written",
+    "prompt": "Would you build a warehouse for a daily hundred-row report?\nGive your decision first. Cite the fact that determines it and describe one change that would alter your answer."
+  },
+  "v:01M9PMBAVW7AHBKMBGSPKZMVC9": {
+    "mode": "written",
+    "prompt": "How much revenue does the proposed join report?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "v:01M9PMBAVZ46HG3W8TS52KN744": {
+    "mode": "written",
+    "prompt": "Which fact grain answers the product question?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "v:01M9PMBAW3V6Y9V31KG6WEH26T": {
+    "mode": "written",
+    "prompt": "How can you safely compare sales and collections by order?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "v:01M9PMBAW62ZTZGFP2XKS3F5YT": {
+    "mode": "written",
+    "prompt": "Would SUM(DISTINCT line_cents) fix the join?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "l:01M9PMAKYPZK0TYWA6QTHYBR9W": {
+    "mode": "written",
+    "prompt": "How much does the naive join report for two lines totaling 10,000 cents and two installments?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "v:01M9PMBAWBNFENBAVNZ58W2YX4": {
+    "mode": "written",
+    "prompt": "What belongs in a Bronze receipt?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M9PMBAWFB7NMY6TMP1AC3BRN": {
+    "mode": "written",
+    "prompt": "Why keep four receipts when only two business events occurred?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M9PMBAWKGRZWB6STZX1B6YH2": {
+    "mode": "written",
+    "prompt": "What history does the upsert lose if order_id is unique?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M9PMBAWQX3F1Q06A26VMX0T9": {
+    "mode": "written",
+    "prompt": "How should an offset retry differ from a new delivery?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "v:01M9PMBAWVW71CJPZ6FWK3N7GB": {
+    "mode": "written",
+    "prompt": "What if offset 92 contains malformed JSON?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M9PMBAWYCN1GGCNJ1APQK6VA": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write a PHPUnit replay check. Fixture helpers expectedReceipts() and storedReceipts() return ordered lists of [offset, hash] pairs for offsets 90–93. Call crashAfterPersist(93), restartFromCheckpoint() and checkpoint(). Prove all four receipts survive exactly once with unchanged contents. Explain the failure each check guards against.",
+    "material": "",
+    "starter": "<?php\nfinal class RegressionTest extends BronzeTestCase\n{\n    public function test_contract(): void\n    {\n        // Arrange, act and assert.\n    }\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nfinal class RegressionTest extends BronzeTestCase\n{\n    public function test_contract(): void\n    {\n        $expected = $this->expectedReceipts();\n        self::assertCount(4, $expected);\n        $this->crashAfterPersist(93);\n        $this->restartFromCheckpoint();\n        self::assertSame($expected, $this->storedReceipts());\n        self::assertSame(93, $this->checkpoint());\n    }\n}",
+      "direct": "An offset count alone misses overwritten payloads. Compare ordered pairs and check the durable resume point.",
+      "reasoning": "Restart from the last durable checkpoint and reconcile the four receipt keys and hashes."
+    }
+  },
+  "l:01M9PMAKYX6F9T34Y8RSKA9CR2": {
+    "mode": "written",
+    "prompt": "What history is lost when an upsert replaces the bronze row keyed only by order_id?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": "Ingest shop-A partition 0 offsets 90, 91, 92 and 93. Preserve the repeated v1 bodies and the v2 refund with distinct source coordinates."
+  },
+  "v:01M9PMBAX6RF2F2BMHVDM2M89S": {
+    "mode": "written",
+    "prompt": "Which records should survive business deduplication?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "v:01M9PMBAY6A08BWTGPPR26CHCT": {
+    "mode": "written",
+    "prompt": "Can a payload hash replace event identity?\nState the workload assumption and the measurement you would compare before and after the change."
+  },
+  "v:01M9PMBAYB744C71KP0Q510KBK": {
+    "mode": "written",
+    "prompt": "Why does the latest ingestion timestamp give the wrong state?\nExplain the cause and its observable consequence. Use a concrete counterexample to show why the distinction matters."
+  },
+  "v:01M9PMBB0F2TPCMRMPCYKT1X7T": {
+    "mode": "written",
+    "prompt": "Does selecting the last version compute the remaining balance?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "v:01M9PMBB0NEQJB7D7K6T41Z2H4": {
+    "mode": "written",
+    "prompt": "What if another v2 claims a refund of 3000 cents?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M9PMBB0S8VE0HHYMQVHEVT6D": {
+    "mode": "written",
+    "prompt": "How would a delete at v3 survive another late payment replay?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "l:01M9PMAKZ55NSMTFCF1WQ3Q5EG": {
+    "mode": "written",
+    "prompt": "Why can latest ingestion timestamp yield a paid record after the order was refunded?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": "Process v1 paid, a repeated v1, v2 refund and a late v1. Then introduce a receipt claiming v2 with a different amount."
+  },
+  "v:01M9PMBB1BV68FS0PX9V334NHQ": {
+    "mode": "written",
+    "prompt": "What makes a Gold metric reproducible?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M9PMBB1E2ZC5MPCMNY9M9V46": {
+    "mode": "written",
+    "prompt": "Which date should the refund reduce?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M9PMBB1HZN7AZ3YNBS93NVG8": {
+    "mode": "written",
+    "prompt": "Why can the proposed sum report USD 120?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M9PMBB1K8G075FYQ3CZVJ5EQ": {
+    "mode": "written",
+    "prompt": "How should a EUR 50 sale affect the USD total?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M9PMBB1PGWR0STQ7M7JFMTX4": {
+    "mode": "written",
+    "prompt": "How can a retry of the Gold job avoid another USD 20 deduction?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M9PMBB1S8Y5XQ5NVCXHTSS5K": {
+    "mode": "written",
+    "prompt": "How do you detect a missing day rather than zero sales?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "l:01M9PMAKZC4BMVRGZMP480PKWD": {
+    "mode": "written",
+    "prompt": "Why does an unsigned event sum report USD 120 for a USD 100 sale and USD 20 refund?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": "Record a January 31 sale of 10,000 USD cents and a February 3 refund of 2,000 USD cents. Reconcile totals in both views."
+  },
+  "v:01M9PMBB1XGSY4PASJENFQJXWN": {
+    "mode": "written",
+    "prompt": "What is the role of a dimension beside a fact?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M9PMBB20HNXJXE8MXQMCNHCP": {
+    "mode": "written",
+    "prompt": "When would a Type 1 overwrite be preferable?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "v:01M9PMBB23X87QZFS3NH91DNZP": {
+    "mode": "written",
+    "prompt": "Which region does the query assign to the May order?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBB25FA3K56173J5B8QGD": {
+    "mode": "written",
+    "prompt": "How does a Type 2 load preserve the historical classification?\nState the workload assumption and the measurement you would compare before and after the change."
+  },
+  "v:01M9PMBB28PT3B5XJWETKFF4HD": {
+    "mode": "mixed",
+    "language": "sql",
+    "prompt": "Write an SQL data quality check returning facts(id, customer_id, occurred_at) that match zero or multiple dim_customer(customer_id, start_at, end_at) rows. Treat NULL end times as open. Explain a fixture exposing an overlap.",
+    "material": "",
+    "starter": "SELECT f.id FROM facts f\n-- Return only violations.",
+    "guided": true,
+    "reference": {
+      "code": "SELECT f.id, COUNT(d.customer_id) AS matches\nFROM facts f\nLEFT JOIN dim_customer d ON f.customer_id = d.customer_id\n    AND f.occurred_at >= d.start_at\n    AND (d.end_at IS NULL OR f.occurred_at < d.end_at)\nGROUP BY f.id\nHAVING COUNT(d.customer_id) <> 1;",
+      "direct": "Two versions spanning May 5 give a May 5 fact two matches. The left join keeps gaps and counting the dimension key yields zero for them.",
+      "reasoning": "Count dimension matches for each fact and require exactly one."
+    }
+  },
+  "v:01M9PMBB2C5H2DS5SFT7XYMRNN": {
+    "mode": "written",
+    "prompt": "How do you handle an order arriving before its dimension?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "l:01M9PMAKZKFJ9GXWPQVZVPM5WV": {
+    "mode": "written",
+    "prompt": "Which region should a May order receive after the customer moves on June 1?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "v:01M9PMBB2GFXRQBWP9GB6C70DW": {
+    "mode": "written",
+    "prompt": "How do ETL and ELT change the recovery boundary?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M9PMBB2MDT9MYFWRWEVRGM64": {
+    "mode": "written",
+    "prompt": "How can the snapshot hand off to streaming without a gap?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M9PMBB2RVSEWRKJ80WJBG0FK": {
+    "mode": "written",
+    "prompt": "Which failure makes the proposed checkpoint unsafe?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M9PMBB2VJ9ED5ZENA1QDVP52": {
+    "mode": "written",
+    "prompt": "What is the safe ordering when storage and offsets cannot commit together?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "v:01M9PMBB2YKJZD6N4D3AJ8XTPV": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write a PHPUnit crash-recovery test using the supplied RefundHarnessTest methods. Seed checkpoint 501. crashAfterWrite(502) simulates a durable refund before the offset advances and returns after the crash. Restart with replay(502). Check refundCount(502) and checkpoint() after replay. Explain the duplicate risk.",
+    "material": "",
+    "starter": "<?php\nclass RecoveryTest extends RefundHarnessTest {}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nclass RecoveryTest extends RefundHarnessTest\n{\n    public function test_replay_after_crash(): void\n    {\n        $this->seedCheckpoint(501);\n        $this->crashAfterWrite(502);\n        self::assertSame(501, $this->checkpoint());\n        self::assertSame(1, $this->refundCount(502));\n        $this->replay(502);\n        self::assertSame(1, $this->refundCount(502));\n        self::assertSame(502, $this->checkpoint());\n    }\n}",
+      "direct": "The checkpoint advances to 502 with exactly one refund.",
+      "reasoning": "A crash leaves the refund durable but the checkpoint behind. A unique event identity makes reprocessing safe."
+    }
+  },
+  "v:01M9PMBB316Q0MXC4FV4MTT4HG": {
+    "mode": "written",
+    "prompt": "What happens if retention removes position 501 during downtime?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "l:01M9PMAKZTSBBSHH90YCG3HS3M": {
+    "mode": "written",
+    "prompt": "What happens if checkpoint 502 is saved before persisting the refund and the worker exits between them?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided.",
+    "material": "Snapshot pending order 42, apply paid at 501 and refund at 502, then interrupt after persisting the refund but before checkpoint. Restart from 501."
+  },
+  "v:01M9PMBB36M1991TPXPXJEEZYZ": {
+    "mode": "written",
+    "prompt": "How do event time and processing time differ here?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "v:01M9PMBB39XK7FSRHGTPZQM4JP": {
+    "mode": "written",
+    "prompt": "Can a watermark guarantee that no more old events will arrive?\nGive your decision first. Cite the fact that determines it and describe one change that would alter your answer."
+  },
+  "v:01M9PMBB3C3RF1PN431HNJ7Y5N": {
+    "mode": "written",
+    "prompt": "Why does retrying the proposed update corrupt the result?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "v:01M9PMBB3GFVVVTFP1DQDR0P73": {
+    "mode": "written",
+    "prompt": "Which partitions need to be rebuilt for a trailing seven-day dashboard?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "v:01M9PMBB3K0XDDGGQ3R55MHZFA": {
+    "mode": "written",
+    "prompt": "How can the older backfill overwrite a newer publication?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M9PMBB3QWRE32TYGTTN5T5DS": {
+    "mode": "written",
+    "prompt": "How would you roll back a faulty transformation?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "l:01M9PMAM01WGJCNW3NNYP81TTE": {
+    "mode": "written",
+    "prompt": "Why does subtracting 2,000 inside a retried backfill corrupt the total?\nExplain the cause and its observable consequence. Use a concrete counterexample to show why the distinction matters.",
+    "material": "An original January sale receives a February refund. Run the correction twice while a publisher also targets the January partition."
+  },
+  "v:01M9PMBB3VQJXS8PTA14AHVJ5N": {
+    "mode": "written",
+    "prompt": "Can the counts establish complete revenue?\nGive your decision first. Cite the fact that determines it and describe one change that would alter your answer."
+  },
+  "v:01M9PMBB3YTP4WHK71AQ59XM2M": {
+    "mode": "written",
+    "prompt": "Which quality rules should stop certification?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "v:01M9PMBB41X5V03S7TWH314BJQ": {
+    "mode": "written",
+    "prompt": "Why is the Bronze count insufficient as a freshness check?\nExplain the cause and its observable consequence. Use a concrete counterexample to show why the distinction matters."
+  },
+  "v:01M9PMBB43172NBFH54X35WEHA": {
+    "mode": "written",
+    "prompt": "What lineage lets you reproduce an incorrect dashboard value?\nIdentify the revision and source records an engineer needs to reproduce a single incorrect total."
+  },
+  "v:01M9PMBB479KC7JEGRA814BWRG": {
+    "mode": "written",
+    "prompt": "How should a deletion propagate across derived tables?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M9PMBB4AFQY9S06YFB5A1TCM": {
+    "mode": "written",
+    "prompt": "How can a count reconciliation miss a financial discrepancy?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "l:01M9PMAM095YC880D7SY5Z6S6G": {
+    "mode": "written",
+    "prompt": "Can 1,000 received rows prove complete coverage of 1,000 expected source events?\nGive your decision first. Cite the fact that determines it and describe one change that would alter your answer.",
+    "material": "Compare the source ledger's IDs and signed values with validated events, duplicate offsets and quarantine records. Check the latest source position processed."
+  },
+  "v:01M9PMBB4FMDBBZV4TFH7DXSQ4": {
+    "mode": "written",
+    "prompt": "Why can Parquet reduce bytes read for this report?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBB4K8551WV5050XKCA83": {
+    "mode": "written",
+    "prompt": "Does a columnar file guarantee a fast selective lookup?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBB4SYCAT6MY0V2B8C4J3": {
+    "mode": "written",
+    "prompt": "Which pruning decisions can the query engine make?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBB4X3X0G8NQFA0787CZJ": {
+    "mode": "written",
+    "prompt": "Why might reading three columns still be slow?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBB526PPNVEVGHP2EXB5H": {
+    "mode": "written",
+    "prompt": "How can a reader avoid seeing half of a replacement?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBB56W7ETFC75ZN6X0A9C": {
+    "mode": "written",
+    "prompt": "When is a relational warehouse simpler?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "l:01M9PMAM0G6P2DJMYQBRWWENFX": {
+    "mode": "written",
+    "prompt": "What can a reader skip for a daily cents total grouped by currency?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail.",
+    "material": "Read a specific day from a 120-column archive while a writer commits a replacement. Compare manifests, selected files and projected columns."
+  },
+  "l:supplemental:scd-effective-time": {
+    "mode": "written",
+    "prompt": "A warehouse fact matches two versions of a customer dimension at the same instant. What should the loader do before publishing the fact? Describe how to repair the overlap and replay without duplication.",
+    "material": "Customer A, key 17, West [Jan 1, Mar 1). Key 42, East [Mar 1, May 1). A Feb 28 sale arrives on Mar 3."
+  }
+}

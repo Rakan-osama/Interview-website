@@ -1,0 +1,340 @@
+{
+  "v:01M8W725X55QR3205Q21Q8VRSR": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Refactor a PHP checkout controller that knows vendor payloads and retry tables. Introduce a Payments contract accepting an order ID and integer cents and returning an application status. Write a fake that returns pending, check one call with order 8 and 250 cents, and explain who owns retries.",
+    "material": "",
+    "starter": "<?php\nclass Checkout {\n    // Inject the payment boundary.\n}",
+    "reference": {
+      "code": "<?php\ninterface Payments\n{\n    public function charge(int $order, int $cents): string;\n}\n\nfinal class Checkout\n{\n    public function __construct(private Payments $payments) {}\n    public function pay(int $order, int $cents): string\n    {\n        return $this->payments->charge($order, $cents);\n    }\n}\n\n$fake = new class implements Payments {\n    public array $calls = [];\n    public function charge(int $order, int $cents): string\n    {\n        $this->calls[] = [$order, $cents];\n        return 'pending';\n    }\n};\n$result = (new Checkout($fake))->pay(8, 250);\nif ($result !== 'pending' || $fake->calls !== [[8, 250]]) throw new RuntimeException('Wrong delegation');\necho $result;",
+      "direct": "Checkout delegates once and returns pending.",
+      "reasoning": "The production Payments implementation translates vendor fields and stores retry decisions. A pending result gives the controller no reason to issue a second charge."
+    }
+  },
+  "v:01M8W725XAZMRVM2ZMC458VKQ3": {
+    "mode": "written",
+    "prompt": "Which test should survive changes to the provider SDK?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M93ZGVAPHQ69SSB5D8BBGCWF": {
+    "mode": "written",
+    "prompt": "A shipping provider responds with its own error type. What should an application-level regression test assert after changing provider SDKs?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "l:01M7K34QZMKWN04PDV9MWGB3G3": {
+    "mode": "written",
+    "prompt": "What dependency still couples checkout to Shipping after its code moves into a services directory?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": "Checkout writes shipment tables and calls the delivery SDK. CLI imports repeat the rules.\nShipping expects a different carrier next quarter."
+  },
+  "v:01M8W725Y6B3R0VQVNF9464J41": {
+    "mode": "written",
+    "prompt": "Separate identity and equality across reservation and range.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W725YCT39W4SDN57CY3390": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Distinct equal prices compare equal\n• Same instance compares equal\n• Currency contributes to equality\n• Amount contributes to equality\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfinal readonly class Price\n{\n    public function __construct(public int $minorUnits, public string $currency) {}\n\n    public function sameAs(self $other): bool\n    {\n        return $this === $other;\n    }\n}\n$base = new Price(1200, 'EUR');\n$equal = new Price(1200, 'EUR');\necho $base->sameAs($equal) ? 'same' : 'different', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Distinct equal prices compare equal",
+      "reasoning": "Give a price value object equality that accounts for amount and currency. Run two separate objects holding equal prices. Compare both amount and currency in the equality method. Check equal amounts in different currencies and different amounts in the same currency.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfinal readonly class Price\n{\n    public function __construct(public int $minorUnits, public string $currency) {}\n\n    public function sameAs(self $other): bool\n    {\n        return $this === $other;\n    }\n}\n$base = new Price(1200, 'EUR');\n$equal = new Price(1200, 'EUR');\necho $base->sameAs($equal) ? 'same' : 'different', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Distinct equal prices compare equal', $base->sameAs($equal));\ncheckCase('Same instance compares equal', $base->sameAs($base));\ncheckCase('Currency contributes to equality', !$base->sameAs(new Price(1200, \"USD\")));\ncheckCase('Amount contributes to equality', !$base->sameAs(new Price(1300, \"EUR\")));"
+    }
+  },
+  "v:01M936HZRA2495XC169GE4NK2C": {
+    "mode": "code",
+    "prompt": "Give a price value object equality that accounts for amount and currency.\nEdit the implementation of sameAs() without changing its public inputs. Check these cases before submitting — Distinct equal prices compare equal · Amount contributes to equality.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M93ZGVBKCSR5B4VGGQQ958B9": {
+    "mode": "written",
+    "prompt": "Should 100 USD equal another 100 USD value? Should it equal 100 EUR?\nGive your decision first. Cite the fact that determines it and describe one change that would alter your answer."
+  },
+  "l:01M7K34QZQ5M9KG5HFN9FWSKXD": {
+    "mode": "written",
+    "prompt": "Should two independently constructed EUR 12.00 price objects be considered equal?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8W725ZPX2JS24RRJ68BZG54": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Implement a PHP TrainingSession with one place. enroll(int $student, int $expectedVersion): bool must record a student exactly once, advance the version on success and reject a stale or full request without mutation. Start at version 0. Test two callers using version 0 and a third using version 1. Explain how to preserve this check in a database.",
+    "material": "",
+    "starter": "<?php\nfinal class TrainingSession\n{\n    public function enroll(int $student, int $expectedVersion): bool {}\n}",
+    "reference": {
+      "code": "<?php\nfinal class TrainingSession\n{\n    private int $version = 0;\n    private ?int $student = null;\n    public function enroll(int $student, int $expectedVersion): bool\n    {\n        if ($this->version !== $expectedVersion || $this->student !== null) return false;\n        $this->student = $student;\n        $this->version++;\n        return true;\n    }\n    public function state(): array { return [$this->student, $this->version]; }\n}\n$s = new TrainingSession();\nif (!$s->enroll(7, 0) || $s->enroll(8, 0) || $s->enroll(9, 1) || $s->state() !== [7, 1]) {\n    throw new RuntimeException('Allocation conflict');\n}\necho 'Student 7, version 1';",
+      "direct": "Only student 7 succeeds. Occupancy and enrollment are derived from one field.",
+      "reasoning": "In storage use a conditional update matching an empty slot and the expected version. Check that one row changed and commit any separate enrollment record in the same transaction."
+    }
+  },
+  "v:01M8W72600XGZSWXBFE7NS578W": {
+    "mode": "written",
+    "prompt": "Give a test proving the consistency rule rather than just a response code.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M93ZGVCFFXPPDQMQTFNTN1XC": {
+    "mode": "written",
+    "prompt": "Two overlapping commands try to reserve the last seat. What persisted state should the aggregate test assert?\nDescribe the starting state, the exact interleaving and the final observations that decide pass or fail.",
+    "material": ""
+  },
+  "l:01M7K34QZTF2MJS737GQ1WVZYV": {
+    "mode": "written",
+    "prompt": "Should passenger preferences and the last-seat allocation belong in the same aggregate?\nGive your decision first. Cite the fact that determines it and describe one change that would alter your answer.",
+    "material": "One seat remains. A and B request that seat concurrently. Passenger preferences update independently."
+  },
+  "v:01M8W7261DF6AY0SFMNPE252J2": {
+    "mode": "written",
+    "prompt": "Propose independent responsibilities and one shared primitive.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8W7261NN88HCJNYRWX9X5QX": {
+    "mode": "written",
+    "prompt": "Design a regression sequence for the split.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M93ZGVDFZ0BFS03QK4AA1PNF": {
+    "mode": "written",
+    "prompt": "A standard order and a priority order had different fees before refactoring. What should the regression assert about those two orders?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "l:01M7K34QZXCH6E2SD3VVXMTSZH": {
+    "mode": "written",
+    "prompt": "How should a team replace a shared function full of late-fee and import flags?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": "Late fee varies by local date and grace period. Import fee varies by weight and origin.\nBoth rules round to minor units after their own calculation."
+  },
+  "v:01M8W7262XMAZVRZEFYDTAEKFK": {
+    "mode": "written",
+    "prompt": "Write a short decision record for the current dashboard.\nWrite for the person making the next decision. Separate confirmed facts, remaining uncertainty and the action owner."
+  },
+  "v:01M8W726349M6KGYWV1D2PXAE2": {
+    "mode": "written",
+    "prompt": "Give evidence that would validate or overturn the decision after rollout.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M93ZGVE2CBTV5VC2HVFH21YQ": {
+    "mode": "written",
+    "prompt": "Report generation saturates CPU while the web API needs lower response latency. What is the smallest independent workload boundary to try?\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M93ZGVE5APF0WXZX5QH6J3CV": {
+    "mode": "written",
+    "prompt": "Name one web metric and one report metric that would test the decision at the same offered load.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "l:01M7K34R0105TTS93P5S738T74": {
+    "mode": "written",
+    "prompt": "How can a small team support both interactive and larger exports?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": "At 1,000 rows, synchronous p95 is 180 ms. At 100,000 rows, p95 is 9 seconds. The gateway cuts off at 5 seconds."
+  },
+  "v:01M94CAK18KXT291ANDW6G65Y6": {
+    "mode": "written",
+    "prompt": "A report imports a vendor’s private payment error table. Which responsibility should own that table? Describe the dependency to remove and one change that should leave the report unaffected.",
+    "material": ""
+  },
+  "v:01M94CAK1JG9EEG09EHGEQPBDW": {
+    "mode": "written",
+    "prompt": "Checkout currently translates provider tokens in three controllers. Which module should own translation? Describe a test that lets the provider change format without changing checkout.",
+    "material": ""
+  },
+  "v:01M94DYDWZMS641XWK4TMW4YCG": {
+    "mode": "written",
+    "prompt": "Trace the impact of the format change. Which component should translate provider errors, and what stable information should reporting receive?",
+    "material": "A reporting module directly interprets a payment provider error number. The provider changes error formats while the report business rule stays the same."
+  },
+  "v:01M94DYDX95D7XKBY69CE06ZY1": {
+    "mode": "written",
+    "prompt": "If the provider changes error numbers again, which code should require an edit? State one contract test that keeps the reporting output stable.",
+    "material": "A reporting module directly interprets a payment provider error number. The provider changes error formats while the report business rule stays the same."
+  },
+  "v:01M9PMBADXN88ZT72FHGPG14D8": {
+    "mode": "written",
+    "prompt": "Which module should translate the changed error and what should reporting receive?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "v:01M9PMBADZFQAG16A07Q0DAFD6": {
+    "mode": "written",
+    "prompt": "Two provider failures map to declined, but one is temporary. What should a retry worker consume?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "l:01M94CACJ8BYXRNDC0S4NY4XVH": {
+    "mode": "written",
+    "prompt": "What change would reduce checkout's exposure to payment token changes?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": "Checkout reads provider token columns directly.\nPayments changes its internal token representation. A reporting query also reads the private token table."
+  },
+  "v:01M94CAK3DADWJV78GTJQXXX45": {
+    "mode": "written",
+    "prompt": "Two modules import each other’s persistence classes. Sketch a permitted dependency direction and describe one automated check that would prevent the cycle returning.",
+    "material": ""
+  },
+  "v:01M94CAK3QAZ8YFP52A6K0PS7K": {
+    "mode": "written",
+    "prompt": "Orders and billing both import each other’s repositories. Describe an allowed dependency direction within one deployment and a check for reverse imports.",
+    "material": ""
+  },
+  "v:01M94DYDZ7G3Z785E5ATGBZT1R": {
+    "mode": "written",
+    "prompt": "Which dependency survives the deployment split? Explain one new failure mode and propose a boundary that allows either side to change independently.",
+    "material": "Two internally coupled modules are moved into different deployments, but each still calls the other synchronously to complete every request."
+  },
+  "v:01M94DYDZHQJJENDBXC3GM30P2": {
+    "mode": "written",
+    "prompt": "Trace one request across both deployments. Which call would fail if the other deployment were unavailable? Explain how to verify that a redesign actually removed the cycle.",
+    "material": "Two internally coupled modules are moved into different deployments, but each still calls the other synchronously to complete every request."
+  },
+  "v:01M9PMBAEDS5CGNMZDF22EHY86": {
+    "mode": "written",
+    "prompt": "Why did the deployment split preserve coupling and what needs to change before another split?\nExplain the cause and its observable consequence. Use a concrete counterexample to show why the distinction matters."
+  },
+  "v:01M9PMBAEFHTT75WTZXXDJHXYA": {
+    "mode": "written",
+    "prompt": "Reporting can lag sales by five minutes. How could checkout survive a reporting outage?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "l:01M94CACMDFJAX69ECH83VGZ55": {
+    "mode": "written",
+    "prompt": "How can one deployment support order and payment modules without reciprocal imports?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": "Orders imports Payments internals, and Payments imports Orders internals. Each writes the other's tables. The current deployment meets scale and latency targets."
+  },
+  "v:01M94CAK5KYW58PR70RRVSVYV2": {
+    "mode": "written",
+    "prompt": "A checkout policy accepts a vendor SDK response. Describe the operation and outcomes the application needs, where vendor translation belongs and what a fake can verify.",
+    "material": ""
+  },
+  "v:01M94CAK5XRJTMXR66R3WT3M4T": {
+    "mode": "written",
+    "prompt": "A reservation service calls an HTTP provider. Which application outcomes should a fake simulate? Describe the separate check needed for wire-format translation.",
+    "material": ""
+  },
+  "v:01M94DYE1BV991GRQ2CA82KDY1": {
+    "mode": "written",
+    "prompt": "Which behavior have the passing tests covered and which contract changed outside their scope? Propose one additional check and describe the failure it should expose.",
+    "material": "A fake payment adapter passes all application tests, but the real provider changes a response field used by the HTTP adapter."
+  },
+  "v:01M94DYE1MRTFNK9M5GHCZ3GD8": {
+    "mode": "written",
+    "prompt": "Design one application test and one adapter test. Which should fail when only the provider response field changes, and why?",
+    "material": "A fake payment adapter passes all application tests, but the real provider changes a response field used by the HTTP adapter."
+  },
+  "v:01M9PMBAEVC8488CTD8RKXES3N": {
+    "mode": "written",
+    "prompt": "Which tests should catch the changed field and which should remain independent of it?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9PMBAEXZHGS70B6HGQ50CKG": {
+    "mode": "written",
+    "prompt": "The provider adds an unknown payment state. Should the adapter return success by default?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "l:01M94CACNPBAAR5GNPQN82THY5": {
+    "mode": "written",
+    "prompt": "Where should provider HTTP statuses and response fields be translated?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M94CAK834QH88YEYFQVX6X5B": {
+    "mode": "written",
+    "prompt": "Compare two systems that both publish events. One rebuilds state from the event log. The other stores current rows and sends notifications. Which is event sourced, and what separate evidence would establish CQRS?",
+    "material": ""
+  },
+  "v:01M94CAK8F2XCVQYWY2FT96EC1": {
+    "mode": "written",
+    "prompt": "An orders table is authoritative and feeds a read-only dashboard projection. Which store would you use to recover lost state? Explain what that tells you about CQRS and event sourcing.",
+    "material": ""
+  },
+  "v:01M94DYE3JQ11011WVS9MV4563": {
+    "mode": "written",
+    "prompt": "Which architecture is established by the authoritative log? Explain whether the shared read/write model changes that classification.",
+    "material": "A service keeps an authoritative event stream and rebuilds current state from it, but reads and writes use the same in-memory domain model."
+  },
+  "v:01M94DYE3WVTVVBCNGVKP97FFM": {
+    "mode": "written",
+    "prompt": "If the current-state table were lost, what evidence would establish recoverability from this stream? Does that evidence also imply separate query models?",
+    "material": "A service keeps an authoritative event stream and rebuilds current state from it, but reads and writes use the same in-memory domain model."
+  },
+  "v:01M9PMBAFCNDJJRC5Z33FSRX9E": {
+    "mode": "written",
+    "prompt": "Which architectural property does replay establish and which model separation remains unproven?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M9PMBAFG3TRNSG0F9VMMQX3W": {
+    "mode": "written",
+    "prompt": "A write service overwrites current rows and builds a separate search projection from change notifications. Is it event sourced?\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct."
+  },
+  "l:01M94CACPYXE4JGNDRMKWCHFAA": {
+    "mode": "written",
+    "prompt": "Orders remain authoritative in a table and a reporting view updates asynchronously. What can you infer?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": "Authoritative order state resides in an orders table. Reporting projection updates asynchronously. Retained notifications cannot rebuild the order."
+  },
+  "v:01M9PMBB5A4125ZP5Q1KJ43NBF": {
+    "mode": "written",
+    "prompt": "Can two PHP variables point to the same object without an ampersand?\nGive your decision first. Cite the fact that determines it and describe one change that would alter your answer."
+  },
+  "v:01M9PMBB5ESG1QMMVZ5YXDM2GS": {
+    "mode": "written",
+    "prompt": "Where does composition fit the order example?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M9PMBB5HQ5BN0QK6FMW2A67V": {
+    "mode": "written",
+    "prompt": "Why is the proposed invoice foreign key unsafe?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M9PMBB5MJMFVP8R3FH4KSPCM": {
+    "mode": "mixed",
+    "language": "sql",
+    "prompt": "In MySQL replace invoices.customer_id’s cascading FK named invoice_customer with a restriction referencing customers(id). Explain how to close an account while retaining historical invoices and what deleting a referenced customer should do.",
+    "material": "",
+    "starter": "ALTER TABLE invoices\n-- Replace invoice_customer.",
+    "guided": true,
+    "reference": {
+      "code": "ALTER TABLE invoices\n    DROP FOREIGN KEY invoice_customer,\n    ADD CONSTRAINT invoices_retain_customer\n        FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE RESTRICT;",
+      "direct": "Mark the account closed and retain issued invoice details. The database rejects a hard delete while an invoice references that customer.",
+      "reasoning": "Restrict customer deletion or detach an optional link while retaining the required invoice snapshot."
+    }
+  },
+  "v:01M9PMBB5PSM67CMB3K90Z8CVH": {
+    "mode": "written",
+    "prompt": "Which records should team removal delete?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "v:01M9PMBB5R20WFZM35Z7KFQP00": {
+    "mode": "written",
+    "prompt": "Does cloning the order establish ownership of all nested objects?\nGive your decision first. Cite the fact that determines it and describe one change that would alter your answer."
+  },
+  "l:01M9PMANV9GCJN8ZVFZ73RACFG": {
+    "mode": "written",
+    "prompt": "What goes wrong if every relation under a customer cascades deletion?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": "A customer closes an account. An issued invoice must stay readable. Discarded draft order lines have no independent purpose."
+  },
+  "v:01M9PMBB5VBJR7YSTSTN79PNGJ": {
+    "mode": "written",
+    "prompt": "When does a specification earn a separate class?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBB5X3EFW145DSGDZG9SK": {
+    "mode": "written",
+    "prompt": "What should a PHP eligibility predicate receive?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBB605KAV80NKBDKG6PYF": {
+    "mode": "written",
+    "prompt": "Which rows does the SQL version incorrectly accept?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBB62S0RKZQYS3X88FD8C": {
+    "mode": "mixed",
+    "language": "sql",
+    "prompt": "Write parameterized SQL selecting eligible IDs from plans(id, tenant_id, active, expires_at). Require the current tenant, active = 1 and a known expiry strictly later than now. Include an executable fixture covering null, equality, wrong tenant and inactive plans. Explain how to check agreement with PHP.",
+    "material": "",
+    "starter": "SELECT id FROM plans\nWHERE active = 1 AND (expires_at > :now OR expires_at IS NULL);",
+    "guided": true,
+    "reference": {
+      "code": "SELECT id FROM plans\nWHERE tenant_id = :tenant AND active = 1 AND expires_at > :now;\n\nWITH plans(id, tenant_id, active, expires_at) AS (\n    SELECT 1, 7, 1, '2026-06-02' UNION ALL\n    SELECT 2, 7, 1, NULL UNION ALL\n    SELECT 3, 7, 1, '2026-06-01' UNION ALL\n    SELECT 4, 8, 1, '2026-06-02' UNION ALL\n    SELECT 5, 7, 0, '2026-06-02'\n)\nSELECT id FROM plans\nWHERE tenant_id = 7 AND active = 1 AND expires_at > '2026-06-01';",
+      "direct": "Only ID 1 qualifies. Run the same rows through the PHP rule with a fixed clock and compare sorted IDs. SQL excludes unknown expiry through its null comparison.",
+      "reasoning": "Use WHERE tenant_id = :tenant AND active = 1 AND expires_at > :now with bound values."
+    }
+  },
+  "v:01M9PMBB6487424DD0HVNDGGCW": {
+    "mode": "written",
+    "prompt": "How would you catch drift between PHP and SQL?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBB68BQQ328KF8BKAZZ1W": {
+    "mode": "written",
+    "prompt": "What happens when a rule cannot be translated efficiently?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "l:01M9PMANW180PGYZGA7VB05YXZ": {
+    "mode": "written",
+    "prompt": "Which cases should a specification parity test include for active promotions?\nGive concrete fixture rows, the operation and the exact result that would expose a regression."
+  },
+  "l:supplemental:ddd-bounded-context-translation": {
+    "mode": "written",
+    "prompt": "Does ParcelShipped directly make an invoice paid?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": "Process ParcelShipped for shipment 42 twice. Translate it to a billing capture intent, then verify the payment result."
+  },
+  "l:supplemental:clean-architecture-dependency-rule": {
+    "mode": "written",
+    "prompt": "How can a use case call a payment provider while dependencies point inward?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": "Map a checkout controller, authorize-payment use case, payment contract and provider adapter. Test the use case with a controlled fake and inspect source-level dependency direction."
+  }
+}

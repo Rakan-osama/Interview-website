@@ -1,0 +1,285 @@
+{
+  "v:01M8W6P04PW0RGCF43WEMVW8KC": {
+    "mode": "written",
+    "prompt": "Describe a worker ramp and a stopping criterion.\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "v:01M8W6P04VWQZ7YYSQ2X6B7KQR": {
+    "mode": "written",
+    "prompt": "How do you distinguish CPU saturation from pool contention?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "v:01M9404YRZ17MQFR6RY935FPH0": {
+    "mode": "written",
+    "prompt": "Four workers finish 80 jobs per minute at p95 140 ms. Eight finish 84 at p95 310 ms. The latency target is 200 ms. Which setting qualifies?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "l:01M7K34QXK7FPWPRCWW22EHW4N": {
+    "mode": "written",
+    "prompt": "Which worker count should the team try first on the four-vCPU conversion host?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided.",
+    "material": "Workers | Jobs/s | p95 queue wait\n2 | 18 | 220 ms\n4 | 33 | 110 ms\n8 | 34 | 280 ms\n16 | 32 | 620 ms"
+  },
+  "v:01M8W6P05JFKAB8HQYWH7SJEG0": {
+    "mode": "written",
+    "prompt": "Explain why free host resources do not rule out container resource pressure.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W6P05P1QKHKRJSGF032P0Y": {
+    "mode": "written",
+    "prompt": "Describe an experiment that isolates a CPU limit from a memory limit.\nState the workload assumption and the measurement you would compare before and after the change."
+  },
+  "v:01M9404YSQZQF0KZTG2H5317SZ": {
+    "mode": "written",
+    "prompt": "A container was OOMKilled. A different container stayed up while CPU throttling rose. Which resource should you inspect first for each?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "l:01M7K34QXPXKXEWAFEDDNQX6Z2": {
+    "mode": "written",
+    "prompt": "How do you distinguish an OOM termination from a CPU-bound slowdown?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision.",
+    "material": "Container memory limit: 256 MiB. CPU limit: 0.5 CPU.\nA large document raises memory usage before an OOMKilled exit.\nOther runs remain below the memory limit but report CPU throttling."
+  },
+  "v:01M8W6P06CMJ9TY1B7MBZVC50G": {
+    "mode": "written",
+    "prompt": "Map both tasks to an implementation strategy and name one bottleneck for each.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8W6P06JGN8E8M5W2TJCBYSR": {
+    "mode": "written",
+    "prompt": "How can load tests show the change is beneficial?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9404YTFYBD032RXTQPXZ8RW": {
+    "mode": "written",
+    "prompt": "One task encodes images continuously. Another mostly waits for a remote status endpoint. Which task is a candidate for bounded I/O concurrency?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided.",
+    "material": ""
+  },
+  "l:01M7K34QXSS7PSACHMG4BDD5V2": {
+    "mode": "written",
+    "prompt": "Would a single async loop speed up CPU-heavy encoding in the same way as remote status checks?\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct.",
+    "material": "Four cores. Encoding spends 420 ms on CPU and 30 ms waiting.\nStatus checks use 3 ms CPU and wait 250 ms for the network.\nThe provider permits 20 concurrent status requests."
+  },
+  "v:01M8W6P0777GKCCDC0CEBHGPGR": {
+    "mode": "written",
+    "prompt": "Design the read-transform-write path with bounded buffers.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8W6P07BTYQ7TVFHFE3J4TCQ": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Batches stay within three items\n• Every row remains in order\n• Final partial batch is written\n• Empty stream triggers no writes\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction inputRows(int $count): iterable\n{\n    for ($i = 1; $i <= $count; $i++) { yield $i; }\n}\nfunction importRows(iterable $rows, callable $write): void\n{\n    $batch = [];\n    foreach ($rows as $row) {\n        $batch[] = $row;\n    }\n    if ($batch !== []) { $write($batch); }\n}\n$batches = [];\nimportRows(inputRows(10), function (array $rows) use (&$batches): void { $batches[] = $rows; });\n$emptyBatches = [];\nimportRows(inputRows(0), function (array $rows) use (&$emptyBatches): void { $emptyBatches[] = $rows; });\necho json_encode(array_map('count', $batches)), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Batches stay within three items\n• Final partial batch is written",
+      "reasoning": "Write an import in bounded batches and flush the final partial batch. Run ten input rows and observe the current storage call size. Flush and clear a three-item batch during iteration. Verify order and make sure the final one-row batch still writes.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction inputRows(int $count): iterable\n{\n    for ($i = 1; $i <= $count; $i++) { yield $i; }\n}\nfunction importRows(iterable $rows, callable $write): void\n{\n    $batch = [];\n    foreach ($rows as $row) {\n        $batch[] = $row;\n    }\n    if ($batch !== []) { $write($batch); }\n}\n$batches = [];\nimportRows(inputRows(10), function (array $rows) use (&$batches): void { $batches[] = $rows; });\n$emptyBatches = [];\nimportRows(inputRows(0), function (array $rows) use (&$emptyBatches): void { $emptyBatches[] = $rows; });\necho json_encode(array_map('count', $batches)), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Batches stay within three items', array_map(\"count\", $batches) === [3, 3, 3, 1]);\ncheckCase('Every row remains in order', array_merge(...$batches) === range(1, 10));\ncheckCase('Final partial batch is written', $batches[array_key_last($batches)] === [10]);\ncheckCase('Empty stream triggers no writes', $emptyBatches === []);"
+    }
+  },
+  "v:01M936HZPZERNYBRCQMSBWZ2Z5": {
+    "mode": "code",
+    "prompt": "Write an import in bounded batches and flush the final partial batch.\nEdit the implementation of importRows() without changing its public inputs. Check these cases before submitting — Batches stay within three items · Empty stream triggers no writes.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404YV57YVTJWNXSHJYF87E": {
+    "mode": "written",
+    "prompt": "An import batches 101 rows in chunks of 50. What write batch sizes should its regression test assert?\nGive concrete fixture rows, the operation and the exact result that would expose a regression.",
+    "material": ""
+  },
+  "l:01M7K34QXXN772450ZH6K6XS9G": {
+    "mode": "written",
+    "prompt": "Why does reading through a generator still exhaust memory when code appends every row to one array?\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct."
+  },
+  "v:01M8W6P082C2H8SHRMVSFA2YE1": {
+    "mode": "written",
+    "prompt": "Describe the ownership rule for waiting, acquired, and transferred work.\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8W6P087RSYZ9A29EGWBWSNM": {
+    "mode": "written",
+    "prompt": "Outline a two-path cancellation regression.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9404YVY8D2DYN821WAQVJJ8": {
+    "mode": "written",
+    "prompt": "A pool has two occupied slots. One job is canceled and exits. What should happen to a third queued job?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided.",
+    "material": ""
+  },
+  "l:01M7K34QY22GPY048BP3E700Q2": {
+    "mode": "written",
+    "prompt": "What cleanup should run for cancellation before versus after acquiring a conversion slot?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision.",
+    "material": "Initial permit count: three. A acquires a permit and cancels while converting.\nB cancels while waiting and never acquires.\nResult recording also needs exclusive access to a list."
+  },
+  "v:01M94CAJNGQMVY257K0G23QH3Z": {
+    "mode": "written",
+    "prompt": "Explain why a larger runnable pool can raise scheduling overhead without increasing throughput.\nState the workload assumption and the measurement you would compare before and after the change.",
+    "material": ""
+  },
+  "v:01M94CAJNWXC69QP8ADB52SW4S": {
+    "mode": "written",
+    "prompt": "On two cores with eight CPU-bound workers, what upper bound applies to simultaneous execution? Which two measurements would tell you whether extra workers help?",
+    "material": ""
+  },
+  "v:01M94DYDJ8V38FA15JD6SWMP8W": {
+    "mode": "written",
+    "prompt": "How many threads can execute simultaneously here? Explain what happens to the others and which measurements would reveal scheduling overhead.",
+    "material": "A four-core host has twelve CPU-bound runnable threads and no I/O waits. An engineer claims all twelve execute simultaneously."
+  },
+  "v:01M94DYDJKD45R0VXJN49YES1B": {
+    "mode": "written",
+    "prompt": "How would you compare four and twelve runnable threads on the same host? Specify the workload held constant, the scheduling signal and the user-visible outcome.",
+    "material": "A four-core host has twelve CPU-bound runnable threads and no I/O waits. An engineer claims all twelve execute simultaneously."
+  },
+  "v:01M9PMB9SZVT5BTE6061PXF4KB": {
+    "mode": "written",
+    "prompt": "With one hardware execution context per core, distinguish runnable threads from simultaneously running threads.\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "v:01M9PMB9WSJA4DSJ1X0VKGECB6": {
+    "mode": "written",
+    "prompt": "Nine workers now block on disk. How many of the original twelve can consume CPU immediately?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "l:01M94CAA95PKRSXRD08PJFEBKM": {
+    "mode": "written",
+    "prompt": "Will eight runnable CPU-heavy workers perform eight tasks simultaneously on two cores?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided.",
+    "material": "Two cores and eight continuously runnable CPU-bound workers.\nNo external I/O wait. Runnable backlog grows and throughput plateaus."
+  },
+  "v:01M94CAJQXTH9K31S58CSN9HTW": {
+    "mode": "written",
+    "prompt": "Distinguish a file mapping, resident pages and values retained by application code.\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision.",
+    "material": ""
+  },
+  "v:01M94CAJR8G542256XXKR3B4B0": {
+    "mode": "written",
+    "prompt": "A process maps a large file and retains every parsed row in a list. Describe a measurement that distinguishes reserved address range from resident memory and retained records.",
+    "material": ""
+  },
+  "v:01M94DYDMEYG4HR8S6QGDG3PJR": {
+    "mode": "written",
+    "prompt": "Compare virtual address space, resident pages and retained application data in the two processes. What memory measurements would distinguish them?",
+    "material": "A process maps a 2 GiB file and touches only 4 MiB. Another process retains 500 MiB of parsed rows from a streamed input."
+  },
+  "v:01M94DYDMRD39F3AJQBRFYW5GF": {
+    "mode": "written",
+    "prompt": "Which two measurements would reveal whether streaming actually reduces retention? Predict what changes when the consumer starts keeping every row.",
+    "material": "A process maps a 2 GiB file and touches only 4 MiB. Another process retains 500 MiB of parsed rows from a streamed input."
+  },
+  "v:01M9PMBABWNYRSKJAEEFWDFFZ8": {
+    "mode": "written",
+    "prompt": "Compare mapped address space with retained heap in the two processes. What can the sizes establish?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "v:01M9PMBABYG2RXYRDB7FV19S9B": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write a PHPUnit memory regression using peakBytes(int $rows, bool $collect), which runs each export in a fresh process and reports peak bytes above startup. Compare 10,000 and 20,000 rows in retained and streamed modes. Require the retained control to grow by at least 50% and streamed growth to stay within 1 MiB. Explain the failure each check guards against.",
+    "material": "",
+    "starter": "<?php\nfinal class RegressionTest extends ExportTestCase\n{\n    public function test_contract(): void\n    {\n        // Arrange, act and assert.\n    }\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nfinal class RegressionTest extends ExportTestCase\n{\n    public function test_contract(): void\n    {\n        $retained = $this->peakBytes(10000, true);\n        $streamed = $this->peakBytes(10000, false);\n        self::assertGreaterThan(0, $retained);\n        self::assertGreaterThanOrEqual(1.5 * $retained, $this->peakBytes(20000, true));\n        self::assertLessThanOrEqual($streamed + 1048576, $this->peakBytes(20000, false));\n    }\n}",
+      "direct": "The growing control confirms the fixture can expose retention. Stable streamed memory is evidence that discarded rows are released.",
+      "reasoning": "Compare peak memory while collecting all rows against writing and discarding each row."
+    }
+  },
+  "l:01M94CAAA0CR00GTRNCJ335BVC": {
+    "mode": "written",
+    "prompt": "Why does mapping a large file differ from storing every decoded record in a PHP array?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision.",
+    "material": "A process maps a large file and touches a page for the first time.\nIts worker loop also keeps every decoded record in a growing array."
+  },
+  "v:01M94CAJT6WWYQFC1VW4GAEX5M": {
+    "mode": "written",
+    "prompt": "Explain descriptor exhaustion and verify cleanup on return and exception.\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "v:01M94CAJTF66GYKS4HGNJ20P1J": {
+    "mode": "written",
+    "prompt": "A process reports too many open files while CPU use stays low. Which resource should you measure? Design a repeated success-and-failure test for cleanup.",
+    "material": ""
+  },
+  "v:01M94DYDPKMTMK2PBC19TZE331": {
+    "mode": "written",
+    "prompt": "After each read, how many bytes are buffered and when may the frame be dispatched? Explain the failure caused by treating a read as a complete message.",
+    "material": "An event loop reads a framed 100-byte message in chunks of 40 and 60 bytes. The first read is successful and returns 40."
+  },
+  "v:01M94DYDPWEZBDEAMA8GNCR5N7": {
+    "mode": "written",
+    "prompt": "Design a test that delivers the same frame in two reads. How many messages should the consumer emit after each read, and what data must remain buffered?",
+    "material": "An event loop reads a framed 100-byte message in chunks of 40 and 60 bytes. The first read is successful and returns 40."
+  },
+  "v:01M9PMBACBXQNZR6EMAXXJZRRY": {
+    "mode": "written",
+    "prompt": "What should the reader keep after the first read and when may it emit the frame?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "v:01M9PMBACDQQWC5090F905N235": {
+    "mode": "written",
+    "prompt": "A stream ends after 99 bytes of a declared 100-byte frame. What should the decoder emit?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "l:01M94CAAARSAWX2P88KA41G00S": {
+    "mode": "written",
+    "prompt": "What should you check when accepting a new connection fails after repeated file reads?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "v:01M94CAJWYQMWSTSQR6S98GQR8": {
+    "mode": "mixed",
+    "prompt": "Write one SQL statement against stock(sku PRIMARY KEY, available) to reserve one unit without allowing negative inventory. Explain which affected-row counts two concurrent callers observe when stock starts at one.",
+    "generic": true,
+    "language": "sql",
+    "starter": "UPDATE stock\nSET ",
+    "material": "",
+    "reference": {
+      "code": "UPDATE stock SET available = available - 1\nWHERE sku = :sku AND available >= 1;",
+      "direct": "The write tests availability while changing the row. The first committed reservation changes one row. The competing update sees zero available and changes zero rows. Only the winner may confirm.",
+      "commonMistake": null
+    }
+  },
+  "v:01M94CAJXAAJT07N33SVCMHHRE": {
+    "mode": "written",
+    "prompt": "Start two simultaneous reservations against one remaining unit. Which affected-row counts, stock value and committed order count prove exactly one reservation succeeded?",
+    "material": ""
+  },
+  "v:01M94DYDRQ1C2YENQV63Y0KAVT": {
+    "mode": "written",
+    "prompt": "Trace an interleaving where both servers confirm the last unit. Explain why the mutexes fail and identify two observations that prove a fix prevents overselling.",
+    "material": "Two web servers each protect a read-check-write stock update with their own process-local mutex. Stock starts at 1."
+  },
+  "v:01M94DYDS1Q3JM0DTMM16MF4W9": {
+    "mode": "written",
+    "prompt": "What should a two-process regression test record for each competing server? Specify the expected final stock and the number of accepted orders.",
+    "material": "Two web servers each protect a read-check-write stock update with their own process-local mutex. Stock starts at 1."
+  },
+  "v:01M9PMBACW10SEPKC84SNVX7DY": {
+    "mode": "written",
+    "prompt": "Can both servers accept the last unit? Identify a guard that covers both writers.\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "v:01M9PMBACZFCXZSWDP071J8Z7J": {
+    "mode": "written",
+    "prompt": "A conditional decrement commits but the caller times out. How do you stop its retry consuming another unit?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "l:01M94CAABEW531X33WXNJ1K12C": {
+    "mode": "written",
+    "prompt": "If two callers read stock as one, how can both accept an order while the final value looks harmless?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "v:01M94CAJZ5B4M5YCASQ902WXJJ": {
+    "mode": "written",
+    "prompt": "Choose a synchronization boundary that safely publishes initialized data.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome.",
+    "material": ""
+  },
+  "v:01M94CAJZF6NQ73N201HJRRQBK": {
+    "mode": "written",
+    "prompt": "A producer writes a payload and then a ready flag. What must a consumer observe? Give one documented synchronization mechanism and explain why timing tests cannot establish the guarantee.",
+    "material": ""
+  },
+  "v:01M94DYDTTHB3G3B5QV7C04Z0E": {
+    "mode": "written",
+    "prompt": "What can the passing stress test establish? Describe the missing ordering guarantee and one synchronization mechanism that would establish it.",
+    "material": "A stress test runs 100,000 times without exposing a payload-publication failure. The shared-memory protocol still has no documented synchronization."
+  },
+  "v:01M94DYDV4X6XVDCZZ1CNW390P": {
+    "mode": "written",
+    "prompt": "Which part of a publication protocol would you inspect even after every stress test passed? Describe a documented ordering guarantee and the outcome it forbids.",
+    "material": "A stress test runs 100,000 times without exposing a payload-publication failure. The shared-memory protocol still has no documented synchronization."
+  },
+  "v:01M9PMBADDYT71KE33K2PSQV2W": {
+    "mode": "written",
+    "prompt": "What does the stress test establish and what contract would justify reading the payload?\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M9PMBADH25S57M1EJTED10GY": {
+    "mode": "written",
+    "prompt": "A consumer reads a shared payload before acquiring the producer mutex. Does locking afterward validate that read?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "l:01M94CAAC5TGKPKRYDBN2CZMCA": {
+    "mode": "written",
+    "prompt": "What should replace an unsynchronized ready flag and an arbitrary sleep?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": "Producer initializes a payload and publishes readiness.\nConsumer notices readiness and immediately accesses payload.\nNo shared lock, condition or synchronized queue is defined."
+  }
+}

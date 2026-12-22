@@ -1,0 +1,229 @@
+{
+  "v:01M8W30QJH3PWBDC0EVGBV7V0C": {
+    "mode": "written",
+    "prompt": "Design the handler’s durable boundary and note what changes for an external email.\nDistinguish delivery attempts from the business operation. Count the durable effects after a replay."
+  },
+  "v:01M8W30QJN1Z5EN8DBV9T6RJWZ": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Duplicate produces one action\n• Identity recorded\n• A separate delivery is accepted\n• Replaying the first event still has no effect\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction invoicePaid(array &$received, array &$actions, string $eventId, int $invoice): void\n{\n    $actions[] = $invoice;\n}\n$received = [];\n$actions = [];\ninvoicePaid($received, $actions, 'delivery-1', 44);\ninvoicePaid($received, $actions, 'delivery-1', 44);\necho count($actions), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Duplicate produces one action\n• Identity recorded\n• A separate delivery is accepted\n• Replaying the first event still has no effect",
+      "reasoning": "Record one invoice action per verified delivery identity. The exercise starts after provider verification and runs entirely in memory. The starter records an action every time the handler is called. Remember the event identity before adding the action. In production, use durable uniqueness and couple the receipt and business write in one transaction or durable workflow.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction invoicePaid(array &$received, array &$actions, string $eventId, int $invoice): void\n{\n    $actions[] = $invoice;\n}\n$received = [];\n$actions = [];\ninvoicePaid($received, $actions, 'delivery-1', 44);\ninvoicePaid($received, $actions, 'delivery-1', 44);\necho count($actions), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Duplicate produces one action', $actions === [44]);\ncheckCase('Identity recorded', isset($received[\"delivery-1\"]));\ncheckCase('A separate delivery is accepted', (static function () use (&$received, &$actions): bool { invoicePaid($received, $actions, \"delivery-2\", 50); return $actions === [44, 50]; })());\ncheckCase('Replaying the first event still has no effect', (static function () use (&$received, &$actions): bool { invoicePaid($received, $actions, \"delivery-1\", 44); return count($actions) === 2; })());"
+    }
+  },
+  "v:01M936HYSTX4RQXAR50H4S4W18": {
+    "mode": "code",
+    "prompt": "Record one invoice action per verified delivery identity.\nEdit the implementation of invoicePaid() without changing its public inputs. Check these cases before submitting — Duplicate produces one action · Replaying the first event still has no effect.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404W3CHQKQJH5T77VWDT5T": {
+    "mode": "written",
+    "prompt": "The worker receives the same verified invoice event ID twice. How many invoice actions should be persisted?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation.",
+    "material": ""
+  },
+  "l:01M7K34QEADKJEG4YPGDQS1RH1": {
+    "mode": "written",
+    "prompt": "What prevents a retried webhook from generating a second invoice action?\nDistinguish delivery attempts from the business operation. Count the durable effects after a replay."
+  },
+  "v:01M8W30QK3ET57VADQR6WR7FY6": {
+    "mode": "written",
+    "prompt": "Describe the alternative using a row lock.\nTrace competing requests from the initial stock value to the accepted orders and remaining quantity."
+  },
+  "v:01M8W30QK6NBYTHQEE5RPWAQZS": {
+    "mode": "written",
+    "prompt": "What should a two-connection test assert?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "v:01M93Z7F1R0TJPA0BQH6EVWDXC": {
+    "mode": "code",
+    "prompt": "Let a conditional stock decrement decide who can reserve the item.\nEdit the implementation of claim() without changing its public inputs. Check these cases before submitting — First claim succeeds · Zero claim rejected.",
+    "language": "php"
+  },
+  "v:01M9404W433YCZ48QCJXQ6N1Y0": {
+    "mode": "written",
+    "prompt": "Two conditional decrements run against the last available unit. What result distinguishes the successful reservation?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "l:01M7K34QED2KK4YENCJTFBY01Q": {
+    "mode": "written",
+    "prompt": "How can two workers race for one unit without both succeeding?\nTrace competing requests from the initial stock value to the accepted orders and remaining quantity."
+  },
+  "v:01M8W30QKM5QQXXT48V90KC7S4": {
+    "mode": "written",
+    "prompt": "Propose a state machine for request, timeout, and late confirmation.\nSeparate what the client knows after the timeout from what the provider may already have done."
+  },
+  "v:01M8W30QKQ7SWF60HM7VRFGTAM": {
+    "mode": "written",
+    "prompt": "What failure fixture proves a timeout does not duplicate an effect?\nSpecify the initial state, what is repeated and which stored results or side effects you count after each attempt."
+  },
+  "v:01M9404W4TK5W1JZ2SVACHGMTP": {
+    "mode": "written",
+    "prompt": "A payment attempt times out. Should the application create a fresh charge before looking up the original?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": ""
+  },
+  "l:01M7K34QEGYS780T4JBYJH6FJ8": {
+    "mode": "written",
+    "prompt": "A charge call times out. Should the service create a new payment attempt with a new provider key?\nSeparate what the client knows after the timeout from what the provider may already have done.",
+    "material": "Synthetic payment timeline\n10:00 request sent with the persisted provider attempt identity.\n10:00:02 transport deadline expires.\n10:00:03 order still awaits confirmation. No provider result is recorded."
+  },
+  "v:01M8W30QM3CNEV78VZK9YC8MT2": {
+    "mode": "written",
+    "prompt": "Describe the steps from an authorized request to reconciliation.\nAccount for prior refunds and describe the evidence needed to mark the next refund complete."
+  },
+  "v:01M8W30QM62FY6WV46HM7WGR26": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Excess amount rejected\n• Rejection preserves reservation\n• Exact remaining is allowed\n• After full reservation, further requests fail\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction reserveRefund(int $captured, int $posted, int &$pending, int $amount): bool\n{\n    $remaining = $captured - $posted;\n    if ($amount <= 0 || $amount > $remaining) { return false; }\n    $pending += $amount;\n    return true;\n}\n$pending = 500;\n$accepted = reserveRefund(1000, 300, $pending, 400);\necho $accepted ? 'accepted' : 'rejected', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Excess amount rejected\n• Rejection preserves reservation\n• After full reservation, further requests fail",
+      "reasoning": "Keep posted plus pending refunds within the captured amount. The fixture has captured 1000, finalized 300, and already reserved 500. The starter considers finalized refunds only, so it admits an additional 400. Subtract both posted and reserved amounts, then atomically reserve the new amount when allowed. The in-memory exercise models the decision; production needs durable coordination.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction reserveRefund(int $captured, int $posted, int &$pending, int $amount): bool\n{\n    $remaining = $captured - $posted;\n    if ($amount <= 0 || $amount > $remaining) { return false; }\n    $pending += $amount;\n    return true;\n}\n$pending = 500;\n$accepted = reserveRefund(1000, 300, $pending, 400);\necho $accepted ? 'accepted' : 'rejected', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Excess amount rejected', !$accepted);\ncheckCase('Rejection preserves reservation', $pending === 500);\ncheckCase('Exact remaining is allowed', reserveRefund(1000, 300, $pending, 200));\ncheckCase('After full reservation, further requests fail', !reserveRefund(1000, 300, $pending, 1));"
+    }
+  },
+  "v:01M936HYTEJGCD44E39N5Z641N": {
+    "mode": "code",
+    "prompt": "Keep posted plus pending refunds within the captured amount.\nEdit the implementation of reserveRefund() without changing its public inputs. Check these cases before submitting — Excess amount rejected · After full reservation, further requests fail.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404W5FWA3SG8QM3AAS6XCG": {
+    "mode": "written",
+    "prompt": "A charge captured 100. A posted refund is 30 and an approved pending refund is 50. What is the most a new request may reserve?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": ""
+  },
+  "l:01M7K34QEMT9CJSGEA68Z1SVVN": {
+    "mode": "written",
+    "prompt": "A payment has 1,000 captured, 300 posted refunds and 500 pending refunds. How much is still available to reserve?\nAccount for prior refunds and describe the evidence needed to mark the next refund complete."
+  },
+  "v:01M8W30QMKTHME0B5KM6DETKGQ": {
+    "mode": "written",
+    "prompt": "Explain how to handle a provider with no revision field.\nShow the stored version and status after each arrival, including a delayed event."
+  },
+  "v:01M8W30QMQW8QQRN67DMN43QRR": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Late delivery cannot regress state\n• Newer state applies\n• Same version is not reapplied\n• A later version still advances\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction applyStatus(array $current, array $incoming): array\n{\n    return $incoming;\n}\n$captured = ['version' => 4, 'state' => 'captured'];\n$pending = ['version' => 3, 'state' => 'pending'];\n$result = applyStatus(applyStatus(['version' => 1, 'state' => 'pending'], $captured), $pending);\necho $result['state'], PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Late delivery cannot regress state\n• Same version is not reapplied",
+      "reasoning": "Maintain the last applied provider version and ignore a stale state message. The event pair carries provider versions 4 and 3 but arrives in that order. The starter overwrites the newer state with the second delivery. Keep the highest applied version and corresponding state together. Only use this comparison when the provider actually guarantees a meaningful sequence.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction applyStatus(array $current, array $incoming): array\n{\n    return $incoming;\n}\n$captured = ['version' => 4, 'state' => 'captured'];\n$pending = ['version' => 3, 'state' => 'pending'];\n$result = applyStatus(applyStatus(['version' => 1, 'state' => 'pending'], $captured), $pending);\necho $result['state'], PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Late delivery cannot regress state', $result === $captured);\ncheckCase('Newer state applies', applyStatus($pending, $captured) === $captured);\ncheckCase('Same version is not reapplied', applyStatus($captured, [\"version\" => 4, \"state\" => \"pending\"]) === $captured);\ncheckCase('A later version still advances', applyStatus($captured, [\"version\" => 5, \"state\" => \"refunded\"])[\"state\"] === \"refunded\");"
+    }
+  },
+  "v:01M936HYTWM1XAN846GP48E3RP": {
+    "mode": "code",
+    "prompt": "Maintain the last applied provider version and ignore a stale state message.\nEdit the implementation of applyStatus() without changing its public inputs. Check these cases before submitting — Late delivery cannot regress state · A later version still advances.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404W667E7MNW74WC8SR4MH": {
+    "mode": "written",
+    "prompt": "Version 12 is already applied. Version 11 arrives after it. What should the stored version be after processing?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "l:01M7K34QEQ8WM4WCD6Z575NPYE": {
+    "mode": "written",
+    "prompt": "A pending snapshot arrives after captured. How can the application avoid rolling the state backward?\nShow the stored version and status after each arrival, including a delayed event."
+  },
+  "v:01M8W30QNBB189SYP8VY2DXCAV": {
+    "mode": "mixed",
+    "language": "sql",
+    "prompt": "Write SQL for two workers updating holds(id, state, expires_at, version). Only a held row at the expected version can change. Expire it at or after the deadline, or confirm it strictly before. Explain what happens to a noon hold paid at 12:01 after the seat was resold. Include a boundary check at noon.",
+    "material": "",
+    "starter": "UPDATE holds SET state = 'expired'\n-- Guard this update and write the confirmation.",
+    "guided": true,
+    "reference": {
+      "code": "UPDATE holds SET state = 'expired', version = version + 1\nWHERE id = :id AND version = :version AND state = 'held' AND expires_at <= :now;\n\nUPDATE holds SET state = 'confirmed', version = version + 1\nWHERE id = :id AND version = :version AND state = 'held' AND expires_at > :now;",
+      "direct": "At noon only expiry qualifies. Both updates require the same current version, so a stale confirmation changes zero rows.",
+      "reasoning": "Use database time and the affected row count to decide whether to change capacity in the same transaction. At 12:01 record the payment separately for refund or reconciliation. Leave the new allocation intact."
+    }
+  },
+  "v:01M8W30QNFTPPT6KPQBAD43TQ0": {
+    "mode": "written",
+    "prompt": "Which fixture verifies behavior when late confirmation is retried?\nSpecify a fixed boundary, the values on either side and the observation that distinguishes a pass from a failure."
+  },
+  "v:01M9404W6XACB2NJ24Q6BHPS7S": {
+    "mode": "written",
+    "prompt": "A verified late payment arrives after the allocation was transferred to a different buyer. Should it take back the unit?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": ""
+  },
+  "l:01M7K34QETSBXN0122WK2HVK7Z": {
+    "mode": "written",
+    "prompt": "A late payment is confirmed after another buyer reserves the unit. What is the next decision?\nOrder the hold deadline, competing action and confirmation. Identify which outcome may commit.",
+    "material": "Synthetic timeline\n12:00 reservation R holds the last unit.\n12:10 R expires and releases the unit.\n12:11 a new customer reserves it.\n12:12 payment for R is confirmed."
+  },
+  "v:01M8W30QNVFYQCADVKV7RTYJE7": {
+    "mode": "written",
+    "prompt": "Define the storage and response policy for retries.\nState which requests share an identity and what happens when the payload changes."
+  },
+  "v:01M8W30QNYJQBYH75SX8VVRC5A": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• First result recorded\n• Separate actor gets separate result\n• Same payload replays stable result\n• Different payload conflicts\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction createItem(array &$operations, int $actor, string $key, int $quantity): string\n{\n    $scope = $key;\n    if (isset($operations[$scope])) {\n        $old = $operations[$scope];\n        return $old['quantity'] === $quantity ? $old['id'] : 'conflict';\n    }\n    $id = 'item-'.(count($operations) + 1);\n    $operations[$scope] = ['id' => $id, 'quantity' => $quantity];\n    return $id;\n}\n$operations = [];\n$first = createItem($operations, 1, 'same', 2);\n$second = createItem($operations, 2, 'same', 3);\necho \"$first $second\", PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Separate actor gets separate result",
+      "reasoning": "Scope one logical create operation to its actor and replay only the same submitted quantity. The first actor creates an item with client key same. The starter indexes by key text alone; the second actor inherits the first operation’s result. Include the actor in the key and check the stored fingerprint on reuse. Here quantity is the whole payload and create is the only operation.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction createItem(array &$operations, int $actor, string $key, int $quantity): string\n{\n    $scope = $key;\n    if (isset($operations[$scope])) {\n        $old = $operations[$scope];\n        return $old['quantity'] === $quantity ? $old['id'] : 'conflict';\n    }\n    $id = 'item-'.(count($operations) + 1);\n    $operations[$scope] = ['id' => $id, 'quantity' => $quantity];\n    return $id;\n}\n$operations = [];\n$first = createItem($operations, 1, 'same', 2);\n$second = createItem($operations, 2, 'same', 3);\necho \"$first $second\", PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('First result recorded', $first === \"item-1\");\ncheckCase('Separate actor gets separate result', $second === \"item-2\");\ncheckCase('Same payload replays stable result', createItem($operations, 1, \"same\", 2) === $first);\ncheckCase('Different payload conflicts', createItem($operations, 1, \"same\", 9) === \"conflict\");"
+    }
+  },
+  "v:01M936HYVBBYXMS3FFMZG4E24M": {
+    "mode": "code",
+    "prompt": "Scope one logical create operation to its actor and replay only the same submitted quantity.\nEdit the implementation of createItem() without changing its public inputs. Check these cases before submitting — First result recorded · Different payload conflicts.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404W7KD9MBSZJ1EZD7PCDN": {
+    "mode": "written",
+    "prompt": "The same user submits the same operation key for quantity 2 and later quantity 3. Should the second request replay the first result?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "l:01M7K34QEXXY7BMH6V6JMQQY6H": {
+    "mode": "written",
+    "prompt": "What happens when the same key is submitted by a different actor or with a different quantity?\nState which requests share an identity and what happens when the payload changes."
+  },
+  "v:01M8W30QPGYAZPP650EYTM4J9A": {
+    "mode": "written",
+    "prompt": "Propose an append-only posting model with reconciliation.\nList the entries created by the operation and the check that would expose an imbalance."
+  },
+  "v:01M8W30QPK11PVGJDP5WA205JB": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Original charge retained\n• Refund linked to charge\n• Net total reconciles\n• Same refund effect preserved on retry\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction postRefund(array &$ledger, string $charge, string $refund, int $amount): void\n{\n    $ledger[$charge] = ['amount' => -$amount, 'charge' => $charge];\n}\n$ledger = ['charge-7' => ['amount' => 1200, 'charge' => null]];\npostRefund($ledger, 'charge-7', 'refund-9', 300);\necho array_sum(array_column($ledger, 'amount')), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Original charge retained\n• Refund linked to charge\n• Net total reconciles\n• Same refund effect preserved on retry",
+      "reasoning": "Keep both charge and refund entries and derive their net amount. A charge of 1200 is recorded under charge-7. The starter stores another amount under the same key, losing the original entry. Use a separate refund identity and record its link to the charge. Repeating the same refund event should leave the same entry in this exercise; production must reject conflicting reuse.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction postRefund(array &$ledger, string $charge, string $refund, int $amount): void\n{\n    $ledger[$charge] = ['amount' => -$amount, 'charge' => $charge];\n}\n$ledger = ['charge-7' => ['amount' => 1200, 'charge' => null]];\npostRefund($ledger, 'charge-7', 'refund-9', 300);\necho array_sum(array_column($ledger, 'amount')), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Original charge retained', $ledger[\"charge-7\"][\"amount\"] === 1200);\ncheckCase('Refund linked to charge', ($ledger[\"refund-9\"][\"charge\"] ?? null) === \"charge-7\");\ncheckCase('Net total reconciles', array_sum(array_column($ledger, \"amount\")) === 900);\ncheckCase('Same refund effect preserved on retry', (static function () use (&$ledger): bool { postRefund($ledger, \"charge-7\", \"refund-9\", 300); return count($ledger) === 2; })());"
+    }
+  },
+  "v:01M936HYVTGBF35X29KFCWKCGP": {
+    "mode": "code",
+    "prompt": "Keep both charge and refund entries and derive their net amount.\nEdit the implementation of postRefund() without changing its public inputs. Check these cases before submitting — Original charge retained · Same refund effect preserved on retry.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404W88J1CZM2QHA1XSZ1GP": {
+    "mode": "written",
+    "prompt": "The ledger contains a charge of 100 and a refund of 35. What net amount should the statement show?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": ""
+  },
+  "l:01M7K34QF0YDYSAFRJ9RWE8EBF": {
+    "mode": "written",
+    "prompt": "How should a confirmed 300-cent refund change a history containing a 1,200-cent charge?\nList the entries created by the operation and the check that would expose an imbalance."
+  }
+}

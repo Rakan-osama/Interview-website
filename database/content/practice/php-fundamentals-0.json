@@ -1,0 +1,758 @@
+{
+  "v:01M8VWHWC3X84GC7H6V39H1ATM": {
+    "mode": "written",
+    "prompt": "A form passes quantity to a strictly typed PHP pricing function. Describe the validation sequence before calling it. Compare a positive integer, \"2\" and \"2.9\". Explain when conversion is safe and what the caller should see on failure."
+  },
+  "v:01M8VWHWC7YCTWQ6PCQCQ6ECK3": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Form string is normalized\n• Native integer is accepted\n• Fraction stays invalid\n• Missing value gets a validation message\n• Out of range integer is rejected\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction totalCents(int $quantity, int $unitPrice): int\n{\n    return $quantity * $unitPrice;\n}\n\nfunction receipt(array $input): string\n{\n    $quantity = $input['quantity'] ?? null;\n    try {\n        return totalCents($quantity, 250).' cents';\n    } catch (TypeError $error) {\n        return (string) $error;\n    }\n}\n\necho receipt(['quantity' => '3']), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Form string is normalized\n• Fraction stays invalid\n• Missing value gets a validation message\n• Out of range integer is rejected",
+      "reasoning": "Accept quantity 1–999 as an integer or a string of decimal digits without leading zeroes. The form value is a string. The ?? operator supplies null when the key is absent. This file declares strict types, so PHP checks the input before totalCents runs and throws TypeError for the string \"3\". The multiplication is never reached. The fix explicitly accepts only well-formed strings, then converts them. Checking the range and type after normalization also covers native integers, missing values and fractional input. In a multi-file app, strict scalar argument checking depends on the calling file. Put validation where input enters and keep a typed signature on the pricing function.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction totalCents(int $quantity, int $unitPrice): int\n{\n    return $quantity * $unitPrice;\n}\n\nfunction receipt(array $input): string\n{\n    $quantity = $input['quantity'] ?? null;\n    try {\n        return totalCents($quantity, 250).' cents';\n    } catch (TypeError $error) {\n        return (string) $error;\n    }\n}\n\necho receipt(['quantity' => '3']), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n$invalid = 'Quantity must be a whole number from 1 to 999.';\ncheckCase('Form string is normalized', receipt(['quantity' => '3']) === '750 cents');\ncheckCase('Native integer is accepted', receipt(['quantity' => 4]) === '1000 cents');\ncheckCase('Fraction stays invalid', receipt(['quantity' => '3.5']) === $invalid);\ncheckCase('Missing value gets a validation message', receipt([]) === $invalid);\ncheckCase('Out of range integer is rejected', receipt(['quantity' => 1000]) === $invalid);"
+    }
+  },
+  "v:01M936HY468C2G74SPF3AP1DDZ": {
+    "mode": "code",
+    "prompt": "Accept quantity 1–999 as an integer or a string of decimal digits without leading zeroes.\nEdit the implementation of receipt() without changing its public inputs. Check these cases before submitting — Form string is normalized · Out of range integer is rejected.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M93Z7D3HH1N2YFEBE3JD6WSS": {
+    "mode": "written",
+    "prompt": "A form accepts an integer from 1 through 999 or its decimal string without leading zeroes. For \"12\", \"012\" and 1.5, give the acceptance decision, the normalized integer if valid and the rule applied.",
+    "material": ""
+  },
+  "l:01M7K34Q3KHMY26DBD31HMXJD0": {
+    "mode": "written",
+    "prompt": "A strict PHP caller passes the form string \"3\" to a pricing function expecting an int. Explain why it fails, where validation and conversion belong and what should happen for \"3.5\"."
+  },
+  "v:01M8VVN50RQ2GE1DNEXY4ZX66S": {
+    "mode": "mixed",
+    "prompt": "The product form rejects valid codes. Repair acceptsCode without changing its signature. Accept every non-empty string, including \"0\". Reject empty strings, missing keys and all other types without warnings. Explain the outcomes for \"0\", 0 and an absent key. Add executable checks for those three cases and the empty string.",
+    "language": "php",
+    "reference": {
+      "code": "<?php\nfunction acceptsCode(array $row): bool\n{\n    $code = $row['code'] ?? null;\n    return is_string($code) && $code !== '';\n}\nforeach ([[['code' => '0'], true], [['code' => 0], false], [[], false], [['code' => ''], false]] as [$row, $expected]) {\n    if (acceptsCode($row) !== $expected) throw new RuntimeException('Unexpected validation result');\n}\necho 'All four cases passed';",
+      "direct": "Read $code = $row['code'] ?? null and return is_string($code) && $code !== ''. This keeps the string \"0\"; integer 0 and a missing key fail is_string.",
+      "commonMistake": "empty() treats the string \"0\" as empty even though it has one character."
+    }
+  },
+  "v:01M8VVN50TKZVAFC7CVSSK1TCY": {
+    "mode": "written",
+    "prompt": "Design a test table for acceptsCode. Include \"0\", a positive integer, an empty string and a missing key. For each, state the expected boolean and the validation mistake it would detect."
+  },
+  "v:01M936HY4QBT089F7YM0ZSDF4A": {
+    "mode": "code",
+    "prompt": "Accept any non-empty string as a status while rejecting missing, null, and non-string values.\nEdit the implementation of status() without changing its public inputs. Check these cases before submitting — zero as text · numeric zero.",
+    "language": "php"
+  },
+  "v:01M93Z7D588FSFEMRJY170CWGA": {
+    "mode": "written",
+    "prompt": "A status parser accepts only nonempty strings. Compare {\"status\":\"0\"} with {\"status\":0}. State which value is returned or rejected and why a loose emptiness check would be misleading.",
+    "material": ""
+  },
+  "l:01M7K34Q4SZPFGW8E1ZJDPRGBW": {
+    "mode": "written",
+    "prompt": "The status field can contain \"0\". How would you validate the field?\nDistinguish an absent key from a present value and include its PHP type in each result."
+  },
+  "v:01M8VWHWCP5VMMWF0BH6KZV6BH": {
+    "mode": "mixed",
+    "prompt": "Fix the booking handler. Return 201 on success, 409 for NoSeats and 503 for InventoryUnavailable. Both exceptions extend RuntimeException. Explain which errors should escape this handler and why.",
+    "language": "php",
+    "guided": true,
+    "reference": {
+      "code": "<?php\ntry {\n    bookSeat($request);\n    return 201;\n} catch (NoSeats $error) {\n    return 409;\n} catch (InventoryUnavailable $error) {\n    return 503;\n}",
+      "direct": "Catch NoSeats before any parent handler and map it to 409. Map an explicit InventoryUnavailable exception to 503, with a log entry that preserves the cause. Let unexpected exceptions reach the central error handler.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8VWHWCSTNKXK9FHJ4QEX1JD": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Successful reservation\n• Sold out is a conflict\n• Store outage is unavailable\n• Outage and conflict remain distinct\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfinal class SoldOut extends RuntimeException {}\n\nfunction reserve(string $sku): void\n{\n    match ($sku) {\n        'empty' => throw new SoldOut('No seats left'),\n        'offline' => throw new RuntimeException('Inventory store unavailable'),\n        default => null,\n    };\n}\n\nfunction reservationStatus(string $sku): int\n{\n    try {\n        reserve($sku);\n        return 201;\n    } catch (RuntimeException $problem) {\n        return 409;\n    }\n}\n\necho 'Available: ', reservationStatus('available'), PHP_EOL;\necho 'Sold out: ', reservationStatus('empty'), PHP_EOL;\necho 'Offline: ', reservationStatus('offline'), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Store outage is unavailable\n• Outage and conflict remain distinct",
+      "reasoning": "Return 201 for success, 409 when a seat is sold out, and 503 when the modeled store is unavailable. reserve performs the domain operation. Its SoldOut exception means the stock rule rejected the request. SoldOut extends RuntimeException. The broad starter catch matches both types and sends 409 for an outage too. Handle SoldOut first. The next handler covers the modeled store failure and returns 503 so callers can distinguish a conflict from a temporary inability to check inventory. In a real adapter, catch a dedicated dependency exception and record the cause with a request ID. Let unexpected defects reach the application error handler.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfinal class SoldOut extends RuntimeException {}\n\nfunction reserve(string $sku): void\n{\n    match ($sku) {\n        'empty' => throw new SoldOut('No seats left'),\n        'offline' => throw new RuntimeException('Inventory store unavailable'),\n        default => null,\n    };\n}\n\nfunction reservationStatus(string $sku): int\n{\n    try {\n        reserve($sku);\n        return 201;\n    } catch (RuntimeException $problem) {\n        return 409;\n    }\n}\n\necho 'Available: ', reservationStatus('available'), PHP_EOL;\necho 'Sold out: ', reservationStatus('empty'), PHP_EOL;\necho 'Offline: ', reservationStatus('offline'), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Successful reservation', reservationStatus('available') === 201);\ncheckCase('Sold out is a conflict', reservationStatus('empty') === 409);\ncheckCase('Store outage is unavailable', reservationStatus('offline') === 503);\ncheckCase('Outage and conflict remain distinct', reservationStatus('offline') !== reservationStatus('empty'));"
+    }
+  },
+  "v:01M936HY559PBZF4362FDDAQ2J": {
+    "mode": "code",
+    "prompt": "Return 201 for success, 409 when a seat is sold out, and 503 when the modeled store is unavailable.\nEdit the implementation of reservationStatus() without changing its public inputs. Check these cases before submitting — Successful reservation · Outage and conflict remain distinct.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M93Z7D6ZVDEE5F99AQF0S3M8": {
+    "mode": "written",
+    "prompt": "The reservation throws SoldOut and the caller expects 409. Which catch should run first when both SoldOut and Throwable are handled?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "v:curated:exception-boundary-mapping": {
+    "mode": "written",
+    "prompt": "An invoice adapter returns a documented rejection for one request and times out after sending a second request. What outcomes should your application report and how should operations resolve the uncertain one?\nMap each failure to the caller-visible outcome and indicate which handler receives it first."
+  },
+  "l:01M7K34Q52MKJE42DQZGKW7760": {
+    "mode": "written",
+    "prompt": "How should the reservation endpoint respond to exhausted stock and an unavailable inventory store?\nMap each failure to the caller-visible outcome and indicate which handler receives it first."
+  },
+  "v:01M8VWHWDEZ4JFEEJ905NGBF9A": {
+    "mode": "written",
+    "prompt": "Explain how to preserve the ID type in each lookup and why the fix must apply on both writes and reads.\nShow the key and value stored after each write. Account for the type seen during lookup."
+  },
+  "v:01M8VWHWDJXXGZT1V2G9Y7TQJ2": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• All three rows survive\n• Integer ID retained\n• Text ID retained\n• Leading zero preserved\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction customerIndex(array $rows): array\n{\n    $index = [];\n    foreach ($rows as $row) {\n        $index[$row['id']] = $row['name'];\n    }\n    return $index;\n}\n\n// The importer treats a numeric ID and a text ID as different kinds of identifier.\necho json_encode(customerIndex([\n    ['id' => 7, 'name' => 'Sam'],\n    ['id' => '7', 'name' => 'Nora'],\n    ['id' => '07', 'name' => 'Mina'],\n]), JSON_THROW_ON_ERROR), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• All three rows survive\n• Integer ID retained\n• Text ID retained\n• Leading zero preserved",
+      "reasoning": "Index integer IDs and text IDs without merging their namespaces. The first row stores Sam under the integer key 7. The second row arrives with string \"7\". PHP converts that valid decimal integer key to integer 7 and overwrites Sam. String \"07\" keeps its leading zero and remains a string key. Prefix the key with the ID kind. The strings int:7 and text:7 preserve the original distinction and are safe to use for deterministic lookup.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction customerIndex(array $rows): array\n{\n    $index = [];\n    foreach ($rows as $row) {\n        $index[$row['id']] = $row['name'];\n    }\n    return $index;\n}\n\n// The importer treats a numeric ID and a text ID as different kinds of identifier.\necho json_encode(customerIndex([\n    ['id' => 7, 'name' => 'Sam'],\n    ['id' => '7', 'name' => 'Nora'],\n    ['id' => '07', 'name' => 'Mina'],\n]), JSON_THROW_ON_ERROR), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n$index = customerIndex([\n    ['id' => 7, 'name' => 'Sam'],\n    ['id' => '7', 'name' => 'Nora'],\n    ['id' => '07', 'name' => 'Mina'],\n]);\ncheckCase('All three rows survive', count($index) === 3);\ncheckCase('Integer ID retained', ($index['int:7'] ?? null) === 'Sam');\ncheckCase('Text ID retained', ($index['text:7'] ?? null) === 'Nora');\ncheckCase('Leading zero preserved', ($index['text:07'] ?? null) === 'Mina');"
+    }
+  },
+  "v:01M936HY5JDACPJ5JM026Z6E3Z": {
+    "mode": "code",
+    "prompt": "Index integer IDs and text IDs without merging their namespaces.\nEdit the implementation of customerIndex() without changing its public inputs. Check these cases before submitting — All three rows survive · Leading zero preserved.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M93Z7D82HC789G3H6TKR2A22": {
+    "mode": "written",
+    "prompt": "Insert integer 7 and strings \"7\" and \"007\". How many distinct entries should an index that preserves type and spelling hold?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "l:01M7K34Q5BRMFE4NDCG108BW08": {
+    "mode": "written",
+    "prompt": "Two source systems send customer IDs 7 and \"7\". How do you keep both records in a PHP index?\nShow the key and value stored after each write. Account for the type seen during lookup."
+  },
+  "v:01M8VWHWE0X4K7YJ98G3BD95P8": {
+    "mode": "written",
+    "prompt": "A function was reused for both an ordered list of events and this map of ticket IDs. What API change would make the difference clear?\nUse two overlapping numeric IDs. Show both the final keys and the values retained on conflict."
+  },
+  "v:01M8VWHWE32ZS16RR41Q1NBG7X": {
+    "mode": "code",
+    "prompt": "The ticket feed replaces existing statuses by ID and appends new IDs in feed order. Write one strict PHP assertion against $actual that catches both renumbered IDs and unchanged conflicts.",
+    "language": "php",
+    "starter": "// $actual contains the result of applying $changes to $base.\nassert(/* expected result */);",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nassert($actual === [10 => 'approved', 13 => 'ready', 16 => 'queued']);",
+      "direct": "Assert strict equality with [10 => \"approved\", 13 => \"ready\", 16 => \"queued\"]. The union retains \"draft\", and array_merge produces four renumbered entries.",
+      "commonMistake": null
+    }
+  },
+  "v:01M936HY61N0J7TNX6YAJAFWBJ": {
+    "mode": "code",
+    "prompt": "Apply price updates keyed by integer product ID without renumbering the IDs.\nEdit the implementation of applyPriceUpdates() without changing its public inputs. Check these cases before submitting — Existing price updated · Empty updates are a no-op.",
+    "language": "php",
+    "includeChecks": true
+  },
+  "v:01M93Z7D8T508E2MX1HRNCNF4E": {
+    "mode": "written",
+    "prompt": "Base prices are [7 => 1200, 9 => 2500] and the update is [7 => 700]. Give the exact expected array.\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "v:curated:merge-preserve-id": {
+    "mode": "written",
+    "prompt": "Two export segments contain rows indexed by numeric IDs. The established policy keeps the left record on an ID conflict. Why is array_merge wrong, and which operation keeps IDs and left precedence?\nUse two overlapping numeric IDs. Show both the final keys and the values retained on conflict."
+  },
+  "l:01M7K34Q5JEX2W8EHPK9MDAK73": {
+    "mode": "written",
+    "prompt": "How can a price feed override an existing product ID without renumbering the index?\nUse two overlapping numeric IDs. Show both the final keys and the values retained on conflict."
+  },
+  "v:01M8VWHWEKR1YH52030HMX96QS": {
+    "mode": "written",
+    "prompt": "Explain why changing only the variable name in the second loop makes this example pass but leaves a hazard for future edits.\nFollow the final array slot across the boundary between loops. Identify what the loop variable refers to."
+  },
+  "v:01M8VWHWEPTCRTMGTSTYX17CV8": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• All three discounted prices retained\n• Two distinct prices stay distinct\n• One item is discounted\n• Empty array stays empty\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction applyDiscounts(array $prices): array\n{\n    foreach ($prices as &$price) {\n        $price -= 10;\n    }\n\n    foreach ($prices as $price) {\n        // Read each discounted price here to build a receipt.\n    }\n    return $prices;\n}\n\necho json_encode(applyDiscounts([100, 200, 300]), JSON_THROW_ON_ERROR), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• All three discounted prices retained\n• Two distinct prices stay distinct",
+      "reasoning": "Apply the discount once to each price and keep the resulting list stable during receipt generation. The first loop uses &$price, so subtracting 10 writes into each array element. At the end of that loop, $price still refers to the last entry, now 290. The second loop assigns each value to $price, writing through that surviving reference. It ends with 190 in the last entry instead of 290. unset($price) releases the variable binding without removing any element. Alternatively, write to $prices[$key] in an ordinary loop and avoid creating a reference.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction applyDiscounts(array $prices): array\n{\n    foreach ($prices as &$price) {\n        $price -= 10;\n    }\n\n    foreach ($prices as $price) {\n        // Read each discounted price here to build a receipt.\n    }\n    return $prices;\n}\n\necho json_encode(applyDiscounts([100, 200, 300]), JSON_THROW_ON_ERROR), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('All three discounted prices retained', applyDiscounts([100, 200, 300]) === [90, 190, 290]);\ncheckCase('Two distinct prices stay distinct', applyDiscounts([60, 90]) === [50, 80]);\ncheckCase('One item is discounted', applyDiscounts([90]) === [80]);\ncheckCase('Empty array stays empty', applyDiscounts([]) === []);"
+    }
+  },
+  "v:01M936HY6H4WPN513G6E8NKZHT": {
+    "mode": "code",
+    "prompt": "Apply the discount once to each price and keep the resulting list stable during receipt generation.\nEdit the implementation of applyDiscounts() without changing its public inputs. Check these cases before submitting — All three discounted prices retained · Empty array stays empty.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M93Z7D9HQCNQT5N9KCDCQ1WJ": {
+    "mode": "written",
+    "prompt": "Apply a 10% discount to [100, 200], then build a receipt with an ordinary foreach. What exact prices should still be in the array after the receipt loop?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "v:01M93ZGT8C66NQXQ14Q37Q94EH": {
+    "mode": "written",
+    "prompt": "After doubling $levels = [1, 4, 7], what exact array should remain once the audit loop finishes?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "v:curated:release-foreach-reference": {
+    "mode": "mixed",
+    "prompt": "The first loop increments the counters by reference. The second loop only reads them. Why does the last number become 3, and how would you fix the loop while preserving the first update? Correct the second pass in PHP and explain the final array.",
+    "language": "php"
+  },
+  "l:01M7K34Q5SVYW5CPPD0SVNFV8T": {
+    "mode": "written",
+    "prompt": "Why did a read-only receipt loop overwrite the last discounted price?\nFollow the final array slot across the boundary between loops. Identify what the loop variable refers to."
+  },
+  "v:01M8VWHWF20JE9B7YYM1RCJ6AV": {
+    "mode": "mixed",
+    "prompt": "A customer has a mutable address object. Build a preview with city Aswan while the original address stays Cairo. Implement the change and explain why a shallow copy of the customer alone is insufficient.",
+    "language": "php",
+    "starter": "$customer = (object) ['address' => (object) ['city' => 'Cairo']];\n$preview = $customer;\n$preview->address->city = 'Aswan';\necho $customer->address->city, ' / ', $preview->address->city;",
+    "material": "",
+    "reference": {
+      "code": "<?php\n$customer = (object) ['address' => (object) ['city' => 'Cairo']];\n$preview = clone $customer;\n$preview->address = clone $customer->address;\n$preview->address->city = 'Aswan';\necho $customer->address->city, ' / ', $preview->address->city;",
+      "direct": "Construct a new customer preview with an independent address value, or use immutable address objects and return a replacement address when modifying it. A plain clone of the outer customer alone leaves a shared mutable address.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8VWHWF5ZY5E5Q6BBPXKPBJM": {
+    "mode": "code",
+    "prompt": "Write PHP assertions for preview($original). The result must be a different object with the same city initially. Change only the preview to Aswan and verify both final city values.",
+    "language": "php",
+    "starter": "$original = (object) ['city' => 'Cairo'];\n$candidate = preview($original);\n// Verify identity and independent changes.",
+    "guided": true,
+    "material": "",
+    "reference": {
+      "code": "<?php\n$original = (object) ['city' => 'Cairo'];\n$candidate = preview($original);\nassert($candidate !== $original);\nassert($candidate->city === $original->city);\n$candidate->city = 'Aswan';\nassert($candidate->city === 'Aswan');\nassert($original->city === 'Cairo');",
+      "direct": "Assert the preview and original are different instances, change the preview’s city, then assert the original city is unchanged. If nested address state matters, repeat the assertion with a change inside that address.",
+      "commonMistake": null
+    }
+  },
+  "v:01M936HY6YY5TGM4FN0FNHA57S": {
+    "mode": "code",
+    "prompt": "Return a separate cart line with the preview quantity and leave the original untouched.\nEdit the implementation of previewQuantity() without changing its public inputs. Check these cases before submitting — Cart quantity is unchanged · Later preview edit remains isolated.",
+    "language": "php"
+  },
+  "v:01M93Z7DA8BBQPP75A530QCETJ": {
+    "mode": "written",
+    "prompt": "The original line has quantity 2 and the preview requests 5. Give the three assertions for original quantity, preview quantity, and object identity.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch.",
+    "material": ""
+  },
+  "l:01M7K34Q605NB5VN76RNBYB3CY": {
+    "mode": "written",
+    "prompt": "How do you generate a quantity preview without changing the original cart line?\nDistinguish operations on the outer object from changes to a nested property."
+  },
+  "v:01M8VWHWFJRSGC3KAEER555GAE": {
+    "mode": "written",
+    "prompt": "A quote must keep the original offer through checkout while a live preview uses current discounts. How would you represent the two rules?\nState when each captured value is read and whether a later assignment can affect it."
+  },
+  "v:01M8VWHWFNYEW40NJMVV8ETZFM": {
+    "mode": "written",
+    "prompt": "How would you test the difference between snapshot and current pricing?\nGive concrete fixture rows, the operation and the exact result that would expose a regression."
+  },
+  "v:01M935ZC3G4EYGAATQ6ZMT08K3": {
+    "mode": "written",
+    "prompt": "A quote must keep its original fee after the fee table reloads. Which capture would you choose, and what happens if the fee is held in a mutable settings object?\nState when each captured value is read and whether a later assignment can affect it."
+  },
+  "v:01M935ZC3M9S6TJNTZ48WCQ33G": {
+    "mode": "written",
+    "prompt": "Give an exact test that distinguishes the snapshot and live quote calculations after the fee changes.\nGive concrete fixture rows, the operation and the exact result that would expose a regression."
+  },
+  "v:01M93Z7DAVZ9RG4QGV3W4K8V92": {
+    "mode": "written",
+    "prompt": "A quote captures a mutable settings object at fee 5. The same object later changes to fee 9. What fee should the quote capture to keep the original price, and when?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": ""
+  },
+  "v:01M93Z7DAYGVH5VMQFD7KVGKCK": {
+    "mode": "mixed",
+    "prompt": "Create $snapshot and $live as closures that add a fee to an integer price. Capture the initial fee by value in the first and by reference in the second. Explain both results for price 20 after changing the fee from 5 to 9.",
+    "language": "php",
+    "starter": "$fee = 5;\n// Define both closures here.\n$fee = 9;\necho $snapshot(20), \" / \", $live(20);",
+    "material": "",
+    "reference": {
+      "code": "<?php\n$fee = 5;\n$snapshot = function (int $price) use ($fee): int { return $price + $fee; };\n$live = function (int $price) use (&$fee): int { return $price + $fee; };\n$fee = 9;\necho $snapshot(20), \" / \", $live(20);",
+      "direct": "The snapshot adds 5 and returns 25. The live closure reads the updated fee of 9 and returns 29.",
+      "commonMistake": null
+    }
+  },
+  "l:01M7K34Q67BVE5261V0C0Y9XDY": {
+    "mode": "written",
+    "prompt": "Why do all quotes use the same fee after the loop variable changes?\nState when each captured value is read and whether a later assignment can affect it."
+  },
+  "v:01M8VWHWG3WFKK4152T6AS1P6E": {
+    "mode": "written",
+    "prompt": "The real importer reads a large CSV and only needs the first invalid row. Sketch the producer and consumer responsibilities.\nIdentify what stays in memory after one row has been consumed and when the input source can stop."
+  },
+  "v:01M8VWHWG650VPFA11NJ8FXJZV": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• First ready row is found\n• Search reads only two rows when a match exists\n• Empty source has no result\n• No-match source is consumed fully\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction readRows(int $available, callable $onRead): Generator\n{\n    for ($id = 1; $id <= $available; $id++) {\n        $onRead();\n        yield ['id' => $id, 'ready' => $id % 2 === 0];\n    }\n}\n\nfunction firstReady(iterable $rows): ?int\n{\n    foreach (iterator_to_array($rows, false) as $row) {\n        if ($row['ready']) {\n            return $row['id'];\n        }\n    }\n    return null;\n}\n\n$reads = 0;\n$countRead = function () use (&$reads): void { $reads++; };\n$found = firstReady(readRows(10, $countRead));\necho \"Found {$found}; read {$reads} rows\", PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Search reads only two rows when a match exists",
+      "reasoning": "Stop reading immediately after finding the first ready row. Calling readRows returns a generator. The loop inside starts when the consumer starts iterating. The starter converts the generator into an array before searching. That reads and stores every row, despite the early return inside the loop. Iterating over $rows directly asks for one item at a time. When ID 2 matches, the search returns and performs no later reads. For production files, open the source incrementally and place cleanup in finally. Avoid storing each result in a second list if bounded memory matters.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction readRows(int $available, callable $onRead): Generator\n{\n    for ($id = 1; $id <= $available; $id++) {\n        $onRead();\n        yield ['id' => $id, 'ready' => $id % 2 === 0];\n    }\n}\n\nfunction firstReady(iterable $rows): ?int\n{\n    foreach (iterator_to_array($rows, false) as $row) {\n        if ($row['ready']) {\n            return $row['id'];\n        }\n    }\n    return null;\n}\n\n$reads = 0;\n$countRead = function () use (&$reads): void { $reads++; };\n$found = firstReady(readRows(10, $countRead));\necho \"Found {$found}; read {$reads} rows\", PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('First ready row is found', $found === 2);\ncheckCase('Search reads only two rows when a match exists', $reads === 2);\ncheckCase('Empty source has no result', firstReady([]) === null);\n$reads = 0;\ncheckCase('No-match source is consumed fully', firstReady(readRows(1, $countRead)) === null && $reads === 1);"
+    }
+  },
+  "v:01M936HY7EZE93CZ5BA72B21R1": {
+    "mode": "code",
+    "prompt": "Stop reading immediately after finding the first ready row.\nEdit the implementation of firstReady() without changing its public inputs. Check these cases before submitting — First ready row is found · No-match source is consumed fully.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M93Z7DBWEQCGY26ZPPNQQ8FF": {
+    "mode": "written",
+    "prompt": "A generator logs each row before yielding. Row 2 is the first ready row and row 3 must remain unread. What should the log be after returning the first ready row?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "v:curated:stream-export-in-chunks": {
+    "mode": "written",
+    "prompt": "The database cursor yields one record at a time, but a worker builds an array from the whole cursor before writing a CSV. Memory use rises with file size. Which change and measurement would establish improvement?\nIdentify what stays in memory after one row has been consumed and when the input source can stop."
+  },
+  "l:01M7K34Q6EZ2HKDKYKYACDB2C4": {
+    "mode": "written",
+    "prompt": "What can erase the memory benefit of a generator when searching a CSV?\nIdentify what stays in memory after one row has been consumed and when the input source can stop."
+  },
+  "v:01M8VWHWGMQC9GDSTB4TE6PMRY": {
+    "mode": "written",
+    "prompt": "How should validation and updates work if missing, null and text have three distinct meanings?\nUse a small table with the incoming field, its presence and the stored value after the request."
+  },
+  "v:01M8VWHWGPKE1NNQD3SJ42KG9B": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Omitted key retains reminder\n• Null clears existing reminder\n• Zero remains an explicit value\n• A cleared existing value stays cleared\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction reminderMinutes(array $patch, ?int $current): ?int\n{\n    return $patch['reminderMinutes'] ?? $current;\n}\n\n// Omit the key to keep the reminder. Send null to disable it.\necho json_encode(reminderMinutes(['reminderMinutes' => null], 15)), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Null clears existing reminder",
+      "reasoning": "Keep the reminder when the key is absent, disable it when its value is null, and treat 0 as an immediate reminder. The existing reminder is 15 minutes. The input explicitly includes the key with a null value. The ?? operator falls back to 15 for null. That works for missing keys, but it also undoes a deliberate clear. array_key_exists first asks whether the client sent the field. If present, use its value even if that value is null or 0. The fixture assumes validated input. A real HTTP boundary should reject invalid values before applying the patch and preserve the distinction after deserialization.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction reminderMinutes(array $patch, ?int $current): ?int\n{\n    return $patch['reminderMinutes'] ?? $current;\n}\n\n// Omit the key to keep the reminder. Send null to disable it.\necho json_encode(reminderMinutes(['reminderMinutes' => null], 15)), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Omitted key retains reminder', reminderMinutes([], 15) === 15);\ncheckCase('Null clears existing reminder', reminderMinutes(['reminderMinutes' => null], 15) === null);\ncheckCase('Zero remains an explicit value', reminderMinutes(['reminderMinutes' => 0], 15) === 0);\ncheckCase('A cleared existing value stays cleared', reminderMinutes([], null) === null);"
+    }
+  },
+  "v:01M936HY7YJYPFMTMRD7TK87VN": {
+    "mode": "code",
+    "prompt": "Keep the reminder when the key is absent, disable it when its value is null, and treat 0 as an immediate reminder.\nEdit the implementation of reminderMinutes() without changing its public inputs. Check these cases before submitting — Omitted key retains reminder · A cleared existing value stays cleared.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M93Z7DD4VQRSZE9HPYC3GNP0": {
+    "mode": "written",
+    "prompt": "The stored reminder is 15. What should sending {}, {\"minutes\":null}, and {\"minutes\":0} do to it?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "v:01M93ZGT9KZJWZ18EQ48CC68P7": {
+    "mode": "written",
+    "prompt": "The stored displayName is Ada. What should a PATCH with {} do, and what should a PATCH with {\"displayName\":null} do?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "l:01M7K34Q6MVG969FZKGJVAG9YV": {
+    "mode": "written",
+    "prompt": "How should a reminder PATCH distinguish omission, null and zero?\nUse a small table with the incoming field, its presence and the stored value after the request."
+  },
+  "v:01M8VWHWH3Q6NQ7E3DRDBYZHXJ": {
+    "mode": "code",
+    "prompt": "Complete the mode conversion for an external string. Return on for active, off for paused and invalid for any unrecognized value. Test it with an unknown string.",
+    "language": "php",
+    "starter": "enum Mode: string { case Active = 'active'; case Paused = 'paused'; }\nfunction label(string $value): string {\n    // Convert the external input.\n}\necho label('archived');",
+    "material": "",
+    "reference": {
+      "code": "<?php\nenum Mode: string { case Active = 'active'; case Paused = 'paused'; }\nfunction label(string $value): string {\n    return match (Mode::tryFrom($value)) {\n        Mode::Active => 'on',\n        Mode::Paused => 'off',\n        null => 'invalid',\n    };\n}\necho label('archived');",
+      "direct": "Run tryFrom on validated string input. If the result is null, return a validation error or documented unknown state. Match the known enum cases after the guard.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8VWHWH6HH500KZDZV3NZ297": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Ready parcel gets pickup label\n• Sent parcel gets transit label\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nenum ParcelState: string\n{\n    case Ready = 'ready';\n    case Sent = 'sent';\n}\n\nfunction parcelLabel(string $value): string\n{\n    return match ($value) {\n        'ready' => 'Waiting for pickup',\n        'sent' => 'In transit',\n    };\n}\n\ntry {\n    echo parcelLabel('returned'), PHP_EOL;\n} catch (UnhandledMatchError $error) {\n    echo get_class($error), ': ', $error->getMessage(), PHP_EOL;\n}\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Unknown input: returned\n• Unknown input: READY",
+      "reasoning": "Label known parcel states and give unknown external values a deliberate fallback. The string \"returned\" reaches a match expression with only ready and sent arms. PHP match compares strictly and throws UnhandledMatchError when no arm matches and there is no default. ParcelState::tryFrom turns a supported string into a known case and returns null for an unknown string. Handle null at the boundary. The remaining match can list every internal case explicitly, so a future case prompts a corresponding label decision.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nenum ParcelState: string\n{\n    case Ready = 'ready';\n    case Sent = 'sent';\n}\n\nfunction parcelLabel(string $value): string\n{\n    return match ($value) {\n        'ready' => 'Waiting for pickup',\n        'sent' => 'In transit',\n    };\n}\n\ntry {\n    echo parcelLabel('returned'), PHP_EOL;\n} catch (UnhandledMatchError $error) {\n    echo get_class($error), ': ', $error->getMessage(), PHP_EOL;\n}\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Ready parcel gets pickup label', parcelLabel('ready') === 'Waiting for pickup');\ncheckCase('Sent parcel gets transit label', parcelLabel('sent') === 'In transit');\nforeach (['returned', 'READY'] as $input) {\n    try {\n        checkCase(\"Unknown input: {$input}\", parcelLabel($input) === 'Unknown parcel state');\n    } catch (UnhandledMatchError) {\n        checkCase(\"Unknown input: {$input}\", false);\n    }\n}"
+    }
+  },
+  "v:01M936HY8CRP24NKH1GY5E3XBF": {
+    "mode": "code",
+    "prompt": "Label known parcel states and give unknown external values a deliberate fallback.\nEdit the implementation of parcelLabel() without changing its public inputs. Check these cases before submitting — Ready parcel gets pickup label · Unknown input: {$input}.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M93Z7DER578FKCZC2NBPC57D": {
+    "mode": "written",
+    "prompt": "A parser accepts known parcel statuses and treats unexpected provider input as unknown. Which two inputs would distinguish a known status from the fallback?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision.",
+    "material": ""
+  },
+  "v:01M93ZGTAEZEXA4TX4BSA1SHBF": {
+    "mode": "written",
+    "prompt": "The provider sends \"active\" and then \"archived\". What should the corrected Mode parser display for each input?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "v:curated:backed-enum-unrecognized-status": {
+    "mode": "written",
+    "prompt": "The vendor can send a string status absent from the backed enum. Why can State::from('pending-v2') fail, and how should the boundary handle unfamiliar strings?\nAccount for a recognized value and an unexpected external value. Specify the behavior visible to the caller."
+  },
+  "l:01M7K34Q6T843YX38ZZPYBZPR5": {
+    "mode": "written",
+    "prompt": "A partner sends a state you have never seen. Where should the application handle it?\nAccount for a recognized value and an unexpected external value. Specify the behavior visible to the caller."
+  },
+  "v:01M8VWHWHNCPDKA6J25S1E2VX7": {
+    "mode": "written",
+    "prompt": "Write the error-handling policy you would use so the caller can distinguish successful shipment, send failure, and failed cleanup.\nTrace both the main operation and cleanup. State which outcome the caller observes if either fails."
+  },
+  "v:01M8VWHWHRZZ4EEX6N5QB6QE2N": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Success result preserved\n• Released once on success\n• Original exception escapes\n• Released once on failure\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction importBatch(callable $read, callable $release): array\n{\n    try {\n        return $read();\n    } finally {\n        $release();\n        return [];\n    }\n}\n\necho json_encode(importBatch(\n    static fn (): array => ['alpha', 'beta'],\n    static function (): void { echo 'Released', PHP_EOL; },\n)), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Success result preserved\n• Original exception escapes",
+      "reasoning": "Release the importer’s resource once while preserving the result or the original exception. The try block reads and prepares to return two rows. Before returning, PHP executes finally and calls the release callback. The starter returns [] from finally. That replaces the intended rows and would also suppress an exception thrown by read. Keep only cleanup in finally. Test success and failure separately, including release count and original error.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction importBatch(callable $read, callable $release): array\n{\n    try {\n        return $read();\n    } finally {\n        $release();\n        return [];\n    }\n}\n\necho json_encode(importBatch(\n    static fn (): array => ['alpha', 'beta'],\n    static function (): void { echo 'Released', PHP_EOL; },\n)), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n$released = 0;\n$release = function () use (&$released): void { $released++; };\n$result = importBatch(static fn (): array => ['kept'], $release);\ncheckCase('Success result preserved', $result === ['kept']);\ncheckCase('Released once on success', $released === 1);\n$readError = new RuntimeException('Damaged input');\n$observed = null;\ntry {\n    importBatch(static fn (): array => throw $readError, $release);\n} catch (RuntimeException $caught) {\n    $observed = $caught;\n}\ncheckCase('Original exception escapes', $observed === $readError);\ncheckCase('Released once on failure', $released === 2);"
+    }
+  },
+  "v:01M936HY8V8DNTKY08X46J4QG2": {
+    "mode": "code",
+    "prompt": "Release the importer’s resource once while preserving the result or the original exception.\nEdit the implementation of importBatch() without changing its public inputs. Check these cases before submitting — Success result preserved · Released once on failure.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M93Z7DG77NRYRCJ0JR5CPJ7G": {
+    "mode": "written",
+    "prompt": "The importer throws InvalidArgumentException(\"Bad header\"). What should a test assert about the resource close count and the exception it receives?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "l:01M7K34Q71A7MJRJXFVS0SSPQQ": {
+    "mode": "written",
+    "prompt": "What happens if an importer returns from finally after its parser throws?\nTrace both the main operation and cleanup. State which outcome the caller observes if either fails."
+  },
+  "v:01M8VWHWJ6DH68E0N032APR5BS": {
+    "mode": "written",
+    "prompt": "Propose a data model that supports both a recurring 09:00 appointment and an exact 24-hour cancellation cutoff.\nName the original timestamp, the requested change and which object represents the final time."
+  },
+  "v:01M8VWHWJ9PQYJJZW7T92E0CK9": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Spring-forward local hour stays 09:00\n• Spring-forward is 23 elapsed hours\n• Fall-back local hour stays 09:00\n• Fall-back is 25 elapsed hours\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction nextAppointment(DateTimeImmutable $current): DateTimeImmutable\n{\n    return $current->add(new DateInterval('PT24H'));\n}\n\n$current = new DateTimeImmutable('2026-03-07 09:00', new DateTimeZone('America/New_York'));\n$next = nextAppointment($current);\necho $next->format('Y-m-d H:i T'), PHP_EOL;\necho ($next->getTimestamp() - $current->getTimestamp()) / 3600, ' elapsed hours', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Spring-forward local hour stays 09:00\n• Spring-forward is 23 elapsed hours\n• Fall-back local hour stays 09:00\n• Fall-back is 25 elapsed hours",
+      "reasoning": "Schedule tomorrow’s appointment at 09:00 in its original time zone, even when the offset changes. The appointment starts at 09:00 in New York the day before the spring transition. The interval PT24H adds 24 elapsed hours. Clocks move forward by one hour, so the result is 10:00 on the next local day. Use a one-day calendar interval P1D to preserve 09:00 for this daily appointment. The elapsed time is 23 hours in this example. Keep the named time zone with recurring schedule rules. An offset such as -05:00 alone cannot tell you when local rules change.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction nextAppointment(DateTimeImmutable $current): DateTimeImmutable\n{\n    return $current->add(new DateInterval('PT24H'));\n}\n\n$current = new DateTimeImmutable('2026-03-07 09:00', new DateTimeZone('America/New_York'));\n$next = nextAppointment($current);\necho $next->format('Y-m-d H:i T'), PHP_EOL;\necho ($next->getTimestamp() - $current->getTimestamp()) / 3600, ' elapsed hours', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Spring-forward local hour stays 09:00', $next->format('H:i') === '09:00');\ncheckCase('Spring-forward is 23 elapsed hours', $next->getTimestamp() - $current->getTimestamp() === 23 * 3600);\n$beforeFall = new DateTimeImmutable('2026-10-31 09:00', $current->getTimezone());\n$afterFall = nextAppointment($beforeFall);\ncheckCase('Fall-back local hour stays 09:00', $afterFall->format('H:i') === '09:00');\ncheckCase('Fall-back is 25 elapsed hours', $afterFall->getTimestamp() - $beforeFall->getTimestamp() === 25 * 3600);"
+    }
+  },
+  "v:01M936HY99EFA3A0BS1CYSYR1J": {
+    "mode": "code",
+    "prompt": "Schedule tomorrow’s appointment at 09:00 in its original time zone, even when the offset changes.\nEdit the implementation of nextAppointment() without changing its public inputs. Check these cases before submitting — Spring-forward local hour stays 09:00 · Fall-back is 25 elapsed hours.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M93Z7DJ2WF1VSF6A424MMJYS": {
+    "mode": "written",
+    "prompt": "The next calendar day has a new UTC offset. What should stay the same when moving the appointment to tomorrow at 09:00?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "l:01M7K34Q77TXVHSXHM4VF936WH": {
+    "mode": "written",
+    "prompt": "Should a recurring 09:00 appointment be scheduled by adding 24 hours?\nName the original timestamp, the requested change and which object represents the final time."
+  },
+  "v:01M8VWHWJQ1QM4GE1EP1PN6RRD": {
+    "mode": "mixed",
+    "prompt": "Implement parseBatch(string $message): array. Accept JSON lists of strings including an empty list. Let malformed JSON raise JsonException and reject objects, scalars and lists containing non-strings with InvalidArgumentException. Explain how [] differs from {}.",
+    "language": "php",
+    "starter": "function parseBatch(string $message): array\n{\n    return json_decode($message, true) ?? [];\n}",
+    "material": "",
+    "reference": {
+      "code": "<?php\nfunction parseBatch(string $message): array\n{\n    $events = json_decode($message, false, 512, JSON_THROW_ON_ERROR);\n    if (!is_array($events)) {\n        throw new InvalidArgumentException('Expected a list');\n    }\n    foreach ($events as $event) {\n        if (!is_string($event)) {\n            throw new InvalidArgumentException('Expected a string event name');\n        }\n    }\n    return $events;\n}\n\necho json_encode(parseBatch('[\"sent\"]')), PHP_EOL;\nforeach (['oops', '{}', '[false]'] as $bad) {\n    try {\n        parseBatch($bad);\n        throw new RuntimeException('Bad batch accepted');\n    } catch (JsonException|InvalidArgumentException $e) {\n        echo $e->getMessage(), PHP_EOL;\n    }\n}"
+    }
+  },
+  "v:01M8VWHWJSHV4K6QKCCRKCE5MJ": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Valid empty list is accepted\n• Valid names are kept\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction importItems(string $body): array\n{\n    return json_decode($body, true) ?? [];\n}\n\ntry {\n    echo json_encode(importItems('[\"widget\",')), PHP_EOL;\n} catch (JsonException | UnexpectedValueException $error) {\n    echo get_class($error), ': ', $error->getMessage(), PHP_EOL;\n}\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Reject [\"widget\", as JsonException\n• Reject null as UnexpectedValueException\n• Reject {} as UnexpectedValueException\n• Reject [1] as UnexpectedValueException",
+      "reasoning": "Accept a JSON list of item-name strings, reject broken syntax, and reject valid JSON with the wrong shape. The sample body is missing the rest of its list. The starter converts the null result of decoding into an empty list. That looks like a successful import of no items. Adding JSON_THROW_ON_ERROR exposes the actual syntax error as JsonException. With associative mode off, JSON objects decode to objects and JSON lists decode to arrays. This preserves the distinction between {} and []. After decoding, check the list and its item types. Treat wrong shape as a validation failure even when the JSON is syntactically valid.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction importItems(string $body): array\n{\n    return json_decode($body, true) ?? [];\n}\n\ntry {\n    echo json_encode(importItems('[\"widget\",')), PHP_EOL;\n} catch (JsonException | UnexpectedValueException $error) {\n    echo get_class($error), ': ', $error->getMessage(), PHP_EOL;\n}\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Valid empty list is accepted', importItems('[]') === []);\ncheckCase('Valid names are kept', importItems('[\"widget\",\"cable\"]') === ['widget', 'cable']);\nforeach (['[\"widget\",' => JsonException::class, 'null' => UnexpectedValueException::class,\n          '{}' => UnexpectedValueException::class, '[1]' => UnexpectedValueException::class] as $body => $kind) {\n    $failure = null;\n    try { importItems($body); } catch (Throwable $error) { $failure = $error; }\n    checkCase(\"Reject {$body} as {$kind}\", $failure instanceof $kind);\n}"
+    }
+  },
+  "v:01M936HY9RZGHSE6M5YHFT9M85": {
+    "mode": "code",
+    "prompt": "Accept a JSON list of item-name strings, reject broken syntax, and reject valid JSON with the wrong shape.\nEdit the implementation of importItems() without changing its public inputs. Check these cases before submitting — Valid empty list is accepted · Reject {$body} as {$kind}.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M93Z7DKWNF2BXHA5ZF136BBC": {
+    "mode": "written",
+    "prompt": "Classify \"[\", \"{}\" and \"[]\" for an endpoint that accepts a JSON list of item-name strings.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "l:01M7K34Q7D1QP298QAZ0AYGGMA": {
+    "mode": "written",
+    "prompt": "How should an import endpoint distinguish malformed JSON, an empty list, and an object with numbered keys?\nSeparate JSON parsing from the shape and types required by the application."
+  },
+  "v:01M8VWHWK718QQKF2BB5F04Y4N": {
+    "mode": "written",
+    "prompt": "Explain an exact parsing strategy and how to avoid overflow for this fixed-scale invoice field.\nShow the unit and precision at each step. Include a value near a rounding boundary."
+  },
+  "v:01M8VWHWKA04R61VXW6HV9N0E3": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• 29 cents are exact\n• Whole and fractional amount is exact\n• Zero accepted\n• Maximum amount accepted\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction cents(string $amount): int\n{\n    return (int) ((float) $amount * 100);\n}\n\necho cents('0.29'), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• 29 cents are exact\n• Reject 1.234\n• Reject 1e2\n• Reject -1.20\n• Reject 1000000.00",
+      "reasoning": "Convert decimal prices with exactly two fractional digits into exact integer cents. The starter parses \"0.29\" as a float and multiplies it by 100. The result is slightly below 29 in ordinary binary floating point. The int cast truncates it. Validate the complete input as a whole part, a decimal point, and two digits. Build cents from those integer pieces directly. This contract sets an upper limit that fits the integer range. For systems with multiple currencies, store the currency and agree on its minor-unit scale.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction cents(string $amount): int\n{\n    return (int) ((float) $amount * 100);\n}\n\necho cents('0.29'), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('29 cents are exact', cents('0.29') === 29);\ncheckCase('Whole and fractional amount is exact', cents('12.05') === 1205);\ncheckCase('Zero accepted', cents('0.00') === 0);\ncheckCase('Maximum amount accepted', cents('999999.99') === 99999999);\nforeach (['1.234', '1e2', '-1.20', '1000000.00'] as $input) {\n    $rejected = false;\n    try { cents($input); } catch (InvalidArgumentException) { $rejected = true; }\n    checkCase(\"Reject {$input}\", $rejected);\n}"
+    }
+  },
+  "v:01M936HYA8YQ17FYDEJEHQXDZ7": {
+    "mode": "code",
+    "prompt": "Convert decimal prices with exactly two fractional digits into exact integer cents.\nEdit the implementation of cents() without changing its public inputs. Check these cases before submitting — 29 cents are exact · Reject {$input}.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M93Z7DNC0BXRACX1H72JPD4E": {
+    "mode": "written",
+    "prompt": "What should the cents parser return for \"0.29\", \"12.05\" and \"1.234\" under a two-decimal rule?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "v:curated:amount-round-trip-int-cents": {
+    "mode": "mixed",
+    "prompt": "The pricing form accepts at most six whole digits and exactly two fractional digits, without a sign. Why can casting a multiplied float give the wrong cents? Show a parser that rejects input outside the contract. Return integer cents or null. Explain the difference between the cases \"0.29\" and \"0.290\".",
+    "language": "php",
+    "starter": "function parseCents(string $input): ?int\n{\n    // Validate and convert the input.\n}"
+  },
+  "l:01M7K34Q7NQ775Y100FP104TX5": {
+    "mode": "written",
+    "prompt": "Why can multiplying 0.29 by 100 and casting produce 28 cents?\nShow the unit and precision at each step. Include a value near a rounding boundary."
+  },
+  "v:01M8VWHWKRYX1T94X4M3YVRP0D": {
+    "mode": "written",
+    "prompt": "You must introduce a new public type parameter name. Describe a migration that preserves old library consumers.\nCompare an existing positional caller with one using named arguments after the signature change."
+  },
+  "v:01M8VWHWKV2YTM6FYDHP35M712": {
+    "mode": "written",
+    "prompt": "Review a release that renames a public parameter used by third-party integrations. Which downstream callers are at risk, and what evidence would you require before releasing the change?"
+  },
+  "v:01M935ZC4DT683PMK50V97M06W": {
+    "mode": "code",
+    "prompt": "Repair exportReport and keep its existing named and positional calls working.\nEdit the implementation of exportReport() without changing its public inputs. Check these cases before submitting — Documented named arguments · Explicit false still selects rows.",
+    "language": "php"
+  },
+  "v:01M935ZC4G0V7PA671VAV20FJQ": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write executable regression checks for exportReport. Verify a named CSV call with totals, a positional CSV call with totals and a named JSON call using the default. Explain why a positional-only suite can miss a breaking rename.",
+    "material": "",
+    "starter": "<?php\nfunction exportReport(string $format, bool $includeTotals = false): string\n{\n    return $format.($includeTotals ? ':totals' : ':rows');\n}\n// Add three assertions.",
+    "reference": {
+      "code": "<?php\nfunction exportReport(string $format, bool $includeTotals = false): string\n{\n    return $format.($includeTotals ? ':totals' : ':rows');\n}\n$results = [\n    exportReport(format: 'csv', includeTotals: true),\n    exportReport('csv', true),\n    exportReport(format: 'json'),\n];\nif ($results !== ['csv:totals', 'csv:totals', 'json:rows']) throw new RuntimeException('Contract changed');\necho 'PASS';",
+      "direct": "Both CSV calls produce csv:totals. JSON produces json:rows.",
+      "reasoning": "Named calls bind using the declared parameter name. Renaming it would break those calls even if positional calls still work."
+    }
+  },
+  "v:01M9404VMAB1QD32EM7YB1B793": {
+    "mode": "mixed",
+    "prompt": "After renaming $format to $type, which breaks: exportReport(\"csv\") or exportReport(format: \"csv\", includeTotals: true)? Give the error and one assertion for the same call after the repair. Repair the signature and include the named-call assertion in your code.",
+    "language": "php",
+    "reference": {
+      "code": "<?php\nfunction exportReport(string $format, bool $includeTotals = false): string {\n    return $format.($includeTotals ? ':totals' : ':rows');\n}\nif (!(exportReport(format: 'csv', includeTotals: true) === 'csv:totals')) throw new RuntimeException('Check failed');\n\necho exportReport(format: 'csv', includeTotals: true);",
+      "direct": "Positional arguments still work. The named call raises Error for the unknown parameter $format. Restoring that public name repairs existing callers.",
+      "commonMistake": null
+    }
+  },
+  "v:01M9407M4JDTGHN1FZ2YZ7P9HZ": {
+    "mode": "written",
+    "prompt": "Give the expected result for three calls after the repair: exportReport(format: \"csv\", includeTotals: true), exportReport(\"csv\", true), and exportReport(format: \"json\"). Which of the two CSV calls would catch a future rename of $format?\nCompare an existing positional caller with one using named arguments after the signature change."
+  },
+  "l:01M7K34Q82QCDCZMTF8H2NNM0F": {
+    "mode": "written",
+    "prompt": "Can renaming a function parameter break a caller if its type and position stay the same?\nCompare an existing positional caller with one using named arguments after the signature change."
+  },
+  "v:01M8VWHWMBJK21CC6E4Z2QSTGH": {
+    "mode": "code",
+    "prompt": "Implement labelError(string $label): ?string. Reject malformed UTF-8, then enforce at most 6 Unicode code points and 7 bytes. Return \"encoding\", \"characters\" or \"bytes\" for the first failing rule, otherwise null. Test résumé and resume.",
+    "language": "php",
+    "starter": "function labelError(string $label): ?string\n{\n    // Check encoding and both limits.\n}",
+    "reference": {
+      "code": "<?php\nfunction labelError(string $label): ?string\n{\n    if (!mb_check_encoding($label, 'UTF-8')) { return 'encoding'; }\n    if (mb_strlen($label, 'UTF-8') > 6) { return 'characters'; }\n    return strlen($label) > 7 ? 'bytes' : null;\n}\n\nvar_dump(labelError('résumé'), labelError('resume'));"
+    }
+  },
+  "v:01M8VWHWMFW72JA2TYWPQKYYXD": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Four ASCII code points fit\n• Precomposed café fits\n• Five code points do not fit\n• Combining accent is an extra code point\n• Invalid UTF-8 is rejected\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction fitsLabel(string $label, int $maxCodePoints): bool\n{\n    return strlen($label) <= $maxCodePoints;\n}\n\necho fitsLabel('café', 4) ? 'Accepted' : 'Rejected', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Precomposed café fits\n• Invalid UTF-8 is rejected",
+      "reasoning": "Limit valid UTF-8 labels by Unicode code points. The visible sample café uses four code points. Its precomposed é is two bytes in UTF-8, making the entire label five bytes. strlen counts bytes, so the starter rejects a label that fits the four-code-point rule. Validate UTF-8 with mb_check_encoding and use mb_strlen with the explicit encoding. That makes the unit independent of the server’s default encoding. A decomposed e plus combining accent counts as two code points. If the requirement counts what users see as one character, choose grapheme segmentation instead.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction fitsLabel(string $label, int $maxCodePoints): bool\n{\n    return strlen($label) <= $maxCodePoints;\n}\n\necho fitsLabel('café', 4) ? 'Accepted' : 'Rejected', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Four ASCII code points fit', fitsLabel('name', 4));\ncheckCase('Precomposed café fits', fitsLabel('café', 4));\ncheckCase('Five code points do not fit', !fitsLabel('cafés', 4));\ncheckCase('Combining accent is an extra code point', !fitsLabel(\"cafe\\u{0301}\", 4));\ncheckCase('Invalid UTF-8 is rejected', !fitsLabel(\"\\xff\", 4));"
+    }
+  },
+  "v:01M936HYB5JEFHZRZC1QXMAYYS": {
+    "mode": "code",
+    "prompt": "Limit valid UTF-8 labels by Unicode code points.\nEdit the implementation of fitsLabel() without changing its public inputs. Check these cases before submitting — Four ASCII code points fit · Invalid UTF-8 is rejected.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M93Z7DR4RG1F6QFAZVT6D10A": {
+    "mode": "code",
+    "prompt": "Fix fitsLabel so café passes a four-code-point limit, cafés fails it, and malformed UTF-8 is rejected.\nEdit the implementation of fitsLabel() without changing its public inputs. Check these cases before submitting — Four ASCII code points fit · Invalid UTF-8 is rejected.",
+    "language": "php"
+  },
+  "v:01M93Z7DR6HJNWJSKX03V2G7C3": {
+    "mode": "code",
+    "prompt": "Complete the test cases for fitsLabel with a limit of 6. Set the expected result for resume, résumé, résuméx, and the byte \"\\xFF\". Run the file to compare the original and fixed implementations.\nEdit the implementation of fixedFitsLabel() without changing its public inputs. Check these cases before submitting — Accept six ASCII code points · Reject malformed UTF-8.",
+    "language": "php"
+  },
+  "l:01M7K34Q88ZTK31XHC3CN513TV": {
+    "mode": "written",
+    "prompt": "A label may contain six Unicode code points. The storage API also imposes a byte limit. For the UTF-8 string “résumé”, which measurements should each validator use and how should malformed input be handled?"
+  },
+  "v:01M8VWHWMWXVCHQ18YEXPWJR7S": {
+    "mode": "written",
+    "prompt": "How would you keep credential verification separate from creating authenticated session state?\nIdentify the point at which credentials have been verified and which session state may change."
+  },
+  "v:01M8VWHWMZXZBHFET12JV9J766": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Correct password signs in\n• Success starts exactly one session\n• Wrong password is rejected\n• Failed sign-in starts no session\n• Another independently generated hash also verifies\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction signIn(string $submitted, string $storedHash, callable $startSession): bool\n{\n    if ($submitted !== $storedHash) {\n        return false;\n    }\n    $startSession();\n    return true;\n}\n\n// Low cost keeps this exercise quick. Real credentials belong outside the source code.\n$storedHash = password_hash('demo-passphrase', PASSWORD_BCRYPT, ['cost' => 4]);\n$sessions = 0;\n$startSession = function () use (&$sessions): void { $sessions++; };\n$accepted = signIn('demo-passphrase', $storedHash, $startSession);\necho $accepted ? 'Signed in' : 'Rejected', PHP_EOL;\necho \"Sessions started: {$sessions}\", PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Correct password signs in\n• Success starts exactly one session\n• Another independently generated hash also verifies",
+      "reasoning": "Start a session only after the submitted password verifies against the stored hash. The account has a stored hash, while the login form sends the submitted password. The starter compares those two representations as strings. Even the correct password is rejected. password_verify checks the password against the stored hash using the metadata in the hash itself. The session callback models the success boundary. In an HTTP app, regenerate the session ID when authentication succeeds and keep only the necessary principal information in the session.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction signIn(string $submitted, string $storedHash, callable $startSession): bool\n{\n    if ($submitted !== $storedHash) {\n        return false;\n    }\n    $startSession();\n    return true;\n}\n\n// Low cost keeps this exercise quick. Real credentials belong outside the source code.\n$storedHash = password_hash('demo-passphrase', PASSWORD_BCRYPT, ['cost' => 4]);\n$sessions = 0;\n$startSession = function () use (&$sessions): void { $sessions++; };\n$accepted = signIn('demo-passphrase', $storedHash, $startSession);\necho $accepted ? 'Signed in' : 'Rejected', PHP_EOL;\necho \"Sessions started: {$sessions}\", PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Correct password signs in', $accepted);\ncheckCase('Success starts exactly one session', $sessions === 1);\n$before = $sessions;\ncheckCase('Wrong password is rejected', !signIn('another-passphrase', $storedHash, $startSession));\ncheckCase('Failed sign-in starts no session', $sessions === $before);\ncheckCase('Another independently generated hash also verifies',\n    signIn('demo-passphrase', password_hash('demo-passphrase', PASSWORD_BCRYPT, ['cost' => 4]), static function (): void {}));"
+    }
+  },
+  "v:01M936HYBKNDG2XF7KZ3DPJSP9": {
+    "mode": "code",
+    "prompt": "Start a session only after the submitted password verifies against the stored hash.\nEdit the implementation of signIn() without changing its public inputs. Check these cases before submitting — Correct password signs in · Another independently generated hash also verifies.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M93Z7DRXPE4PFTCBX3DSTNF0": {
+    "mode": "written",
+    "prompt": "For a known account, what should happen to its authenticated session after one wrong password and after the correct password?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": ""
+  },
+  "l:01M7K34Q8GH3WA99JP2SJGA2S8": {
+    "mode": "written",
+    "prompt": "When should an application establish authenticated session state?\nIdentify the point at which credentials have been verified and which session state may change."
+  },
+  "v:01M8VWHWP33GR4F54K7AQGN4Q7": {
+    "mode": "code",
+    "prompt": "Repair checkBatch for both arrays and single-use generators. Count rows with valid set to true, return zero for empty input and avoid materializing or rewinding the iterable.",
+    "language": "php",
+    "reference": {
+      "code": "<?php\nfunction checkBatch(iterable $rows): int {\n    $valid = 0;\n    foreach ($rows as $row) {\n        if ($row['valid']) {\n            ++$valid;\n        }\n    }\n    return $valid;\n}",
+      "direct": "Initialize the counter and iterate once, validating each row as required. Return the counter. This naturally handles an empty input and a generator without an eager collection step.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8VWHWPB86B2GNPCCQNPC9KZ": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Generator is accepted\n• Generator is accepted\n• Array is accepted\n• Empty input is neutral\n• Zero is counted\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction summarize(iterable $amounts): array\n{\n    $count = count($amounts);\n    $total = 0;\n    foreach ($amounts as $amount) {\n        $total += $amount;\n    }\n    return ['count' => $count, 'total' => $total];\n}\n\nfunction invoices(): Generator\n{\n    yield 15;\n    yield 20;\n}\n\ntry {\n    echo json_encode(summarize(invoices()), JSON_THROW_ON_ERROR), PHP_EOL;\n} catch (TypeError $error) {\n    echo $error->getMessage(), PHP_EOL;\n}\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Generator is accepted",
+      "reasoning": "Summarize amounts in a single pass over any iterable of integers. The starter works with arrays because count accepts arrays and Countable objects. A Generator can be traversed but does not implement Countable, so count throws TypeError before the first row is read. Initialize the count to zero. Inside the loop, increase the count and sum for each amount. The summary keeps only two counters and never rewinds the input. Document integer element types separately because iterable alone does not check them.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction summarize(iterable $amounts): array\n{\n    $count = count($amounts);\n    $total = 0;\n    foreach ($amounts as $amount) {\n        $total += $amount;\n    }\n    return ['count' => $count, 'total' => $total];\n}\n\nfunction invoices(): Generator\n{\n    yield 15;\n    yield 20;\n}\n\ntry {\n    echo json_encode(summarize(invoices()), JSON_THROW_ON_ERROR), PHP_EOL;\n} catch (TypeError $error) {\n    echo $error->getMessage(), PHP_EOL;\n}\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ntry {\n    checkCase('Generator is accepted', summarize(invoices()) === ['count' => 2, 'total' => 35]);\n} catch (TypeError) {\n    checkCase('Generator is accepted', false);\n}\ncheckCase('Array is accepted', summarize([4, 7]) === ['count' => 2, 'total' => 11]);\ncheckCase('Empty input is neutral', summarize([]) === ['count' => 0, 'total' => 0]);\ncheckCase('Zero is counted', summarize([0]) === ['count' => 1, 'total' => 0]);"
+    }
+  },
+  "v:01M936HYC068V5HBBV1Y4JEK6R": {
+    "mode": "code",
+    "prompt": "Summarize amounts in a single pass over any iterable of integers.\nEdit the implementation of invoices() without changing its public inputs. Check these cases before submitting — Generator is accepted · Zero is counted.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M93Z7DSQ124PP5AVHB1C6C14": {
+    "mode": "written",
+    "prompt": "A generator yields 4, then 6, incrementing a counter before each yield. What count, sum, and counter value should a one-pass summary produce?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation.",
+    "material": ""
+  },
+  "v:curated:generator-count-and-total": {
+    "mode": "written",
+    "prompt": "An export accepts iterable amounts and currently calls count() before summing. What happens when it receives a Generator, and how can it return count and total without materializing or traversing it twice?\nCompare the same rows supplied as an array and as a single-use generator."
+  },
+  "v:curated:generator-checkpoint-retry": {
+    "mode": "written",
+    "prompt": "A report streams rows from a generator. A recoverable writer error occurs halfway through, and retrying attempts to rewind the generator. How should the job restart safely without duplicating output?\nCompare the same rows supplied as an array and as a single-use generator."
+  },
+  "l:01M7K34Q8QZXEBFQW9C2RHGBEC": {
+    "mode": "written",
+    "prompt": "Can you call count() on any iterable before processing it?\nCompare the same rows supplied as an array and as a single-use generator."
+  },
+  "v:01M8VWHWQHMRV9JJA6QE3AW5FS": {
+    "mode": "written",
+    "prompt": "Why might you choose a single-pass implementation over an intersection type?\nName the capabilities the caller actually invokes and give one input that must be rejected."
+  },
+  "v:01M8VWHWQSS3MYZEH5M21SPNHA": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Array accepted\n• Countable traversable accepted\n• Empty array accepted\n• Count-only provider rejected at the boundary\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction headline(array | Traversable | Countable $items): string\n{\n    $count = count($items);\n    $names = [];\n    foreach ($items as $item) {\n        $names[] = $item;\n    }\n    return $count.': '.implode(', ', $names);\n}\n\nfinal class PageCount implements Countable\n{\n    public function count(): int { return 3; }\n}\n\ntry {\n    echo headline(new PageCount()), PHP_EOL;\n} catch (TypeError $error) {\n    echo get_class($error), ': ', $error->getMessage(), PHP_EOL;\n}\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Count-only provider rejected at the boundary",
+      "reasoning": "Accept arrays and objects that are both Traversable and Countable. The starter accepts an array or any object matching either interface. PageCount implements Countable, so it enters the function. Its count says 3, but it does not supply a traversal of item names. Use a grouped intersection inside the union. An array satisfies the array branch. An object must implement both interfaces to satisfy the other branch. The type checks that both operations exist, while tests still need to verify that count and iteration agree for a concrete implementation.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction headline(array | Traversable | Countable $items): string\n{\n    $count = count($items);\n    $names = [];\n    foreach ($items as $item) {\n        $names[] = $item;\n    }\n    return $count.': '.implode(', ', $names);\n}\n\nfinal class PageCount implements Countable\n{\n    public function count(): int { return 3; }\n}\n\ntry {\n    echo headline(new PageCount()), PHP_EOL;\n} catch (TypeError $error) {\n    echo get_class($error), ': ', $error->getMessage(), PHP_EOL;\n}\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Array accepted', headline(['alpha', 'beta']) === '2: alpha, beta');\ncheckCase('Countable traversable accepted', headline(new ArrayIterator(['alpha'])) === '1: alpha');\ncheckCase('Empty array accepted', headline([]) === '0: ');\n$rejected = false;\ntry { headline(new PageCount()); } catch (TypeError) { $rejected = true; }\ncheckCase('Count-only provider rejected at the boundary', $rejected);"
+    }
+  },
+  "v:01M936HYCE9XTYB57RNM530RWC": {
+    "mode": "code",
+    "prompt": "Accept arrays and objects that are both Traversable and Countable.\nEdit the implementation of headline() without changing its public inputs. Check these cases before submitting — Array accepted · Count-only provider rejected at the boundary.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M93Z7DTC2AQ5XDRRQVXZTSJ3": {
+    "mode": "written",
+    "prompt": "Should the report accept an array, a Countable-only object, and an object implementing both Traversable and Countable?\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct."
+  },
+  "l:01M7K34Q8XSC64X6FENYDNX8CD": {
+    "mode": "written",
+    "prompt": "Which parameter type permits an array or an object you can both count and iterate?\nName the capabilities the caller actually invokes and give one input that must be rejected."
+  },
+  "l:supplemental:php-pcre-match-results": {
+    "mode": "written",
+    "prompt": "A PHP reference validator uses preg_match. What does a falsey check lose when the input does not match or the regex engine fails? Give each raw return value and how the caller should distinguish the cases.",
+    "reference": {
+      "direct": "preg_match returns 1 for a match, 0 for a valid non-match and false on failure. Compare with === false before handling 0. An execution failure needs diagnosis, while a non-match is ordinary input rejection."
+    }
+  },
+  "l:supplemental:php-function-and-closure-scope": {
+    "mode": "written",
+    "prompt": "Two PHP closures capture $rate at 5. One uses use ($rate), the other use (&$rate). The outer variable becomes 9 before either closure runs. Predict both return values and explain the difference.",
+    "reference": {
+      "direct": "The snapshot returns 5. The reference returns 9 because both scopes still access the same variable."
+    }
+  },
+  "l:supplemental:php-attributes-reflection": {
+    "mode": "written",
+    "prompt": "Does attaching a category attribute automatically classify a report at runtime?\nGive your decision first. Cite the fact that determines it and describe one change that would alter your answer."
+  },
+  "l:supplemental:php-cycle-collection": {
+    "mode": "written",
+    "prompt": "Why might dropping local variables fail to release two linked objects immediately?\nExplain the cause and its observable consequence. Use a concrete counterexample to show why the distinction matters."
+  }
+}

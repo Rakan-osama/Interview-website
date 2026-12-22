@@ -1,0 +1,190 @@
+{
+  "v:01M8WBT6GC5RE65NTFYTRZ1QRT": {
+    "mode": "written",
+    "prompt": "Propose a contract evolution plan with evidence.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8WBT6GGXTMRCJZREAP7Z6EV": {
+    "mode": "written",
+    "prompt": "Which cases show semantic compatibility as well as type compatibility?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "v:01M936J0PZXX163FTKMNXHQW8R": {
+    "mode": "code",
+    "prompt": "Add a money representation without breaking a supported invoice client.\nEdit the implementation of oldClient() without changing its public inputs. Check these cases before submitting — Legacy client receives minor units · Values in both fields agree.",
+    "language": "php",
+    "includeChecks": true
+  },
+  "v:01M94052P38WMAR9NPR5019D6N": {
+    "mode": "written",
+    "prompt": "Version one returns amount as a number. A new client needs amount in minor units plus currency. Which field shape must an existing version-one contract test still see?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "l:01M7RMFKW50WJXMBJR9A1NYQZH": {
+    "mode": "written",
+    "prompt": "What does a supported older client receive when the new invoice money field ships?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8WBT6H02PPDSNQS84JAGNB7": {
+    "mode": "written",
+    "prompt": "Write a concise record of the broker decision under a realistic constraint.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8WBT6H2QH1V8BGMCW7R8EN7": {
+    "mode": "written",
+    "prompt": "Give evidence that could overturn the present choice.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M94052PW7AH8YPBMKTDWGSJM": {
+    "mode": "written",
+    "prompt": "An API accepts a 30-second export as a background job. What response can callers use immediately to poll for completion?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "l:01M7RMFKWD3M9ERTJ6EW576J2N": {
+    "mode": "written",
+    "prompt": "What belongs in a decision record for the export change?\nWrite for the person making the next decision. Separate confirmed facts, remaining uncertainty and the action owner.",
+    "material": "Gateway limit 5 s. Small exports p95 300 ms. Large synchronous exports p95 13 s. Proposed large asynchronous exports p95 18 s to completion."
+  },
+  "v:01M8WBT6HJCGNKAVQZZZTNMY4P": {
+    "mode": "written",
+    "prompt": "Write a review comment naming the failure and smallest mitigation.\nWrite for the person making the next decision. Separate confirmed facts, remaining uncertainty and the action owner."
+  },
+  "v:01M8WBT6HNZCS3RSC66GTCSDXH": {
+    "mode": "written",
+    "prompt": "State what must pass for this patch to be ready.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M94052R53VKFQA2Y2RC05R47": {
+    "mode": "written",
+    "prompt": "Two transactions each request the final item. What two persisted outcomes should a concurrency test assert?\nDescribe the starting state, the exact interleaving and the final observations that decide pass or fail."
+  },
+  "l:01M7RMFKWNF4KHX83GFF5AK5G2": {
+    "mode": "written",
+    "prompt": "Which test exposes the remaining risk in a check-then-insert patch?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch.",
+    "material": "Transaction A checks for an invitation. Transaction B checks before A inserts. Both attempt to commit. Repeat for distinct workspaces to confirm independent scope."
+  },
+  "v:01M8WBT6J9ATM82GFM89QK6CJ6": {
+    "mode": "written",
+    "prompt": "Design a small safe refactor for draft and submitted validation.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8WBT6JDPAAJENFC6GP5PAR7": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Exact cutoff stays free\n• Below cutoff still pays\n• Above threshold stays free\n• Known legacy cases agree\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction legacyFee(int $subtotal): int { return $subtotal >= 5000 ? 0 : 500; }\nfunction freeShipping(int $subtotal): bool { return $subtotal > 5000; }\nfunction newFee(int $subtotal): int { return freeShipping($subtotal) ? 0 : 500; }\necho json_encode([legacyFee(5000), newFee(5000)]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Exact cutoff stays free\n• Known legacy cases agree",
+      "reasoning": "Restore a legacy rounding boundary while extracting a fee helper. Check an order exactly at the free-shipping threshold. Preserve the legacy inclusive cutoff in the extracted helper. Compare independent old/new results on below, at and above examples.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction legacyFee(int $subtotal): int { return $subtotal >= 5000 ? 0 : 500; }\nfunction freeShipping(int $subtotal): bool { return $subtotal > 5000; }\nfunction newFee(int $subtotal): int { return freeShipping($subtotal) ? 0 : 500; }\necho json_encode([legacyFee(5000), newFee(5000)]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Exact cutoff stays free', newFee(5000) === 0);\ncheckCase('Below cutoff still pays', newFee(4999) === 500);\ncheckCase('Above threshold stays free', newFee(5001) === 0);\ncheckCase('Known legacy cases agree', array_map(\"legacyFee\", [0, 4999, 5000, 5001]) === array_map(\"newFee\", [0, 4999, 5000, 5001]));"
+    }
+  },
+  "v:01M936J0QJV1XBAPWP7TQ778GE": {
+    "mode": "code",
+    "prompt": "Restore a legacy rounding boundary while extracting a fee helper.\nEdit the implementation of newFee() without changing its public inputs. Check these cases before submitting — Exact cutoff stays free · Known legacy cases agree.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M94052S2WK7T0RERT7T25MTM": {
+    "mode": "written",
+    "prompt": "The current half-up fee rounds 2.5 cents to 3 cents. Which assertion protects compatibility while extracting the helper?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "l:01M7RMFKWY89ZKQXXJE8ZKXEQJ": {
+    "mode": "written",
+    "prompt": "An existing rule waives fees at a subtotal of 5,000 or more. A refactor passes tests at 4,999 and 5,001. Which defect could still be hidden? Give the missing assertion and its expected outcome."
+  },
+  "v:01M8WBT6K14TZ6BKQ8X3R99SQN": {
+    "mode": "written",
+    "prompt": "Write canary admission and final progression criteria.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8WBT6K512SV26Q3H8GTT0KS": {
+    "mode": "written",
+    "prompt": "Give a rollback rehearsal for mixed deployment.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M94052STGNKQV0PD7TWCRKAH": {
+    "mode": "written",
+    "prompt": "The canary produces a 2% error rate for ten minutes. Its rollback threshold is 1% for five minutes. What decision follows?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "l:01M7RMFKX6YWGNZ446CE1VV6DA": {
+    "mode": "written",
+    "prompt": "The canary has 1.6% errors in two windows and similar p95 latency. Should deployment continue?\nState the workload assumption and the measurement you would compare before and after the change.",
+    "material": "Canary takes 5% of traffic. Baseline errors 0.2%, candidate 1.6% for two windows. The schema change is compatible with the prior application version."
+  },
+  "v:01M8WBT6KRKYDD82PSSHZTQ642": {
+    "mode": "written",
+    "prompt": "Draft a concise incident update and the next concrete decision.\nWrite for the person making the next decision. Separate confirmed facts, remaining uncertainty and the action owner."
+  },
+  "v:01M8WBT6KXBGBKY41V90V0Y2PR": {
+    "mode": "written",
+    "prompt": "Which evidence separates improved new traffic from full recovery?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:01M94052TJ33NMFQX0RXXGC3CA": {
+    "mode": "written",
+    "prompt": "A release stops password-reset email from being queued and rollback is ready. What first action reduces the impact?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "l:01M7RMFKXHPMY1FGCBPGSAGAGR": {
+    "mode": "written",
+    "prompt": "Why should the incident commander avoid treating all timed-out messages as failed sends?\nExplain the cause and its observable consequence. Use a concrete counterexample to show why the distinction matters.",
+    "material": "At 14:06 one region reports 20% timeouts after the 14:00 release. Route that region back and compare new attempt outcomes, delivery evidence and unresolved older attempts."
+  },
+  "v:01M8WBT6MDFXMCBDN5QMSFG090": {
+    "mode": "written",
+    "prompt": "Propose an experiment that distinguishes external wait from application CPU.\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "v:01M8WBT6MH5NHN02RE589MHCHM": {
+    "mode": "written",
+    "prompt": "Describe a correctness check while measuring the optimization.\nState the workload assumption and the measurement you would compare before and after the change."
+  },
+  "v:01M94052VA0D8DFQMXBKZQ7XTQ": {
+    "mode": "written",
+    "prompt": "A report spends 760 ms in a database query and 40 ms rendering. Which component should the next profiling experiment isolate?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "l:01M7RMFKXVQWFHK9R037PRVC8W": {
+    "mode": "written",
+    "prompt": "What can you infer from the repeated timezone allocation in the profile?\nState the workload assumption and the measurement you would compare before and after the change.",
+    "material": "A 100-column report takes 900 ms. Conversion spans 420 ms. The profile shows repeated construction in formatting. Run the old and new formatter on comparable reports and verify output across time zones."
+  },
+  "v:01M8WBT6N3GZAGF37PA4H1V52Y": {
+    "mode": "written",
+    "prompt": "State the denominator and compare cost and quality.\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "v:01M8WBT6N60CVWRTC9WKCXG0RK": {
+    "mode": "written",
+    "prompt": "Give a test that would reveal higher idle costs.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M94052W4QV2DEC6MBPACVN64": {
+    "mode": "written",
+    "prompt": "Configuration A costs 12 dollars per hour and completes 600 jobs. B costs 18 dollars and completes 1,200. Which costs less per completed job?\nState the workload assumption and the measurement you would compare before and after the change."
+  },
+  "l:01M7RMFKY8K5ABW4XC1CBV1X8K": {
+    "mode": "written",
+    "prompt": "Which run had the lower unit cost?\nState the workload assumption and the measurement you would compare before and after the change.",
+    "material": "Calculate costs for both runs. Model a lower workload with each plan's minimum charge and verify both meet the same completion target."
+  },
+  "v:01M94CAKFHWYKD740V0V98WHAH": {
+    "mode": "written",
+    "prompt": "A team wants to refactor fee calculation before adding another tariff. What recurring cost would justify the work, and what evidence would show the change preserved behavior?",
+    "material": ""
+  },
+  "v:01M94CAKFRNTQVFQ4N6E46P1KE": {
+    "mode": "written",
+    "prompt": "Provider translation is duplicated across controllers. What behavior should be captured before consolidation? Identify one measurable change cost and one regression signal.",
+    "material": ""
+  },
+  "v:01M94DYEC1C75AG28SB3QJYV7X": {
+    "mode": "written",
+    "prompt": "Separate the proposed patch into reviewable changes. What evidence must be captured before the refactor and what would count as an intentional pricing change?",
+    "material": "A proposed cleanup changes fee rounding and class names in the same patch. No tests capture the existing rounding contract."
+  },
+  "v:01M94DYECB653A72KFJ2X58YAX": {
+    "mode": "written",
+    "prompt": "Which fee examples would you record before the rename? How would you separate a preserved rounding result from a deliberate pricing change?",
+    "material": "A proposed cleanup changes fee rounding and class names in the same patch. No tests capture the existing rounding contract."
+  },
+  "v:01M9PMBAHFA5WJANME2TN6WC9D": {
+    "mode": "written",
+    "prompt": "How would you sequence the cleanup and fee change to preserve reviewability?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M9PMBAHHSJ2MQPC5262RWYKG": {
+    "mode": "written",
+    "prompt": "Two line items each generate a half-cent fee. With half-up rounding, does rounding each item match rounding the total?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "l:01M94CAEYBT59JWA73QG9K6VHX": {
+    "mode": "written",
+    "prompt": "What gives the team evidence to prioritize this cleanup?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": "List the existing provider error mappings and add a new failure category to the contract fixtures. Compare outcomes at the three entry points before and after the change."
+  }
+}

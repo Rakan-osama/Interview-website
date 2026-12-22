@@ -1,0 +1,360 @@
+{
+  "v:01M8W26J73RVYD3VRVHVG54ECG": {
+    "mode": "mixed",
+    "prompt": "Write CREATE INDEX for events(team_id, state, occurred_at). Explain the column order for the supplied query. Specify the plan change and the added write cost you would measure.",
+    "language": "sql",
+    "starter": "CREATE INDEX events_lookup ON events (\n    /* choose the ordered columns */\n);",
+    "reference": {
+      "code": "CREATE INDEX events_team_state_time\n    ON events (team_id, state, occurred_at);",
+      "direct": "Try a composite index with team and state before occurrence time. Compare before and after plans on a representative dataset and check rows examined, latency, sort work, and impact on writes.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8W26J76063YTR4Y0V7V1A7J": {
+    "mode": "written",
+    "prompt": "Which tests help ensure the change preserves correctness and helps the target query?\nMap the filter and sort columns to the access path. Name a plan observation that would validate your answer."
+  },
+  "v:01M93Z7EW5E3CY8X8CXXP2HRHS": {
+    "mode": "code",
+    "prompt": "Use a composite SQLite index to filter the tenant and status and return rows ordered by creation time.\nCorrect the PHP logic while keeping the supplied input values. Check these cases before submitting — Report uses intended index · Order count remains two.",
+    "language": "php"
+  },
+  "v:01M93Z7EWA471AS734AY687SJ6": {
+    "mode": "written",
+    "prompt": "The query filters tenant and status and sorts by creation time. What two EXPLAIN observations would support the proposed index?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail.",
+    "material": ""
+  },
+  "v:curated:sqlite-index-sort-tenant-prefix": {
+    "mode": "written",
+    "prompt": "The report filters on tenant and status and orders by created_at and id. The plan shows a temporary sort despite an index on tenant alone. Explain the new index and verify that the sorted result still includes timestamp ties.\nMap the filter and sort columns to the access path. Name a plan observation that would validate your answer."
+  },
+  "l:01M7K34QDE3AFCEG2H08Y5872N": {
+    "mode": "written",
+    "prompt": "Why put tenant and status before creation time in this report index?\nMap the filter and sort columns to the access path. Name a plan observation that would validate your answer."
+  },
+  "v:01M8W26J7M1EZ6Y6DKGT8K833G": {
+    "mode": "written",
+    "prompt": "Describe a write and cache consistency policy for price updates.\nTrace the cached value before the write, at commit or rollback and on the next read."
+  },
+  "v:01M8W26J7QV5JBZ3ZFKP5WZDQK": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Fresh price visible\n• Cache reflects authoritative value after next read\n• Other products retained\n• Rejected update leaves price and cache intact\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction changePrice(array &$store, array &$cache, string $sku, int $amount, bool $committed): void\n{\n    if (!$committed) { return; }\n    $store[$sku] = $amount;\n}\nfunction readPrice(array $store, array &$cache, string $sku): int\n{\n    return $cache[$sku] ??= $store[$sku];\n}\n$store = ['pen' => 200, 'pad' => 100];\n$cache = $store;\nchangePrice($store, $cache, 'pen', 250, true);\n$observed = readPrice($store, $cache, 'pen');\necho $observed, PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Fresh price visible\n• Cache reflects authoritative value after next read\n• Rejected update leaves price and cache intact",
+      "reasoning": "Remove the cached price after the committed update, while preserving it when an update is declined. The cache initially holds 200, matching the store. The starter commits 250 but leaves 200 in the cache, so reads can still show the old price. Invalidate after the commit outcome is known. This fixture uses a success flag; real applications should attach the action to the transaction’s commit boundary.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction changePrice(array &$store, array &$cache, string $sku, int $amount, bool $committed): void\n{\n    if (!$committed) { return; }\n    $store[$sku] = $amount;\n}\nfunction readPrice(array $store, array &$cache, string $sku): int\n{\n    return $cache[$sku] ??= $store[$sku];\n}\n$store = ['pen' => 200, 'pad' => 100];\n$cache = $store;\nchangePrice($store, $cache, 'pen', 250, true);\n$observed = readPrice($store, $cache, 'pen');\necho $observed, PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Fresh price visible', $observed === 250);\ncheckCase('Cache reflects authoritative value after next read', $cache[\"pen\"] === 250);\ncheckCase('Other products retained', $cache[\"pad\"] === 100);\ncheckCase('Rejected update leaves price and cache intact', (static function () use (&$store, &$cache): bool { changePrice($store, $cache, \"pen\", 1, false); return $store[\"pen\"] === 250 && $cache[\"pen\"] === 250; })());"
+    }
+  },
+  "v:01M936HYS482PJB3FV2794HE9H": {
+    "mode": "code",
+    "prompt": "Remove the cached price after the committed update, while preserving it when an update is declined.\nEdit the implementation of changePrice() without changing its public inputs. Check these cases before submitting — Fresh price visible · Rejected update leaves price and cache intact.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M93Z7EXH05R2GDP13BEYJ4BW": {
+    "mode": "written",
+    "prompt": "An item’s cached price is 100. An update to 120 first rolls back and then commits on retry. What should each transaction do to that item’s cache entry?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail.",
+    "material": ""
+  },
+  "v:curated:price-cache-update-after-commit": {
+    "mode": "written",
+    "prompt": "After a rolled-back price edit, users see a price that was never committed because a worker updated the cache during the transaction. How would you contain the issue and prevent recurrence?\nTrace the cached value before the write, at commit or rollback and on the next read."
+  },
+  "l:01M7K34QDHVPGT9H331H3TBXG6": {
+    "mode": "written",
+    "prompt": "Should an update request evict the cached price before the database transaction commits?\nTrace the cached value before the write, at commit or rollback and on the next read."
+  },
+  "v:01M8W26J8PSYEGEQ2ZQ6FP8CED": {
+    "mode": "written",
+    "prompt": "Use the evidence to propose a change and retry policy.\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M8W26J8S2S64CGEM21FTEZ2F": {
+    "mode": "written",
+    "prompt": "How would you verify the fix without relying solely on a lower error rate?\nList the order in which both transactions request resources. Explain what a retry must repeat."
+  },
+  "v:01M9404VZT28KCRYEEV5SH0SZT": {
+    "mode": "written",
+    "prompt": "Transaction A locks customer 1 then wants 2. B locks 2 then wants 1. In what order should both take these locks on retry?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "l:01M7K34QDR4TGVVCYB9JM0QJC2": {
+    "mode": "written",
+    "prompt": "Two transfers touch the same pair of accounts in opposite directions. How can you reduce deadlocks and recover if one occurs?\nList the order in which both transactions request resources. Explain what a retry must repeat.",
+    "material": "Original trace\nA locks row 18, B locks row 42.\nA waits for row 42, B waits for row 18.\n\nRevised trace\nBoth transactions request row 18 before row 42. The second waits on row 18 before acquiring any lock on row 42."
+  },
+  "v:01M8W26J98ZPBFM4Y2H4RK7EJV": {
+    "mode": "written",
+    "prompt": "Pick an isolation policy for a report that combines two related totals.\nShow what each transaction can read before and after the competing commit."
+  },
+  "v:01M8W26J9BBCBVFQ6SF3KJ6ESW": {
+    "mode": "written",
+    "prompt": "How can you prove the test covers the relevant interleaving?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9404W0HFX5AM6V49D8Z5B2G": {
+    "mode": "written",
+    "prompt": "Two reconciliation queries should see one transaction snapshot even when another session commits between them. Which PostgreSQL isolation level provides that snapshot?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail.",
+    "material": ""
+  },
+  "l:01M7K34QDV8043E6DSB3TKEQEV": {
+    "mode": "written",
+    "prompt": "Which PostgreSQL isolation level keeps two reads consistent while another transaction commits an insert?\nShow what each transaction can read before and after the competing commit.",
+    "material": "Session A starts a PostgreSQL REPEATABLE READ transaction and counts 12 rows.\nSession B inserts a matching row and commits.\nSession A counts again without writing.\nSession A ends the transaction, opens a new transaction and counts again."
+  },
+  "v:01M8W26J9T5WVWS94AC0GEAGWJ": {
+    "mode": "written",
+    "prompt": "Prioritize an investigation and state what change would invalidate your hypothesis.\nSeparate waiting time from execution time. Identify the measurement that would change your diagnosis."
+  },
+  "v:01M8W26J9XZNXJHEXXFNS80JQ2": {
+    "mode": "written",
+    "prompt": "How can the team demonstrate a fix without masking worse results elsewhere?\nSeparate waiting time from execution time. Identify the measurement that would change your diagnosis."
+  },
+  "v:01M9404W18C33G0AKJ67WQ8W2J": {
+    "mode": "written",
+    "prompt": "An endpoint spends 600 ms waiting for a query and 30 ms serializing the result. Which change should a controlled latency experiment target first?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "v:curated:report-slow-after-query-completes": {
+    "mode": "written",
+    "prompt": "A report endpoint takes 1,600 ms. Connection checkout takes 20 ms, the SQL completes in 90 ms, and the application spends 1,350 ms serializing the response. What should the first experiment measure?\nSeparate waiting time from execution time. Identify the measurement that would change your diagnosis."
+  },
+  "l:01M7K34QDYVZEYEDTG1TN4JYBX": {
+    "mode": "written",
+    "prompt": "The request is slow but its query takes 35 ms. What should you test first?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail.",
+    "material": "Synthetic spans for a single catalog request\nDatabase: 35 ms\nApplication calculation: 25 ms\nSerialization: 610 ms\nTransfer: 90 ms of a 3.5 MB response"
+  },
+  "v:01M8W26JABFA79HM3ER9E6BYX3": {
+    "mode": "written",
+    "prompt": "Explain how to apply this policy on an engine without partial indexes.\nCompare an active row, a deleted row and a restore attempt with the same identifier."
+  },
+  "v:01M8W26JAE72WCEZ71KR4F0EZ0": {
+    "mode": "written",
+    "prompt": "Give the regression sequence for creation, archive, reuse, and restore.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M93Z7F07R6QC7CSHBWG7G751": {
+    "mode": "code",
+    "prompt": "Allow slug reuse after soft deletion, while still rejecting two active rows with the same slug.\nEdit the implementation of writeSlug() without changing its public inputs. Check these cases before submitting — Archived row stored · Unrelated slug still allowed.",
+    "language": "php"
+  },
+  "v:01M93Z7F0BR95PY2GDKEMVV20K": {
+    "mode": "written",
+    "prompt": "An archived item used slug oak. A new active item now uses oak in the same account. What should happen when the older item is restored?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail.",
+    "material": ""
+  },
+  "v:curated:sqlite-restore-partial-uniqueness": {
+    "mode": "mixed",
+    "prompt": "A test SQLite database has a deleted page and an active page sharing one slug. The restore command clears deleted_at. Show how to enforce active-only uniqueness and preserve the old row when that update conflicts. Edit the SQLite fixture. Explain the result of the conflicting restore.",
+    "language": "php",
+    "guided": true
+  },
+  "l:01M7K34QE1VEBBMGXMV1RRBW8Z": {
+    "mode": "written",
+    "prompt": "A slug was reused after a soft delete. What should happen when someone restores the older record?\nCompare an active row, a deleted row and a restore attempt with the same identifier."
+  },
+  "v:01M8W26JAWY7RKJ92S3ZB1SP44": {
+    "mode": "written",
+    "prompt": "Compare a five-minute settings edit with a short seat reservation. For each, name the concurrency strategy, the conflict check, the transaction duration and what a losing client observes."
+  },
+  "v:01M8W26JAZVFSBWG5YJB3SSBPS": {
+    "mode": "written",
+    "prompt": "Give two cases that prove conflict handling and capacity under concurrency.\nIndicate the duration of the conflict window and what the losing writer sees."
+  },
+  "v:01M9404W21B4ZS41G10AE606TN": {
+    "mode": "written",
+    "prompt": "A human edit may stay open for ten minutes. What should compare on save to reject a stale update without holding the row lock for those ten minutes?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision.",
+    "material": ""
+  },
+  "l:01M7K34QE3W4ZTT514Q91YMESJ": {
+    "mode": "written",
+    "prompt": "How would you protect a long editor session and a contested allocation worker?\nIndicate the duration of the conflict window and what the losing writer sees.",
+    "material": "Case A: an editor holds a draft for five minutes. Two writes may use the same original version.\nCase B: three workers all see the same last available allocation. Each claim takes one short database operation."
+  },
+  "v:01M8W26JBEB8KFXJJ7XFG9D2Q7": {
+    "mode": "written",
+    "prompt": "Propose a controlled change for the upload workflow.\nCompare connection demand with the pool and database limits. Identify which timing would change first."
+  },
+  "v:01M8W26JBHRX3VQ0HV0Q1ESP69": {
+    "mode": "written",
+    "prompt": "How would you show lower latency without hiding a drop in useful work?\nCompare connection demand with the pool and database limits. Identify which timing would change first."
+  },
+  "v:01M9404W2RWN0QQVC5B8ZSCR9A": {
+    "mode": "written",
+    "prompt": "Workers spend most of their time waiting for database connections while the database is saturated. What worker-count change should you try first in a controlled experiment?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:curated:pool-timeout-control-load": {
+    "mode": "written",
+    "prompt": "Requests wait 800 ms for a connection but SQL averages 45 ms. The database is already at its connection cap and six worker pods open their own pools. What change should you try first, and what evidence would support it?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "l:01M7K34QE6B9K0640YP0F3FM88": {
+    "mode": "written",
+    "prompt": "Should you raise the database connection limit as the first fix for the reported pool pressure?\nCompare connection demand with the pool and database limits. Identify which timing would change first.",
+    "material": "Synthetic incident\nDatabase capacity: 24 connections. At peak, all 24 are active.\nAcquisition p95: 700 ms. SQL p95: 32 ms.\n40 report workers can run in parallel. Some hold transactions while waiting for an export."
+  },
+  "v:01M8WECBM5SMEM4XKBJ16NRNDF": {
+    "mode": "mixed",
+    "prompt": "Rewrite the Berlin report for correct timestamp filtering through a daylight-saving change. Bind the local report date as $1. Keep the indexed column unmodified and explain the two boundaries on a 23-hour day.",
+    "language": "sql",
+    "starter": "SELECT * FROM events\nWHERE ",
+    "reference": {
+      "code": "SELECT * FROM events\nWHERE created_at >= ($1::date::timestamp AT TIME ZONE 'Europe/Berlin')\n  AND created_at < (($1::date + 1)::timestamp AT TIME ZONE 'Europe/Berlin');",
+      "direct": "Derive the start instant from local midnight on the report date, and the end instant from midnight of the next local date. Bind both instants in a half-open range against created_at. Compare with the local-day result for known boundary rows.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8WECBMKSMCDBF7JJS42EHVK": {
+    "mode": "written",
+    "prompt": "How would you verify the query rewrite still helps on a production-like workload?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:01M93Z7HH4F4W5KAZA4HC6FPQ2": {
+    "mode": "code",
+    "prompt": "Preserve the exact day’s rows while letting SQLite seek through the timestamp index.\nCorrect the PHP logic while keeping the supplied input values. Check these cases before submitting — Result identity unchanged · Next midnight belongs to next day.",
+    "language": "php"
+  },
+  "v:01M93Z7HHA7Q8F5S6EMMM73Z4N": {
+    "mode": "written",
+    "prompt": "A report uses created_at >= start AND created_at < end. Should a row whose timestamp is exactly end appear in this report?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "v:curated:sqlite-boundary-in-day-range": {
+    "mode": "code",
+    "prompt": "An events API filters UTC timestamps by applying date() to an indexed column. Change the query to use an indexable range and keep midnight of the following day outside the result. Edit the PHP/SQLite example. Preserve all matching rows on the requested UTC day.",
+    "language": "php",
+    "guided": true
+  },
+  "l:01M8WEC56RANEYF9A29VX4D4Y0": {
+    "mode": "written",
+    "prompt": "How do you replace date(created_at) while retaining the final fractional second of the day?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M8WF33STQ472292E37XSVR80": {
+    "mode": "mixed",
+    "prompt": "Write the PostgreSQL dispatcher query against jobs(id, status, run_at). Keep only queued jobs due by the bound deadline $1. Return the earliest 50 IDs, breaking ties by ID. Explain how you would verify the partial index is usable under a generic plan.",
+    "language": "sql",
+    "starter": "SELECT id FROM jobs\nWHERE ",
+    "reference": {
+      "code": "SELECT id FROM jobs\nWHERE status = 'queued' AND run_at <= $1\nORDER BY run_at, id LIMIT 50;",
+      "direct": "Use a fixed queued predicate and bind the deadline. Create the partial index on due time and stable ID. Verify result identities and inspect estimates, actual rows, buffers, and write impact on a realistic fixture before rollout.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8WF33T0BD7T7NWK50GEZSMY": {
+    "mode": "written",
+    "prompt": "What did the partial index trade away, and how would you validate other status queries?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M940539VBY21HPFQEX6NETN0": {
+    "mode": "written",
+    "prompt": "A PostgreSQL query always filters WHERE state = 'due' and orders by run_at, id. Which index keys and predicate support that access pattern?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "l:01M8WF2ZQ1HEVSTTJZM4HTARED": {
+    "mode": "written",
+    "prompt": "How would you index a queue where only one percent of records are ready?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBARP2JAXQ5ACR0J3SFS3": {
+    "mode": "written",
+    "prompt": "Which command can inspect the proposed query without running the SELECT result pipeline?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "v:01M9PMBARSEAZDS72GTTC4R4PA": {
+    "mode": "written",
+    "prompt": "What is the engine difference for actual execution statistics?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "v:01M9PMBARW3BANG70J3RDWWBD8": {
+    "mode": "written",
+    "prompt": "How many matching inner rows does the training trace imply?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "v:01M9PMBAS0GEV3KC6R0SRFNSAC": {
+    "mode": "written",
+    "prompt": "Why could the proposed feed index satisfy the requested ordering?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBAS37BW1Y5BMJKN8DX5M": {
+    "mode": "written",
+    "prompt": "What evidence would justify keeping the composite index?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:01M9PMBAS68FT12VZN1REX2BDC": {
+    "mode": "written",
+    "prompt": "Should you sum every reported iterator duration to obtain total time?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:curated:mysql-inner-rows-per-loop": {
+    "mode": "written",
+    "prompt": "An illustrative MySQL 8.4 trace reports actual rows=3 loops=120 for the inner node of a nested loop. How many rows does the inner node emit overall, and what can that number not tell you about rows examined?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "l:01M9PMAKW3XN8XHMX8WQBN03Z3": {
+    "mode": "written",
+    "prompt": "An inner lookup averages 40 rows across 100 loops while the estimate was two per loop. What does that tell you?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail.",
+    "material": "Synthetic nested-loop trace\nEstimated rows per inner lookup: 2\nObserved average rows per inner lookup: 40\nObserved loop count: 100"
+  },
+  "v:01M9PMBASCMGEVKJJFFE7AMP47": {
+    "mode": "written",
+    "prompt": "What makes indexed nested loops attractive for a tiny tenant?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBASHCARYBPA5SNVXN26G": {
+    "mode": "written",
+    "prompt": "What does a hash join trade for fewer repeated scans?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBASNK1FG02GKA5RB25R3": {
+    "mode": "written",
+    "prompt": "Why might an index ordered by customer and date still require a sort?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBASRG4168SB0XQAFDDAP": {
+    "mode": "written",
+    "prompt": "Does LIMIT 20 guarantee only 20 matching rows were read?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBASV63YTG36BGJ83206B": {
+    "mode": "written",
+    "prompt": "Which access path is better for a tenant with three customers?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBASZ2Q1GMKD2YHH3M840": {
+    "mode": "written",
+    "prompt": "How do you distinguish a sort from a disk spill?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "v:curated:mysql-index-order-spans-tenants": {
+    "mode": "written",
+    "prompt": "An index orders invoices by (tenant_id, recorded_at). An IN filter returns rows from several tenants, and the report requires one global recorded_at ordering. Why might a sort remain?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "l:01M9PMAKWEAFGP772MYAKD77NA": {
+    "mode": "written",
+    "prompt": "Why might (customer_id, created_at, id) help each lookup yet still leave a sort for the tenant's newest 20 orders?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBAT2W8T157A67G4VM0TK": {
+    "mode": "written",
+    "prompt": "What would an independence estimate predict on one million rows?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "v:01M9PMBAT51FFJQHV94TEZBJ9Q": {
+    "mode": "written",
+    "prompt": "How many failures actually belong to tenant 7 in this fixture?\nIdentify the actor and resource, the attempted action, the observable response and any state change that must be ruled out."
+  },
+  "v:01M9PMBAT79N5ZHZESBQW8XZB4": {
+    "mode": "written",
+    "prompt": "How would you locate the first meaningful estimation error?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBATANE4DKVGR6Z5DCJNA": {
+    "mode": "mixed",
+    "language": "sql",
+    "prompt": "Write the MySQL 8.4 command to refresh a 64-bucket histogram for payments.status on a disposable test database. Explain why a single-column histogram might still misestimate tenant 7 failures.",
+    "material": "",
+    "starter": "ANALYZE TABLE payments\n-- Specify column and buckets.",
+    "guided": true,
+    "reference": {
+      "code": "ANALYZE TABLE payments UPDATE HISTOGRAM ON status WITH 64 BUCKETS;",
+      "direct": "The histogram captures the overall distribution of statuses. A tenant with an unusual failure rate can still have a poor estimate.",
+      "reasoning": "On a disposable fixture run ANALYZE TABLE payments UPDATE HISTOGRAM ON status WITH 64 BUCKETS."
+    }
+  },
+  "v:01M9PMBATCRD7CY76KTR7CR8T6": {
+    "mode": "written",
+    "prompt": "Why might accurate individual histograms still miss this query?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:01M9PMBATEPRWBCN2H6AM0ZTD6": {
+    "mode": "written",
+    "prompt": "When should a forced index be reconsidered?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "v:curated:mysql-first-estimate-divergence": {
+    "mode": "written",
+    "prompt": "MySQL estimates one tenant-filtered invoice per customer but EXPLAIN ANALYZE reports an average of 70. The final join also has a large error. What should you investigate first?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail."
+  },
+  "l:01M9PMAKWPHB07GXKHQJ0Y9SGR": {
+    "mode": "written",
+    "prompt": "Why might a report for tenant 7 perform differently from the global failure-rate estimate?\nUse a small set of rows to justify the answer. State the expected result and one case where a plausible alternative would fail.",
+    "material": "Synthetic payment table\n1,000,000 rows total, including 20,000 failures.\nTenant 7 owns 10,000 rows, including 10,000 failures.\nA rough independence estimate is 10,000 ? 0.02."
+  }
+}

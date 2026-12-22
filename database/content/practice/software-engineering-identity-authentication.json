@@ -1,0 +1,204 @@
+{
+  "v:01M8WA7W9ZPV3ARE35MM9X6MK2": {
+    "mode": "written",
+    "prompt": "Explain the difference with the draft resource.\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "v:01M8WA7WA4PZNV78W3BG5KMF2J": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Scoped editor can rename\n• Reader cannot rename\n• Cross-workspace editor cannot rename\n• Anonymous actor cannot rename\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction canRename(?array $actor, array $folder): bool\n{\n    return $actor !== null;\n}\n$folder = ['workspace' => 4];\n$editor = ['role' => 'editor', 'workspace' => 4];\n$reader = ['role' => 'reader', 'workspace' => 4];\n$outside = ['role' => 'editor', 'workspace' => 9];\necho json_encode([canRename($editor, $folder), canRename($reader, $folder)]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Reader cannot rename\n• Cross-workspace editor cannot rename",
+      "reasoning": "Require a matching workspace and an edit role for a rename action. Run member and reader cases through the same rename decision. Combine both scoped role and workspace checks. Verify unsigned actor, cross-workspace editor, and the successful authorized editor.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction canRename(?array $actor, array $folder): bool\n{\n    return $actor !== null;\n}\n$folder = ['workspace' => 4];\n$editor = ['role' => 'editor', 'workspace' => 4];\n$reader = ['role' => 'reader', 'workspace' => 4];\n$outside = ['role' => 'editor', 'workspace' => 9];\necho json_encode([canRename($editor, $folder), canRename($reader, $folder)]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Scoped editor can rename', canRename($editor, $folder));\ncheckCase('Reader cannot rename', !canRename($reader, $folder));\ncheckCase('Cross-workspace editor cannot rename', !canRename($outside, $folder));\ncheckCase('Anonymous actor cannot rename', !canRename(null, $folder));"
+    }
+  },
+  "v:01M936J07N8QE93MKJ23EVKJVV": {
+    "mode": "code",
+    "prompt": "Require a matching workspace and an edit role for a rename action.\nEdit the implementation of canRename() without changing its public inputs. Check these cases before submitting — Scoped editor can rename · Anonymous actor cannot rename.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9405165WE9C4D53XKN4ZT2W": {
+    "mode": "written",
+    "prompt": "An authenticated user can rename reports in workspace A, but the target is in B. Should the operation be allowed?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "l:01M7RMFK5WR2PV5ABGBP54WW6Q": {
+    "mode": "written",
+    "prompt": "Does a signed-in editor from workspace 9 have permission to rename a folder in workspace 4?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "v:01M8WA7WAV0ZFKB29TXY0S1MMR": {
+    "mode": "written",
+    "prompt": "Describe the lifecycle from login to logout across replicas.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8WA7WB0YNRKBZFHTS7C1MNK": {
+    "mode": "written",
+    "prompt": "Give a sequence that proves old cookies cannot restore the session.\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "v:01M940516T18KFFZ2NGSQVAGMW": {
+    "mode": "written",
+    "prompt": "Sign-out on replica one destroys the shared session. What should replica three do when presented with the old session cookie?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "l:01M7RMFK6C89Y7CVFGEGESNTM9": {
+    "mode": "written",
+    "prompt": "How do you prove that the shared store enforces single-session sign-out?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion.",
+    "material": "Create A on replica 1, use A on replica 2, then sign out A on replica 3. Read a protected route on each replica using the old A cookie and the independent B cookie."
+  },
+  "v:01M8QAZ4NKH9M2DVDPCJJGWKMJ": {
+    "mode": "written",
+    "prompt": "Compare a first-party browser and a partner integration. For each, choose a credential mechanism, identify where it is stored and explain how access ends.",
+    "generic": true
+  },
+  "v:01M8WA7WBS8PD5655VMTTVS31P": {
+    "mode": "written",
+    "prompt": "Explain the design options for configurable revocation.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8WA7WBYJCR2CHV01WTW85MP": {
+    "mode": "code",
+    "prompt": "Implement two independent PHPUnit tests against a fresh $api fixture. The browser and partner have read access. Check isolation after browser logout and the partner revocation deadline, including the partner write restriction.",
+    "language": "php",
+    "starter": "// Fixture actions: logout(), revokePartner(), advanceSeconds(int).\n// Boolean probes: browserReads(), partnerReads(), partnerWrites().\nfunction testLogout($api): void { }\nfunction testRevoke($api): void { }",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nfunction testLogout($api): void {\n    $api->logout();\n    PHPUnit\\Framework\\Assert::assertFalse($api->browserReads());\n    PHPUnit\\Framework\\Assert::assertTrue($api->partnerReads());\n    PHPUnit\\Framework\\Assert::assertFalse($api->partnerWrites());\n}\nfunction testRevoke($api): void {\n    $api->revokePartner();\n    $api->advanceSeconds(60);\n    PHPUnit\\Framework\\Assert::assertFalse($api->partnerReads());\n    PHPUnit\\Framework\\Assert::assertTrue($api->browserReads());\n    PHPUnit\\Framework\\Assert::assertFalse($api->partnerWrites());\n}",
+      "direct": "Sign out a browser session and verify partner reads still work. Revoke the partner credential and check it is rejected on time. Verify neither step grants partner writes.",
+      "commonMistake": null
+    }
+  },
+  "v:01M940517EXZG27DAJY7ZM690E": {
+    "mode": "written",
+    "prompt": "A partner integration only reads invoices. Which permission is sufficient for its API credential?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "l:01M7RMFK6KKM6C7CQQX2P32M9Z": {
+    "mode": "written",
+    "prompt": "Can a partner read credential authorize changes to an invoice?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": "Sign out the browser. Run a partner read and a partner write against an authorized tenant, then revoke the partner credential and repeat the read."
+  },
+  "v:01M8WA7WCKYQ34J1YSBZBCN374": {
+    "mode": "written",
+    "prompt": "List the validation chain before a business decision.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8WA7WCQVTKBTG72YZ19PGY9": {
+    "mode": "written",
+    "prompt": "Give three isolated negative tests for the verifier boundary.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9405189RMJ83Z4WEGE57744": {
+    "mode": "written",
+    "prompt": "The signature and expiration validate, but a JWT has audience storefront while the resource expects invoices. Should the resource accept it?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "l:01M7RMFK6VTGDC3WC3T9FERE9K": {
+    "mode": "written",
+    "prompt": "A trusted issuer signed a token for profile-api. Can invoices-api accept it?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": "A has the expected access token type, valid signature, issuer, audience and lifetime, plus invoices.read. B is equally well signed for profile-api. C has the expected audience but expired beyond tolerance."
+  },
+  "v:01M8WA7WDEWSF1SS4BTV4QP36Q": {
+    "mode": "written",
+    "prompt": "Explain each role and where the two tokens go.\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "v:01M8WA7WDKJQZ2BJ5APH9KPZA0": {
+    "mode": "written",
+    "prompt": "Give a verification for least privilege and token destination.\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "v:01M9405194X2VA71V9Q2YKY6DY": {
+    "mode": "written",
+    "prompt": "A reporting client needs an access token for the reports API. Which OAuth role issues it?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "l:01M7RMFK74W73QPHD2PH5TNP87": {
+    "mode": "written",
+    "prompt": "Which system receives the refresh token during renewal?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": "Map a report owner, reporting client, consent and issuance service, and invoice API to the four OAuth roles. Then trace consent, authorization and invoice access."
+  },
+  "v:01M8QAZ4XQAT8VHNRMEHXFMAB3": {
+    "mode": "written",
+    "prompt": "Review a native-client login integration for complete binding and error handling.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "generic": true
+  },
+  "v:01M8WA7WE863Q7X8WP6NRV3C61": {
+    "mode": "written",
+    "prompt": "Describe code, challenge, verifier, and callback lifecycle.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8WA7WECWPQHESMAFSWNAAAX": {
+    "mode": "code",
+    "prompt": "Implement two negative checks using an isolated sign-in fixture. Test incorrect verifier binding and callback state separately. Neither attempt may establish a session.",
+    "language": "php",
+    "starter": "// Fresh fixture per check. Each method returns bool.\n// exchange(code, verifier), callback(code, state), hasSession()\n// Values use the suffix A or B, e.g. 'codeA'.\nfunction checkVerifier($fixture): void { }\nfunction checkState($fixture): void { }",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nfunction checkVerifier($fixture): void {\n    assert(!$fixture->exchange('codeA', 'verifierB'));\n    assert(!$fixture->hasSession());\n}\nfunction checkState($fixture): void {\n    assert(!$fixture->callback('codeA', 'stateB'));\n    assert(!$fixture->hasSession());\n}",
+      "direct": "Use the provider’s sandbox to assert an incorrect bound verifier fails token exchange. Separately inject mismatched callback state and verify it does not start a session.",
+      "commonMistake": null
+    }
+  },
+  "v:01M940519XE5XPXZ8K78460N7W": {
+    "mode": "written",
+    "prompt": "A native client redeems a code with a verifier that does not match the original PKCE challenge. What should the token endpoint return?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "l:01M7RMFK7AP5PNZ4W4Z1M9WBCA": {
+    "mode": "written",
+    "prompt": "What should the client do if the callback state differs from its pending attempt?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": "Trace one successful callback, one with mismatched state, and one token exchange without the original verifier. Assume the authorization server enforces S256."
+  },
+  "v:01M8WA7WF4150DK1VBCNRMHDHP": {
+    "mode": "written",
+    "prompt": "Explain how OIDC identity and OAuth API access differ in this product.\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "v:01M8WA7WF86DG660JTMZBYNBQB": {
+    "mode": "written",
+    "prompt": "Give a test for token-type confusion.\nIdentify the actor and resource, the attempted action, the observable response and any state change that must be ruled out."
+  },
+  "v:01M94051AQ9HKG6PCF98ZP8H0V": {
+    "mode": "written",
+    "prompt": "The sign-in client has ID reports-web while the received ID token names only another-web. Should it establish a sign-in session?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "l:01M7RMFK7G6KG3AR4T9KAYBAPH": {
+    "mode": "written",
+    "prompt": "A valid ID token has web-client as audience. Which credential should the client send to reports-api?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": "An ID token is addressed to web-client. A separate access token is addressed to reports-api and carries reports.read. Assign each token to the component that evaluates it."
+  },
+  "v:01M8WA7WG492AECHHJKSHG1X3G": {
+    "mode": "written",
+    "prompt": "Describe token family, successor, and compromise states.\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "v:01M8WA7WG8P622AXAHX32EN9YJ": {
+    "mode": "written",
+    "prompt": "How should old API access be checked after revoking refresh?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "v:01M94051BHH0SBD71E8XDBE9G1": {
+    "mode": "written",
+    "prompt": "A rotated refresh token already marked invalid is presented again. What does the configured rotation-based replay policy revoke?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails."
+  },
+  "l:01M7RMFK7VDCMJ4B9131YR0SYM": {
+    "mode": "written",
+    "prompt": "What should the client expect once its refresh family is revoked?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": "Family F rotates R1 to R2. The retired R1 appears again outside allowed concurrency behavior. The configured provider revokes the family on confirmed reuse."
+  },
+  "v:01M8WA7WGT5XVE432E6NC23GM5": {
+    "mode": "written",
+    "prompt": "Propose a recovery contract with safe user feedback.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8WA7WGYNDE8PDBQGM22C8JC": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write a PHPUnit recovery test using the harness methods recover(string $evidence): bool, credentialCount(): int and oldSessionValid(): bool. The fixture starts with one credential. Test session-only evidence and then verified evidence. Success adds one credential and invalidates the old session. Explain what a failure would reveal.",
+    "material": "",
+    "starter": "<?php\nfinal class RegressionTest extends RecoveryTestCase\n{\n    public function test_contract(): void\n    {\n        // Arrange, act and assert.\n    }\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nfinal class RegressionTest extends RecoveryTestCase\n{\n    public function test_contract(): void\n    {\n        self::assertFalse($this->recover('session-only'));\n        self::assertSame(1, $this->credentialCount());\n        self::assertTrue($this->oldSessionValid());\n        self::assertTrue($this->recover('verified'));\n        self::assertSame(2, $this->credentialCount());\n        self::assertFalse($this->oldSessionValid());\n    }\n}",
+      "direct": "The denial must leave credentials unchanged. A valid recovery must also invalidate old access.",
+      "reasoning": "Verify a synthetic user can recover with approved evidence, old access follows revocation policy, and insufficient evidence cannot register a new credential or alter sessions."
+    }
+  },
+  "v:01M94051C9ES3W4C4BGJ20N1FZ": {
+    "mode": "written",
+    "prompt": "An employee loses their sole passkey. Should a support agent enroll a replacement based on a username alone?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "l:01M7RMFK818PZJ272FZ6XEEVBA": {
+    "mode": "written",
+    "prompt": "What should happen when a caller knows the username and claims to have lost the only passkey?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": "Privileged employee loses the only registered passkey. Walk the approved recovery procedure, replacement binding, lost-credential revocation and subscriber notification."
+  }
+}

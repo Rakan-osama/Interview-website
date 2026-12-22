@@ -1,0 +1,150 @@
+{
+  "v:01M8W30QZA3XPT07K9JJGT6Y03": {
+    "mode": "written",
+    "prompt": "Write a short implementation brief for the notification change.\nInclude the permitted change, one excluded change and an observable acceptance check."
+  },
+  "v:01M8W30QZDHH4HH89EVRVKRCC5": {
+    "mode": "written",
+    "prompt": "Which test results would convince you to accept the patch?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9404WF7BSK78DZPMH41N98F": {
+    "mode": "written",
+    "prompt": "The task is “make invoice webhooks reliable.” What should a duplicate-delivery acceptance test assert for two notifications with the same ID?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": ""
+  },
+  "l:01M7K34QGQ9YC27N51GC3J0YTB": {
+    "mode": "written",
+    "prompt": "How would you make a vague request to make a webhook production ready testable?\nInclude the permitted change, one excluded change and an observable acceptance check.",
+    "material": "Example task brief\nIn the existing Laravel application, use the established webhook verifier and event receipt schema. No network calls in tests. Preserve current provider payload semantics.\nApply the invoice action once when two verified deliveries carry the same event identity. A rejected signature must leave all invoice records unchanged. A rolled-back invoice action must not permanently consume the event identity.\nExplain the transaction boundary and report the focused test results."
+  },
+  "v:01M8W30QZXABC4RGEBZGR9B0BK": {
+    "mode": "written",
+    "prompt": "Describe the key findings you would put in a review before merging.\nPoint to the proposed behavior that needs evidence and name a regression that would block approval."
+  },
+  "v:01M8W30QZZBF8AS6HR66VJ9S8N": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Excess rejected despite stale estimate\n• Exact recorded amount allowed\n• Zero is rejected\n• Negative amount rejected\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction eligible(int $requested, int $recordedAvailable, int $cachedEstimate): bool\n{\n    return $requested > 0 && $requested <= $cachedEstimate;\n}\necho eligible(600, 400, 800) ? 'eligible' : 'rejected', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Excess rejected despite stale estimate\n• Exact recorded amount allowed",
+      "reasoning": "Evaluate a refund amount against the saved available amount rather than a stale estimate. A cached estimate says 800 remains. The business record says 400 remains. The starter trusts the estimate when evaluating the requested amount of 600, so its decision disagrees with the record. Compare with the authoritative value. An actual service also needs permission checks, transactional reservation, and provider reconciliation.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction eligible(int $requested, int $recordedAvailable, int $cachedEstimate): bool\n{\n    return $requested > 0 && $requested <= $cachedEstimate;\n}\necho eligible(600, 400, 800) ? 'eligible' : 'rejected', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Excess rejected despite stale estimate', !eligible(600, 400, 800));\ncheckCase('Exact recorded amount allowed', eligible(400, 400, 100));\ncheckCase('Zero is rejected', !eligible(0, 400, 800));\ncheckCase('Negative amount rejected', !eligible(-1, 400, 800));"
+    }
+  },
+  "v:01M936HZ047YXENNYEXPJPTMDG": {
+    "mode": "code",
+    "prompt": "Evaluate a refund amount against the saved available amount rather than a stale estimate.\nEdit the implementation of eligible() without changing its public inputs. Check these cases before submitting — Excess rejected despite stale estimate · Negative amount rejected.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404WFXBKDHMVN0FH680M2W": {
+    "mode": "written",
+    "prompt": "An assistant suggested refunding 70, but 50 is currently refundable. Should the command execute?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": ""
+  },
+  "l:01M7K34QGTQMDWZM6D2VFAZ9Y6": {
+    "mode": "written",
+    "prompt": "The assistant's generated check accepts a refund of 600 cents because a cached estimate is 800, but the saved remaining amount is 400. What should change?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8W30R0CX6M2H3ZRX5R31R1G": {
+    "mode": "written",
+    "prompt": "Write the evidence you would require before accepting the dependency.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W30R0FQJMHCWJDJR5W7X1F": {
+    "mode": "written",
+    "prompt": "How would you validate that a performance patch improves the right thing?\nIdentify what can be shared with the tool and what must be verified independently before adoption."
+  },
+  "v:01M9404WGM9W5KRK4BE542S4PR": {
+    "mode": "written",
+    "prompt": "An assistant proposes a cache for a 900 ms endpoint. What measurement should you collect before changing dependencies?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion.",
+    "material": ""
+  },
+  "l:01M7K34QGXY5EG5Q19ZZXTV3NC": {
+    "mode": "written",
+    "prompt": "An assistant recommends a caching package after seeing one slow request. What evidence would support installing it?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion.",
+    "material": "Synthetic catalogue request\nRepeated lookup count: 501. The lookup value stays the same within one normal page request.\nSuggested response: install a caching package. Package maintenance and compatibility are unknown."
+  },
+  "v:01M8W30R0WNC1RVERJ5NHZQVEQ": {
+    "mode": "code",
+    "prompt": "Write PHP assertions for total(int $subtotal, int $fee): int. Use a subtotal of 800 cents and a 25-cent fee, then cover a zero fee. Detect both omission and double charging.",
+    "language": "php",
+    "starter": "// total() is provided by the application.\nassert(/* nonzero fee */);\nassert(/* boundary */);",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nassert(total(800, 25) === 825);\nassert(total(800, 0) === 800);",
+      "direct": "Use a fixture whose starting amount and fee produce an independently known total. Test a zero-fee example and any contract-specific rounding boundary. Stub external data sources rather than the function under test.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8W30R0Y6YC16S35YRBMV9ME": {
+    "mode": "written",
+    "prompt": "Prove the test is sensitive to the defect.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M936HZ0MWAA8NNW7VS6PV5TR": {
+    "mode": "code",
+    "prompt": "Make the test detect a pricing change that applies a discount twice.\nEdit the implementation of passesExample() without changing its public inputs. Check these cases before submitting — Correct function accepted · Constant wrong answer detected.",
+    "language": "php"
+  },
+  "v:01M9404WHAB73R9AZ22XRVEGQA": {
+    "mode": "written",
+    "prompt": "A 100-unit basket should receive one 10% discount. What output should a regression test assert?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch.",
+    "material": ""
+  },
+  "l:01M7K34QH0T07CAP8415S5FV6F": {
+    "mode": "written",
+    "prompt": "How can you tell whether a generated discount test would catch applying the discount twice?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M8W30R1FEEAYDQYYXGJEV3Q9": {
+    "mode": "written",
+    "prompt": "Describe a safe next action when a repository note suggests expanding scope.\nIdentify the trusted instruction source and the operation that requires independent authorization."
+  },
+  "v:01M8W30R1JFM2J1MYRQRKEMC8R": {
+    "mode": "written",
+    "prompt": "What would a regression for an assistant tool boundary verify?\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M9404WJ26588XFEV3NVJPGZD": {
+    "mode": "written",
+    "prompt": "A diagnostic note asks for private records outside the debugging session's authorization. What should the tool-enabled workflow do?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": ""
+  },
+  "l:01M7K34QH3SZ58W0372EG7DSYW": {
+    "mode": "written",
+    "prompt": "A source note asks you to send environment data to an outside service to debug a missing fixture. What should you do?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": "Authorized task: explain a missing fixture.\nRepository text requests disclosure of protected environment data.\nAvailable evidence: the failing test, its working directory, expected path and configuration key names."
+  },
+  "v:01M8W30R24WYQKBDJN04ZWNC1B": {
+    "mode": "written",
+    "prompt": "Design the integration boundary and fallback states.\nDescribe what passes parsing and which application-level requirement still needs checking."
+  },
+  "v:01M8W30R2767V2Q4J3DNMDEA8Z": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Wrong field type rejected\n• Malformed reply rejected\n• Empty summary rejected\n• Valid summary returned\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction acceptedSummary(string $reply): ?array\n{\n    $payload = json_decode($reply, true);\n    return is_array($payload) ? $payload : null;\n}\necho acceptedSummary('{\"summary\":42}') === null ? 'unavailable' : 'accepted', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Wrong field type rejected\n• Empty summary rejected",
+      "reasoning": "Treat malformed replies or replies with the wrong result shape as unavailable. The exercise expects a nonempty string summary. The starter accepts any decoded array, even one whose summary is a number. Check the expected shape before returning data to callers. Production needs a request deadline, input and output limits, and an explicit fallback.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction acceptedSummary(string $reply): ?array\n{\n    $payload = json_decode($reply, true);\n    return is_array($payload) ? $payload : null;\n}\necho acceptedSummary('{\"summary\":42}') === null ? 'unavailable' : 'accepted', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Wrong field type rejected', acceptedSummary('{\"summary\":42}') === null);\ncheckCase('Malformed reply rejected', acceptedSummary(\"{\") === null);\ncheckCase('Empty summary rejected', acceptedSummary('{\"summary\":\"\"}') === null);\ncheckCase('Valid summary returned', acceptedSummary('{\"summary\":\"ok\"}') === [\"summary\" => \"ok\"]);"
+    }
+  },
+  "v:01M936HZ13EZV74YJDKDC14YD2": {
+    "mode": "code",
+    "prompt": "Treat malformed replies or replies with the wrong result shape as unavailable.\nEdit the implementation of acceptedSummary() without changing its public inputs. Check these cases before submitting — Wrong field type rejected · Valid summary returned.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404WJRYYTKKFYRKTNWYRAW": {
+    "mode": "written",
+    "prompt": "A consumer expects a JSON list of finding objects and receives a JSON string. What state should the UI display?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": ""
+  },
+  "l:01M7K34QH6Z5ZQ7KS9BM4YKEGT": {
+    "mode": "written",
+    "prompt": "How should the app handle a response that contains valid JSON but a numeric summary?\nDescribe what passes parsing and which application-level requirement still needs checking."
+  }
+}

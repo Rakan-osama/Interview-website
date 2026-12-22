@@ -1,0 +1,145 @@
+{
+  "v:01M8W4G8Z8KW5TSYBQTSKKCCJ3": {
+    "mode": "written",
+    "prompt": "Propose a payload and worker boundary for an authorized export.\nDistinguish information captured when dispatching the job from state read at execution time."
+  },
+  "v:01M8W4G8ZBBKF1GRNRNCTZZXK2": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Payload contains stable identity only\n• Cancelled job skipped\n• Ready record processed\n• Missing record has explicit outcome\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction enqueueReport(array $report): array\n{\n    return ['id' => $report['id'], 'snapshotState' => $report['state']];\n}\nfunction runReport(array $payload, array $reports): string\n{\n    $current = $reports[$payload['id']] ?? null;\n    if (!$current) { return 'missing'; }\n    return ($payload['snapshotState'] ?? null) === 'ready' ? 'generate' : 'skip';\n}\n$payload = enqueueReport(['id' => 3, 'state' => 'ready']);\n$reports = [3 => ['state' => 'cancelled'], 4 => ['state' => 'ready']];\necho runReport($payload, $reports), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Payload contains stable identity only\n• Cancelled job skipped",
+      "reasoning": "Queue a minimal report identity and evaluate the current state at execution time. The fixture captures a report that is eligible at dispatch time. The report is cancelled before the job starts. The starter still uses the saved snapshot state. Read the current record by its identifier at execution. Use the compact identity-only payload contract so request objects and snapshots do not become durable dependencies.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction enqueueReport(array $report): array\n{\n    return ['id' => $report['id'], 'snapshotState' => $report['state']];\n}\nfunction runReport(array $payload, array $reports): string\n{\n    $current = $reports[$payload['id']] ?? null;\n    if (!$current) { return 'missing'; }\n    return ($payload['snapshotState'] ?? null) === 'ready' ? 'generate' : 'skip';\n}\n$payload = enqueueReport(['id' => 3, 'state' => 'ready']);\n$reports = [3 => ['state' => 'cancelled'], 4 => ['state' => 'ready']];\necho runReport($payload, $reports), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Payload contains stable identity only', $payload === [\"id\" => 3]);\ncheckCase('Cancelled job skipped', runReport($payload, $reports) === \"skip\");\ncheckCase('Ready record processed', runReport(enqueueReport([\"id\" => 4, \"state\" => \"ready\"]), $reports) === \"generate\");\ncheckCase('Missing record has explicit outcome', runReport([\"id\" => 95], $reports) === \"missing\");"
+    }
+  },
+  "v:01M936HZ4ZW0YJMZ0TX03Z8X7C": {
+    "mode": "code",
+    "prompt": "Queue a minimal report identity and evaluate the current state at execution time.\nEdit the implementation of runReport() without changing its public inputs. Check these cases before submitting — Payload contains stable identity only · Missing record has explicit outcome.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404X0CWJK1GA92TGAN70KA": {
+    "mode": "written",
+    "prompt": "An export job stores report ID 41. The report is canceled before the worker runs. What should the worker do?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided.",
+    "material": ""
+  },
+  "l:01M7K34QKQ80MEFG3KPT4D8MQW": {
+    "mode": "written",
+    "prompt": "A report was ready when enqueued and cancelled before the worker ran. What determines whether to generate it?\nDistinguish information captured when dispatching the job from state read at execution time."
+  },
+  "v:01M8W4G8ZVEFJ5XCJ8HM6T0S80": {
+    "mode": "written",
+    "prompt": "Design the dependency workflow and describe the cancellation boundary.\nState which jobs can run independently and which outcome should stop dependent work."
+  },
+  "v:01M8W4G900A06VZ2QWN2HANZ4W": {
+    "mode": "written",
+    "prompt": "How do you test scheduling without relying on job wall-clock order?\nDescribe the starting state, the exact interleaving and the final observations that decide pass or fail."
+  },
+  "v:01M9404X15RVFYW5W7T2MPB1TT": {
+    "mode": "written",
+    "prompt": "Four report parts are processed in a batch and part three permanently fails. Should the successful-batch publication run?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "l:01M7K34QKSWHHTCBNERJNH769F": {
+    "mode": "written",
+    "prompt": "How do you prepare a manifest, process six independent files and publish only on success?\nState which jobs can run independently and which outcome should stop dependent work.",
+    "material": "Prepare manifest ? run six independent file jobs ? publish verified build.\nCancellation is requested after two files complete."
+  },
+  "v:01M8W4G90F7C88JCRJ8MD6R9ZW": {
+    "mode": "written",
+    "prompt": "Define the two keys and the reason neither replaces correctness at commit.\nCompare two dispatches of the same job with two different jobs touching the same resource."
+  },
+  "v:01M8W4G90JADXN6QAF1SQXX0BK": {
+    "mode": "written",
+    "prompt": "Describe separate checks for the two mechanisms.\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "v:01M9404X1XTSMKADN1CYFRXSRV": {
+    "mode": "written",
+    "prompt": "Two different jobs can both write report 41. What execution lock identity should they share?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided.",
+    "material": ""
+  },
+  "l:01M7K34QKWY5PBXD67D100F736": {
+    "mode": "written",
+    "prompt": "How would you stop repeated RefreshReport dispatches and prevent RefreshReport and RebuildReport from writing report R simultaneously?\nCompare two dispatches of the same job with two different jobs touching the same resource.",
+    "material": "RefreshReport(R) gets requested twice. RebuildReport(R) can run at the same time, and the two workers share one cache lock backend."
+  },
+  "v:01M8W4G91MDVTP6HHSJR9AF4XQ": {
+    "mode": "written",
+    "prompt": "Choose between an after-commit callback and an outbox for a critical workflow.\nTrace the job and the corresponding database row on commit and rollback."
+  },
+  "v:01M8W4G91Q07Q554PA6P5490TZ": {
+    "mode": "written",
+    "prompt": "How would you verify both commit and rollback paths?\nTrace the job and the corresponding database row on commit and rollback."
+  },
+  "v:01M93Z7FHT6X1ZES4TFWQ0CEG3": {
+    "mode": "code",
+    "prompt": "Delay the simulated queue publication until successful Laravel transaction commit.\nCorrect the PHP logic while keeping the supplied input values. Check these cases before submitting — Rolled-back job absent · Only committed row stored.",
+    "language": "php"
+  },
+  "v:01M93ZAX0AGFF85WCEE7ECCQ0K": {
+    "mode": "written",
+    "prompt": "One transaction commits an invoice and another rolls back. Which invoice should appear in the queue after both transactions?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided.",
+    "material": ""
+  },
+  "v:01M9QR24MRNAT7KG4ADJ007G1W": {
+    "mode": "written",
+    "prompt": "A customer has a paid order but no receipt job. Which failure does afterCommit prevent and which recovery path survives this trace?\nTrace the job and the corresponding database row on commit and rollback."
+  },
+  "l:01M7K34QM1JRHEQQFDZ0HZ3E2E": {
+    "mode": "written",
+    "prompt": "How does after-commit publication change the behavior of a job scheduled inside a transaction?\nTrace the job and the corresponding database row on commit and rollback."
+  },
+  "v:01M8W4G924DEYTJK5SF69W00QN": {
+    "mode": "written",
+    "prompt": "Plan the producer, consumer and schema changes in safe release order.\nSpecify the payload versions that old and new workers may encounter while the queue drains."
+  },
+  "v:01M8W4G927B4DDVRDZ9JZST45M": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Retained first version decodes\n• Second version preserves locale\n• Malformed latest payload rejected\n• Unknown version rejected\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction decode(array $payload): ?array\n{\n    $version = $payload['version'] ?? null;\n    if (!is_int($payload['reportId'] ?? null)) { return null; }\n    if ($version !== 2 || !is_string($payload['templateLocale'] ?? null)) { return null; }\n    return ['reportId' => $payload['reportId'], 'locale' => $payload['templateLocale']];\n}\n$old = ['version' => 1, 'reportId' => 8];\necho json_encode(decode($old) ?? 'unsupported', JSON_THROW_ON_ERROR), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Retained first version decodes",
+      "reasoning": "Teach a new worker to decode both retained version 1 and new version 2 message shapes. Version 1 supplied reportId only and used the default locale. Version 2 adds templateLocale. The starter only recognizes the new shape. Keep an explicit decoder for the retained version with its original default. Reject unknown or invalid shapes deliberately rather than assuming they match the latest version.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction decode(array $payload): ?array\n{\n    $version = $payload['version'] ?? null;\n    if (!is_int($payload['reportId'] ?? null)) { return null; }\n    if ($version !== 2 || !is_string($payload['templateLocale'] ?? null)) { return null; }\n    return ['reportId' => $payload['reportId'], 'locale' => $payload['templateLocale']];\n}\n$old = ['version' => 1, 'reportId' => 8];\necho json_encode(decode($old) ?? 'unsupported', JSON_THROW_ON_ERROR), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Retained first version decodes', decode($old) === [\"reportId\" => 8, \"locale\" => \"en\"]);\ncheckCase('Second version preserves locale', decode([\"version\" => 2, \"reportId\" => 8, \"templateLocale\" => \"fr\"]) === [\"reportId\" => 8, \"locale\" => \"fr\"]);\ncheckCase('Malformed latest payload rejected', decode([\"version\" => 2, \"reportId\" => 8]) === null);\ncheckCase('Unknown version rejected', decode([\"version\" => 99, \"reportId\" => 8]) === null);"
+    }
+  },
+  "v:01M936HZ5S77ENFKQS8Q6FTMWC": {
+    "mode": "code",
+    "prompt": "Teach a new worker to decode both retained version 1 and new version 2 message shapes.\nEdit the implementation of decode() without changing its public inputs. Check these cases before submitting — Retained first version decodes · Unknown version rejected.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404X3DT24Z77KQSE5AFA8D": {
+    "mode": "written",
+    "prompt": "One retained job has version 1 and one new job has version 2. Which result should the new worker prove before older slots are removed?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "l:01M7K34QM39RFNVKQGPBMKNSW3": {
+    "mode": "written",
+    "prompt": "Why is updating the producer and restarting workers insufficient when old messages are queued?\nSpecify the payload versions that old and new workers may encounter while the queue drains."
+  },
+  "v:01M8WET3B1TZTVYMCFZ279KC3A": {
+    "mode": "written",
+    "prompt": "Describe the two timing limits and the persistent identity needed for receipt 92.\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "v:01M8WET3BFHSTXZ6H9W9KHGW9F": {
+    "mode": "written",
+    "prompt": "Design an integration test for failure after the provider accepts the receipt.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "l:01M8WESVQ6H3Y2V960BY8ZP6V3": {
+    "mode": "written",
+    "prompt": "A payroll export uploads successfully, exits before acknowledging, and retries while earlier work might still run. What should change?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided.",
+    "material": "A payroll export can take 90 seconds.\nThe queue makes work available again after 60 seconds.\nOn retry the handler chooses a new random object path."
+  },
+  "l:supplemental:failed-job-replay-runbook": {
+    "mode": "written",
+    "prompt": "What evidence permits replay after a receipt job's final request timed out?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion.",
+    "material": "Inspect a failed receipt for order 812. Simulate confirmed acceptance, proven rejection and unknown status beyond provider deduplication expiry."
+  }
+}

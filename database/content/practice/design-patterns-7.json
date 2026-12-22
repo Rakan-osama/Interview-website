@@ -1,0 +1,839 @@
+{
+  "v:01M8W30QRX2WVKN74NXMNPH2T1": {
+    "mode": "written",
+    "prompt": "Design the smallest useful boundary and state which choices it owns.\nIdentify the caller’s operation and which persistence details it should need to know."
+  },
+  "v:01M8W30QRZFP14EY0SQFY47KX6": {
+    "mode": "written",
+    "prompt": "How would a regression prove all callers share the intended query?\nGive concrete fixture rows, the operation and the exact result that would expose a regression."
+  },
+  "v:01M9404WB6YD4QNBT18HJQ0SYZ": {
+    "mode": "written",
+    "prompt": "One screen needs a reporting projection, while checkout loads an order to enforce transition rules. Which has the stronger reason to use an order repository?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "v:01M99N101F2NE9VR1TSH6MDP23": {
+    "mode": "code",
+    "prompt": "Repair the unpaid-invoice repository so every result belongs to the requested account.\nEdit the implementation of unpaidIdsForAccount() without changing its public inputs. Keep the output format and handle the input through the calculation, without hard-coding the result.",
+    "language": "php",
+    "includeChecks": true
+  },
+  "v:01M99N101JZDNHK40JT4GZXCD6": {
+    "mode": "written",
+    "prompt": "Choose an access boundary for each request and give a verification case.\nIdentify the caller’s operation and which persistence details it should need to know."
+  },
+  "l:01M7K34QFEW5S7BTTE6T02K2A6": {
+    "mode": "written",
+    "prompt": "When does an unpaid-invoice repository justify a layer over Eloquent?\nIdentify the caller’s operation and which persistence details it should need to know."
+  },
+  "v:01M8WB6ESCFV2ZKKNX3162WFR2": {
+    "mode": "written",
+    "prompt": "Sketch the creator, product interface and TSV subclass responsibilities.\nTrace creation of a new product and show which steps of the shared workflow remain unchanged."
+  },
+  "v:01M8WB6ESKTXXC2PKQ8D3M9X6F": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Text workflow preserves text\n• JSON workflow selects JSON\n• JSON empty list is encoded\n• Selected encoder handles punctuation\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\ninterface Encoder { public function encode(array $rows): string; }\nfinal class TextEncoder implements Encoder\n{\n    public function encode(array $rows): string { return implode(',', $rows); }\n}\nfinal class JsonEncoder implements Encoder\n{\n    public function encode(array $rows): string { return json_encode($rows, JSON_THROW_ON_ERROR); }\n}\nabstract class Export\n{\n    abstract protected function encoder(): Encoder;\n    public function export(array $rows): string\n    {\n        return (new TextEncoder())->encode($rows);\n    }\n}\nfinal class TextExport extends Export\n{\n    protected function encoder(): Encoder { return new TextEncoder(); }\n}\nfinal class JsonExport extends Export\n{\n    protected function encoder(): Encoder { return new JsonEncoder(); }\n}\n$text = new TextExport();\n$json = new JsonExport();\necho $text->export(['a', 'b']), ' / ', $json->export(['a', 'b']), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• JSON workflow selects JSON\n• JSON empty list is encoded\n• Selected encoder handles punctuation",
+      "reasoning": "Let each export select its encoder without duplicating the export workflow. Run a text export and a JSON export. Use the existing factory method inside the shared `export` workflow. Verify escaping and empty data remain delegated to the selected encoder.",
+      "code": "<?php\ndeclare(strict_types=1);\n\ninterface Encoder { public function encode(array $rows): string; }\nfinal class TextEncoder implements Encoder\n{\n    public function encode(array $rows): string { return implode(',', $rows); }\n}\nfinal class JsonEncoder implements Encoder\n{\n    public function encode(array $rows): string { return json_encode($rows, JSON_THROW_ON_ERROR); }\n}\nabstract class Export\n{\n    abstract protected function encoder(): Encoder;\n    public function export(array $rows): string\n    {\n        return (new TextEncoder())->encode($rows);\n    }\n}\nfinal class TextExport extends Export\n{\n    protected function encoder(): Encoder { return new TextEncoder(); }\n}\nfinal class JsonExport extends Export\n{\n    protected function encoder(): Encoder { return new JsonEncoder(); }\n}\n$text = new TextExport();\n$json = new JsonExport();\necho $text->export(['a', 'b']), ' / ', $json->export(['a', 'b']), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Text workflow preserves text', $text->export([\"a\", \"b\"]) === \"a,b\");\ncheckCase('JSON workflow selects JSON', $json->export([\"a\", \"b\"]) === '[\"a\",\"b\"]');\ncheckCase('JSON empty list is encoded', $json->export([]) === \"[]\");\ncheckCase('Selected encoder handles punctuation', json_decode($json->export([\"a,b\"]), true) === [\"a,b\"]);"
+    }
+  },
+  "v:01M936J0BA139HY3FC1MS98MFP": {
+    "mode": "code",
+    "prompt": "Let each export select its encoder without duplicating the export workflow.\nEdit the implementation of export() without changing its public inputs. Check these cases before submitting — Text workflow preserves text · Selected encoder handles punctuation.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M940524B85YXBBNZ0V12BVR3": {
+    "mode": "written",
+    "prompt": "A shared export workflow runs for CSV and PDF. Which encoder should the PDF run construct?\nTrace creation of a new product and show which steps of the shared workflow remain unchanged."
+  },
+  "v:01M99N10T5ZFWX8CWGXNE3V09E": {
+    "mode": "written",
+    "prompt": "Explain which creation technique fits this service and how you would test it.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "l:01M7RMFKJESK3496Y5N8XZ1X58": {
+    "mode": "written",
+    "prompt": "Where should validation and output handling live when export formats vary?\nTrace creation of a new product and show which steps of the shared workflow remain unchanged."
+  },
+  "v:01M8WB6ETVYG5KYMN9V2AZ7KTV": {
+    "mode": "written",
+    "prompt": "Describe the family contract and where selection happens.\nName the products that must belong to one family and a mismatch the design must prevent."
+  },
+  "v:01M8WB6EV5T5SNNGBY5Z1TDBCZ": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• JSON family keeps compatible products\n• Text family remains plain\n• JSON variant has no format loss\n• Text empty content stays a text message\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\ninterface MessageFamily\n{\n    public function envelope(): Envelope;\n    public function renderer(): BodyRenderer;\n}\nfinal readonly class Envelope\n{\n    public function __construct(public string $format) {}\n}\ninterface BodyRenderer { public function render(string $text): string; }\nfinal class PlainBody implements BodyRenderer\n{\n    public function render(string $text): string { return $text; }\n}\nfinal class JsonBody implements BodyRenderer\n{\n    public function render(string $text): string { return json_encode(['text' => $text], JSON_THROW_ON_ERROR); }\n}\nfinal class TextFamily implements MessageFamily\n{\n    public function envelope(): Envelope { return new Envelope('TEXT'); }\n    public function renderer(): BodyRenderer { return new PlainBody(); }\n}\nfinal class JsonFamily implements MessageFamily\n{\n    public function envelope(): Envelope { return new Envelope('JSON'); }\n    public function renderer(): BodyRenderer { return new JsonBody(); }\n}\nfunction deliver(MessageFamily $factory, string $text): array\n{\n    return [(new TextFamily())->envelope()->format, $factory->renderer()->render($text)];\n}\n$json = new JsonFamily();\n$plain = new TextFamily();\necho json_encode(deliver($json, 'Ready')), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• JSON family keeps compatible products",
+      "reasoning": "Keep message and envelope renderers in the same delivery family. Run the fixture for JSON and text factories. Use the selected factory for the envelope as well as the body. Check both families preserve their matching outputs.",
+      "code": "<?php\ndeclare(strict_types=1);\n\ninterface MessageFamily\n{\n    public function envelope(): Envelope;\n    public function renderer(): BodyRenderer;\n}\nfinal readonly class Envelope\n{\n    public function __construct(public string $format) {}\n}\ninterface BodyRenderer { public function render(string $text): string; }\nfinal class PlainBody implements BodyRenderer\n{\n    public function render(string $text): string { return $text; }\n}\nfinal class JsonBody implements BodyRenderer\n{\n    public function render(string $text): string { return json_encode(['text' => $text], JSON_THROW_ON_ERROR); }\n}\nfinal class TextFamily implements MessageFamily\n{\n    public function envelope(): Envelope { return new Envelope('TEXT'); }\n    public function renderer(): BodyRenderer { return new PlainBody(); }\n}\nfinal class JsonFamily implements MessageFamily\n{\n    public function envelope(): Envelope { return new Envelope('JSON'); }\n    public function renderer(): BodyRenderer { return new JsonBody(); }\n}\nfunction deliver(MessageFamily $factory, string $text): array\n{\n    return [(new TextFamily())->envelope()->format, $factory->renderer()->render($text)];\n}\n$json = new JsonFamily();\n$plain = new TextFamily();\necho json_encode(deliver($json, 'Ready')), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('JSON family keeps compatible products', deliver($json, \"Ready\") === [\"JSON\", '{\"text\":\"Ready\"}']);\ncheckCase('Text family remains plain', deliver($plain, \"Ready\") === [\"TEXT\", \"Ready\"]);\ncheckCase('JSON variant has no format loss', json_decode(deliver($json, \"a,b\")[1], true) === [\"text\" => \"a,b\"]);\ncheckCase('Text empty content stays a text message', deliver($plain, \"\") === [\"TEXT\", \"\"]);"
+    }
+  },
+  "v:01M936J0BQ48SYKYKP65EN6R44": {
+    "mode": "code",
+    "prompt": "Keep message and envelope renderers in the same delivery family.\nEdit the implementation of deliver() without changing its public inputs. Check these cases before submitting — JSON family keeps compatible products · Text empty content stays a text message.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9405253VDAA5PGES0NBKR54": {
+    "mode": "written",
+    "prompt": "The service selects email delivery. Which type of envelope should accompany the email-rendered message?\nName the products that must belong to one family and a mismatch the design must prevent."
+  },
+  "l:01M7RMFKJT1GSFM39DXACEEHHZ": {
+    "mode": "written",
+    "prompt": "Why pass a MessageFamily to delivery instead of passing an envelope and body encoder separately?\nName the products that must belong to one family and a mismatch the design must prevent."
+  },
+  "v:01M8WB6EW01D7NXR2DQZ284KQN": {
+    "mode": "written",
+    "prompt": "Sketch the staged and finalized objects and identify validation.\nList the intermediate state, the point of validation and what callers receive after construction."
+  },
+  "v:01M8WB6EW6EMC4FWHAM1E9D9W7": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Missing columns error\n• Single selected field creates valid spec\n• Earlier completed spec stays stable\n• Default format was preserved\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfinal readonly class ExportSpec\n{\n    public function __construct(public string $format, public array $columns) {}\n}\nfinal class SpecBuilder\n{\n    private array $columns = [];\n    public function column(string $value): self { $this->columns[] = $value; return $this; }\n    public function build(): ExportSpec\n    {\n        return new ExportSpec('csv', $this->columns);\n    }\n}\n$builder = new SpecBuilder();\n$emptyRejected = false;\ntry { $builder->build(); } catch (DomainException) { $emptyRejected = true; }\n$first = $builder->column('name')->build();\n$second = $builder->column('region')->build();\necho json_encode([$emptyRejected, $first, $second]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Missing columns error",
+      "reasoning": "Reject an export specification that has no selected columns. Build with a file format but no columns. Check the required options at `build()`. Verify finalized output survives changes to later builder calls.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfinal readonly class ExportSpec\n{\n    public function __construct(public string $format, public array $columns) {}\n}\nfinal class SpecBuilder\n{\n    private array $columns = [];\n    public function column(string $value): self { $this->columns[] = $value; return $this; }\n    public function build(): ExportSpec\n    {\n        return new ExportSpec('csv', $this->columns);\n    }\n}\n$builder = new SpecBuilder();\n$emptyRejected = false;\ntry { $builder->build(); } catch (DomainException) { $emptyRejected = true; }\n$first = $builder->column('name')->build();\n$second = $builder->column('region')->build();\necho json_encode([$emptyRejected, $first, $second]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Missing columns error', $emptyRejected);\ncheckCase('Single selected field creates valid spec', $first->columns === [\"name\"]);\ncheckCase('Earlier completed spec stays stable', $second->columns === [\"name\", \"region\"] && $first->columns === [\"name\"]);\ncheckCase('Default format was preserved', $first->format === \"csv\");"
+    }
+  },
+  "v:01M936J0C50CXV5W79XAVTR92Q": {
+    "mode": "code",
+    "prompt": "Reject an export specification that has no selected columns.\nEdit the implementation of build() without changing its public inputs. Check these cases before submitting — Missing columns error · Default format was preserved.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M940525VJQQ8309ZD60TD61W": {
+    "mode": "written",
+    "prompt": "An export builder has a file name but zero columns. What must build() produce?\nList the intermediate state, the point of validation and what callers receive after construction."
+  },
+  "v:01M99N10V9BZK21S2BWQ1EEZKF": {
+    "mode": "written",
+    "prompt": "Design a builder contract and checks for this report.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "l:01M7RMFKK7V0DDV6VK0G22P39Z": {
+    "mode": "written",
+    "prompt": "How do you keep columns from one report build out of another?\nList the intermediate state, the point of validation and what callers receive after construction."
+  },
+  "v:01M8WB6EX8ACDRA63VKFX39H5X": {
+    "mode": "written",
+    "prompt": "State which properties to copy or share and why.\nSeparate reusable template data from state that must be independent in each copy."
+  },
+  "v:01M8WB6EXET6XVHGRGYPTGFMKP": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Original selection stays unchanged\n• First clone can be edited independently\n• Second clone owns its own changes\n• Clones preserve format\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfinal class ColumnList\n{\n    public function __construct(public array $names) {}\n}\nfinal class Preset\n{\n    public function __construct(public string $format, public ColumnList $columns) {}\n    public function __clone() {}\n}\n$base = new Preset('csv', new ColumnList(['id']));\n$first = clone $base;\n$second = clone $base;\n$first->columns->names[] = 'name';\n$second->columns->names[] = 'date';\necho json_encode([$base, $first, $second]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Original selection stays unchanged\n• First clone can be edited independently\n• Second clone owns its own changes",
+      "reasoning": "Clone a report preset without editing its original column selection. Clone a preset that owns a mutable column list. Implement `__clone()` to copy that owned object. Verify separately configured clones stay independent.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfinal class ColumnList\n{\n    public function __construct(public array $names) {}\n}\nfinal class Preset\n{\n    public function __construct(public string $format, public ColumnList $columns) {}\n    public function __clone() {}\n}\n$base = new Preset('csv', new ColumnList(['id']));\n$first = clone $base;\n$second = clone $base;\n$first->columns->names[] = 'name';\n$second->columns->names[] = 'date';\necho json_encode([$base, $first, $second]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Original selection stays unchanged', $base->columns->names === [\"id\"]);\ncheckCase('First clone can be edited independently', $first->columns->names === [\"id\", \"name\"]);\ncheckCase('Second clone owns its own changes', $second->columns->names === [\"id\", \"date\"]);\ncheckCase('Clones preserve format', $first->format === \"csv\" && $second->format === \"csv\");"
+    }
+  },
+  "v:01M936J0CJR2WNZM7ENCPEBR8J": {
+    "mode": "code",
+    "prompt": "Clone a report preset without editing its original column selection.\nEdit the implementation of __clone() without changing its public inputs. Check these cases before submitting — Original selection stays unchanged · Clones preserve format.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M940526JAV54964S5WXZ68B8": {
+    "mode": "written",
+    "prompt": "A clone adds total to its column selection. What two selections should a test assert if the original had only id?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "l:01M7RMFKKKHZT2HGFRACD3BZSW": {
+    "mode": "written",
+    "prompt": "Why did editing a cloned report's columns also change the accepted preset?\nSeparate reusable template data from state that must be independent in each copy."
+  },
+  "v:01M8WB6EYDRKJEP2CYDVYBGB8Q": {
+    "mode": "written",
+    "prompt": "Give one suitable shared object and one value that cannot live in it.\nIdentify the lifetime of shared state and what a later request or test could observe."
+  },
+  "v:01M8WB6EYK15C433S53VAZM3TR": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• First job formats correctly\n• Second job receives its own context\n• Other events keep the requested job ID\n• Instance remains shared in this process\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfinal class Formatter\n{\n    private static ?self $instance = null;\n    private ?string $firstJob = null;\n    private function __construct() {}\n    public static function instance(): self { return self::$instance ??= new self(); }\n    public function format(string $job, string $event): string\n    {\n        return ($this->firstJob ??= $job).':'.$event;\n    }\n}\n$formatter = Formatter::instance();\n$one = $formatter->format('J1', 'start');\n$two = Formatter::instance()->format('J2', 'done');\necho $one, ' / ', $two, PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Second job receives its own context\n• Other events keep the requested job ID",
+      "reasoning": "Keep two jobs’ operation IDs independent while sharing a formatter. Use the service for one job then immediately for another. Remove the cached first-job identity from its formatting logic. Verify a third call and repeated access still work as stated.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfinal class Formatter\n{\n    private static ?self $instance = null;\n    private ?string $firstJob = null;\n    private function __construct() {}\n    public static function instance(): self { return self::$instance ??= new self(); }\n    public function format(string $job, string $event): string\n    {\n        return ($this->firstJob ??= $job).':'.$event;\n    }\n}\n$formatter = Formatter::instance();\n$one = $formatter->format('J1', 'start');\n$two = Formatter::instance()->format('J2', 'done');\necho $one, ' / ', $two, PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('First job formats correctly', $one === \"J1:start\");\ncheckCase('Second job receives its own context', $two === \"J2:done\");\ncheckCase('Other events keep the requested job ID', $formatter->format(\"J3\", \"retry\") === \"J3:retry\");\ncheckCase('Instance remains shared in this process', Formatter::instance() === $formatter);"
+    }
+  },
+  "v:01M936J0CZ1G948K7Y1CB78VNE": {
+    "mode": "code",
+    "prompt": "Keep two jobs’ operation IDs independent while sharing a formatter.\nEdit the implementation of format() without changing its public inputs. Check these cases before submitting — First job formats correctly · Instance remains shared in this process.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M940527C9KE2TNYZEFSDJCRW": {
+    "mode": "written",
+    "prompt": "Jobs A and B share a formatter. What operation IDs should their logs contain across two sequential runs in one worker?\nIdentify the lifetime of shared state and what a later request or test could observe."
+  },
+  "l:01M7RMFKM2D4WAYP2M93ZABFYX": {
+    "mode": "written",
+    "prompt": "Can a shared formatter retain the ID of the first job it formats?\nIdentify the lifetime of shared state and what a later request or test could observe."
+  },
+  "v:01M8WBCB55MPG3G3XY7Y2W3S87": {
+    "mode": "written",
+    "prompt": "Design both adapters and the common source contract.\nCompare the external input with the operation and outcome expected by the internal caller."
+  },
+  "v:01M8WBCB59MV219EW8HYJBK0TA": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Minor units preserved\n• Currency mapped\n• Zero stays a valid value\n• Non-round values are exact\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\ninterface QuoteSource { public function quote(): array; }\nfinal class Carrier\n{\n    public function __construct(private int $cents) {}\n    public function estimate(): array { return ['price_cents' => $this->cents, 'iso' => 'EUR']; }\n}\nfinal class CarrierAdapter implements QuoteSource\n{\n    public function __construct(private Carrier $carrier) {}\n    public function quote(): array\n    {\n        $vendor = $this->carrier->estimate();\n        return ['amount' => intdiv($vendor['price_cents'], 100), 'currency' => $vendor['iso']];\n    }\n}\n$quote = (new CarrierAdapter(new Carrier(1299)))->quote();\necho json_encode($quote), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Minor units preserved\n• Non-round values are exact",
+      "reasoning": "Adapt a carrier’s integer cents to the internal money contract. Run the existing adapter for 1,299 cents. Keep the amount in cents when mapping the vendor result. Preserve currency and zero without changing the caller.",
+      "code": "<?php\ndeclare(strict_types=1);\n\ninterface QuoteSource { public function quote(): array; }\nfinal class Carrier\n{\n    public function __construct(private int $cents) {}\n    public function estimate(): array { return ['price_cents' => $this->cents, 'iso' => 'EUR']; }\n}\nfinal class CarrierAdapter implements QuoteSource\n{\n    public function __construct(private Carrier $carrier) {}\n    public function quote(): array\n    {\n        $vendor = $this->carrier->estimate();\n        return ['amount' => intdiv($vendor['price_cents'], 100), 'currency' => $vendor['iso']];\n    }\n}\n$quote = (new CarrierAdapter(new Carrier(1299)))->quote();\necho json_encode($quote), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Minor units preserved', $quote[\"amount\"] === 1299);\ncheckCase('Currency mapped', $quote[\"currency\"] === \"EUR\");\ncheckCase('Zero stays a valid value', (new CarrierAdapter(new Carrier(0)))->quote()[\"amount\"] === 0);\ncheckCase('Non-round values are exact', (new CarrierAdapter(new Carrier(101)))->quote()[\"amount\"] === 101);"
+    }
+  },
+  "v:01M936J0DD49CVCBHX0EXGYVY0": {
+    "mode": "code",
+    "prompt": "Adapt a carrier’s integer cents to the internal money contract.\nEdit the implementation of quote() without changing its public inputs. Check these cases before submitting — Minor units preserved · Non-round values are exact.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9405285SV0YW1EWY8QKM4WD": {
+    "mode": "written",
+    "prompt": "A designated USD carrier returns 1299 cents. What amount and currency should its adapter return?\nCompare the external input with the operation and outcome expected by the internal caller."
+  },
+  "v:01M99N10WDN9ETC5GWS3V7NYDY": {
+    "mode": "written",
+    "prompt": "Review the integration contract and specify how the adapter should handle the sample responses.\nCompare the external input with the operation and outcome expected by the internal caller."
+  },
+  "l:01M7RMFKMMWRMMY0DSH2NVJTG5": {
+    "mode": "written",
+    "prompt": "What prevents a provider's EUR quote from being treated as USD?\nCompare the external input with the operation and outcome expected by the internal caller."
+  },
+  "v:01M8WBCB5RJDCFJQH3HWVXK5GV": {
+    "mode": "written",
+    "prompt": "Name both variation axes and their interface.\nIdentify both dimensions of variation and show how a new combination is assembled."
+  },
+  "v:01M8WBCB5WGQZ83S314JQDTETS": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Scheduled supports remote\n• Manual supports remote\n• Manual supports local\n• Scheduled supports local\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\ninterface ReportStore { public function save(string $data): string; }\nfinal class LocalStore implements ReportStore\n{\n    public function save(string $data): string { return 'local:'.$data; }\n}\nfinal class RemoteStore implements ReportStore\n{\n    public function save(string $data): string { return 'remote:'.$data; }\n}\nabstract class Report\n{\n    public function __construct(private ReportStore $store) {}\n    abstract protected function kind(): string;\n    public function publish(): string { return (new LocalStore())->save($this->kind()); }\n}\nfinal class ScheduledReport extends Report\n{\n    protected function kind(): string { return 'scheduled'; }\n}\nfinal class ManualReport extends Report\n{\n    protected function kind(): string { return 'manual'; }\n}\necho (new ScheduledReport(new RemoteStore()))->publish(), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Scheduled supports remote\n• Manual supports remote",
+      "reasoning": "Use the chosen storage implementation from multiple report variants. Run the scheduled report with an injected remote store. Dispatch to the supplied store rather than constructing a local one in the abstraction. Verify both report variants work with independent stores.",
+      "code": "<?php\ndeclare(strict_types=1);\n\ninterface ReportStore { public function save(string $data): string; }\nfinal class LocalStore implements ReportStore\n{\n    public function save(string $data): string { return 'local:'.$data; }\n}\nfinal class RemoteStore implements ReportStore\n{\n    public function save(string $data): string { return 'remote:'.$data; }\n}\nabstract class Report\n{\n    public function __construct(private ReportStore $store) {}\n    abstract protected function kind(): string;\n    public function publish(): string { return (new LocalStore())->save($this->kind()); }\n}\nfinal class ScheduledReport extends Report\n{\n    protected function kind(): string { return 'scheduled'; }\n}\nfinal class ManualReport extends Report\n{\n    protected function kind(): string { return 'manual'; }\n}\necho (new ScheduledReport(new RemoteStore()))->publish(), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Scheduled supports remote', (new ScheduledReport(new RemoteStore()))->publish() === \"remote:scheduled\");\ncheckCase('Manual supports remote', (new ManualReport(new RemoteStore()))->publish() === \"remote:manual\");\ncheckCase('Manual supports local', (new ManualReport(new LocalStore()))->publish() === \"local:manual\");\ncheckCase('Scheduled supports local', (new ScheduledReport(new LocalStore()))->publish() === \"local:scheduled\");"
+    }
+  },
+  "v:01M936J0DVNHQ9APJGXSNWHGNN": {
+    "mode": "code",
+    "prompt": "Use the chosen storage implementation from multiple report variants.\nEdit the implementation of publish() without changing its public inputs. Check these cases before submitting — Scheduled supports remote · Scheduled supports local.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M940528YC3BYC371P9M8H57S": {
+    "mode": "written",
+    "prompt": "The same object storage is selected for sales and audit reports. Which component should each report use for persistence?\nIdentify both dimensions of variation and show how a new combination is assembled."
+  },
+  "l:01M7RMFKN0F2Y7J5565MSB9VCS": {
+    "mode": "written",
+    "prompt": "Why can scheduled and manual reports both publish through either store without four report subclasses?\nIdentify both dimensions of variation and show how a new combination is assembled."
+  },
+  "v:01M8WBCB6AQ0J0AHTDHEF5WBTE": {
+    "mode": "written",
+    "prompt": "Sketch both node types and their common behavior.\nTrace the same operation through a leaf and a nested group. State how results are combined."
+  },
+  "v:01M8WBCB6EYZ1QM9YBAQNEXTW8": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Nested group contributes\n• Empty group contributes zero\n• Leaf can be used alone\n• Independent repeated items both count\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\ninterface Cost { public function total(): int; }\nfinal readonly class Item implements Cost\n{\n    public function __construct(private int $value) {}\n    public function total(): int { return $this->value; }\n}\nfinal readonly class Bundle implements Cost\n{\n    public function __construct(private array $children) {}\n    public function total(): int\n    {\n        $total = 0;\n        foreach ($this->children as $child) {\n            if ($child instanceof Item) { $total += $child->total(); }\n        }\n        return $total;\n    }\n}\n$nested = new Bundle([new Item(2), new Bundle([new Item(3), new Item(4)])]);\necho $nested->total(), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Nested group contributes",
+      "reasoning": "Include nested bundles in a shopping total. Run one item, then a bundle containing another bundle. Call the shared operation on all children. Check empty groups and repeated items under the fixture policy.",
+      "code": "<?php\ndeclare(strict_types=1);\n\ninterface Cost { public function total(): int; }\nfinal readonly class Item implements Cost\n{\n    public function __construct(private int $value) {}\n    public function total(): int { return $this->value; }\n}\nfinal readonly class Bundle implements Cost\n{\n    public function __construct(private array $children) {}\n    public function total(): int\n    {\n        $total = 0;\n        foreach ($this->children as $child) {\n            if ($child instanceof Item) { $total += $child->total(); }\n        }\n        return $total;\n    }\n}\n$nested = new Bundle([new Item(2), new Bundle([new Item(3), new Item(4)])]);\necho $nested->total(), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Nested group contributes', $nested->total() === 9);\ncheckCase('Empty group contributes zero', (new Bundle([]))->total() === 0);\ncheckCase('Leaf can be used alone', (new Item(17))->total() === 17);\ncheckCase('Independent repeated items both count', (new Bundle([new Item(5), new Item(5)]))->total() === 10);"
+    }
+  },
+  "v:01M936J0E8XKJ8HKZ141VWRYVE": {
+    "mode": "code",
+    "prompt": "Include nested bundles in a shopping total.\nEdit the implementation of total() without changing its public inputs. Check these cases before submitting — Nested group contributes · Independent repeated items both count.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M940529NHZ63FSKRC1MEM558": {
+    "mode": "written",
+    "prompt": "A bundle holds an item costing 100 cents and another bundle with items costing 200 and 300. What is the outer total?\nTrace the same operation through a leaf and a nested group. State how results are combined."
+  },
+  "l:01M7RMFKNDFSW4QZ03WYTHG14R": {
+    "mode": "written",
+    "prompt": "Why does an instanceof Item branch miss part of the shopping total?\nTrace the same operation through a leaf and a nested group. State how results are combined."
+  },
+  "v:01M8WBCB6YR8R6VF8QEHWW9GZ0": {
+    "mode": "written",
+    "prompt": "Explain which layer owns the original effect and which adds behavior.\nShow the order of calls on success and failure and the result visible to the wrapped caller."
+  },
+  "v:01M8WBCB70D4BKZWS9VYZ1EVV9": {
+    "mode": "code",
+    "prompt": "Write a PHP regression test for timing outside attribution. For success and failure, verify one generator call, the order of entry and exit, and the original outcome. The fixture returns [trace, result] and records cleanup even after failure.",
+    "language": "php",
+    "starter": "// exercise(bool $fail): [list<string>, 'error'|'report']\n// Events: generate, credit.in, credit.out, timing.in, timing.out",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nforeach ([false, true] as $fail) {\n    [$trace, $result] = exercise($fail);\n    assert($trace === ['timing.in','credit.in','generate','credit.out','timing.out']);\n    assert($result === ($fail ? 'error' : 'report'));\n}",
+      "direct": "Compose them in the approved order, run a successful and failed generation, and assert ordered metadata and one underlying call per invocation.",
+      "commonMistake": null
+    }
+  },
+  "v:01M936J0EP32T7SV7QB5AW8DPQ": {
+    "mode": "code",
+    "prompt": "Add a label without replacing the underlying sender result.\nEdit the implementation of send() without changing its public inputs. Check these cases before submitting — Wrapped success remains visible · Each has exactly one wrapped effect.",
+    "language": "php"
+  },
+  "v:01M94052AFYJSVNB06M6GPRS63": {
+    "mode": "written",
+    "prompt": "The decorated sender returns message ID m42 and the decorator adds a trace label. Which ID should the caller receive?\nShow the order of calls on success and failure and the result visible to the wrapped caller."
+  },
+  "v:01M99N10XQ8DNDK390KHQ4T8FS": {
+    "mode": "mixed",
+    "prompt": "Implement a FileStore decorator. Time and count each read once through $metrics->record($elapsedNs). Preserve the file content or original exception, even if recording fails. Explain your failure policy.",
+    "language": "php",
+    "starter": "final class TimedStore implements FileStore {\n    public function __construct(private FileStore $inner, private Metrics $metrics) {}\n    public function read(string $path): string { }\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nfinal class TimedStore implements FileStore {\n    public function __construct(private FileStore $inner, private Metrics $metrics) {}\n    public function read(string $path): string {\n        $start = hrtime(true);\n        try {\n            return $this->inner->read($path);\n        } finally {\n            try { $this->metrics->record(hrtime(true) - $start); }\n            catch (Throwable $error) { error_log($error->getMessage()); }\n        }\n    }\n}",
+      "direct": "Implement FileStore, call the wrapped read once, and preserve results and NotFound. Record timing even on failure and define how failure in metrics recording is handled. Test successful and missing reads, exact delegation counts, and the intended result when the metrics sink is unavailable.",
+      "commonMistake": null
+    }
+  },
+  "l:01M7RMFKNSECSB2M3M3VDW38ST": {
+    "mode": "written",
+    "prompt": "How can recording change a sender's behavior by accident?\nShow the order of calls on success and failure and the result visible to the wrapped caller."
+  },
+  "v:01M8WBCB7HRV07182J68G9T43Z": {
+    "mode": "mixed",
+    "prompt": "Implement PreviewFacade::createPreview using the supplied validator, renderer and storage service. Preserve exceptions and never persist a failed preview. Explain which operations run after a validation failure.",
+    "language": "php",
+    "starter": "// validate(file) returns approved input or throws.\n// render(input) returns a preview. store(preview) returns an ID.\nfinal class PreviewFacade {\n    public function createPreview(string $file): string { }\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nfinal class PreviewFacade {\n    public function __construct(\n        private Validator $validator,\n        private Renderer $renderer,\n        private Storage $storage,\n    ) {}\n    public function createPreview(string $file): string {\n        $approved = $this->validator->validate($file);\n        $preview = $this->renderer->render($approved);\n        return $this->storage->store($preview);\n    }\n}",
+      "direct": "Expose createPreview with an explicit result. Internally validate, render, and persist the authorized output in the chosen order. Keep each subsystem responsibility in its own component.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8WBCB7M9DQK2FH67VPZ162B": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Invalid draft is rejected\n• Valid draft publishes\n• Only authorized valid input reaches publisher\n• An empty string remains rejected on repeat\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\ninterface Validator { public function accepts(string $name): bool; }\nfinal class NameValidator implements Validator\n{\n    public function accepts(string $name): bool { return trim($name) !== ''; }\n}\nfinal class Publisher\n{\n    public array $published = [];\n    public function publish(string $name): string { $this->published[] = $name; return 'published'; }\n}\nfinal readonly class ReportFacade\n{\n    public function __construct(private Validator $validator, private Publisher $publisher) {}\n    public function release(string $name): string\n    {\n        $this->validator->accepts($name);\n        return $this->publisher->publish($name);\n    }\n}\n$publisher = new Publisher();\n$facade = new ReportFacade(new NameValidator(), $publisher);\n$rejected = $facade->release(' ');\n$approved = $facade->release('Ops');\necho json_encode([$rejected, $approved, $publisher->published]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Invalid draft is rejected\n• Only authorized valid input reaches publisher\n• An empty string remains rejected on repeat",
+      "reasoning": "Keep the publication step behind the successful validation boundary. Run the facade with a valid report name and an empty name. Return on invalid input before calling the publisher. Verify ordering and the exact visible result.",
+      "code": "<?php\ndeclare(strict_types=1);\n\ninterface Validator { public function accepts(string $name): bool; }\nfinal class NameValidator implements Validator\n{\n    public function accepts(string $name): bool { return trim($name) !== ''; }\n}\nfinal class Publisher\n{\n    public array $published = [];\n    public function publish(string $name): string { $this->published[] = $name; return 'published'; }\n}\nfinal readonly class ReportFacade\n{\n    public function __construct(private Validator $validator, private Publisher $publisher) {}\n    public function release(string $name): string\n    {\n        $this->validator->accepts($name);\n        return $this->publisher->publish($name);\n    }\n}\n$publisher = new Publisher();\n$facade = new ReportFacade(new NameValidator(), $publisher);\n$rejected = $facade->release(' ');\n$approved = $facade->release('Ops');\necho json_encode([$rejected, $approved, $publisher->published]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Invalid draft is rejected', $rejected === \"rejected\");\ncheckCase('Valid draft publishes', $approved === \"published\");\ncheckCase('Only authorized valid input reaches publisher', $publisher->published === [\"Ops\"]);\ncheckCase('An empty string remains rejected on repeat', $facade->release(\"\") === \"rejected\" && count($publisher->published) === 1);"
+    }
+  },
+  "v:01M936J0F4MPRXE1Q5XKTRT36P": {
+    "mode": "code",
+    "prompt": "Keep the publication step behind the successful validation boundary.\nEdit the implementation of release() without changing its public inputs. Check these cases before submitting — Invalid draft is rejected · An empty string remains rejected on repeat.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M94052BCPG9Y1AVVS7MDTG6W": {
+    "mode": "written",
+    "prompt": "A report fails validation. How many calls should a publisher spy receive through the facade?\nSeparate coordination exposed to callers from the responsibilities retained by each subsystem."
+  },
+  "v:01M99N10Z2PAARX6N3ESJ2M9CP": {
+    "mode": "written",
+    "prompt": "Define the facade operations and failure outcomes for this subsystem.\nSeparate coordination exposed to callers from the responsibilities retained by each subsystem."
+  },
+  "l:01M7RMFKP52T8HJMTH4CDJG5VB": {
+    "mode": "written",
+    "prompt": "Why keep validation and storage explicit behind the facade?\nSeparate coordination exposed to callers from the responsibilities retained by each subsystem."
+  },
+  "v:01M8WBCB842E0A56G11JMW56R1": {
+    "mode": "written",
+    "prompt": "Define intrinsic and extrinsic fields for the marker use case.\nList the fields that define shareable state and those supplied separately for each occurrence."
+  },
+  "v:01M8WBCB878TEXFT1QYFTSTPAZ": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Different widths do not collide\n• Equivalent definition reuses that instance\n• Original thin style stays valid\n• A new color remains distinct\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfinal readonly class Style\n{\n    public function __construct(public string $color, public int $width) {}\n}\nfinal class Styles\n{\n    private array $pool = [];\n    public function for(string $color, int $width): Style\n    {\n        $key = $color;\n        return $this->pool[$key] ??= new Style($color, $width);\n    }\n}\n$styles = new Styles();\n$thin = $styles->for('red', 1);\n$thick = $styles->for('red', 3);\n$same = $styles->for('red', 1);\necho json_encode([$thin, $thick, $same]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Different widths do not collide",
+      "reasoning": "Share repeated marker styles without conflating distinct line widths. Create three marker styles with repeated and different widths. Include width in the immutable style identity. Verify equal styles reuse an instance and different colors or widths do not collide.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfinal readonly class Style\n{\n    public function __construct(public string $color, public int $width) {}\n}\nfinal class Styles\n{\n    private array $pool = [];\n    public function for(string $color, int $width): Style\n    {\n        $key = $color;\n        return $this->pool[$key] ??= new Style($color, $width);\n    }\n}\n$styles = new Styles();\n$thin = $styles->for('red', 1);\n$thick = $styles->for('red', 3);\n$same = $styles->for('red', 1);\necho json_encode([$thin, $thick, $same]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Different widths do not collide', $thin !== $thick && $thick->width === 3);\ncheckCase('Equivalent definition reuses that instance', $thin === $same);\ncheckCase('Original thin style stays valid', $thin->color === \"red\" && $thin->width === 1);\ncheckCase('A new color remains distinct', $styles->for(\"blue\", 1) !== $thin);"
+    }
+  },
+  "v:01M936J0FJ3AEMDM62A5J4DFF5": {
+    "mode": "code",
+    "prompt": "Share repeated marker styles without conflating distinct line widths.\nEdit the implementation of for() without changing its public inputs. Check these cases before submitting — Different widths do not collide · A new color remains distinct.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M94052C7XX1BK7TEM511788N": {
+    "mode": "written",
+    "prompt": "Two markers share color blue but use widths 1 and 2. May they share the same immutable style instance?\nList the fields that define shareable state and those supplied separately for each occurrence."
+  },
+  "l:01M7RMFKPHP12MX9C9MVBPMKRK": {
+    "mode": "written",
+    "prompt": "Why should line width be part of the cache key when two markers have the same color?\nList the fields that define shareable state and those supplied separately for each occurrence."
+  },
+  "v:01M8WBCB8NMJJWC45SDTFHKGB1": {
+    "mode": "written",
+    "prompt": "Describe deferred creation and what remains observable to clients.\nIdentify what the caller observes before the underlying resource is accessed and on a later access."
+  },
+  "v:01M8WBCB8RM5YS3DCQCN3125V6": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Creation was deferred\n• First call returns requested item\n• One instance was constructed\n• Second call asks the real object for its own item\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\ninterface ReportReader { public function load(int $id): string; }\nfinal class RealReader implements ReportReader\n{\n    public function load(int $id): string { return 'report-'.$id; }\n}\nfinal class LazyReader implements ReportReader\n{\n    private ?ReportReader $target = null;\n    public function __construct(private Closure $create)\n    {\n        $this->target = ($this->create)();\n    }\n    public function load(int $id): string\n    {\n        return $this->target->load($id);\n    }\n}\n$created = 0;\n$reader = new LazyReader(function () use (&$created) { $created++; return new RealReader(); });\n$beforeLoad = $created;\n$first = $reader->load(4);\n$second = $reader->load(9);\necho json_encode([$beforeLoad, $created, $first, $second]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Creation was deferred",
+      "reasoning": "Delay report storage initialization and share it across repeated loads. Construct the proxy and inspect how many underlying stores exist. Move construction from the proxy constructor into the first `load()` call. Verify later loads use the same instance and still return their expected data.",
+      "code": "<?php\ndeclare(strict_types=1);\n\ninterface ReportReader { public function load(int $id): string; }\nfinal class RealReader implements ReportReader\n{\n    public function load(int $id): string { return 'report-'.$id; }\n}\nfinal class LazyReader implements ReportReader\n{\n    private ?ReportReader $target = null;\n    public function __construct(private Closure $create)\n    {\n        $this->target = ($this->create)();\n    }\n    public function load(int $id): string\n    {\n        return $this->target->load($id);\n    }\n}\n$created = 0;\n$reader = new LazyReader(function () use (&$created) { $created++; return new RealReader(); });\n$beforeLoad = $created;\n$first = $reader->load(4);\n$second = $reader->load(9);\necho json_encode([$beforeLoad, $created, $first, $second]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Creation was deferred', $beforeLoad === 0);\ncheckCase('First call returns requested item', $first === \"report-4\");\ncheckCase('One instance was constructed', $created === 1);\ncheckCase('Second call asks the real object for its own item', $second === \"report-9\");"
+    }
+  },
+  "v:01M936J0G1E2YFGRARY7A9JJ8C": {
+    "mode": "code",
+    "prompt": "Delay report storage initialization and share it across repeated loads.\nEdit the implementation of load() without changing its public inputs. Check these cases before submitting — Creation was deferred · Second call asks the real object for its own item.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M94052D0VPP4B894GRCWWQWB": {
+    "mode": "written",
+    "prompt": "A proxy is created, then load() is called twice. How many underlying connection constructions should the test observe before and after the calls?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M99N1106ZBM45P27ZMF45YQF": {
+    "mode": "written",
+    "prompt": "Design the initialization and access policy for this proxy.\nIdentify what the caller observes before the underlying resource is accessed and on a later access."
+  },
+  "l:01M7RMFKPYE5PH9EMN7MWTT9BE": {
+    "mode": "written",
+    "prompt": "When can a lazy proxy create its underlying report client?\nIdentify what the caller observes before the underlying resource is accessed and on a later access."
+  },
+  "v:01M8WBMBTNXRNASS31TWXFD09Z": {
+    "mode": "written",
+    "prompt": "Describe handler order, forwarding, and no-match behavior.\nList the handlers in order and identify the condition that stops further processing."
+  },
+  "v:01M8WBMBTS0YQ6B1VS1W66DTVG": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Higher priority handler wins\n• Ordinary bill uses fallback handler\n• No match is explicit\n• Empty chain is safe\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction routeTicket(array $request, array $handlers): ?string\n{\n    $selected = null;\n    foreach ($handlers as $handler) {\n        $answer = $handler($request);\n        if ($answer !== null) { $selected = $answer; }\n    }\n    return $selected;\n}\n$handlers = [\n    fn ($r) => $r['vip'] ? 'vip' : null,\n    fn ($r) => $r['category'] === 'billing' ? 'billing' : null,\n];\necho routeTicket(['vip' => true, 'category' => 'billing'], $handlers), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Higher priority handler wins",
+      "reasoning": "Give the first matching support handler responsibility for a request. Run a VIP billing request that matches two handlers. Return when the first handler accepts responsibility. Verify fallback and the unmatched outcome.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction routeTicket(array $request, array $handlers): ?string\n{\n    $selected = null;\n    foreach ($handlers as $handler) {\n        $answer = $handler($request);\n        if ($answer !== null) { $selected = $answer; }\n    }\n    return $selected;\n}\n$handlers = [\n    fn ($r) => $r['vip'] ? 'vip' : null,\n    fn ($r) => $r['category'] === 'billing' ? 'billing' : null,\n];\necho routeTicket(['vip' => true, 'category' => 'billing'], $handlers), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Higher priority handler wins', routeTicket([\"vip\" => true, \"category\" => \"billing\"], $handlers) === \"vip\");\ncheckCase('Ordinary bill uses fallback handler', routeTicket([\"vip\" => false, \"category\" => \"billing\"], $handlers) === \"billing\");\ncheckCase('No match is explicit', routeTicket([\"vip\" => false, \"category\" => \"other\"], $handlers) === null);\ncheckCase('Empty chain is safe', routeTicket([], []) === null);"
+    }
+  },
+  "v:01M936J0GEZMYZ1KEFQ7H7N48E": {
+    "mode": "code",
+    "prompt": "Give the first matching support handler responsibility for a request.\nEdit the implementation of routeTicket() without changing its public inputs. Check these cases before submitting — Higher priority handler wins · Empty chain is safe.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M94052DQR5YBB450QYX0YCNW": {
+    "mode": "written",
+    "prompt": "Billing and general support both accept a billing request, and billing is first. Which handler should run?\nList the handlers in order and identify the condition that stops further processing."
+  },
+  "v:01M99N111JXX23HJAV9M3P5E9A": {
+    "mode": "written",
+    "prompt": "Define the ordering and test for this API request chain.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "l:01M7RMFKQB67P6PKF7HJ7KJAGD": {
+    "mode": "written",
+    "prompt": "What happens when both a billing handler and a general handler accept a ticket?\nList the handlers in order and identify the condition that stops further processing."
+  },
+  "v:01M8WBMBV75DBWEE1MYP3A7M14": {
+    "mode": "written",
+    "prompt": "Name the invoker, command, and receiver responsibilities.\nName the stored request, its receiver and the result of handling it more than once."
+  },
+  "v:01M8WBMBVB2QJ2NSSBX58142KB": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Publish command executed\n• Preview command executed\n• Each operation preserves its own target\n• Replay is deterministic in this no-side-effect model\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\ninterface ReportCommand { public function execute(): string; }\nfinal readonly class PublishReport implements ReportCommand\n{\n    public function __construct(private int $id) {}\n    public function execute(): string { return 'published:'.$this->id; }\n}\nfinal readonly class PreviewReport implements ReportCommand\n{\n    public function __construct(private int $id) {}\n    public function execute(): string { return 'preview:'.$this->id; }\n}\nfunction invoke(ReportCommand $command): string\n{\n    return (new PreviewReport(0))->execute();\n}\necho invoke(new PublishReport(17)), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Publish command executed\n• Preview command executed\n• Each operation preserves its own target\n• Replay is deterministic in this no-side-effect model",
+      "reasoning": "Dispatch the command provided by the caller instead of always running preview. Queue or invoke two different command objects. Delegate from the invoker to the supplied command. Verify both commands use their own report identity.",
+      "code": "<?php\ndeclare(strict_types=1);\n\ninterface ReportCommand { public function execute(): string; }\nfinal readonly class PublishReport implements ReportCommand\n{\n    public function __construct(private int $id) {}\n    public function execute(): string { return 'published:'.$this->id; }\n}\nfinal readonly class PreviewReport implements ReportCommand\n{\n    public function __construct(private int $id) {}\n    public function execute(): string { return 'preview:'.$this->id; }\n}\nfunction invoke(ReportCommand $command): string\n{\n    return (new PreviewReport(0))->execute();\n}\necho invoke(new PublishReport(17)), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Publish command executed', invoke(new PublishReport(17)) === \"published:17\");\ncheckCase('Preview command executed', invoke(new PreviewReport(19)) === \"preview:19\");\ncheckCase('Each operation preserves its own target', invoke(new PublishReport(81)) === \"published:81\");\ncheckCase('Replay is deterministic in this no-side-effect model', invoke(new PreviewReport(22)) === invoke(new PreviewReport(22)) && invoke(new PreviewReport(22)) === \"preview:22\");"
+    }
+  },
+  "v:01M936J0GWEFTYX05G96Q8QF0V": {
+    "mode": "code",
+    "prompt": "Dispatch the command provided by the caller instead of always running preview.\nEdit the implementation of invoke() without changing its public inputs. Check these cases before submitting — Publish command executed · Replay is deterministic in this no-side-effect model.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M94052EF7X8K85WB4VY5AQ4Z": {
+    "mode": "written",
+    "prompt": "The caller passes PublishReport and both preview and publish exist. Which external action should the spy record?\nName the stored request, its receiver and the result of handling it more than once."
+  },
+  "v:01M99N112PVW8SXG0WRJQ2KMSG": {
+    "mode": "written",
+    "prompt": "Explain the command API, handler checks, and a retry test.\nSpecify the initial state, what is repeated and which stored results or side effects you count after each attempt."
+  },
+  "l:01M7RMFKQR7VM299SE1BSYA4XP": {
+    "mode": "written",
+    "prompt": "What should a queued cancellation retain to survive a worker restart?\nName the stored request, its receiver and the result of handling it more than once."
+  },
+  "v:01M8WBMBVSVVC1Q6BJ7E8X8TFD": {
+    "mode": "written",
+    "prompt": "Describe what owns grammar parsing and evaluation semantics.\nShow how the input values affect each expression and how the intermediate results combine."
+  },
+  "v:01M8WBMBVVWQP0DZPZ0MG8FVA6": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Both true accepted\n• Left alone rejected\n• Right alone rejected\n• Both false rejected\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\ninterface Expression { public function test(array $record): bool; }\nfinal readonly class Flag implements Expression\n{\n    public function __construct(private string $key) {}\n    public function test(array $record): bool { return $record[$this->key] === true; }\n}\nfinal readonly class Both implements Expression\n{\n    public function __construct(private Expression $left, private Expression $right) {}\n    public function test(array $record): bool\n    {\n        return $this->left->test($record) || $this->right->test($record);\n    }\n}\n$rule = new Both(new Flag('qualified'), new Flag('member'));\necho json_encode($rule->test(['qualified' => true, 'member' => false])), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Left alone rejected\n• Right alone rejected",
+      "reasoning": "Fix an AND expression whose children were combined as OR. Run an order whose value passes but membership fails. Apply conjunction semantics to both evaluated subexpressions. Verify all four Boolean input cases.",
+      "code": "<?php\ndeclare(strict_types=1);\n\ninterface Expression { public function test(array $record): bool; }\nfinal readonly class Flag implements Expression\n{\n    public function __construct(private string $key) {}\n    public function test(array $record): bool { return $record[$this->key] === true; }\n}\nfinal readonly class Both implements Expression\n{\n    public function __construct(private Expression $left, private Expression $right) {}\n    public function test(array $record): bool\n    {\n        return $this->left->test($record) || $this->right->test($record);\n    }\n}\n$rule = new Both(new Flag('qualified'), new Flag('member'));\necho json_encode($rule->test(['qualified' => true, 'member' => false])), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Both true accepted', $rule->test([\"qualified\" => true, \"member\" => true]));\ncheckCase('Left alone rejected', !$rule->test([\"qualified\" => true, \"member\" => false]));\ncheckCase('Right alone rejected', !$rule->test([\"qualified\" => false, \"member\" => true]));\ncheckCase('Both false rejected', !$rule->test([\"qualified\" => false, \"member\" => false]));"
+    }
+  },
+  "v:01M936J0HB85SECVRMMAAP4VFR": {
+    "mode": "code",
+    "prompt": "Fix an AND expression whose children were combined as OR.\nEdit the implementation of test() without changing its public inputs. Check these cases before submitting — Both true accepted · Both false rejected.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M94052F82WEJCS5EJNKM1QYN": {
+    "mode": "written",
+    "prompt": "An AND expression evaluates true on the left and false on the right. What result exposes a mistaken OR?\nShow how the input values affect each expression and how the intermediate results combine."
+  },
+  "l:01M7RMFKRFV4VM3HXS052J9HNM": {
+    "mode": "written",
+    "prompt": "What should a rule return when qualified is true and member is false?\nShow how the input values affect each expression and how the intermediate results combine."
+  },
+  "v:01M8WBMBWCZHSD3AN2VJ3JNBWJ": {
+    "mode": "written",
+    "prompt": "Explain the boundary between the collection and iterator.\nTrace two independent traversals and state which object owns the current position."
+  },
+  "v:01M8WBMBWFZXA0ASE2VDKMMKZZ": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Original cursor progresses\n• Independent cursor begins at A\n• Fresh cursor identity per call\n• Repeated full traversal preserves contents\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfinal class ReportRows implements IteratorAggregate\n{\n    private ArrayIterator $cursor;\n    public function __construct(private array $rows) { $this->cursor = new ArrayIterator($rows); }\n    public function getIterator(): Traversable { return $this->cursor; }\n}\n$reports = new ReportRows(['A', 'B', 'C']);\n$first = $reports->getIterator();\n$first->next();\n$second = $reports->getIterator();\necho json_encode([$first->current(), $second->current()]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Independent cursor begins at A\n• Fresh cursor identity per call",
+      "reasoning": "Make two traversals of a report collection independent. Obtain one iterator and advance it once. Ask the collection for a fresh iterator each time. Verify a new cursor starts at the first row and full repeated traversals match.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfinal class ReportRows implements IteratorAggregate\n{\n    private ArrayIterator $cursor;\n    public function __construct(private array $rows) { $this->cursor = new ArrayIterator($rows); }\n    public function getIterator(): Traversable { return $this->cursor; }\n}\n$reports = new ReportRows(['A', 'B', 'C']);\n$first = $reports->getIterator();\n$first->next();\n$second = $reports->getIterator();\necho json_encode([$first->current(), $second->current()]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Original cursor progresses', $first->current() === \"B\");\ncheckCase('Independent cursor begins at A', $second->current() === \"A\");\ncheckCase('Fresh cursor identity per call', $first !== $second);\ncheckCase('Repeated full traversal preserves contents', iterator_to_array($reports) === [\"A\", \"B\", \"C\"] && iterator_to_array($reports) === [\"A\", \"B\", \"C\"]);"
+    }
+  },
+  "v:01M936J0KEVG2MBE7G6XN84DM3": {
+    "mode": "code",
+    "prompt": "Make two traversals of a report collection independent.\nEdit the implementation of getIterator() without changing its public inputs. Check these cases before submitting — Original cursor progresses · Repeated full traversal preserves contents.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M94052G0ANVSHKCY078XBZNE": {
+    "mode": "written",
+    "prompt": "Iterator A consumes rows 1 and 2. Iterator B is newly created from the same collection. What is B's first row?\nTrace two independent traversals and state which object owns the current position."
+  },
+  "l:01M7RMFKRTNEEHEGAKTAJC20QD": {
+    "mode": "written",
+    "prompt": "Why does the second traversal start at B when both callers share the same iterator?\nTrace two independent traversals and state which object owns the current position."
+  },
+  "v:01M8WBMBWZ5FZ08A33VN2NP1C4": {
+    "mode": "written",
+    "prompt": "Describe the mediator and what remains inside each widget.\nList the events entering the coordinator and the resulting state visible to each participant."
+  },
+  "v:01M8WBMBX16XK73DCCFXQZ3QV4": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Initial empty form cannot submit\n• Terms alone cannot submit\n• Both controls allow submit\n• Removing terms disables submit\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfinal class CheckoutMediator\n{\n    private bool $selected = false;\n    private bool $accepted = false;\n    public function productChanged(bool $selected): void { $this->selected = $selected; }\n    public function termsChanged(bool $accepted): void { $this->accepted = $accepted; }\n    public function canSubmit(): bool { return $this->selected || $this->accepted; }\n}\n$form = new CheckoutMediator();\n$initial = $form->canSubmit();\n$form->termsChanged(true);\n$termsOnly = $form->canSubmit();\n$form->productChanged(true);\n$both = $form->canSubmit();\n$form->termsChanged(false);\n$productOnly = $form->canSubmit();\necho json_encode([$initial, $termsOnly, $both, $productOnly]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Terms alone cannot submit\n• Removing terms disables submit",
+      "reasoning": "Derive the form’s submit state from selected products and accepted terms together. Set terms true while no product is selected. Require both controls before allowing submission. Change each input independently and verify the same mediator updates the decision.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfinal class CheckoutMediator\n{\n    private bool $selected = false;\n    private bool $accepted = false;\n    public function productChanged(bool $selected): void { $this->selected = $selected; }\n    public function termsChanged(bool $accepted): void { $this->accepted = $accepted; }\n    public function canSubmit(): bool { return $this->selected || $this->accepted; }\n}\n$form = new CheckoutMediator();\n$initial = $form->canSubmit();\n$form->termsChanged(true);\n$termsOnly = $form->canSubmit();\n$form->productChanged(true);\n$both = $form->canSubmit();\n$form->termsChanged(false);\n$productOnly = $form->canSubmit();\necho json_encode([$initial, $termsOnly, $both, $productOnly]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Initial empty form cannot submit', !$initial);\ncheckCase('Terms alone cannot submit', !$termsOnly);\ncheckCase('Both controls allow submit', $both);\ncheckCase('Removing terms disables submit', !$productOnly);"
+    }
+  },
+  "v:01M936J0KWCD5FXWPVNJ3QZ1D2": {
+    "mode": "code",
+    "prompt": "Derive the form’s submit state from selected products and accepted terms together.\nEdit the implementation of canSubmit() without changing its public inputs. Check these cases before submitting — Initial empty form cannot submit · Removing terms disables submit.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M94052GTTZVBC0ADGPJD8E2S": {
+    "mode": "written",
+    "prompt": "A product is selected while terms remain unchecked. What submit state should the mediator compute?\nList the events entering the coordinator and the resulting state visible to each participant."
+  },
+  "l:01M7RMFKS7KFA1G118MYQMGP20": {
+    "mode": "written",
+    "prompt": "Should the product and terms controls independently enable the submit button?\nList the events entering the coordinator and the resulting state visible to each participant."
+  },
+  "v:01M8WBMBXF72265Z8HRS66TXDS": {
+    "mode": "written",
+    "prompt": "Identify originator, caretaker and snapshot for this editor.\nState what the snapshot captures, which operation restores it and what cannot be undone locally."
+  },
+  "v:01M8WBMBXJ0VFZPP11WB8CYT15": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Title is restored\n• Revision is restored\n• Later snapshot remains distinct\n• Original snapshot remains intact\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfinal readonly class DraftSnapshot\n{\n    public function __construct(public string $title, public int $revision) {}\n}\nfinal class Draft\n{\n    public function __construct(private string $title, private int $revision) {}\n    public function rename(string $title): void { $this->title = $title; $this->revision++; }\n    public function snapshot(): DraftSnapshot { return new DraftSnapshot($this->title, $this->revision); }\n    public function restore(DraftSnapshot $snapshot): void\n    {\n        $this->title = $snapshot->title;\n    }\n}\n$draft = new Draft('Plan', 1);\n$before = $draft->snapshot();\n$draft->rename('Revised');\n$after = $draft->snapshot();\n$draft->restore($before);\n$restored = $draft->snapshot();\necho json_encode($restored), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Revision is restored",
+      "reasoning": "Restore the title and revision of a draft from its saved snapshot. Capture a draft, rename it and increment its revision. Restore both captured fields. Verify another snapshot can restore a distinct saved revision.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfinal readonly class DraftSnapshot\n{\n    public function __construct(public string $title, public int $revision) {}\n}\nfinal class Draft\n{\n    public function __construct(private string $title, private int $revision) {}\n    public function rename(string $title): void { $this->title = $title; $this->revision++; }\n    public function snapshot(): DraftSnapshot { return new DraftSnapshot($this->title, $this->revision); }\n    public function restore(DraftSnapshot $snapshot): void\n    {\n        $this->title = $snapshot->title;\n    }\n}\n$draft = new Draft('Plan', 1);\n$before = $draft->snapshot();\n$draft->rename('Revised');\n$after = $draft->snapshot();\n$draft->restore($before);\n$restored = $draft->snapshot();\necho json_encode($restored), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Title is restored', $restored->title === \"Plan\");\ncheckCase('Revision is restored', $restored->revision === 1);\ncheckCase('Later snapshot remains distinct', $after->title === \"Revised\" && $after->revision === 2);\ncheckCase('Original snapshot remains intact', $before->title === \"Plan\" && $before->revision === 1);"
+    }
+  },
+  "v:01M936J0MAF83SZSFJHD2G4HTH": {
+    "mode": "code",
+    "prompt": "Restore the title and revision of a draft from its saved snapshot.\nEdit the implementation of restore() without changing its public inputs. Check these cases before submitting — Title is restored · Original snapshot remains intact.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M94052HJVR0V1D4CMQSZ91NG": {
+    "mode": "written",
+    "prompt": "The saved draft is titled May at revision 4. After changing it to June at revision 5, which values should Restore return?\nState what the snapshot captures, which operation restores it and what cannot be undone locally."
+  },
+  "l:01M7RMFKTPZ56028WD97HST5XT": {
+    "mode": "written",
+    "prompt": "Why can restoring a title alone leave the draft inconsistent?\nState what the snapshot captures, which operation restores it and what cannot be undone locally."
+  },
+  "v:01M8WBMBY09EFR8KTEGP9H8M8H": {
+    "mode": "written",
+    "prompt": "Describe when synchronous and durable observers make sense.\nIdentify the event, each subscriber’s responsibility and the effect of a failed notification."
+  },
+  "v:01M8WBMBY3M4FJ9AWW77YQ0Z18": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Both observers receive ready\n• Next event reaches both too\n• No subscribers returns no outcomes\n• One event schedules one callback per listener\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfinal class StatusUpdates\n{\n    private array $listeners = [];\n    public function subscribe(callable $listener): void { $this->listeners[] = $listener; }\n    public function publish(string $event): array\n    {\n        $observed = [];\n        foreach ($this->listeners as $listener) {\n            $observed[] = $listener($event);\n            return $observed;\n        }\n        return $observed;\n    }\n}\n$source = new StatusUpdates();\n$source->subscribe(fn ($event) => 'audit:'.$event);\n$source->subscribe(fn ($event) => 'stats:'.$event);\necho json_encode($source->publish('ready')), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Both observers receive ready\n• Next event reaches both too\n• One event schedules one callback per listener",
+      "reasoning": "Notify every registered observer once in a small publisher. Register two independent observers and emit one update. Remove the return that stops after notifying the first observer. Verify empty subscription set and multiple independent observers.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfinal class StatusUpdates\n{\n    private array $listeners = [];\n    public function subscribe(callable $listener): void { $this->listeners[] = $listener; }\n    public function publish(string $event): array\n    {\n        $observed = [];\n        foreach ($this->listeners as $listener) {\n            $observed[] = $listener($event);\n            return $observed;\n        }\n        return $observed;\n    }\n}\n$source = new StatusUpdates();\n$source->subscribe(fn ($event) => 'audit:'.$event);\n$source->subscribe(fn ($event) => 'stats:'.$event);\necho json_encode($source->publish('ready')), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Both observers receive ready', $source->publish(\"ready\") === [\"audit:ready\", \"stats:ready\"]);\ncheckCase('Next event reaches both too', $source->publish(\"changed\") === [\"audit:changed\", \"stats:changed\"]);\ncheckCase('No subscribers returns no outcomes', (new StatusUpdates())->publish(\"ready\") === []);\ncheckCase('One event schedules one callback per listener', count($source->publish(\"fresh\")) === 2);"
+    }
+  },
+  "v:01M936J0MRVFX3XH7KVZ5S9MYC": {
+    "mode": "code",
+    "prompt": "Notify every registered observer once in a small publisher.\nEdit the implementation of publish() without changing its public inputs. Check these cases before submitting — Both observers receive ready · One event schedules one callback per listener.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M94052JAHMDZJVNWMFDBVGRA": {
+    "mode": "written",
+    "prompt": "Two subscribers are registered for report completion. What calls should a test observe when the report completes once?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M99N113SH2NXBRF1E54X722C": {
+    "mode": "written",
+    "prompt": "Design the event and listener boundaries here and verify a crash and retry case.\nIdentify the event, each subscriber’s responsibility and the effect of a failed notification."
+  },
+  "l:01M7RMFKTZZ8RHXW870P00GY7X": {
+    "mode": "written",
+    "prompt": "Should a failed email listener stop the audit subscriber from seeing an issued event?\nIdentify the event, each subscriber’s responsibility and the effect of a failed notification."
+  },
+  "v:01M8WBMBYJ1GDZET0MJ0W1X0B4": {
+    "mode": "written",
+    "prompt": "Describe two state classes and their common operation.\nGive the current state, the requested transition and the result of an invalid transition."
+  },
+  "v:01M8WBMBYNZ13AM7NPBQVFT2BD": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Ready can ship\n• Delivered stays terminal\n• Terminal retry returns same result\n• Ready and delivered have distinct outcomes\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\ninterface OrderState { public function ship(): string; }\nfinal class Ready implements OrderState\n{\n    public function ship(): string { return 'shipped'; }\n}\nfinal class Delivered implements OrderState\n{\n    public function ship(): string { return 'shipped'; }\n}\nfinal readonly class Delivery\n{\n    public function __construct(private OrderState $state) {}\n    public function ship(): string { return $this->state->ship(); }\n}\necho (new Delivery(new Delivered()))->ship(), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Delivered stays terminal\n• Terminal retry returns same result\n• Ready and delivered have distinct outcomes",
+      "reasoning": "Keep a delivered order terminal when the ship action runs again. Run `ship` in ready and delivered states. Give Delivered an explicit no-op action. Verify the order context delegates to its current state.",
+      "code": "<?php\ndeclare(strict_types=1);\n\ninterface OrderState { public function ship(): string; }\nfinal class Ready implements OrderState\n{\n    public function ship(): string { return 'shipped'; }\n}\nfinal class Delivered implements OrderState\n{\n    public function ship(): string { return 'shipped'; }\n}\nfinal readonly class Delivery\n{\n    public function __construct(private OrderState $state) {}\n    public function ship(): string { return $this->state->ship(); }\n}\necho (new Delivery(new Delivered()))->ship(), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Ready can ship', (new Delivery(new Ready()))->ship() === \"shipped\");\ncheckCase('Delivered stays terminal', (new Delivery(new Delivered()))->ship() === \"delivered\");\ncheckCase('Terminal retry returns same result', (new Delivered())->ship() === \"delivered\");\ncheckCase('Ready and delivered have distinct outcomes', (new Ready())->ship() !== (new Delivered())->ship());"
+    }
+  },
+  "v:01M936J0N6NW0E9HYFFDKA4VM8": {
+    "mode": "code",
+    "prompt": "Keep a delivered order terminal when the ship action runs again.\nEdit the implementation of ship() without changing its public inputs. Check these cases before submitting — Ready can ship · Ready and delivered have distinct outcomes.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M94052K2Y0G4YW8FRSVQ6C3Q": {
+    "mode": "written",
+    "prompt": "Order 12 is delivered when it receives Ship again. Which stored status and dispatch count should the test expect?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M99N114X1FY2XX01FECZTG92": {
+    "mode": "written",
+    "prompt": "Model this lifecycle and identify a regression test.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "l:01M7RMFKV6ZJCKAA9BP4225KKY": {
+    "mode": "written",
+    "prompt": "A repeated shipping event arrives after delivery. What should happen?\nGive the current state, the requested transition and the result of an invalid transition."
+  },
+  "v:01M8WBMBZ3CKAFC005SV5N0K9H": {
+    "mode": "mixed",
+    "prompt": "Write a PHP Discount interface for a validated Order. Return an integer discount in cents. Select an injected fixed or volume strategy from trusted merchant configuration and reject unknown choices. Explain why checkout should not accept a class name from the shopper.",
+    "language": "php",
+    "guided": true,
+    "starter": "interface Discount\n{\n    // Define the pricing operation.\n}\n// Select a strategy from the merchant policy.",
+    "reference": {
+      "code": "<?php\ninterface Discount\n{\n    public function cents(Order $order): int;\n}\n\nfunction selectDiscount(string $policy, Discount $fixed, Discount $volume): Discount\n{\n    return match ($policy) {\n        'fixed' => $fixed,\n        'volume' => $volume,\n        default => throw new InvalidArgumentException('Unsupported merchant policy'),\n    };\n}\n\n$discount = selectDiscount($merchant->policy, $fixed, $volume);\n$cents = $discount->cents($order);"
+    }
+  },
+  "v:01M8WBMBZ6JD1TK3GKVEMJM7C7": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Weight policy is selected\n• Flat policy is selected\n• Different weight changes weight policy\n• Weight rule handles zero under its stated policy\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\ninterface ShippingRate { public function cents(int $kg): int; }\nfinal class FlatRate implements ShippingRate\n{\n    public function cents(int $kg): int { return 500; }\n}\nfinal class WeightRate implements ShippingRate\n{\n    public function cents(int $kg): int { return 200 * $kg; }\n}\nfunction cost(int $kg, ShippingRate $strategy): int\n{\n    return (new FlatRate())->cents($kg);\n}\necho cost(3, new WeightRate()), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Weight policy is selected\n• Different weight changes weight policy\n• Weight rule handles zero under its stated policy",
+      "reasoning": "Apply the chosen shipping-price policy to the same shipment. Run flat and by-weight policies against a 3 kg shipment. Use the policy passed into checkout instead of a hardcoded default. Verify zero and heavier shipments under the defined rules.",
+      "code": "<?php\ndeclare(strict_types=1);\n\ninterface ShippingRate { public function cents(int $kg): int; }\nfinal class FlatRate implements ShippingRate\n{\n    public function cents(int $kg): int { return 500; }\n}\nfinal class WeightRate implements ShippingRate\n{\n    public function cents(int $kg): int { return 200 * $kg; }\n}\nfunction cost(int $kg, ShippingRate $strategy): int\n{\n    return (new FlatRate())->cents($kg);\n}\necho cost(3, new WeightRate()), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Weight policy is selected', cost(3, new WeightRate()) === 600);\ncheckCase('Flat policy is selected', cost(3, new FlatRate()) === 500);\ncheckCase('Different weight changes weight policy', cost(7, new WeightRate()) === 1400);\ncheckCase('Weight rule handles zero under its stated policy', cost(0, new WeightRate()) === 0);"
+    }
+  },
+  "v:01M936J0NNAN9N2EQ4AG180Y2C": {
+    "mode": "code",
+    "prompt": "Apply the chosen shipping-price policy to the same shipment.\nEdit the implementation of cost() without changing its public inputs. Check these cases before submitting — Weight policy is selected · Weight rule handles zero under its stated policy.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M94052KVWY8N7ADK21Z6GYW0": {
+    "mode": "written",
+    "prompt": "Standard charges 500 cents and express charges 900 for shipment 12. What result identifies correct express selection?\nShow how two policies handle the same input and identify where the choice is made."
+  },
+  "v:01M99N1165YDQ0JQEHDQW3A25Q": {
+    "mode": "written",
+    "prompt": "Propose a strategy contract for this API and explain validation.\nShow how two policies handle the same input and identify where the choice is made."
+  },
+  "l:01M7RMFKVB2H607QY0VC3SM3D9": {
+    "mode": "written",
+    "prompt": "When is a Strategy useful for carrier pricing, and when is a switch enough?\nShow how two policies handle the same input and identify where the choice is made."
+  },
+  "v:01M8WBMBZPXDMD5G9RWP5BD6DY": {
+    "mode": "written",
+    "prompt": "Name the invariant stages and one variation point.\nList the fixed sequence of operations and the steps an implementation may customize."
+  },
+  "v:01M8WBMBZS1704KVDP9JAFNGXP": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Upper variant receives prepared input\n• Text variant receives prepared input\n• Shared step ordering is intact\n• Invalid draft bypasses customization and publication\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nabstract class Preview\n{\n    final public function create(string $input): array\n    {\n        $normalized = trim($input);\n        $events = ['prepared'];\n        if ($normalized === '') { return ['rejected', '', $events]; }\n        $output = $this->format($input);\n        $events[] = 'formatted';\n        $events[] = 'published';\n        return ['ready', $output, $events];\n    }\n    abstract protected function format(string $ready): string;\n}\nfinal class UpperPreview extends Preview\n{\n    protected function format(string $ready): string { return strtoupper($ready); }\n}\nfinal class TextPreview extends Preview\n{\n    protected function format(string $ready): string { return $ready; }\n}\n$upper = new UpperPreview();\n$text = new TextPreview();\necho json_encode($upper->create('  draft  ')), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Upper variant receives prepared input\n• Text variant receives prepared input",
+      "reasoning": "Build previews before publishing them regardless of output format. Run two subclasses through the shared template. Pass the prepared result to the subtype’s formatting step. Verify the result records validation, formatting, and publication in the intended order.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nabstract class Preview\n{\n    final public function create(string $input): array\n    {\n        $normalized = trim($input);\n        $events = ['prepared'];\n        if ($normalized === '') { return ['rejected', '', $events]; }\n        $output = $this->format($input);\n        $events[] = 'formatted';\n        $events[] = 'published';\n        return ['ready', $output, $events];\n    }\n    abstract protected function format(string $ready): string;\n}\nfinal class UpperPreview extends Preview\n{\n    protected function format(string $ready): string { return strtoupper($ready); }\n}\nfinal class TextPreview extends Preview\n{\n    protected function format(string $ready): string { return $ready; }\n}\n$upper = new UpperPreview();\n$text = new TextPreview();\necho json_encode($upper->create('  draft  ')), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Upper variant receives prepared input', $upper->create(\"  draft \")[1] === \"DRAFT\");\ncheckCase('Text variant receives prepared input', $text->create(\"  draft \")[1] === \"draft\");\ncheckCase('Shared step ordering is intact', $text->create(\"a\")[2] === [\"prepared\", \"formatted\", \"published\"]);\ncheckCase('Invalid draft bypasses customization and publication', $upper->create(\" \") === [\"rejected\", \"\", [\"prepared\"]]);"
+    }
+  },
+  "v:01M936J0P29KM33EGZG7J7XFAT": {
+    "mode": "code",
+    "prompt": "Build previews before publishing them regardless of output format.\nEdit the implementation of create() without changing its public inputs. Check these cases before submitting — Upper variant receives prepared input · Invalid draft bypasses customization and publication.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M94052MKKJ5X55N1P5GWCBYX": {
+    "mode": "written",
+    "prompt": "A PDF export starts with no preview. In what order should a spy see preview building and publishing?\nList the fixed sequence of operations and the steps an implementation may customize."
+  },
+  "l:01M7RMFKVK4THZANBH2D53W8YB": {
+    "mode": "written",
+    "prompt": "A base export workflow normalizes input, validates it and then formats the output. Which operations may a format-specific subclass override? Explain how the base class prevents validation from being skipped."
+  },
+  "v:01M8WBMC07961BY8EFVK3SER23": {
+    "mode": "written",
+    "prompt": "Sketch how an element and visitor collaborate for a list.\nTrace one element through the selected operation and explain how another element type changes dispatch."
+  },
+  "v:01M8WBMC0A5B1MYJW8K2M9JPXG": {
+    "mode": "written",
+    "prompt": "Which evidence tells you Visitor fits the expected change pattern?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:01M936J0PH85J03TZ0WAN61W43": {
+    "mode": "code",
+    "prompt": "Dispatch text and headings to their correct operation-specific methods.\nEdit the implementation of accept() without changing its public inputs. Check these cases before submitting — Renderer uses heading operation · Outline omits ordinary paragraphs.",
+    "language": "php",
+    "includeChecks": true
+  },
+  "v:01M94052NCS5GBGFBWB82CTAXY": {
+    "mode": "written",
+    "prompt": "A report contains one heading followed by one text element. In which order should visitor methods run?\nTrace one element through the selected operation and explain how another element type changes dispatch."
+  },
+  "l:01M7RMFKVV8VQH9B2G5G2B2ZGH": {
+    "mode": "written",
+    "prompt": "Why does heading rendering fail if Heading.accept calls the visitor's paragraph method?\nTrace one element through the selected operation and explain how another element type changes dispatch."
+  },
+  "v:01M99N11P1P5HTXW672FCN2D2C": {
+    "mode": "written",
+    "prompt": "Describe where Observer and Decorator belong and how you would test duplicates and errors.\nSpecify the initial state, what is repeated and which stored results or side effects you count after each attempt."
+  },
+  "v:01M99N11P5Y3XDFJ3CFX317FC7": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write an Agreements interface and a lazy protection proxy. A trusted account ID and contractor flag are supplied at construction. active(): array must reject contractors before opening storage, and otherwise delegate using only that account. Test rejection and two allowed reads with a counting factory. Explain which layer filters inactive agreements.",
+    "material": "",
+    "starter": "<?php\ninterface Agreements {}\nfinal class AgreementProxy implements Agreements {}",
+    "reference": {
+      "code": "<?php\ninterface Agreements { public function active(): array; }\n\nfinal class AgreementProxy implements Agreements\n{\n    private ?Closure $lookup = null;\n\n    public function __construct(\n        private int $account, private bool $contractor, private Closure $open\n    ) {}\n\n    public function active(): array\n    {\n        if ($this->contractor) throw new LogicException('Forbidden');\n        $this->lookup ??= ($this->open)();\n        return ($this->lookup)($this->account);\n    }\n}\n\n$opens = 0;\n$open = function () use (&$opens): Closure {\n    $opens++;\n    return fn (int $account) => [$account];\n};\ntry {\n    (new AgreementProxy(7, true, $open))->active();\n    throw new RuntimeException('Access granted');\n} catch (LogicException) {\n    if ($opens !== 0) throw new RuntimeException('Opened before authorization');\n}\n$allowed = new AgreementProxy(8, false, $open);\nif ($allowed->active() !== [8] || $allowed->active() !== [8] || $opens !== 1) {\n    throw new RuntimeException('Wrong scope or lifecycle');\n}\necho 'One connection';",
+      "direct": "Forbidden callers open no connection. Two authorized reads reuse one account-scoped lookup.",
+      "reasoning": "The proxy enforces access and defers opening storage. The repository lookup applies the account filter and the active agreement predicate."
+    }
+  },
+  "v:01M99N11P9XBDMG2Y4P86GKNF1": {
+    "mode": "written",
+    "prompt": "Explain how Builder, Command, and Observer would work together and what you would do on replay.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M99N11PC3PNKB0BCXF0VT77K": {
+    "mode": "written",
+    "prompt": "Explain which concern each object owns and where you would put timing to count rejected requests.\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "v:01M9PMBAKYG4H4EZ4Y4VA8E9KY": {
+    "mode": "written",
+    "prompt": "How would you keep signing and verification compatible while isolating each job? Explain the lifetime of each object.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M9PMBAM3Y5MWQFCWZ7D64K6A": {
+    "mode": "written",
+    "prompt": "Where do you split the rendering dimensions, traverse the tree and share memory safely?\nWalk through a small input and show how the relevant state changes. Identify the condition that keeps the result correct."
+  },
+  "v:01M9PMBAM8MFAX4JW558RPX372": {
+    "mode": "written",
+    "prompt": "How do you evaluate the expression, inspect it and iterate result pages without sharing cursor state?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "v:01M9PMBAMDPH782HFKKFD6232H": {
+    "mode": "written",
+    "prompt": "Which decisions belong in the shared workflow, the coordinator and a snapshot? Where does undo stop?\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "l:01M99N0Y3N8SCS5YDKMGQXZT2R": {
+    "mode": "written",
+    "prompt": "An export action accepts one contract. A vendor exposes a different interface. You also need to count export attempts. Which changes belong in separate objects?\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  }
+}

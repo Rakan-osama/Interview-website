@@ -1,0 +1,37 @@
+{
+  "v:01M8W26HZ3Y9WJ8DH0J4PRJQZ9": {
+    "mode": "written",
+    "prompt": "Describe how to wire an environment-defined receipt region without runtime .env reads in services.\nDistinguish configuration build time from request time and state what a running process observes."
+  },
+  "v:01M8W26HZ6BZ29GE4VHEK44WAE": {
+    "mode": "written",
+    "prompt": "What test distinguishes correct configuration wiring from an accidental env read?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M93Z7ED66F33RYFS54QA4446": {
+    "mode": "code",
+    "prompt": "Use the configured cutoff even when the runtime environment provides no override.\nEdit the implementation of cutoff() without changing its public inputs. Check these cases before submitting — Cached value used · Different config can set noon.",
+    "language": "php"
+  },
+  "v:01M93ZAWF9DXR6HVP0JXK3MBSP": {
+    "mode": "written",
+    "prompt": "Your fixture sets the application cutoff to 18 while no process override is present. What value should the receipt service observe?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch.",
+    "material": ""
+  },
+  "l:01M7K34QC5FF9SBA0TAEAWR2F2": {
+    "mode": "written",
+    "prompt": "Where should a shipping service read its cutoff when there is no runtime environment override?\nDistinguish configuration build time from request time and state what a running process observes."
+  },
+  "v:01M8WECAZ7489J2AAY9ADMB6R5": {
+    "mode": "written",
+    "prompt": "Describe the exact rollout steps needed to move the helpdesk from email to chat.\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "v:01M8WECAZPSXMKFW2T9W9JAXVF": {
+    "mode": "written",
+    "prompt": "How would you detect a stale configuration bug even if the health endpoint passes?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "l:01M8WEC3FJBE20X47690G1BSJ5": {
+    "mode": "written",
+    "prompt": "Where should the timeout value be resolved and read if deployment sets SHIPPING_TIMEOUT=12?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": "Set the timeout to 12 at configuration build time. Compare the timeout passed to a fake transport before and after caching in a disposable deployment. Verify the fallback of 5 when the environment value is absent."
+  }
+}

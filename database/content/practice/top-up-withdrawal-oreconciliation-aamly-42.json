@@ -1,0 +1,106 @@
+{
+  "v:01M8W8G2E38Q74ZWG47H9Q1EB3": {
+    "mode": "written",
+    "prompt": "Write the journal and operational boundary for approval and bank settlement.\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8W8G2ED1474V1ACV5J03BRZ": {
+    "mode": "written",
+    "prompt": "Which regression covers retries while preserving the staged accounting?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9404ZWCF23HGHM8JHKJK3XY": {
+    "mode": "written",
+    "prompt": "An 80-unit withdrawal is reserved and later confirmed by the bank. When should the final settlement be posted?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": ""
+  },
+  "l:01M7K34R5Q1JVM2Z0QJ5FTR6MA": {
+    "mode": "written",
+    "prompt": "How does an 80-unit withdrawal progress against posted funds of 120?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": "Posted 120 ? hold 80 ? approve payable 80 ? bank settlement 80."
+  },
+  "v:01M8W8G2FQZMRGNASZN5293D43": {
+    "mode": "written",
+    "prompt": "Write a decision path for success, failure and continued uncertainty.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8W8G2FZCQR0YRMBN3X1XEWQ": {
+    "mode": "written",
+    "prompt": "Give a failure-injection test that detects restored funds too soon.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9404ZX7YBJZBP9HVGRV5VJD": {
+    "mode": "written",
+    "prompt": "A bank transfer times out and may still have completed. Should the application restore the reserved balance immediately?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": ""
+  },
+  "l:01M7K34R632FF0ST78QE0HA2RB": {
+    "mode": "written",
+    "prompt": "Can the user spend 100 while a 150 payout is unresolved from a 200 wallet?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": "Payout dispatch times out. No terminal status is known. A spend request arrives."
+  },
+  "v:01M8W8G2HB5ESEBQ8YKBDRAP7V": {
+    "mode": "written",
+    "prompt": "Design one reconciliation pass and its outcomes.\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8W8G2HPFVERZVB7WK8QQG74": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Expected gross matches net plus fee\n• Wrong currency is an exception\n• True amount mismatch stays visible\n• No record yet remains pending\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction comparePayout(array $local, array $provider): string\n{\n    $row = $provider[$local['id']] ?? null;\n    if ($row === null || $row['status'] !== 'settled') { return 'pending'; }\n    if ($row['currency'] !== $local['currency']) { return 'mismatch'; }\n    return $local['gross'] === $row['net'] ? 'matched' : 'mismatch';\n}\n$local = ['id' => 'P7', 'currency' => 'USD', 'gross' => 4000];\n$report = ['P7' => ['currency' => 'USD', 'net' => 3900, 'fee' => 100, 'status' => 'settled']];\necho comparePayout($local, $report), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Expected gross matches net plus fee",
+      "reasoning": "Classify matched, pending, and exceptional payout details in a synthetic feed. Run local expectations against provider rows. Verify gross equals net plus fees in the same currency for this report. Distinguish a missing provider row from an actual amount or currency mismatch.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction comparePayout(array $local, array $provider): string\n{\n    $row = $provider[$local['id']] ?? null;\n    if ($row === null || $row['status'] !== 'settled') { return 'pending'; }\n    if ($row['currency'] !== $local['currency']) { return 'mismatch'; }\n    return $local['gross'] === $row['net'] ? 'matched' : 'mismatch';\n}\n$local = ['id' => 'P7', 'currency' => 'USD', 'gross' => 4000];\n$report = ['P7' => ['currency' => 'USD', 'net' => 3900, 'fee' => 100, 'status' => 'settled']];\necho comparePayout($local, $report), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Expected gross matches net plus fee', comparePayout($local, $report) === \"matched\");\ncheckCase('Wrong currency is an exception', comparePayout(array_replace($local, [\"currency\" => \"EUR\"]), $report) === \"mismatch\");\ncheckCase('True amount mismatch stays visible', comparePayout(array_replace($local, [\"gross\" => 4050]), $report) === \"mismatch\");\ncheckCase('No record yet remains pending', comparePayout($local, []) === \"pending\");"
+    }
+  },
+  "v:01M936J00C3YBWZ2XMMJ80YANY": {
+    "mode": "code",
+    "prompt": "Classify matched, pending, and exceptional payout details in a synthetic feed.\nEdit the implementation of comparePayout() without changing its public inputs. Check these cases before submitting — Expected gross matches net plus fee · No record yet remains pending.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404ZY1WW0WB5T4SWVC6XKN": {
+    "mode": "written",
+    "prompt": "A payout expected 80 units, but the feed matches its reference with 75. Should it auto-match as settled?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": ""
+  },
+  "l:01M7K34R677M856ZQS6NK3PXP0": {
+    "mode": "written",
+    "prompt": "Why does local gross 4,000 differ from net 3,900 on a matched payout?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "v:01M8W8G2KE4KJDSAMEYWJJQ1Q2": {
+    "mode": "written",
+    "prompt": "Explain why the chargeback is not a rewrite of the funding journal.\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8W8G2KQER1VR39TNXD3FW51": {
+    "mode": "written",
+    "prompt": "Give a review test for the insufficient-balance scenario.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9404ZYS9DJ1772PXP7H2Q62": {
+    "mode": "written",
+    "prompt": "A chargeback arrives after the source wallet spent its entire balance. What record should preserve the financial obligation?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": ""
+  },
+  "l:01M7K34R6ATH94J9JS6RQCX8GV": {
+    "mode": "written",
+    "prompt": "Should a processor silently subtract a disputed top-up from a now-empty wallet?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": "A funded 50 and transferred it before the provider disputed the top-up."
+  },
+  "v:01M8W8G2N6DKDHY8R3B89AA4Y0": {
+    "mode": "written",
+    "prompt": "Define an approval and posting flow that invalidates changed contents.\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "v:01M8W8G2NFPFQGRT2VEWZS0YDY": {
+    "mode": "written",
+    "prompt": "Give a negative and a repeat-safety test.\nSpecify the initial state, what is repeated and which stored results or side effects you count after each attempt."
+  },
+  "v:01M9404ZZH2R0775JKXH4S10TC": {
+    "mode": "written",
+    "prompt": "A reviewer approved a 20-unit correction. Execution receives 25 with the same correction ID. What outcome is safe?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": ""
+  },
+  "l:01M7K34R6ETF5MVDY8MZWDTXSG": {
+    "mode": "written",
+    "prompt": "Can a USD 25 approval authorize the edited USD 250 adjustment?\nIdentify the trusted source of the decision. Describe an allowed case and the observable behavior when the check fails.",
+    "material": "Operator O creates J7 v1 for USD 25. Reviewer R approves v1. O changes the amount to USD 250 in v2."
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "v:01M8W9W9Z1XARBRZWSJT3VCX55": {
+    "mode": "written",
+    "prompt": "Name the immutable facts and explain how an edit changes approval state.\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8W9W9Z42HR450MGK6RZX5W7": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Approved version executes\n• Changed version and amount rejected\n• Currency substitution rejected\n• Order substitution rejected\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction canExecuteRefund(array $reviewed, array $current): bool\n{\n    return $reviewed['id'] === $current['id'];\n}\n$approved = ['id' => 21, 'version' => 1, 'amount' => 2500, 'currency' => 'EUR', 'order' => 701];\n$changed = array_replace($approved, ['version' => 2, 'amount' => 12500]);\necho json_encode([canExecuteRefund($approved, $approved), canExecuteRefund($approved, $changed)]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Changed version and amount rejected\n• Currency substitution rejected\n• Order substitution rejected",
+      "reasoning": "Reject a refund if its approved amount changed before execution. Run the original 2500-cent payload and an edited version. Bind approval to version and reviewed data, not just request identity. Verify currency and order identity changes also fail.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction canExecuteRefund(array $reviewed, array $current): bool\n{\n    return $reviewed['id'] === $current['id'];\n}\n$approved = ['id' => 21, 'version' => 1, 'amount' => 2500, 'currency' => 'EUR', 'order' => 701];\n$changed = array_replace($approved, ['version' => 2, 'amount' => 12500]);\necho json_encode([canExecuteRefund($approved, $approved), canExecuteRefund($approved, $changed)]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Approved version executes', canExecuteRefund($approved, $approved));\ncheckCase('Changed version and amount rejected', !canExecuteRefund($approved, $changed));\ncheckCase('Currency substitution rejected', !canExecuteRefund($approved, array_replace($approved, [\"currency\" => \"USD\"])));\ncheckCase('Order substitution rejected', !canExecuteRefund($approved, array_replace($approved, [\"order\" => 702])));"
+    }
+  },
+  "v:01M936J0731F7Z7VN2ZHX6Q8C9": {
+    "mode": "code",
+    "prompt": "Reject a refund if its approved amount changed before execution.\nEdit the implementation of canExecuteRefund() without changing its public inputs. Check these cases before submitting — Approved version executes · Order substitution rejected.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M940512Y8YGA15QJ7K9E62MC": {
+    "mode": "written",
+    "prompt": "The approval was recorded for 200 cents. Execution now reads 300 cents. Should it proceed?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "l:01M7K34RFXCETZN68K9SDE0K5Z": {
+    "mode": "written",
+    "prompt": "The refund still has ID 21 but the amount changed after approval. Can it be executed under the existing review?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8W9W9ZRAFPTAX1Y748MJR68": {
+    "mode": "written",
+    "prompt": "Explain how the approval and execution records work together.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8W9W9ZV8SY6536AAGKRQBB8": {
+    "mode": "written",
+    "prompt": "Which replay test belongs after asserting quorum?\nDescribe the starting state, the exact interleaving and the final observations that decide pass or fail."
+  },
+  "v:01M940513KV4F1B6Q92JWKMAFK": {
+    "mode": "written",
+    "prompt": "Two reviewers approve the same adjustment concurrently and it becomes eligible once. How many logical execution requests should be committed?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation."
+  },
+  "l:01M7K34RG133T9DM7VV91EYRPR": {
+    "mode": "written",
+    "prompt": "Two reviewers reach quorum at the same time. What ensures only one execution is scheduled?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": "Start two transactions with one valid approval already stored and two more reviewers arriving together. Repeat one submission. Inspect the quorum state and intent table directly."
+  },
+  "v:01M8W9WA09WW3FE3N5J7PV26MN": {
+    "mode": "written",
+    "prompt": "Write the key states the dashboard should represent.\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8W9WA0BN44T6VFV8ZS7T98Q": {
+    "mode": "written",
+    "prompt": "What integration fixture verifies confirmation does not cause a second payout?\nSpecify a fixed boundary, the values on either side and the observation that distinguishes a pass from a failure."
+  },
+  "v:01M9405148F693CXKSTW31QA02": {
+    "mode": "written",
+    "prompt": "A bank transfer request timed out with no authoritative response. Should the user see failed or pending?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "l:01M7K34RG54ZZSQTT4HE11B7PG": {
+    "mode": "written",
+    "prompt": "What status should support see when P-52 times out?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": "10:00 quorum reached\n10:02 P-52 submitted\n10:03 response absent\n10:20 verified provider report linked to P-52 confirms completion"
+  },
+  "v:01M8W9WA0YNA2BBZAXSK7YW70A": {
+    "mode": "written",
+    "prompt": "Write the audit fields that answer “who approved this exact action and why”.\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "v:01M8W9WA129PAQCFEYH46R56AY": {
+    "mode": "written",
+    "prompt": "Describe a regression showing the actual posted amount is traceable.\nDescribe the starting state, the exact interleaving and the final observations that decide pass or fail."
+  },
+  "v:01M940514WTA4APN93WZM1NKKV": {
+    "mode": "written",
+    "prompt": "The audit entry reads approved and two versions of the adjustment exist. What identifiers must be added to tell which version was approved and by whom?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "l:01M7K34RG9D66KZ0V69AFYGCQW": {
+    "mode": "written",
+    "prompt": "How would you reconstruct why J42 happened?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning.",
+    "material": "Capture the maker event, checker approval, a worker event referencing J42, and a correction event linking C2 to the original journal."
+  },
+  "v:01M8W9WA1H0GEZH9ZD73KSE11R": {
+    "mode": "written",
+    "prompt": "Write a server-side decision gate in plain language.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M8W9WA1M7CWMZDNK9GQ4286J": {
+    "mode": "written",
+    "prompt": "Describe the smallest matrix for scope, separation and lifecycle.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M940515HTVNNDC8NSMVZHS31": {
+    "mode": "written",
+    "prompt": "The maker submits their own high-value approval request directly to the endpoint. What must the endpoint do?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "l:01M7K34RGCMXMHD3FMBWND670Q": {
+    "mode": "written",
+    "prompt": "How would you verify maker-checker policy for a high-value request?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion.",
+    "material": "Request from tenant 7 for 30,000 minor units. Independent review applies above 20,000 and expires after one hour. Submit decisions via web and API using each fixture identity."
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "v:01M8W4ZFCCH8H653E2P8KS9PVV": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write a Laravel feature test for POST /reserve. It must send exactly one POST to https://inventory.test/holds with sku A and quantity 2, then return HTTP 201 with hold_id H1 from the provider JSON id field. Block stray requests and check the outbound payload. Explain which defect the checks detect.",
+    "material": "",
+    "starter": "<?php\n\nfinal class RegressionTest extends TestCase\n{\n    public function test_reserve_sends_the_expected_hold(): void\n    {\n        // Arrange, act and assert.\n    }\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\n\nfinal class RegressionTest extends TestCase\n{\n    public function test_reserve_sends_the_expected_hold(): void\n    {\n        Http::preventStrayRequests();\n        $url = 'https://inventory.test/holds';\n        Http::fake([$url => Http::response(['id' => 'H1'], 201)]);\n        $this->postJson('/reserve', ['sku' => 'A', 'quantity' => 2])\n            ->assertCreated()->assertJsonPath('hold_id', 'H1');\n        Http::assertSentCount(1);\n        Http::assertSent(fn ($request) =>\n            $request->method() === 'POST' && $request->url() === $url\n            && $request['sku'] === 'A' && $request['quantity'] === 2\n        );\n    }\n}",
+      "direct": "Use the Laravel Http facade. A fake response alone could hide an incorrect verb, endpoint, quantity or response mapping.",
+      "reasoning": "Fake only the allowed endpoint with a valid hold response. Prevent stray calls. Assert the recorded POST, SKU, and quantity and verify the visible hold state."
+    }
+  },
+  "v:01M8W4ZFCPCS36B741T4XKFWC6": {
+    "mode": "written",
+    "prompt": "What test covers a short-lived provider failure?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9404XJ895P30T4Q447G15P7": {
+    "mode": "written",
+    "prompt": "The quote client accidentally changes its configured request path. What should the fake and test assertion check to catch that mistake?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "l:01M7K34QNZH18DXT49AFDKH89T": {
+    "mode": "written",
+    "prompt": "What should prove the adapter uses the intended provider contract?\nGive the outbound request, the simulated response and an assertion that would detect an unintended call.",
+    "material": "Fake POST https://shipping.example.test/quotes with one success case and one 429 case. Assert postal_code and weight_grams. Verify a different host is rejected by the test harness."
+  },
+  "v:01M8W5ZV4K7XB16YC44FN5EM2N": {
+    "mode": "written",
+    "prompt": "Define the policy for provider reads and ambiguous writes.\nDescribe the deadline and the outcome of a failed or repeated outbound call."
+  },
+  "v:01M8W5ZV4RMQNTAHSM7NK5VGCW": {
+    "mode": "written",
+    "prompt": "Name the evidence you would capture from a fake integration.\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M9404YEKQZMKVYYKFS5XMXRE": {
+    "mode": "written",
+    "prompt": "The parcel provider may have created the parcel but its reply was lost. What should a retry check before creating another parcel?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": ""
+  },
+  "l:01M7K34QT5NY5769MGZRZ77N3E": {
+    "mode": "written",
+    "prompt": "Which errors can the caller retry while waiting for a parcel creation response?\nDescribe the deadline and the outcome of a failed or repeated outbound call.",
+    "material": "Simulate a transient quote error, validation 422 and a parcel timeout after possible acceptance. Track remaining budget and the key used across attempts."
+  },
+  "v:01M8WEMKVDGHVBS1WFXGA90G92": {
+    "mode": "written",
+    "prompt": "Define different retry policies for the quote and reservation calls.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8WEMKVJY746ZQY8QE1KD4K6": {
+    "mode": "written",
+    "prompt": "What would you assert in a fake HTTP sequence and an integration test?\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "l:01M8WEMEJ7VWSQCDZTF1GVWYQC": {
+    "mode": "written",
+    "prompt": "What goes wrong if every retry creates a fresh key?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": "Simulate successful creation followed by a lost response. Retry with the original key before expiry, then trace what the application does when it cannot establish whether the guarantee still applies."
+  }
+}

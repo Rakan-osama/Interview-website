@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PracticeIdeas;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -14,15 +15,18 @@ class QuestionVariant extends Model
     protected $casts = ['details' => 'array'];
 
     #[Scope]
-    protected function forRoutinePractice(Builder $query): void
+    protected function forRoutinePractice(Builder $query, ?Lesson $lesson = null): void
     {
-        $query->availableForPractice()->whereNull('question_variants.duplicate_of_variant_id');
+        $query->availableForPractice($lesson)->whereNull('question_variants.duplicate_of_variant_id');
     }
 
     #[Scope]
-    protected function availableForPractice(Builder $query): void
+    protected function availableForPractice(Builder $query, ?Lesson $lesson = null): void
     {
-        $query->whereNull('question_variants.withdrawal_reason');
+        $query->whereNull('question_variants.withdrawal_reason')
+            ->where(fn (Builder $q) => $q->whereNull('question_variants.source_key')
+                ->orWhereHas('question', fn ($question) => $question->whereIn('type', ['single_choice','multiple_choice']))
+                ->orWhereNotIn('question_variants.source_key', app(PracticeIdeas::class)->archivedVariants($lesson)));
     }
 
     public function isWithdrawn(): bool

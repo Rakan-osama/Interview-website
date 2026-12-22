@@ -1,0 +1,106 @@
+{
+  "v:01M8W83ZZYMJ3KBBTMTDZ6BC31": {
+    "mode": "written",
+    "prompt": "Describe the locking, insertion, and retry order.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8W84004X4YCPF4PHG8JDKTE": {
+    "mode": "written",
+    "prompt": "What exact database evidence demonstrates the invariant?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step."
+  },
+  "v:01M9404ZG71RXKZ8N62K9GRNZB": {
+    "mode": "written",
+    "prompt": "Two requests both see no holds and both want the single remaining seat. How many holds may become active?\nShow the intermediate values and label the final result with the correct units. State any assumption that affects the calculation.",
+    "material": ""
+  },
+  "l:01M7K34R3VQGN2JK2RR96D4SZM": {
+    "mode": "written",
+    "prompt": "Why should the booking path avoid using an empty hold lookup as its sole guard?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": "Session S has one seat. A and B find no active hold and both attempt an insert."
+  },
+  "v:01M8W8400Y3TE7EX48BHN0MGR6": {
+    "mode": "written",
+    "prompt": "Write the states and next actions for the two customers.\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome."
+  },
+  "v:01M8W84013AK1HH9BC4Y4E0RXW": {
+    "mode": "written",
+    "prompt": "Which test proves refund processing is safe after acceptance and disconnect?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "v:01M9404ZGZAGR7JSV7QR3RBXYW": {
+    "mode": "written",
+    "prompt": "The original hold expired and its seat now belongs to a different customer. Should a late payment override the current allocation?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": ""
+  },
+  "l:01M7K34R3YNRXPW4GXGSP9R4BA": {
+    "mode": "written",
+    "prompt": "What should happen after A's money is captured but B has the seat?\nUse one concrete transaction. Identify the recorded facts before and after the decision and explain how you would verify the outcome.",
+    "material": "A expires at 09:12. B reserves at 09:13. A's capture is verified at 09:14. The provider can accept a refund before the response times out."
+  },
+  "v:01M8W8401VH871C34MNYCERGWS": {
+    "mode": "written",
+    "prompt": "Explain how interval and concurrency correctness work together.\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "v:01M8W84020QJG54VD6HTP1TCGV": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Adjacent appointment is allowed\n• Real partial overlap is rejected\n• Contained interval overlaps\n• Earlier adjacent appointment is allowed too\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction overlaps(array $first, array $second): bool\n{\n    return $first[0] <= $second[1] && $second[0] <= $first[1];\n}\n$appointment = [600, 630];\necho overlaps($appointment, [630, 660]) ? 'conflict' : 'adjacent', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Adjacent appointment is allowed\n• Earlier adjacent appointment is allowed too",
+      "reasoning": "Allow adjacent appointments while rejecting real overlaps. Run an appointment ending at 10:30 and one starting at 10:30. Make equality at an end compatible with the half-open model. Check overlap on both sides, containment, and symmetry.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction overlaps(array $first, array $second): bool\n{\n    return $first[0] <= $second[1] && $second[0] <= $first[1];\n}\n$appointment = [600, 630];\necho overlaps($appointment, [630, 660]) ? 'conflict' : 'adjacent', PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Adjacent appointment is allowed', !overlaps($appointment, [630, 660]));\ncheckCase('Real partial overlap is rejected', overlaps($appointment, [620, 650]));\ncheckCase('Contained interval overlaps', overlaps($appointment, [610, 615]));\ncheckCase('Earlier adjacent appointment is allowed too', !overlaps($appointment, [580, 600]));"
+    }
+  },
+  "v:01M936HZYNC5ABFBWT3Z80E6NA": {
+    "mode": "code",
+    "prompt": "Allow adjacent appointments while rejecting real overlaps.\nEdit the implementation of overlaps() without changing its public inputs. Check these cases before submitting — Adjacent appointment is allowed · Earlier adjacent appointment is allowed too.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M9404ZHQ0AFB3N6TXTF2XSW0": {
+    "mode": "written",
+    "prompt": "An appointment ends at 11:00 and another begins at 11:00. With half-open intervals, is this an overlap?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided.",
+    "material": ""
+  },
+  "l:01M7K34R42THQQRE8DNPAFDBRS": {
+    "mode": "written",
+    "prompt": "How can 10:00?10:30 and 10:30?11:00 share a room without overlapping?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided."
+  },
+  "v:01M8W8405ZQXDNXDA0XGH1ZJ2Q": {
+    "mode": "written",
+    "prompt": "Outline a move transaction preserving the original on failure.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M8W84066QQ7ZAEHR5BDP54GV": {
+    "mode": "written",
+    "prompt": "What should a test for external price differences verify?\nCompare the alternatives on the same concrete example. Identify the constraint that changes the decision."
+  },
+  "v:01M9404ZJE9BQJDN4XG685VR5V": {
+    "mode": "written",
+    "prompt": "One swap wants slots 8 then 3 and another wants 3 then 8. In what order should both transactions lock them?\nDescribe the sequence of events and the state each participant observes. Identify the point where correctness is decided.",
+    "material": ""
+  },
+  "l:01M7K34R46X6VJHP0KXJR291R4": {
+    "mode": "written",
+    "prompt": "How do you move a booking without losing the original when two requests move in opposite directions?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": "A moves from session 12 to 19. B moves from 19 to 12. Both sessions have capacity. Some moves require provider payment."
+  },
+  "v:01M8W8406ZNC1PH1QDXXA2QSE3": {
+    "mode": "written",
+    "prompt": "Write a short runbook entry for the three states.\nWrite for the person making the next decision. Separate confirmed facts, remaining uncertainty and the action owner."
+  },
+  "v:01M8W840757TVFAJ193GG09XV7": {
+    "mode": "written",
+    "prompt": "Give an injected failure that verifies eventual resolution without duplicate effects.\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it."
+  },
+  "v:01M9404ZK54PNC4C7K7DAEJK8P": {
+    "mode": "written",
+    "prompt": "A booking is awaiting payment, its hold expired, and the provider reports captured. What needs reconciliation first?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": ""
+  },
+  "l:01M7K34R49H4940GJKN9CANZQ6": {
+    "mode": "written",
+    "prompt": "Which items can be cleaned up directly and which require provider reconciliation?\nTrace the normal path and one interrupted attempt. State what a second attempt can safely rely on and how you would verify it.",
+    "material": "At noon A remains held after expiry. B is captured without an allocation. C's refund outcome is unknown after 30 minutes."
+  }
+}

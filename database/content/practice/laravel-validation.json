@@ -1,0 +1,211 @@
+{
+  "v:01M8W3M7X95MMTH5HBZNV033AS": {
+    "mode": "written",
+    "prompt": "Describe the request object and action responsibilities for publishing.\nDescribe the result for a well-formed request from a denied caller and a malformed request from an allowed caller."
+  },
+  "v:01M8W3M7XBME6EXTM9TSTCJ82N": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Authorized valid request accepted\n• Authorized invalid request rejected\n• Denied valid request still forbidden\n• Denied invalid request still forbidden\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction decision(bool $allowed, bool $validInput): string\n{\n    if (!$allowed) { return 'forbidden'; }\n    return 'accepted';\n}\necho decision(true, false), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Authorized invalid request rejected",
+      "reasoning": "Classify the four combinations of permission and validation without running the action for a rejected request. The policy result arrives from a trusted test double. The starter returns accepted for every authorized request, even when field rules report a problem. Validate after the policy decision and pass only validated fields into the action. The exercise models the outcome decisions separately.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction decision(bool $allowed, bool $validInput): string\n{\n    if (!$allowed) { return 'forbidden'; }\n    return 'accepted';\n}\necho decision(true, false), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Authorized valid request accepted', decision(true, true) === \"accepted\");\ncheckCase('Authorized invalid request rejected', decision(true, false) === \"validation error\");\ncheckCase('Denied valid request still forbidden', decision(false, true) === \"forbidden\");\ncheckCase('Denied invalid request still forbidden', decision(false, false) === \"forbidden\");"
+    }
+  },
+  "v:01M936HZ32YQ87076PMQHYWA0G": {
+    "mode": "code",
+    "prompt": "Classify the four combinations of permission and validation without running the action for a rejected request.\nEdit the implementation of decision() without changing its public inputs. Check these cases before submitting — Authorized valid request accepted · Denied invalid request still forbidden.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M93ZAWMSDFZF8K1J5Z7BKRG9": {
+    "mode": "written",
+    "prompt": "Send a well-formed payload from a user the Form Request denies. What status and database assertion should the test use?\nIdentify the actor and resource, the attempted action, the observable response and any state change that must be ruled out."
+  },
+  "l:01M7K34QJ1S8M4DXMVBY1R1ERD": {
+    "mode": "written",
+    "prompt": "What happens when an authenticated caller is forbidden and also sends invalid data?\nDescribe the result for a well-formed request from a denied caller and a malformed request from an allowed caller."
+  },
+  "v:01M8W3M7XRQWXP1YQCV3S0E2WS": {
+    "mode": "mixed",
+    "language": "php",
+    "prompt": "Write Laravel validation and a migration for project slugs unique per organization. The authorized Project $project is bound to the request. Allow an unchanged slug. Explain which check handles two simultaneous updates and what happens if a caller submits another project ID.",
+    "material": "",
+    "starter": "<?php\n// Build $rules and the projects table constraint.",
+    "guided": true,
+    "reference": {
+      "code": "<?php\n$rules = [\n    'slug' => [\n        'required', 'string',\n        Rule::unique('projects', 'slug')\n            ->where('organization_id', $project->organization_id)\n            ->ignore($project),\n    ],\n];\n\n// In the migration\nSchema::table('projects', function (Blueprint $table) {\n    $table->unique(['organization_id', 'slug']);\n});",
+      "direct": "The bound model supplies both identities. A request ID cannot exempt another row. A racing duplicate hits the unique constraint, which the application can translate into a conflict.",
+      "reasoning": "Use the authorized bound model for the ignore decision, scope to the trusted organization, and enforce the same organization/slug pair with a composite unique constraint. Translate conflicts without changing unrelated rows."
+    }
+  },
+  "v:01M8W3M7XVKS9P3W44WG9EKVSN": {
+    "mode": "written",
+    "prompt": "Which checks expose both self-collision and race errors?\nName a concrete signal, where you would collect it and a result that would challenge your conclusion."
+  },
+  "v:01M93ZAWNHY7RJ6VSR6Y796YM2": {
+    "mode": "written",
+    "prompt": "A project edits its own slug without changing it. Which record should the organization-scoped uniqueness rule exclude?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome.",
+    "material": ""
+  },
+  "v:01M93ZAWNQAF6HEG5J9Q8JAMMC": {
+    "mode": "written",
+    "prompt": "Two projects in one organization both attempt slug sprint-7 after validation passes. What durable result should the test assert?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch.",
+    "material": ""
+  },
+  "l:01M7K34QJ4GV4PFQJV6ECZGEDT": {
+    "mode": "written",
+    "prompt": "How do you allow account 42 to retain its email and reject an email held by account 57?\nCompare keeping an existing value with taking a value already used by another record.",
+    "material": "Attempt to keep ava@example.test on authorized account 42 and assign kai@example.test, held by account 57 in the same scope."
+  },
+  "v:01M8W3M7YAJ90S7BEGQCX3ZQWS": {
+    "mode": "code",
+    "prompt": "Write Laravel validation rules for a rows list with 1–3 entries. Require positive integer product_id and quantity values and reject extra row keys. Map validated rows to RestockItem(int $productId, int $quantity) objects.",
+    "language": "php",
+    "guided": true,
+    "starter": "$validated = $request->validate([\n    // Define the batch and per-row rules.\n]);\n// Build the restock items.",
+    "reference": {
+      "code": "<?php\n$validated = $request->validate([\n    'rows' => ['required', 'array', 'list', 'min:1', 'max:3'],\n    'rows.*' => ['array:product_id,quantity'],\n    'rows.*.product_id' => ['required', 'integer', 'min:1'],\n    'rows.*.quantity' => ['required', 'integer', 'min:1'],\n]);\n$items = array_map(\n    fn (array $row) => new RestockItem((int) $row['product_id'], (int) $row['quantity']),\n    $validated['rows']\n);"
+    }
+  },
+  "v:01M8W3M7YDNEJ4SNJTGQAYA1B0": {
+    "mode": "written",
+    "prompt": "Give tests that distinguish outer and inner validation.\nList the keys that may survive validation and the field path reported for a rejected nested item."
+  },
+  "v:01M93Z7F6A32NRMJE0R7173YTN": {
+    "mode": "code",
+    "prompt": "Accept one to three rows containing a valid product ID and positive quantity.\nEdit the implementation of orderInput() without changing its public inputs. Check these cases before submitting — Accept one complete row · Reject empty list.",
+    "language": "php"
+  },
+  "v:01M93ZAWPR9YH6157X8K8W53T0": {
+    "mode": "written",
+    "prompt": "Two product rows are supplied. The second has quantity 0 and the first has quantity 1. Which validation key should the test check?\nGive concrete fixture rows, the operation and the exact result that would expose a regression."
+  },
+  "v:01M93ZGTSM6G8F3RKVKXFWT1J2": {
+    "mode": "written",
+    "prompt": "A restock request contains two items. The second has quantity 0. Which exact field should the JSON validation response flag?\nGive the result first. Trace the step that determines it and explain how the supplied inputs affect that step.",
+    "material": ""
+  },
+  "l:01M7K34QJ78S66GD8XG68038WV": {
+    "mode": "written",
+    "prompt": "Why does checking that items is a nonempty array leave the order invalid?\nList the keys that may survive validation and the field path reported for a rejected nested item."
+  },
+  "v:01M8W3M7Z9RYH5K4Z876GH2KYS": {
+    "mode": "written",
+    "prompt": "Describe a mapping that protects the partial-update semantics.\nGive the raw input, its normalized type and the validation outcome for each case."
+  },
+  "v:01M8W3M7ZBDBDFHHT2BK0AJ9K2": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• False string stays false\n• True string stays true\n• Missing is unchanged\n• Null clears\n• Unfamiliar value rejected\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction normalizeAlerts(array $input): array\n{\n    if (!array_key_exists('alerts', $input)) { return ['state' => 'unchanged']; }\n    if ($input['alerts'] === null) { return ['state' => 'cleared']; }\n    return ['state' => 'set', 'value' => (bool) $input['alerts']];\n}\necho json_encode(normalizeAlerts(['alerts' => 'false']), JSON_THROW_ON_ERROR), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• False string stays false\n• Unfamiliar value rejected",
+      "reasoning": "Recognize explicit boolean representations and keep omitted, null, and invalid inputs distinct. The form sends the string false. The starter casts any nonempty string to true. Use a map of accepted values and a separate presence check, then return a structured decision. This keeps invalid data from becoming a valid change.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction normalizeAlerts(array $input): array\n{\n    if (!array_key_exists('alerts', $input)) { return ['state' => 'unchanged']; }\n    if ($input['alerts'] === null) { return ['state' => 'cleared']; }\n    return ['state' => 'set', 'value' => (bool) $input['alerts']];\n}\necho json_encode(normalizeAlerts(['alerts' => 'false']), JSON_THROW_ON_ERROR), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('False string stays false', normalizeAlerts([\"alerts\" => \"false\"]) === [\"state\" => \"set\", \"value\" => false]);\ncheckCase('True string stays true', normalizeAlerts([\"alerts\" => \"true\"]) === [\"state\" => \"set\", \"value\" => true]);\ncheckCase('Missing is unchanged', normalizeAlerts([]) === [\"state\" => \"unchanged\"]);\ncheckCase('Null clears', normalizeAlerts([\"alerts\" => null]) === [\"state\" => \"cleared\"]);\ncheckCase('Unfamiliar value rejected', normalizeAlerts([\"alerts\" => \"sometimes\"]) === [\"state\" => \"invalid\"]);"
+    }
+  },
+  "v:01M936HZ3K9ZDM9K8HXQTCD3E6": {
+    "mode": "code",
+    "prompt": "Recognize explicit boolean representations and keep omitted, null, and invalid inputs distinct.\nEdit the implementation of normalizeAlerts() without changing its public inputs. Check these cases before submitting — False string stays false · Unfamiliar value rejected.",
+    "language": "php",
+    "includeChecks": true,
+    "separateChecks": true
+  },
+  "v:01M93ZAWR9MPZWX9ETTKNGAF91": {
+    "mode": "written",
+    "prompt": "What should happen when a client sends false explicitly and when it omits the optional flag?\nState the deciding rule and apply it to one concrete case. Explain how you could check the outcome."
+  },
+  "l:01M7K34QJDGQ9TTJZJ21WHNR3J": {
+    "mode": "written",
+    "prompt": "How should an endpoint interpret an omitted alerts property and the literal string false?\nGive the raw input, its normalized type and the validation outcome for each case."
+  },
+  "v:01M8W5ZV1TB6HPBP3FMS9S57Z7": {
+    "mode": "code",
+    "prompt": "Implement a reusable Laravel validation rule set for both booking forms. Require valid arrival and departure timestamps with UTC offsets and a minimum elapsed time of 48 hours. Attach an interval failure to departure.",
+    "language": "php",
+    "starter": "function bookingRules(): array { }",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nfunction bookingRules(): array {\n    return [\n        'arrival' => ['required', 'date_format:Y-m-d\\TH:i:sP'],\n        'departure' => ['bail', 'required', 'date_format:Y-m-d\\TH:i:sP',\n            function ($attribute, $value, $fail) {\n                $start = request('arrival');\n                if (is_string($start) && strtotime($start) !== false &&\n                    strtotime($value) - strtotime($start) < 172800) {\n                    $fail('Departure must be at least 48 hours after arrival.');\n                }\n            }],\n    ];\n}\n// In each form request's rules() method, return bookingRules().",
+      "direct": "Validate and normalize timestamps, then invoke one shared interval rule and give departure-specific feedback if it fails. Keep persistence and authorization at their own boundaries.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8W5ZV20CT5WVB02VRNBVX90": {
+    "mode": "mixed",
+    "language": "php",
+    "material": "",
+    "prompt": "Write executable regression tests for the supplied PHP implementation. Leave the implementation unchanged. Use checkCase() to verify the following behavior.\n• Same day rejected\n• Minimum valid gap accepted\n• Longer valid range accepted\n• Reversed range rejected\nExplain which checks expose the bug and what a correct implementation would do.",
+    "starter": "<?php\ndeclare(strict_types=1);\n\nfunction validEnd(DateTimeImmutable $start, DateTimeImmutable $end): bool\n{\n    return $end >= $start;\n}\n$start = new DateTimeImmutable('2025-03-10T00:00:00Z');\n$same = validEnd($start, $start);\n$minimum = validEnd($start, $start->modify('+1 day'));\n$later = validEnd($start, $start->modify('+3 days'));\n$reversed = validEnd($start, $start->modify('-1 day'));\necho json_encode([$same, $minimum, $later, $reversed]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\n\n// Add checks here. A failing check should expose the defect.",
+    "reference": {
+      "direct": "Expected failures in the supplied program\n• Same day rejected",
+      "reasoning": "Apply a one-day minimum gap to a request date range without rejecting the exact minimum. Run same-day, exactly one day, and reversed ranges. Apply the policy using the already validated UTC dates. Verify valid ranges remain valid whether the gap is one day or longer.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction validEnd(DateTimeImmutable $start, DateTimeImmutable $end): bool\n{\n    return $end >= $start;\n}\n$start = new DateTimeImmutable('2025-03-10T00:00:00Z');\n$same = validEnd($start, $start);\n$minimum = validEnd($start, $start->modify('+1 day'));\n$later = validEnd($start, $start->modify('+3 days'));\n$reversed = validEnd($start, $start->modify('-1 day'));\necho json_encode([$same, $minimum, $later, $reversed]), PHP_EOL;\n\nfunction checkCase(string $name, bool $passes): void\n{\n    echo ($passes ? 'PASS ' : 'FAIL '), $name, PHP_EOL;\n}\ncheckCase('Same day rejected', !$same);\ncheckCase('Minimum valid gap accepted', $minimum);\ncheckCase('Longer valid range accepted', $later);\ncheckCase('Reversed range rejected', !$reversed);"
+    }
+  },
+  "v:01M936HZDXQ197CYGJAMZ3PGKZ": {
+    "mode": "code",
+    "prompt": "Apply a one-day minimum gap to a request date range without rejecting the exact minimum.\nEdit the implementation of validEnd() without changing its public inputs. Check these cases before submitting — Same day rejected · Reversed range rejected.",
+    "language": "php",
+    "separateChecks": true
+  },
+  "v:01M9404YCBV8C39BY87YCQX0HY": {
+    "mode": "written",
+    "prompt": "The request rule requires at least one day between the dates. Which result should a test expect at exactly one day?\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch.",
+    "material": ""
+  },
+  "l:01M7K34QSX1N64DEX8YQZGYYHT": {
+    "mode": "written",
+    "prompt": "The booking rule accepts a stay of at least one calendar day. Compare an end one second before the threshold, exactly at it and one second after. State the expected result in each case."
+  },
+  "v:01M8W3M89BVMZBHEGG92CA0T03": {
+    "mode": "written",
+    "prompt": "Propose markup and feedback behavior for a Laravel form field with a server validation error.\nName the owner of each decision and the data passed across the boundary. Walk through one failure case and the expected outcome."
+  },
+  "v:01M8W3M89FZ8ZX57ZWK9DQ9KAE": {
+    "mode": "written",
+    "prompt": "Describe complementary automated and manual checks.\nDescribe the key decision, walk through a concrete example and explain what observable result would confirm your reasoning."
+  },
+  "v:01M93Z7HC7Q18ZMCMV3GCPQYHZ": {
+    "mode": "code",
+    "prompt": "Associate an explicit label and actionable validation message with an invalid email field.\nCorrect the PHP logic while keeping the supplied input values. Check these cases before submitting — Visible label targets email · Native submit remains available.",
+    "language": "php",
+    "includeChecks": true
+  },
+  "v:01M93ZAXKAJENDX8WAGKCVRHRP": {
+    "mode": "written",
+    "prompt": "After submitting an invalid email, which relationship should the DOM test verify between the field and the error message?\nGive concrete fixture rows, the operation and the exact result that would expose a regression.",
+    "material": ""
+  },
+  "l:01M8W3M5W02A2945J56RDVZD3Y": {
+    "mode": "written",
+    "prompt": "Which relationships should a test check when the email field is invalid?\nGive concrete fixture rows, the operation and the exact result that would expose a regression."
+  },
+  "v:01M8WECB6XJV5SQKVDZJYHTWMT": {
+    "mode": "mixed",
+    "prompt": "Implement the Laravel FormRequest methods for a workspace product update. Accept only slug under attributes. Scope uniqueness to the trusted workspace, allow the current product’s own slug and reject duplicates. Explain the database constraint required under concurrent updates.",
+    "language": "php",
+    "starter": "<?php\nuse Illuminate\\Validation\\Rule;\n\nfinal class ProductRequest extends Illuminate\\Foundation\\Http\\FormRequest\n{\n    // Inside ProductRequest, with Illuminate\\Validation\\Rule imported.\n    public function authorize(): bool { }\n    public function rules(): array { }\n}",
+    "guided": true,
+    "reference": {
+      "code": "<?php\nuse Illuminate\\Validation\\Rule;\n\nfinal class ProductRequest extends Illuminate\\Foundation\\Http\\FormRequest\n{\n    public function authorize(): bool {\n        $product = $this->route('product');\n        return $product->workspace_id === $this->route('workspace')->id\n            && $this->user()->can('update', $product);\n    }\n    public function rules(): array {\n        $product = $this->route('product');\n        return [\n            'attributes' => ['required', 'array:slug'],\n            'attributes.slug' => ['required', 'alpha_dash', Rule::unique('products', 'slug')\n                ->where('workspace_id', $product->workspace_id)->ignore($product)],\n        ];\n    }\n}",
+      "direct": "Authorize the route-bound product in the workspace. Normalize and validate slug, scope uniqueness to the workspace, and ignore only the bound product on its update. Back the validator with a composite unique constraint and translate its expected conflict.",
+      "commonMistake": null
+    }
+  },
+  "v:01M8WECB7BYBKC7Q8FN5C97JZB": {
+    "mode": "written",
+    "prompt": "Specify test data that exercises both the validation and persistence guarantees.\nFor each case, specify the setup, action and observable pass condition. Name the defect the check would catch."
+  },
+  "l:01M8WEC3MVNGJ61Q9A42J6QC3Z": {
+    "mode": "written",
+    "prompt": "What changes are required before accepting a purchase payload with a raw reference, zero quantity and a client-supplied unit cost?\nState the workload assumption and the measurement you would compare before and after the change.",
+    "material": "Submit a payload with reference spaces, quantity zero and an extra price. Correct it, then submit two overlapping requests with the same account and normalized reference."
+  }
+}
