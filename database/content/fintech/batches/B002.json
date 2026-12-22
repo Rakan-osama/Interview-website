@@ -1,0 +1,2575 @@
+[
+  {
+    "number": 6,
+    "objective": "Identify the seller, payer, beneficiary and responsible support team in a marketplace transaction.",
+    "definition": "An intermediary connects parties without necessarily becoming the seller. The merchant of record is the entity presented as responsible for the sale under the applicable arrangement. The commercial seller, technical integrator, fund recipient and party bearing payment losses must be identified separately from contracts and provider configuration.",
+    "sources": [
+      "mor",
+      "visa",
+      "fees"
+    ],
+    "guide": {
+      "intro": "A customer buys a 600 EGP course on a platform. The instructor delivers it, the platform name appears on the receipt and a payment company handles checkout. Who owns the refund decision?",
+      "prerequisite": "Review Issuing Banks vs Acquiring Banks. Amounts are synthetic EGP minor units unless stated otherwise.",
+      "points": [
+        "Begin with the offer, confirmation page, receipt and statement descriptor. They should consistently explain who sold the service. An unfamiliar descriptor can turn a valid purchase into a support case.",
+        "Map the cardholder to the issuer and merchant acceptance to the acquiring side. The network supplies routing and operating rules. It does not decide whether the instructor delivered the lesson.",
+        "Record the seller and payment route at purchase time. Today\u2019s instructor profile or default provider can differ from the configuration that applied when the customer paid.",
+        "Resolve disputes using linked evidence. Customer support can start an investigation without having permission to execute refunds or inspect unrelated sellers."
+      ],
+      "flow": [
+        "Payer C6",
+        "Order O6",
+        "Seller M6",
+        "Acceptance route R6",
+        "Instructor allocation"
+      ],
+      "advanced": {
+        "Distribution invariant": "In this synthetic sale the platform sells the course, owes the instructor 54,000 piastres and retains 6,000 before costs. Both allocations must sum to the captured 60,000. This arithmetic does not determine gross or net revenue recognition.",
+        "Failure mode": "A seller reassignment during a dispute can route a refund to the wrong account. Use the historical merchant and original capture for servicing. Keep later assignments as separate effective-dated facts.",
+        "Performance and access": "Index by tenant and order reference. A Laravel policy should authorize the actor against the stored tenant before loading fulfillment evidence. Restrict exports to the minimum dispute fields.",
+        "Test and explain": "Change the instructor after payment. Verify that receipt, refund route and original allocation remain stable while new sales use the revised agreement."
+      },
+      "examples": [
+        {
+          "id": "main",
+          "label": "Historical seller",
+          "purpose": "O6 was sold under M6. Current configuration now uses M7.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$order = ['seller'=>'M6'];\n$current = 'M7';\necho $order['seller'];",
+          "expectedResult": "M6",
+          "walkthrough": [
+            "The current default would produce the wrong receipt.",
+            "Use the accepted order snapshot for servicing."
+          ],
+          "trap": "Live settings belong to new orders."
+        },
+        {
+          "id": "failure",
+          "label": "Detect an allocation gap",
+          "purpose": "Compare the captured amount with two proposed distributions for O6.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\nforeach ([54000,53000] as $instructor) {\n    echo 60000 - ($instructor + 6000), \"\\n\";\n}",
+          "expectedResult": "0\n1000",
+          "walkthrough": [
+            "A zero residual confirms the sum for the first allocation.",
+            "The second leaves 10 EGP unassigned. Stop payout until explained."
+          ],
+          "trap": "Never silently assign residual money to platform income."
+        },
+        {
+          "id": "recovery",
+          "label": "Check support scope",
+          "purpose": "The actor is scoped to M6 and can inspect receipts only.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$allowed = ['receipt'];\nforeach ([['M6','receipt'],['M6','refund'],['M7','receipt']] as [$seller,$action]) {\n    echo (int) ($seller === 'M6' && in_array($action,$allowed,true));\n}",
+          "expectedResult": "100",
+          "walkthrough": [
+            "The same seller still requires an allowed action.",
+            "Even a valid action fails across the tenant boundary."
+          ],
+          "trap": "The example assumes authenticated, server-owned permissions."
+        }
+      ],
+      "checks": [
+        {
+          "task": "A customer does not recognize the statement name. What evidence should the first reply include?",
+          "hint": "Start with information the customer can verify.",
+          "answer": "Give the purchase date, amount, seller and order reference after authenticating the customer. Route any denial to the approved dispute process."
+        },
+        {
+          "task": "Stop a payout when the seller allocation exceeds the capture.",
+          "code": "<?php\necho 61000 >= 60000 ? 'send' : 'hold';",
+          "expected": "hold",
+          "hint": "Require equality for a fully allocated capture.",
+          "solution": "<?php\necho 61000 === 60000 ? 'send' : 'hold';",
+          "answer": "A negative allocation gap means more money was assigned than collected."
+        }
+      ],
+      "ready": [
+        "Map the seller and the payee.",
+        "Detect a missing allocation.",
+        "Scope a support operation."
+      ],
+      "related": [
+        [
+          "fintech-5",
+          "Issuing Banks vs Acquiring Banks",
+          "Trace bank roles."
+        ],
+        [
+          "fintech-10",
+          "How Fintech Companies Generate Revenue",
+          "Distinguish gross flow from fees."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "title": "Receipt owner",
+        "prompt": "O6 names M6 as the merchant of record. The instructor delivers the course. Who should the receipt identify as responsible for the sale?",
+        "type": "single_choice",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "M6, with a clear service description.",
+          "reasoning": "The sale snapshot establishes the responsible merchant.",
+          "commonMistake": "Using the current instructor profile.",
+          "guidance": "Connect the commercial agreement to the receipt.",
+          "followUp": "Where would you store the accepted descriptor?"
+        },
+        "options": [
+          [
+            "The instructor",
+            false,
+            "Delivery alone does not establish seller status."
+          ],
+          [
+            "M6",
+            true,
+            "The transaction explicitly identifies M6."
+          ],
+          [
+            "The card network",
+            false,
+            "It routes network messages."
+          ]
+        ]
+      },
+      {
+        "title": "Cardholder support",
+        "prompt": "A buyer calls the card network about a missing class. Which records should merchant support consult first?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Locate the authenticated buyer\u2019s order and fulfillment history.",
+          "reasoning": "The network can route payment messages but cannot verify lesson delivery.",
+          "commonMistake": "Equating card approval with access.",
+          "guidance": "Separate course delivery from acceptance.",
+          "followUp": "Which evidence belongs in a delivery dispute?"
+        }
+      },
+      {
+        "title": "Split proceeds",
+        "prompt": "A 60,000 capture assigns 54,000 to the instructor and 5,500 to the platform. Can distribution close?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "No. Hold the unexplained 500.",
+          "reasoning": "Only 59,500 is allocated. Reconcile the contract and any fee lines.",
+          "commonMistake": "Assuming the difference is a tip.",
+          "guidance": "Calculate the residual and specify a safe next action.",
+          "followUp": "What if the instructor amount is negative?"
+        }
+      },
+      {
+        "title": "Seller lookup",
+        "prompt": "Fix the receipt lookup so old purchases keep their seller when the current seller changes.",
+        "type": "artifact_analysis",
+        "difficulty": "Junior",
+        "details": {
+          "artifact": {
+            "language": "php",
+            "kind": "php-practice",
+            "content": "<?php\n$order = ['seller'=>'M6'];\n$current = 'M7';\necho $current;",
+            "expected": "M6"
+          }
+        },
+        "answer": {
+          "direct": "Read the seller stored with the order.",
+          "reasoning": "The current seller may apply to future orders only.",
+          "commonMistake": "Joining to the latest configuration for financial evidence.",
+          "guidance": "Return the original ID and explain historical stability.",
+          "followUp": "How should missing legacy snapshots be handled?",
+          "code": "<?php\n$order = ['seller'=>'M6'];\n$current = 'M7';\necho $order['seller'];"
+        }
+      },
+      {
+        "title": "Refund authority",
+        "prompt": "Can an instructor who can read a sale automatically refund it?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "No. Check seller scope and explicit refund permission.",
+          "reasoning": "Viewing delivery data and initiating a money movement have different consequences.",
+          "commonMistake": "Treating UI visibility as authorization.",
+          "guidance": "Require a server-side decision.",
+          "followUp": "Who approves an exception?"
+        }
+      },
+      {
+        "title": "Descriptor complaints",
+        "prompt": "Disputes rose after a descriptor rollout. How would you test whether recognition fell?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Group complaint reasons by descriptor version and compare rates per eligible sale.",
+          "reasoning": "A rise in absolute complaints may simply track volume or reporting lag.",
+          "commonMistake": "Comparing raw totals across periods.",
+          "guidance": "Control for cohort age and merchant mix.",
+          "followUp": "What evidence would justify rolling back?"
+        }
+      },
+      {
+        "title": "Account mapping",
+        "prompt": "Two payment accounts both issue transaction 481. How should support retrieve the right one?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Qualify the external ID by provider, environment and merchant account, then authorize access.",
+          "reasoning": "References may be unique only inside an account.",
+          "commonMistake": "Searching all tenants by the bare number.",
+          "guidance": "Describe a composite index and scope check.",
+          "followUp": "How do you handle provider account migration?"
+        }
+      },
+      {
+        "title": "Wrong beneficiary",
+        "prompt": "A payout draft uses a new instructor even though the old instructor delivered O6. What do you do?",
+        "type": "production_incident",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Pause the payout and compare the delivery evidence with the effective agreement.",
+          "reasoning": "A profile change may have altered a live join. Recompute affected drafts from authoritative snapshots.",
+          "commonMistake": "Editing all historical orders to match the new instructor.",
+          "guidance": "Preserve evidence and bound affected payouts.",
+          "followUp": "What if the bank already accepted the payout?"
+        }
+      },
+      {
+        "title": "Support export",
+        "prompt": "What should a seller CSV include to investigate delayed fulfillment?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Export authorized order references, dates, amounts, currencies and fulfillment status.",
+          "reasoning": "These fields usually allow matching without card credentials or unrelated customer data.",
+          "commonMistake": "Exporting raw payment messages.",
+          "guidance": "Justify each field and audit access.",
+          "followUp": "How do you expire access to the file?"
+        }
+      },
+      {
+        "title": "One cart",
+        "prompt": "A cart contains goods from two independent sellers. Design receipt records when each seller contracts separately.",
+        "type": "feature_design",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Create a parent cart with separate seller orders, lines and payment allocations.",
+          "reasoning": "Each seller needs scoped evidence and independent servicing.",
+          "commonMistake": "Treating the cart ID as a refund authorization.",
+          "guidance": "Trace a single item to the correct receipt.",
+          "followUp": "What changes if one seller cancels?"
+        }
+      },
+      {
+        "title": "Routing migration",
+        "prompt": "A marketplace changes acquiring partners. How will old refunds keep working?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Persist original route and capture IDs, retain authorized historical servicing access and test refunds through cutover.",
+          "reasoning": "New sales can move while old obligations remain.",
+          "commonMistake": "Forcing all operations through the active checkout adapter.",
+          "guidance": "Plan credential rotation and reconciliation during overlap.",
+          "followUp": "What if the old route closes early?"
+        }
+      },
+      {
+        "title": "Cross-tenant report",
+        "prompt": "An instructor sees another seller\u2019s payouts in a cached report. What is the response?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Restrict report access, invalidate affected caches, preserve access evidence and trigger incident review.",
+          "reasoning": "A missing tenant dimension can expose data even when database policies are correct.",
+          "commonMistake": "Only fixing the visible link.",
+          "guidance": "Check export URLs, cache keys and authorization on retrieval.",
+          "followUp": "Which regression proves isolation?"
+        }
+      },
+      {
+        "title": "Duplicate allocation",
+        "prompt": "O6 has two identical instructor payables for one delivery. How do you limit loss?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Block unsettled duplicates, trace posting and payout references, then approve linked corrections for confirmed excess.",
+          "reasoning": "Duplicate accounting and duplicate bank transfer require different recovery paths.",
+          "commonMistake": "Deleting a row before tracing bank evidence.",
+          "guidance": "Reconcile both cash and liability effects.",
+          "followUp": "What constraint prevents another duplicate?"
+        }
+      },
+      {
+        "title": "Proof chain",
+        "prompt": "Design evidence storage for digital delivery disputes after instructor profiles are removed.",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Keep an access-controlled order snapshot and time-stamped delivery evidence under an approved retention policy.",
+          "reasoning": "Historical facts must remain explainable while minimizing personal data.",
+          "commonMistake": "Saving complete customer profiles forever.",
+          "guidance": "Discuss integrity, access logs and disposal.",
+          "followUp": "How would you validate a signed download receipt?"
+        }
+      },
+      {
+        "title": "Policy cutover",
+        "prompt": "A commission changes at noon. Which version applies to a cart created before noon and paid later?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Use the contractually defined pricing event and persist its timestamp and version.",
+          "reasoning": "Cart creation, offer acceptance and capture can cross the boundary.",
+          "commonMistake": "Repricing on each asynchronous retry.",
+          "guidance": "Define the time zone, boundary and replay rule.",
+          "followUp": "How would you test delayed captures?"
+        }
+      }
+    ]
+  },
+  {
+    "number": 7,
+    "objective": "Design a partner-backed financial feature with explicit authority, onboarding states and reconciliation boundaries.",
+    "definition": "Embedded finance puts a financial capability inside a broader user journey. Banking-as-a-Service is one possible supply model in which a banking partner exposes capabilities through integration interfaces. Start with a responsibility matrix covering customer communication, verification, account records, transfers, statements and complaints.",
+    "sources": [
+      "occ",
+      "cbe",
+      "psp"
+    ],
+    "guide": {
+      "intro": "A payroll product offers an account inside its existing mobile app. A partner institution maintains the account. The payroll UI creates a local profile, but the partner account request is still being reviewed.",
+      "prerequisite": "Review Merchants, Customers, Card Networks, and Financial Intermediaries. Amounts are synthetic EGP minor units unless stated otherwise.",
+      "points": [
+        "Local enrollment, consent, partner submission and confirmed activation are different facts. A local customer ID cannot authorize withdrawals from an unconfirmed account.",
+        "Keep a durable mapping between tenant, product, environment, partner and external account. Classify identifiers as sensitive. Show users only the information required for their task.",
+        "For a partner-held account, reconcile customer-level balances and aggregate control totals. An exact aggregate can hide customer-level errors. Record a timestamp for each side of the comparison.",
+        "Local law, contracts and program design determine obligations. The US interagency discussion is a risk case study. Check Egyptian licensing sources separately before applying any conclusion."
+      ],
+      "flow": [
+        "Payroll enrollment",
+        "Consent",
+        "Partner review",
+        "Confirmed account",
+        "Servicing"
+      ],
+      "advanced": {
+        "Authority and drift": "If a partner reports suspension, stop newly restricted actions even when the local onboarding flag still says active. Require a trusted, newer decision before restoring service.",
+        "Onboarding failure": "Persist the application reference before submission. A timeout may mean the partner created the account. A Laravel job can query that reference and quarantine ambiguous matches rather than creating a second account.",
+        "Exit strategy": "Store versioned mappings and auditable consent records. Plan secure statement access, unresolved complaints and reconciliation through termination. Contractual offboarding takes more than disabling an API key.",
+        "Scale and tests": "Use incremental reconciliation plus periodic full comparisons. Simulate two users with equal and opposite discrepancies, a revoked permission and a duplicate onboarding response. Verify effects by customer."
+      },
+      "examples": [
+        {
+          "id": "main",
+          "label": "Activation gate",
+          "purpose": "Synthetic application P7 has local approval while the partner is pending.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$local = true;\nforeach (['pending','active','suspended'] as $state) {\n    echo (int) ($local && $state === 'active');\n}",
+          "expectedResult": "010",
+          "walkthrough": [
+            "Local approval is necessary under this program.",
+            "Only active partner status opens the account feature. Other operating controls still apply."
+          ],
+          "trap": "An HTTP accepted response is not activation."
+        },
+        {
+          "id": "failure",
+          "label": "Invisible customer errors",
+          "purpose": "The local mirror is wrong by 100 piastres in opposite directions for A and B.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$local = ['A'=>4100,'B'=>5900];\n$bank = ['A'=>4000,'B'=>6000];\nforeach ($local as $id=>$amount) echo $id.' '.($amount-$bank[$id]).\"\\n\";",
+          "expectedResult": "A 100\nB -100",
+          "walkthrough": [
+            "Both sides total 10,000. A total-only comparison passes.",
+            "Account A shows too much and B too little. Investigate source mappings before any corrective posting."
+          ],
+          "trap": "Do not net unrelated customer discrepancies."
+        },
+        {
+          "id": "recovery",
+          "label": "Consent expiry",
+          "purpose": "At epoch second 201 an account-read consent expires. This example uses an exclusive upper bound.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$expires = 201;\nforeach ([200,201,202] as $now) echo (int) ($now < $expires);",
+          "expectedResult": "100",
+          "walkthrough": [
+            "A read at second 200 is inside the time window.",
+            "At 201 reject further reads until new authority exists."
+          ],
+          "trap": "Also check revocation, resource and purpose in a real implementation."
+        }
+      ],
+      "checks": [
+        {
+          "task": "What can support say after a partner application times out?",
+          "hint": "Separate receipt of the application from account activation.",
+          "answer": "Confirm the application reference and explain that partner status is pending verification. Do not promise a usable account yet."
+        },
+        {
+          "task": "Require both consent and a confirmed account before displaying partner data.",
+          "code": "<?php\n$consent = false;\n$active = true;\necho (int) ($consent or $active);",
+          "expected": "0",
+          "hint": "One positive input is insufficient.",
+          "solution": "<?php\n$consent = false;\n$active = true;\necho (int) ($consent && $active);",
+          "answer": "An active resource does not confer access to its data."
+        }
+      ],
+      "ready": [
+        "Explain embedded finance and its possible suppliers.",
+        "Define activation evidence.",
+        "Reconcile individual and pooled totals."
+      ],
+      "related": [
+        [
+          "fintech-3",
+          "Traditional Banking vs Digital Banking",
+          "Separate a channel from its institution."
+        ],
+        [
+          "fintech-2",
+          "The Fintech Ecosystem and Its Participants",
+          "Check counterparty records."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "title": "Embedded feature",
+        "prompt": "A retailer offers a partner\u2019s financing without leaving checkout. Which term describes the customer experience?",
+        "type": "single_choice",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Embedded finance.",
+          "reasoning": "A financial service is integrated into a nonfinancial journey.",
+          "commonMistake": "Inferring that the retailer operates a bank.",
+          "guidance": "Distinguish distribution from infrastructure.",
+          "followUp": "Which agreement identifies the lender?"
+        },
+        "options": [
+          [
+            "Batch settlement",
+            false,
+            "This describes funds processing."
+          ],
+          [
+            "Account reconciliation",
+            false,
+            "No balance comparison occurs."
+          ],
+          [
+            "Embedded finance",
+            true,
+            "The service is integrated into the purchase."
+          ]
+        ]
+      },
+      {
+        "title": "Partner infrastructure",
+        "prompt": "How can a finance app use Banking-as-a-Service without embedding finance in a retail checkout?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Offer a standalone account experience backed by a contracted banking partner\u2019s APIs.",
+          "reasoning": "Infrastructure sourcing and the place of distribution are independent dimensions.",
+          "commonMistake": "Making retailer participation mandatory.",
+          "guidance": "Identify the user-facing and account-providing organizations.",
+          "followUp": "Who maintains the authoritative account state?"
+        }
+      },
+      {
+        "title": "Pending onboarding",
+        "prompt": "A partner acknowledges receipt of an application. Can the UI show an active account?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Only after trusted activation evidence. Show pending for now.",
+          "reasoning": "Receipt confirms transport or submission, depending on contract.",
+          "commonMistake": "Enabling transfers on any 2xx response.",
+          "guidance": "Name the missing business decision.",
+          "followUp": "What should a rejected applicant see?"
+        }
+      },
+      {
+        "title": "Permission scope",
+        "prompt": "Fix this read permission check. An unexpired permission for statements must never authorize a balance read.",
+        "type": "artifact_analysis",
+        "difficulty": "Junior",
+        "details": {
+          "artifact": {
+            "language": "php",
+            "kind": "php-practice",
+            "content": "<?php\n$scope = 'statements';\n$expires = 500;\necho 300 < $expires ? 'read' : 'deny';",
+            "expected": "deny"
+          }
+        },
+        "answer": {
+          "direct": "Require both the requested scope and the valid time window.",
+          "reasoning": "A time check alone grants unrelated access.",
+          "commonMistake": "Assuming one approval covers every operation.",
+          "guidance": "Use strict scope comparison.",
+          "followUp": "What if permission was revoked?",
+          "code": "<?php\n$scope = 'statements';\n$expires = 500;\necho 300 < $expires && $scope === 'balance' ? 'read' : 'deny';"
+        }
+      },
+      {
+        "title": "Offsetting errors",
+        "prompt": "A local account shows 4,100 against 4,000 at the bank. Another shows 5,900 against 6,000. What does the aggregate conceal?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "A is high by 100 and B low by 100.",
+          "reasoning": "The errors cancel but the wrong balances remain visible.",
+          "commonMistake": "Closing reconciliation on the 10,000 total.",
+          "guidance": "Calculate both signed differences.",
+          "followUp": "How would you verify they use the same cutoff?"
+        }
+      },
+      {
+        "title": "Partner keys",
+        "prompt": "How should one customer with two partner accounts be modeled?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Use separate account mappings keyed by partner, program and external reference linked to the customer.",
+          "reasoning": "Identity and account cardinality differ.",
+          "commonMistake": "Storing a single bank ID on the user.",
+          "guidance": "Permit lifecycle and currency per account.",
+          "followUp": "How would a joint account affect the model?"
+        }
+      },
+      {
+        "title": "Revocation delay",
+        "prompt": "A local permission cache lives for one hour. How would you shorten the risk window for revoked consent?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Invalidate on trusted revocation, use short validity and recheck authority before sensitive actions.",
+          "reasoning": "Invalidation messages can be delayed or lost.",
+          "commonMistake": "Relying only on a long cache lifetime.",
+          "guidance": "Specify fail-closed behavior for stale sensitive decisions.",
+          "followUp": "Which operations can tolerate cached state?"
+        }
+      },
+      {
+        "title": "Lost onboarding response",
+        "prompt": "A create-account call times out and the customer retries. How do you avoid a second account?",
+        "type": "production_incident",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Recover the persisted application reference and resolve it with the partner before creating again.",
+          "reasoning": "The original may have succeeded. Reuse a key only according to the partner contract.",
+          "commonMistake": "Generating a new application for every click.",
+          "guidance": "Include an unresolved state and escalation path.",
+          "followUp": "What if the partner has no lookup endpoint?"
+        }
+      },
+      {
+        "title": "Out-of-order restriction",
+        "prompt": "A trusted active event version 7 arrives after suspension version 8 for the same account. What is safe?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Preserve suspension, record the older event and verify any ambiguity with the partner.",
+          "reasoning": "The partner sequence orders decisions within this account.",
+          "commonMistake": "Using receipt time as decision time.",
+          "guidance": "Check sequence scope and monotonicity.",
+          "followUp": "What if no sequence exists?"
+        }
+      },
+      {
+        "title": "Complaints queue",
+        "prompt": "Design a complaint workflow when the app handles contact and a partner resolves account disputes.",
+        "type": "feature_design",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Assign an internal owner, link the external case and track deadlines and resolution evidence.",
+          "reasoning": "Forwarding a message alone gives no closure guarantee.",
+          "commonMistake": "Marking the complaint resolved on submission.",
+          "guidance": "Define escalation and customer updates.",
+          "followUp": "How would you detect unacknowledged cases?"
+        }
+      },
+      {
+        "title": "Partner outage",
+        "prompt": "Which account functions should survive a partner outage under a program requiring live approval for transfers?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Allow approved read-only history with an as-of timestamp and suspend new transfers requiring live authority.",
+          "reasoning": "Continuity must respect the contracted approval boundary.",
+          "commonMistake": "Treating yesterday\u2019s approval as an authorization today.",
+          "guidance": "Separate stale reads from new money movement.",
+          "followUp": "How will queued requests be revalidated?"
+        }
+      },
+      {
+        "title": "Broken mirror",
+        "prompt": "The partner total matches but 800 customers report incorrect balances after migration. Where do you start?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Pause affected spend paths and compare account-level snapshots and mapping versions at a common cutoff.",
+          "reasoning": "A swapped mapping preserves totals while changing ownership.",
+          "commonMistake": "Issuing bulk credits based on complaints.",
+          "guidance": "Scope by migration cohort and verify customer attribution.",
+          "followUp": "What evidence permits reopening?"
+        }
+      },
+      {
+        "title": "Policy divergence",
+        "prompt": "An app allows withdrawals after a partner restriction was issued. How do you investigate?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Stop affected operations and reconstruct event delivery, permission state and withdrawal timestamps.",
+          "reasoning": "The decision may have used stale data or skipped a control.",
+          "commonMistake": "Automatically reversing every withdrawal without settlement evidence.",
+          "guidance": "Include exposure calculation and partner escalation.",
+          "followUp": "How do you detect missed restriction updates?"
+        }
+      },
+      {
+        "title": "Partner exit",
+        "prompt": "Design an exit plan for a partner that will discontinue its account API.",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Inventory open obligations, reconcile balances, secure statements and agree servicing and migration steps with both partners.",
+          "reasoning": "Account history and unresolved claims outlive API availability.",
+          "commonMistake": "Copying IDs and switching a base URL.",
+          "guidance": "Include approvals, customer communication and rollback boundaries.",
+          "followUp": "Which old capabilities must remain available?"
+        }
+      },
+      {
+        "title": "Market expansion",
+        "prompt": "Can an Egypt program reuse a US bank partnership checklist as its legal authorization?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "No. Map the actual product and roles to current local requirements with qualified review.",
+          "reasoning": "A foreign risk statement can inform engineering questions without establishing Egyptian permissions.",
+          "commonMistake": "Treating a partner API agreement as a universal license.",
+          "guidance": "Require jurisdiction-specific evidence and a launch decision owner.",
+          "followUp": "Which controls can remain shared?"
+        }
+      }
+    ]
+  },
+  {
+    "number": 8,
+    "objective": "Recognize stored value, tokenized card checkout and agent cash exchanges. Calculate their different balance effects.",
+    "definition": "A credential wallet can help initiate a payment using an underlying instrument. A stored-value system maintains a claim represented by a financial balance. A mobile channel describes how a user interacts. Determine what the provider actually owes before assigning accounts or posting entries.",
+    "sources": [
+      "gpay",
+      "gsma",
+      "ledger",
+      "accounts"
+    ],
+    "guide": {
+      "intro": "A phone presents a payment token at checkout. Another app shows an EGP balance and lets a customer withdraw through an agent. Both products call themselves wallets. Do they require the same ledger?",
+      "prerequisite": "Review Banking-as-a-Service and Embedded Finance. Amounts are synthetic EGP minor units unless stated otherwise.",
+      "points": [
+        "A payment token is a credential for a supported flow. Its presence does not prove that the underlying instrument was charged. Track the payment attempt independently.",
+        "In a simplified prepaid wallet, cash received increases a cash asset and an obligation to the customer. A transfer between two internal customer balances changes who owns that claim without increasing total customer liabilities.",
+        "An agent exchanging cash and electronic value needs sufficient liquidity on the correct side. For cash-out the agent hands over physical cash and receives electronic value in our model.",
+        "Represent a reservation separately from a posted movement. On uncertain external payout, protect the reserved amount until verified resolution."
+      ],
+      "flow": [
+        "Wallet request",
+        "Authority check",
+        "Reserve",
+        "Confirm or resolve",
+        "Statement"
+      ],
+      "advanced": {
+        "Journal example": "For T8 transferring 1,500 piastres from A to B, debit liability A and credit liability B by 1,500 each. No fee or cash account changes in this example. A customer debit reduces the operator\u2019s liability.",
+        "Device security": "Bind sessions to the authenticated user and authorize the wallet separately. Losing a device requires credential revocation and recovery controls. The account history remains on the server.",
+        "Scaling trade-off": "Materialized balances avoid summing a long history for each payment. Update balances and journals atomically, then verify against replay. A fast cache cannot independently authorize spending.",
+        "Test and summarize": "Replay T8 and expect one posting. Refuse insufficient agent cash before promising withdrawal. Verify that failed internal transfers leave both customer balances unchanged."
+      },
+      "examples": [
+        {
+          "id": "main",
+          "label": "Token versus funds",
+          "purpose": "A phone produces a synthetic token but the issuer decision has not arrived.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$token = 'demo-8';\n$confirmed = false;\necho $token && $confirmed ? 'paid' : 'pending';",
+          "expectedResult": "pending",
+          "walkthrough": [
+            "The token enables an attempt.",
+            "There is no evidence of collection. No merchant credit is posted."
+          ],
+          "trap": "Treat payment credentials as sensitive even in diagnostics."
+        },
+        {
+          "id": "failure",
+          "label": "Move a claim",
+          "purpose": "T8 moves 1,500 piastres from A with 5,000 to B with 800.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$a = 5000;\n$b = 800;\n$a -= 1500;\n$b += 1500;\necho \"$a $b \".($a+$b);",
+          "expectedResult": "3500 2300 5800",
+          "walkthrough": [
+            "The sender loses and recipient gains 1,500.",
+            "The total is still 5,800. In production check available funds and commit both lines together."
+          ],
+          "trap": "A conserved sum alone cannot detect a duplicate transfer."
+        },
+        {
+          "id": "recovery",
+          "label": "Agent cash constraint",
+          "purpose": "Agent J8 has 9,000 piastres in cash and the customer wants 10,000.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$cash = 9000;\n$requested = 10000;\necho $cash >= $requested ? 'eligible' : 'insufficient cash';",
+          "expectedResult": "insufficient cash",
+          "walkthrough": [
+            "The agent lacks physical liquidity for this request.",
+            "No cash should be handed over and no final wallet debit should be posted."
+          ],
+          "trap": "Electronic float and physical cash are different resources."
+        }
+      ],
+      "checks": [
+        {
+          "task": "What is wrong with crediting a prepaid wallet as soon as a top-up page opens?",
+          "hint": "What new asset supports the liability?",
+          "answer": "Opening a page creates no funding evidence. Keep the request pending until the required authorization or settlement policy is satisfied."
+        },
+        {
+          "task": "Fix the recipient side of an internal transfer of 300 piastres.",
+          "code": "<?php\n$b = 200;\necho $b - 300;",
+          "expected": "500",
+          "hint": "The recipient gains the claim.",
+          "solution": "<?php\n$b = 200;\necho $b + 300;",
+          "answer": "Pair it with a corresponding sender decrease in the same transaction."
+        }
+      ],
+      "ready": [
+        "Classify the wallet product.",
+        "Post a liability transfer.",
+        "Explain agent liquidity."
+      ],
+      "related": [
+        [
+          "fintech-5",
+          "Issuing Banks vs Acquiring Banks",
+          "Trace a token-funded purchase."
+        ],
+        [
+          "fintech-12",
+          "Financial Systems vs Traditional CRUD Applications",
+          "Preserve the journal."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "title": "Wallet evidence",
+        "prompt": "A phone returns a payment token. Which state should the app show before the payment outcome arrives?",
+        "type": "single_choice",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Payment pending.",
+          "reasoning": "A token enables the attempt and says nothing about collection.",
+          "commonMistake": "Crediting the merchant on token creation.",
+          "guidance": "Separate credentials from financial evidence.",
+          "followUp": "When can a receipt say paid?"
+        },
+        "options": [
+          [
+            "Captured",
+            false,
+            "There is no collection evidence."
+          ],
+          [
+            "Pending",
+            true,
+            "The payment can still succeed or fail."
+          ],
+          [
+            "Refunded",
+            false,
+            "There is no original collection or refund."
+          ]
+        ]
+      },
+      {
+        "title": "Wallet models",
+        "prompt": "What does a stored-value wallet show that a token-only wallet does not manage?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "A claim against the wallet operator under the product terms.",
+          "reasoning": "Token-only wallets provide access to another funding source.",
+          "commonMistake": "Assuming every mobile wallet issues monetary value.",
+          "guidance": "Name the authority for the balance.",
+          "followUp": "How can a hybrid wallet display both?"
+        }
+      },
+      {
+        "title": "T8 balances",
+        "prompt": "T8 transfers 1,500 from A with 5,000 to B with 800. What are the two balances?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "A has 3,500 and B has 2,300.",
+          "reasoning": "A debit reduces the operator\u2019s liability to A and a credit increases the liability to B.",
+          "commonMistake": "Changing both in the same direction.",
+          "guidance": "Verify conservation of 5,800.",
+          "followUp": "How would a separate fee appear?"
+        }
+      },
+      {
+        "title": "Agent cash",
+        "prompt": "Fix the withdrawal gate to refuse a 10,000 cash-out when the agent has 9,000.",
+        "type": "artifact_analysis",
+        "difficulty": "Junior",
+        "details": {
+          "artifact": {
+            "language": "php",
+            "kind": "php-practice",
+            "content": "<?php\n$cash = 9000;\n$request = 10000;\necho $request >= $cash ? 'approve' : 'shortage';",
+            "expected": "shortage"
+          }
+        },
+        "answer": {
+          "direct": "Compare the available physical cash against the request.",
+          "reasoning": "A customer can have enough stored value while the agent lacks cash.",
+          "commonMistake": "Checking just the wallet balance.",
+          "guidance": "Return shortage for the supplied fixture.",
+          "followUp": "What other limit might stop the withdrawal?",
+          "code": "<?php\n$cash = 9000;\n$request = 10000;\necho $cash >= $request ? 'approve' : 'shortage';"
+        }
+      },
+      {
+        "title": "Lost phone",
+        "prompt": "Does disabling a phone erase the wallet balance?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "No. Revoke device access and apply account recovery.",
+          "reasoning": "The financial claim lives in server records.",
+          "commonMistake": "Resetting account funds with the mobile app.",
+          "guidance": "Distinguish session and account data.",
+          "followUp": "How would you handle suspicious activity?"
+        }
+      },
+      {
+        "title": "Transfer replay",
+        "prompt": "Two retries of one P2P operation arrive with the same reference. How do you make one effect?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Reserve a unique operation key, validate identical semantics and commit both postings atomically.",
+          "reasoning": "Deduplicate the financial operation while preserving retries as observations.",
+          "commonMistake": "Checking for a row then inserting without a constraint.",
+          "guidance": "Include replay response and conflicting-payload handling.",
+          "followUp": "What if a client supplies the same key across users?"
+        }
+      },
+      {
+        "title": "Pending funds",
+        "prompt": "A wallet has 8,000 posted and 5,000 reserved for cash-out. May it send 4,000 internally?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "No. Available funds are 3,000 in this model.",
+          "reasoning": "The hold prevents a second commitment of the same money.",
+          "commonMistake": "Spending against the posted balance alone.",
+          "guidance": "Define the invariant inside the writer.",
+          "followUp": "How does canceling the cash-out change availability?"
+        }
+      },
+      {
+        "title": "Agent handoff",
+        "prompt": "The agent claims cash was handed over but the device timed out before completion. What should operations do?",
+        "type": "production_incident",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Preserve the reservation and investigate the original cash-out using both parties\u2019 evidence.",
+          "reasoning": "An unknown outcome can represent completed delivery.",
+          "commonMistake": "Starting a new payout to resolve uncertainty.",
+          "guidance": "Specify how the case reaches completion or release.",
+          "followUp": "Which proof supports either decision?"
+        }
+      },
+      {
+        "title": "Routing display",
+        "prompt": "How should the UI report a pending card-funded top-up and a posted wallet balance?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Display the two amounts with explicit states and show spendable funds separately.",
+          "reasoning": "The upstream provider has not established the top-up event required to credit it.",
+          "commonMistake": "Adding the pending amount to available funds.",
+          "guidance": "Describe the transition to posted.",
+          "followUp": "What happens on chargeback after use?"
+        }
+      },
+      {
+        "title": "Agent liquidity",
+        "prompt": "Design controls for a busy agent handling cash-ins and cash-outs.",
+        "type": "feature_design",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Maintain separate electronic float and physical cash evidence, bound each operation and reconcile shifts.",
+          "reasoning": "The agent receives one resource and gives another.",
+          "commonMistake": "Using a single undifferentiated agent balance.",
+          "guidance": "Explain reconciliation cutoffs and exception handling.",
+          "followUp": "How should cash inventory be verified?"
+        }
+      },
+      {
+        "title": "High volume wallet",
+        "prompt": "A popular wallet becomes a hot row. What would you measure and change first?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Measure lock waits and operation latency. Shorten transactions while preserving the single spend invariant.",
+          "reasoning": "Sharding the same balance can permit overspend unless capacity is allocated safely.",
+          "commonMistake": "Using a second writable balance replica as a throughput fix.",
+          "guidance": "Tie the choice to observed contention.",
+          "followUp": "When could escrowed capacity help?"
+        }
+      },
+      {
+        "title": "Drift triage",
+        "prompt": "A projected balance differs from journal replay after a deployment. What is the recovery order?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Restrict affected money movement, compare journal and projection at the same cutoff and rebuild the projection if history is sound.",
+          "reasoning": "Changing the ledger to match an unreliable cache compounds the error.",
+          "commonMistake": "Immediately crediting the apparent shortfall.",
+          "guidance": "Distinguish missing history from stale projection.",
+          "followUp": "What alerts would have caught the divergence?"
+        }
+      },
+      {
+        "title": "Reversal ownership",
+        "prompt": "T8 was posted twice and the recipient already spent the extra credit. What must a correction consider?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Confirm duplicate postings and exposure, follow the approved correction and insufficient funds policy, and preserve both histories.",
+          "reasoning": "A forced debit could create a deficit or affect unrelated claims.",
+          "commonMistake": "Deleting the extra recipient credit alone.",
+          "guidance": "Reconcile both counterparties and record approvals.",
+          "followUp": "When is a receivable required?"
+        }
+      },
+      {
+        "title": "Access model",
+        "prompt": "Design transaction history access for two account holders with similar phone numbers.",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Authorize the authenticated principal against wallet ownership on every request. Use independent internal wallet IDs.",
+          "reasoning": "Contact details can change or collide and should not serve as sole identifiers.",
+          "commonMistake": "Taking a submitted phone number as proof of ownership.",
+          "guidance": "Include history exports and account recovery in scope.",
+          "followUp": "How should a delegated reader be modeled?"
+        }
+      },
+      {
+        "title": "Float coverage",
+        "prompt": "A mobile money program wants a reconciliation proving customer liability coverage. What evidence should it compare?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Use reconciled backing assets and eligible liabilities by entity, currency and cutoff, with pending movements separated.",
+          "reasoning": "A per-wallet sum alone does not prove the operator controls the required assets.",
+          "commonMistake": "Combining cash held by agents with bank custody without verifying claims.",
+          "guidance": "Explain how to surface unsettled differences.",
+          "followUp": "How would restricted accounts appear?"
+        }
+      }
+    ]
+  },
+  {
+    "number": 9,
+    "objective": "Separate credit, insurance and investment obligations when designing a checkout.",
+    "definition": "Lending creates a repayment obligation. Buy now, pay later (BNPL) can finance a purchase through scheduled installments. InsurTech applies technology to insurance processes such as underwriting and claims. WealthTech supports investment services such as portfolio advice and order execution.",
+    "sources": [
+      "cfpb",
+      "naic",
+      "investor",
+      "fra"
+    ],
+    "guide": {
+      "intro": "A Cairo merchant offers payment in four parts, device insurance and an investment account. What could a single \u201cpaid\u201d flag tell you about the customer\u2019s remaining obligations?",
+      "prerequisite": "Review Digital Wallets and Mobile Payments. Amounts are synthetic EGP minor units unless stated otherwise.",
+      "points": [
+        "Credit begins with an agreement. Record financed principal, due dates and how payments apply to amounts owed. Merchant settlement and borrower repayment can run on different clocks.",
+        "In a simulated fee-free plan, four payments of 30,000 piastres cover 120,000. A return must reach the lender before revising future collections. Preserve what was already collected.",
+        "Insurance needs a versioned policy, coverage interval and claim decision. Receiving a premium does not establish that a specific loss is covered.",
+        "Track investment instructions, fills and holdings individually. A quote is an observation at a time. Execution prices and quantities determine the trade."
+      ],
+      "flow": [
+        "Purchase",
+        "Credit agreement",
+        "Repayment schedule",
+        "Collections",
+        "Outstanding principal"
+      ],
+      "advanced": {
+        "Separate records": "Link the order to a loan, policy or investment instruction by explicit references. Use separate Laravel services for schedule allocation, coverage checks and position updates. Each must reject a reference belonging to another customer.",
+        "Handling corrections": "A confirmed 40,000 return after 90,000 in repayments on a 120,000 principal leaves 10,000 excess in this model. Freeze further collection and open a credit case. Never discard excess by clamping the debt alone.",
+        "Boundary tests": "Try a loss exactly at expiry, a returned item after the final installment, and a partially filled order followed by cancellation. Prove the remaining principal, original coverage terms and executed quantity can each be reconstructed.",
+        "Local scope": "The US references illustrate product mechanics. Review the actual Egyptian product, governing authority, contract and approval process with qualified specialists before implementing any eligibility or disclosure rules."
+      },
+      "examples": [
+        {
+          "id": "main",
+          "label": "Apply a return",
+          "purpose": "Calculate what remains after a partial return and three payments.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$net = 120000 - 40000 - 3 * 30000;\necho max(0,$net).' due, '.max(0,-$net).' excess';",
+          "expectedResult": "0 due, 10000 excess",
+          "walkthrough": [
+            "Subtract only confirmed principal credits and applied payments.",
+            "Keep the negative difference as a separate customer credit for review."
+          ],
+          "trap": "A merchant return request alone cannot change the schedule."
+        },
+        {
+          "id": "failure",
+          "label": "Evaluate loss time",
+          "purpose": "In this policy [10,20) includes day 10 and excludes day 20.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\nforeach ([9,10,19,20] as $day) {\n    echo (int) ($day >= 10 && $day < 20);\n}",
+          "expectedResult": "0110",
+          "walkthrough": [
+            "Check when the event occurred against the agreed interval.",
+            "Passing the time check still leaves exclusions and other terms."
+          ],
+          "trap": "Do not substitute claim submission day for day of loss."
+        },
+        {
+          "id": "recovery",
+          "label": "Reconcile fills",
+          "purpose": "A request for eight units receives two fills. Compute units left and total cost before fees.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$left = 8;\n$cost = 0;\nforeach ([[3,2100],[2,2150]] as [$qty,$price]) {\n    $left -= $qty;\n    $cost += $qty * $price;\n}\necho \"$left $cost\";",
+          "expectedResult": "3 10600",
+          "walkthrough": [
+            "Three at 2,100 cost 6,300. Two at 2,150 cost 4,300.",
+            "Only five units traded. Three are still open unless canceled."
+          ],
+          "trap": "A quote times ordered quantity is only an estimate."
+        }
+      ],
+      "checks": [
+        {
+          "task": "A policy is issued today for coverage starting tomorrow. Is a loss today within that interval?",
+          "hint": "Identify which date activates coverage.",
+          "answer": "No. Issuance records the agreement. This example starts protection tomorrow."
+        },
+        {
+          "task": "Count only applied repayments from a paid and a scheduled row.",
+          "code": "<?php\n$paid = [30000];\n$scheduled = [30000];\necho array_sum($paid) + array_sum($scheduled);",
+          "expected": "30000",
+          "hint": "A due date is a plan.",
+          "solution": "<?php\n$paid = [30000];\n$scheduled = [30000];\necho array_sum($paid);",
+          "answer": "Scheduled cash remains uncollected."
+        }
+      ],
+      "ready": [
+        "Reconcile repayment and credit.",
+        "Evaluate a coverage interval.",
+        "Distinguish an order from a fill."
+      ],
+      "related": [
+        [
+          "fintech-2",
+          "The Fintech Ecosystem and Its Participants",
+          "Map financial counterparties."
+        ],
+        [
+          "fintech-11",
+          "Financial Transaction Lifecycles",
+          "Trace external evidence."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "title": "Credit role",
+        "prompt": "A merchant was paid in full through a four-installment credit product. What is still owed?",
+        "type": "single_choice",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "The borrower\u2019s unpaid installments may remain due to the lender.",
+          "reasoning": "Merchant settlement and repayment track separate obligations.",
+          "commonMistake": "Closing the credit agreement on merchant payment.",
+          "guidance": "Name the responsible parties.",
+          "followUp": "How would a merchant return affect the lender?"
+        },
+        "options": [
+          [
+            "A full borrower repayment is implied",
+            false,
+            "The merchant may be paid before the customer pays installments."
+          ],
+          [
+            "The borrower may still owe the lender",
+            true,
+            "Repayment belongs to the separate credit agreement."
+          ],
+          [
+            "The policy is active",
+            false,
+            "Policy issuance is a separate action."
+          ]
+        ]
+      },
+      {
+        "title": "Coverage time",
+        "prompt": "Coverage starts at day 10 and expires at day 20, exclusive. A loss occurs at day 20. Does it pass the time check?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "No.",
+          "reasoning": "Day 20 is excluded by the fixture.",
+          "commonMistake": "Relying on claim submission time.",
+          "guidance": "State both boundaries.",
+          "followUp": "Can a loss inside the period still be excluded?"
+        }
+      },
+      {
+        "title": "Trading fills",
+        "prompt": "An eight-unit order fills three and then two units. It is subsequently canceled. What remains in holdings from the order?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Five executed units, subject to separate settlement status.",
+          "reasoning": "Canceling the remaining three does not undo accepted fills.",
+          "commonMistake": "Setting the holding increase to zero.",
+          "guidance": "Distinguish order state and execution.",
+          "followUp": "Which prices contribute to cost?"
+        }
+      },
+      {
+        "title": "Payment rows",
+        "prompt": "Fix the principal calculation so a future scheduled installment does not reduce the due amount.",
+        "type": "artifact_analysis",
+        "difficulty": "Junior",
+        "details": {
+          "artifact": {
+            "language": "php",
+            "kind": "php-practice",
+            "content": "<?php\n$principal = 60000;\n$paid = 30000;\n$scheduled = 30000;\necho $principal - $paid - $scheduled;",
+            "expected": "30000"
+          }
+        },
+        "answer": {
+          "direct": "Subtract only the applied rows.",
+          "reasoning": "Due dates forecast obligations. They do not record collections.",
+          "commonMistake": "Summing the entire planned schedule as cash.",
+          "guidance": "Return the remaining principal.",
+          "followUp": "How would a returned repayment appear?",
+          "code": "<?php\n$principal = 60000;\n$paid = 30000;\n$scheduled = 30000;\necho $principal - $paid;"
+        }
+      },
+      {
+        "title": "Insurance roles",
+        "prompt": "A customer receives a policy quote and uploads a photo of a damaged phone later that day. Which record proves coverage?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Check the issued policy and its effective version and dates.",
+          "reasoning": "A quote presents terms without establishing active cover.",
+          "commonMistake": "Treating a quote ID as policy approval.",
+          "guidance": "Identify missing evidence.",
+          "followUp": "What would a rejected application retain?"
+        }
+      },
+      {
+        "title": "Excess after return",
+        "prompt": "Principal is 120,000. Applied repayments are 90,000 and the lender confirms a 40,000 principal credit. Show the resulting amounts.",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Zero due, 10,000 excess under the simplified agreement.",
+          "reasoning": "The principal adjustment lowers the obligation to 80,000.",
+          "commonMistake": "Clamping to zero and losing the overpayment.",
+          "guidance": "Explain a reviewable credit entry.",
+          "followUp": "What if some of the repayments paid interest?"
+        }
+      },
+      {
+        "title": "Versioned schedule",
+        "prompt": "Why save the original installments after a confirmed restructuring?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Preserve what was promised, applied and revised with effective dates.",
+          "reasoning": "The customer may have relied on prior payment dates and statements.",
+          "commonMistake": "Overwriting paid rows with a fresh amortization table.",
+          "guidance": "Propose versioned future rows and links to existing payments.",
+          "followUp": "How would you reconstruct yesterday\u2019s view?"
+        }
+      },
+      {
+        "title": "Duplicate repayment",
+        "prompt": "An installment job collects the same installment twice. What should support investigate first?",
+        "type": "production_incident",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Find both confirmed provider movements and their applications. Suspend retries and follow the approved return process for the excess.",
+          "reasoning": "Duplicate local rows and duplicate external cash require different corrections.",
+          "commonMistake": "Canceling the invoice as though cash never arrived.",
+          "guidance": "Distinguish principal and cash effects.",
+          "followUp": "How do you prevent double-credit during refund retries?"
+        }
+      },
+      {
+        "title": "Claim decision",
+        "prompt": "What would you capture when approving or denying an insurance claim?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Policy version, event time, evidence references, decision reason, actor and time.",
+          "reasoning": "These allow reconstruction under the effective terms.",
+          "commonMistake": "Recording only an approved flag.",
+          "guidance": "Separate the decision from an eventual payout.",
+          "followUp": "How would an appeal be linked?"
+        }
+      },
+      {
+        "title": "Quote and execution",
+        "prompt": "Design an investment order read model for partial fills and changing prices.",
+        "type": "feature_design",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "List accepted fills, remaining quantity and their weighted cost. Display quote time separately.",
+          "reasoning": "The latest quote describes a market observation while fills record execution.",
+          "commonMistake": "Replacing historical fill prices every refresh.",
+          "guidance": "Include cancellations and delayed confirmation.",
+          "followUp": "How would a trade correction be represented?"
+        }
+      },
+      {
+        "title": "Concurrent credit changes",
+        "prompt": "A return and installment apply simultaneously. How would you protect principal?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Serialize decisions per credit agreement or enforce a version check. Commit the allocation and schedule adjustment consistently.",
+          "reasoning": "Both operations can read the same prior amount and lose one effect.",
+          "commonMistake": "Using queue order as the only guarantee.",
+          "guidance": "Include retry and cash reconciliation behavior.",
+          "followUp": "What if the provider captured before either commit?"
+        }
+      },
+      {
+        "title": "Delayed premium",
+        "prompt": "Coverage appears active locally during a lapse dispute. What evidence should the team preserve?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Preserve policy versions, effective decisions, premium acknowledgments and events from the insurer.",
+          "reasoning": "A stale local flag can give wrong coverage information.",
+          "commonMistake": "Certifying coverage from the payment screen alone.",
+          "guidance": "Escalate disputed cases without overwriting historical terms.",
+          "followUp": "What delayed event tests would you add?"
+        }
+      },
+      {
+        "title": "Overfill report",
+        "prompt": "The platform reports fills totaling nine on an eight-unit order. What do you do?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Isolate account actions affected by the discrepancy, reconcile broker execution IDs and determine whether it is duplication or a real overfill.",
+          "reasoning": "Different causes imply different positions and exposure.",
+          "commonMistake": "Capping the total at eight in reports.",
+          "guidance": "Trace instrument, order and execution identity.",
+          "followUp": "How do you handle a corrected trade message?"
+        }
+      },
+      {
+        "title": "Product boundaries",
+        "prompt": "Plan storage for loan, insurance and trading features on one application.",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Share identity and account controls where appropriate. Use distinct domain tables, state and ownership for credit obligations, policies and orders.",
+          "reasoning": "Their success criteria, clocks and events differ.",
+          "commonMistake": "Using one generic status for everything.",
+          "guidance": "Describe an integration contract and an independent audit trail.",
+          "followUp": "Which projections can be shared at dashboard level?"
+        }
+      },
+      {
+        "title": "Credit partner expansion",
+        "prompt": "What should be reviewed before adopting the same BNPL schedule in another country?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Review actual product and lender roles, contract terms, local rules and disclosure obligations with specialists.",
+          "reasoning": "Product classification and requirements vary across jurisdictions.",
+          "commonMistake": "Treating a foreign example as legal authorization.",
+          "guidance": "Keep policy configuration and review evidence versioned.",
+          "followUp": "Which code can remain country-neutral?"
+        }
+      }
+    ]
+  },
+  {
+    "number": 10,
+    "objective": "Calculate the economics of a payment and reconcile gross volume to merchant proceeds.",
+    "definition": "Payment volume measures value processed. A platform may charge per transaction, collect subscription fees or earn a contracted spread. Contribution here means the modeled service fee less attributable variable costs. Financial reporting requires a separate accounting assessment.",
+    "sources": [
+      "fees",
+      "settlement",
+      "mor"
+    ],
+    "guide": {
+      "intro": "A provider processes 2,000 EGP, charges the seller 2% and incurs a 25 EGP variable cost. Which of these numbers belongs on a contribution dashboard?",
+      "prerequisite": "Review Lending, BNPL, InsurTech, and WealthTech. Amounts are synthetic EGP minor units unless stated otherwise.",
+      "points": [
+        "Write a price rule with currency, effective dates, charging event, payer and rounding policy. Store the applied version with each charge so a retry cannot reprice it.",
+        "A basis point is one hundredth of one percent. For this small positive fixture multiply 200,000 by 200 and divide by 10,000 to charge 4,000 piastres.",
+        "If the merchant pays that fee through settlement, 196,000 goes to the merchant before other adjustments. A provider cost of 2,500 leaves 1,500 contribution before overhead.",
+        "A monthly subscription is driven by the service agreement. Track the billing period separately so a replay of a capture cannot charge a second subscription."
+      ],
+      "flow": [
+        "Gross capture",
+        "Tariff selection",
+        "Fee assessment",
+        "Merchant net",
+        "Cost reconciliation"
+      ],
+      "advanced": {
+        "Refund behavior": "Suppose the entire 4,000 fee is credited back and the external cost is retained by the processor. Lifetime contribution for this sale falls to \u22122,500. Track fee credits independently of principal refunds.",
+        "Engineering trade-off": "Precomputing pricing speeds up checkout but cached rules can expire. Record a quote reference, validity and the rule version accepted at the contractually chosen event.",
+        "Evidence and control": "Maintain a unique charge per operation and fee component. A Laravel reconciliation job should match provider cost lines by account, currency, reference and period and surface late invoices. Limit access to negotiated terms.",
+        "Limits of the model": "These are illustrative prices. Contract terms, rebates, taxes, disputes, credit losses and reporting obligations can change the result. Test tiny amounts, zero-volume subscriptions and cost revisions."
+      },
+      "examples": [
+        {
+          "id": "main",
+          "label": "Separate the three metrics",
+          "purpose": "Use a 2% fee on 200,000 with exact division.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$gross = 200000;\n$fee = intdiv($gross * 200,10000);\necho ($gross-$fee).' '.$fee.' '.($fee-2500);",
+          "expectedResult": "196000 4000 1500",
+          "walkthrough": [
+            "The seller receives gross less fee.",
+            "The business retains fee less processor cost before overhead."
+          ],
+          "trap": "Subtracting processor cost twice understates proceeds."
+        },
+        {
+          "id": "failure",
+          "label": "Refund economics",
+          "purpose": "Compare two fee-credit policies for the same external cost.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\nforeach ([0,4000] as $credit) {\n    echo (4000 - $credit - 2500).\"\\n\";\n}",
+          "expectedResult": "1500\n-2500",
+          "walkthrough": [
+            "No fee credit leaves contribution unchanged under this contract.",
+            "A full fee credit leaves only the processor cost."
+          ],
+          "trap": "Never infer refund pricing from a successful charge alone."
+        },
+        {
+          "id": "recovery",
+          "label": "Rounding boundaries",
+          "purpose": "The fixture rounds positive fees half up. Compare two 25-piastre purchases at 2% with a combined calculation.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$fee = fn(int $n) => intdiv($n * 200 + 5000,10000);\necho ($fee(25) + $fee(25)).' '.$fee(50);",
+          "expectedResult": "2 1",
+          "walkthrough": [
+            "Each half piastre rounds up to one.",
+            "A combined 50 piastres produces exactly one. Match the contractual rounding unit."
+          ],
+          "trap": "The shortcut assumes bounded nonnegative inputs."
+        }
+      ],
+      "checks": [
+        {
+          "task": "Can volume increase while total contribution falls?",
+          "hint": "Think about different price bands.",
+          "answer": "Yes. Adding loss-making transactions increases volume and decreases contribution. Break down both metrics by cohort."
+        },
+        {
+          "task": "Apply a 150 basis point tariff to 80,000 in minor units.",
+          "code": "<?php\necho intdiv(80000 * 150,100);",
+          "expected": "1200",
+          "hint": "One percent is 100 basis points.",
+          "solution": "<?php\necho intdiv(80000 * 150,10000);",
+          "answer": "A basis-point rate uses a 10,000 denominator."
+        }
+      ],
+      "ready": [
+        "Explain gross and net cash.",
+        "Compute contribution.",
+        "Show how rounding changes totals."
+      ],
+      "related": [
+        [
+          "fintech-6",
+          "Merchants, Customers, Card Networks, and Financial Intermediaries",
+          "Review distribution ownership."
+        ],
+        [
+          "fintech-2",
+          "The Fintech Ecosystem and Its Participants",
+          "Locate each fee recipient."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "title": "Fee economics",
+        "prompt": "On a 200,000 capture the service charges 4,000 and incurs 2,500 in attributable costs. What is modeled contribution?",
+        "type": "single_choice",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "1,500.",
+          "reasoning": "Subtract attributable cost from the service fee.",
+          "commonMistake": "Using gross capture as earnings.",
+          "guidance": "Identify the two components and the result.",
+          "followUp": "What happens if the cost arrives next period?"
+        },
+        "options": [
+          [
+            "200,000",
+            false,
+            "This is volume."
+          ],
+          [
+            "4,000",
+            false,
+            "This is the service fee before cost."
+          ],
+          [
+            "1,500",
+            true,
+            "The service fee less 2,500 cost gives contribution."
+          ]
+        ]
+      },
+      {
+        "title": "Merchant proceeds",
+        "prompt": "The seller bears a 4,000 fee, and an unrelated 2,500 processor cost is absorbed by the platform. How much reaches the seller on a 200,000 sale?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "196,000 under the stated arrangement.",
+          "reasoning": "Only contractual settlement deductions reduce proceeds.",
+          "commonMistake": "Passing platform cost through without evidence.",
+          "guidance": "Separate cash routing from business cost.",
+          "followUp": "How would a reserve change the cash timing?"
+        }
+      },
+      {
+        "title": "Subscription clock",
+        "prompt": "What gives rise to the recurring charge when a seller makes no sales this month?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "The service agreement and the relevant billing period.",
+          "reasoning": "The subscription has its own trigger.",
+          "commonMistake": "Generating subscriptions only from payments.",
+          "guidance": "Identify the billing period boundary.",
+          "followUp": "What if service began mid-period?"
+        }
+      },
+      {
+        "title": "Rate units",
+        "prompt": "Fix a percentage fee calculator for a tariff expressed in basis points.",
+        "type": "artifact_analysis",
+        "difficulty": "Junior",
+        "details": {
+          "artifact": {
+            "language": "php",
+            "kind": "php-practice",
+            "content": "<?php\necho intdiv(100000 * 125,100);",
+            "expected": "1250"
+          }
+        },
+        "answer": {
+          "direct": "Divide by 10,000 after multiplying.",
+          "reasoning": "125 basis points is 1.25%.",
+          "commonMistake": "Dividing by 100 for a basis-point input.",
+          "guidance": "Return 1,250 for 100,000 at 125 basis points.",
+          "followUp": "Where does rounding occur?",
+          "code": "<?php\necho intdiv(100000 * 125,10000);"
+        }
+      },
+      {
+        "title": "Conditional fee",
+        "prompt": "A contract charges only on capture. Should an authorization create an assessed charge?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "No. It can produce an estimate. Capture is the assessment event.",
+          "reasoning": "The event determines when the charge becomes due.",
+          "commonMistake": "Charging for a canceled authorization.",
+          "guidance": "Explain what event the record should reference.",
+          "followUp": "How should partial captures behave?"
+        }
+      },
+      {
+        "title": "Rounding stage",
+        "prompt": "At 2%, two 25-piastre charges yield one piastre each under half-up rounding. Why does a 50-piastre aggregate yield one?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Rounding is nonlinear. Each half rounds up independently.",
+          "reasoning": "The contract defines when to round.",
+          "commonMistake": "Assuming summed rounded fees equal aggregate-based fees.",
+          "guidance": "State both valid methodologies and their totals.",
+          "followUp": "Where do you store the policy?"
+        }
+      },
+      {
+        "title": "Tariff audit",
+        "prompt": "A merchant disputes a fee after a price change. Which evidence should the system fetch?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "The accepted tariff version, effective event, operands, rounding and fee decision.",
+          "reasoning": "Recalculating with today\u2019s tariff can misstate the historical charge.",
+          "commonMistake": "Displaying only the current merchant plan.",
+          "guidance": "Make the original computation reproducible.",
+          "followUp": "What evidence proves a quote was accepted?"
+        }
+      },
+      {
+        "title": "Late cost invoice",
+        "prompt": "A fee expense report changes after a processor invoice arrives two weeks late. What should finance see?",
+        "type": "production_incident",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Show the previous estimate, matched actual and variance with the relevant period and reference.",
+          "reasoning": "A late report can revise cost evidence without changing the merchant\u2019s agreed tariff.",
+          "commonMistake": "Increasing merchant deductions to cover a platform cost automatically.",
+          "guidance": "Separate accrual or estimate from billing authority.",
+          "followUp": "How would you detect two copies of the same invoice?"
+        }
+      },
+      {
+        "title": "Lifetime economics",
+        "prompt": "A full fee credit occurs, and a processor keeps its 2,500 cost. What is lifetime contribution on the original sale?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Negative 2,500.",
+          "reasoning": "The 4,000 charge and credit cancel.",
+          "commonMistake": "Using the original 1,500 contribution after return.",
+          "guidance": "Account for both fee credit and retained cost.",
+          "followUp": "What if the processor credits 1,000?"
+        }
+      },
+      {
+        "title": "Idempotent billing",
+        "prompt": "Design identity for a subscription and a transaction assessment that can each be retried.",
+        "type": "feature_design",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Key subscriptions by agreement and period. Key assessments by logical operation and fee component under the applicable agreement.",
+          "reasoning": "Retries must preserve the same billing effect.",
+          "commonMistake": "Using an enqueue timestamp as identity.",
+          "guidance": "Define duplicate and conflicting-input behavior.",
+          "followUp": "How should a corrected tariff create a new record?"
+        }
+      },
+      {
+        "title": "Commercial rollout",
+        "prompt": "How would you evaluate two tariffs when one receives higher-volume sellers?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Compare comparable cohorts and report volume, net fees, attributed costs and contribution with volume controls.",
+          "reasoning": "Mix differences can hide pricing losses.",
+          "commonMistake": "Judging tariffs on gross volume growth alone.",
+          "guidance": "Review refunded and disputed cohorts at mature cutoffs.",
+          "followUp": "Which allocation assumptions could skew the result?"
+        }
+      },
+      {
+        "title": "Fee deployment incident",
+        "prompt": "A rollout charged 150 basis points using a 100 denominator. What should be done?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Stop generating affected fees, match incorrect charges to their versions and facts, then approve traceable credits or recalculations.",
+          "reasoning": "The wrong units changed every qualifying charge and may already affect payouts.",
+          "commonMistake": "Editing the price rule alone and assuming history has recovered.",
+          "guidance": "Distinguish open from paid settlement and preserve revisions.",
+          "followUp": "What control detects abnormal effective rates?"
+        }
+      },
+      {
+        "title": "Export discrepancy",
+        "prompt": "An export says merchant fees are higher than the ledger. How would you investigate?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Reconcile transaction-level keys, currencies, cutoff and reversal treatment, then compare each subtotal.",
+          "reasoning": "Different scopes or delayed corrections can produce different aggregates.",
+          "commonMistake": "Making the ledger match the export manually.",
+          "guidance": "Require reproducible difference explanations.",
+          "followUp": "How should report versions be marked?"
+        }
+      },
+      {
+        "title": "Pricing architecture",
+        "prompt": "When is a synchronous quote appropriate and when should pricing affect a later operation?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Use a quote when the customer needs terms before commitment. Assess charges at the agreed event with the accepted quote or applicable tariff.",
+          "reasoning": "Quote freshness and financial finality are distinct.",
+          "commonMistake": "Computing all fees live with mutable settings whenever cash moves.",
+          "guidance": "Show validation, expiry and replay trace.",
+          "followUp": "What if the provider reports a late capture?"
+        }
+      },
+      {
+        "title": "Reporting meaning",
+        "prompt": "Can engineering label the full payment amount as accounting revenue based solely on the receipt?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "No. Present gross volume explicitly and obtain the accounting treatment from the applicable arrangements.",
+          "reasoning": "Responsibilities, contracts and reporting standards determine revenue presentation.",
+          "commonMistake": "Using the highest number on the dashboard.",
+          "guidance": "Separate engineering metrics and ledger-derived reporting.",
+          "followUp": "How should the data model handle later classification changes?"
+        }
+      }
+    ]
+  },
+  {
+    "number": 11,
+    "objective": "Trace a card payment through uncertainty, capture, settlement and later adjustments.",
+    "definition": "A payment lifecycle is a set of evidence-backed transitions. A business order can have multiple attempts. Authorization reserves spending capacity, capture initiates collection under this card flow, settlement accounts for the resulting obligations and payout moves proceeds to the merchant. Other rails and providers may combine stages.",
+    "sources": [
+      "lifecycle",
+      "paymob",
+      "stripe",
+      "settlement",
+      "outbox"
+    ],
+    "guide": {
+      "intro": "The app timed out at 10:01. At 10:03 the provider reports success. At midnight the bank statement is still empty. Which operations can safely proceed?",
+      "prerequisite": "Review How Fintech Companies Generate Revenue. Amounts are synthetic EGP minor units unless stated otherwise.",
+      "points": [
+        "Persist the order, selected route, amount, currency and attempt reference before sending. A timeout records uncertainty about the attempt. It does not establish that the issuer declined.",
+        "Treat a Paymob browser response as a customer experience signal. Verify the processed callback following the configured integration and match transaction identity and economics before applying a result.",
+        "Keep provider events with their native codes and adapter version. Apply an explicit transition policy to the payment. An old authorization cannot overwrite a confirmed capture.",
+        "Track collection, fulfillment and settlement separately. A paid order can still await payout. Refunds and disputes may follow payout and need linked records."
+      ],
+      "flow": [
+        "Order O11",
+        "Attempt A11",
+        "Authorization",
+        "Capture C11",
+        "Settlement batch",
+        "Bank credit"
+      ],
+      "advanced": {
+        "Incident timeline": "At 10:01 leave the attempt unresolved and suppress automatic rerouting. At 10:03 accept collection only with trusted matching capture evidence. Start fulfillment once under seller policy. Compare batch membership and bank credit at the agreed payout deadline.",
+        "Durability": "Use a Laravel transaction for the verified receipt, local transition and pending fulfillment instruction. Publish that instruction after commit with retry and deduplication. Keep remote calls outside a retryable database closure.",
+        "Provider differences": "This simplified diagram follows one card sale. Check the provider configuration for automatic capture, partial capture and asynchronous confirmation. A Stripe idempotency guarantee cannot be assumed for another adapter.",
+        "Operational test": "Replay a capture, deliver an older authorization and simulate a missing payout file. Expect one fulfillment instruction, preserved capture and an independent settlement exception after the cutoff."
+      },
+      "examples": [
+        {
+          "id": "main",
+          "label": "Resolve uncertain evidence",
+          "purpose": "Process a timeout, a verified capture and a delayed authorization for A11.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$state = 'submitted';\nforeach (['timeout','capture','authorization'] as $event) {\n    $state = match ([$state,$event]) {\n        ['submitted','timeout'] => 'unknown',\n        ['unknown','capture'] => 'captured',\n        default => $state,\n    };\n    echo $state.\"\\n\";\n}",
+          "expectedResult": "unknown\ncaptured\ncaptured",
+          "walkthrough": [
+            "Uncertainty becomes capture after trusted evidence.",
+            "The stale event has no transition in this trace. Retain it for audit."
+          ],
+          "trap": "A real system must raise conflicting or unknown events for review."
+        },
+        {
+          "id": "failure",
+          "label": "Deduplicate by effect",
+          "purpose": "Two different delivery IDs describe the same capture C11. This order ships once.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$actions = [];\nforeach (['event1','event2'] as $delivery) {\n    $actions['O11:ship'] ??= $delivery;\n}\necho count($actions).' '.reset($actions);",
+          "expectedResult": "1 event1",
+          "walkthrough": [
+            "Keeping every receipt is useful for investigations.",
+            "Key the business effect by the order in this one-shipment model."
+          ],
+          "trap": "Use a durable unique constraint for concurrent workers."
+        },
+        {
+          "id": "recovery",
+          "label": "Reconcile a payout",
+          "purpose": "Batch B11 contains captures of 10,000 and 7,000 with 400 fees. Compare two bank reports.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$expected = 10000 + 7000 - 400;\nforeach ([16600,16000] as $credit) {\n    echo ($expected - $credit).\"\\n\";\n}",
+          "expectedResult": "0\n600",
+          "walkthrough": [
+            "The first bank credit matches expected proceeds.",
+            "The second leaves a difference of 600. Inspect adjustments before posting a correction."
+          ],
+          "trap": "A settlement exception alone does not cancel the order."
+        }
+      ],
+      "checks": [
+        {
+          "task": "An authorization arrives after a matching capture. Should the system reopen the hold?",
+          "hint": "Which event gives newer financial evidence?",
+          "answer": "Keep the capture, archive the late observation and investigate if the references or amounts conflict."
+        },
+        {
+          "task": "Map a network timeout to the correct knowledge state.",
+          "code": "<?php\n$http = null;\necho $http === null ? 'declined' : 'inspect';",
+          "expected": "unknown",
+          "hint": "Absence of a response gives no issuer decision.",
+          "solution": "<?php\n$http = null;\necho $http === null ? 'unknown' : 'inspect';",
+          "answer": "Query the original attempt before another charge."
+        }
+      ],
+      "ready": [
+        "Separate order and attempt.",
+        "Handle stale evidence.",
+        "Reconcile payout independently."
+      ],
+      "related": [
+        [
+          "fintech-4",
+          "Payment Gateways, Payment Processors, and Payment Service Providers",
+          "Identify the provider contract."
+        ],
+        [
+          "fintech-5",
+          "Issuing Banks vs Acquiring Banks",
+          "Trace the reservation."
+        ],
+        [
+          "fintech-12",
+          "Financial Systems vs Traditional CRUD Applications",
+          "Correct historical records."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "title": "Unknown payment",
+        "prompt": "A payment request times out with no final response. What should the attempt show?",
+        "type": "single_choice",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Unknown outcome awaiting resolution.",
+          "reasoning": "The provider may have acted before the response was lost.",
+          "commonMistake": "Marking the attempt declined and charging again.",
+          "guidance": "Describe what can be established from the evidence.",
+          "followUp": "Where do you look up the original?"
+        },
+        "options": [
+          [
+            "Declined",
+            false,
+            "There is no definitive response."
+          ],
+          [
+            "Unknown",
+            true,
+            "The original can still have acted."
+          ],
+          [
+            "Settled",
+            false,
+            "No payout evidence has arrived."
+          ]
+        ]
+      },
+      {
+        "title": "Fulfillment gate",
+        "prompt": "The selected policy ships after verified capture. A matched authorization arrives. May the order ship?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Keep fulfillment pending under this policy.",
+          "reasoning": "Authorization and capture are different stages.",
+          "commonMistake": "Calling all provider successes paid.",
+          "guidance": "Name the evidence required.",
+          "followUp": "Can a different merchant policy ship earlier?"
+        }
+      },
+      {
+        "title": "Settlement gap",
+        "prompt": "Expected payout is 16,600 and the bank credits 16,000. What should be recorded?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "A 600 variance for reconciliation.",
+          "reasoning": "The capture can remain valid while cash settlement differs.",
+          "commonMistake": "Reopening the customer order based solely on the bank total.",
+          "guidance": "Include direction and next evidence.",
+          "followUp": "Could a reserve explain this?"
+        }
+      },
+      {
+        "title": "Stale transition",
+        "prompt": "Fix the handler so an authorization after capture does not downgrade the payment state.",
+        "type": "artifact_analysis",
+        "difficulty": "Junior",
+        "details": {
+          "artifact": {
+            "language": "php",
+            "kind": "php-practice",
+            "content": "<?php\n$state = 'captured';\n$event = 'authorized';\necho $event;",
+            "expected": "captured"
+          }
+        },
+        "answer": {
+          "direct": "Apply authorization only to eligible precapture states.",
+          "reasoning": "Arrival order is not financial event order.",
+          "commonMistake": "Assigning the last observed stage blindly.",
+          "guidance": "Preserve captured in the example.",
+          "followUp": "Where would you retain the stale event?",
+          "code": "<?php\n$state = 'captured';\n$event = 'authorized';\nif ($state === 'submitted') {\n    $state = $event;\n}\necho $state;"
+        }
+      },
+      {
+        "title": "Dispute timing",
+        "prompt": "Can a dispute be opened after the merchant is already paid?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Yes, subject to the provider and network rules.",
+          "reasoning": "Payout does not resolve every future dispute or correction.",
+          "commonMistake": "Hiding original payment references after payout.",
+          "guidance": "Link the new case to the original capture.",
+          "followUp": "Who confirms dispute deadlines?"
+        }
+      },
+      {
+        "title": "Correlated receipts",
+        "prompt": "A verified callback uses the correct ID but has an unexpected currency. Should it update the order?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Hold automatic application and investigate the mismatch.",
+          "reasoning": "Authentication establishes the source. The amount, currency and merchant still need binding.",
+          "commonMistake": "Applying every authenticated callback directly.",
+          "guidance": "Preserve the receipt and avoid fulfillment.",
+          "followUp": "How would you alert operations?"
+        }
+      },
+      {
+        "title": "Concurrent capture events",
+        "prompt": "How do two workers processing duplicate capture notices prove only one fulfillment task exists?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Use a durable business-effect uniqueness rule and include the task in the same local commit as the accepted transition.",
+          "reasoning": "A delivery identifier can differ while both notices describe one capture.",
+          "commonMistake": "Using an in-memory flag per process.",
+          "guidance": "Show how retry sees the existing result.",
+          "followUp": "Where is the queue publication recorded?"
+        }
+      },
+      {
+        "title": "Unknown provider mapping",
+        "prompt": "A new status appears after a provider update. What should the adapter do?",
+        "type": "production_incident",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Record the native response, classify it as unresolved under current rules and alert review.",
+          "reasoning": "Inferring success from an unknown status could trigger irreversible effects.",
+          "commonMistake": "Treating unrecognized numeric statuses as decline and rerouting.",
+          "guidance": "Give safe behavior for customers and operators.",
+          "followUp": "How should adapter versions be tracked?"
+        }
+      },
+      {
+        "title": "Independent clocks",
+        "prompt": "Why store captured time, expected payout time and observed bank credit time independently?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "These milestones drive different customer, merchant and reconciliation actions.",
+          "reasoning": "They can cross date and reporting boundaries.",
+          "commonMistake": "Using the latest update time for all clocks.",
+          "guidance": "Name a meaningful metric per clock.",
+          "followUp": "Which time governs an overdue payout alert?"
+        }
+      },
+      {
+        "title": "Partial collection",
+        "prompt": "Design storage for an order permitted to capture in two pieces.",
+        "type": "feature_design",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Store separate capture IDs and amounts against one authorization and check the permitted total and currency.",
+          "reasoning": "A single amount field loses capture-level evidence and changes refund targeting.",
+          "commonMistake": "Assuming a two-piece capability applies to all providers.",
+          "guidance": "Explain capture finality and the application\u2019s fulfillment rule.",
+          "followUp": "What do you do with a late final release?"
+        }
+      },
+      {
+        "title": "Database and dispatch",
+        "prompt": "The capture committed but publication of the fulfillment message failed. How do you resume?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Read a durable instruction committed with the capture and publish with a stable effect identifier.",
+          "reasoning": "Records can prove the action is still due, and duplicate delivery remains possible.",
+          "commonMistake": "Replaying the original provider charge.",
+          "guidance": "Describe retry and consumer idempotency.",
+          "followUp": "How do you monitor aged instructions?"
+        }
+      },
+      {
+        "title": "Mass uncertainty",
+        "prompt": "Thousands of attempts become unknown during a provider outage. How do you restore throughput safely?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Separate unresolved attempts from new ones, cap status polling, and reconcile using provider evidence and operational limits.",
+          "reasoning": "Unbounded retries can worsen the outage and duplicate financial effects.",
+          "commonMistake": "Rerouting all uncertain attempts simultaneously.",
+          "guidance": "Define capacity and age-based prioritization.",
+          "followUp": "Which unresolved cases require manual review?"
+        }
+      },
+      {
+        "title": "Settlement interruption",
+        "prompt": "A batch closes locally and a later report contains a new adjustment. How do you handle it?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Store the new report version, compare new lines to the closed evidence and follow the allowed late-adjustment process.",
+          "reasoning": "A period closing does not prevent new external facts.",
+          "commonMistake": "Replacing the earlier file and silently changing history.",
+          "guidance": "Show traceability to bank and provider records.",
+          "followUp": "Which approvals are needed for a financial correction?"
+        }
+      },
+      {
+        "title": "Lifecycle design",
+        "prompt": "Can all payment rails share a single ordering of ten statuses?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Share explicit concepts and use provider-specific transition maps with capability metadata.",
+          "reasoning": "Some rails skip holds, permit reversals or emit evidence at different times.",
+          "commonMistake": "Translating every state to a common integer rank.",
+          "guidance": "Model ambiguous states and evidence preservation.",
+          "followUp": "How would you promote a new mapping version?"
+        }
+      },
+      {
+        "title": "Disputed causality",
+        "prompt": "Support sees decline, capture and refund for three similar operations under one order. How do you reconstruct the history?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Join evidence using attempt, account and original movement references. Order belongs above attempts and corrections.",
+          "reasoning": "Timeline proximity does not establish a financial relationship.",
+          "commonMistake": "Choosing whichever provider status was recorded last.",
+          "guidance": "Explain the result separately for each attempt and for the order.",
+          "followUp": "What data would help resolve an unmatched refund?"
+        }
+      }
+    ]
+  },
+  {
+    "number": 12,
+    "objective": "Design a reversible posting workflow while preserving the original financial evidence.",
+    "definition": "CRUD describes create, read, update and delete operations. Financial software still uses these operations, but a posted journal represents a historical fact. In this teaching ledger we correct a posted mistake using linked compensating entries. Mutable drafts and rebuildable views have separate lifecycles.",
+    "sources": [
+      "post",
+      "ledger",
+      "laravel",
+      "locking"
+    ],
+    "guide": {
+      "intro": "A support agent entered 950 EGP instead of 590 EGP. Editing an amount field looks easy. How would you explain yesterday\u2019s statement or a payout already calculated from it?",
+      "prerequisite": "Review Financial Transaction Lifecycles. Amounts are synthetic EGP minor units unless stated otherwise.",
+      "points": [
+        "A draft can change while it is being prepared. Posting validates authorization, currency and balanced journal lines and makes the accepted money movement durable.",
+        "A posting is a group of accounting lines. In our example the operator debits clearing and credits a merchant payable by 95,000 each. The example assumes the original posting itself was wrong and no external funds moved.",
+        "Reverse the effect with a new group debiting payable and crediting clearing by 95,000. Post the supported 59,000 separately. The original, reversal and replacement remain visible.",
+        "A balance is a projection of accepted history. A cached balance may be updated for speed when the history remains independently verifiable. Restrict adjustment permissions and record evidence and approver."
+      ],
+      "flow": [
+        "Draft",
+        "Approved posting P12",
+        "Linked reversal R12",
+        "Correct posting P13",
+        "Rebuilt balance"
+      ],
+      "advanced": {
+        "External boundary": "If the customer was actually charged 95,000, a local correction alone cannot return 36,000. Follow the provider refund process, track its evidence and reflect outstanding exposure until resolved.",
+        "Atomicity": "In a Laravel transaction lock the posting targeted for full reversal, enforce a unique reference to it and insert the compensation with its lines. Commit the corrected projection in the same transaction when immediate consistency is required.",
+        "Dates and reporting": "Record when the economic event occurred and when it was recorded. For a closed period obtain the approved adjustment date from finance. Preserve the prior report and explain the later change.",
+        "Tests and trade-offs": "Prove an interrupted write cannot leave a single line, that two approvals cannot reverse P12 twice and that replay reconstructs 59,000. Periodic verified snapshots can reduce replay cost."
+      },
+      "examples": [
+        {
+          "id": "main",
+          "label": "Reconstruct the payable",
+          "purpose": "Inspect the credit-positive merchant side after each group.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$balance = 0;\nforeach (['P12'=>95000,'R12'=>-95000,'P13'=>59000] as $ref=>$delta) {\n    $balance += $delta;\n    echo \"$ref $balance\\n\";\n}",
+          "expectedResult": "P12 95000\nR12 0\nP13 59000",
+          "walkthrough": [
+            "The reversal brings the effect back to zero.",
+            "The replacement adds the supported amount. The other account has an opposite movement."
+          ],
+          "trap": "Never sum both sides to calculate one account balance."
+        },
+        {
+          "id": "failure",
+          "label": "Reject an incomplete group",
+          "purpose": "Use positive debits and negative credits for this single-currency check.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\nforeach ([[95000,-95000],[95000,-59000]] as $lines) {\n    echo array_sum($lines) === 0 ? \"balanced\\n\" : \"reject\\n\";\n}",
+          "expectedResult": "balanced\nreject",
+          "walkthrough": [
+            "The first group balances.",
+            "The second leaves 36,000 unaccounted for. Reject the whole group."
+          ],
+          "trap": "Even balanced lines can use the wrong accounts."
+        },
+        {
+          "id": "recovery",
+          "label": "Replay a reversal request",
+          "purpose": "Two request IDs target the same full reversal.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$reversed = [];\nforeach (['req1','req2'] as $request) {\n    if (isset($reversed['P12'])) continue;\n    $reversed['P12'] = $request;\n}\necho $reversed['P12'];",
+          "expectedResult": "req1",
+          "walkthrough": [
+            "Different request IDs can request the same financial effect.",
+            "The original posting identifies the full reversal slot in this policy."
+          ],
+          "trap": "In-memory state cannot enforce uniqueness across workers."
+        }
+      ],
+      "checks": [
+        {
+          "task": "A comment has a spelling error. Must the entire journal be reversed?",
+          "hint": "Separate financial amounts from explanatory metadata.",
+          "answer": "No. Use the audited annotation process. Preserve the original evidence and avoid introducing fictitious money movements."
+        },
+        {
+          "task": "Include the reversal when rebuilding the merchant balance.",
+          "code": "<?php\n$lines = [95000,-95000,59000];\necho array_sum(array_filter($lines,fn($v)=>$v>0));",
+          "expected": "59000",
+          "hint": "A negative delta removes an earlier credit.",
+          "solution": "<?php\n$lines = [95000,-95000,59000];\necho array_sum($lines);",
+          "answer": "Include every posted movement for the account in scope."
+        }
+      ],
+      "ready": [
+        "Distinguish a draft from a posting.",
+        "Trace both sides of a reversal.",
+        "Explain why a refund needs external evidence."
+      ],
+      "related": [
+        [
+          "fintech-11",
+          "Financial Transaction Lifecycles",
+          "Check external effects."
+        ],
+        [
+          "fintech-8",
+          "Digital Wallets and Mobile Payments",
+          "Compare wallet liabilities."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "title": "Posted correction",
+        "prompt": "A posted group entered 95,000 instead of 59,000 and no payment moved externally. How can it be corrected under this lesson\u2019s policy?",
+        "type": "single_choice",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Post a linked full reversal and a supported replacement.",
+          "reasoning": "This retains the original fact and compensating effects.",
+          "commonMistake": "Overwriting the original amount.",
+          "guidance": "Trace 95,000, zero, then 59,000.",
+          "followUp": "What if the original payout was executed?"
+        },
+        "options": [
+          [
+            "Replace the original row",
+            false,
+            "The original was already accepted as history."
+          ],
+          [
+            "Add a linked reversal and supported replacement",
+            true,
+            "Both effects can be explained and reconciled."
+          ],
+          [
+            "Delete the journal group",
+            false,
+            "That removes the evidence needed to reconstruct past reports."
+          ]
+        ]
+      },
+      {
+        "title": "Draft edit",
+        "prompt": "A prepared adjustment was never posted. Must changing its amount create a reversal?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "No. Edit the draft through its authorized lifecycle.",
+          "reasoning": "There are no posted financial effects to reverse.",
+          "commonMistake": "Adding zero-value ledger entries for draft edits.",
+          "guidance": "Name the point of financial finality.",
+          "followUp": "What draft audit fields would you retain?"
+        }
+      },
+      {
+        "title": "Balanced proof",
+        "prompt": "Signed lines 95,000 and \u221259,000 are proposed as a group. Can it post?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "No. The group has a 36,000 residual.",
+          "reasoning": "Every currency in this journal model must balance under its policy.",
+          "commonMistake": "Updating the merchant side and promising to add clearing later.",
+          "guidance": "Calculate the signed sum.",
+          "followUp": "Is a balanced group always valid?"
+        }
+      },
+      {
+        "title": "Merchant replay",
+        "prompt": "Fix replay to include negative adjustments and exclude lines for another merchant.",
+        "type": "artifact_analysis",
+        "difficulty": "Junior",
+        "details": {
+          "artifact": {
+            "language": "php",
+            "kind": "php-practice",
+            "content": "<?php\n$lines = [['M12',95000],['M12',-95000],['M12',59000],['M99',6000]];\necho array_sum(array_column($lines,1));",
+            "expected": "59000"
+          }
+        },
+        "answer": {
+          "direct": "Filter by account and sum all signed posted deltas in scope.",
+          "reasoning": "The compensation is part of the original account\u2019s history.",
+          "commonMistake": "Summing all positive credits or all accounts.",
+          "guidance": "Reconstruct 59,000.",
+          "followUp": "How would a reversal impact yesterday\u2019s snapshot?",
+          "code": "<?php\n$lines = [['M12',95000],['M12',-95000],['M12',59000],['M99',6000]];\n$merchantLines = array_filter($lines,fn($line)=>$line[0]==='M12');\necho array_sum(array_column($merchantLines,1));"
+        }
+      },
+      {
+        "title": "Refund distinction",
+        "prompt": "Will a correcting journal move money back to the customer\u2019s card?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "No. The provider refund has its own lifecycle and evidence.",
+          "reasoning": "Internal postings describe accounting effects. The payment rail performs an external transfer.",
+          "commonMistake": "Showing refunded immediately after writing an internal row.",
+          "guidance": "Describe how to link the two operations.",
+          "followUp": "What if the provider declines the refund?"
+        }
+      },
+      {
+        "title": "Adjustment permission",
+        "prompt": "A support role can edit a draft and wants to post its own adjustment. What should permission design express?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Separate drafting, approval and posting capabilities according to policy.",
+          "reasoning": "Maintaining different privileges supports review of high-impact operations.",
+          "commonMistake": "Treating generic edit permission as approval to move value.",
+          "guidance": "Identify actor, reason and evidence requirements.",
+          "followUp": "Which thresholds require an independent reviewer?"
+        }
+      },
+      {
+        "title": "Concurrent full reversal",
+        "prompt": "Two operators approve reversal of P12 at the same time. How do you prevent double compensation?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Enforce a unique reversal reference and perform the reversal, lines and projection in one transaction.",
+          "reasoning": "A race between existence checks can create two effects.",
+          "commonMistake": "Relying on the browser to disable Submit.",
+          "guidance": "Define how the losing attempt returns the existing operation.",
+          "followUp": "How does partial correction change the rule?"
+        }
+      },
+      {
+        "title": "Crash after first line",
+        "prompt": "Only one line of a transfer is visible after a worker crash. Where do you look?",
+        "type": "production_incident",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Check transaction boundaries and whether the writer committed each line separately. Restrict further writes to affected history while investigating.",
+          "reasoning": "A properly atomic post should expose the complete group or neither line.",
+          "commonMistake": "Inserting a guessed offset to make the total look balanced.",
+          "guidance": "Preserve data and confirm the missing evidence.",
+          "followUp": "Which failure injection catches this?"
+        }
+      },
+      {
+        "title": "Reporting times",
+        "prompt": "A past event is discovered after the accounting period was closed. What metadata supports review?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Keep occurrence time, recording time, approved effective period and the reason for adjustment.",
+          "reasoning": "Historical reports need to be explainable even when new evidence arrives.",
+          "commonMistake": "Backdating every timestamp to make reports match.",
+          "guidance": "Link to the approved case and prior report.",
+          "followUp": "How would you display both views?"
+        }
+      },
+      {
+        "title": "Projection rebuild",
+        "prompt": "How can a team rebuild balances while postings continue?",
+        "type": "feature_design",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 7\u20139 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Start from a verified checkpoint, replay to a high-water mark, catch up with ordered movements and verify before switching.",
+          "reasoning": "The rebuild needs a defined snapshot and cutover boundary.",
+          "commonMistake": "Summing a changing ledger and immediately replacing the current view.",
+          "guidance": "Describe how reads remain consistent at the switch.",
+          "followUp": "How do you detect a missing sequence?"
+        }
+      },
+      {
+        "title": "Source preservation",
+        "prompt": "When would you choose linked compensation over reloading corrected source records in a close process?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "When the original accepted entries already informed statements or downstream actions, retain them and apply a controlled adjustment.",
+          "reasoning": "Accepted history and source evidence explain past decisions.",
+          "commonMistake": "Deleting an original that still has statement references.",
+          "guidance": "Include reporting and external servicing implications.",
+          "followUp": "How should pre-posting errors be handled?"
+        }
+      },
+      {
+        "title": "Wrong cash amount",
+        "prompt": "A card was charged 95,000 and the correct amount is 59,000. Finance proposes a local reversal plus new posting only. What is missing?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "An externally verified recovery plan for the 36,000 excess and a reconciliation of resulting cash and ledger effects.",
+          "reasoning": "Correct internal principal alone leaves the customer overcharged.",
+          "commonMistake": "Closing the case when rebuilt balance equals 59,000.",
+          "guidance": "Describe pending refund evidence and safeguards.",
+          "followUp": "What if the rail refund fails permanently?"
+        }
+      },
+      {
+        "title": "Balanced misposting",
+        "prompt": "The group balances but applied the credit to another tenant\u2019s merchant. How do you respond?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Isolate affected tenants, confirm original attribution and approve linked postings to correct the accounts. Review disclosure impact.",
+          "reasoning": "Group totals cannot prove ownership or account selection.",
+          "commonMistake": "Only checking aggregate debits equal credits.",
+          "guidance": "Explain tenant reconciliation and authorization checks.",
+          "followUp": "How would you prevent this using foreign keys or policies?"
+        }
+      },
+      {
+        "title": "Migration validation",
+        "prompt": "A reporting migration rewrites projections. How would you demonstrate it preserved financial history?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Compare independent replay and projections by account, currency and cutoff, and reconcile sampled statements and adjustments.",
+          "reasoning": "Matching a global total can mask offsetting errors.",
+          "commonMistake": "Verifying row count and total only.",
+          "guidance": "Define snapshot, exact comparison and deployment rollback conditions.",
+          "followUp": "What can be safely rebuilt if a replay differs?"
+        }
+      },
+      {
+        "title": "History and privacy",
+        "prompt": "How can teams retain posting evidence while honoring an approved retention and deletion policy?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question \u00b7 Suggested preparation: Modules 19\u201323 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Use minimized identifiers and controlled links to personal records. Apply retention to each evidence type with legal and finance review.",
+          "reasoning": "Posted amounts need traceability while unnecessary personal details increase exposure.",
+          "commonMistake": "Embedding complete personal records in permanent journal metadata.",
+          "guidance": "Propose access controls and a retention boundary.",
+          "followUp": "What evidence must remain for financial reporting?"
+        }
+      }
+    ]
+  }
+]

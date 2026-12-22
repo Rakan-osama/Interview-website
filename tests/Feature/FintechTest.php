@@ -90,4 +90,25 @@ class FintechTest extends TestCase
         $this->post('/tracks/interview',$filters)->assertSessionHas('round.current',$id);
         $this->actingAs(User::factory()->create())->post('/tracks/interview',$filters)->assertSessionMissing('round');
     }
+
+    public function test_introductory_module_is_complete_and_every_lesson_has_a_mixed_practice_sheet(): void
+    {
+        $curriculum = app(FintechCurriculum::class);
+        $curriculum->publish(false, 'B001');
+        $curriculum->publish(false, 'B002');
+        $ids = DB::table('lessons')->orderBy('position')->pluck('id', 'slug');
+        $curriculum->publish(false, null);
+        $this->assertEquals($ids, DB::table('lessons')->orderBy('position')->pluck('id', 'slug'));
+        $this->assertDatabaseCount('question_variants', 180);
+
+        $this->actingAs(User::factory()->create());
+        foreach (range(6, 12) as $number) {
+            $path = self::PATH."/lessons/fintech-$number";
+            $this->get($path)->assertOk()->assertSee('Core ideas')->assertSee('Example 3 of 3');
+            $sheet = $this->get($path.'/practice/sheet')->assertOk()->assertDontSee('Professional answer');
+            foreach (['Junior', 'Mid-Level', 'Senior'] as $level) {
+                $this->assertSame(5, substr_count($sheet->getContent(), 'data-level="'.$level.'"'));
+            }
+        }
+    }
 }

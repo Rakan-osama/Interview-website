@@ -26,13 +26,31 @@
       "sqlFixtures": 5,
       "reviewed": "2026-12-22",
       "notes": "See docs/fintech.md for checks and source limitations."
+    },
+    {
+      "batch": "B002",
+      "module": 1,
+      "topics": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "questions": 105,
+      "phpExamples": 21,
+      "sqlFixtures": 7,
+      "reviewed": "2026-12-22",
+      "notes": "Passed PHP, MariaDB and browser exercise checks. Browser replay used repository static assets after native Apache crashes. See docs/fintech.md."
     }
   ],
   "pending": [
     [
-      6,
+      13,
       544
     ]
   ],
-  "next": "B002 · Module 1 · lessons 6–12"
+  "next": "B003 \u00b7 Module 2 \u00b7 lessons 13\u201317"
 }

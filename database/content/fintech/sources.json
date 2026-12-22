@@ -122,5 +122,45 @@
   "swift": {
     "title": "SWIFT · International account identifiers",
     "url": "https://www.swift.com/standards/data-standards/iban-international-bank-account-number"
+  },
+  "mor": {
+    "title": "Stripe Connect · Merchant of record",
+    "url": "https://docs.stripe.com/connect/merchant-of-record"
+  },
+  "occ": {
+    "title": "US banking agencies · Third-party deposit arrangements, July 2024",
+    "url": "https://www.occ.gov/news-issuances/news-releases/2024/nr-ia-2024-85.html"
+  },
+  "gpay": {
+    "title": "Google Pay · Web payment integration",
+    "url": "https://developers.google.com/pay/api/web/overview"
+  },
+  "gsma": {
+    "title": "GSMA · Mobile Money 101",
+    "url": "https://www.gsma.com/mobilefordevelopment/wp-content/uploads/2013/07/MMU_Mobile-Money-101.pdf"
+  },
+  "cfpb": {
+    "title": "US CFPB · BNPL loans",
+    "url": "https://www.consumerfinance.gov/ask-cfpb/what-is-a-buy-now-pay-later-bnpl-loan-en-2119/"
+  },
+  "naic": {
+    "title": "NAIC · InsurTech",
+    "url": "https://content.naic.org/insurance-topics/insurtech"
+  },
+  "investor": {
+    "title": "US SEC · Robo-advisers",
+    "url": "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-45"
+  },
+  "fees": {
+    "title": "Adyen · Platform reports and fees",
+    "url": "https://docs.adyen.com/platforms/reports-and-fees"
+  },
+  "post": {
+    "title": "Modern Treasury · Transaction status and balances",
+    "url": "https://docs.moderntreasury.com/ledgers/docs/transaction-status-and-balances"
+  },
+  "laravel": {
+    "title": "Laravel 13 · Database bindings and transactions",
+    "url": "https://laravel.com/php/docs/13.x/database"
   }
 }

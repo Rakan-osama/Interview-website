@@ -32,3 +32,13 @@ Source review on 2026-12-22: FSB for scope (1), Visa and Adyen for actor roles a
 One initial Apache request failed with MissingAppKeyException. Repeated concurrent requests did not reliably reproduce this prior intermittent error. Scoped Laravel dotenv to request-local adapters on threaded Apache only, preserving the key and console behavior. Full browser replay and 18 concurrent requests returned successfully. Monitor for recurrence. Core badge depends on 428 core lessons. Global activity totals reflect published lessons, existing engineering levels exclude fintech.
 
 Next B002 · research and author topics 6–12. Add 105 independently reviewed questions, 21 examples and 7 labs. Use progress.json for remaining scope. Keep later phases pending.
+
+## P03 Junior · B002 published 2026-12-22
+
+Module 1 is complete at 12 lessons and 180 questions. Added seven lessons, 105 questions, 21 worked PHP examples, 14 warmups, seven Laravel labs and 21 read-only MariaDB cases. All 49 PHP checks in the new batch passed, including the intended differences in starters. All 36 MariaDB fixture outputs passed. All 105 normalized new prompts differed from each other and the live prompt bank. Semantic duplication review across the full bank remains pending. PHPUnit passed 59 tests and 14,946 assertions.
+
+The publisher dry run, batch import and repeat full import succeeded. Existing core milestones still counted 32, 477 and 22 lessons. Reviewed Stripe for merchant responsibility, OCC for US partnership risk, Google and GSMA for wallet distinctions, CFPB, NAIC and SEC for product mechanics, Adyen for fees and lifecycle, Paymob for callback roles, and Modern Treasury and Laravel for corrections and transactional boundaries. Regional legal specifics remain outside these exercises.
+
+Initial Chromium runs encountered connection resets. The Windows Application log identified Apache worker crashes in php8ts.dll 8.5.0. Earlier crashes also appear in the Apache log. A follow-up browser replay used the same repository static assets supplied by the harness and live XAMPP for application routes. The roadmap, both viewport sizes, all seven lessons, 21 PHP runs, seven SQL exercises, difficulty filtering, choice and written submissions, and Senior interview navigation passed in that replay. Full static asset delivery under the affected Apache environment remains unstable. No XAMPP settings were changed.
+
+Next batch B003 covers lessons 13–17. Follow the publication checklist and verify runtime behavior on XAMPP.
