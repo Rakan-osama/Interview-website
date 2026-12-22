@@ -76,13 +76,29 @@
       "sqlFixtures": 5,
       "reviewed": "2026-12-22",
       "notes": "Passed exact decimal checks on MariaDB and BCMath checks in host and browser PHP. Chromium used repository static assets and live XAMPP application routes."
+    },
+    {
+      "batch": "B005",
+      "module": 2,
+      "topics": [
+        23,
+        24,
+        25,
+        26,
+        27
+      ],
+      "questions": 75,
+      "phpExamples": 15,
+      "sqlFixtures": 5,
+      "reviewed": "2026-12-22",
+      "notes": "Module 2 complete. Passed PHP, MariaDB, import and browser exercise checks using repository static assets."
     }
   ],
   "pending": [
     [
-      23,
+      28,
       544
     ]
   ],
-  "next": "B005 · Module 2 · lessons 23–27"
+  "next": "B006 · Module 3 · lessons 28–32"
 }

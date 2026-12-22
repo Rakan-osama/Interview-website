@@ -1,0 +1,1854 @@
+[
+  {
+    "number": 23,
+    "objective": "Allocate a fixed amount using exact weights, deterministic ties and a conserved total.",
+    "definition": "An allocation splits a fixed amount into shares whose sum equals the original. For positive amounts, largest-remainder allocation floors each exact weight-based share and assigns leftover units to the largest fractional remainders. Equal remainders need a defined tie-breaker.",
+    "sources": [
+      "brickMoney",
+      "mariadbdecimal",
+      "laravel"
+    ],
+    "guide": {
+      "intro": "Payout A23 must distribute 1,001 EGP piastres to three eligible accounts weighted 5, 3 and 2. Each account accepts whole piastres. How do you assign the remainder and justify the result?",
+      "prerequisite": "Review Fees, Commissions, and Taxes. Amounts are synthetic EGP minor units unless stated otherwise.",
+      "points": [
+        "Freeze the recipients, weights, currency and amount before allocating. Weights may describe shares and do not need to sum to 100.",
+        "For each recipient compute numerator as amount times weight. Divide by the sum of weights, retaining the quotient and remainder. Thus the example starts with 500, 300 and 200.",
+        "Assign the remaining unit to the largest remainder, producing 501, 300 and 200. Verify total and each sign. Specify stable recipient order for ties.",
+        "Apply transfer eligibility before creating effects. If a destination is later disabled, preserve the payable obligation and follow the exception policy instead of repartitioning completed shares."
+      ],
+      "flow": [
+        "Accepted total",
+        "Eligible stable recipient keys",
+        "Exact quotas",
+        "Remainder ranking",
+        "Conserved allocation"
+      ],
+      "advanced": {
+        "Fairness and determinism": "Largest remainder stays near individual quotas in one allocation. It does not guarantee fairness across many payouts when identical ties favor the same participant. A rotating tie rule can be appropriate if its position is durable and replayable.",
+        "Range and performance": "For n recipients, sorting remainders costs O(n log n). Validate bounded weights, recipient count and numerator arithmetic. Prefer a proven money library when negative totals, increments and many recipients make custom code hard to verify.",
+        "Atomic effects": "In Laravel, persist the allocation under a unique operation reference with the immutable recipients, weight version and amounts. Use a protected transaction for payable entries; delivery of external payouts has its own evidence and retry states.",
+        "Tests": "Test zero weights, equal remainders, recipients arriving in different order, a total smaller than the recipient count and retry of a partial payout. Prove shares sum exactly to the amount and identify any undelivered obligation."
+      },
+      "examples": [
+        {
+          "id": "main",
+          "label": "Compute A23 shares",
+          "purpose": "Floor each weighted amount, then allocate remaining piastres in descending remainder order.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$amount = 1001;\n$weights = ['A'=>5,'B'=>3,'C'=>2];\n$totalWeight = array_sum($weights);\n$shares = $remainders = [];\nforeach ($weights as $recipient=>$weight) {\n    $numerator = $amount * $weight;\n    $shares[$recipient] = intdiv($numerator,$totalWeight);\n    $remainders[$recipient] = $numerator % $totalWeight;\n}\n$order = array_keys($weights);\nusort($order,fn($a,$b)=>($remainders[$b] <=> $remainders[$a]) ?: strcmp($a,$b));\n$left = $amount - array_sum($shares);\nfor ($i = 0; $i < $left; $i++) $shares[$order[$i]]++;\necho implode(' ',$shares);",
+          "expectedResult": "501 300 200",
+          "walkthrough": [
+            "The quotients sum to 1,000.",
+            "A has the largest remainder, so A receives one additional piastre."
+          ],
+          "trap": "The example uses small positive weights and a fixed maximum input size."
+        },
+        {
+          "id": "failure",
+          "label": "Avoid independent rounding drift",
+          "purpose": "Split two piastres into three equal shares.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$amount = 2;\n$base = intdiv($amount,3);\n$left = $amount % 3;\nforeach (['A','B','C'] as $i=>$recipient) {\n    echo $recipient.':'.($base+(int) ($i < $left)).\"\\n\";\n}",
+          "expectedResult": "A:1\nB:1\nC:0",
+          "walkthrough": [
+            "Three independently rounded two-thirds claims would produce three piastres.",
+            "Under the stable tie rule the first two recipients get one each."
+          ],
+          "trap": "A zero share can be a valid allocation outcome."
+        },
+        {
+          "id": "recovery",
+          "label": "Separate pending delivery",
+          "purpose": "All shares are known, but B’s bank instruction remains unresolved.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$shares = ['A'=>501,'B'=>300,'C'=>200];\n$paid = ['A','C'];\n$delivered = array_sum(array_intersect_key($shares,array_flip($paid)));\necho $delivered.' '.(array_sum($shares)-$delivered);",
+          "expectedResult": "701 300",
+          "walkthrough": [
+            "Confirmed delivery covers 701 piastres.",
+            "B’s 300 remains an obligation in this model."
+          ],
+          "trap": "A missing acknowledgment is not evidence of safe rerouting."
+        }
+      ],
+      "checks": [
+        {
+          "task": "Can you sort recipients by the order they arrived in a queue when remainders tie?",
+          "hint": "Could replay reorder the same inputs?",
+          "answer": "Use a stable rule saved with the allocation, so retry reproduces the assignment."
+        },
+        {
+          "task": "Allocate five piastres equally to two recipients with A winning ties.",
+          "code": "<?php\n$base = intdiv(5,2);\necho \"$base $base\";",
+          "expected": "3 2",
+          "hint": "Allocate the remainder after the floor shares.",
+          "solution": "<?php\n$base = intdiv(5,2);\necho ($base + 5%2).' '.$base;",
+          "answer": "A’s extra piastre preserves the total."
+        }
+      ],
+      "ready": [
+        "Compute and rank exact remainders.",
+        "Explain tie-breaking.",
+        "Separate allocation from payout delivery."
+      ],
+      "related": [
+        [
+          "fintech-16",
+          "Integer-Based Money Representation",
+          "Check integer arithmetic."
+        ],
+        [
+          "fintech-24",
+          "Handling Rounding Differences",
+          "Track financial residuals."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "title": "Conserve the total",
+        "prompt": "Five piastres are split equally between A and B, with A first in the stable tie order. Which allocation is valid?",
+        "type": "single_choice",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "A gets three and B gets two.",
+          "reasoning": "Both floor shares get two and A receives the remaining unit.",
+          "commonMistake": "Giving each three and funding the excess without authority.",
+          "guidance": "Show the exact total and the stable tie rule.",
+          "followUp": "What if B wins the tie?"
+        },
+        "options": [
+          [
+            "3 and 3",
+            false,
+            "The sum exceeds the total."
+          ],
+          [
+            "3 and 2",
+            true,
+            "The first recipient receives the one-unit remainder."
+          ],
+          [
+            "2 and 2",
+            false,
+            "One unit remains undistributed."
+          ]
+        ]
+      },
+      {
+        "title": "Weight basis",
+        "prompt": "Do allocation weights need to total 100?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "No. Use each nonnegative weight relative to the positive sum of weights.",
+          "reasoning": "Weights express relative shares.",
+          "commonMistake": "Dividing all weights by 100 regardless of their total.",
+          "guidance": "Distinguish ratio and percentage inputs.",
+          "followUp": "What should happen if all weights are zero?"
+        }
+      },
+      {
+        "title": "Floor share",
+        "prompt": "On 1,001 units at weights 5, 3 and 2, what are the floor shares?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "500, 300 and 200.",
+          "reasoning": "Each exact numerator is divided by ten with the remainder retained.",
+          "commonMistake": "Discarding the 1,001st unit.",
+          "guidance": "Compute each remainder and name the first recipient.",
+          "followUp": "What changes with 1,002 units?"
+        }
+      },
+      {
+        "title": "Stable remainder",
+        "prompt": "Repair the allocation so seven piastres can be split equally among three with the first recipient winning a tie.",
+        "type": "artifact_analysis",
+        "difficulty": "Junior",
+        "details": {
+          "artifact": {
+            "language": "php",
+            "kind": "php-practice",
+            "content": "<?php\n$base = intdiv(7,3);\necho \"$base $base $base\";",
+            "expected": "3 2 2"
+          }
+        },
+        "answer": {
+          "direct": "Give the remainder to the first recipient after flooring.",
+          "reasoning": "The floor shares are all two and one unit is left.",
+          "commonMistake": "Leaving six total after integer division.",
+          "guidance": "Return 3 2 2.",
+          "followUp": "How would the result change for 8 units?",
+          "code": "<?php\n$base = intdiv(7,3);\necho ($base+7%3).\" $base $base\";"
+        }
+      },
+      {
+        "title": "Zero share",
+        "prompt": "Can a positive allocation total have a zero share for an eligible recipient?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Yes when the number of whole units is too small to cover every quota.",
+          "reasoning": "The indivisible unit limits distribution granularity.",
+          "commonMistake": "Assigning one to every recipient and overspending.",
+          "guidance": "Show the case of two units and three equal recipients.",
+          "followUp": "Would a minimum share need an explicit policy?"
+        }
+      },
+      {
+        "title": "Immutable recipients",
+        "prompt": "A payee is deactivated after an allocation is committed. Can the job allocate their share to others?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Only through the approved exception policy. Preserve the original allocation and unresolved obligation.",
+          "reasoning": "Changing amounts after other transfers are complete can mispay other accounts.",
+          "commonMistake": "Recomputing on each payout retry using live recipient profiles.",
+          "guidance": "Trace committed allocations separately from delivery.",
+          "followUp": "What if nothing has been paid yet?"
+        }
+      },
+      {
+        "title": "Quota overflow",
+        "prompt": "How can calculating amount times weight overflow even with small final shares?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "The numerator is larger before division by total weight.",
+          "reasoning": "Bounds must cover intermediates or use wider exact arithmetic.",
+          "commonMistake": "Only checking the resulting shares.",
+          "guidance": "Explain safe validation or a suitable exact library.",
+          "followUp": "What about summing extremely large weights?"
+        }
+      },
+      {
+        "title": "Unconfirmed delivery",
+        "prompt": "One of five bank instructions lacks a response. What should the allocation status and payout status show?",
+        "type": "production_incident",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Preserve the agreed five shares. Mark the one delivery unresolved until evidence is obtained.",
+          "reasoning": "Allocation correctness and execution outcome are different facts.",
+          "commonMistake": "Submitting the same share via another route immediately.",
+          "guidance": "Describe the correlation reference used to reconcile.",
+          "followUp": "How would you display the remaining obligation?"
+        }
+      },
+      {
+        "title": "Tie fairness",
+        "prompt": "Two merchants have identical remainder and the same merchant always wins a recurring tie. What may improve fairness?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Use an approved deterministic rotation or another versioned policy and retain the decision inputs.",
+          "reasoning": "Stable fixed ordering is reproducible but can introduce repeated bias.",
+          "commonMistake": "Using unrecorded randomness at payout time.",
+          "guidance": "Require conservation and reproducibility under replay.",
+          "followUp": "How can you measure bias over time?"
+        }
+      },
+      {
+        "title": "Allocate exclusions",
+        "prompt": "Design an allocation for recipients with disabled accounts and a program that requires holding their money.",
+        "type": "feature_design",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Freeze the entitled shares and route disabled payees to a held obligation state.",
+          "reasoning": "The beneficiary remains entitled even while delivery is blocked.",
+          "commonMistake": "Removing the payee and distributing the money to eligible accounts by default.",
+          "guidance": "Explain authorization and release criteria.",
+          "followUp": "When can a contractual redistribution occur?"
+        }
+      },
+      {
+        "title": "Replay architecture",
+        "prompt": "How do you reproduce a historical allocation after recipient weights changed?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Load the original snapshot, policy version and amount. Match stored outputs instead of reauthorizing from current settings.",
+          "reasoning": "The accepted numbers describe terms at a specific event.",
+          "commonMistake": "Using the current recipient map for all retries.",
+          "guidance": "Preserve stable ordering and inputs in durable records.",
+          "followUp": "Does a data repair create new postings?"
+        }
+      },
+      {
+        "title": "Correlated rounding incident",
+        "prompt": "A batch payout is short by several units after a library update. What would you compare?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Compare original totals, all recipient shares and remainder assignment against the intended policy and actual bank effects.",
+          "reasoning": "Net differences alone may conceal an incorrect recipient or duplicate.",
+          "commonMistake": "Top up the largest beneficiary to close the batch.",
+          "guidance": "Classify amount, attribution and delivery errors separately.",
+          "followUp": "What property test would have rejected the release?"
+        }
+      },
+      {
+        "title": "Many recipients",
+        "prompt": "What would you consider before using full remainder sorting for very large allocations?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Measure count and latency and bound computations. If needed select only winning remainders while keeping exact ranking and tie behavior.",
+          "reasoning": "Sorting all recipients may cost more than choosing a small number of extras.",
+          "commonMistake": "Optimizing with floating approximations that can reorder ties.",
+          "guidance": "Require identical output under stress and replay.",
+          "followUp": "How would you compare solution complexity?"
+        }
+      },
+      {
+        "title": "Negative adjustment",
+        "prompt": "How can you reverse an original multi-party allocation when the payout must be fully undone?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Use the exact original shares with opposite signed effects and resolve any external clawback separately.",
+          "reasoning": "Recomputing a negative allocation can yield different ties or signs.",
+          "commonMistake": "Applying an algorithm for positive amounts to a negative total without defining semantics.",
+          "guidance": "Trace accounts, effects and authorization.",
+          "followUp": "How might a proportional partial reversal differ?"
+        }
+      },
+      {
+        "title": "Auditability across routes",
+        "prompt": "Different providers split disbursement fees before applying recipient credits. How can reconciliation preserve total ownership?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Store accepted gross shares, assessed component fees and actual net deliveries by route and currency. Reconcile each stage separately.",
+          "reasoning": "A conserved allocation alone does not explain net cash differences.",
+          "commonMistake": "Treating bank credits as the gross allocation.",
+          "guidance": "Retain report references and unresolved amounts.",
+          "followUp": "What if a fee arrived later?"
+        }
+      }
+    ]
+  },
+  {
+    "number": 24,
+    "objective": "Classify rounding residuals and preserve the reconciliation evidence used to resolve them.",
+    "definition": "A rounding difference is an exact measured residual produced by quantizing the same economic inputs at different supported boundaries or increments. Missing movements, wrong rates and duplicate entries can produce similar amounts. Establish the cause before classifying a variance.",
+    "sources": [
+      "settlement",
+      "stripeTax",
+      "mariaRound"
+    ],
+    "guide": {
+      "intro": "Settlement M24 expects 339 piastres after pricing. The provider file shows 338. A tolerance already exists in a report. Can the reconciliation job mark the statement balanced?",
+      "prerequisite": "Review Allocation of Money Across Multiple Recipients. Amounts are synthetic EGP minor units unless stated otherwise.",
+      "points": [
+        "Choose the comparison direction, for example expected minus observed. Record the signed difference and both original amounts in one currency.",
+        "Recalculate the respective line, subtotal or cash increment rules from exact base inputs. Store rule versions and retain the provider report reference so finance can reproduce the variance.",
+        "Separate acknowledged rounding from unresolved differences and adjustment entries. A tolerance controls how to handle the exception. It does not change the measured amounts.",
+        "Analyze frequency and accumulation by merchant, rail and rule. A repeated one-unit variance can signal a widespread calculation issue."
+      ],
+      "flow": [
+        "Expected amount",
+        "Verified observed amount",
+        "Signed residual",
+        "Explain policy difference",
+        "Reconcile or escalate"
+      ],
+      "advanced": {
+        "Policy scope": "Allow a specific rule only for the exact report, currency and situation it covers. A threshold on total alone can hide two per-line errors that offset.",
+        "Closed books": "Preserve original reports and approval history. If finance authorizes posting a rounding adjustment, store a linked new entry and identify the relevant period instead of editing the captured gross.",
+        "Imbalanced versus mismatched": "A journal group may balance while the provider reports a different net or the wrong merchant. Prove journal balance and external agreement independently.",
+        "Regression tests": "Test signed residuals, low and high transaction counts, a systematic bias, offsetting errors and a missing line producing a one-unit gap. None of the unexplained cases should silently close."
+      },
+      "examples": [
+        {
+          "id": "main",
+          "label": "Compute signed residuals",
+          "purpose": "Compare expected 339 with three observed settlement values.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\nforeach ([339,338,340] as $observed) {\n    echo (339-$observed), \"\\n\";\n}",
+          "expectedResult": "0\n1\n-1",
+          "walkthrough": [
+            "Positive means the observed credit is short.",
+            "Negative means the observed credit is higher."
+          ],
+          "trap": "The arithmetic does not establish the cause."
+        },
+        {
+          "id": "failure",
+          "label": "Find an offsetting error",
+          "purpose": "Two entries disagree in opposite directions.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$expected = ['A'=>100,'B'=>239];\n$observed = ['A'=>99,'B'=>240];\nforeach ($expected as $id=>$amount) echo $id.' '.($amount-$observed[$id]).\"\\n\";\necho array_sum($expected)-array_sum($observed);",
+          "expectedResult": "A 1\nB -1\n0",
+          "walkthrough": [
+            "The expected and observed totals agree.",
+            "Both rows still need explanation."
+          ],
+          "trap": "Use stable identifiers and a common cutoff before comparison."
+        },
+        {
+          "id": "recovery",
+          "label": "Require evidence for tolerance",
+          "purpose": "Classify a one-unit residual only with verified rounding evidence.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\nforeach ([[1,true],[1,false],[2,true]] as [$residual,$evidence]) {\n    echo abs($residual)<=1 && $evidence ? \"rounding review\\n\" : \"investigate\\n\";\n}",
+          "expectedResult": "rounding review\ninvestigate\ninvestigate",
+          "walkthrough": [
+            "An eligible rounding variance enters policy review.",
+            "An unexplained or larger gap stays open."
+          ],
+          "trap": "This exercise uses small amounts. In production avoid abs on an unchecked minimum integer."
+        }
+      ],
+      "checks": [
+        {
+          "task": "Twenty batches each show a one-unit shortfall. What do you report?",
+          "hint": "Are the differences consistently signed?",
+          "answer": "Report total exposure and each scoped residual. Check for a systematic boundary mismatch before closing them as rounding."
+        },
+        {
+          "task": "Identify per-line variance even when the batch totals match.",
+          "code": "<?php\n$differences = [1,-1];\necho array_sum($differences) === 0 ? 'clear' : 'review';",
+          "expected": "review",
+          "hint": "Count affected lines, not only the sum.",
+          "solution": "<?php\n$differences = [1,-1];\necho count(array_filter($differences,fn($v)=>$v!==0)) ? 'review' : 'clear';",
+          "answer": "Opposite residuals do not settle each other."
+        }
+      ],
+      "ready": [
+        "Define residual direction.",
+        "Prove a rounding explanation.",
+        "Preserve explicit variance evidence."
+      ],
+      "related": [
+        [
+          "fintech-20",
+          "Currency Precision and Rounding Modes",
+          "Compare policy boundary and mode."
+        ],
+        [
+          "fintech-23",
+          "Allocation of Money Across Multiple Recipients",
+          "Conserve allocations."
+        ],
+        [
+          "fintech-11",
+          "Financial Transaction Lifecycles",
+          "Link settlement evidence."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "title": "Signed residual",
+        "prompt": "Expected payout is 100 and observed credit is 101. What is expected minus observed?",
+        "type": "single_choice",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "-1.",
+          "reasoning": "The observed credit is one unit above expectation.",
+          "commonMistake": "Taking an absolute value and losing direction.",
+          "guidance": "Name the affected amount and currency unit.",
+          "followUp": "Could an overcredit still require review?"
+        },
+        "options": [
+          [
+            "1",
+            false,
+            "This reverses the requested comparison."
+          ],
+          [
+            "-1",
+            true,
+            "100 minus 101 is negative one."
+          ],
+          [
+            "0",
+            false,
+            "Equal magnitudes are required for a zero residual."
+          ]
+        ]
+      },
+      {
+        "title": "Cause evidence",
+        "prompt": "Does a one-piastre variance alone prove rounding caused it?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "No. Check component records, exact inputs and both rounding policies.",
+          "reasoning": "A tiny discrepancy can come from missing or duplicated lines.",
+          "commonMistake": "Classifying by magnitude only.",
+          "guidance": "Distinguish size and cause.",
+          "followUp": "What would support a rounding explanation?"
+        }
+      },
+      {
+        "title": "Aggregation offset",
+        "prompt": "Line A is short by two and line B is over by two. How many lines still have a discrepancy?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Two.",
+          "reasoning": "The signed residuals sum to zero, but per-line differences remain.",
+          "commonMistake": "Closing both because the batch balances.",
+          "guidance": "Show all three residual values.",
+          "followUp": "What proves attribution across lines?"
+        }
+      },
+      {
+        "title": "Preserve direction",
+        "prompt": "Repair a residual calculation when observed is 201 and expected is 200.",
+        "type": "artifact_analysis",
+        "difficulty": "Junior",
+        "details": {
+          "artifact": {
+            "language": "php",
+            "kind": "php-practice",
+            "content": "<?php\n$expected=200;\n$observed=201;\necho abs($expected-$observed);",
+            "expected": "-1"
+          }
+        },
+        "answer": {
+          "direct": "Return expected minus observed, which is −1.",
+          "reasoning": "The sign conveys excess versus shortage.",
+          "commonMistake": "Calling abs when recording the source comparison.",
+          "guidance": "Return -1.",
+          "followUp": "Can an absolute threshold still help classification?",
+          "code": "<?php\n$expected=200;\n$observed=201;\necho $expected-$observed;"
+        }
+      },
+      {
+        "title": "Handling threshold",
+        "prompt": "What does an approved rounding threshold control?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "The review or adjustment path for an otherwise verified residual.",
+          "reasoning": "The threshold is a policy decision and does not alter observed evidence.",
+          "commonMistake": "Overwriting the bank amount with the expected number.",
+          "guidance": "Document the applicable policy and recorded residual.",
+          "followUp": "How should recurring differences be reported?"
+        }
+      },
+      {
+        "title": "Matched cutoff",
+        "prompt": "Expected total covers all sales until midnight. Bank data includes postings through noon. Can their residual be labeled rounding?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Align times and batch membership before considering rounding.",
+          "reasoning": "Cutoff differences alter included financial movements.",
+          "commonMistake": "Using tolerance on unmatched periods.",
+          "guidance": "Define a common comparison window.",
+          "followUp": "Where do later postings appear?"
+        }
+      },
+      {
+        "title": "Tax total boundary",
+        "prompt": "How can tax rounded per line differ from tax rounded on invoice subtotal?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Rounding can discard or add fractional units at different stages.",
+          "reasoning": "Summing already rounded line amounts can differ from one final round.",
+          "commonMistake": "Treating either method as universally right.",
+          "guidance": "Reproduce both with exact inputs and confirm governing rule.",
+          "followUp": "What should a partial credit use?"
+        }
+      },
+      {
+        "title": "Systematic drift",
+        "prompt": "A one-unit residual occurs in thousands of payments after rollout. Where should operations begin?",
+        "type": "production_incident",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Group by policy version and line shape, compare pre- and post-rollout calculations and quantify exposure.",
+          "reasoning": "Small consistent differences can accumulate or expose rounding boundary changes.",
+          "commonMistake": "Closing all differences as below threshold.",
+          "guidance": "Retain exact evidence and flag a common pattern.",
+          "followUp": "How do you validate a correction?"
+        }
+      },
+      {
+        "title": "Adjustment authority",
+        "prompt": "Which records should a rounding adjustment retain when approved?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Both compared inputs, signed residual, calculation rules, linked evidence, approver and posting reference.",
+          "reasoning": "Finance needs to reproduce and justify the adjustment.",
+          "commonMistake": "Saving just the net revised amount.",
+          "guidance": "Describe original and correction entries separately.",
+          "followUp": "What if the period is closed?"
+        }
+      },
+      {
+        "title": "Batch assignment",
+        "prompt": "Design a reconciliation report distinguishing explained rounding and missing movements.",
+        "type": "feature_design",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Show native totals, per-reference matched status, measured residual, reason and outcome. Preserve exceptions separately.",
+          "reasoning": "Some residuals have evidence while others are unresolved.",
+          "commonMistake": "Combining explained and unexplained differences into one net number.",
+          "guidance": "Identify the audit fields that let a reviewer recompute.",
+          "followUp": "How does grouping affect performance?"
+        }
+      },
+      {
+        "title": "Repeated residuals",
+        "prompt": "How would you detect a systematic fee bias while allowing authorized one-unit differences?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Monitor the count, signed sum and mean residual per scope and policy version, and investigate directionally consistent excess.",
+          "reasoning": "An absolute threshold alone discards trend evidence.",
+          "commonMistake": "Averaging over all merchants and currencies.",
+          "guidance": "Explain how to compare cohorts at a consistent cutoff.",
+          "followUp": "What controls false alerts on low volume?"
+        }
+      },
+      {
+        "title": "Closed period",
+        "prompt": "What if a rounding policy was applied incorrectly in a period already reported?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Preserve the original report and document the difference. Apply an authorized correction in the period directed by finance.",
+          "reasoning": "Closing establishes a historical reference even when new evidence arrives.",
+          "commonMistake": "Silently replacing the previous report.",
+          "guidance": "Explain correction trace and materiality review.",
+          "followUp": "How would you replay the original figures?"
+        }
+      },
+      {
+        "title": "Multiple rates",
+        "prompt": "Two rounding errors offset across separate currencies after conversion. How should finance review them?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Reconcile native units by currency before consolidating with approved rate and timing.",
+          "reasoning": "A reporting conversion can hide independent obligations.",
+          "commonMistake": "Closing both because reporting currency total matches.",
+          "guidance": "Require separate residuals and sources.",
+          "followUp": "How would exchange-rate uncertainty be shown?"
+        }
+      },
+      {
+        "title": "Replay discrepancy",
+        "prompt": "A repeat recon job labels the same file balanced after tolerance policy changed. How can the original be reproduced?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Keep the input snapshot, rule version and decision used at the time and store any later review as a new outcome.",
+          "reasoning": "Policy can affect exception classification without changing native cash evidence.",
+          "commonMistake": "Recalculating all historic reconciliations under latest rules.",
+          "guidance": "Describe versioned replay for audit.",
+          "followUp": "Can the latest display show both statuses?"
+        }
+      },
+      {
+        "title": "Controlled adjustment limits",
+        "prompt": "When should an operator escalate a surprisingly high number of individually small variances?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "When aggregate exposure, pattern or new scope exceeds the policy’s review criteria.",
+          "reasoning": "Small values can signal correlated error or loss.",
+          "commonMistake": "Thinking per-row thresholds guarantee low batch impact.",
+          "guidance": "Define count and cumulative controls.",
+          "followUp": "What evidence guides reopening the batch?"
+        }
+      }
+    ]
+  },
+  {
+    "number": 25,
+    "objective": "Convert currencies using a directional, time-bound quote and reconcile independent currency movements.",
+    "definition": "An exchange rate is a ratio specifying how many target units equal one source unit. A quote binds rate direction, source and target currencies, permitted amount, fees and validity to an operation. The final settlement conversion can have different time and evidence.",
+    "sources": [
+      "currency",
+      "stripeCurrencies",
+      "settlement",
+      "bcround"
+    ],
+    "guide": {
+      "intro": "A test customer sends 1,000.00 EGP and expects 20.00 USD before fees at 0.02 USD per EGP. The quote expires at 13:00. The request arrives at exactly 13:00. Can the app send under that quote?",
+      "prerequisite": "Review Handling Rounding Differences. Amounts are synthetic EGP minor units unless stated otherwise.",
+      "points": [
+        "Write the rate as target major units per source major unit. Multiply the source major amount by that rate. Preserve original units when translating minor values and apply target quantization at the approved boundary.",
+        "Do not invert a rounded rate and assume its reciprocal is the opposite-provider quote. Bid, ask, spread and contracted fees can give different accepted prices in either direction.",
+        "Freeze accepted quote details and check expiry, amount, recipient and currency scope before applying it. This fixture excludes the expiration instant.",
+        "Record source debit and target credit on their own currency ledgers. Balance each currency with the appropriate counterparty or clearing lines rather than summing unlike units."
+      ],
+      "flow": [
+        "Source amount EGP",
+        "Approved quote Q25",
+        "Exact target computation",
+        "Quantized USD amount",
+        "Settlement reconciliation"
+      ],
+      "advanced": {
+        "Split quotes and settlement": "Store the rate the customer accepted plus independent settlement rate and fees when available. Their difference may represent a contracted fee, market movement or an exception. Reconcile against the two distinct obligations.",
+        "Precision and timing": "Use decimal strings and explicit time zones or epoch times. Define whether validity is evaluated at acceptance, submission or the provider’s acknowledgment. A queued request must follow that rule rather than choosing whichever timestamp produced success.",
+        "State safety": "A Laravel writer can atomically consume a quote with a stable transfer request and check ownership. External confirmation belongs to the transfer lifecycle. Preserve the original transfer reference on retries.",
+        "Tests": "Use a zero-decimal target, a scale-three source, reciprocal direction, exactly-at-expiry attempts and a fee withheld before conversion. Verify both currencies balance and a misleading preview cannot override accepted quote amounts."
+      },
+      "examples": [
+        {
+          "id": "main",
+          "label": "Apply Q25 in the declared direction",
+          "purpose": "Convert 1,000.00 EGP at 0.0200 USD per EGP before fees.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$target = bcmul('1000.00','0.0200',4);\necho bcround($target,2,RoundingMode::HalfEven).' USD';",
+          "expectedResult": "20.00 USD",
+          "walkthrough": [
+            "The ratio’s source unit cancels EGP.",
+            "Round only after calculating the exact target amount."
+          ],
+          "trap": "The quote is synthetic and does not represent a current market rate."
+        },
+        {
+          "id": "failure",
+          "label": "Enforce quote validity",
+          "purpose": "Q25 was issued at 12:58 and expires at 13:00. Use minutes after noon for the example.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\nforeach ([57,58,59,60] as $minute) {\n    echo (int) ($minute >= 58 && $minute < 60);\n}",
+          "expectedResult": "0110",
+          "walkthrough": [
+            "The issue instant is included.",
+            "At expiry, obtain a valid quote and customer acceptance if required."
+          ],
+          "trap": "Use a trusted clock for the decision."
+        },
+        {
+          "id": "recovery",
+          "label": "Reconcile currency groups",
+          "purpose": "The source debit and target credit each have their own offset in the sample journal.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$lines = [['EGP',100000],['EGP',-100000],['USD',2000],['USD',-2000]];\n$net = [];\nforeach ($lines as [$code,$minor]) $net[$code] = ($net[$code] ?? 0)+$minor;\nforeach ($net as $code=>$sum) echo \"$code $sum\\n\";",
+          "expectedResult": "EGP 0\nUSD 0",
+          "walkthrough": [
+            "Two EGP entries cancel in EGP.",
+            "Two USD entries cancel in USD. Recognize fees and exchange effects separately as required."
+          ],
+          "trap": "Balancing each currency is necessary but does not verify the quote."
+        }
+      ],
+      "checks": [
+        {
+          "task": "Why does 2.00 USD per EGP differ from 2.00 EGP per USD?",
+          "hint": "Name the numerator and denominator.",
+          "answer": "They define two different directional prices. Conversion must cancel the source unit and produce the target unit."
+        },
+        {
+          "task": "Convert 500 EGP with a synthetic USD-per-EGP quote of 0.02.",
+          "code": "<?php\necho bcdiv('500','0.02',2);",
+          "expected": "10.00",
+          "hint": "Multiply when the ratio is target per source.",
+          "solution": "<?php\necho bcmul('500','0.02',2);",
+          "answer": "The EGP units cancel, leaving USD."
+        }
+      ],
+      "ready": [
+        "Identify quote direction.",
+        "Explain expiry and scope.",
+        "Balance each currency independently."
+      ],
+      "related": [
+        [
+          "fintech-13",
+          "Fiat Currency and Currency Codes",
+          "Distinguish transaction and settlement currencies."
+        ],
+        [
+          "fintech-17",
+          "Fixed-Point Decimal Arithmetic",
+          "Preserve rate precision."
+        ],
+        [
+          "fintech-21",
+          "Percentage Calculations and Basis Points",
+          "Separate rates and fee basis."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "title": "Direction",
+        "prompt": "Convert 250 EGP under a quote of 0.02 USD per EGP before fees. What does the customer receive?",
+        "type": "single_choice",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "5.00 USD.",
+          "reasoning": "The source EGP cancels the rate’s denominator.",
+          "commonMistake": "Dividing by the USD-per-EGP rate.",
+          "guidance": "Show the target unit and result.",
+          "followUp": "How does result scale change for JPY?"
+        },
+        "options": [
+          [
+            "5.00 USD",
+            true,
+            "250 EGP times 0.02 USD per EGP gives 5 USD."
+          ],
+          [
+            "12,500 USD",
+            false,
+            "This divides by a rate already quoted as target per source."
+          ],
+          [
+            "500 USD",
+            false,
+            "This mixes minor units with the major-unit quote."
+          ]
+        ]
+      },
+      {
+        "title": "Expiry instant",
+        "prompt": "A quote is valid up to but excluding 13:00. Is it valid at 13:00?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "No.",
+          "reasoning": "The examples use an exclusive upper bound.",
+          "commonMistake": "Assuming expiry minute is always inclusive.",
+          "guidance": "State the comparison and time basis.",
+          "followUp": "What if order acceptance occurred beforehand?"
+        }
+      },
+      {
+        "title": "Currency sides",
+        "prompt": "Can 50,000 EGP minor units and 2,000 USD minor units be combined to check a balanced transfer journal?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "No. Compare totals within each currency under the ledger’s posting rules.",
+          "reasoning": "Integer coefficients measure different units.",
+          "commonMistake": "Summing raw digits across currency groups.",
+          "guidance": "Describe the counterparties or clearing obligations.",
+          "followUp": "Where is the FX rate stored?"
+        }
+      },
+      {
+        "title": "Source scale",
+        "prompt": "Repair conversion of 50,000 EGP minor units at 0.02 USD per EGP.",
+        "type": "artifact_analysis",
+        "difficulty": "Junior",
+        "details": {
+          "artifact": {
+            "language": "php",
+            "kind": "php-practice",
+            "content": "<?php\n$sourceMinor=50000;\necho bcmul((string) $sourceMinor,'0.02',2);",
+            "expected": "10.00"
+          }
+        },
+        "answer": {
+          "direct": "Normalize to 500 EGP before applying the major-unit quote.",
+          "reasoning": "Multiplying piastres by a major-unit rate scales the target incorrectly.",
+          "commonMistake": "Treating minor units as major units.",
+          "guidance": "Return 10.00 USD in the fixture.",
+          "followUp": "What if the source exponent is three?",
+          "code": "<?php\n$sourceMinor=50000;\n$sourceMajor=bcdiv((string) $sourceMinor,'100',2);\necho bcmul($sourceMajor,'0.02',2);"
+        }
+      },
+      {
+        "title": "Quote preview",
+        "prompt": "Does displaying a converted price establish the exchange rate for the eventual payment?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Only if the applicable contract records an accepted quote under its terms.",
+          "reasoning": "A displayed estimate can change.",
+          "commonMistake": "Using a formatted preview as the authoritative exchange evidence.",
+          "guidance": "Name the expected accepted artifact.",
+          "followUp": "How do you handle stale screens?"
+        }
+      },
+      {
+        "title": "Ask versus inverse",
+        "prompt": "Why can the inverse of a provider’s EGP-to-USD displayed quote differ from its USD-to-EGP offer?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Opposite directions can include a spread, fees and independent rounding or effective times.",
+          "reasoning": "Reciprocal arithmetic does not establish an accepted price.",
+          "commonMistake": "Offering the inverse as a binding quote without validation.",
+          "guidance": "State the source for a new directional quote.",
+          "followUp": "How do both offers record their pair?"
+        }
+      },
+      {
+        "title": "Pre-conversion charge",
+        "prompt": "What is the difference between a fee deducted before conversion and a fee charged to the target?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "The former changes the source basis and the latter changes target proceeds after conversion.",
+          "reasoning": "They can yield different outputs due to distinct units and rounding.",
+          "commonMistake": "Subtracting a source fee from a target balance without conversion.",
+          "guidance": "Write both sequences using named units.",
+          "followUp": "How should a statement show the fees?"
+        }
+      },
+      {
+        "title": "Settlement conversion",
+        "prompt": "Expected customer conversion and observed provider settlement are different. What do you verify first?",
+        "type": "production_incident",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Check the currency pair and direction, contracted rate event, included fees and matching references.",
+          "reasoning": "Customer quote and settlement can be separate economic events.",
+          "commonMistake": "Overwriting the customer price with the settlement value.",
+          "guidance": "Preserve both conversions and the observed residual.",
+          "followUp": "What if they were contractually guaranteed to match?"
+        }
+      },
+      {
+        "title": "Quote ownership",
+        "prompt": "Can a valid quote made for wallet A be consumed for wallet B in the same currency?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Only if the quote terms explicitly permit that scope. Normally bind it to the authorized order or account.",
+          "reasoning": "Currency and time matching do not verify ownership.",
+          "commonMistake": "Using an opaque quote ID as the only check.",
+          "guidance": "Identify relevant principal and amount fields.",
+          "followUp": "How do you prevent repeated consumption?"
+        }
+      },
+      {
+        "title": "Expiry on a queue",
+        "prompt": "How do you handle an order accepted before expiry but submitted after expiry?",
+        "type": "feature_design",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Apply the clock event defined by the quote contract, preserve acceptance evidence and reprice only with authorization if needed.",
+          "reasoning": "Quote validity cannot be decided by selecting the convenient timestamp.",
+          "commonMistake": "Always refreshing the rate in background jobs.",
+          "guidance": "Name the states that need customer action.",
+          "followUp": "What if the provider acknowledgment is delayed?"
+        }
+      },
+      {
+        "title": "Double-use control",
+        "prompt": "Design a one-time quote binding to a transfer with idempotent retries.",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Atomically bind the accepted quote to the authorized transfer identity. Return the existing effect on replay with identical inputs.",
+          "reasoning": "Two callers can pass expiry and ownership checks concurrently.",
+          "commonMistake": "Checking quote availability without protecting the write.",
+          "guidance": "Describe uniqueness and external submission boundaries.",
+          "followUp": "How does a conflicting amount affect replay?"
+        }
+      },
+      {
+        "title": "Erroneous rate direction",
+        "prompt": "An adapter inverted the intended rate for a few minutes. How do you recover?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Disable the route, identify quotes and accepted operations by version, reconcile actual source and target movements, and apply an approved customer remediation plan.",
+          "reasoning": "Unsent quotes, pending transfers and settled conversions require different treatment.",
+          "commonMistake": "Automatically recharging the source without evidence and authority.",
+          "guidance": "Measure exposures in each native currency.",
+          "followUp": "What code test checks direction?"
+        }
+      },
+      {
+        "title": "Triangular conversion",
+        "prompt": "How do you compare a direct quote to conversion through an intermediate currency?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Use compatible quote times and scopes, include every leg’s fees and rounding, and calculate each requested target amount independently.",
+          "reasoning": "Intermediate conversions may consume different rates and introduce residuals.",
+          "commonMistake": "Multiplying mid-market rates and equating them with binding offers.",
+          "guidance": "State which rate units cancel at each step.",
+          "followUp": "When does provider routing policy forbid an indirect path?"
+        }
+      },
+      {
+        "title": "Historical rate reconstruction",
+        "prompt": "How should a statement reproduce old converted amounts when a market data feed changes its historical estimates?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Persist the quote or rate actually used, provider, precision, account and event time. Store report restatements separately.",
+          "reasoning": "External historical data can be revised after a movement is posted.",
+          "commonMistake": "Fetching the latest historical rate every time a receipt is shown.",
+          "guidance": "Identify evidence needed to separate legacy amounts and revaluations.",
+          "followUp": "How do you link a later settlement?"
+        }
+      },
+      {
+        "title": "Dual currency integrity",
+        "prompt": "What does balanced-by-currency prove about a cross-currency transfer, and what remains to validate?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "It proves conservation within each group under the ledger model. Validate quote, amount, fees, endpoint ownership and external settlement separately.",
+          "reasoning": "Valid balancing does not determine whether a rate or recipient was correct.",
+          "commonMistake": "Using only journal total equality as acceptance evidence.",
+          "guidance": "List independent controls and reconciliation tests.",
+          "followUp": "How would an unmatched USD leg be exposed?"
+        }
+      }
+    ]
+  },
+  {
+    "number": 26,
+    "objective": "Enforce validation and invariants from the request through the financial transaction.",
+    "definition": "Input validation checks that a request has the expected types and domain values. An invariant is a property the system preserves across valid operations. A wallet with no overdraft must prevent the available amount from becoming negative even when requests overlap.",
+    "sources": [
+      "laravel",
+      "locking",
+      "mariaConstraints",
+      "ledger"
+    ],
+    "guide": {
+      "intro": "Wallet V26 shows 1,000 EGP available and receives two withdrawals of 800 EGP. Each request validates against the same initial balance. Which rule can still stop the second commitment?",
+      "prerequisite": "Review Currency Conversion and Exchange Rates. Amounts are synthetic EGP minor units unless stated otherwise.",
+      "points": [
+        "Validate canonical integer or exact decimal strings, explicit currency, scale, sign and product range. Reject malformed representation before interpreting economic intent.",
+        "Bind the request to the authenticated account, allowed operation and current account state. A syntactically valid currency or quantity grants no authority.",
+        "Enforce runtime facts where they can be checked atomically. A locked balance update or conditional debit must protect the spend rule together with postings and references.",
+        "Validate uniqueness of a financial effect with stable scoped identities. A retry must recover the existing result or reject a conflict when its payload differs."
+      ],
+      "flow": [
+        "Validate payload",
+        "Authorize operation",
+        "Check current state atomically",
+        "Commit entries and identity",
+        "Verify invariant"
+      ],
+      "advanced": {
+        "Database defenses": "Use NOT NULL, foreign keys, uniqueness and appropriate CHECK constraints for row-local rules. Cross-row journal totals and allowed transitions need transaction-protected decisions and reconciliation. Avoid assuming a CHECK on one line proves a balanced journal.",
+        "Conditional debit": "For a bounded positive authorized debit, atomically update the expected account only when its currency and availability match the rule. Require exactly one affected row. In Laravel commit the associated journal and operation record in the same transaction.",
+        "Failure simulation": "Let both requests pass form validation with 100,000 available. On one serialized order the first leaves 20,000, insufficient for the second. If the first rolls back, the second may be eligible. Do not guess which wins.",
+        "Testing and reporting": "Test malformed, unauthorized, negative, oversized and mismatched-currency payloads, then run simultaneous positive requests and replay outcomes. Log identifiers and reject reasons with minimal personal information."
+      },
+      "examples": [
+        {
+          "id": "main",
+          "label": "Validate monetary syntax",
+          "purpose": "Accept only canonical positive minor unit text within this fixture’s six-digit limit.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\nforeach (['80000','080000','-80000','80e3','80000.0'] as $amount) {\n    echo preg_match('/^[1-9][0-9]{0,5}$/D',$amount) ? \"accept\\n\" : \"reject\\n\";\n}",
+          "expectedResult": "accept\nreject\nreject\nreject\nreject",
+          "walkthrough": [
+            "The amount represents integer minor units and excludes zero.",
+            "Alternate encodings are rejected under this API contract."
+          ],
+          "trap": "Check supported currency, account and operation separately."
+        },
+        {
+          "id": "failure",
+          "label": "Test the spend invariant",
+          "purpose": "Model two serialized withdrawal decisions against V26.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$available = 100000;\nforeach ([80000,80000] as $amount) {\n    if ($amount > $available) {\n        echo \"decline $available\\n\";\n        continue;\n    }\n    $available -= $amount;\n    echo \"accept $available\\n\";\n}",
+          "expectedResult": "accept 20000\ndecline 20000",
+          "walkthrough": [
+            "The first operation reduces spendable funds to 20,000.",
+            "The second sees remaining funds and cannot reserve 80,000."
+          ],
+          "trap": "The loop is a serialized model. Use database protection across requests."
+        },
+        {
+          "id": "recovery",
+          "label": "Match retry semantics",
+          "purpose": "This simulated request record remembers the accepted amount and account.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$accepted = ['W26'=>['V26','EGP',80000]];\nforeach ([['V26','EGP',80000],['V26','EGP',70000],['V27','EGP',80000]] as $request) {\n    echo $accepted['W26'] === $request ? \"replay\\n\" : \"conflict\\n\";\n}",
+          "expectedResult": "replay\nconflict\nconflict",
+          "walkthrough": [
+            "A duplicate with the same facts can recover its result.",
+            "Reusing the identity with new semantics is rejected."
+          ],
+          "trap": "Scope identities to the appropriate authenticated principal and operation."
+        }
+      ],
+      "checks": [
+        {
+          "task": "Does validating amount and currency in Laravel guarantee that funds are still available when writing?",
+          "hint": "Consider a second channel spending after validation.",
+          "answer": "No. Enforce the spend rule in the protected write while checking the current account state."
+        },
+        {
+          "task": "Reject an overspend in the second decision after an 80,000-piastre reservation.",
+          "code": "<?php\n$balance = 100000;\n$holds = 80000;\necho $balance >= 80000 ? 'eligible' : 'stop';",
+          "expected": "stop",
+          "hint": "Calculate available funds under the fixture rule.",
+          "solution": "<?php\n$balance = 100000;\n$holds = 80000;\necho $balance - $holds >= 80000 ? 'eligible' : 'stop';",
+          "answer": "Posted balance overstates funds available for another reservation."
+        }
+      ],
+      "ready": [
+        "Separate input, authorization and invariant checks.",
+        "Protect the current-state check.",
+        "Test retries for identical and conflicting requests."
+      ],
+      "related": [
+        [
+          "fintech-3",
+          "Traditional Banking vs Digital Banking",
+          "Trace competing channels."
+        ],
+        [
+          "fintech-12",
+          "Financial Systems vs Traditional CRUD Applications",
+          "Use atomic journal groups."
+        ],
+        [
+          "fintech-27",
+          "Overflow, Negative Amounts, and Currency Mismatches",
+          "Enforce signs and bounds."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "title": "Invariant scope",
+        "prompt": "Two 800 EGP withdrawals each pass request validation against 1,000 EGP. What protects the account?",
+        "type": "single_choice",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "A transaction-protected sufficient-funds check at the actual debit or reservation.",
+          "reasoning": "Concurrent readers can see the same opening amount.",
+          "commonMistake": "Treating form validation as a serialization mechanism.",
+          "guidance": "State where to enforce the rule.",
+          "followUp": "What stays atomic with the debit?"
+        },
+        "options": [
+          [
+            "A transaction-protected write rule",
+            true,
+            "The check uses the current state at the decision boundary."
+          ],
+          [
+            "Validating both forms",
+            false,
+            "Each form can see the same starting value."
+          ],
+          [
+            "Increasing the request timeout",
+            false,
+            "This does not serialize the money decisions."
+          ]
+        ]
+      },
+      {
+        "title": "Payload validation",
+        "prompt": "This API accepts canonical positive minor-unit digit strings. Should it accept '1e3' as 1,000?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "No. The declared syntax excludes scientific notation.",
+          "reasoning": "A numeric value can violate the canonical contract.",
+          "commonMistake": "Coercing any numeric-looking input.",
+          "guidance": "Return a clear validation reason.",
+          "followUp": "Where is the operation size limit evaluated?"
+        }
+      },
+      {
+        "title": "Row local condition",
+        "prompt": "What does CHECK(amount_minor > 0) on a withdrawal table enforce?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Positive values for rows where the condition is true, with NOT NULL needed to exclude nulls.",
+          "reasoning": "The constraint protects a field but does not check available balance across operations.",
+          "commonMistake": "Treating CHECK as the complete spending rule.",
+          "guidance": "Name missing constraints and protected writes.",
+          "followUp": "What if the row is an adjustment rather than a request?"
+        }
+      },
+      {
+        "title": "Currency and amount",
+        "prompt": "Repair the request check to refuse a correct amount in the wrong currency.",
+        "type": "artifact_analysis",
+        "difficulty": "Junior",
+        "details": {
+          "artifact": {
+            "language": "php",
+            "kind": "php-practice",
+            "content": "<?php\n$expected = 2500;\n$receipt = ['USD',2500];\necho $receipt[1] === $expected ? 'apply' : 'review';",
+            "expected": "review"
+          }
+        },
+        "answer": {
+          "direct": "Require the expected amount and expected currency together.",
+          "reasoning": "Equal digits do not prove the value matches an obligation.",
+          "commonMistake": "Accepting a callback by amount alone.",
+          "guidance": "Return review in the fixture.",
+          "followUp": "Which other identities need matching?",
+          "code": "<?php\n$expected = 2500;\n$receipt = ['USD',2500];\necho $receipt[0] === 'EGP' && $receipt[1] === $expected ? 'apply' : 'review';"
+        }
+      },
+      {
+        "title": "Scoped authority",
+        "prompt": "Does a valid amount and account ID authorize a withdrawal?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "No. The authenticated principal and policy must authorize the operation on that account.",
+          "reasoning": "Valid identifiers can point to a restricted or unrelated account.",
+          "commonMistake": "Using existence checks as permissions.",
+          "guidance": "Describe one required policy check.",
+          "followUp": "What if an administrator acts on behalf of a customer?"
+        }
+      },
+      {
+        "title": "SQL affected row",
+        "prompt": "What should a conditional debit do when it affects zero rows?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Do not post a debit. Resolve whether funds, state or account predicates failed and return an appropriate outcome.",
+          "reasoning": "A no-op means the asserted condition did not hold for an eligible target.",
+          "commonMistake": "Proceeding with the corresponding ledger entries.",
+          "guidance": "Show how transaction boundaries prevent partial writes.",
+          "followUp": "How do you avoid exposing unrelated account state?"
+        }
+      },
+      {
+        "title": "Held funds policy",
+        "prompt": "Account data shows 100,000 posted and 90,000 held. Why can a 15,000 debit still fail?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Available is 10,000 under the modeled policy.",
+          "reasoning": "Holds reserve spending capacity even before posting.",
+          "commonMistake": "Checking only the largest displayed balance.",
+          "guidance": "Write the availability calculation.",
+          "followUp": "How do provisional credits affect this policy?"
+        }
+      },
+      {
+        "title": "Duplicate request conflict",
+        "prompt": "A retry reuses the same operation key with a different currency. What should the writer do?",
+        "type": "production_incident",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Reject the conflict and retain the original outcome.",
+          "reasoning": "The same identity cannot describe two financial operations under the idempotency contract.",
+          "commonMistake": "Applying the modified request as if new.",
+          "guidance": "Compare authorized scope and frozen payload.",
+          "followUp": "What if the expected operation would be a correction?"
+        }
+      },
+      {
+        "title": "Balance projection drift",
+        "prompt": "A transfer posted successfully and the projected balance differs after commit. What should a reliable design prove?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Prove how projection and journal update together or how a verified replay repairs an explicitly asynchronous display. Spending must use authoritative funds.",
+          "reasoning": "A read model can lag or be derived incorrectly.",
+          "commonMistake": "Updating the journal to match a cached value.",
+          "guidance": "Choose invariant protection for actual debits.",
+          "followUp": "Which alert detects discrepancies?"
+        }
+      },
+      {
+        "title": "Write-path test",
+        "prompt": "Design a concurrency test for the two 800 EGP withdrawals.",
+        "type": "feature_design",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Start both against the same 1,000 EGP fixture with independent transactions and assert one eligible debit, no negative balance and correctly matched entries.",
+          "reasoning": "Serial unit tests do not exercise the conflicting read and write interleaving.",
+          "commonMistake": "Checking only that one HTTP response succeeded.",
+          "guidance": "Verify a rolled-back contender and exact total.",
+          "followUp": "What if there are existing reservations?"
+        }
+      },
+      {
+        "title": "Mid-transaction crash",
+        "prompt": "What ensures no available debit is committed without the corresponding journal?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Commit all linked local effects in one database transaction. Keep external steps on durable state transitions and recover independently.",
+          "reasoning": "Remote actions cannot be rolled back by the same local transaction.",
+          "commonMistake": "Assuming multiple successful SQL calls are inherently atomic.",
+          "guidance": "Explain the tested failure boundary.",
+          "followUp": "How should message publication recover?"
+        }
+      },
+      {
+        "title": "Business invariant exception",
+        "prompt": "An authorized product permits overdraft for selected accounts. How do you avoid a universal nonnegative rule hiding valid draws?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Implement explicit per-product limits and eligibility with protected enforcement and traceable versions.",
+          "reasoning": "The invariant should encode an approved bounded credit exposure.",
+          "commonMistake": "Disabling validation for all negative balances.",
+          "guidance": "State the new lower bound and permissions.",
+          "followUp": "How is the limit reduced for an active account?"
+        }
+      },
+      {
+        "title": "Server and database rules",
+        "prompt": "Which invariants belong in database constraints and which need application-managed transactions?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Use constraints for row-local facts, uniqueness and references. Guard multi-row or temporal policies in transactional logic and verify by reconciliation.",
+          "reasoning": "A single mechanism cannot express every cross-record business rule.",
+          "commonMistake": "Enforcing everything through one generic validation function.",
+          "guidance": "Give an example of each and test bypasses.",
+          "followUp": "When can a schema design make a rule directly enforceable?"
+        }
+      },
+      {
+        "title": "Cross-account transfer",
+        "prompt": "A setter accepts a negative amount and the service validates group sums only. What extra checks are necessary?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Validate command sign, source and target ownership, units, allowed accounts, protected balance and posting direction.",
+          "reasoning": "A balanced journal can still transfer the wrong way or for an unauthorized customer.",
+          "commonMistake": "Assuming balance equality proves legitimacy.",
+          "guidance": "Trace both economic effects and authorization.",
+          "followUp": "What anomaly reports help detect previous errors?"
+        }
+      },
+      {
+        "title": "Incident recovery",
+        "prompt": "Thousands of requests may have overdrawn due to an unprotected read. What recovery should come first?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Limit affected spend paths and reconcile journals, available balances and external transfers before approving corrections.",
+          "reasoning": "Some actions may be irreversible or already settled.",
+          "commonMistake": "Bulk deleting negative balances.",
+          "guidance": "Quantify actual exposure and preserve evidence.",
+          "followUp": "What tests and monitoring guard reopening?"
+        }
+      }
+    ]
+  },
+  {
+    "number": 27,
+    "objective": "Reject arithmetic overflow and ambiguous signs without changing currency or losing precision.",
+    "definition": "Overflow occurs when an operand conversion or arithmetic result cannot fit the chosen numeric range. Negative amounts can have defined meanings in journal movements and corrections. A payment, payout or withdrawal command needs a clearly defined direction and positive magnitude under its contract.",
+    "sources": [
+      "phpint",
+      "mariadbbig",
+      "mariaConstraints"
+    ],
+    "guide": {
+      "intro": "A withdrawal API accepts −200 while the caller subtracts the requested value. Another service calls abs on the smallest supported PHP integer. Which business and runtime rules are missing?",
+      "prerequisite": "Review Monetary Validation and Financial Invariants. Amounts are synthetic EGP minor units unless stated otherwise.",
+      "points": [
+        "Validate sign and normalized input before arithmetic. A withdrawal of −200 must not become a credit through subtraction.",
+        "Use PHP_INT_MIN and PHP_INT_MAX for runtime limits. Addition beyond the range may promote to float. Validate product limits independently and ensure a large intermediate cannot exceed the arithmetic type.",
+        "Check addition and subtraction before execution. Avoid blindly negating the minimum signed integer, whose positive counterpart may be unrepresentable.",
+        "Enforce currency equality and scale at every arithmetic boundary. For authorized FX, produce explicit native amounts and use the accepted quote."
+      ],
+      "flow": [
+        "Canonical input",
+        "Sign and currency check",
+        "Operation bounds",
+        "Exact effect",
+        "Auditable outcome"
+      ],
+      "advanced": {
+        "Signed range guard": "For x + y with y positive, overflow is possible when x > MAX − y. For y negative, underflow is possible when x < MIN − y. The check does not negate y and each bound is safe in that branch.",
+        "System boundaries": "SQL signed BIGINT, PHP int and browser Number differ in representable range. Choose the most restrictive required range or use strings and exact arithmetic end to end. Test both maximum and minimum.",
+        "Error handling": "Reject out-of-policy requests before writing. If the apparent result failure appears after an external submission, preserve the operation and reconcile provider evidence. Do not convert uncertainty to a decline.",
+        "Property tests": "Test edge cases such as zero, smallest negative value, addition by one at max, negative subtraction, multiplication before division, mixed currencies and canonical string comparison. Verify rejection leaves the ledger unchanged."
+      },
+      "examples": [
+        {
+          "id": "main",
+          "label": "Catch both signed bounds",
+          "purpose": "Validate each sign branch before addition.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$canAdd = function (int $left,int $right): bool {\n    if ($right > 0) return $left <= PHP_INT_MAX - $right;\n    if ($right < 0) return $left >= PHP_INT_MIN - $right;\n    return true;\n};\nforeach ([[PHP_INT_MAX,1],[PHP_INT_MIN,-1],[PHP_INT_MIN,1]] as [$left,$right]) {\n    echo $canAdd($left,$right) ? \"safe\\n\" : \"reject\\n\";\n}",
+          "expectedResult": "reject\nreject\nsafe",
+          "walkthrough": [
+            "One fails the upper bound and one fails the lower bound.",
+            "Increasing the minimum value by one moves into the range."
+          ],
+          "trap": "Business limits can be smaller than native bounds."
+        },
+        {
+          "id": "failure",
+          "label": "Reject a negative command",
+          "purpose": "Only a positive bounded withdrawal can debit the account.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$balance = 1000;\nforeach ([-200,0,200,1100] as $request) {\n    echo $request > 0 && $request <= $balance ? ($balance-$request).\"\\n\" : \"reject\\n\";\n}",
+          "expectedResult": "reject\nreject\n800\nreject",
+          "walkthrough": [
+            "A negative withdrawal would otherwise add to the balance.",
+            "Zero is outside this operation’s contract."
+          ],
+          "trap": "Protect the actual database check against concurrent updates."
+        },
+        {
+          "id": "recovery",
+          "label": "Compare currency before subtraction",
+          "purpose": "The attempted debit is 20 minor units under several codes.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$balance = ['EGP',100];\nforeach ([['SAR',20],['EGP',20]] as [$code,$debit]) {\n    echo $balance[0] === $code ? ($balance[1]-$debit).\"\\n\" : \"currency mismatch\\n\";\n}",
+          "expectedResult": "currency mismatch\n80",
+          "walkthrough": [
+            "No mixed-currency subtraction is attempted.",
+            "The matched debit leaves 80 EGP minor units in the model."
+          ],
+          "trap": "This fixture already bounds both debits."
+        }
+      ],
+      "checks": [
+        {
+          "task": "Why can abs(PHP_INT_MIN) fail to produce an exact integer?",
+          "hint": "Is the signed range symmetrical?",
+          "answer": "The minimum’s magnitude can be one greater than the maximum. An absolute value can cross the integer bound."
+        },
+        {
+          "task": "Refuse a 20-piastre EGP debit on a SAR balance.",
+          "code": "<?php\n$account = 'SAR';\necho 100 >= 20 ? 'eligible' : 'stop';",
+          "expected": "stop",
+          "hint": "Confirm the debit currency matches the account.",
+          "solution": "<?php\n$account = 'SAR';\necho $account === 'EGP' && 100 >= 20 ? 'eligible' : 'stop';",
+          "answer": "The quantity alone is insufficient for a valid debit."
+        }
+      ],
+      "ready": [
+        "Validate command signs.",
+        "Check both native bounds before calculation.",
+        "Reject incompatible currencies."
+      ],
+      "related": [
+        [
+          "fintech-16",
+          "Integer-Based Money Representation",
+          "Choose integer limits."
+        ],
+        [
+          "fintech-25",
+          "Currency Conversion and Exchange Rates",
+          "Represent FX as separate amounts."
+        ],
+        [
+          "fintech-26",
+          "Monetary Validation and Financial Invariants",
+          "Protect ledger invariants."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "title": "Invalid debit",
+        "prompt": "A debit subtracts −200 from a balance of 1,000. Under the modeled positive-request contract, what should happen?",
+        "type": "single_choice",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Reject the request.",
+          "reasoning": "A negative debit would otherwise increase funds.",
+          "commonMistake": "Allowing the sign of a request to reverse its economic meaning.",
+          "guidance": "Distinguish request magnitude and journal direction.",
+          "followUp": "How are credits authorized?"
+        },
+        "options": [
+          [
+            "Accept as a debit",
+            false,
+            "The signed quantity would increase the balance."
+          ],
+          [
+            "Reject the request",
+            true,
+            "The modeled contract requires positive magnitude."
+          ],
+          [
+            "Automatically apply a credit",
+            false,
+            "That would authorize a different operation."
+          ]
+        ]
+      },
+      {
+        "title": "Minimum integer",
+        "prompt": "Can PHP_INT_MIN always be negated within a PHP signed int?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "No.",
+          "reasoning": "The magnitude of the minimum can exceed the maximum by one.",
+          "commonMistake": "Assuming symmetric signed endpoints.",
+          "guidance": "State when to promote to exact wider arithmetic.",
+          "followUp": "Which function can expose the same issue with absolute value?"
+        }
+      },
+      {
+        "title": "Different currencies",
+        "prompt": "Two quantities both equal 200 minor units, one EGP and one KWD. Can they be directly subtracted?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "No. The amounts differ in both currency and usual scale.",
+          "reasoning": "Arithmetic requires compatible monetary units.",
+          "commonMistake": "Thinking equal coefficients imply equal value.",
+          "guidance": "Describe a controlled conversion path.",
+          "followUp": "What if they have the same scale?"
+        }
+      },
+      {
+        "title": "Safe subtraction branch",
+        "prompt": "Fix the negative addition guard when the current value is at PHP_INT_MIN and the adjustment is −1.",
+        "type": "artifact_analysis",
+        "difficulty": "Junior",
+        "details": {
+          "artifact": {
+            "language": "php",
+            "kind": "php-practice",
+            "content": "<?php\n$balance=PHP_INT_MIN;\n$adjustment=-1;\necho $balance + $adjustment < 0 ? 'accept' : 'reject';",
+            "expected": "reject"
+          }
+        },
+        "answer": {
+          "direct": "Test against PHP_INT_MIN minus the negative adjustment before adding.",
+          "reasoning": "The lower-bound check avoids negating the minimum and rejects underflow.",
+          "commonMistake": "Adding first and checking whether the result is numeric afterward.",
+          "guidance": "Return reject.",
+          "followUp": "How would a positive adjustment change the guard?",
+          "code": "<?php\n$balance=PHP_INT_MIN;\n$adjustment=-1;\necho $balance < PHP_INT_MIN - $adjustment ? 'reject' : 'accept';"
+        }
+      },
+      {
+        "title": "Unsigned storage",
+        "prompt": "Why can an unsigned SQL column still be too large for a signed PHP int?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "The database range can include values above the PHP signed maximum.",
+          "reasoning": "One system’s accepted values may not fit another system’s native representation.",
+          "commonMistake": "Treating all bigint columns as interoperable without a contract.",
+          "guidance": "Propose exact string transport or a stricter domain bound.",
+          "followUp": "What changes on a 32-bit build?"
+        }
+      },
+      {
+        "title": "Text comparison",
+        "prompt": "How can you validate a very long normalized unsigned integer string against a smaller domain bound without casting?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Compare lengths and, for equal lengths, compare decimal digits lexicographically after canonicalization.",
+          "reasoning": "Within equal length unsigned digit strings, lexical order matches numerical order.",
+          "commonMistake": "Converting to float to check magnitude.",
+          "guidance": "Handle leading zeros consistently.",
+          "followUp": "How would signed text differ?"
+        }
+      },
+      {
+        "title": "Compound operands",
+        "prompt": "A final fee is small but price times numerator is near PHP_INT_MAX. What should the code check?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Validate the multiplication bound before computing the intermediate or use a wider exact engine.",
+          "reasoning": "Division later cannot repair overflow that already occurred.",
+          "commonMistake": "Testing only final amount scale.",
+          "guidance": "Show which numerator range is safe.",
+          "followUp": "Can adding a rounding offset also overflow?"
+        }
+      },
+      {
+        "title": "Wrong-unit payout",
+        "prompt": "A related service applied an EGP payout to a SAR ledger because both had exponent two. How should operations isolate the defect?",
+        "type": "production_incident",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Stop affected operations, compare original quotes and accounting evidence and trace every wrong-currency effect.",
+          "reasoning": "Matching scale does not identify a currency.",
+          "commonMistake": "Relabeling the existing ledger entries with the desired code.",
+          "guidance": "Separate unexecuted instructions from externally confirmed cash.",
+          "followUp": "Which tests prevent direct mismatched arithmetic?"
+        }
+      },
+      {
+        "title": "Reversal sign",
+        "prompt": "Why are signed journal deltas valid even if the public API refuses negative withdrawals?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "A signed delta encodes an authorized effect within an explicitly typed financial operation.",
+          "reasoning": "Both signs are essential to model debits, credits and corrections.",
+          "commonMistake": "Exposing journal sign directly as user-controlled withdrawal quantity.",
+          "guidance": "Describe an authenticated correction workflow.",
+          "followUp": "How does available balance respond?"
+        }
+      },
+      {
+        "title": "Exception after send",
+        "prompt": "An overflow check fails while processing an adapter acknowledgment. What should the state show if collection may have occurred?",
+        "type": "feature_design",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Preserve the unresolved attempt and investigate the original provider reference before retrying.",
+          "reasoning": "A local arithmetic error cannot determine external outcome.",
+          "commonMistake": "Automatically declining and recreating the charge.",
+          "guidance": "Keep successful callback evidence distinct from posting outcome.",
+          "followUp": "When can an adjustment be committed?"
+        }
+      },
+      {
+        "title": "Cross-runtime contract",
+        "prompt": "How can a product guarantee safe monetary round trips through PHP, MariaDB and browser JavaScript?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Enforce a shared supported range or serialize and parse exact strings, with signed and unit invariants tested across boundaries.",
+          "reasoning": "Native numeric limits and the meaning of signed values differ.",
+          "commonMistake": "Assuming one successful database insert proves the browser can read the amount.",
+          "guidance": "Include max and min values, mixed currencies and invalid types.",
+          "followUp": "How should display formatting avoid float coercion?"
+        }
+      },
+      {
+        "title": "Range migration",
+        "prompt": "A new customer tier needs greater amounts than current integer arithmetic supports. What must change besides the database column?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Review input schema, value objects, intermediate rates, serialization, reports, error handling and every consumer’s capacity.",
+          "reasoning": "Wider storage has no effect on intermediate computation and API consumers.",
+          "commonMistake": "Increasing the column size while keeping narrower casts.",
+          "guidance": "Define end-to-end tests and scope of rollout.",
+          "followUp": "How do existing historical balances remain readable?"
+        }
+      },
+      {
+        "title": "Invisible overflow",
+        "prompt": "Settlement uses scientific notation unexpectedly in a normalized amount field. What diagnostic evidence should you collect?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Find original operands, code paths, arithmetic types and the first transformed value, then compare live posted and external outcomes.",
+          "reasoning": "Promotion to float can change exact values well before display.",
+          "commonMistake": "Accepting numeric strings with exponent markers everywhere as a quick fix.",
+          "guidance": "Confirm whether the value was accepted, rejected or rounded at each layer.",
+          "followUp": "Which negative boundary tests are needed?"
+        }
+      },
+      {
+        "title": "Defensive FX conversion",
+        "prompt": "How do you represent an exact cross-currency move without confusing positive commands and signed ledger effects?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Use a validated positive source and directional quote, then create separate signed postings in the source and target currencies according to the intended accounting.",
+          "reasoning": "One user instruction can lead to multiple well-defined typed effects.",
+          "commonMistake": "Passing a signed scalar as the only parameter to every arithmetic step.",
+          "guidance": "Require accounting identities per currency and a matched accepted quote.",
+          "followUp": "How would reversal handle updated rates?"
+        }
+      },
+      {
+        "title": "Released currency update",
+        "prompt": "A shared metadata service changes a currency exponent. What protects historical amount bounds and arithmetic?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Retain the old monetary-unit version for accepted amounts and use new rules only at the approved effective boundary or explicit conversion.",
+          "reasoning": "Identical coefficients can mean different values under different versions.",
+          "commonMistake": "Reinterpreting old coefficients via the current metadata cache.",
+          "guidance": "Show replay and migration tests including money during cutover.",
+          "followUp": "Which operations require new customer acceptance?"
+        }
+      }
+    ]
+  }
+]

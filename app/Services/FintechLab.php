@@ -250,6 +250,61 @@ final class FintechLab
             ],
             'limit'=>'Validate the exact report shape before normalization. This exercise covers one versioned convention, with positive minor-unit costs.',
         ],
+        23 => [
+            'title'=>'Prove allocation conservation',
+            'task'=>'Subtract three accepted shares from the 1,001-piastre amount. Explain where the remaining piastre goes.',
+            'query'=>"SELECT 1001 - (? + ? + ?) AS result",
+            'samples'=>[
+                ['Largest remainder assigned to A', [501,300,200], '0'],
+                ['Only floored shares', [500,300,200], '1'],
+                ['Two extras assigned', [501,301,200], '-1'],
+            ],
+            'limit'=>'Conservation is necessary. The agreed policy must also justify which recipient received a remainder.',
+        ],
+        24 => [
+            'title'=>'Count residuals that cancel in aggregate',
+            'task'=>'Count mismatched provider lines against expected amounts of 100 and 239 piastres.',
+            'query'=>"SELECT COUNT(*) AS result FROM (\n    SELECT 100 AS expected, ? AS observed UNION ALL SELECT 239, ?\n) entries WHERE expected <> observed",
+            'samples'=>[
+                ['No mismatched lines', [100,239], '0'],
+                ['Offsetting errors', [99,240], '2'],
+                ['Single short line', [100,238], '1'],
+            ],
+            'limit'=>'The two entries are already matched by reference and currency. This check finds differences without claiming that rounding caused them.',
+        ],
+        25 => [
+            'title'=>'Check the quote’s direction and time window',
+            'task'=>'Quote Q25 applies from minute 58 up to minute 60, exclusive, to conversion from EGP into USD.',
+            'query'=>"SELECT CASE WHEN requested_at >= 58 AND requested_at < 60 AND source_code = 'EGP' AND target_code = 'USD'\n    THEN 'eligible' ELSE 'stop' END AS result\nFROM (SELECT ? AS requested_at, ? AS source_code, ? AS target_code) requested_quote",
+            'samples'=>[
+                ['Within time and direction', [59,'EGP','USD'], 'eligible'],
+                ['Exactly at expiry', [60,'EGP','USD'], 'stop'],
+                ['Reversed direction', [59,'USD','EGP'], 'stop'],
+            ],
+            'limit'=>'This is a quote gate. A live transfer must also verify the owner, amount, clock source and one-time consumption policy.',
+        ],
+        26 => [
+            'title'=>'Compare withdrawal eligibility before and after a reservation',
+            'task'=>'Account V26 has 100,000 piastres posted. Check whether an 80,000-piastre withdrawal fits after current holds.',
+            'query'=>"SELECT CASE WHEN held BETWEEN 0 AND 100000 AND 100000 - held >= 80000\n    THEN 'eligible' ELSE 'stop' END AS result\nFROM (SELECT ? AS held) wallet_snapshot",
+            'samples'=>[
+                ['No previous reservation', [0], 'eligible'],
+                ['Most already reserved', [80000], 'stop'],
+                ['Invalid negative hold', [-100], 'stop'],
+            ],
+            'limit'=>'This read-only comparison models a balance snapshot. Do the real availability check and mutation atomically to handle concurrent requests.',
+        ],
+        27 => [
+            'title'=>'Refuse incompatible debit requests',
+            'task'=>'A SAR wallet has 100 minor units. Admit only a positive SAR withdrawal up to the available amount.',
+            'query'=>"SELECT CASE WHEN currency = 'SAR' AND amount_minor BETWEEN 1 AND 100\n    THEN 'eligible' ELSE 'stop' END AS result\nFROM (SELECT ? AS currency, ? AS amount_minor) withdrawal",
+            'samples'=>[
+                ['Valid SAR debit', ['SAR',20], 'eligible'],
+                ['Negative debit', ['SAR',-20], 'stop'],
+                ['Currency mismatch', ['EGP',20], 'stop'],
+            ],
+            'limit'=>'The fixture assumes amount_minor was parsed exactly. Check input ranges before arithmetic and verify runtime funds in a protected write.',
+        ],
     ];
 
     public function run(int $lesson, int $sample): string

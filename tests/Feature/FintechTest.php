@@ -22,9 +22,11 @@ class FintechTest extends TestCase
         $requestCount = 0;
         foreach (\App\Services\FintechLab::CASES as $n => $lab) {
             foreach ($lab['samples'] as $index => $sample) {
-                if ($requestCount++ % 50 === 0 && $requestCount > 1) {
+                if ($requestCount === 50) {
                     $this->travel(61)->seconds();
+                    $requestCount = 0;
                 }
+                $requestCount++;
                 // SQLite uses binary numeric affinity for DECIMAL. Verify
                 // these exact decimal outputs on the live MariaDB engine.
                 if (in_array($n, [17, 18], true) && DB::getDriverName() === 'sqlite') {
@@ -148,6 +150,26 @@ class FintechTest extends TestCase
             $path = self::PATH."/lessons/fintech-$number";
             $this->get($path)->assertOk()->assertSee('Example 3 of 3')->assertSee('References');
             $this->get($path.'/practice/sheet')->assertOk()->assertDontSee('Professional answer');
+        }
+    }
+
+    public function test_all_money_representation_topics_have_published_guides_and_practice(): void
+    {
+        $curriculum = app(FintechCurriculum::class);
+        foreach (['B003', 'B004', 'B005'] as $batch) {
+            $this->assertSame(['modules'=>32,'lessons'=>5,'questions'=>75], $curriculum->publish(false, $batch));
+        }
+        $this->assertDatabaseCount('lessons', 15);
+        $this->assertDatabaseCount('question_variants', 225);
+        $this->actingAs(User::factory()->create());
+
+        foreach (range(23, 27) as $number) {
+            $path = self::PATH."/lessons/fintech-$number";
+            $this->get($path)->assertOk()->assertSee('Example 3 of 3')->assertSee('References');
+            $sheet = $this->get($path.'/practice/sheet')->assertOk()->assertDontSee('Professional answer');
+            foreach (['Junior', 'Mid-Level', 'Senior'] as $level) {
+                $this->assertSame(5, substr_count($sheet->getContent(), 'data-level="'.$level.'"'));
+            }
         }
     }
 }

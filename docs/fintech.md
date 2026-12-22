@@ -62,3 +62,13 @@ All 35 host PHP executions and 66 MariaDB cases passed. The browser runner execu
 Chromium with repository static assets and live XAMPP routes passed both viewport sizes, all 15 PHP examples, first SQL case per lesson, practice difficulty filtering, three question interaction types, saved coding draft restoration, collapsed solution after reload and Senior interview launch.
 
 Next B005 · Module 2 · lessons 23–27. Verify conservation, deterministic allocation, quote direction and expiry, signed arithmetic bounds and idempotent transaction effects.
+
+## P03 Junior · B005 published 2026-12-22
+
+Module 2 is complete. The track totals 27 lessons and 405 questions. Released lessons 23–27 with 75 questions, 15 PHP examples, ten warmups and 15 new MariaDB cases. Reviewed Brick Money for allocation behavior, Adyen and Stripe for currency roles, MariaDB for constraints and signed storage, and PHP for numeric bounds. The quotes, rates, amounts and authorization rules are synthetic.
+
+All 35 new host PHP executions and all 81 MariaDB cases passed. The 75 new normalized prompts differed from existing prompts and one another. PHPUnit passed 62 tests and 15,153 assertions. Dry run, batch import and repeat import passed. Core milestones still counted 32, 477 and 22 lessons.
+
+Chromium with repository static assets and live XAMPP routes passed both viewport sizes, all 15 worked examples, each lesson’s first SQL case, practice filters, choice and written submission, interview launch, and a saved coding attempt that restored with the professional answer collapsed.
+
+Next B006 · Module 3 · lessons 28–32. Build the first accounting batch around one small wallet operator’s books. Use the IFRS Conceptual Framework for financial elements, OpenStax for journal and trial balance mechanics, and the existing ledger references for engineering guarantees. Review account classification, signed debit and credit examples and per-currency equality before publication.

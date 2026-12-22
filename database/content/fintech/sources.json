@@ -222,5 +222,17 @@
   "stripeTax": {
     "title": "Stripe · Inclusive and exclusive manual tax rates",
     "url": "https://docs.stripe.com/tax/tax-rates"
+  },
+  "brickMoney": {
+    "title": "Brick Money · Exact arithmetic and allocation",
+    "url": "https://github.com/brick/money#money-allocation"
+  },
+  "stripeCurrencies": {
+    "title": "Stripe · Presentment and settlement currencies",
+    "url": "https://docs.stripe.com/payments/currencies"
+  },
+  "mariaConstraints": {
+    "title": "MariaDB · Table constraints",
+    "url": "https://mariadb.com/docs/server/reference/sql-statements/data-definition/constraint"
   }
 }
