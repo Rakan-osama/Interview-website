@@ -3,6 +3,24 @@
     if (!sheet) return;
     const single = sheet.hasAttribute('data-single-practice');
     let loaded = false;
+    function markLessonComplete() {
+        const panel = document.querySelector('.track-panel');
+        const badge = panel?.querySelector('[data-pending-lesson]');
+        if (!badge) return;
+        badge.dataset.lessonDone = badge.dataset.pendingLesson;
+        delete badge.dataset.pendingLesson;
+        badge.hidden = false;
+        const progress = panel.querySelector('progress');
+        const total = panel.querySelectorAll('nav a').length;
+        progress.value = Math.floor(100 * panel.querySelectorAll('[data-lesson-done]').length / total);
+        progress.textContent = progress.value + '%';
+        const actions = document.querySelector('#lesson-actions');
+        actions.querySelector('[name=completed]').value = '0';
+        actions.querySelector('[data-completion-label]').hidden = false;
+        actions.querySelector('[data-completion-toggle]').textContent = 'Undo completion';
+        const advance = document.querySelector('[data-completion-advance]');
+        advance.textContent = advance.dataset.completionAdvance;
+    }
     const cards = () => [...sheet.querySelectorAll('.sheet-question')];
     function update() {
         if (single) return;
@@ -152,6 +170,10 @@
             message.textContent = choice ? (result.correct?'Correct':'Incorrect') :
                 (action==='draft'?'Draft saved.':'Answer saved. Open the professional answer to compare.');
             update();
+            if (result.lessonCompleted) {
+                markLessonComplete();
+                message.textContent += ' Lesson completed.';
+            }
         } catch (error) {
             if (choice) form.querySelector('fieldset').disabled = false;
             message.textContent = error.message;

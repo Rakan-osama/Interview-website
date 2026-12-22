@@ -6,6 +6,8 @@ Save Draft stores the working copy. Submit Answer records a separate latest subm
 
 ## Reviewed practice questions
 
+Submitting the last unanswered practice card marks the lesson complete. The check includes every active card across filters. An MCQ attempt counts even when it needs review. Written and coding tasks require a saved submission. Drafts and running code do not count. Completion stays reversible through Undo completion. Opening a sheet alone never changes completion.
+
 The [lesson inventory](practice-consolidation.md) counts all active formats. The [earlier track inventory](practice-review.md) covers open-ended questions before consolidation. Each file under `database/content/practice` uses the track slug and maps `v:` plus a variant source key or `l:` plus a lesson source key to the reviewed prompt. The application reads these files directly. Publishing the changes requires the explanation migration and no curriculum reseed.
 
 ### Keep distinct skills separate

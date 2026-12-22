@@ -8,6 +8,7 @@ use App\Models\Note;
 use App\Models\Tag;
 use App\Models\Track;
 use App\Support\ImportedNoteDocument;
+use App\Support\NoteMarkdown;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -18,19 +19,33 @@ use Illuminate\View\View;
 
 class NoteController extends Controller
 {
-    private const CONTEXT = [
-        'tags', 'book:id,title', 'lesson:id,title,slug,retired_at,lesson_group_id',
-        'lesson.group:id,track_id', 'lesson.group.track:id,slug',
-    ];
-
     public function index(Request $request): View
     {
         $owner = $request->user();
         $search = is_string($request->query('q')) ? Str::substr(trim($request->query('q')), 0, 160) : '';
         $tag = is_string($request->query('tag')) ? Str::substr($request->query('tag'), 0, 40) : '';
-        $query = Note::ownedBy($owner)->with(self::CONTEXT)
-            ->select(['notes.id', 'notes.title', 'notes.pinned', 'notes.updated_at', 'notes.lesson_id', 'notes.track_id', 'notes.book_id'])
-            ->selectRaw('SUBSTR(notes.body, 1, 161) AS body');
+        $folder = in_array($request->query('folder'), ['general', 'books', 'pinned'], true) ? $request->query('folder') : '';
+        $trackId = $request->integer('track');
+        $lessonId = $request->integer('lesson');
+        $library = Note::ownedBy($owner);
+        $counts = (clone $library)->selectRaw('COUNT(*) AS total, SUM(pinned) AS pinned, COUNT(book_id) AS books,
+            COUNT(CASE WHEN track_id IS NULL AND lesson_id IS NULL AND book_id IS NULL THEN 1 END) AS general')->first();
+        $groups = (clone $library)->whereNotNull('track_id')
+            ->selectRaw('track_id, lesson_id, COUNT(*) AS total')->groupBy('track_id', 'lesson_id')
+            ->with(['track:id,title,slug','lesson:id,title,slug,retired_at'])
+            ->get()->sortBy('lesson.title')->groupBy('track_id')->sortBy(fn ($rows) => $rows->first()->track->title);
+        $query = $library->with('tags');
+        if ($lessonId) {
+            $query->where('lesson_id', $lessonId);
+        } elseif ($trackId) {
+            $query->where('track_id', $trackId);
+        } elseif ($folder === 'pinned') {
+            $query->where('pinned', true);
+        } elseif ($folder === 'books') {
+            $query->whereNotNull('book_id');
+        } elseif ($folder === 'general') {
+            $query->whereNull('lesson_id')->whereNull('track_id')->whereNull('book_id');
+        }
 
         if ($search !== '') {
             $pattern = '%'.strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
@@ -49,17 +64,16 @@ class NoteController extends Controller
         }
 
         $notes = $query->orderByDesc('pinned')->latest('updated_at')->orderByDesc('id')->paginate(15)
-            ->appends(array_filter(['q' => $search, 'tag' => $tag], fn (string $filter) => $filter !== ''));
-        $notes->getCollection()->whereNull('lesson_id')->load('track:id,title,slug');
+            ->withQueryString();
         $tags = Tag::where('user_id', $owner->id)->whereHas('notes', fn ($notes) => $notes->ownedBy($owner))
             ->orderBy('name')->pluck('name');
 
-        return view('notes', compact('notes', 'tags', 'search', 'tag'));
+        return view('notes', compact('notes', 'tags', 'search', 'tag', 'groups', 'counts', 'folder', 'trackId', 'lessonId'));
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
-        return $this->form(new Note);
+        return $this->form(new Note(['track_id'=>$request->integer('track') ?: null]));
     }
 
     public function createForLesson(Track $track, Lesson $lesson): View
@@ -78,10 +92,7 @@ class NoteController extends Controller
 
     public function show(Request $request, string $note): View
     {
-        $note = Note::ownedBy($request->user())->with(self::CONTEXT)->findOrFail($note);
-        if ($note->lesson_id === null) {
-            $note->load('track:id,title,slug');
-        }
+        $note = Note::ownedBy($request->user())->with(Note::CONTEXT)->findOrFail($note);
 
         return view('notes.show', compact('note'));
     }
@@ -98,6 +109,27 @@ class NoteController extends Controller
         $this->save($request, $note);
 
         return to_route('notes')->with('note_status', 'Note created');
+    }
+
+    public function preview(Request $request): \Illuminate\Http\Response
+    {
+        $input = $request->validate(['body'=>['required', 'string', 'max:20000']]);
+
+        return response(NoteMarkdown::render($input['body']))->header('Cache-Control', 'private, no-store');
+    }
+
+    public function storeForLesson(Request $request, Track $track, Lesson $lesson): RedirectResponse
+    {
+        abort_if($lesson->retired_at !== null, 404);
+        $request->merge([
+            'title' => $request->input('title', $lesson->title),
+            'lesson_id' => $lesson->id, 'track_id' => $track->id, 'book_id' => null,
+        ]);
+        $note = new Note;
+        $note->user_id = $request->user()->id;
+        $this->save($request, $note);
+
+        return to_route('lessons.show', [$track->slug, $lesson->slug])->withFragment('notes');
     }
 
     public function update(Request $request, string $note): RedirectResponse

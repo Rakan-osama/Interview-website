@@ -172,8 +172,9 @@ class QuestionController extends Controller
             return $attempt;
         }, 3);
 
+        $lessonCompleted = \App\Services\LessonPractice::completeIfAnswered($track, $lesson, $owner);
         if ($request->expectsJson()) {
-            return response()->json(['correct'=>$attempt->is_correct, 'submission'=>(string) Str::uuid(),
+            return response()->json(['lessonCompleted'=>$lessonCompleted, 'correct'=>$attempt->is_correct, 'submission'=>(string) Str::uuid(),
                 'feedback'=>view('practice.grade', compact('attempt','options','variant'))->render()]);
         }
 

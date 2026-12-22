@@ -12,6 +12,44 @@ class NotesTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_lesson_notes_share_the_editor_preview_and_private_library_filters(): void
+    {
+        $owner = User::factory()->create();
+        $base = ['title'=>'Patterns', 'position'=>1, 'slug'=>'patterns'];
+        $domain = DB::table('domains')->insertGetId($base);
+        $track = DB::table('tracks')->insertGetId(['domain_id'=>$domain] + $base);
+        $group = DB::table('lesson_groups')->insertGetId(['track_id'=>$track] + $base);
+        $lesson = DB::table('lessons')->insertGetId([
+            'lesson_group_id'=>$group, 'article'=>'{}', 'slug'=>'builder', 'title'=>'Builder',
+        ] + $base);
+        $path = '/tracks/patterns/lessons/builder';
+        $body = "**Design**\n\n- First\n- Second\n\n```php\necho 42;\n```\n\n<script>unsafe()</script>";
+        $this->actingAs($owner)->post('/notes/preview', ['body'=>$body])->assertOk()
+            ->assertSee('<strong>Design</strong>', false)->assertSee('<li>First</li>', false)
+            ->assertSee('data-snippet', false)->assertDontSee('<script>unsafe()', false);
+        $this->assertDatabaseCount('notes', 0);
+        $this->post($path.'/notes', [
+            'title'=>'Construction steps', 'tags'=>'PHP, php, design', 'pinned'=>1,
+            'lesson_id'=>999, 'track_id'=>999, 'body'=>$body,
+        ])->assertRedirect($path.'#notes');
+        $note = Note::sole();
+        $this->assertSame($lesson, $note->lesson_id);
+        $this->assertTrue($note->pinned);
+        $this->assertSame(['design','php'], $note->tags->pluck('name')->all());
+        $this->post('/notes', ['title'=>'Loose thoughts', 'body'=>'General']);
+        foreach ([$path, "/notes?lesson=$lesson&tag=php", "/notes?track=$track", '/notes?folder=pinned'] as $url) {
+            $this->get($url)->assertOk()->assertSee('Construction steps')->assertDontSee('Loose thoughts')
+                ->assertSee(route('notes.show', $note))->assertDontSee(route('notes.edit', $note))
+                ->assertSee('Design First Second')->assertSee('#php')
+                ->assertDontSee('<strong>Design</strong>', false)->assertDontSee('echo 42;');
+        }
+        $this->get(route('notes.show', $note))->assertOk()->assertSee('<strong>Design</strong>', false)
+            ->assertSee('echo 42;')->assertSee('data-snippet', false)->assertSee(route('notes.edit', $note));
+        $this->get('/notes?folder=general')->assertSee('Loose thoughts')->assertDontSee('Construction steps');
+        $this->actingAs(User::factory()->create())->get("/notes?lesson=$lesson")
+            ->assertDontSee('Construction steps')->assertDontSee('Builder');
+    }
+
     public function test_note_list_filters_and_the_reader_escapes_markdown_and_code(): void
     {
         $owner = User::factory()->create();

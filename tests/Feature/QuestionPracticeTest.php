@@ -12,6 +12,47 @@ class QuestionPracticeTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_final_submission_completes_only_the_owners_lesson_in_any_order(): void
+    {
+        $lesson = $this->lesson('auto', 'example');
+        $path = '/tracks/auto/lessons/example';
+        $mcq = $this->variant($lesson, 'single_choice', 'Choose');
+        $this->option($mcq, true, 'Yes');
+        $wrong = $this->option($mcq, false, 'No');
+        $written = $this->variant($lesson, 'short_answer', 'Explain');
+        $retired = $this->variant($lesson, 'short_answer', 'Removed');
+        DB::table('question_variants')->where('id', $retired)->update(['withdrawal_reason'=>'Removed']);
+
+        foreach ([0, 1, 2] as $last) {
+            $this->actingAs($owner = User::factory()->create());
+            $key = ['user_id'=>$owner->id, 'lesson_id'=>$lesson];
+            $this->get($path)->assertOk();
+            $this->postJson("$path/practice/respond/$written", ['action'=>'draft', 'written_draft'=>'Draft'])
+                ->assertJsonPath('lessonCompleted', false);
+            $requests = [
+                ["$path/practice/$mcq/attempts", ['submission_id'=>(string) Str::uuid(), 'options'=>[$wrong]]],
+                ["$path/practice/respond/$written", ['action'=>'submit', 'written_draft'=>'Explanation']],
+                ["$path/practice/respond", ['action'=>'submit', 'written_draft'=>'Lesson response']],
+            ];
+            $final = $requests[$last];
+            unset($requests[$last]);
+            foreach ($requests as $request) {
+                $this->postJson(...$request)->assertOk()->assertJsonPath('lessonCompleted', false);
+                $this->assertDatabaseHas('lesson_progress', $key + ['completed_at'=>null]);
+            }
+            $this->postJson(...$final)->assertOk()->assertJsonPath('lessonCompleted', true);
+            $time = DB::table('lesson_progress')->where($key)->value('completed_at');
+            $this->assertNotNull($time);
+            $this->get($path)->assertSee('data-lesson-done="example"', false)->assertSee('Undo completion');
+            $this->travel(5)->seconds();
+            $this->postJson(...$final)->assertOk();
+            $this->assertDatabaseHas('lesson_progress', $key + ['completed_at'=>$time]);
+            $this->put("$path/completion", ['completed'=>0])->assertRedirect();
+            $this->get("$path/practice/sheet")->assertOk();
+            $this->assertDatabaseHas('lesson_progress', $key + ['completed_at'=>null]);
+        }
+    }
+
     public function test_mcqs_and_distinct_skills_are_available_together(): void
     {
         $this->actingAs($owner = User::factory()->create());

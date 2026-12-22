@@ -6,11 +6,11 @@ use App\Models\Lesson;
 use App\Models\McqAttempt;
 use App\Models\QuestionVariant;
 use App\Models\Track;
+use App\Services\LessonPractice;
 use App\Support\PracticeIdeas;
 use App\Support\PracticePresentation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class InlinePracticeController extends Controller
 {
@@ -30,19 +30,9 @@ class InlinePracticeController extends Controller
         $latest = McqAttempt::where('user_id',$owner)->whereIn('question_variant_id',$ids)
             ->selectRaw('MAX(id)')->groupBy('question_variant_id');
         $attempts = McqAttempt::with('selectedOptions')->whereIn('id',$latest)->get()->keyBy('question_variant_id');
-        $cards = $variants->map(fn ($v) => PracticePresentation::card($track,$lesson,$v));
-        $prompt = $lesson->article['interview_question'] ?? '';
+        $cards = LessonPractice::cards($track, $lesson, $variants);
         $ideas = app(PracticeIdeas::class);
         $archivedLesson = $ideas->archived($lesson);
-        if (!$archivedLesson && $track->slug !== \App\Services\FintechCurriculum::SLUG && filled($prompt)) {
-            $exercise = PracticePresentation::card($track, $lesson, null);
-            if (!$cards->contains(fn ($c) =>
-                Str::lower(trim($c['variant']->prompt)) === Str::lower(trim($prompt))
-                || Str::lower(trim($c['prompt'])) === Str::lower(trim($exercise['prompt']))
-            )) {
-                $cards->push($exercise);
-            }
-        }
         $lessonDraft = $lesson->drafts()->where('user_id',$owner)->first();
         $history = $lesson->variants()->whereIn('question_variants.source_key', $ideas->archivedVariants($lesson))
             ->whereNotIn('questions.type', ['single_choice','multiple_choice'])
@@ -120,7 +110,8 @@ class InlinePracticeController extends Controller
         DB::table($variant ? 'question_variant_drafts' : 'draft_answers')
             ->upsert([$key + $values + ['created_at'=>now()]],array_keys($key),array_keys($values));
 
-        return response()->json(['feedback'=>$submit ? view('practice.solution', [
+        return response()->json(['lessonCompleted'=>$submit && LessonPractice::completeIfAnswered($track, $lesson, $owner),
+            'feedback'=>$submit ? view('practice.solution', [
             'lesson'=>$lesson,'track'=>$track,'card'=>$card,'submitted'=>$body,'submittedExplanation'=>$explanation,
         ])->render() : null]);
     }

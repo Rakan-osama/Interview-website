@@ -17,6 +17,9 @@ final class NoteMarkdown
             'max_delimiters_per_line' => 1000,
         ]);
         $converter->getEnvironment()
+            ->addExtension(new \League\CommonMark\Extension\Strikethrough\StrikethroughExtension)
+            ->addExtension(new \League\CommonMark\Extension\TaskList\TaskListExtension)
+            ->addExtension(new \League\CommonMark\Extension\Table\TableExtension)
             ->addRenderer(FencedCode::class, new NoteCodeRenderer, 10)
             ->addRenderer(IndentedCode::class, new NoteCodeRenderer, 10);
 

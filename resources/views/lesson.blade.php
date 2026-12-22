@@ -9,8 +9,14 @@
         <x-progress class="my-3" label="Track completion" :percent="intdiv($navigation->whereNotNull('finished')->count()*100,$navigation->count())" />
         <nav aria-label="Track lessons">
             @foreach($navigation as $item)
-                <a href="{{ route('lessons.show', [$track->slug,$item->slug]) }}" @if($item->slug === $lesson->slug) aria-current="page" @endif>
-                    @if($item->finished)<i class="bi bi-check-circle" aria-label="Completed"></i>@endif {{ $item->title }}
+                <a class="d-flex align-items-center justify-content-between gap-2" href="{{ route('lessons.show', [$track->slug,$item->slug]) }}" @if($item->slug === $lesson->slug) aria-current="page" @endif>
+                    <span class="text-break">{{ $item->title }}</span>
+                    @if($item->finished || $item->slug === $lesson->slug)
+                        <span class="badge rounded-pill text-success-emphasis bg-success-subtle flex-shrink-0"
+                              @if($item->finished) data-lesson-done="{{ $item->slug }}" @else hidden data-pending-lesson="{{ $item->slug }}" @endif>
+                            <i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>Done
+                        </span>
+                    @endif
                 </a>
             @endforeach
         </nav>
@@ -34,8 +40,8 @@
             @csrf
             @method('PUT')
             <input type="hidden" name="completed" value="{{ $completed ? 0 : 1 }}">
-            @if ($completed)<span class="me-2">Completed</span>@endif
-            <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-check2-circle me-1" aria-hidden="true"></i>{{ $completed ? 'Undo completion' : 'Mark as Completed' }}</button>
+            <span class="me-2" data-completion-label @if(!$completed) hidden @endif>Completed</span>
+            <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-check2-circle me-1" aria-hidden="true"></i><span data-completion-toggle>{{ $completed ? 'Undo completion' : 'Mark as Completed' }}</span></button>
         </form>
         <form method="post" action="{{ route('lessons.bookmark', [$track->slug, $lesson->slug]) }}">
             @csrf
@@ -148,32 +154,28 @@
         <p role="status">Loading practice questions…</p>
         <noscript><a href="{{ route('practice.index',[$track->slug,$lesson->slug]) }}">Browse practice questions</a></noscript>
     </section>
-    <x-card data-pane id="notes" class="mb-3">
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-            <h2 class="mb-0">My notes</h2>
-            <a class="btn btn-sm btn-outline-secondary" href="{{ route('lessons.notes.create', [$track->slug, $lesson->slug]) }}">Add note</a>
+    <section data-pane id="notes" class="mb-3">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <h2 class="m-0">My notes ({{ $notes->count() }})</h2>
+            <a href="{{ route('notes', $notes->isEmpty() ? [] : ['lesson'=>$lesson->id]) }}">View in My Notes <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
         </div>
-        <form class="my-3" id="quick-note" method="post" action="{{ route('lessons.note',[$track->slug,$lesson->slug]) }}">
+        <form class="note-item mb-3" id="quick-note" method="post" action="{{ route('lessons.note',[$track->slug,$lesson->slug]) }}">
             @csrf
-            <label for="quick-body" class="form-label">Quick note</label>
-            <textarea required maxlength="20000" rows="3" name="body" id="quick-body" class="form-control">{{ old('body') }}</textarea>
-            @error('body')<p class="text-danger">{{ $message }}</p>@enderror
-            <x-button class="mt-2">Save note</x-button>
-            <span role="status"></span>
+            @include('notes.editor', ['rows'=>7])
+            <div class="d-flex flex-wrap gap-2 align-items-center mt-3">
+                <x-button>Save note</x-button>
+                <a class="btn btn-sm btn-outline-secondary" data-expand-note href="{{ route('lessons.notes.create', [$track->slug, $lesson->slug]) }}">Full editor</a>
+                <span role="status" data-save-status></span>
+            </div>
         </form>
-        @if ($notes->isEmpty())
-            <p class="text-body-secondary mb-0">No notes for this lesson yet.</p>
-        @else
-            <ul class="list-unstyled mb-0">
-                @foreach ($notes as $note)
-                    <li class="text-break">
-                        <a href="{{ route('notes.show', $note) }}">{{ $note->title }}</a>
-                        <p class="text-body-secondary">{{ Str::limit($note->body, 160) }}</p>
-                    </li>
-                @endforeach
-            </ul>
-        @endif
-    </x-card>
+        <div class="d-grid gap-3">
+            @forelse ($notes as $note)
+                @include('notes.card')
+            @empty
+                <p class="text-body-secondary mb-0">No notes for this lesson yet.</p>
+            @endforelse
+        </div>
+    </section>
 
     <nav aria-label="Lesson navigation" class="lesson-footer">
         @if ($previous)<a class="btn btn-outline-secondary" href="{{ route('lessons.show', [$track->slug, $previous]) }}">Previous lesson</a>@endif
@@ -182,7 +184,7 @@
             @csrf
             @method('PUT')
             <input type="hidden" name="completed" value="1">
-            <x-button name="advance" value="1">{{ $next ? 'Complete & Next' : 'Complete & Return to Track' }}</x-button>
+            <x-button name="advance" value="1"><span data-completion-advance="{{ $next ? 'Continue' : 'Return to Track' }}">{{ $completed ? ($next ? 'Continue' : 'Return to Track') : ($next ? 'Complete & Next' : 'Complete & Return to Track') }}</span></x-button>
         </form>
     </nav>
 </article>

@@ -144,10 +144,17 @@ class LearningTest extends TestCase
         $this->get('/tracks')->assertSee('1 / 2 lessons');
         $this->put($path.'/completion', ['completed'=>1,'advance'=>1])->assertRedirect('/tracks/logic');
         $this->put('/tracks/logic/lessons/first/completion', ['completed'=>1,'advance'=>1])->assertRedirect($path);
+        $this->get($path)->assertSee('data-lesson-done="first"', false)
+            ->assertSee('data-lesson-done="last"', false)->assertSeeText('Done');
         $this->put('/tracks/logic/lessons/first/completion', ['completed'=>0])->assertRedirect();
+        $this->get($path)->assertDontSee('data-lesson-done="first"', false)
+            ->assertSee('data-lesson-done="last"', false);
         $this->post($path.'/notes', ['body' => '<script>private</script>'])->assertRedirect();
-        $this->get($path)->assertSee('<script>private</script>')->assertDontSee('<script>private</script>', false);
-        $this->actingAs($b)->get($path)->assertDontSee('private')->assertSee('Mark as Completed');
+        $notePath = '/notes/'.DB::table('notes')->where('user_id', $a->id)->value('id');
+        $this->get($path)->assertSee($notePath)->assertDontSee('<script>private</script>');
+        $this->get($notePath)->assertSee('<script>private</script>')->assertDontSee('<script>private</script>', false);
+        $this->actingAs($b)->get($path)->assertDontSee('private')->assertSee('Mark as Completed')
+            ->assertDontSee('data-lesson-done', false);
         $this->put($path.'/completion', ['completed' => 0, 'user_id' => $a->id])->assertRedirect();
         $this->actingAs($a)->get($path)->assertSee('Undo completion');
         $this->put($path.'/completion', ['completed' => 0])->assertRedirect();

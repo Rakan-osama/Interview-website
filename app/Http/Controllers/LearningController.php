@@ -137,6 +137,7 @@ class LearningController extends Controller
             ]];
         }
         $notes = Note::ownedBy($request->user())->where('lesson_id', $lesson->id)
+            ->with('tags')
             ->orderByDesc('pinned')->latest('updated_at')->orderByDesc('id')->get();
         $bookmarked = DB::table('lesson_review_bookmarks')->where(['user_id' => $owner, 'lesson_id' => $lesson->id])->exists();
 
@@ -156,13 +157,7 @@ class LearningController extends Controller
         $request->validate(['completed' => 'required|boolean']);
         $key = ['user_id' => $request->user()->id, 'lesson_id' => $lesson->id];
         if ($request->boolean('completed')) {
-            DB::transaction(function () use ($key) {
-                DB::table('lesson_progress')->upsert(
-                    [$key + ['created_at' => now()]], ['user_id', 'lesson_id'], ['user_id']
-                );
-                DB::table('lesson_progress')->where($key)->whereNull('completed_at')
-                    ->update(['completed_at' => now(), 'updated_at' => now()]);
-            });
+            \App\Services\LessonPractice::complete($lesson, $request->user()->id);
         } else {
             DB::table('lesson_progress')->where($key)->whereNotNull('completed_at')
                 ->update(['completed_at' => null, 'updated_at' => now()]);
@@ -178,18 +173,6 @@ class LearningController extends Controller
         }
 
         return redirect()->route('lessons.show', [$track->slug, $lesson->slug]);
-    }
-
-    public function note(Request $request, Track $track, Lesson $lesson): \Illuminate\Http\RedirectResponse
-    {
-        abort_if($lesson->retired_at !== null, 404);
-        $body = $request->validate(['body' => 'required|string|max:20000'])['body'];
-        DB::table('notes')->insert([
-            'user_id' => $request->user()->id, 'lesson_id' => $lesson->id, 'track_id' => $track->id,
-            'title' => $lesson->title, 'body' => $body, 'created_at' => now(), 'updated_at' => now(),
-        ]);
-
-        return redirect()->route('lessons.show', [$track->slug, $lesson->slug])->withFragment('notes');
     }
 
     public function bookmark(Request $request, Track $track, Lesson $lesson): \Illuminate\Http\RedirectResponse

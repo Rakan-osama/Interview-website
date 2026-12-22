@@ -6,11 +6,7 @@
 <article class="reader">
     <div class="mb-3">@include('notes.metadata')</div>
     <x-card class="mb-3">
-        @if ($note->body_is_markdown || $note->hasImportedDocument())
-            <div class="note-content text-break">{!! \App\Support\NoteMarkdown::render($note->editableBody()) !!}</div>
-        @else
-            <p class="preserve text-break mb-0">{{ $note->body }}</p>
-        @endif
+        @include('notes.content')
     </x-card>
     <div class="d-flex flex-wrap gap-2">
         <a class="btn btn-primary" href="{{ route('notes.edit', $note) }}">Edit note</a>

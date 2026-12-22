@@ -64,12 +64,18 @@ document.querySelector('.lesson-layout')?.addEventListener('submit', async event
     if (!form.matches('#lesson-actions form,#quick-note')) return;
     event.preventDefault();
     const section = form.closest('#notes,#lesson-actions');
-    const status = () => section.querySelector('[role=status]') || document.querySelector('#lesson-status');
-    const button = form.querySelector('button');
+    const status = () => section.querySelector('[data-save-status]') || section.querySelector('[role=status]') || document.querySelector('#lesson-status');
+    const button = event.submitter || form.querySelector('button[type=submit]');
     button.disabled = true;
     status().textContent = 'Saving…';
     try {
         const response = await fetch(form.action, { method:'POST', body:new FormData(form), headers:{Accept:'application/json'} });
+        if (response.status === 422 && form.id === 'quick-note') {
+            const validation = await response.json();
+            status().textContent = Object.values(validation.errors || {}).flat().join(' ') || validation.message;
+            button.disabled = false;
+            return;
+        }
         const html = new DOMParser().parseFromString(await response.text(),'text/html');
         const updated = html.getElementById(section.id);
         if (!response.ok || !updated) throw Error();
@@ -78,7 +84,8 @@ document.querySelector('.lesson-layout')?.addEventListener('submit', async event
         if (section.id === 'lesson-actions') {
             document.querySelector('.track-panel').replaceChildren(...html.querySelector('.track-panel').childNodes);
         }
-        section.querySelectorAll('form')[index].querySelector('button').focus({preventScroll:true});
+        if (section.id === 'notes') section.dispatchEvent(new Event('notes-refreshed', {bubbles:true}));
+        section.querySelectorAll('form')[index].querySelector(section.id === 'notes' ? '#note-title' : 'button').focus({preventScroll:true});
         status().textContent = 'Saved.';
         notifyWorkspace(section.id === 'notes' ? 'Note saved' : 'Lesson updated');
     } catch {
