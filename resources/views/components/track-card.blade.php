@@ -38,7 +38,7 @@
             <div class="small mb-2"><i class="bi bi-graph-up me-1"></i> Quiz accuracy · {{ round($score->score, 1) }}% ({{ $score->attempts }} attempts)</div>
         @endif
 
-        <div class="d-flex justify-content-between muted"><span>{{ $row['completed'] }} / {{ $row['total'] }} lessons</span><strong>{{ $percent }}%</strong></div>
+        <div class="d-flex justify-content-between muted"><span>{{ $row['completed'] }} / {{ $row['total'] }} {{ $finance ? 'core lessons' : 'lessons' }}</span><strong>{{ $percent }}%</strong></div>
         <x-progress class="mt-2 mb-3" :percent="$percent" :label="$track->name" />
         <a href="{{ $url }}" class="stretched-link fw-semibold text-decoration-none">
             {{ $finance ? 'Explore roadmap' : ['new'=>'Start Learning','started'=>'Continue Learning','finished'=>'Review'][$row['state']] }}

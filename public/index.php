@@ -13,6 +13,11 @@ if (file_exists($maintenance = __DIR__.'/../storage/framework/maintenance.php'))
 // Register the Composer autoloader...
 require __DIR__.'/../vendor/autoload.php';
 
+// XAMPP uses threaded mod_php. Keep dotenv writes in request-local adapters.
+if (PHP_SAPI === 'apache2handler' && PHP_ZTS) {
+    Illuminate\Support\Env::disablePutenv();
+}
+
 // Bootstrap Laravel and handle the request...
 /** @var Application $app */
 $app = require_once __DIR__.'/../bootstrap/app.php';

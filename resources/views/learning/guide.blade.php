@@ -79,6 +79,9 @@
         <li><a href="{{ route('lessons.show',[$track->slug,$slug]) }}">{{ $title }}</a>@if($why) · {{ $why }}@endif</li>
     @endforeach</ul>
 </section>
+@if($track->slug === \App\Services\FintechCurriculum::SLUG && isset(\App\Services\FintechLab::CASES[$lesson->position]))
+    @include('fintech.lab', ['lab'=>\App\Services\FintechLab::CASES[$lesson->position]])
+@endif
 @include('learning.checks')
 <section class="concept-panel">
     <h2 id="ready">Ready for practice?</h2>

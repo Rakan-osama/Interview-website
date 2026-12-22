@@ -7,12 +7,15 @@
     $complete = $live->filter(fn ($lesson) => $lesson->progress->first()?->completed_at);
     $next = $live->diffKeys($complete)->first();
     $total = count($plan['topics']);
+    $core = \App\Services\FintechCurriculum::CORE_COUNT;
+    $coreDone = $complete->filter(fn ($lesson) => $lesson->position <= $core)->count();
 @endphp
 <section class="finance-intro mb-3">
     <div class="d-flex gap-2 align-items-center mb-2">@include('fintech.mark') <strong>Egypt · Payments, banking and financial systems</strong></div>
     <p>{{ $track->description }}</p>
     <p>{{ $complete->count() }} completed · {{ $live->count() }} published · {{ $total }} planned lessons</p>
-    <x-progress label="Fintech roadmap" :percent="100*$complete->count()/$total" />
+    <p class="mb-1">Core · {{ $coreDone }} / {{ $core }} &nbsp; Optional · {{ $complete->count()-$coreDone }} / {{ $total-$core }}</p>
+    <x-progress label="Core fintech roadmap" :percent="100*$coreDone/$core" />
     <div class="d-flex flex-wrap gap-2 mt-3">
         @if($next)
             <a class="btn btn-primary" href="{{ route('lessons.show',[$track->slug,$next->slug]) }}">Study lesson {{ $next->position }} · {{ $next->title }}</a>

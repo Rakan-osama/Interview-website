@@ -22,3 +22,13 @@ releases.json is the ordered allowlist of verified publication batches. Unlisted
 Validated the dry run and published the track and 32 ordered groups twice. No blank lessons inserted. The dedicated roadmap rendered 544 numbered rows in Chromium at 390px dark and 1366px light. Core milestone totals remain 32, 477 and 22. 30 focused PHPUnit tests and 485 assertions passed. Catalog and interview links activate on first release. Stable global slugs fintech-N and source keys fintech:lN:qK. Use php artisan fintech:publish --dry-run before publishing. Existing mismatched content aborts the transaction. No schema migration.
 
 Next P03 batch B001, lessons 1–5. Check lesson examples, references, mixed question difficulty and repeat import before counting them.
+
+## P03 Junior · B001 published 2026-12-22
+
+Lessons 1–5 in module 1. 75 questions across three levels, 15 runnable PHP examples, 10 warmups, five Laravel labs with 15 MariaDB cases. 35 host PHP checks (examples, starters and solutions) and all 15 MariaDB outcomes passed. No exact prompt matches to existing rows at import. Semantic uniqueness across the whole bank has not been certified. Repeating publication preserved IDs. Chromium on XAMPP ran all 15 worked examples, first SQL case in each lab, loaded 15 questions per page, narrowed to five Senior questions, tested written and choice submission, opened a Senior interview and counted 80 tracks. Widths 390 and 1366 checked.
+
+Source review on 2026-12-22: FSB for scope (1), Visa and Adyen for actor roles and stages (2, 4, 5), Adyen settlement for reconciliation (2, 5), Paymob processed vs response callback (1, 4), Stripe API idempotency (4). CBE digital bank and payment licensing announcements are awareness references only (3, 4). Official search excerpts available, direct automated CBE retrieval rejected. Recheck current rules before publishing legal specifics. All figures, dates, posting assumptions and adapter status codes are teaching fixtures.
+
+One initial Apache request failed with MissingAppKeyException. Repeated concurrent requests did not reliably reproduce this prior intermittent error. Scoped Laravel dotenv to request-local adapters on threaded Apache only, preserving the key and console behavior. Full browser replay and 18 concurrent requests returned successfully. Monitor for recurrence. Core badge depends on 428 core lessons. Global activity totals reflect published lessons, existing engineering levels exclude fintech.
+
+Next B002 · research and author topics 6–12. Add 105 independently reviewed questions, 21 examples and 7 labs. Use progress.json for remaining scope. Keep later phases pending.

@@ -9,6 +9,8 @@ use RuntimeException;
 
 final class FintechCurriculum
 {
+    public const CORE_COUNT = 428;
+
     public const SLUG = 'fintech-backend-engineering';
 
     private function read(string $file): array
@@ -31,7 +33,7 @@ final class FintechCurriculum
                 $topics[$next] = ['module'=>$i+1, 'level'=>$module['level'], 'title'=>$titles[$module['level']][$next]];
             }
         }
-        if ($next !== 545 || count($plan['modules']) !== 32 || $plan['slug'] !== self::SLUG) {
+        if ($plan['modules'][24]['last'] !== self::CORE_COUNT || $next !== 545 || count($plan['modules']) !== 32 || $plan['slug'] !== self::SLUG) {
             throw new RuntimeException('Incomplete fintech manifest');
         }
 

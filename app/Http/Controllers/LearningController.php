@@ -50,8 +50,10 @@ class LearningController extends Controller
                 return ($trackMatch || mb_stripos($lesson->title, $search) !== false)
                     && (!$level || $level === $lesson->level) && (!$status || $status === $lesson->state);
             });
-            $completed = $lessons->whereNotNull('completed_at')->count();
-            $total = $lessons->count();
+            $finance = $track->track === \App\Services\FintechCurriculum::SLUG;
+            $core = $finance ? $lessons->where('level','!=','Specialized') : $lessons;
+            $completed = $core->whereNotNull('completed_at')->count();
+            $total = $finance ? \App\Services\FintechCurriculum::CORE_COUNT : $lessons->count();
             $resume = $matches->where('state', 'visited')->sortByDesc('last_opened_at')->first();
 
             $progress = $completed / $total;

@@ -14,7 +14,7 @@
 <div class="welcome">
     <img src="/assets/backend-lab-brand/backend-lab-icon.svg" alt="" width="50" height="50">
     <div class="flex-grow-1 text-break"><h2>Welcome back, {{ $user->name }}</h2><span class="muted">Backend engineering · {{ now($zone)->format('l, j F') }}</span></div>
-    <a href="#roadmap" class="signal tone-info">{{ $stage ? $stage.' learning stage' : ($overall['total'] ? 'Curriculum complete' : 'No active lessons') }}</a>
+    <a href="#roadmap" class="signal tone-info">{{ $stage ? $stage.' learning stage' : ($overall['total'] ? 'Core curriculum complete' : 'No active lessons') }}</a>
 </div>
 <details class="mb-3" @if($errors->any()) open @endif>
     <summary><i class="bi bi-bullseye me-2"></i>Today's goal · {{ $user->daily_goal ? last($days)['lessons'].' / '.$user->daily_goal.' lessons' : 'Set a daily target' }}</summary>

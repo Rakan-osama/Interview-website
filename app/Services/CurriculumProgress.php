@@ -31,11 +31,19 @@ class CurriculumProgress
 
         $tracks = $rows->groupBy('track_id')->map(function (Collection $levels): array {
             $track = $levels->first();
+            $totals = $this->totals($levels);
+            if ($track->slug === FintechCurriculum::SLUG) {
+                $core = $levels->where('level', '!=', 'Specialized');
+                $totals = $this->totals($core->push((object) [
+                    'total'=>max(0, FintechCurriculum::CORE_COUNT - $core->sum('total')),
+                    'completed'=>0, 'studied'=>0,
+                ]));
+            }
 
             return [
                 'id' => $track->track_id, 'slug' => $track->slug, 'title' => $track->title,
                 'domain_id' => $track->domain_id, 'domain' => $track->domain,
-            ] + $this->totals($levels);
+            ] + $totals;
         });
 
         $domains = $rows->groupBy('domain_id')->map(fn (Collection $lessons) => [

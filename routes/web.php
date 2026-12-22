@@ -26,6 +26,13 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/search', \App\Http\Controllers\SearchController::class)->name('search');
+    Route::get('/tracks/labs/fintech/{lesson}/{sample}', function (int $lesson, int $sample, \App\Services\FintechLab $lab) {
+        $case = $lab::CASES[$lesson]['samples'][$sample] ?? null;
+        abort_unless($case, 404);
+        $value = $lab->run($lesson, $sample);
+
+        return response()->json(['result'=>$value, 'expected'=>$case[2]]);
+    })->whereNumber(['lesson','sample'])->middleware('throttle:60,1')->name('fintech.lab');
     Route::get('/tracks/labs', [LabController::class, 'show'])->name('labs');
     Route::post('/tracks/labs', [LabController::class, 'run'])->middleware('throttle:30,1,labs');
     Route::get('/tracks/interview', [InterviewController::class, 'index'])->name('interview');

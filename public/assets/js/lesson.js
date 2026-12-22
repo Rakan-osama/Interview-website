@@ -1,4 +1,24 @@
 (() => {
+    document.querySelectorAll('[data-finance-lab]').forEach(lab => {
+        const choice = lab.querySelector('select');
+        const run = lab.querySelector('[data-run-fixture]');
+        const output = lab.querySelector('output');
+        choice.onchange = () => output.textContent = 'Run the selected case.';
+        run.onclick = async () => {
+            run.disabled = choice.disabled = true;
+            output.textContent = 'Running…';
+            try {
+                const response = await fetch(choice.value, {headers:{Accept:'application/json'}});
+                if (!response.ok) throw Error();
+                const {result,expected} = await response.json();
+                output.textContent = 'Result ' + result + ' · Expected ' + expected + (result === expected ? ' · Match' : ' · Check the discrepancy');
+            } catch {
+                output.textContent = 'Query unavailable. Check your session and try again.';
+            } finally {
+                run.disabled = choice.disabled = false;
+            }
+        };
+    });
     let assets;
     let running;
     for (const button of document.querySelectorAll('[data-check]')) {
