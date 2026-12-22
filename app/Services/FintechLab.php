@@ -305,6 +305,61 @@ final class FintechLab
             ],
             'limit'=>'The fixture assumes amount_minor was parsed exactly. Check input ranges before arithmetic and verify runtime funds in a protected write.',
         ],
+        28 => [
+            'title'=>'Project the operator’s posted cash movements',
+            'task'=>'At the reporting cutoff, include the 50,000-piastre contribution, 10,000-piastre funding receipt and later 2,500-piastre payment when effective.',
+            'query'=>"SELECT COALESCE(SUM(minor),0) AS result FROM (\n    SELECT 1 AS effective_at, 50000 AS minor UNION ALL SELECT 2, 10000 UNION ALL SELECT 3, -2500\n) cash_lines WHERE effective_at <= ?",
+            'samples'=>[
+                ['At the capital contribution', [1], '50000'],
+                ['After the confirmed top-up', [2], '60000'],
+                ['After the authorized payment', [3], '57500'],
+            ],
+            'limit'=>'This calculates cash from accepted EGP lines only. It does not classify the offsets or determine revenue.',
+        ],
+        29 => [
+            'title'=>'Trace the wallet and processor obligations',
+            'task'=>'Start from the 10,000-piastre wallet payable. Subtract the earned wallet-funded fee and add the still-unpaid processor cost.',
+            'query'=>"SELECT 10000 - ? + ? AS result",
+            'samples'=>[
+                ['Before earning the fee or incurring cost', [0,0], '10000'],
+                ['Fee earned and processor charge accrued', [500,200], '9700'],
+                ['After paying processor payable', [500,0], '9500'],
+            ],
+            'limit'=>'The second operand is outstanding processor payable, not a new expense on payment. These are two distinct liability accounts.',
+        ],
+        30 => [
+            'title'=>'Test the position equation under a shared cutoff',
+            'task'=>'Subtract liabilities and total equity from assets to find the residual.',
+            'query'=>"SELECT ? - ? - ? AS result",
+            'samples'=>[
+                ['Correct ending position', [60000,9700,50300], '0'],
+                ['Contributed equity only', [60000,9700,50000], '300'],
+                ['Both sides of top-up omitted before other activity', [50000,0,50000], '0'],
+            ],
+            'limit'=>'The third case shows how a complete omission may still balance. Compare with customer claims and independent cash records.',
+        ],
+        31 => [
+            'title'=>'Check the modeled withdrawal directions',
+            'task'=>'The operator’s confirmed W31 withdrawal debits wallet payable and credits cash by equal positive EGP amounts.',
+            'query'=>"SELECT CASE WHEN debit_account = 'wallet payable' AND credit_account = 'cash'\n    AND debit_minor > 0 AND debit_minor = credit_minor THEN 'withdrawal' ELSE 'review' END AS result\nFROM (SELECT ? AS debit_account, ? AS credit_account, ? AS debit_minor, ? AS credit_minor) posting",
+            'samples'=>[
+                ['Authorized withdrawal direction', ['wallet payable','cash',800,800], 'withdrawal'],
+                ['Opposite directions despite equal totals', ['cash','wallet payable',800,800], 'review'],
+                ['Correct accounts with an incomplete credit', ['wallet payable','cash',800,700], 'review'],
+            ],
+            'limit'=>'Account labels stand in for authorized account IDs. Verify entity, account identity, currency, operation and external evidence before posting.',
+        ],
+        32 => [
+            'title'=>'Balance a split expense group',
+            'task'=>'The proposed E32 debit is offset by a cash credit and an unpaid payable credit. Compare total debits and credits.',
+            'query'=>"SELECT CASE WHEN expense > 0 AND cash_credit >= 0 AND payable_credit >= 0\n    AND expense = cash_credit + payable_credit THEN 'balanced' ELSE 'review' END AS result\nFROM (SELECT ? AS expense, ? AS cash_credit, ? AS payable_credit) posting",
+            'samples'=>[
+                ['One debit and two credits', [500,200,300], 'balanced'],
+                ['Payable credit missing', [500,200,0], 'review'],
+                ['Empty proposal', [0,0,0], 'review'],
+            ],
+            'limit'=>'Zero represents an omitted optional credit. Persist only nonzero valid lines, and validate event facts and authorization separately from balancing.',
+        ],
     ];
 
     public function run(int $lesson, int $sample): string

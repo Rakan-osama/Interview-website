@@ -92,13 +92,29 @@
       "sqlFixtures": 5,
       "reviewed": "2026-12-22",
       "notes": "Module 2 complete. Passed PHP, MariaDB, import and browser exercise checks using repository static assets."
+    },
+    {
+      "batch": "B006",
+      "module": 3,
+      "topics": [
+        28,
+        29,
+        30,
+        31,
+        32
+      ],
+      "questions": 75,
+      "phpExamples": 15,
+      "sqlFixtures": 5,
+      "reviewed": "2026-12-22",
+      "notes": "Accounting foundations passed PHP, MariaDB, import and browser exercise checks. Module 3 continues in B007."
     }
   ],
   "pending": [
     [
-      28,
+      33,
       544
     ]
   ],
-  "next": "B006 · Module 3 · lessons 28–32"
+  "next": "B007 · Module 3 · lessons 33–37"
 }

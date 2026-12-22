@@ -234,5 +234,17 @@
   "mariaConstraints": {
     "title": "MariaDB · Table constraints",
     "url": "https://mariadb.com/docs/server/reference/sql-statements/data-definition/constraint"
+  },
+  "ifrsFramework": {
+    "title": "IFRS · Conceptual Framework for Financial Reporting",
+    "url": "https://www.ifrs.org/issued-standards/list-of-standards/conceptual-framework/"
+  },
+  "accountingCycle": {
+    "title": "OpenStax · Journal, ledger and accounting cycle",
+    "url": "https://openstax.org/books/principles-financial-accounting/pages/3-3-define-and-describe-the-initial-steps-in-the-accounting-cycle"
+  },
+  "trialBalance": {
+    "title": "OpenStax · Prepare a Trial Balance",
+    "url": "https://openstax.org/books/principles-financial-accounting/pages/3-6-prepare-a-trial-balance"
   }
 }

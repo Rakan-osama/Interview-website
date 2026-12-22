@@ -72,3 +72,13 @@ All 35 new host PHP executions and all 81 MariaDB cases passed. The 75 new norma
 Chromium with repository static assets and live XAMPP routes passed both viewport sizes, all 15 worked examples, each lesson’s first SQL case, practice filters, choice and written submission, interview launch, and a saved coding attempt that restored with the professional answer collapsed.
 
 Next B006 · Module 3 · lessons 28–32. Build the first accounting batch around one small wallet operator’s books. Use the IFRS Conceptual Framework for financial elements, OpenStax for journal and trial balance mechanics, and the existing ledger references for engineering guarantees. Review account classification, signed debit and credit examples and per-currency equality before publication.
+
+## P03 Junior · B006 published 2026-12-22
+
+Published the first five lessons in accounting fundamentals. The track totals 32 lessons, 480 categorized questions, 96 worked PHP examples, 64 warmups and 32 Laravel labs. Reviewed the IFRS Conceptual Framework for account elements, OpenStax for journal and trial balance mechanics, and Modern Treasury for posting integrity and per-currency balance. The wallet example represents a synthetic entity with approved assumptions for the exercises.
+
+All 35 new host PHP executions and all 96 MariaDB fixture cases passed. The 75 new normalized prompts differed from existing prompts and one another. PHPUnit passed 63 tests and 15,224 assertions. Dry run, batch import and repeat import passed. Core milestones still counted 32, 477 and 22 lessons.
+
+Chromium with repository static assets and live XAMPP routes passed both viewport sizes, all 15 new PHP examples, each new lesson’s first SQL case, question filters, choice and written submissions, coding execution and answer persistence, and Senior interview navigation. The native Apache worker instability noted in B002 remains an environmental issue.
+
+Next B007 · Module 3 · lessons 33–37. Extend the same synthetic wallet operator to a versioned chart of accounts, journal group and line validation, a wallet subledger tie-out, normal balance projections and a reserve-to-available calculation. Start by checking docs and sources for those five concepts and the existing module fixtures. Author the 75 new questions and add the five SQL fixtures before allowlisting a batch. Keep the Junior phase in progress until all 122 lessons pass.

@@ -172,4 +172,20 @@ class FintechTest extends TestCase
             }
         }
     }
+
+    public function test_accounting_foundations_import_with_mixed_practice_and_source_references(): void
+    {
+        $curriculum = app(FintechCurriculum::class);
+        $this->assertSame(['modules'=>32,'lessons'=>5,'questions'=>75], $curriculum->publish(false, 'B006'));
+        $this->actingAs(User::factory()->create());
+
+        foreach (range(28, 32) as $number) {
+            $path = self::PATH."/lessons/fintech-$number";
+            $this->get($path)->assertOk()->assertSee('Example 3 of 3')->assertSee('References');
+            $sheet = $this->get($path.'/practice/sheet')->assertOk()->assertDontSee('Professional answer');
+            foreach (['Junior', 'Mid-Level', 'Senior'] as $level) {
+                $this->assertSame(5, substr_count($sheet->getContent(), 'data-level="'.$level.'"'));
+            }
+        }
+    }
 }

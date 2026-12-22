@@ -1,0 +1,1857 @@
+[
+  {
+    "number": 28,
+    "objective": "Trace a wallet event from source evidence through a journal, ledger and financial report.",
+    "definition": "Financial accounting records recognized economic events by entity, time, accounts and amounts, then summarizes them into financial statements. The general ledger groups accepted journal movements by account. Cash flow, position and performance answer different questions.",
+    "sources": [
+      "ifrsFramework",
+      "accountingCycle",
+      "ledger"
+    ],
+    "guide": {
+      "intro": "Wallet operator W has 50,000 piastres in company cash from a capital contribution. It receives another 10,000 from a customer to fund a redeemable wallet. What changed, and can it show the whole cash increase as revenue?",
+      "prerequisite": "Review Overflow, Negative Amounts, and Currency Mismatches. Amounts are synthetic EGP minor units unless stated otherwise.",
+      "points": [
+        "Define the reporting entity and identify whose asset or obligation the event represents. In the synthetic wallet model, the operator records cash and a customer liability on a posted top-up.",
+        "Use separate source documents and references. An instruction, confirmation, bank credit and accounting entry can arrive at different times and each proves a different fact.",
+        "Journal a posted event as a balanced group. For funding T28, debit cash 10,000 and credit wallet payable 10,000. For capital C28, debit cash 50,000 and credit contributed equity 50,000.",
+        "Aggregate movements by account and cutoff. The two groups leave cash 60,000, wallet liability 10,000 and equity 50,000. Neither contribution in this fixture produces earned service revenue."
+      ],
+      "flow": [
+        "Evidence C28 and T28",
+        "Recognition decision",
+        "Balanced journal",
+        "Account ledger",
+        "As-of statement"
+      ],
+      "advanced": {
+        "Accrual versus cash": "Cash receipt does not by itself determine when income is recognized. A service may be performed before collection, or a receipt can create a liability while the service is still due.",
+        "Imported evidence": "In Laravel keep immutable evidence references with operation identity, original dates and posting time. Apply a unique key to the logical event within the entity and transaction scope. Keep verification and approval controls at the posting boundary.",
+        "Reporting trade-off": "Applications can use snapshots or materialized totals for speed. Retain the journal and a cutoff so operators can reproduce balances and compare them to external statements.",
+        "Tests": "Post and replay one top-up. Confirm there is only one accepted posting, no income in the funding event and no change to a report with an earlier approved cutoff."
+      },
+      "examples": [
+        {
+          "id": "main",
+          "label": "Trace funding without revenue",
+          "purpose": "Apply C28 and T28 in the operator’s point of view.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$cash = 50000 + 10000;\n$walletPayable = 10000;\n$contributedEquity = 50000;\n$serviceRevenue = 0;\necho \"$cash $walletPayable $contributedEquity $serviceRevenue\";",
+          "expectedResult": "60000 10000 50000 0",
+          "walkthrough": [
+            "Both events increase the debit-normal cash account.",
+            "Equity is the offset for capital. Wallet payable is the offset for customer funding."
+          ],
+          "trap": "Control and legal treatment of safeguarded assets require product-specific review."
+        },
+        {
+          "id": "failure",
+          "label": "Distinguish request and posting",
+          "purpose": "Three observations describe one funding request and one verified collection.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$postings = [];\nforeach (['requested','confirmed','confirmed'] as $status) {\n    if ($status === 'confirmed') $postings['T28'] ??= 10000;\n}\necho count($postings).' '.array_sum($postings);",
+          "expectedResult": "1 10000",
+          "walkthrough": [
+            "The request alone does not move the ledger in this model.",
+            "A duplicate confirmation reuses the same logical identity."
+          ],
+          "trap": "Use durable transaction protection beyond this example."
+        },
+        {
+          "id": "recovery",
+          "label": "Calculate cash at a reporting cutoff",
+          "purpose": "Three balanced event groups change cash at different effective times.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$cash = [[1,50000],[2,10000],[3,-2500]];\nforeach ([1,2,3] as $cutoff) {\n    $posted = array_filter($cash,fn($event)=>$event[0] <= $cutoff);\n    echo array_sum(array_column($posted,1)), \"\\n\";\n}",
+          "expectedResult": "50000\n60000\n57500",
+          "walkthrough": [
+            "The report at cutoff 2 includes T28.",
+            "The later authorized outflow belongs to the next view."
+          ],
+          "trap": "A real report also binds currency, entity and which time field defines inclusion."
+        }
+      ],
+      "checks": [
+        {
+          "task": "A top-up notice says pending. Does it prove the operator has received cash?",
+          "hint": "Which source establishes collection in the contract?",
+          "answer": "No. Preserve the notice and apply the required collection evidence before the posted funding event."
+        },
+        {
+          "task": "Keep a wallet top-up out of service revenue in this model.",
+          "code": "<?php\n$topUp = 10000;\necho $topUp;",
+          "expected": "0",
+          "hint": "Credit the customer obligation for funding. No service has been earned.",
+          "solution": "<?php\n$topUp = 10000;\n$serviceRevenue = 0;\necho $serviceRevenue;",
+          "answer": "Bank cash and the wallet payable increase together."
+        }
+      ],
+      "ready": [
+        "Identify the reporting entity.",
+        "Trace a source event to a posted group.",
+        "Distinguish funding from revenue."
+      ],
+      "related": [
+        [
+          "fintech-8",
+          "Digital Wallets and Mobile Payments",
+          "Trace stored-value obligations."
+        ],
+        [
+          "fintech-29",
+          "Assets, Liabilities, Equity, Revenue, and Expenses",
+          "Classify accounts."
+        ],
+        [
+          "fintech-35",
+          "General Ledger and Subledgers",
+          "Separate the general ledger and subledgers."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "title": "Recognize a top-up",
+        "prompt": "Operator W receives 10,000 piastres for a redeemable wallet. What increases in its books?",
+        "type": "single_choice",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Cash and the customer wallet payable both increase by 10,000.",
+          "reasoning": "The accepted funding event creates an obligation to the holder.",
+          "commonMistake": "Treating every bank credit as earned revenue.",
+          "guidance": "Name both account categories in the operator’s books.",
+          "followUp": "How would a later service fee differ?"
+        },
+        "options": [
+          [
+            "Cash and earned service revenue",
+            false,
+            "The cash represents a redeemable claim under the scenario."
+          ],
+          [
+            "Cash and wallet payable",
+            true,
+            "Both the asset and customer obligation increase."
+          ],
+          [
+            "Only cash",
+            false,
+            "A separate claim explains the counterparty effect."
+          ]
+        ]
+      },
+      {
+        "title": "From journal to ledger",
+        "prompt": "How do journal and ledger views differ?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "The journal groups entries by event. The ledger organizes their effects by account.",
+          "reasoning": "Both perspectives use the same accepted movements.",
+          "commonMistake": "Treating the ledger balance as unconnected to postings.",
+          "guidance": "Trace one entry from event to account.",
+          "followUp": "Which cutoff changes the displayed amount?"
+        }
+      },
+      {
+        "title": "Owner contribution",
+        "prompt": "What is the offset when an owner contributes cash in the fixture?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Contributed equity increases.",
+          "reasoning": "The contribution is owner capital.",
+          "commonMistake": "Crediting wallet payable even if no customer claim exists.",
+          "guidance": "Explain whose contribution occurred.",
+          "followUp": "Would revenue be recognized?"
+        }
+      },
+      {
+        "title": "Deduplicate a confirmation",
+        "prompt": "Fix the replay so two confirmed messages for T28 produce one recognized funding entry.",
+        "type": "artifact_analysis",
+        "difficulty": "Junior",
+        "details": {
+          "artifact": {
+            "language": "php",
+            "kind": "php-practice",
+            "content": "<?php\n$postings=[];\nforeach (['T28','T28'] as $ref) $postings[]=$ref;\necho count($postings);",
+            "expected": "1"
+          }
+        },
+        "answer": {
+          "direct": "Record by stable logical event identity.",
+          "reasoning": "Repeating evidence does not create a second contribution of cash.",
+          "commonMistake": "Appended rows keyed by arrival order.",
+          "guidance": "Return one posting in this fixture.",
+          "followUp": "What protects the same rule across workers?",
+          "code": "<?php\n$postings=[];\nforeach (['T28','T28'] as $ref) $postings[$ref] ??=10000;\necho count($postings);"
+        }
+      },
+      {
+        "title": "Financial report purpose",
+        "prompt": "Which question does a statement of position help answer?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "What resources and obligations the entity has at a particular date.",
+          "reasoning": "It measures position at a cutoff.",
+          "commonMistake": "Confusing the view with period cash movements alone.",
+          "guidance": "State the date and entity scope.",
+          "followUp": "Which separate report explains cash movement?"
+        }
+      },
+      {
+        "title": "Event time versus receipt",
+        "prompt": "Why save both the bank’s event date and the delivery timestamp?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Late events can affect distinct reporting and investigation decisions.",
+          "reasoning": "Arrival time records transport observation while economic time supports recognition under policy.",
+          "commonMistake": "Replacing occurrence date with queue time.",
+          "guidance": "Explain how to reconstruct both views.",
+          "followUp": "Which date does a delayed file report use?"
+        }
+      },
+      {
+        "title": "External evidence",
+        "prompt": "Can the final bank statement alone classify a cash receipt as wallet funding?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Only with matching customer operation and supporting terms for the claim.",
+          "reasoning": "A cash credit identifies a movement, not every economic purpose.",
+          "commonMistake": "Guessing the offset account using only amount.",
+          "guidance": "Describe a stable match reference and review step.",
+          "followUp": "How should unmatched cash be held for investigation?"
+        }
+      },
+      {
+        "title": "Missing top-up posting",
+        "prompt": "The provider and bank confirm T28 but the wallet shows no credit. What should support do?",
+        "type": "production_incident",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Preserve original evidence, match the operation and reconcile whether the ledger effect is missing before authorized posting.",
+          "reasoning": "A stale projection and an absent journal produce different actions.",
+          "commonMistake": "Adding an ad hoc balance credit without checking the original transaction.",
+          "guidance": "Separate app display, journal and cash state.",
+          "followUp": "What if the provider message was duplicated?"
+        }
+      },
+      {
+        "title": "Recognition policy",
+        "prompt": "When should W recognize a submitted but unconfirmed funding request under the fixture policy?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Retain it as operational state until the required confirmation is available.",
+          "reasoning": "A request is not evidence of completed movement under this model.",
+          "commonMistake": "Posting in full when a user clicks Top up.",
+          "guidance": "Describe the guard at the writer.",
+          "followUp": "How might a permitted pending view differ?"
+        }
+      },
+      {
+        "title": "Source trail design",
+        "prompt": "Which facts let an accountant trace a statement line to a bank receipt?",
+        "type": "feature_design",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Entity and account, report cutoff, contributing journal groups, stable source references and original accepted values.",
+          "reasoning": "Aggregated amounts are explainable through underlying history.",
+          "commonMistake": "Saving only the running total and a timestamp.",
+          "guidance": "Describe paths from report to source and source to report.",
+          "followUp": "How do you control evidence access?"
+        }
+      },
+      {
+        "title": "Historical cutoffs",
+        "prompt": "How would you reproduce yesterday’s report after a late-arriving correction?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Persist report scope, data version or posting high-water mark, and show the approved correction separately.",
+          "reasoning": "The answer depends on what was known or included when the report was issued.",
+          "commonMistake": "Rerunning all queries against current state and calling the output identical.",
+          "guidance": "Distinguish original and restated views.",
+          "followUp": "How are both views labeled?"
+        }
+      },
+      {
+        "title": "Dual ownership",
+        "prompt": "A platform manages two legal entities with shared services. How must it preserve account perspectives?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Scope journals and reports by legal entity and represent approved intercompany positions explicitly.",
+          "reasoning": "A cash source or staff identity may appear across entities without combining their books.",
+          "commonMistake": "Selecting accounts by name alone.",
+          "guidance": "Explain scopes, permissions and balancing controls.",
+          "followUp": "How would consolidated reporting be built separately?"
+        }
+      },
+      {
+        "title": "Post-crash recovery",
+        "prompt": "A job sent a notification but crashed before recording the funding outcome. What evidence determines the next action?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Investigate authoritative bank or provider evidence and the journal’s operation identity. Make any missing posting through controlled recovery.",
+          "reasoning": "Notifications are secondary evidence and can be duplicated.",
+          "commonMistake": "Posting because the notification was sent.",
+          "guidance": "Explain how to avoid double credit and prove final state.",
+          "followUp": "How should the notification outbox relate?"
+        }
+      },
+      {
+        "title": "Reporting performance",
+        "prompt": "How do you scale reports without sacrificing cutoff traceability?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Use reconstructible projections or snapshots tied to verified journal positions and account scopes.",
+          "reasoning": "A cached report can be fast while remaining auditable.",
+          "commonMistake": "Discarding raw posting detail once monthly totals exist.",
+          "guidance": "Describe replay and verification.",
+          "followUp": "How would corrections invalidate affected views?"
+        }
+      },
+      {
+        "title": "Accounting and operations",
+        "prompt": "A payment app calls an attempt successful and finance has no recognized sale yet. How can both be correct?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Operational and accounting state use different evidence and policies. A cash collection may create a liability before service is earned.",
+          "reasoning": "Technical success does not define revenue recognition.",
+          "commonMistake": "Using one status flag for all lifecycle and accounting effects.",
+          "guidance": "Give an example with separate records.",
+          "followUp": "What role reviews the recognition policy?"
+        }
+      }
+    ]
+  },
+  {
+    "number": 29,
+    "objective": "Classify operator balances and changes into assets, liabilities, equity, revenue and expenses.",
+    "definition": "An asset is a resource controlled by the entity. A liability reflects an obligation. Equity is residual interest after liabilities. Revenue is income from ordinary activities under the applicable reporting rules, and expenses represent costs recognized as reductions in equity apart from owner distributions. Use the entity perspective and evidence to determine classification.",
+    "sources": [
+      "ifrsFramework",
+      "accountingCycle",
+      "ledger"
+    ],
+    "guide": {
+      "intro": "Wallet operator W has cash 60,000 and customer obligations of 10,000. It earns a 500-piastre service fee debited from wallet funds and incurs a 200-piastre processor charge. Which balances change even if no cash moves?",
+      "prerequisite": "Review Introduction to Financial Accounting. Amounts are synthetic EGP minor units unless stated otherwise.",
+      "points": [
+        "The customer’s positive wallet claim is a liability in W’s synthetic books. The account holder and the wallet operator can use different account classifications for the same relationship.",
+        "If a service fee of 500 is earned and collected by reducing the payable, debit wallet payable 500 and credit fee revenue 500. Cash is unchanged.",
+        "When a 200 processor cost is incurred and still unpaid, debit processor expense and credit processor payable. The expense and outstanding cash obligation are different facts.",
+        "The illustrated ending balances are cash 60,000, wallet payable 9,500, processor payable 200 and equity including current performance 50,300. Customer top-ups and capital contributions are outside service revenue."
+      ],
+      "flow": [
+        "Entity perspective",
+        "Economic event",
+        "Accounting classification",
+        "Recognized movement",
+        "Reporting balances"
+      ],
+      "advanced": {
+        "Recognition versus labels": "A provider’s business label such as settlement or fee does not determine accounting treatment. Use the actual contract, event and authorized accounting policy. A forecast cost should not be treated as a payable just because it is known to the app.",
+        "Chart mapping": "Maintain stable account identifiers and versions of classification policy. Map each allowed event to accounts and test the normal balance effect. Restrict any manual change to classification and posting.",
+        "Controls and complexity": "Keep customer liability subledger totals independently verifiable. Aggregate posting facts by entity, account and currency instead of assuming a customer-facing read model directly represents general ledger balances.",
+        "Tests": "Compare customer and operator perspectives, accrued and paid processor costs, and a capital contribution. Validate that summing balances by group preserves the equation under the fixture policy."
+      },
+      "examples": [
+        {
+          "id": "main",
+          "label": "Accrue activity without cash movement",
+          "purpose": "Apply fee F29 of 500 and cost X29 of 200.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$cash = 60000;\n$liabilities = 10000 - 500 + 200;\n$equity = 50000 + 500 - 200;\necho \"$cash $liabilities $equity\";",
+          "expectedResult": "60000 9700 50300",
+          "walkthrough": [
+            "The fee reduces wallet payable and increases earnings.",
+            "The incurred expense adds a processor payable and reduces earnings."
+          ],
+          "trap": "These cases assume the fee is earned and the processor cost incurred under the fixture policy."
+        },
+        {
+          "id": "failure",
+          "label": "Pay a recorded expense",
+          "purpose": "Settle processor payable X29 from bank cash.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$cash = 60000 - 200;\n$processorPayable = 200 - 200;\n$alreadyRecognizedExpense = 200;\necho \"$cash $processorPayable $alreadyRecognizedExpense\";",
+          "expectedResult": "59800 0 200",
+          "walkthrough": [
+            "Settlement credits cash and debits processor payable.",
+            "The original expense stays 200 for this period."
+          ],
+          "trap": "Recording another expense would duplicate recognition."
+        },
+        {
+          "id": "recovery",
+          "label": "Choose the entity’s view",
+          "purpose": "Describe the same wallet claim from both sides.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$classified = ['wallet operator'=>'liability','customer'=>'claim'];\nforeach ($classified as $entity=>$kind) echo \"$entity $kind\\n\";",
+          "expectedResult": "wallet operator liability\ncustomer claim",
+          "walkthrough": [
+            "The operator owes value under the scenario.",
+            "The customer has a claim under the product terms."
+          ],
+          "trap": "Features such as legal custody and balance restrictions need separate assessment."
+        }
+      ],
+      "checks": [
+        {
+          "task": "Can increasing cash through an owner contribution automatically increase revenue?",
+          "hint": "Check what the offset represents.",
+          "answer": "No. The example credits contributed equity. An owner contribution changes position without a sale of services."
+        },
+        {
+          "task": "Keep the cost recorded only once when the processor charge is paid.",
+          "code": "<?php\n$expense = 200;\n$payment = 200;\necho $expense+$payment;",
+          "expected": "200",
+          "hint": "Payment reduces the payable. It does not incur the service again.",
+          "solution": "<?php\n$expense = 200;\n$payment = 200;\necho $expense;",
+          "answer": "Record the obligation settlement in cash and the payable account."
+        }
+      ],
+      "ready": [
+        "Classify balance sheet and performance accounts.",
+        "Explain whose perspective matters.",
+        "Trace an expense and its later payment separately."
+      ],
+      "related": [
+        [
+          "fintech-28",
+          "Introduction to Financial Accounting",
+          "Start from evidence."
+        ],
+        [
+          "fintech-30",
+          "Accounting Equations",
+          "Verify the accounting equation."
+        ],
+        [
+          "fintech-36",
+          "Account Balances and Normal Balance Types",
+          "Use normal balances."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "title": "Account classification",
+        "prompt": "For W, the positive balance on a redeemable customer wallet is usually which account class in the lesson?",
+        "type": "single_choice",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Liability.",
+          "reasoning": "The operator owes value to the customer.",
+          "commonMistake": "Reading the account strictly from the holder’s view.",
+          "guidance": "Identify the reporting entity first.",
+          "followUp": "What does the holder see?"
+        },
+        "options": [
+          [
+            "Asset",
+            false,
+            "The holder’s claim and W’s position differ."
+          ],
+          [
+            "Revenue",
+            false,
+            "Wallet funding creates an obligation."
+          ],
+          [
+            "Liability",
+            true,
+            "The operator owes the recorded value."
+          ]
+        ]
+      },
+      {
+        "title": "Accrued processor charge",
+        "prompt": "W incurs 200 piastres of processing expense and will pay later. Which two effects occur now?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Expense and payable both rise by 200.",
+          "reasoning": "The service has been incurred and still needs settlement.",
+          "commonMistake": "Reducing cash before a cash movement occurs.",
+          "guidance": "Give debit expense and credit payable directions.",
+          "followUp": "What changes on payment?"
+        }
+      },
+      {
+        "title": "Contribution classification",
+        "prompt": "Does the owner’s capital contribution go into earned fee income?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "No. It is a contribution to equity in the fixture.",
+          "reasoning": "Owner investment explains the new resources separately from business performance.",
+          "commonMistake": "Calling all new cash revenue.",
+          "guidance": "Trace cash and contributed equity.",
+          "followUp": "What is the statement impact?"
+        }
+      },
+      {
+        "title": "Avoid duplicate expense",
+        "prompt": "Fix cumulative expense after paying a payable that was already recognized as 200.",
+        "type": "artifact_analysis",
+        "difficulty": "Junior",
+        "details": {
+          "artifact": {
+            "language": "php",
+            "kind": "php-practice",
+            "content": "<?php\n$expense=200;\n$settlement=200;\necho $expense+$settlement;",
+            "expected": "200"
+          }
+        },
+        "answer": {
+          "direct": "Keep the recognized expense at 200.",
+          "reasoning": "Payment offsets cash and payable without recreating the expense.",
+          "commonMistake": "Adding the payout to expenses again.",
+          "guidance": "Return the correct period expense.",
+          "followUp": "How should cash settlement be linked?",
+          "code": "<?php\n$expense=200;\n$settlement=200;\necho $expense;"
+        }
+      },
+      {
+        "title": "Wallet-funded fee",
+        "prompt": "Can wallet fee F29 affect W’s performance with no change in cash?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Yes, because the earned fee reduces wallet payable and recognizes revenue.",
+          "reasoning": "Economic effects and cash movement have separate timing.",
+          "commonMistake": "Only recognizing income when new money arrives at the bank.",
+          "guidance": "Describe the two journal sides.",
+          "followUp": "What if the fee has not been earned?"
+        }
+      },
+      {
+        "title": "Policy mapping",
+        "prompt": "How do you design event codes so a processor receipt is classified consistently?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Map versioned event and evidence requirements to approved account classes under the entity’s policy.",
+          "reasoning": "Provider wire labels can describe transport and settlement without carrying accounting semantics.",
+          "commonMistake": "Defaulting every credit to generic income.",
+          "guidance": "State review and testing for new mappings.",
+          "followUp": "How are prior postings reconstructed?"
+        }
+      },
+      {
+        "title": "Projected liability proof",
+        "prompt": "A customer-facing total matches 9,500. Is that sufficient to prove W’s wallet liability?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Compare underlying postings and account ownership at the same cutoff and currency. A UI projection may omit or duplicate entries.",
+          "reasoning": "A displayed number is derived evidence.",
+          "commonMistake": "Treating screenshots as the source of financial truth.",
+          "guidance": "Describe a reproducible tie-out.",
+          "followUp": "How do pending amounts appear?"
+        }
+      },
+      {
+        "title": "Incorrect payable payment",
+        "prompt": "A cost was accrued but payment later was booked again as expense. How do you diagnose it?",
+        "type": "production_incident",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Match the two records to the same payable, confirm the bank settlement, and review a linked reclassification or adjustment under policy.",
+          "reasoning": "Cash may be right while expense and payable are wrong.",
+          "commonMistake": "Deleting the original accrued expense to make cash reporting easier.",
+          "guidance": "Show expected debit payable and credit cash.",
+          "followUp": "What would happen if payment was partial?"
+        }
+      },
+      {
+        "title": "Entity perspective",
+        "prompt": "A processor receivable in one entity is payable in another. What must an import preserve?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Entity-specific accounting scope, counterparty, currency and the original transaction reference.",
+          "reasoning": "These are related obligations from distinct viewpoints.",
+          "commonMistake": "Sharing one classification for any matching external reference.",
+          "guidance": "Explain matching and intercompany reconciliation.",
+          "followUp": "How would reports be consolidated?"
+        }
+      },
+      {
+        "title": "Map service amounts",
+        "prompt": "Propose a data model for earned fees, already-incurred costs and outstanding payouts.",
+        "type": "feature_design",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Use separate accounts and categorized postings with stable event references, recognition dates and optional cash settlement links.",
+          "reasoning": "One balance alone cannot explain income, expense and outstanding obligations.",
+          "commonMistake": "Storing classifications only in dashboard labels.",
+          "guidance": "Trace one fee and one cost.",
+          "followUp": "What happens when an amount is disputed?"
+        }
+      },
+      {
+        "title": "Recognized income timing",
+        "prompt": "What facts determine whether cash received before a service is earned can be recognized as revenue?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Review the contract, performance obligations and applicable recognition policy with finance.",
+          "reasoning": "Cash timing is one fact. It does not alone prove that the earnings condition is met.",
+          "commonMistake": "Recognizing all prepayments on receipt.",
+          "guidance": "Separate evidence capture from the accounting decision.",
+          "followUp": "How would you test deferred and later recognized records?"
+        }
+      },
+      {
+        "title": "Misclassified liability",
+        "prompt": "A wallet operator posted top-ups as revenue for a release window. What remediation evidence matters?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Identify all affected transactions and correct customer obligations and income under an approved posting and reporting process.",
+          "reasoning": "Cash can reconcile while liabilities and equity are wrong.",
+          "commonMistake": "Adjusting only the UI view of balances.",
+          "guidance": "Show economic exposure and a durable correction trail.",
+          "followUp": "What if customer withdrawals already happened?"
+        }
+      },
+      {
+        "title": "Affiliated transfer",
+        "prompt": "A wallet subsidiary transfers cash to its parent. What should the accounting adapter avoid assuming?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "It should not assume the movement is revenue or owner distribution from the transport data alone. Verify purpose and ownership with the approved policy.",
+          "reasoning": "A bank route does not specify the economic transaction type.",
+          "commonMistake": "Classifying by a sender name or bank descriptor alone.",
+          "guidance": "Describe intercompany references and approvals.",
+          "followUp": "Which reconciliations confirm both sides?"
+        }
+      },
+      {
+        "title": "Performance analysis",
+        "prompt": "How can revenue rise while W has less cash and why is this not automatically a defect?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Revenue can be earned without cash receipt, while expenses or settlements move cash separately.",
+          "reasoning": "Position, performance and cash movement reflect different categories and timing.",
+          "commonMistake": "Inferring unrecorded cash from the income statement alone.",
+          "guidance": "Explain an example and reconcile to cash movements.",
+          "followUp": "What would indicate a genuine mismatch?"
+        }
+      },
+      {
+        "title": "Account type change",
+        "prompt": "What should engineering do if finance changes an account’s reporting classification?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Version the mapping and preserve prior reports. Apply approved reclassification or restatement where required.",
+          "reasoning": "New reporting rules can change interpretation without changing underlying movement.",
+          "commonMistake": "Overwriting the only stored account type for all historical views.",
+          "guidance": "Describe durable mapping and cutover checks.",
+          "followUp": "How are past entries kept visible?"
+        }
+      }
+    ]
+  },
+  {
+    "number": 30,
+    "objective": "Reconstruct assets, liabilities and equity from synthetic wallet activity and test the accounting equation.",
+    "definition": "The accounting equation expresses assets = liabilities + equity. In a simple period view, equity includes contributions plus recognized income minus expenses and distributions, along with opening balances and any other applicable equity changes. The equation is an invariant and must be evaluated under consistent scope.",
+    "sources": [
+      "ifrsFramework",
+      "accountingCycle",
+      "trialBalance"
+    ],
+    "guide": {
+      "intro": "After operating W, the report shows assets of 60,000 piastres and liabilities of 9,700. Expected equity is 50,300. A report instead shows 50,000. Is the difference evidence of a bad transfer or a report missing current performance?",
+      "prerequisite": "Review Assets, Liabilities, Equity, Revenue, and Expenses. Amounts are synthetic EGP minor units unless stated otherwise.",
+      "points": [
+        "Use one entity, currency and cutoff. Store the report’s inclusion criteria before comparing balances.",
+        "Owner contributions can increase assets and equity, customer funding can increase assets and liabilities, and paying a payable can reduce assets and liabilities equally.",
+        "Revenue and expenses can change accounting equity without immediate cash activity. In W, fee revenue 500 and expense 200 contribute a net increase of 300.",
+        "A zero residual is necessary but does not prove completeness or classification. If both sides omit an entire transaction, the equation can still hold."
+      ],
+      "flow": [
+        "Opening position",
+        "Classify events",
+        "Track account effects",
+        "Aggregate at cutoff",
+        "Verify A = L + E"
+      ],
+      "advanced": {
+        "Expanded equation": "For this simple example equity consists of contribution 50,000 plus revenue 500 less expense 200. Reporting permanent equity alone omits the current 300 of recognized performance.",
+        "Comparisons": "For multi-currency books, maintain native balances and translate separately using the appropriate reporting basis. A global sum of coefficients is invalid. Preserve the version and as-of time of any valuation.",
+        "Atomic update": "When a snapshot is generated, use a consistent cutoff across all groups and reproduce from journal facts. A Laravel transaction can create a checkpoint or source version for consistent reporting.",
+        "Tests": "Verify the equation after each posted event and after replay. Test omission of one line, omission of both lines and misclassification across similarly signed accounts. Use external evidence to detect the last two."
+      },
+      "examples": [
+        {
+          "id": "main",
+          "label": "Check W at the cutoff",
+          "purpose": "Include current earnings in equity.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$assets = 60000;\n$liabilities = 9500 + 200;\n$equity = 50000 + 500 - 200;\necho $assets - $liabilities - $equity;",
+          "expectedResult": "0",
+          "walkthrough": [
+            "The two payable accounts total 9,700.",
+            "Contributed equity plus current performance is 50,300."
+          ],
+          "trap": "This fixture excludes all other equity movements."
+        },
+        {
+          "id": "failure",
+          "label": "Observe an incomplete report",
+          "purpose": "Compare contributed equity alone with total fixture equity.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\nforeach ([50000,50300] as $equity) echo (60000-9700-$equity).\"\\n\";",
+          "expectedResult": "300\n0",
+          "walkthrough": [
+            "The first report leaves a 300 residual.",
+            "Including fee revenue less expense closes the equation in this fixture."
+          ],
+          "trap": "A residual directs investigation. It does not identify a unique cause."
+        },
+        {
+          "id": "recovery",
+          "label": "Detect a balanced omission with external evidence",
+          "purpose": "A complete missed top-up would leave both cash and liability low.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$before = ['cash'=>50000,'liability'=>0,'equity'=>50000];\n$bankEvidence = 60000;\necho ($before['cash']-$before['liability']-$before['equity']).' '.($bankEvidence-$before['cash']);",
+          "expectedResult": "0 10000",
+          "walkthrough": [
+            "The incomplete reports still balance.",
+            "The bank comparison reveals the missing 10,000."
+          ],
+          "trap": "Confirm cutoff and ownership before posting a correction."
+        }
+      ],
+      "checks": [
+        {
+          "task": "Which sides of the equation change when a known payable is settled out of cash?",
+          "hint": "The cost was already recognized.",
+          "answer": "Assets and liabilities decrease by the same amount. The settlement does not recognize an additional expense."
+        },
+        {
+          "task": "Compute W’s equity including fee and processor expense.",
+          "code": "<?php\necho 50000 + 500;",
+          "expected": "50300",
+          "hint": "Subtract the 200 recognized expense.",
+          "solution": "<?php\necho 50000 + 500 - 200;",
+          "answer": "Current performance adds 300 to the contribution."
+        }
+      ],
+      "ready": [
+        "Trace changes to both sides.",
+        "Prove the equation at a shared cutoff.",
+        "Explain why balance alone misses omissions."
+      ],
+      "related": [
+        [
+          "fintech-29",
+          "Assets, Liabilities, Equity, Revenue, and Expenses",
+          "Classify balances and events."
+        ],
+        [
+          "fintech-31",
+          "Understanding Debits and Credits",
+          "Interpret posting direction."
+        ],
+        [
+          "fintech-38",
+          "Financial Statements and Trial Balances",
+          "Read trial balances and financial statements."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "title": "Find equity",
+        "prompt": "W has 60,000 piastres of assets and 9,700 liabilities. What is total equity in the fixture?",
+        "type": "single_choice",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "50,300.",
+          "reasoning": "Subtract liabilities from assets under this scope.",
+          "commonMistake": "Adding the two balances.",
+          "guidance": "State the equation and calculate it.",
+          "followUp": "What makes up the extra 300 beyond capital?"
+        },
+        "options": [
+          [
+            "50,300",
+            true,
+            "Assets less liabilities gives residual equity."
+          ],
+          [
+            "69,700",
+            false,
+            "The equation requires subtraction here."
+          ],
+          [
+            "50,000",
+            false,
+            "This ignores 300 of fixture current performance."
+          ]
+        ]
+      },
+      {
+        "title": "Funding movement",
+        "prompt": "What changes when a redeemable top-up of 10,000 is recognized?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Assets and liabilities each increase by 10,000.",
+          "reasoning": "Cash is received and a customer claim arises.",
+          "commonMistake": "Increasing equity instead of wallet payable.",
+          "guidance": "Show that the residual remains zero.",
+          "followUp": "What cash movement would reduce both?"
+        }
+      },
+      {
+        "title": "Expense contribution",
+        "prompt": "W recognizes 200 processor expense and no payment yet. What happens to liabilities and equity?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Liabilities rise 200 and equity falls 200.",
+          "reasoning": "The cost is incurred and its payable remains open.",
+          "commonMistake": "Reducing both cash and liabilities before payment.",
+          "guidance": "Check that their net effect balances unchanged assets.",
+          "followUp": "What are the paired accounts?"
+        }
+      },
+      {
+        "title": "Current performance",
+        "prompt": "Fix the equity calculation so the 500 revenue and 200 expense affect it appropriately.",
+        "type": "artifact_analysis",
+        "difficulty": "Junior",
+        "details": {
+          "artifact": {
+            "language": "php",
+            "kind": "php-practice",
+            "content": "<?php\n$capital=50000;\n$revenue=500;\n$expense=200;\necho $capital+$revenue+$expense;",
+            "expected": "50300"
+          }
+        },
+        "answer": {
+          "direct": "Add the net 300 to 50,000 capital.",
+          "reasoning": "Recognized expense reduces equity under the fixture.",
+          "commonMistake": "Adding both revenue and expense as increases.",
+          "guidance": "Return 50,300.",
+          "followUp": "Which other equity changes are omitted here?",
+          "code": "<?php\n$capital=50000;\n$revenue=500;\n$expense=200;\necho $capital+$revenue-$expense;"
+        }
+      },
+      {
+        "title": "Matching scope",
+        "prompt": "Why do we compare balances at the same reporting date?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Transactions posted between two dates could create a false residual.",
+          "reasoning": "The accounting equation applies to a consistently scoped position.",
+          "commonMistake": "Comparing today’s assets with yesterday’s obligations.",
+          "guidance": "Name the entity, cutoff and currency.",
+          "followUp": "What is a late event’s effect?"
+        }
+      },
+      {
+        "title": "Balanced omission",
+        "prompt": "If a whole 10,000 top-up is missing, can the equation still balance?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Yes. The asset and liability increments were both omitted.",
+          "reasoning": "Equality cannot prove completeness.",
+          "commonMistake": "Closing every report solely on the equation.",
+          "guidance": "Use bank and wallet evidence to detect omission.",
+          "followUp": "What if only one side was missing?"
+        }
+      },
+      {
+        "title": "Distribution effect",
+        "prompt": "An authorized distribution pays 2,000 cash to owners in the model. How is position affected?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Assets and equity each fall by 2,000.",
+          "reasoning": "It is an owner distribution under the fixture’s policy.",
+          "commonMistake": "Treating all payments as expenses or payables.",
+          "guidance": "Verify the remaining equation.",
+          "followUp": "What if only a distribution payable is initially recognized?"
+        }
+      },
+      {
+        "title": "Unexplained residual",
+        "prompt": "Yesterday’s snapshot leaves a residual of 300. What do you inspect first?",
+        "type": "production_incident",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Check whether current earnings, all accounts and the same cutoff are included before posting any correction.",
+          "reasoning": "A report error can leave a gap even if ledger groups are balanced.",
+          "commonMistake": "Creating a 300 adjustment to force equality.",
+          "guidance": "Reproduce from journal and classify the report omission.",
+          "followUp": "Which cash comparison can provide an independent check?"
+        }
+      },
+      {
+        "title": "Multiple currencies",
+        "prompt": "Can you test the equation by summing EGP and USD minor coefficients together?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "No. Maintain native groups and apply authorized translation where needed.",
+          "reasoning": "Equal digits carry different units and translation may introduce reporting effects.",
+          "commonMistake": "Adding coefficient totals before currency separation.",
+          "guidance": "State what valuation records are needed.",
+          "followUp": "How would exchange differences be classified?"
+        }
+      },
+      {
+        "title": "Snapshot model",
+        "prompt": "Design a reconstructible equation overview for dashboard use.",
+        "type": "feature_design",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Aggregate balances by entity, period and currency from the same accepted journal position, with defined equity mappings.",
+          "reasoning": "Fast views are reliable when they can reproduce the source scope.",
+          "commonMistake": "Reading independent caches with no common cutoff.",
+          "guidance": "Describe included accounts and source time.",
+          "followUp": "How should an out-of-balance state display?"
+        }
+      },
+      {
+        "title": "Projection mismatch",
+        "prompt": "A snapshot balances at zero but some liabilities are assigned to the wrong entity. What controls detect the error?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Validate ledger ownership on posting, reconcile per customer and entity, and compare consolidated totals separately.",
+          "reasoning": "Offsetting errors can preserve global equality.",
+          "commonMistake": "Only checking one global residual.",
+          "guidance": "Show data and authorization evidence for corrections.",
+          "followUp": "What regression enforces ownership?"
+        }
+      },
+      {
+        "title": "Debt conversion",
+        "prompt": "An approved debt-to-equity conversion changes no cash in this illustration. What effects must the entry preserve?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Reduce the liability and increase equity by the same approved measured amount in the simplified model.",
+          "reasoning": "The right-hand side can change composition while total stays constant.",
+          "commonMistake": "Creating a phantom asset increase.",
+          "guidance": "State that actual recognition needs approved finance terms.",
+          "followUp": "How would you preserve supporting authorization?"
+        }
+      },
+      {
+        "title": "Close calculation race",
+        "prompt": "A report queries assets and liabilities separately during a high-volume posting run. How do you avoid inconsistent totals?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Use an approved shared reporting snapshot or journal high-water mark across the queries.",
+          "reasoning": "A transaction can be included in one group and missing from another if the cutoff moves.",
+          "commonMistake": "Retrying until the residual happens to be zero.",
+          "guidance": "Specify complete group visibility and cutoff semantics.",
+          "followUp": "Which live dashboard tolerates a delayed snapshot?"
+        }
+      },
+      {
+        "title": "Prior period corrections",
+        "prompt": "How do you incorporate a formally corrected posting into an already issued equation report?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Retain the originally issued scope, store correction references and issue any approved restated view separately.",
+          "reasoning": "A new posted fact does not explain itself without period context.",
+          "commonMistake": "Recomputing the report silently with new balances.",
+          "guidance": "Include effective date and decision evidence.",
+          "followUp": "When should a correction affect current period instead?"
+        }
+      },
+      {
+        "title": "Cross-system controls",
+        "prompt": "What independence does a trial balance or equation check provide alongside external reconciliation?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "It helps identify internal posting or reporting consistency issues, while source reconciliation confirms completeness and real movements.",
+          "reasoning": "Each control catches different defects.",
+          "commonMistake": "Replacing bank reconciliation with internal equality.",
+          "guidance": "Give examples detected by each control.",
+          "followUp": "How do you tie the evidence together during close?"
+        }
+      }
+    ]
+  },
+  {
+    "number": 31,
+    "objective": "Post debits and credits using account normal balances and entity perspective.",
+    "definition": "Debit and credit identify the sides of a journal entry. They are not universal synonyms for increase and decrease. In this introduction, assets and expenses normally increase on the debit side, while liabilities, equity and revenue normally increase on the credit side.",
+    "sources": [
+      "accountingCycle",
+      "trialBalance",
+      "ledger"
+    ],
+    "guide": {
+      "intro": "A developer subtracts 800 from every account associated with a customer withdrawal because the wallet balance went down. How should the accounting entries represent the cash movement and the operator’s liability?",
+      "prerequisite": "Review Accounting Equations. Amounts are synthetic EGP minor units unless stated otherwise.",
+      "points": [
+        "Classify the account before applying direction. For the operator, a positive wallet claim is credit-normal. A debit to that liability reduces it.",
+        "For W31, an 800-piastre withdrawal reduces an existing wallet obligation and cash. Debit wallet payable 800 and credit cash 800.",
+        "Store amounts as positive coefficients and direction as an explicit side in this model. If adopting a signed representation, document the convention and apply it consistently.",
+        "Balance each journal group by currency. Validate account ownership, expected direction and authority independently of equality."
+      ],
+      "flow": [
+        "Business event W31",
+        "Identify affected accounts",
+        "Choose debit and credit",
+        "Check per-currency totals",
+        "Update balances"
+      ],
+      "advanced": {
+        "Normal versus actual balance": "Normal balance describes the account’s usual increasing side. An unusual positive or negative result can indicate a legitimate exception or a problem. Contra accounts have different normal sides from their related accounts.",
+        "Customer view": "A bank statement labels movements relative to its account system. Read the entity perspective and type before mapping those labels into an internal journal.",
+        "Storage and integrity": "In Laravel represent a posting group with a stable ID and linked positive side-specific lines. Validate both sides before inserting and commit together. Do not allow clients to submit arbitrary account IDs or directions for an authorized withdrawal.",
+        "Tests": "Verify the asset and liability decrease as agreed, totals balance and an incorrect but balanced pair is rejected by operation policy. Test replay using the same withdrawal identity."
+      },
+      "examples": [
+        {
+          "id": "main",
+          "label": "Apply a withdrawal",
+          "purpose": "Before W31 cash is 60,000, wallet payable 9,500. Use debit-positive presentation for cash and credit-positive for the payable.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$amount = 800;\n$cash = 60000 - $amount;\n$walletPayable = 9500 - $amount;\necho \"$cash $walletPayable\";",
+          "expectedResult": "59200 8700",
+          "walkthrough": [
+            "Credit cash reduces its debit-normal balance.",
+            "Debit wallet payable reduces its credit-normal balance."
+          ],
+          "trap": "The assumed external cash delivery is confirmed."
+        },
+        {
+          "id": "failure",
+          "label": "Post an expense obligation",
+          "purpose": "The operator incurred a 200 fee but has not yet paid.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$debits = ['processor expense'=>200];\n$credits = ['processor payable'=>200];\necho array_sum($debits).' '.array_sum($credits);",
+          "expectedResult": "200 200",
+          "walkthrough": [
+            "The expense is debit-normal and increases.",
+            "A credit increases the new payable."
+          ],
+          "trap": "Scope sides to the same currency and approved account scheme."
+        },
+        {
+          "id": "recovery",
+          "label": "Validate the authorized direction",
+          "purpose": "Compare intended W31 with equally balanced reversed directions.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\nforeach ([['wallet payable','cash'],['cash','wallet payable']] as [$debit,$credit]) {\n    echo $debit==='wallet payable' && $credit==='cash' ? \"withdrawal\\n\" : \"review\\n\";\n}",
+          "expectedResult": "withdrawal\nreview",
+          "walkthrough": [
+            "Both candidate pairs could balance at 800 each.",
+            "Reversing directions describes an increase rather than withdrawal."
+          ],
+          "trap": "A real validator verifies account IDs, operation reference, amount and evidence."
+        }
+      ],
+      "checks": [
+        {
+          "task": "Why can crediting a liability increase what the operator owes?",
+          "hint": "What is the account’s normal side?",
+          "answer": "Liabilities here are credit-normal. A credit adds to the obligation and a debit reduces it."
+        },
+        {
+          "task": "Withdraw 800 piastres by applying the correct signed effect to wallet payable.",
+          "code": "<?php\n$walletPayable = 9500;\necho $walletPayable + 800;",
+          "expected": "8700",
+          "hint": "The journal debits a credit-normal liability.",
+          "solution": "<?php\n$walletPayable = 9500;\necho $walletPayable - 800;",
+          "answer": "The holder’s claim decreases by 800."
+        }
+      ],
+      "ready": [
+        "Select direction from account type.",
+        "Trace both sides of a withdrawal.",
+        "Require more evidence than equal totals."
+      ],
+      "related": [
+        [
+          "fintech-29",
+          "Assets, Liabilities, Equity, Revenue, and Expenses",
+          "Classify account types."
+        ],
+        [
+          "fintech-32",
+          "Single-Entry vs Double-Entry Accounting",
+          "Compare bookkeeping models."
+        ],
+        [
+          "fintech-36",
+          "Account Balances and Normal Balance Types",
+          "Distinguish normal and actual balances."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "title": "Withdrawal sides",
+        "prompt": "W pays 800 piastres from cash to satisfy a wallet obligation. Which accounts are debited and credited?",
+        "type": "single_choice",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Debit wallet payable 800 and credit cash 800.",
+          "reasoning": "The liability and asset both decrease from the operator’s view.",
+          "commonMistake": "Debiting cash because the customer received funds.",
+          "guidance": "Trace both normal balance effects.",
+          "followUp": "What is the corresponding customer-side viewpoint?"
+        },
+        "options": [
+          [
+            "Debit cash and credit wallet payable",
+            false,
+            "This increases both balances and represents funding here."
+          ],
+          [
+            "Debit wallet payable and credit cash",
+            true,
+            "Both normally oriented balances decrease."
+          ],
+          [
+            "Debit cash and debit wallet payable",
+            false,
+            "The two sides would not balance."
+          ]
+        ]
+      },
+      {
+        "title": "Increase an asset",
+        "prompt": "Which side typically increases a debit-normal cash asset?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Debit.",
+          "reasoning": "The normal side of an asset has debit direction.",
+          "commonMistake": "Using customer statement wording without checking viewpoint.",
+          "guidance": "State whose books are represented.",
+          "followUp": "What credit reduces the asset?"
+        }
+      },
+      {
+        "title": "Recognize accrued expense",
+        "prompt": "What accounts are affected by 200 processing cost due later?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Debit expense and credit payable.",
+          "reasoning": "The expense and the outstanding liability both increase.",
+          "commonMistake": "Crediting cash before paying.",
+          "guidance": "Explain each side and its category.",
+          "followUp": "How is it later settled?"
+        }
+      },
+      {
+        "title": "Liability effect",
+        "prompt": "Repair the code so a debit of 500 decreases the credit-normal wallet payable.",
+        "type": "artifact_analysis",
+        "difficulty": "Junior",
+        "details": {
+          "artifact": {
+            "language": "php",
+            "kind": "php-practice",
+            "content": "<?php\n$payable = 9500;\necho $payable+500;",
+            "expected": "9000"
+          }
+        },
+        "answer": {
+          "direct": "Subtract 500 from its credit-positive balance.",
+          "reasoning": "A debit is the opposite of its increasing side.",
+          "commonMistake": "Always adding debits regardless of account type.",
+          "guidance": "Return 9000.",
+          "followUp": "What does a credit of 500 do?",
+          "code": "<?php\n$payable = 9500;\necho $payable-500;"
+        }
+      },
+      {
+        "title": "Normal side exception",
+        "prompt": "Are there asset-related accounts with a credit-normal balance?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Yes. Contra assets can have a different normal side under the chart and policy.",
+          "reasoning": "Relationship to an asset label alone is not enough to infer side.",
+          "commonMistake": "Assuming every account in an asset section increases with debits.",
+          "guidance": "Confirm the explicit account role.",
+          "followUp": "What is another way to represent contra accounts?"
+        }
+      },
+      {
+        "title": "Encoded directions",
+        "prompt": "Should a signed numeric coefficient and a journal side independently decide whether funds move up or down?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Choose one canonical representation and validate the policy. A positive amount with explicit side avoids double negation in this model.",
+          "reasoning": "Two sources of direction can conflict.",
+          "commonMistake": "Accepting negative amounts with a debit flag blindly.",
+          "guidance": "Define interpretation of each field.",
+          "followUp": "How are reversals modeled?"
+        }
+      },
+      {
+        "title": "Balanced wrong pair",
+        "prompt": "A withdrawal group credits the wallet payable and debits cash for the same amount. Does balance prove it is valid?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "No. The directions are reversed relative to the intended withdrawal.",
+          "reasoning": "Equal totals can represent a different economic event.",
+          "commonMistake": "Running a total-only gate.",
+          "guidance": "Compare policy directions and account ownership.",
+          "followUp": "What linked correction is needed if this posted?"
+        }
+      },
+      {
+        "title": "Currency balancing",
+        "prompt": "A group debits 500 EGP minor units and credits 500 SAR minor units. Is it balanced under the teaching policy?",
+        "type": "production_incident",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "No. Each currency must balance separately.",
+          "reasoning": "The units differ despite equal numbers.",
+          "commonMistake": "Comparing sums without grouping by currency.",
+          "guidance": "Describe additional FX clearing lines if authorized.",
+          "followUp": "How is the quote bound?"
+        }
+      },
+      {
+        "title": "Statement interpretation",
+        "prompt": "Why might the word debit on a bank statement need translation before posting to W’s cash ledger?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "The bank and W represent opposite sides of their financial relationship.",
+          "reasoning": "Statement wording belongs to a specific perspective and account type.",
+          "commonMistake": "Mapping all bank debit labels directly to an asset debit.",
+          "guidance": "State the preferred mapping inputs.",
+          "followUp": "What provider evidence resolves ambiguity?"
+        }
+      },
+      {
+        "title": "Journal writer design",
+        "prompt": "How should a Laravel journal writer validate that a withdrawal has the right effects?",
+        "type": "feature_design",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Load authorized accounts for the entity and currency. Validate positive approved amount, business directions and balanced group in one protected transaction.",
+          "reasoning": "Generic line arithmetic does not enforce operation semantics.",
+          "commonMistake": "Accepting account and direction directly from any client.",
+          "guidance": "Cache only stable metadata under a version and preserve IDs.",
+          "followUp": "What prevents a duplicated withdrawal?"
+        }
+      },
+      {
+        "title": "Signed migration",
+        "prompt": "A legacy ledger stores negative credits and positive debits. How do you migrate to explicit side and positive amount?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Map entries from the documented sign convention, validate ranges and reconstruct before-and-after account balances under known normal sides.",
+          "reasoning": "Sign represents journal direction rather than beneficiary outcome.",
+          "commonMistake": "Negating every sign without confirming conventions.",
+          "guidance": "Check bounds and stable references.",
+          "followUp": "What is the risk at the minimum signed integer?"
+        }
+      },
+      {
+        "title": "Netting controls",
+        "prompt": "A provider reports a net cash movement covering fees and principal. Which entries are needed in the internal books?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Use underlying valid components and preserve balance and classification under the intended accounting policy.",
+          "reasoning": "The net amount alone cannot determine revenue and obligations.",
+          "commonMistake": "Posting net cash to a single generic revenue account.",
+          "guidance": "Describe how reference details and component evidence are linked.",
+          "followUp": "What happens when only aggregate fees are provided?"
+        }
+      },
+      {
+        "title": "Partial group failure",
+        "prompt": "A legacy writer recorded an expense debit but no payable credit. What production response is safe?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Restrict affected writes, verify source obligations and original groups, and apply an authorized corrective process.",
+          "reasoning": "A guessed credit could balance the journal while overstating obligations.",
+          "commonMistake": "Inserting any line that makes the sum zero.",
+          "guidance": "Investigate transaction boundaries and replay identity.",
+          "followUp": "What test reproduces an interrupted write?"
+        }
+      },
+      {
+        "title": "Close audit",
+        "prompt": "How can finance reconstruct historic account balances from signed posting lines after a new chart is introduced?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Preserve account IDs, historical side conventions and chart mappings. Replay original movements to the approved cutoff.",
+          "reasoning": "New classification does not alter already posted facts automatically.",
+          "commonMistake": "Reinterpreting old signs through a new chart without mapping.",
+          "guidance": "Compare reported versions and record restatements explicitly.",
+          "followUp": "Which metadata is needed for accounts reclassified later?"
+        }
+      },
+      {
+        "title": "Proof limits",
+        "prompt": "Why should an access control test check an unauthorized debit even if the proposed group balances?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Balancing checks accounting form. Authorization checks permission and scope.",
+          "reasoning": "An attacker or operator can submit a perfectly balanced but unauthorized movement.",
+          "commonMistake": "Treating accounting completeness as approval.",
+          "guidance": "Require operation-specific access plus evidence.",
+          "followUp": "How can review detect attempted misuse?"
+        }
+      }
+    ]
+  },
+  {
+    "number": 32,
+    "objective": "Explain what double-entry bookkeeping adds over an isolated cash list or balance movement.",
+    "definition": "Single-entry recordkeeping can track cash or another operating measure with one record per event. Double-entry accounting records linked debit and credit lines so each accepted event has a complete accounting effect and total debits equal total credits for the applicable currency in this teaching ledger.",
+    "sources": [
+      "accountingCycle",
+      "trialBalance",
+      "ledger"
+    ],
+    "guide": {
+      "intro": "A prototype stores one cash change per event. It can report cash of 60,000 piastres, but cannot explain how much is owed to wallet holders. What evidence is missing?",
+      "prerequisite": "Review Understanding Debits and Credits. Amounts are synthetic EGP minor units unless stated otherwise.",
+      "points": [
+        "A cash movement of 10,000 cannot reveal its offset on its own. The same receipt can represent a contribution, loan, customer claim or earned sale.",
+        "For T32, confirmed wallet funding debits cash 10,000 and credits wallet payable 10,000. The original bank reference and business operation link the lines.",
+        "An accounting entry can have more than two lines. Expense E32 can debit expense 500 while crediting cash 200 and payable 300. The total of both sides is 500.",
+        "A balanced posting can still have wrong dates, account ownership or classifications. Match source evidence and authorize effect separately."
+      ],
+      "flow": [
+        "Source movement",
+        "Choose affected accounts",
+        "Group accounting lines",
+        "Validate joint totals",
+        "Commit together"
+      ],
+      "advanced": {
+        "Use cases": "A single-entry list of bank movements can be a useful reconciliation source or operational projection. A financial system that needs to explain assets, obligations and performance should carry appropriate double-entry records for those accepted effects.",
+        "Reliability": "Commit the group and all lines in one local transaction. Write the business idempotency link under a durable uniqueness rule. A later internal reversal remains linked without discarding history.",
+        "Throughput": "Separate query projections from the posting writer. Use batch reporting queries or snapshots where helpful, and validate reconstruction against original journal facts.",
+        "Tests": "Try missing credit, wrong currency, duplicate group, wrong account with equal totals and a correct split. Test recovery when execution fails between attempted line writes."
+      },
+      "examples": [
+        {
+          "id": "main",
+          "label": "One amount, different explanations",
+          "purpose": "Compare two 10,000-piastre bank credits.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$events = ['T32'=>'wallet payable','C32'=>'contributed equity'];\nforeach ($events as $ref=>$offset) echo \"$ref cash 10000 $offset\\n\";",
+          "expectedResult": "T32 cash 10000 wallet payable\nC32 cash 10000 contributed equity",
+          "walkthrough": [
+            "Both have a debit to cash.",
+            "Their agreed purposes require different opposing accounts."
+          ],
+          "trap": "Inspect source facts before classifying either receipt."
+        },
+        {
+          "id": "failure",
+          "label": "Balance a split expense",
+          "purpose": "Expense E32 is partly paid immediately and partly payable.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$debits = [500];\n$credits = [200,300];\necho array_sum($debits)-array_sum($credits);",
+          "expectedResult": "0",
+          "walkthrough": [
+            "The debited expense is 500.",
+            "The two credits total 500 across cash and payable."
+          ],
+          "trap": "Two-line checks alone would reject valid multi-line entries."
+        },
+        {
+          "id": "recovery",
+          "label": "Reject incomplete posting",
+          "purpose": "Compare a partial group with the full posted pair for T32.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\nforeach ([[10000],[10000,-10000]] as $lines) {\n    echo array_sum($lines) === 0 ? \"balanced\\n\" : \"reject\\n\";\n}",
+          "expectedResult": "reject\nbalanced",
+          "walkthrough": [
+            "One side cannot establish a complete double-entry posting.",
+            "The group with opposing equal effects passes the narrow balance check."
+          ],
+          "trap": "Also require valid lines and authorization. An empty group sums to zero."
+        }
+      ],
+      "checks": [
+        {
+          "task": "What important obligation would a cash-only record of a top-up lack?",
+          "hint": "Who can redeem the incoming funds under the wallet model?",
+          "answer": "It would not show the separate claim the operator owes the wallet holder."
+        },
+        {
+          "task": "Reject an empty posting even though its totals sum to zero.",
+          "code": "<?php\n$lines = [];\necho array_sum($lines) === 0 ? 'balanced' : 'reject';",
+          "expected": "reject",
+          "hint": "A valid group needs both sides.",
+          "solution": "<?php\n$lines = [];\necho count($lines) >= 2 && array_sum($lines) === 0 ? 'balanced' : 'reject';",
+          "answer": "Enforce nonempty sides and valid amounts in real posting validation."
+        }
+      ],
+      "ready": [
+        "Identify what the offset explains.",
+        "Verify split postings.",
+        "Describe atomic journal-group validation."
+      ],
+      "related": [
+        [
+          "fintech-28",
+          "Introduction to Financial Accounting",
+          "Follow accounting source evidence."
+        ],
+        [
+          "fintech-31",
+          "Understanding Debits and Credits",
+          "Select debits and credits."
+        ],
+        [
+          "fintech-34",
+          "Journal Entries and Journal Lines",
+          "Model journal lines."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "title": "Missing counterpart",
+        "prompt": "A prototype records a cash receipt of 10,000 without a counterparty line. What can a double-entry record add?",
+        "type": "single_choice",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "An explicit offset that explains the nature of the receipt.",
+          "reasoning": "The same cash change can arise from multiple events.",
+          "commonMistake": "Treating the sign of cash as sufficient classification.",
+          "guidance": "Give two possible offsets and supporting evidence.",
+          "followUp": "Which offset fits wallet funding?"
+        },
+        "options": [
+          [
+            "A missing balance projection only",
+            false,
+            "The cash record may already support a cash projection."
+          ],
+          [
+            "An explicit offset",
+            true,
+            "The offset states how the cash receipt affects another account."
+          ],
+          [
+            "Proof the bank never received cash",
+            false,
+            "The receipt can be real despite missing accounting context."
+          ]
+        ]
+      },
+      {
+        "title": "Many lines",
+        "prompt": "Can a double-entry group have one debit of 500 and two credits of 200 and 300?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Yes, if all lines are valid and their sides balance in the correct scope.",
+          "reasoning": "Double-entry concerns sides and equality rather than line count exactly two.",
+          "commonMistake": "Rejecting every three-line group.",
+          "guidance": "Compute both sides and confirm currency.",
+          "followUp": "What if one credit comes from a different entity?"
+        }
+      },
+      {
+        "title": "Single-entry utility",
+        "prompt": "What is a valid use of a one-sided bank movement list?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "It can supply evidence for reconciliation and cash monitoring.",
+          "reasoning": "The file represents one institution’s movement view rather than a complete company journal.",
+          "commonMistake": "Discarding all cash evidence because it is single-entry.",
+          "guidance": "Describe how to match it to a posting group.",
+          "followUp": "How do you classify an unmatched receipt?"
+        }
+      },
+      {
+        "title": "Check both sides",
+        "prompt": "Fix the group check so empty debit and credit lists cannot pass.",
+        "type": "artifact_analysis",
+        "difficulty": "Junior",
+        "details": {
+          "artifact": {
+            "language": "php",
+            "kind": "php-practice",
+            "content": "<?php\n$debits=[];\n$credits=[];\necho array_sum($debits)===array_sum($credits)?'balanced':'reject';",
+            "expected": "reject"
+          }
+        },
+        "answer": {
+          "direct": "Require nonempty debit and credit sides before comparing totals.",
+          "reasoning": "A zero sum with no entries does not establish an event.",
+          "commonMistake": "Equating equal zeros with a valid posting.",
+          "guidance": "Return reject for the fixture.",
+          "followUp": "What should happen to zero-amount lines?",
+          "code": "<?php\n$debits=[];\n$credits=[];\necho $debits && $credits && array_sum($debits)===array_sum($credits)?'balanced':'reject';"
+        }
+      },
+      {
+        "title": "Duplicate groups",
+        "prompt": "Does a balanced group posted twice produce a correct ledger?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "No. Both copies can balance while doubling effects.",
+          "reasoning": "Uniqueness is independent of arithmetic equality.",
+          "commonMistake": "Assuming trial balance detects all duplicate movements.",
+          "guidance": "Name an operation identity to enforce.",
+          "followUp": "How does replay behave?"
+        }
+      },
+      {
+        "title": "Authorization",
+        "prompt": "Which additional facts should a posting writer verify beyond equal debit and credit totals?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Account ownership and currency, scope, approved operation, direction, recognized amounts and uniqueness.",
+          "reasoning": "Equal totals can describe a wrong or unauthorized transaction.",
+          "commonMistake": "Relying on an operator to select any accounts.",
+          "guidance": "List enforceable controls and evidence-check boundaries.",
+          "followUp": "How do you flag an unusual effective date?"
+        }
+      },
+      {
+        "title": "Explicit counterparty",
+        "prompt": "Why might a cash list make exposure unclear after a marketplace payout?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "It can show money paid without showing which merchant claim was reduced.",
+          "reasoning": "Obligation tracking is necessary to explain what remains owed.",
+          "commonMistake": "Estimating all obligations from bank balances.",
+          "guidance": "Link payout to original payable accounts.",
+          "followUp": "What if one payout covers multiple merchants?"
+        }
+      },
+      {
+        "title": "Half posted group",
+        "prompt": "A crash leaves only the debit to cash. What should the team do before completing it?",
+        "type": "production_incident",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Inspect source evidence and the group identity, pause unsafe writers and use an approved recovery process.",
+          "reasoning": "A solitary debit signals an integrity issue but does not prove the correct credit.",
+          "commonMistake": "Adding a balancing line to whichever account is convenient.",
+          "guidance": "Trace transaction boundaries and verify actual funds.",
+          "followUp": "What prevents another partial group?"
+        }
+      },
+      {
+        "title": "Balance reconstruction",
+        "prompt": "What records let an operator reproduce a subledger balance from double-entry history?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "All accepted lines for the account, side and scope, posting cutoff, normal balance convention and starting checkpoint.",
+          "reasoning": "Movements plus an established start determine the exact reconstructed balance.",
+          "commonMistake": "Summing both accounts of every transaction and getting zero.",
+          "guidance": "Describe a per-account replay test.",
+          "followUp": "How do archived drafts affect the result?"
+        }
+      },
+      {
+        "title": "Split obligations",
+        "prompt": "Design the accounting group for 500 expense with 200 cash paid and 300 remaining due.",
+        "type": "feature_design",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Debit expense 500, credit cash 200 and credit payable 300 under the modeled facts.",
+          "reasoning": "The credits explain both paid and unpaid components.",
+          "commonMistake": "Booking 500 cash and separately adding 300 payable.",
+          "guidance": "Trace amount, evidence and effective dates.",
+          "followUp": "How do you settle the remaining 300?"
+        }
+      },
+      {
+        "title": "Migration from cash list",
+        "prompt": "Can existing single-entry cash records be converted to complete double-entry by adding every offset to revenue?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "No. Classify offsets based on independent event and counterparty evidence, and route unresolved opening positions to approved finance review.",
+          "reasoning": "An identical cash receipt can have different obligations.",
+          "commonMistake": "Generating synthetic revenue for every historical deposit.",
+          "guidance": "Describe verification and limited authority for migration.",
+          "followUp": "What evidence supports an opening balance?"
+        }
+      },
+      {
+        "title": "Atomic batch receipt",
+        "prompt": "In a batch of postings, should one invalid group prevent all valid groups?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Choose and document whether the batch is atomic or independently accepted by group. Every group remains atomic.",
+          "reasoning": "Batch semantics determine recovery and reporting obligations.",
+          "commonMistake": "Allowing partial journal lines because the batch may partly succeed.",
+          "guidance": "Describe idempotent references for either policy.",
+          "followUp": "What does the batch receipt show?"
+        }
+      },
+      {
+        "title": "Externally missing credit",
+        "prompt": "An internal journal fully balances, but the bank statement lacks the expected movement. What reconciliation evidence do you need?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Check the expected movement reference, bank cutoff, provider route and pending or failed timing, then follow the exception path.",
+          "reasoning": "Double-entry integrity cannot prove external settlement.",
+          "commonMistake": "Closing the exception based on zero journal residual.",
+          "guidance": "State which facts distinguish timing and failed delivery.",
+          "followUp": "How should ledger and external states remain linked?"
+        }
+      },
+      {
+        "title": "Performance choice",
+        "prompt": "A high-volume wallet wants a single current balance for spending. What relationship should it have to double-entry history?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Use a verified balance projection maintained under the required consistency and reconstruct it from accepted journal movements.",
+          "reasoning": "A fast balance can coexist with complete posting facts.",
+          "commonMistake": "Updating only a standalone balance with no durable history.",
+          "guidance": "Explain compare-and-repair and transaction scope.",
+          "followUp": "What guard stops overspending?"
+        }
+      },
+      {
+        "title": "Cross-entity posting",
+        "prompt": "Two accounts belong to distinct legal entities but a proposed group balances overall. Why may the group still be invalid?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Each entity’s books need authorized balanced entries and any explicit intercompany obligations.",
+          "reasoning": "Global balance does not enforce legal ownership or entity scope.",
+          "commonMistake": "Allowing a global cash debit to offset another entity’s liability without documentation.",
+          "guidance": "Model separate balanced movements and matching references.",
+          "followUp": "How can reconciliation expose mismatched intercompany amounts?"
+        }
+      }
+    ]
+  }
+]
