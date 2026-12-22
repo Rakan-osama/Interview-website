@@ -42,3 +42,13 @@ The publisher dry run, batch import and repeat full import succeeded. Existing c
 Initial Chromium runs encountered connection resets. The Windows Application log identified Apache worker crashes in php8ts.dll 8.5.0. Earlier crashes also appear in the Apache log. A follow-up browser replay used the same repository static assets supplied by the harness and live XAMPP for application routes. The roadmap, both viewport sizes, all seven lessons, 21 PHP runs, seven SQL exercises, difficulty filtering, choice and written submissions, and Senior interview navigation passed in that replay. Full static asset delivery under the affected Apache environment remains unstable. No XAMPP settings were changed.
 
 Next batch B003 covers lessons 13–17. Follow the publication checklist and verify runtime behavior on XAMPP.
+
+## P03 Junior · B003 published 2026-12-22
+
+Published lessons 13–17 in the money representation module. The track totals 17 lessons and 255 questions. Added 75 questions, 15 worked PHP examples, ten warmups, five Laravel labs and 15 MariaDB fixture cases. Checked SIX and Adyen for code and scale conventions, BIS for fiat context, PHP for binary floating point, integers and BCMath, and MariaDB and MySQL for exact SQL types. The examples are synthetic and the fixed-point SQL exercise targets the existing MariaDB engine. SQLite treats DECIMAL with binary numeric affinity, so its endpoint test verifies fixture wiring and the rounding result is tested on MariaDB.
+
+All 35 host PHP executions and 51 MariaDB cases passed. All 75 normalized prompts differed from existing prompts and one another. PHPUnit passed 60 tests and 15,022 assertions. Import dry run and repeat import passed. Core milestone counts still read 32, 477 and 22.
+
+Chromium with repository static assets and live XAMPP routes passed both viewport sizes, all 15 worked examples, each lesson’s first SQL case, question filters, choice and written submissions, and interview launch. On lesson 17 Chromium edited and ran a PHP answer, submitted it, then reloaded to confirm the saved code and collapsed professional answer.
+
+Next batch B004 covers lessons 18–22. Review PHP BCMath support in the exact browser runtime as well as XAMPP PHP. Verify the signed rounding examples and review the pricing contract examples before publishing.

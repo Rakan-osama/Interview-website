@@ -44,13 +44,29 @@
       "sqlFixtures": 7,
       "reviewed": "2026-12-22",
       "notes": "Passed PHP, MariaDB and browser exercise checks. Browser replay used repository static assets after native Apache crashes. See docs/fintech.md."
+    },
+    {
+      "batch": "B003",
+      "module": 2,
+      "topics": [
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "questions": 75,
+      "phpExamples": 15,
+      "sqlFixtures": 5,
+      "reviewed": "2026-12-22",
+      "notes": "Passed host PHP, MariaDB and live application browser exercise checks. Browser replay served unchanged static assets from disk."
     }
   ],
   "pending": [
     [
-      13,
+      18,
       544
     ]
   ],
-  "next": "B003 \u00b7 Module 2 \u00b7 lessons 13\u201317"
+  "next": "B004 · Module 2 · lessons 18–22"
 }

@@ -162,5 +162,37 @@
   "laravel": {
     "title": "Laravel 13 · Database bindings and transactions",
     "url": "https://laravel.com/php/docs/13.x/database"
+  },
+  "fiat": {
+    "title": "BIS · What should the future form of our money be?",
+    "url": "https://www.bis.org/speeches/20170426-what-should-future-form-our-money-be"
+  },
+  "iso4217": {
+    "title": "SIX · ISO 4217 currency maintenance agency",
+    "url": "https://www.six-group.com/en/products-services/financial-information/market-reference-data/data-standards.html"
+  },
+  "phpint": {
+    "title": "PHP · Integer range and coercion",
+    "url": "https://www.php.net/manual/en/language.types.integer.php"
+  },
+  "phpfloat": {
+    "title": "PHP · Floating-point numbers",
+    "url": "https://www.php.net/manual/en/language.types.float.php"
+  },
+  "mariadbbig": {
+    "title": "MariaDB · BIGINT",
+    "url": "https://mariadb.com/docs/server/reference/data-types/numeric-data-types/bigint"
+  },
+  "mariadbdecimal": {
+    "title": "MariaDB · DECIMAL",
+    "url": "https://mariadb.com/docs/server/reference/data-types/numeric-data-types/decimal"
+  },
+  "mysqlfixed": {
+    "title": "MySQL 8.4 · Fixed-point types",
+    "url": "https://dev.mysql.com/doc/refman/8.4/en/fixed-point-types.html"
+  },
+  "bcmath": {
+    "title": "PHP · BCMath multiplication",
+    "url": "https://www.php.net/manual/en/function.bcmul.php"
   }
 }

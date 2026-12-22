@@ -140,6 +140,61 @@ final class FintechLab
             ],
             'limit'=>'The result gives the payable in this isolated trace. Validate the opposing lines and financial references separately.',
         ],
+        13 => [
+            'title'=>'Match the currency of a collection',
+            'task'=>'For an order expecting 25,000 EGP minor units, match both the currency and the numeric amount.',
+            'query'=>"SELECT CASE WHEN ? = 'EGP' AND ? = 25000 THEN 'matched' ELSE 'review' END AS result",
+            'samples'=>[
+                ['EGP and matching amount', ['EGP',25000], 'matched'],
+                ['Same magnitude in another currency', ['USD',25000], 'review'],
+                ['EGP and short amount', ['EGP',24999], 'review'],
+            ],
+            'limit'=>'These are trusted normalized receipts. Real payment checks also bind account, order and original movement references.',
+        ],
+        14 => [
+            'title'=>'Convert an ISK wire amount exactly',
+            'task'=>'Compare the value at the two-place wire scale with a proposed whole ISK amount. A nonzero remainder requires review.',
+            'query'=>"SELECT wire_units - whole_units * 100 AS result\nFROM (SELECT ? AS wire_units, ? AS whole_units) conversion",
+            'samples'=>[
+                ['Ten whole ISK', [1000,10], '0'],
+                ['One wire unit cannot fit', [1001,10], '1'],
+                ['Zero whole units does not match', [500,0], '500'],
+            ],
+            'limit'=>'Only use this factor on routes that define a two-place ISK wire amount. The fixture is bounded and assumes both currencies were validated as ISK.',
+        ],
+        15 => [
+            'title'=>'Compare exact integer totals',
+            'task'=>'Use minor units for two credits. Compute expected amount less the resulting balance.',
+            'query'=>"SELECT ? - (? + ?) AS result",
+            'samples'=>[
+                ['Ten plus twenty', [30,10,20], '0'],
+                ['A one-piastre shortage', [30,10,19], '1'],
+                ['Credit and reversal', [0,29,-29], '0'],
+            ],
+            'limit'=>'The fixture is EGP. Use exact amounts from the API boundary through reconciliation and respect numeric limits.',
+        ],
+        16 => [
+            'title'=>'Check a positive credit against its limit',
+            'task'=>'Use a 100,000-piastre account limit. Test the current balance against the limit minus the requested credit.',
+            'query'=>"SELECT CASE WHEN balance >= 0 AND credit BETWEEN 1 AND 100000 AND balance <= 100000 - credit\n    THEN 'eligible' ELSE 'stop' END AS result\nFROM (SELECT ? AS balance, ? AS credit) account_snapshot",
+            'samples'=>[
+                ['Exactly at the upper limit', [99975,25], 'eligible'],
+                ['One above the upper limit', [99976,25], 'stop'],
+                ['Negative credit rejected', [200,-10], 'stop'],
+            ],
+            'limit'=>'The small limit models a product constraint. Keep this condition and the resulting credit within one protected write in a real application.',
+        ],
+        17 => [
+            'title'=>'Round an exact decimal at the posting boundary',
+            'task'=>'Cast a validated decimal string to scale three and apply the database fixed-point rounding rule at scale two.',
+            'query'=>"SELECT ROUND(CAST(? AS DECIMAL(8,3)), 2) AS result",
+            'samples'=>[
+                ['Positive tie', ['1.005'], '1.01'],
+                ['Above the tie', ['1.016'], '1.02'],
+                ['Negative tie', ['-1.005'], '-1.01'],
+            ],
+            'limit'=>'This uses MariaDB fixed-point rounding and accepts at most three decimal places. For other contractual rules, apply an explicit rounding implementation.',
+        ],
     ];
 
     public function run(int $lesson, int $sample): string

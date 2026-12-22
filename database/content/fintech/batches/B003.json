@@ -1,0 +1,1856 @@
+[
+  {
+    "number": 13,
+    "objective": "Identify a monetary amount by its currency and reject unsupported payment routes.",
+    "definition": "A fiat currency is a monetary unit issued under a public monetary system whose value is not defined by redeemability for a fixed quantity of a commodity. ISO 4217 assigns currency identifiers such as EGP, USD and SAR. The code identifies a unit. The instrument, account and operation describe what can be done with it.",
+    "sources": [
+      "fiat",
+      "iso4217",
+      "currency"
+    ],
+    "guide": {
+      "intro": "A seller lists a course in EGP, a visitor sees a USD estimate and the seller is paid into a SAR account. Which currency belongs on each amount?",
+      "prerequisite": "Review Financial Systems vs Traditional CRUD Applications. Amounts are synthetic EGP minor units unless stated otherwise.",
+      "points": [
+        "Carry the currency beside every amount. An order reference and a number alone cannot establish that a receipt matches the purchase.",
+        "Distinguish display, order, collection, settlement and reporting currencies. A converted preview is an estimate until an authorized quote or settlement event establishes the amounts.",
+        "Validate against a currency catalog and the product and provider’s enabled subset. A valid ISO code can be unavailable on a route or inappropriate for a particular operation.",
+        "Store currency codes in canonical uppercase internally. At API boundaries define whether lowercase is accepted and normalized. Reject unsupported codes rather than defaulting to the local currency."
+      ],
+      "flow": [
+        "Displayed estimate",
+        "Order currency",
+        "Collection currency",
+        "Settlement currency",
+        "Reporting currency"
+      ],
+      "advanced": {
+        "Reference data lifecycle": "Keep the code, exponent, source, version and effective dates. Preserve historical codes in archived records. New authorizations recheck active support. Existing refunds may use a permitted historical route.",
+        "Separate market rules": "A merchant configured for Egypt can sell in EGP while receiving reporting views elsewhere. Identify country, merchant account and currency independently. Which currencies can be used is an integration and product decision.",
+        "Reconciliation": "Match currency, amount, identifier and account before accepting a receipt. Compare liabilities by currency. For consolidated reporting make the rate, time and source explicit and retain native amounts.",
+        "Tests": "Try a three-letter noncurrency value, a supported code disabled for the operation and a historical record after deactivation. Verify the selected provider never receives an inferred currency."
+      },
+      "examples": [
+        {
+          "id": "main",
+          "label": "Verify an EGP order",
+          "purpose": "The trusted provider delivers receipts for the same order number in different currencies.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$order = ['currency'=>'EGP','minor'=>25000];\nforeach ([['EGP',25000],['USD',25000],['EGP',25001]] as [$currency,$minor]) {\n    echo ($currency === $order['currency'] && $minor === $order['minor']) ? \"match\\n\" : \"review\\n\";\n}",
+          "expectedResult": "match\nreview\nreview",
+          "walkthrough": [
+            "Check both fields against the frozen order.",
+            "Equal numeric values in EGP and USD represent different claims."
+          ],
+          "trap": "This example assumes order and merchant identity were already verified."
+        },
+        {
+          "id": "failure",
+          "label": "Check route support",
+          "purpose": "The product knows all three codes, but the merchant is enabled for one.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$enabled = ['EGP'];\nforeach (['EGP','SAR','USD'] as $currency) {\n    echo (int) in_array($currency,$enabled,true);\n}",
+          "expectedResult": "100",
+          "walkthrough": [
+            "The set implements this merchant’s collection policy.",
+            "Reporting can still use a separately computed SAR or USD equivalent."
+          ],
+          "trap": "Do not treat catalog membership as authorization to collect."
+        },
+        {
+          "id": "recovery",
+          "label": "Group by native unit",
+          "purpose": "This report receives credits in EGP and SAR.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$totals = [];\nforeach ([['EGP',2000],['SAR',1000],['EGP',3000]] as [$currency,$minor]) {\n    $totals[$currency] = ($totals[$currency] ?? 0) + $minor;\n}\nforeach ($totals as $currency=>$minor) echo \"$currency $minor\\n\";",
+          "expectedResult": "EGP 5000\nSAR 1000",
+          "walkthrough": [
+            "The EGP lines add to 5,000 piastres.",
+            "Keep the SAR subtotal independent until a controlled conversion is applied."
+          ],
+          "trap": "The example uses small bounded amounts."
+        }
+      ],
+      "checks": [
+        {
+          "task": "A UI uses the $ symbol. Does that prove the charge currency is USD?",
+          "hint": "Several currencies share that symbol.",
+          "answer": "Use the order’s canonical currency code. The symbol is only presentation."
+        },
+        {
+          "task": "Classify the observed SAR receipt against an EGP amount of equal magnitude.",
+          "code": "<?php\n$code = 'SAR';\necho 10000 === 10000 ? 'match' : 'review';",
+          "expected": "review",
+          "hint": "Require equality of currency too.",
+          "solution": "<?php\n$code = 'SAR';\necho $code === 'EGP' && 10000 === 10000 ? 'match' : 'review';",
+          "answer": "A matched amount requires the same unit."
+        }
+      ],
+      "ready": [
+        "Identify fiat currency and its code.",
+        "Distinguish the five currency roles.",
+        "Reject a currency mismatch."
+      ],
+      "related": [
+        [
+          "fintech-2",
+          "The Fintech Ecosystem and Its Participants",
+          "Map funding and settlement participants."
+        ],
+        [
+          "fintech-14",
+          "Major and Minor Currency Units",
+          "Select the correct denomination."
+        ],
+        [
+          "fintech-25",
+          "Currency Conversion and Exchange Rates",
+          "Translate amounts under an explicit exchange rate."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "title": "Receipt currency",
+        "prompt": "Order F13 expects EGP 450.00 and a receipt reports USD 450.00. Which decision should the system take?",
+        "type": "single_choice",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Hold automatic fulfillment and investigate the currency mismatch.",
+          "reasoning": "The numeric values refer to different units.",
+          "commonMistake": "Matching only the numeric amount.",
+          "guidance": "Require the accepted order’s currency to match.",
+          "followUp": "Which other receipt fields need matching?"
+        },
+        "options": [
+          [
+            "Fulfill immediately",
+            false,
+            "Equal digits cannot establish a matched amount."
+          ],
+          [
+            "Hold and investigate",
+            true,
+            "The confirmed unit differs from the order."
+          ],
+          [
+            "Change the order to USD",
+            false,
+            "The customer did not agree to that change."
+          ]
+        ]
+      },
+      {
+        "title": "Display symbols",
+        "prompt": "Why store EGP beside an amount displayed with a local currency symbol?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "The code identifies the monetary unit across interfaces and locales.",
+          "reasoning": "Formatting can change without changing the amount’s economic meaning.",
+          "commonMistake": "Using a symbol as the internal identifier.",
+          "guidance": "Distinguish presentation and persisted identity.",
+          "followUp": "Can dollar symbols identify the unit on their own?"
+        }
+      },
+      {
+        "title": "Fiat and application credits",
+        "prompt": "A learning app gives 500 points. Does the number alone make the points fiat currency?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "No. Inspect the unit and governing monetary or contractual arrangement.",
+          "reasoning": "A numeric balance can represent many types of claims or counters.",
+          "commonMistake": "Assigning a fiat code based on a familiar number format.",
+          "guidance": "Identify what the user owns or may redeem.",
+          "followUp": "How should a mixed dashboard label points?"
+        }
+      },
+      {
+        "title": "Currency grouping",
+        "prompt": "Repair the report so the EGP total only includes entries in EGP.",
+        "type": "artifact_analysis",
+        "difficulty": "Junior",
+        "details": {
+          "artifact": {
+            "language": "php",
+            "kind": "php-practice",
+            "content": "<?php\n$rows = [['EGP',200],['SAR',90],['EGP',140]];\necho array_sum(array_column($rows,1));",
+            "expected": "340"
+          }
+        },
+        "answer": {
+          "direct": "Filter by the canonical code before adding.",
+          "reasoning": "Adding native values across currencies gives an invalid total.",
+          "commonMistake": "Adding every value, then appending EGP.",
+          "guidance": "Return 340 for rows of 200 and 140 EGP and 90 SAR.",
+          "followUp": "What happens if the session selects SAR?",
+          "code": "<?php\n$rows = [['EGP',200],['SAR',90],['EGP',140]];\n$egp = array_filter($rows,fn($row)=>$row[0]==='EGP');\necho array_sum(array_column($egp,1));"
+        }
+      },
+      {
+        "title": "Provider support",
+        "prompt": "An API catalog recognizes KWD, but your collection route does not. Can your app pass it through?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Reject this route or select an explicitly enabled route before an attempt.",
+          "reasoning": "Reference data and provider capabilities answer different questions.",
+          "commonMistake": "Letting the payment provider guess a substitute currency.",
+          "guidance": "Report the unsupported combination to checkout.",
+          "followUp": "Can reporting still display a KWD estimate?"
+        }
+      },
+      {
+        "title": "Multi-currency quote",
+        "prompt": "What evidence makes a USD preview usable for a binding EGP conversion?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "A valid quote linking the two amounts, currencies, rate terms, scope and expiry under the contract.",
+          "reasoning": "A decorative preview can change and may omit fees.",
+          "commonMistake": "Recording only the screenshot text.",
+          "guidance": "Describe the pair and direction and how it becomes binding.",
+          "followUp": "What happens if the quote expires before acceptance?"
+        }
+      },
+      {
+        "title": "Currency reference history",
+        "prompt": "How would you handle an ISO code withdrawn after an order was paid?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Keep historical codes readable. Apply the active catalog to new actions, and allow historical servicing where the provider contract permits.",
+          "reasoning": "Current reference data must not invalidate the audit history.",
+          "commonMistake": "Updating old entries to the replacement code without conversion.",
+          "guidance": "Specify effective dates and retention of the native unit.",
+          "followUp": "How will search show archived codes?"
+        }
+      },
+      {
+        "title": "Currency mismatch response",
+        "prompt": "A group of EGP purchases shows healthy amounts with EUR in provider records. What do you investigate?",
+        "type": "production_incident",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Stop affected automatic effects, compare route settings and native receipts, and determine the verified obligations before correction.",
+          "reasoning": "A mapping defect can charge the wrong unit even when digits match.",
+          "commonMistake": "Relabeling the records to EGP without provider evidence.",
+          "guidance": "Trace scope, time and adapter version.",
+          "followUp": "What if the wrong currency actually moved?"
+        }
+      },
+      {
+        "title": "Import contract",
+        "prompt": "A settlement file’s currency column contains blank for one row. How should ingestion behave?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Quarantine the row unless the documented format proves a single authoritative batch currency applies.",
+          "reasoning": "A missing unit can make a numerical match accidental.",
+          "commonMistake": "Defaulting to the application currency.",
+          "guidance": "Record provenance if batch metadata supplies the unit.",
+          "followUp": "Could a mixed-currency file use such a default?"
+        }
+      },
+      {
+        "title": "Independent currency roles",
+        "prompt": "Design the fields for an EGP order paid in USD under an agreed conversion and settled to the merchant in SAR.",
+        "type": "feature_design",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Store order, collection and settlement as separate money amounts linked by quote, movement and settlement references.",
+          "reasoning": "The three currencies serve different purposes and can have distinct timing.",
+          "commonMistake": "Keeping three codes beside one shared value.",
+          "guidance": "Explain reconciling each unit independently.",
+          "followUp": "How is a later refund linked?"
+        }
+      },
+      {
+        "title": "Versioned monetary data",
+        "prompt": "A regulator or standard changes a currency denomination. What architecture protects historical reports?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Record effective-dated reference versions and explicit migration or conversion events. Retain original values and replay under historical rules.",
+          "reasoning": "An in-place exponent or code change can reinterpret every prior amount.",
+          "commonMistake": "Reading the latest catalog for historical rendering.",
+          "guidance": "Describe processing during coexistence and cutover.",
+          "followUp": "Which tests prove prior statements reproduce?"
+        }
+      },
+      {
+        "title": "Cross-currency exposure",
+        "prompt": "A dashboard totals EGP 2,000 and USD 300 as 2,300. How should finance correct the report?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Show native balances and compute a separate reporting currency view using declared rates and an as-of basis.",
+          "reasoning": "Arithmetic on values with different units is invalid without conversion.",
+          "commonMistake": "Replacing all native amounts with report currency.",
+          "guidance": "Define rate source and rounding variance.",
+          "followUp": "How would you restate yesterday’s report?"
+        }
+      },
+      {
+        "title": "Code collision in partner data",
+        "prompt": "A partner sends a three-character proprietary code that also exists in ISO. What should the ingest service require?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Identify the partner code namespace and use a reviewed mapping before selecting an internal unit.",
+          "reasoning": "The same text can have different semantics in different contracts.",
+          "commonMistake": "Passing unknown partner values through as official currency codes.",
+          "guidance": "Track versions and distinguish unmapped events.",
+          "followUp": "How do you detect a mapping regression?"
+        }
+      },
+      {
+        "title": "Reconciliation across ledgers",
+        "prompt": "Two ledgers operate in different functional currencies. How would you prove their intercompany positions reconcile?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Match original currency obligations and event references. Explain translated differences using the applicable valuation basis.",
+          "reasoning": "Matching reporting totals alone can hide open items and rate differences.",
+          "commonMistake": "Netting unrelated lines at a current spot rate.",
+          "guidance": "Separate open principal from valuation effects.",
+          "followUp": "Which evidence is preserved per period?"
+        }
+      },
+      {
+        "title": "Currency rollout",
+        "prompt": "A new market launch needs a valid currency code. What else must engineering verify before enabling it?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Verify account eligibility, provider capabilities, unit scales, limits, disclosures and testing against the contracted product.",
+          "reasoning": "The currency code provides identity only.",
+          "commonMistake": "Equating a configuration entry with readiness to operate.",
+          "guidance": "Define safe behavior if the provider rejects the route.",
+          "followUp": "How can reconciliation remain disabled until validated?"
+        }
+      }
+    ]
+  },
+  {
+    "number": 14,
+    "objective": "Translate amounts between decimal major units and integer minor units at the correct scale.",
+    "definition": "The exponent is the number of decimal places used to express the standard minor unit in the major unit. EGP uses exponent 2, JPY uses 0 and KWD uses 3. An adapter can define a different wire scale and must convert explicitly.",
+    "sources": [
+      "iso4217",
+      "currency",
+      "phpint"
+    ],
+    "guide": {
+      "intro": "A test invoice accepts 12.30 EGP and a provider expects an integer. Sending 12 or 12300 would both change the requested amount. How should the adapter know what to send?",
+      "prerequisite": "Review Fiat Currency and Currency Codes. Amounts are synthetic EGP minor units unless stated otherwise.",
+      "points": [
+        "EGP 12.30 is 1,230 piastres. JPY 12 maps to 12 at scale zero. KWD 12.300 maps to 12,300 fils. The digits in the input do not themselves identify the unit.",
+        "Accept decimal amounts as strings when your API accepts major units. Validate syntax, sign, fraction length and bounds before moving the decimal point.",
+        "Padding a shorter fraction preserves value. Removing nonzero excess digits changes it. Reject excessive precision on an exact input API or apply an explicitly defined rounding boundary.",
+        "Use separate field names such as amount_minor or amount_decimal, and declare the currency. Rendering the value for Arabic or English readers is independent of parsing the API format."
+      ],
+      "flow": [
+        "Decimal input",
+        "Currency metadata",
+        "Canonical minor amount",
+        "Provider scale adapter",
+        "Receipt normalization"
+      ],
+      "advanced": {
+        "Adyen example": "Adyen documents two decimals for ISK on relevant APIs, while ISO 4217 lists ISK at zero decimals. For a supported 10 ISK transaction the appropriate two-decimal wire value is 1000. Check each integration’s documentation and invert the mapping on return.",
+        "Precision and product limits": "Standard minor units do not establish the smallest payment, payout or cash unit accepted by every rail. Validate operational limits independently from the exponent.",
+        "Range handling": "A digit string may parse correctly and exceed an integer bound. Compare normalized digits against the allowed maximum before casting. Store very large amounts as exact values and declare the JSON representation.",
+        "Tests": "Use scales zero, two and three, a value ending in zero, excessive fractional digits and a provider-specific wire conversion. Round-trip every admitted amount to its exact financial value."
+      },
+      "examples": [
+        {
+          "id": "main",
+          "label": "Pad and concatenate",
+          "purpose": "Normalize valid positive decimal strings for three currencies.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\nforeach ([['12.3',2],['12',0],['12.3',3]] as [$input,$scale]) {\n    [$whole,$fraction] = array_pad(explode('.',$input,2),2,'');\n    echo $whole.str_pad($fraction,$scale,'0').\"\\n\";\n}",
+          "expectedResult": "1230\n12\n12300",
+          "walkthrough": [
+            "Digits after the point are padded on the right.",
+            "At scale zero no extra digits are appended."
+          ],
+          "trap": "This snippet assumes inputs were validated and small."
+        },
+        {
+          "id": "failure",
+          "label": "Reject excess precision",
+          "purpose": "The EGP API here accepts at most two fractional digits.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\nforeach (['12.30','12.305','12,30'] as $input) {\n    echo preg_match('/^[0-9]+(?:\\.[0-9]{1,2})?$/D',$input) ? \"accept\\n\" : \"reject\\n\";\n}",
+          "expectedResult": "accept\nreject\nreject",
+          "walkthrough": [
+            "12.305 cannot be posted at scale two without a policy choice.",
+            "The locale-specific comma is outside the declared wire format."
+          ],
+          "trap": "Add digit count, zero and sign checks for the operation."
+        },
+        {
+          "id": "recovery",
+          "label": "Translate provider scale",
+          "purpose": "The ISK wire scale in this contract is two. Normalize responses to scale zero only when exact.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\nforeach ([1000,1001] as $wire) {\n    echo $wire % 100 === 0 ? intdiv($wire,100).\"\\n\" : \"review\\n\";\n}",
+          "expectedResult": "10\nreview",
+          "walkthrough": [
+            "Dividing 1,000 by 100 returns 10 exactly.",
+            "A residual 1 cannot be represented at internal scale zero."
+          ],
+          "trap": "Never drop the residual silently."
+        }
+      ],
+      "checks": [
+        {
+          "task": "How many minor units does the text 1.7 represent in KWD?",
+          "hint": "Pad to three decimal places.",
+          "answer": "1.700 KWD maps to 1,700 fils."
+        },
+        {
+          "task": "Convert 4.05 EGP to its integer wire amount under a scale-two contract.",
+          "code": "<?php\n[$whole,$fraction] = explode('.','4.05');\necho (int) $whole + (int) $fraction;",
+          "expected": "405",
+          "hint": "Multiply the major amount by 100 before adding the minor part.",
+          "solution": "<?php\n[$whole,$fraction] = explode('.','4.05');\necho (int) $whole * 100 + (int) $fraction;",
+          "answer": "Whole pounds and piastres must share a scale before addition."
+        }
+      ],
+      "ready": [
+        "Explain exponents 0, 2 and 3.",
+        "Validate over-precision.",
+        "Explain an adapter-specific scale."
+      ],
+      "related": [
+        [
+          "fintech-13",
+          "Fiat Currency and Currency Codes",
+          "Identify the monetary unit."
+        ],
+        [
+          "fintech-16",
+          "Integer-Based Money Representation",
+          "Protect integer arithmetic."
+        ],
+        [
+          "fintech-20",
+          "Currency Precision and Rounding Modes",
+          "Choose rounding boundaries."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "title": "Scale three",
+        "prompt": "A test request represents KWD 5.007. What is its integer amount at scale three?",
+        "type": "single_choice",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "5007 fils.",
+          "reasoning": "Five major units contain 5,000 minor units and the fraction adds seven.",
+          "commonMistake": "Reading 5.007 as 507.",
+          "guidance": "Show the scale factor.",
+          "followUp": "What would 5.07 map to?"
+        },
+        "options": [
+          [
+            "5007",
+            true,
+            "5 × 1000 plus 7 gives 5007."
+          ],
+          [
+            "507",
+            false,
+            "The fraction has three positions."
+          ],
+          [
+            "500",
+            false,
+            "Two-place scaling does not apply to this fixture."
+          ]
+        ]
+      },
+      {
+        "title": "JPY decimal",
+        "prompt": "What should a whole-yen-only input API do with the string 19.25 JPY?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Reject it under the stated contract.",
+          "reasoning": "There is no exact representation at scale zero.",
+          "commonMistake": "Silently dropping .25.",
+          "guidance": "Explain the required product decision if fractions are accepted elsewhere.",
+          "followUp": "Could a rate calculation still have fractions internally?"
+        }
+      },
+      {
+        "title": "Trailing zeros",
+        "prompt": "Do 2.4 and 2.40 EGP represent equal value for a scale-two contract?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Yes. Both normalize to 240 piastres.",
+          "reasoning": "Right padding preserves the value.",
+          "commonMistake": "Padding the fraction on the left.",
+          "guidance": "Compute both minor amounts.",
+          "followUp": "What should happen to 2.401?"
+        }
+      },
+      {
+        "title": "Preserve fraction width",
+        "prompt": "Fix conversion of the validated decimal string 2.70 EGP.",
+        "type": "artifact_analysis",
+        "difficulty": "Junior",
+        "details": {
+          "artifact": {
+            "language": "php",
+            "kind": "php-practice",
+            "content": "<?php\n$parts = explode('.','2.70');\necho (int) $parts[0] * 100;",
+            "expected": "270"
+          }
+        },
+        "answer": {
+          "direct": "Keep the fraction at the required width and combine it with the scaled whole part.",
+          "reasoning": "Casting just the major part drops 70 piastres.",
+          "commonMistake": "Treating a cast as a unit conversion.",
+          "guidance": "Return 270 in the fixture.",
+          "followUp": "How do you handle 2.7 without changing value?",
+          "code": "<?php\n$parts = explode('.','2.70');\necho (int) $parts[0] * 100 + (int) $parts[1];"
+        }
+      },
+      {
+        "title": "Explicit wire unit",
+        "prompt": "A field called amount receives 500. Can the consumer assume that means 500 piastres?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Only if the contract defines the field in EGP minor units.",
+          "reasoning": "A quantity needs both a scale and currency.",
+          "commonMistake": "Guessing units from an integer-looking input.",
+          "guidance": "Propose a field name and validation rule.",
+          "followUp": "How do you migrate an ambiguous API?"
+        }
+      },
+      {
+        "title": "Provider scale override",
+        "prompt": "An Adyen API uses two wire decimals for ISK. What should an adapter send for ten internally stored whole ISK?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Send 1000 under that specific contract.",
+          "reasoning": "The conversion maps ten whole units to wire units at scale two.",
+          "commonMistake": "Sending internal units unchanged for every provider.",
+          "guidance": "State that only the adapter scales wire values.",
+          "followUp": "How do you normalize the response?"
+        }
+      },
+      {
+        "title": "Sub-minor residual",
+        "prompt": "An ISK adapter receives wire value 1001 under scale two while the canonical amount scale is zero. What should it do?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Treat the residual as an exception or apply a documented policy with evidence.",
+          "reasoning": "Removing a nonzero fraction changes the value.",
+          "commonMistake": "Using integer division and treating the result as exact.",
+          "guidance": "Quantify the fraction and retain the raw value.",
+          "followUp": "Could the provider report such an amount on an adjustment?"
+        }
+      },
+      {
+        "title": "Unexpected magnitude",
+        "prompt": "Payout totals look exactly 100 times greater after switching adapters. How do you contain it?",
+        "type": "production_incident",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Stop affected submissions, trace outgoing raw and normalized amounts, and inspect each provider acknowledgment before corrective work.",
+          "reasoning": "A scale conversion was likely applied at the wrong boundary.",
+          "commonMistake": "Reversing every local amount before confirming external effects.",
+          "guidance": "Define cohorts and reconcile actual cash separately.",
+          "followUp": "Which invariants can detect the divergence earlier?"
+        }
+      },
+      {
+        "title": "Localization boundary",
+        "prompt": "How should a Cairo-facing form accept locale separators while keeping API parsing unambiguous?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Parse the declared locale at the UI boundary with explicit validation and send a canonical decimal string or a defined minor integer.",
+          "reasoning": "Locale conventions are presentation inputs, while wire formats should have one meaning.",
+          "commonMistake": "Replacing every comma with a dot regardless of grouping.",
+          "guidance": "Reject ambiguous separators and retain the normalized amount.",
+          "followUp": "How should Arabic digits be handled?"
+        }
+      },
+      {
+        "title": "Round-trip test",
+        "prompt": "Design a test for conversion from a scale-two string to minor units and back.",
+        "type": "feature_design",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Validate the input, normalize, render to canonical two-place form and compare canonical value and currency.",
+          "reasoning": "8.5 and 8.50 have different input text but the same value.",
+          "commonMistake": "Comparing unnormalized display strings.",
+          "guidance": "Cover trailing zeros and scale zero as well.",
+          "followUp": "How do you test negative adjustments?"
+        }
+      },
+      {
+        "title": "Fixed minor and cash units",
+        "prompt": "When may 1 minor unit be valid for the ledger and unacceptable for a cash operation?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "An operation can impose a denomination increment or product minimum above the standard minor unit.",
+          "reasoning": "The exponent defines representation. Operational limits govern action.",
+          "commonMistake": "Changing the currency exponent to encode an agent policy.",
+          "guidance": "State both checks and their ownership.",
+          "followUp": "How do electronic adjustments fit?"
+        }
+      },
+      {
+        "title": "Backward-compatible scale",
+        "prompt": "An API used a decimal string and wants a minor-unit integer. How do you avoid misinterpreting clients during migration?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Version the contract or introduce an explicit field with conflict handling and measure client adoption.",
+          "reasoning": "Accepting both semantics in one untyped field gives identical values different meanings.",
+          "commonMistake": "Treating all integers as minor and all floats as major.",
+          "guidance": "Define a migration path without implicit scale guessing.",
+          "followUp": "How would you support retained old receipts?"
+        }
+      },
+      {
+        "title": "Redenomination support",
+        "prompt": "A currency changes unit through a legal conversion. How should historical amounts be compared over the boundary?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Keep original unit versions and represent authorized conversion using an exact rate and time.",
+          "reasoning": "An exponent change alone may not express the legal relation between old and new units.",
+          "commonMistake": "Reinterpreting old integer balances with current metadata.",
+          "guidance": "Separate display history, conversion and audit evidence.",
+          "followUp": "What risks come from partially migrated reports?"
+        }
+      },
+      {
+        "title": "Decimal ingestion limit",
+        "prompt": "A bulk file has very long unsigned decimal text. How do you validate it before integer conversion?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Validate syntax and scale, strip harmless leading zeros, compare the normalized coefficient against the domain bound as text, then convert.",
+          "reasoning": "Casting first can round, truncate or overflow.",
+          "commonMistake": "Accepting everything matched by a decimal regular expression.",
+          "guidance": "Document and test maximum admitted values.",
+          "followUp": "Which field limits reduce unnecessary processing?"
+        }
+      },
+      {
+        "title": "Mixed discrepancies",
+        "prompt": "One provider has scale mismatches, and another has legitimate fee residuals. How do you distinguish them?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Use contract-aware normalization and compare amount, currency and identities before applying a documented reconciliation rule.",
+          "reasoning": "Unit normalization precedes tolerance decisions.",
+          "commonMistake": "Widening a variance threshold until mismatched values pass.",
+          "guidance": "Record variance reason and adapter scope.",
+          "followUp": "What alerts show sudden conversion drift?"
+        }
+      }
+    ]
+  },
+  {
+    "number": 15,
+    "objective": "Trace a binary floating-point error through fee, equality and conversion checks.",
+    "definition": "A binary floating-point number has a finite number of significant bits. Fractions such as one tenth have no finite binary representation, so their stored value is approximate. Arithmetic can round at each operation. Financial amounts require a representation and rounding policy that reproduce the intended decimal result.",
+    "sources": [
+      "phpfloat",
+      "phpint"
+    ],
+    "guide": {
+      "intro": "Two components calculate 0.30 EGP from identical business inputs. One adds 0.10 and 0.20, and the other loads the amount from an invoice. Why can a strict amount check reject the payment?",
+      "prerequisite": "Review Major and Minor Currency Units. Amounts are synthetic EGP minor units unless stated otherwise.",
+      "points": [
+        "In base two, a fraction is finite only when its reduced denominator is a power of two. One quarter qualifies. One tenth does not.",
+        "PHP typically uses IEEE 754 binary64 for floats. The spacing between representable values grows with magnitude, so a small adjustment can disappear at large values.",
+        "Formatting can print 0.30 for a nearby stored result. Converting the printed or stored number later cannot reliably reconstruct the amount originally intended.",
+        "Use checked integer minor units for ordinary exact amounts, or exact decimal arithmetic with explicit scales and rounding. Float-based tolerance may be suitable for estimates with a declared error budget."
+      ],
+      "flow": [
+        "Decimal input",
+        "Representation choice",
+        "Intermediate calculation",
+        "Rounding boundary",
+        "Exact comparison"
+      ],
+      "advanced": {
+        "Boundaries that lose precision": "Watch for JSON number parsing, casts in Laravel resources, SQL approximate columns, and spreadsheet imports. Pass exact decimal strings or bounded integer values under a documented schema.",
+        "Evidence versus matching policy": "Reconciliation may allow a documented variance for specific fee sources. Record the measured residual, policy version and decision. A tolerance must not erase differences when checking that a payment matches an order.",
+        "Alternatives": "Formatting for display can use locale rules separately from money storage. For a fee that yields fractions of a piastre use integer ratios or decimal arithmetic until the specified rounding boundary.",
+        "Tests": "Exercise decimal tenths, integer range boundaries and values near a fee rounding threshold. Verify throughout the serialization path, including a JavaScript consumer."
+      },
+      "examples": [
+        {
+          "id": "main",
+          "label": "Equality error",
+          "purpose": "Compare literal 0.30 against two independently calculated amounts.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\necho (int) ((0.1 + 0.2) === 0.3), \"\\n\";\necho (int) ((10 + 20) === 30);",
+          "expectedResult": "0\n1",
+          "walkthrough": [
+            "Approximate binary values round at addition.",
+            "The same operation in piastres gives the exact integer total."
+          ],
+          "trap": "For this use both sides must also be EGP."
+        },
+        {
+          "id": "failure",
+          "label": "Lost increment",
+          "purpose": "Demonstrate an important exact-integer boundary under binary64.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$large = 9007199254740992.0;\necho $large + 1.0 === $large ? 'increment lost' : 'increment kept';",
+          "expectedResult": "increment lost",
+          "walkthrough": [
+            "At 2 to the power of 53 the next right-hand representable value is two units away.",
+            "A one-unit increase rounds back to the starting value here."
+          ],
+          "trap": "A large exact integer may still be lost if a client parses it as a number."
+        },
+        {
+          "id": "recovery",
+          "label": "Cast truncation",
+          "purpose": "Use a value whose binary rounding is visible after multiplying by 100.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\necho (int) (0.29 * 100), \"\\n\";\n[$whole,$fraction] = explode('.','0.29');\necho (int) $whole * 100 + (int) $fraction;",
+          "expectedResult": "28\n29",
+          "walkthrough": [
+            "The approximate product lies just below 29 on typical binary64.",
+            "The checked decimal-string path preserves the intended 29 piastres."
+          ],
+          "trap": "Using round before casting may mask particular cases but cannot restore precision already lost."
+        }
+      ],
+      "checks": [
+        {
+          "task": "A report displays two amounts as 0.30. Must they compare equal as floats?",
+          "hint": "Distinguish rendering and stored values.",
+          "answer": "No. Formatting rounds the displayed text. Compare exact canonical amounts with their units."
+        },
+        {
+          "task": "Sum a ten-piastre and a twenty-piastre credit using exact arithmetic.",
+          "code": "<?php\necho (int) ((0.1 + 0.2) === 0.3);",
+          "expected": "1",
+          "hint": "Perform the sum in minor units.",
+          "solution": "<?php\necho (int) ((10 + 20) === 30);",
+          "answer": "Small integer addition represents the intended exact total."
+        }
+      ],
+      "ready": [
+        "Explain why a fraction can repeat in binary.",
+        "Locate precision losses at API boundaries.",
+        "Replace approximate amount arithmetic."
+      ],
+      "related": [
+        [
+          "fintech-14",
+          "Major and Minor Currency Units",
+          "Normalize inputs."
+        ],
+        [
+          "fintech-16",
+          "Integer-Based Money Representation",
+          "Keep checked integer amounts."
+        ],
+        [
+          "fintech-17",
+          "Fixed-Point Decimal Arithmetic",
+          "Handle exact fractional intermediates."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "title": "Binary fractions",
+        "prompt": "Which listed decimal has an exact finite binary expansion?",
+        "type": "single_choice",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "0.25.",
+          "reasoning": "One quarter has a power of two denominator.",
+          "commonMistake": "Interpreting decimal length as proof of binary precision.",
+          "guidance": "Reduce the fraction and inspect the denominator.",
+          "followUp": "How does 0.125 compare?"
+        },
+        "options": [
+          [
+            "0.10",
+            false,
+            "One tenth has a factor of five in the denominator."
+          ],
+          [
+            "0.25",
+            true,
+            "A quarter is exactly representable."
+          ],
+          [
+            "0.29",
+            false,
+            "Its reduced denominator includes a factor other than two."
+          ]
+        ]
+      },
+      {
+        "title": "Displayed precision",
+        "prompt": "PHP displays a result of 0.30. Can the stored value still differ from literal 0.3?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Yes. Formatting rounds the display independently from storage.",
+          "reasoning": "The textual rendering can conceal a small representation difference.",
+          "commonMistake": "Treating formatted output as a proof of equality.",
+          "guidance": "Explain the difference without rounding the comparison.",
+          "followUp": "Where do you compare canonical money?"
+        }
+      },
+      {
+        "title": "Minor-unit casting",
+        "prompt": "Why can casting 0.29 times 100 to int produce 28 on binary64 PHP?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "The product can lie just below 29 and the cast truncates.",
+          "reasoning": "Binary approximation plus truncation changes the integer.",
+          "commonMistake": "Assuming type casts round to the nearest unit.",
+          "guidance": "Show a decimal-string path.",
+          "followUp": "What if the input came from JSON already parsed as a float?"
+        }
+      },
+      {
+        "title": "Integer addition",
+        "prompt": "Repair the recurring fee sum. Ten fees of 0.10 EGP are a total of 100 piastres.",
+        "type": "artifact_analysis",
+        "difficulty": "Junior",
+        "details": {
+          "artifact": {
+            "language": "php",
+            "kind": "php-practice",
+            "content": "<?php\n$total = 0.0;\nfor ($i = 0; $i < 10; $i++) {\n    $total += 0.1;\n}\necho $total === 1.0 ? 'exact' : 'different';",
+            "expected": "exact"
+          }
+        },
+        "answer": {
+          "direct": "Use minor-unit integers and check supported range.",
+          "reasoning": "A number parsed as binary64 loses the increment at this magnitude.",
+          "commonMistake": "Declaring the displayed decimal exact.",
+          "guidance": "Return exact for the ten-fee batch.",
+          "followUp": "Which boundary tests do you need before adding arbitrary amounts?",
+          "code": "<?php\n$total = 0;\nfor ($i = 0; $i < 10; $i++) {\n    $total += 10;\n}\necho $total === 100 ? 'exact' : 'different';"
+        }
+      },
+      {
+        "title": "Errors and types",
+        "prompt": "What does FLOAT change when replacing an exact DECIMAL column?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "It uses approximate representation and may lose precision at read, write or arithmetic boundaries.",
+          "reasoning": "More displayed digits do not establish exactness.",
+          "commonMistake": "Assuming DOUBLE cures decimal precision in all amounts.",
+          "guidance": "State how to preserve existing exact values.",
+          "followUp": "What happens to historical comparisons?"
+        }
+      },
+      {
+        "title": "Precision loss in ETL",
+        "prompt": "A decimal amount moved through a CSV importer and now differs by a piastre. Where do you inspect first?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Trace the raw text and each parse, multiplication, cast and rounding step.",
+          "reasoning": "The first conversion to approximate types can cause a downstream difference.",
+          "commonMistake": "Adding arbitrary precision only at the final write.",
+          "guidance": "Reproduce from the preserved value.",
+          "followUp": "How would you quantify all affected rows?"
+        }
+      },
+      {
+        "title": "JSON boundary",
+        "prompt": "Why can an amount be exact in PHP and approximate after a JavaScript client receives it?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "A JSON numeric literal may be parsed as a binary64 Number with a smaller safe integer range.",
+          "reasoning": "The serialized digits can be valid yet the receiver cannot distinguish adjacent large integers.",
+          "commonMistake": "Assuming integer types travel through JSON unchanged.",
+          "guidance": "Propose an agreed digit-string representation and range validation.",
+          "followUp": "How do you display it without converting to Number?"
+        }
+      },
+      {
+        "title": "Drifting totals",
+        "prompt": "A monthly report sums many tiny floating-point fees and differs from settlement. How should the team proceed?",
+        "type": "production_incident",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Recompute from exact source amounts under the correct fee and rounding policy. Compare results by line and batch.",
+          "reasoning": "Repeated rounding and mismatched boundaries can both contribute.",
+          "commonMistake": "Adding an arbitrary epsilon to close the batch.",
+          "guidance": "Separate representation errors from business rounding differences.",
+          "followUp": "What if raw amounts are unavailable?"
+        }
+      },
+      {
+        "title": "Estimated chart",
+        "prompt": "Can an approximate value be used for a learning dashboard forecast?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Yes, if accuracy is appropriate to the forecast, units and uncertainty are labeled, and it is outside posting decisions.",
+          "reasoning": "Not every numerical display needs exact settlement math.",
+          "commonMistake": "Feeding the forecast back into the ledger.",
+          "guidance": "Explain which data path owns final cash amounts.",
+          "followUp": "How would you monitor error in the estimate?"
+        }
+      },
+      {
+        "title": "Tolerance decisions",
+        "prompt": "How would you permit a contractual one-piastre fee discrepancy without masking a payment mismatch?",
+        "type": "feature_design",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Use exact difference calculation first. Permit the defined discrepancy only for the specified reconciliation rule and record the result.",
+          "reasoning": "A tolerance policy has a limited scope and business justification.",
+          "commonMistake": "Applying epsilon equality to all order and receipt comparisons.",
+          "guidance": "Describe machine and audit outputs.",
+          "followUp": "What changes if the variance is systematic?"
+        }
+      },
+      {
+        "title": "Migration of floats",
+        "prompt": "Can converting historical FLOAT to DECIMAL restore all original values?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "No. Previous rounding may have destroyed information. Validate against original records and resolve uncertain amounts explicitly.",
+          "reasoning": "Exact storage preserves received values but cannot reconstruct lost evidence.",
+          "commonMistake": "Trusting conversion precision alone.",
+          "guidance": "Outline a migration with source reconciliation.",
+          "followUp": "What if some sources disagree?"
+        }
+      },
+      {
+        "title": "Inconsistent services",
+        "prompt": "Two services disagree by a piastre on identical-rate fees. One uses binary arithmetic. What do you check before changing results?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Compare exact inputs, the scale and rounding boundary, then evaluate each implementation under the agreed contract.",
+          "reasoning": "Representation and business rule differences can coexist.",
+          "commonMistake": "Choosing whichever code serves more requests.",
+          "guidance": "Scope affected amounts and regression tests.",
+          "followUp": "How do you replay charges decided by older versions?"
+        }
+      },
+      {
+        "title": "Large-balance correctness",
+        "prompt": "A report shows 9,007,199,254,740,992 before and after a one-unit increase. Where should a team look?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Locate any binary64 conversion between ledger coefficient and displayed number.",
+          "reasoning": "A value at this boundary can round back when one is added.",
+          "commonMistake": "Concluding the ledger missed a posting based on the chart alone.",
+          "guidance": "Inspect raw decimal and storage representations.",
+          "followUp": "How would you represent it in an API?"
+        }
+      },
+      {
+        "title": "Rounding decisions",
+        "prompt": "Does choosing a better float summation algorithm solve fees requiring exact decimal rounding?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "It can improve approximate totals but cannot guarantee exact decimal semantics. Use an exact representation at the decision boundary.",
+          "reasoning": "Precision improvements do not define how to handle contractual ties.",
+          "commonMistake": "Using a more accurate float as proof that every result is exact.",
+          "guidance": "Compare two legitimate uses of the algorithms.",
+          "followUp": "Which regression cases expose a wrong tie?"
+        }
+      },
+      {
+        "title": "Cross-platform verification",
+        "prompt": "What test suite should accompany moving money arithmetic from PHP to a second runtime?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Use language-neutral golden cases with exact units, tie and range examples, and versioned rounding rules. Compare normalized outputs.",
+          "reasoning": "Runtime casts, numeric limits and default modes can differ.",
+          "commonMistake": "Checking that both languages render two decimal places.",
+          "guidance": "Require the same contract and response semantics.",
+          "followUp": "How do you handle independent releases?"
+        }
+      }
+    ]
+  },
+  {
+    "number": 16,
+    "objective": "Store checked integer minor units with a currency and protect arithmetic at range boundaries.",
+    "definition": "An integer-money representation uses a signed count of an agreed minor unit and a currency identifier. It provides exact arithmetic when operands share a unit and the inputs, intermediates and result fit the chosen range. The representation does not itself enforce legal amounts or sufficient funds.",
+    "sources": [
+      "phpint",
+      "mariadbbig",
+      "laravel"
+    ],
+    "guide": {
+      "intro": "A ledger credits 123 piastres then 277 piastres. The sum is easy. What must the same code do when one amount is near the runtime’s integer limit?",
+      "prerequisite": "Review Why Floating-Point Numbers Are Dangerous for Money. Amounts are synthetic EGP minor units unless stated otherwise.",
+      "points": [
+        "Store amount and currency together. Define which types allow negatives. A signed journal delta and a positive withdrawal request have distinct constraints.",
+        "Check bounds before addition, subtraction and multiplication. PHP can promote an out-of-range integer operation to a float. The wrong result may look numeric and still lose value.",
+        "Use integer division and remainder for bounded integer calculations. PHP `/` can produce a float. Distributed allocation requires an explicit rule for remaining units.",
+        "A database BIGINT can store large bounded values, but language runtimes and JSON consumers can have different limits. Agree a wire schema and add boundary round-trip tests."
+      ],
+      "flow": [
+        "Validate input",
+        "Bind currency",
+        "Check business and numeric range",
+        "Apply integer operation",
+        "Persist signed result"
+      ],
+      "advanced": {
+        "Operation limits": "Choose realistic bounds by product and currency. They simplify arithmetic and prevent extreme intermediates. For unbounded amounts use a suitable arbitrary-precision integer or decimal library. Reject before persistence.",
+        "Concurrency": "Run balance changes in a transaction and protect the spend condition. An exact subtraction in a request-local variable cannot stop two requests approving the same funds.",
+        "Fee multiplication": "An intermediate amount times a rate numerator can exceed the range even when the eventual divided result fits. Check each operation or use exact wide arithmetic for the calculation.",
+        "Property tests": "Use zero, same and different currencies, upper and lower bounds and a reversal. Verify allocation shares sum to the original and never cross the intended sign boundary."
+      },
+      "examples": [
+        {
+          "id": "main",
+          "label": "Add exact amounts",
+          "purpose": "Sum two small EGP entries after confirming the currency matches.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$a = ['EGP',123];\n$b = ['EGP',277];\necho $a[0] === $b[0] ? ($a[1]+$b[1]).' '.$a[0] : 'mismatch';",
+          "expectedResult": "400 EGP",
+          "walkthrough": [
+            "Both entries count the same minor unit.",
+            "No decimal operation occurs."
+          ],
+          "trap": "This fixture deliberately stays far from the range limit."
+        },
+        {
+          "id": "failure",
+          "label": "Reject an overflowing credit",
+          "purpose": "Compare against the largest safe starting balance before adding.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$credit = 25;\nforeach ([PHP_INT_MAX-25,PHP_INT_MAX-24] as $balance) {\n    echo $balance > PHP_INT_MAX-$credit ? \"reject\\n\" : \"exact\\n\";\n}",
+          "expectedResult": "exact\nreject",
+          "walkthrough": [
+            "The first reaches the limit.",
+            "The second would cross it, so the addition must be rejected or delegated to wider exact arithmetic."
+          ],
+          "trap": "For negative operands use a lower-bound check too."
+        },
+        {
+          "id": "recovery",
+          "label": "Allocate a remainder",
+          "purpose": "Split ten piastres among three recipients in stable priority order.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$base = intdiv(10,3);\n$remainder = 10 % 3;\nfor ($i=0; $i<3; $i++) echo $base + (int) ($i < $remainder);",
+          "expectedResult": "433",
+          "walkthrough": [
+            "Each recipient gets three initially.",
+            "One extra goes to the first recipient under the fixture policy."
+          ],
+          "trap": "Choose and document fair stable priority for the product."
+        }
+      ],
+      "checks": [
+        {
+          "task": "Can exact integer updates alone prevent a double withdrawal?",
+          "hint": "Which requests can read the same balance?",
+          "answer": "No. Enforce available funds and apply the debit within the same protected database operation."
+        },
+        {
+          "task": "Reject the overflowing sum before doing the arithmetic.",
+          "code": "<?php\n$balance = PHP_INT_MAX;\n$credit = 1;\necho $balance + $credit > 0 ? 'accept' : 'reject';",
+          "expected": "reject",
+          "hint": "Subtract the positive credit from the safe upper bound first.",
+          "solution": "<?php\n$balance = PHP_INT_MAX;\n$credit = 1;\necho $balance > PHP_INT_MAX - $credit ? 'reject' : 'accept';",
+          "answer": "Checking after addition is too late."
+        }
+      ],
+      "ready": [
+        "Use a signed count with its currency.",
+        "Check arithmetic range first.",
+        "State why exact arithmetic cannot replace concurrency control."
+      ],
+      "related": [
+        [
+          "fintech-14",
+          "Major and Minor Currency Units",
+          "Select the minor unit."
+        ],
+        [
+          "fintech-17",
+          "Fixed-Point Decimal Arithmetic",
+          "Model fractions of a posting unit."
+        ],
+        [
+          "fintech-27",
+          "Overflow, Negative Amounts, and Currency Mismatches",
+          "Review overflow and sign checks."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "title": "Shared units",
+        "prompt": "Can a checked integer EGP balance be increased directly using the coefficient from a SAR entry?",
+        "type": "single_choice",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "No. Native addition requires the same currency and scale.",
+          "reasoning": "The coefficients count different units.",
+          "commonMistake": "Comparing only the PHP types.",
+          "guidance": "Describe how a verified conversion could produce an EGP entry.",
+          "followUp": "What rate and time should be captured?"
+        },
+        "options": [
+          [
+            "Yes if both are ints",
+            false,
+            "The types do not identify the currency."
+          ],
+          [
+            "Only after a verified conversion to supported EGP units",
+            true,
+            "Direct addition needs a shared unit."
+          ],
+          [
+            "Yes if both exponents are two",
+            false,
+            "Equal exponent only gives shared scale, not currency."
+          ]
+        ]
+      },
+      {
+        "title": "Signed deltas",
+        "prompt": "Why might a journal allow negative amounts while a debit request rejects them?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Journal signs represent effects while the request quantity is validated as positive and direction is separate.",
+          "reasoning": "The meaning of negative depends on the domain type.",
+          "commonMistake": "Changing a negative withdrawal into a positive deposit by accident.",
+          "guidance": "Show the sign contract for each record.",
+          "followUp": "How is a correction authorized?"
+        }
+      },
+      {
+        "title": "Conserved allocation",
+        "prompt": "Eleven piastres are distributed as four to each of the first two recipients. What must the third receive for exact conservation?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Three piastres.",
+          "reasoning": "The total shares must add to eleven.",
+          "commonMistake": "Calculating identical rounded shares and ignoring residuals.",
+          "guidance": "Calculate the total and residual.",
+          "followUp": "How is recipient priority chosen fairly?"
+        }
+      },
+      {
+        "title": "Check before multiply",
+        "prompt": "Fix the positive integer multiplication check when the amount exceeds the safe limit for rate numerator 9.",
+        "type": "artifact_analysis",
+        "difficulty": "Junior",
+        "details": {
+          "artifact": {
+            "language": "php",
+            "kind": "php-practice",
+            "content": "<?php\n$amount = intdiv(PHP_INT_MAX,9) + 1;\necho $amount > 0 ? 'accept' : 'reject';",
+            "expected": "reject"
+          }
+        },
+        "answer": {
+          "direct": "Compare the amount to intdiv of the maximum by the positive numerator before multiplying.",
+          "reasoning": "The intermediate can overflow before a later division.",
+          "commonMistake": "Comparing only the final fee estimate.",
+          "guidance": "Classify the fixture as rejected.",
+          "followUp": "How would you handle a zero numerator?",
+          "code": "<?php\n$amount = intdiv(PHP_INT_MAX,9) + 1;\necho $amount <= intdiv(PHP_INT_MAX,9) ? 'accept' : 'reject';"
+        }
+      },
+      {
+        "title": "Native field definition",
+        "prompt": "What fields make 72 financially meaningful in an integer-money schema?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "The currency, coefficient and the agreed definition of the unit or scale.",
+          "reasoning": "The integer alone has no named denomination.",
+          "commonMistake": "Using current localization settings to infer the value.",
+          "guidance": "Identify required persisted metadata or version.",
+          "followUp": "Could currency metadata change over time?"
+        }
+      },
+      {
+        "title": "Atomic updates",
+        "prompt": "Why wrap an integer transfer in a database transaction if arithmetic is exact?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Debit and credit must commit together, with an enforced sufficient-funds condition.",
+          "reasoning": "Exactness of each expression does not make separate writes atomic.",
+          "commonMistake": "Only checking balance in PHP before either write.",
+          "guidance": "Name the two invariants.",
+          "followUp": "Which isolation or locking guarantees would you test?"
+        }
+      },
+      {
+        "title": "Wire interoperability",
+        "prompt": "An amount greater than JavaScript’s safe integer range fits into a 64-bit signed column. How should it travel to the client?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Use an exact decimal digit string under a documented schema and parse it with suitable exact arithmetic.",
+          "reasoning": "A standard Number consumer may round it.",
+          "commonMistake": "Assuming a valid JSON integer is safe everywhere.",
+          "guidance": "Show end-to-end validation and canonical serialization.",
+          "followUp": "What about clients with a stricter product limit?"
+        }
+      },
+      {
+        "title": "Overflow incident",
+        "prompt": "A ledger job produced unexpectedly large scientific notation in an amount column before failing. What do you inspect?",
+        "type": "production_incident",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Inspect type coercions, operands and intermediate arithmetic. Reconcile actual committed effects before resuming.",
+          "reasoning": "An out-of-range operation may have become an approximate float.",
+          "commonMistake": "Changing the column to floating point to accept the result.",
+          "guidance": "Preserve raw inputs and estimate exposure per operation.",
+          "followUp": "Which test reproduces the overflow boundary?"
+        }
+      },
+      {
+        "title": "Signed lower bound",
+        "prompt": "Why can negating the smallest runtime integer overflow even when it is stored exactly?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "The signed range can include one more negative value than positive values.",
+          "reasoning": "There may be no representable positive counterpart.",
+          "commonMistake": "Calling abs to check bounds indiscriminately.",
+          "guidance": "Explain how to validate before negation.",
+          "followUp": "Should the product allow that extreme value?"
+        }
+      },
+      {
+        "title": "Checked fee arithmetic",
+        "prompt": "Design a way to compute a fractional fee from bounded integer money.",
+        "type": "feature_design",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Calculate with a positive denominator and checked intermediates, then apply the agreed rounding to quotient and remainder.",
+          "reasoning": "The final fee may fit while the numerator multiplication does not.",
+          "commonMistake": "Using binary division and an implicit cast.",
+          "guidance": "State sign semantics and the multiplication bound.",
+          "followUp": "How do you handle half-even ties?"
+        }
+      },
+      {
+        "title": "Range architecture",
+        "prompt": "Should every system use the database’s maximum representable amount as its product limit?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Choose limits based on contractual and business needs, runtime range and calculation headroom.",
+          "reasoning": "The storage type’s range is broader than most valid operations.",
+          "commonMistake": "Accepting all storage values as valid withdrawals.",
+          "guidance": "Explain independent limits, scaling and monitoring.",
+          "followUp": "When would arbitrary precision be needed?"
+        }
+      },
+      {
+        "title": "Race with reversal",
+        "prompt": "A credit reversal competes with a withdrawal that depends on the credit. How do you preserve correctness?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Protect both decisions per account under a consistent policy and define what to do with authorized deficit or pending status.",
+          "reasoning": "Ordering affects available funds and obligations.",
+          "commonMistake": "Assuming exact subtraction resolves the concurrency race.",
+          "guidance": "Make action outcomes auditable.",
+          "followUp": "Which test illustrates the dangerous interleaving?"
+        }
+      },
+      {
+        "title": "Drift after client change",
+        "prompt": "Only high balances diverge after a new API consumer launches. What diagnostic comparison helps?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Compare stored exact coefficients, raw wire values and consumer-parsed representations across the observed boundary.",
+          "reasoning": "A client type limit can affect only upper magnitude ranges.",
+          "commonMistake": "Repairing database rows based on UI text.",
+          "guidance": "Identify first precision loss and verify ledger state.",
+          "followUp": "What rollout guard can catch the issue?"
+        }
+      },
+      {
+        "title": "Distributed allocation",
+        "prompt": "Two services each allocate a payout and choose different recipients for the remainder. How do you remove ambiguity?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Centralize the allocation decision or share a versioned deterministic policy and use stable recipient keys.",
+          "reasoning": "Conservation alone permits different per-recipient amounts.",
+          "commonMistake": "Sorting by map iteration order.",
+          "guidance": "Include tie cases and audit record of the allocation.",
+          "followUp": "What if a recipient is ineligible after approval?"
+        }
+      },
+      {
+        "title": "Replayable calculations",
+        "prompt": "How do you change integer limits without making old operations impossible to reproduce?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Keep the applied operation policy and input facts. Use new limits for new decisions under defined effective dates.",
+          "reasoning": "Past accepted balances can exceed newly imposed business limits.",
+          "commonMistake": "Revalidating all history against today’s rules during replay.",
+          "guidance": "Differentiate reconstructing history and approving new operations.",
+          "followUp": "How are follow-on adjustments evaluated?"
+        }
+      }
+    ]
+  },
+  {
+    "number": 17,
+    "objective": "Use fixed-point arithmetic for decimal rates and quantize only at the required posting boundary.",
+    "definition": "A fixed-point representation stores a coefficient and agrees on a scale. Coefficient 1005 at scale 3 represents 1.005. Rescaling requires a deliberate rounding or rejection rule when nonzero digits would be discarded.",
+    "sources": [
+      "mariadbdecimal",
+      "mysqlfixed",
+      "bcmath"
+    ],
+    "guide": {
+      "intro": "A rate produces a service fee of 1.005 EGP. The ledger supports two decimal places. Which conditions make the booked amount 1.00 or 1.01?",
+      "prerequisite": "Review Integer-Based Money Representation. Amounts are synthetic EGP minor units unless stated otherwise.",
+      "points": [
+        "Choose scales for each quantity. A rate, estimated fee and booked amount may all need different scales. The currency exponent sets the ordinary posting unit, not the precision of an intermediate rate.",
+        "To add quantities, express them at the same scale. To multiply scaled coefficients, multiply the integers and add the scales. Division may require bounded precision and a rule for the residual.",
+        "Quantize at the contractual boundary. Half-up at two decimals maps positive 1.005 to 1.01. Half-even maps it to 1.00 because the retained hundredths digit is even.",
+        "Persist inputs and the rounding policy version. A decimal database column defines precision and scale, but silent reliance on its implicit rounding can disagree with your contract."
+      ],
+      "flow": [
+        "Exact decimal inputs",
+        "Align or combine scales",
+        "Wide intermediate",
+        "Apply rounding rule",
+        "Post canonical amount"
+      ],
+      "advanced": {
+        "Coefficient range": "Scale alignment and multiplication may overflow a machine integer. Use checked bounded operands or an exact decimal library. String inputs avoid passing a rounded float into the library.",
+        "Accounting boundary": "Some contracts round each charge. Others round the cycle total. Two fees of 0.005 can produce 0.02 when rounded individually or 0.01 in aggregate under half-up rounding. Record which rule produced the settlement amounts.",
+        "Runtime trade-off": "MariaDB DECIMAL stores exact fixed-point values in its declared domain. In PHP BCMath can handle exact decimal strings, but its operation scale is not a substitute for explicit financial rounding. Use the correct rounding API if it is available in your runtime.",
+        "Tests": "Cover ties, negative adjustments, scale changes, mixed inputs and replay across a policy update. Reconcile posted integer totals to the decimal computation under the same documented rule."
+      },
+      "examples": [
+        {
+          "id": "main",
+          "label": "Align scales",
+          "purpose": "Add 1.23 and 0.045 at scale three.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$first = 123 * 10;\n$second = 45;\necho \"$first + $second = \".($first+$second);",
+          "expectedResult": "1230 + 45 = 1275",
+          "walkthrough": [
+            "Rescaling 123 to scale three preserves 1.230.",
+            "The sum 1,275 represents 1.275 exactly."
+          ],
+          "trap": "Check capacity before multiplying to align scales."
+        },
+        {
+          "id": "failure",
+          "label": "Compare tie policies",
+          "purpose": "Compare positive thousandth coefficients at the cent boundary.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\nforeach ([1005,1015] as $mills) {\n    $cents = intdiv($mills,10);\n    $discard = $mills % 10;\n    $halfUp = $cents + (int) ($discard >= 5);\n    $halfEven = $cents + (int) ($discard > 5 || ($discard === 5 && $cents % 2 === 1));\n    echo \"$halfUp $halfEven\\n\";\n}",
+          "expectedResult": "101 100\n102 102",
+          "walkthrough": [
+            "Half-up increments both ties in this positive model.",
+            "Half-even retains 100 but increments odd 101."
+          ],
+          "trap": "Signed amounts require a sign-aware implementation."
+        },
+        {
+          "id": "recovery",
+          "label": "Choose a rounding boundary",
+          "purpose": "Compare rounding each fee with rounding one batch total.",
+          "run": "php",
+          "language": "php",
+          "content": "<?php\n$roundPositive = fn(int $mills) => intdiv($mills + 5,10);\necho ($roundPositive(5)+$roundPositive(5)).' '.$roundPositive(5+5);",
+          "expectedResult": "2 1",
+          "walkthrough": [
+            "Each fee rounds to one piastre at line level.",
+            "The aggregate is already exactly one piastre."
+          ],
+          "trap": "The bounded positive shortcut is not a general rounding library."
+        }
+      ],
+      "checks": [
+        {
+          "task": "What changes if the app truncates an exact intermediate before quantizing the final fee?",
+          "hint": "The discarded digits can determine which side of the rounding threshold applies.",
+          "answer": "Early truncation can alter the posted fee. Keep sufficient exact digits until the contract says to round."
+        },
+        {
+          "task": "Convert positive 2.675 EGP to piastres using half-up rounding.",
+          "code": "<?php\n$mills = 2675;\necho intdiv($mills,10);",
+          "expected": "268",
+          "hint": "A remainder of five rounds up in this positive fixture.",
+          "solution": "<?php\n$mills = 2675;\necho intdiv($mills+5,10);",
+          "answer": "The early truncation loses the half-piastre rule."
+        }
+      ],
+      "ready": [
+        "Distinguish scale from precision.",
+        "Choose the posting boundary.",
+        "Explain a tie and an allocation residual."
+      ],
+      "related": [
+        [
+          "fintech-15",
+          "Why Floating-Point Numbers Are Dangerous for Money",
+          "Recognize a binary approximation."
+        ],
+        [
+          "fintech-18",
+          "MySQL DECIMAL vs FLOAT vs DOUBLE",
+          "Select a SQL numeric type."
+        ],
+        [
+          "fintech-20",
+          "Currency Precision and Rounding Modes",
+          "Choose a rounding mode."
+        ]
+      ]
+    },
+    "questions": [
+      {
+        "title": "Coefficient scale",
+        "prompt": "What does coefficient 4567 at scale three represent?",
+        "type": "single_choice",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "4.567.",
+          "reasoning": "Divide the coefficient by ten cubed to interpret it.",
+          "commonMistake": "Placing the decimal point using the number of digits present.",
+          "guidance": "Explain how scale differs from precision.",
+          "followUp": "What does the same coefficient mean at scale two?"
+        },
+        "options": [
+          [
+            "4567.000",
+            false,
+            "This leaves the coefficient unscaled."
+          ],
+          [
+            "45.67",
+            false,
+            "This applies scale two."
+          ],
+          [
+            "4.567",
+            true,
+            "Scale three places the point three digits from the right."
+          ]
+        ]
+      },
+      {
+        "title": "Exact alignment",
+        "prompt": "At scale three, which coefficient represents 2.34 from scale two?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "2340.",
+          "reasoning": "Appending a zero shifts the scale while preserving the value.",
+          "commonMistake": "Changing the scale without changing the coefficient.",
+          "guidance": "Use the common scale before adding.",
+          "followUp": "What if aligning would overflow?"
+        }
+      },
+      {
+        "title": "Tie modes",
+        "prompt": "How do half-up and half-even round positive 1.005 to two places?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "Half-up gives 1.01 and half-even gives 1.00.",
+          "reasoning": "The dropped part is exactly half and the retained digit in 1.00 is even.",
+          "commonMistake": "Using truncation and naming it half-even.",
+          "guidance": "Identify both outcomes and the reason.",
+          "followUp": "What about positive 1.015?"
+        }
+      },
+      {
+        "title": "Scale on multiplication",
+        "prompt": "Fix multiplication of exact 1.25 by 0.040, returning the coefficient at scale five.",
+        "type": "artifact_analysis",
+        "difficulty": "Junior",
+        "details": {
+          "artifact": {
+            "language": "php",
+            "kind": "php-practice",
+            "content": "<?php\n$price = 125;\n$rate = 40;\necho intdiv($price * $rate,1000);",
+            "expected": "5000"
+          }
+        },
+        "answer": {
+          "direct": "Multiply 125 by 40, giving coefficient 5000 at scale five.",
+          "reasoning": "Multiplication combines decimal places from both operands.",
+          "commonMistake": "Dividing before indicating the combined result scale.",
+          "guidance": "Produce the expected coefficient and interpret the amount as 0.05000.",
+          "followUp": "If the next operation needs scale two, what may be discarded?",
+          "code": "<?php\n$price = 125;\n$rate = 40;\necho $price * $rate;"
+        }
+      },
+      {
+        "title": "Posting versus rate",
+        "prompt": "Why can the ledger store scale two while a rate uses scale six?",
+        "type": "short_answer",
+        "difficulty": "Junior",
+        "details": {},
+        "answer": {
+          "direct": "A booked amount follows the posting unit, while a rate needs enough precision for computation.",
+          "reasoning": "The valid scale depends on the quantity being modeled.",
+          "commonMistake": "Persisting all rates as two-place money amounts.",
+          "guidance": "Name the boundary at which rounding is needed.",
+          "followUp": "How do you preserve the applied rate?"
+        }
+      },
+      {
+        "title": "Batch rounding",
+        "prompt": "Two fees of 0.005 are rounded half-up to cents at different levels. What is the per-line total and the batch-first total?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Two cents when rounded per line. One cent when rounded after summing.",
+          "reasoning": "Rounding nonlinearities depend on the chosen boundary.",
+          "commonMistake": "Assuming any exact arithmetic guarantees equal results.",
+          "guidance": "Compute both and state which authority chooses.",
+          "followUp": "How should an explicit residual be displayed?"
+        }
+      },
+      {
+        "title": "Early truncation",
+        "prompt": "A scale-three fee is truncated at every intermediate step before final cent rounding. What risk follows?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Discarded digits can change which side of a tie the eventual fee falls on.",
+          "reasoning": "A precise decimal representation alone does not prevent premature rounding.",
+          "commonMistake": "Relying on a shared default scale for all operations.",
+          "guidance": "Explain retaining sufficient intermediate precision.",
+          "followUp": "Which negative case would you test?"
+        }
+      },
+      {
+        "title": "Invoice variance",
+        "prompt": "The billing job and external invoice disagree only for rates that produce ties. What should operations compare?",
+        "type": "production_incident",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "Check the exact operands, rounding mode, sign treatment and boundary before choosing a correction.",
+          "reasoning": "Exact input precision can still yield disagreement if modes differ.",
+          "commonMistake": "Adjusting all invoices by a fixed cent.",
+          "guidance": "Identify affected fee rule versions and cases.",
+          "followUp": "How would you show a reproducible counterexample?"
+        }
+      },
+      {
+        "title": "Tax allocation",
+        "prompt": "Why store an approved rounded tax total beside the exact basis and allocated line values?",
+        "type": "short_answer",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "The posting must be reproducible and per-line rounding may produce a residual.",
+          "reasoning": "The rounded total and allocation record different stages.",
+          "commonMistake": "Trying to reconstruct the tax base solely from rounded line values.",
+          "guidance": "Include a documented allocation rule.",
+          "followUp": "How are reversals calculated?"
+        }
+      },
+      {
+        "title": "Debit reversal policy",
+        "prompt": "How should reversal rounding work for a previously posted fee?",
+        "type": "feature_design",
+        "difficulty": "Mid-Level",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 7–9 on storage, transactions and APIs."
+        },
+        "answer": {
+          "direct": "An exact full reversal negates the posted fee. Recalculation makes sense for separately governed partial credits.",
+          "reasoning": "Rounding the original unbooked operands again can create a different cash effect.",
+          "commonMistake": "Reapplying today’s fee rule to undo historical fee.",
+          "guidance": "Distinguish full compensation from new calculation.",
+          "followUp": "What if the original fee was wrong?"
+        }
+      },
+      {
+        "title": "Precision migration",
+        "prompt": "A column changes from DECIMAL with scale three to scale two. How should the migration handle old values?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Profile discarded digits, verify range, choose business-approved treatment and compare before and after by scope.",
+          "reasoning": "A schema change can silently quantize history and alter obligations.",
+          "commonMistake": "Checking storage space only.",
+          "guidance": "Plan verification and rollback without rewriting committed financial effects.",
+          "followUp": "Which values cannot be represented exactly?"
+        }
+      },
+      {
+        "title": "Fee policy incident",
+        "prompt": "A release changed BCMath calculation scale and invoices fell by small amounts. How do you trace exposure?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Compare applied code and policy versions to exact operands, reproduce prior outputs and reconcile against actual charges.",
+          "reasoning": "A scale change can remove significant intermediates.",
+          "commonMistake": "Changing the global scale back and assuming historical repairs.",
+          "guidance": "Design bounded replay and correction evidence.",
+          "followUp": "How do you align PHP and MariaDB rules?"
+        }
+      },
+      {
+        "title": "Large fixed-point products",
+        "prompt": "A transfer rate has 12 decimal places and the integer coefficient approaches PHP_INT_MAX. How do you compute the converted amount reliably?",
+        "type": "production_incident",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Use checked arbitrary-precision decimal or integer arithmetic and quantize at the receiving unit.",
+          "reasoning": "Fixed-point arithmetic can overflow just like ordinary integers.",
+          "commonMistake": "Adding precision by casting to a float.",
+          "guidance": "Show the intermediate coefficient bound and output rule.",
+          "followUp": "Where should the rate and precision be retained?"
+        }
+      },
+      {
+        "title": "Independent verification",
+        "prompt": "Design a test to compare two engines calculating fee matrices across multiple currencies.",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Use financially reviewed exact inputs, expected outputs and rounding boundaries, then compare by unit and policy version.",
+          "reasoning": "Matching just totals can hide individual rounding or scale errors.",
+          "commonMistake": "Trusting SQL output because the column is DECIMAL.",
+          "guidance": "Cover negative adjustments, ties and amounts near limits.",
+          "followUp": "What is a sensible strategy for unsupported currencies?"
+        }
+      },
+      {
+        "title": "Contract change",
+        "prompt": "How can a settlement switch from per-line to batch rounding without changing prior unpaid balances silently?",
+        "type": "feature_design",
+        "difficulty": "Senior",
+        "details": {
+          "context": "Stretch question · Suggested preparation: Modules 19–23 on distributed systems and operations."
+        },
+        "answer": {
+          "direct": "Make the chosen settlement policy version and effective cutover explicit. Preserve already assessed charges or issue approved adjustment entries.",
+          "reasoning": "Fee obligations must remain explainable under the agreement applied then.",
+          "commonMistake": "Recomputing all open periods when reading the report.",
+          "guidance": "Trace original inputs, adjustment and new representation.",
+          "followUp": "How would a batch spanning cutover be partitioned?"
+        }
+      }
+    ]
+  }
+]
