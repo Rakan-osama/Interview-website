@@ -26,7 +26,7 @@ class DashboardController extends Controller
         $showRecommendation = $request->boolean('recommend');
         $recommendation = $showRecommendation ? $this->recommendation($misses, $bookmarks, $study) : null;
         $openTasks = Task::ownedBy($user)->where('status', '!=', TaskStatus::Done->value)->count();
-        $notes = Note::ownedBy($user)->count();
+        $notes = Note::ownedBy($user)->published()->count();
 
         $range = $request->integer('days', 70);
         $analytics = $insights->dashboard($user, in_array($range, [14, 28, 70], true) ? $range : 70);

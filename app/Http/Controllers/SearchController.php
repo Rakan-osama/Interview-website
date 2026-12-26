@@ -44,7 +44,7 @@ final class SearchController extends Controller
         ]);
         foreach ([
             'Books' => [Book::query(), 'books.show'],
-            'Notes' => [Note::ownedBy($request->user()), 'notes.show'],
+            'Notes' => [Note::ownedBy($request->user())->published(), 'notes.show'],
             'Tasks' => [Task::ownedBy($request->user()), 'tasks.edit'],
         ] as $label => [$query, $route]) {
             $items[$label] = $query->whereRaw("title LIKE ? ESCAPE '!'", [$like])->orderBy('title')

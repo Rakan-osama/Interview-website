@@ -51,7 +51,7 @@ class BookController extends Controller
         $book->load(['tracks', 'skills']);
         $owner = $request->user();
         $progress = $book->readingProgress()->where('user_id', $owner->id)->first();
-        $notes = Note::ownedBy($owner)->where('book_id', $book->id)
+        $notes = Note::ownedBy($owner)->published()->where('book_id', $book->id)
             ->orderByDesc('pinned')->latest('updated_at')->get(['id', 'title']);
         $tasks = Task::ownedBy($owner)->where('book_id', $book->id)
             ->orderBy('position')->orderBy('id')->get(['id', 'title', 'status']);

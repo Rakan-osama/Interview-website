@@ -1,61 +1,59 @@
 @include('snippet-assets')
+@pushOnce('editor')
+    <link rel="stylesheet" href="/assets/css/notes.css?v={{filemtime(public_path('assets/css/notes.css'))}}">
+@endPushOnce
 @pushOnce('scripts')
-    <script defer src="/assets/js/notes.js?v={{ filemtime(public_path('assets/js/notes.js')) }}"></script>
+    <script type="module" src="/assets/notes/editor.js?v={{filemtime(public_path('assets/notes/editor.js'))}}"></script>
 @endPushOnce
 @php
-    $tools = [
-        ['heading','type-h2','Heading'], ['bold','type-bold','Bold (Ctrl+B)'],
-        ['italic','type-italic','Italic (Ctrl+I)'], ['strike','type-strikethrough','Strikethrough'],
-        ['bullet','list-ul','Bulleted list'], ['number','list-ol','Numbered list'],
-        ['check','check2-square','Checklist'], ['quote','blockquote-left','Quote'],
-        ['link','link-45deg','Link (Ctrl+K)'], ['inline','code','Inline code'],
-        ['table','table','Table'], ['rule','hr','Divider'],
-        ['undo','arrow-counterclockwise','Undo'], ['redo','arrow-clockwise','Redo'],
-    ];
-    $value = static fn ($key, $default = '') => is_scalar(old($key, $default)) ? old($key, $default) : '';
+    $compact = isset($rows);
+    $draft = $draft ?? new \App\Models\Note(['title'=>$lesson->title,'lesson_id'=>$lesson->id,'track_id'=>$track->id]);
+    $initial = \App\Services\Notes\Workspace::snapshot($draft);
+    if($draft->exists) $initial['content']=\App\Services\Notes\Convert::existing($draft);
+    $initial+=['id'=>$draft->id,'revision'=>$draft->revision??0,'owner'=>auth()->id(),'draft'=>$draft->is_draft,'compact'=>$compact];
 @endphp
-<div class="note-composer" data-note-editor data-preview-url="{{ route('notes.preview') }}">
-    <div class="d-flex align-items-center justify-content-between mb-1">
-        <label class="form-label mb-0" for="note-title">Title</label>
-        <label class="note-pin">
-            <input class="form-check-input mt-0" type="checkbox" name="pinned" value="1" @checked($value('pinned', $draft->pinned ?? false))>
-            <i class="bi bi-pin-angle" aria-hidden="true"></i> Pin note
-        </label>
+<div class="nw {{ $compact?'compact':'' }}" data-note-root data-initial="{{json_encode($initial,JSON_UNESCAPED_SLASHES)}}">
+    <div class="nw-head">
+        <div class="nw-title">
+            <input name="title" id="note-title" aria-label="Note title" maxlength="255" placeholder="Untitled note" value="{{ $draft->title }}">
+            <div class="chips"></div>
+        </div>
+        <div class="nw-actions">
+            <span role="status" class="nw-status"></span>
+            <button type="button" data-meta><i class="bi bi-sliders"></i> Details</button>
+            <button type="button" data-preview><i class="bi bi-eye"></i> Preview</button>
+            <button class="primary" type="submit" aria-label="Save note"><i class="bi bi-floppy"></i> Save note</button>
+        </div>
     </div>
-    <input id="note-title" name="title" class="form-control fw-semibold mb-3" placeholder="Give your note a title" required maxlength="255" value="{{ $value('title', $draft->title ?? '') }}">
-    @error('title') <x-alert type="danger">{{ $message }}</x-alert> @enderror
-    <label class="form-label" for="note-tags">Tags <small class="muted fw-normal">Separate with commas</small></label>
-    <input id="note-tags" name="tags" class="form-control" placeholder="e.g. PHP, patterns, review" maxlength="600"
-           value="{{ $value('tags', isset($draft) && $draft->exists ? $draft->tags->pluck('name')->implode(', ') : '') }}">
-    <div class="note-tags mt-1" data-tag-preview></div>
-    @error('tags') <x-alert type="danger">{{ $message }}</x-alert> @enderror
-    @error('tags.*') <x-alert type="danger">{{ $message }}</x-alert> @enderror
-    <div class="d-flex align-items-center justify-content-between mt-3 mb-1">
-        <label class="form-label mb-0" for="note-body">Note</label>
-        <button type="button" class="btn btn-sm btn-link" data-preview-toggle aria-pressed="false" hidden>
-            <i class="bi bi-eye me-1" aria-hidden="true"></i><span>Preview</span>
-        </button>
-    </div>
-    <div class="note-workbench">
-        <div class="note-tools" role="group" aria-label="Format note" hidden>
-            @foreach($tools as [$action,$icon,$label])
-                <button type="button" data-format="{{ $action }}" aria-label="{{ $label }}" title="{{ $label }}"><i class="bi bi-{{ $icon }}" aria-hidden="true"></i></button>
+    <div class="nw-meta" hidden>
+        <label>Tags<input name="tags" placeholder="Comma-separated" value="{{implode(', ',$initial['tags'])}}"></label>
+        @unless($compact)
+        <label>Track<select name="track_id"><option value="">General</option>
+            @foreach($tracks as $t)<option value="{{$t->id}}" @selected($draft->track_id===$t->id)>{{$t->title}}</option>@endforeach
+        </select></label>
+        <label>Lesson<select name="lesson_id"><option value="">None</option>
+            @foreach($tracks as $t)
+            @foreach($lessons->get($t->id,[]) as $item)<option data-track="{{$t->id}}" value="{{$item->id}}" @selected($draft->lesson_id===$item->id)>{{$item->title}}</option>@endforeach
             @endforeach
-            <div class="note-code-tool">
-                <button type="button" data-format="block" title="Insert code block"><i class="bi bi-code-square me-1" aria-hidden="true"></i>Code</button>
-                <select aria-label="Code language" data-language-select>
-                    @foreach(['php','sql','javascript','html','css','json','bash','powershell','dockerfile','xml','yaml','blade','text'] as $language)
-                        <option value="{{ $language }}">{{ strtoupper($language) }}</option>
-                    @endforeach
-                </select>
-            </div>
-        </div>
-        <textarea id="note-body" name="body" required maxlength="20000" rows="{{ $rows ?? 12 }}" dir="auto" placeholder="Write your thoughts, make a list or paste a code example…" aria-describedby="note-help">{{ "\n".$value('body', isset($draft) && $draft->exists ? $draft->editableBody() : '') }}</textarea>
-        <div class="note-content note-preview" data-preview hidden></div>
-        <div class="note-foot small muted">
-            <span id="note-help">Markdown supported</span><span data-counter></span>
-        </div>
+        </select></label>
+        <label>Book<select name="book_id"><option value="">None</option>
+            @foreach($books as $b)<option value="{{$b->id}}" @selected($draft->book_id===$b->id)>{{$b->title}}</option>@endforeach
+        </select></label>
+        <label>Collection<select name="collection_id"><option value="">None</option>
+            @foreach(DB::table('note_collections')->where('user_id',auth()->id())->orderBy('name')->get() as $c)<option value="{{$c->id}}" @selected($draft->collection_id===$c->id)>{{$c->name}}</option>@endforeach
+        </select></label>
+        @endunless
+        <label><input type="checkbox" name="pinned" @checked($draft->pinned)> Pinned</label>
+        <label><input type="checkbox" name="favorite" @checked($draft->favorite)> Favorite</label>
+        <a href="{{ $draft->exists ? route('notes.show',$draft) : ($returnToLesson ?? $returnToBook ?? route('notes')) }}">Close editor</a>
     </div>
-    <div class="small text-danger" data-editor-error role="alert"></div>
-    @error('body') <x-alert type="danger">{{ $message }}</x-alert> @enderror
+    <div role="alert" class="nw-error" hidden></div>
+    <div class="nw-layout">
+        <div class="nw-card">
+            <div class="nw-tools" role="toolbar" aria-label="Format note"></div>
+            <div class="nw-canvas"><div class="nw-block"></div><div class="nw-page"></div></div>
+        </div>
+        <aside class="nw-inspector" hidden></aside>
+    </div>
+    <div class="nw-bubble" hidden></div>
 </div>

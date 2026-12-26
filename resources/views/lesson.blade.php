@@ -163,9 +163,8 @@
             @csrf
             @include('notes.editor', ['rows'=>7])
             <div class="d-flex flex-wrap gap-2 align-items-center mt-3">
-                <x-button>Save note</x-button>
-                <a class="btn btn-sm btn-outline-secondary" data-expand-note href="{{ route('lessons.notes.create', [$track->slug, $lesson->slug]) }}">Full editor</a>
-                <span role="status" data-save-status></span>
+                <a class="btn btn-sm btn-outline-secondary" data-expand-note href="{{ route('lessons.notes.create', [$track->slug, $lesson->slug]) }}"><i class="bi bi-arrows-angle-expand" aria-hidden="true"></i> Full editor</a>
+                <a class="btn btn-sm btn-link" href="{{ route('notes',['folder'=>'drafts','lesson'=>$lesson->id]) }}">Lesson drafts</a>
             </div>
         </form>
         <div class="d-grid gap-3">

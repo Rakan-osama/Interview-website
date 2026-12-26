@@ -66,7 +66,27 @@ Route::middleware('auth')->group(function () {
         });
     Route::get('/tracks/{track:slug}/groups/{group:slug}/review/next', [GroupPracticeController::class, 'next'])
         ->scopeBindings()->name('groups.practice.next');
+    Route::prefix('notes')->controller(\App\Http\Controllers\NoteWorkspaceController::class)->group(function(){
+        Route::post('collections','collection');
+        Route::post('tags/{tag}/color','color')->whereNumber('tag');
+        Route::get('lookup','lookup');
+        Route::get('lesson/{id}','lesson')->whereNumber('id');
+        Route::post('draft','write');
+        Route::post('import','import');
+        Route::prefix('{note}')->whereNumber('note')->group(function(){
+            Route::post('duplicate','duplicate');
+            Route::get('reviews','reviews');
+            Route::put('reviews/{block}','mark')->whereUuid('block');
+            Route::put('document','write');
+            Route::get('history','history');
+            Route::get('history/{revision}','version')->whereNumber('revision');
+            Route::get('original','original');
+            Route::post('files','upload')->middleware('throttle:60,1');
+            Route::get('files/{file}','download')->whereUuid('file');
+        });
+    });
     Route::get('/notes', [NoteController::class, 'index'])->name('notes');
+    Route::get('/notes/review', [NoteController::class,'index'])->name('notes.review');
     Route::get('/notes/create', [NoteController::class, 'create'])->name('notes.create');
     Route::post('/notes', [NoteController::class, 'store'])->name('notes.store');
     Route::post('/notes/preview', [NoteController::class, 'preview'])->name('notes.preview');

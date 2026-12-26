@@ -24,7 +24,7 @@ class Note extends Model
 
     protected $casts = [
         'body_is_markdown' => 'boolean',
-        'document' => 'array',
+        'document' => 'array', 'content'=>'array', 'favorite'=>'boolean', 'is_draft'=>'boolean', 'archived'=>'boolean', 'revision'=>'integer',
         'pinned' => 'boolean',
     ];
 
@@ -32,6 +32,12 @@ class Note extends Model
     protected function ownedBy(Builder $query, User $owner): void
     {
         $query->where('user_id', $owner->id);
+    }
+
+    #[Scope]
+    protected function published(Builder $query): void
+    {
+        $query->where('is_draft',false)->where('archived',false);
     }
 
     public function lesson(): BelongsTo
@@ -66,6 +72,7 @@ class Note extends Model
 
     public function preview(): string
     {
+        if ($this->schema_version) return $this->summary ?? '';
         $text = Str::substr($this->editableBody(), 0, 600);
         if ($this->body_is_markdown || $this->hasImportedDocument()) {
             $html = Str::markdown($text, ['html_input' => 'strip', 'max_nesting_level' => 20]);

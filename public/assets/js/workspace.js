@@ -283,7 +283,7 @@ if (searchDialog) {
         returnFocus?.focus({preventScroll:true});
     });
     document.addEventListener('keydown', event => {
-        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        if (!event.defaultPrevented && !event.target.closest('[data-note-root]') && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
             event.preventDefault();
             open();
         }
