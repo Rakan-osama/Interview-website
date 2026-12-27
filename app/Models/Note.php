@@ -55,6 +55,11 @@ class Note extends Model
         return $this->belongsTo(Book::class);
     }
 
+    public function additionalLessons(): BelongsToMany
+    {
+        return $this->belongsToMany(Lesson::class,'note_lesson');
+    }
+
     public function tags(): BelongsToMany
     {
         return $this->belongsToMany(Tag::class)->orderBy('name');

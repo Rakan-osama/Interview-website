@@ -402,6 +402,9 @@ function init(root, initial) {
     $('[data-meta]').onclick = () => ($('.nw-meta').hidden = !$('.nw-meta').hidden);
     const tags = form.elements.tags;
     const chips = () => {
+        const prefix=tags.value.slice(0,tags.value.lastIndexOf(',')+1);
+        const used=prefix.split(',').map(v=>v.trim().toLowerCase());
+        $('#note-tag-suggestions').replaceChildren(...JSON.parse(tags.dataset.tags).filter(t=>!used.includes(t)).map(t=>new Option(t,prefix+t)));
         const list = $('.chips');
         list.replaceChildren();
         for (const tag of tags.value

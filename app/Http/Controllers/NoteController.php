@@ -21,67 +21,16 @@ class NoteController extends Controller
 {
     public function index(Request $request): View
     {
-        $owner = $request->user();
-        $search = is_string($request->query('q')) ? Str::substr(trim($request->query('q')), 0, 160) : '';
-        $tag = is_string($request->query('tag')) ? Str::substr($request->query('tag'), 0, 40) : '';
-        $folder = in_array($request->query('folder'), ['general', 'books', 'pinned','favorite','drafts','archive'], true) ? $request->query('folder') : '';
-        $trackId = $request->integer('track');
-        $lessonId = $request->integer('lesson');
-        $all=Note::ownedBy($owner);
-        $collections=DB::table('note_collections')->where('user_id',$owner->id)->orderBy('name')->get();
-        $collection=$request->integer('collection');
-        $review=$request->query('review');
-        $sort=$request->query('sort');
-        $library=(clone $all)->published();
-        $extra=(clone $all)->selectRaw('SUM(is_draft) as drafts, SUM(archived) as archive, SUM(CASE WHEN favorite=1 AND archived=0 AND is_draft=0 THEN 1 ELSE 0 END) as favorite')->first();
-        $counts = (clone $library)->selectRaw('COUNT(*) AS total, SUM(pinned) AS pinned, COUNT(book_id) AS books,
-            COUNT(CASE WHEN track_id IS NULL AND lesson_id IS NULL AND book_id IS NULL THEN 1 END) AS general')->first();
-        $groups = (clone $library)->leftJoin('lessons as linked','linked.id','=','notes.lesson_id')
-            ->leftJoin('lesson_groups as parent','parent.id','=','linked.lesson_group_id')
-            ->whereRaw('COALESCE(notes.track_id,parent.track_id) IS NOT NULL')
-            ->selectRaw('COALESCE(notes.track_id,parent.track_id) as track_id, notes.lesson_id, COUNT(*) AS total')
-            ->groupByRaw('COALESCE(notes.track_id,parent.track_id), notes.lesson_id')
-            ->with(['track:id,title,slug','lesson:id,title,slug,retired_at'])
-            ->get()->sortBy('lesson.title')->groupBy('track_id')->sortBy(fn ($rows) => $rows->first()->track->title);
-        $query = match($folder){
-            'drafts'=>$all->where('is_draft',true),
-            'archive'=>$all->where('archived',true)->where('is_draft',false),
-            'favorite'=>$library->where('favorite',true),
-            default=>$library
-        };
-        $query->with('tags');
-        if($collection)$query->where('collection_id',$collection);
-        if(in_array($review,['revision','understood'],true))$query->whereIn('id',DB::table('note_review_states')->where('status',$review)->select('note_id'));
-        if ($lessonId) {
-            $query->where('lesson_id', $lessonId);
-        } elseif ($trackId) {
-            $query->where(fn($q)=>$q->where('track_id',$trackId)->orWhereHas('lesson.group',fn($g)=>$g->where('track_id',$trackId)));
-        } elseif ($folder === 'pinned') {
-            $query->where('pinned', true);
-        } elseif ($folder === 'books') {
-            $query->whereNotNull('book_id');
-        } elseif ($folder === 'general') {
-            $query->whereNull('lesson_id')->whereNull('track_id')->whereNull('book_id');
+        $lib=new \App\Services\Notes\LibraryQuery($request->user());
+        $f=$lib::filters($request->query());
+        $query=$lib->query($f);
+        $review=$f['review']??'';
+        $prefs=$lib::preferences($request->only(['sort','view','group']))+$lib->preferences+['sort'=>'recent','view'=>'grid','group'=>'collection','expanded'=>[],'collapsed'=>false,'more'=>false];
+        if(!$request->has('sort')){
+            if(isset($f['q']))$prefs['sort']='relevance';
         }
-
-        if ($search !== '') {
-            $pattern = '%'.strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
-            $matchingImports = Note::ownedBy($owner)->where('schema_version',0)->whereNotNull('document')->where('body_is_markdown', false)
-                ->get(['id', 'document'])->filter(fn (Note $note) => Str::contains(
-                    Str::lower(ImportedNoteDocument::text($note->document ?? [])), Str::lower($search)
-                ))->modelKeys();
-            $query->where(function ($matches) use ($pattern, $matchingImports,$search): void {
-                $matches->whereRaw("title LIKE ? ESCAPE '!'", [$pattern])
-                    ->orWhere(fn($q)=>$q->where('schema_version',0)->whereRaw("body LIKE ? ESCAPE '!'", [$pattern]))
-                    ->orWhereRaw("search_text LIKE ? ESCAPE '!'",[$pattern])
-                    ->orWhereIn('id', $matchingImports);
-                if(DB::getDriverName()==='mysql')$matches->orWhereFullText(['title','search_text'],$search);
-            });
-        }
-        if ($tag !== '') {
-            $query->whereHas('tags', fn ($tags) => $tags->where(['user_id' => $owner->id, 'name' => $tag]));
-        }
-
+        if($prefs['sort']==='viewed')$prefs['sort']='recent';
+        if($prefs['group']==='status')$prefs['group']='collection';
         if($request->routeIs('notes.review')){
             if($request->integer('note'))$query->whereKey($request->integer('note'));
             $page=$query->whereNotNull('content')->latest('updated_at')->paginate(30)->withQueryString();
@@ -97,23 +46,15 @@ class NoteController extends Controller
             }
             return view('notes.review',compact('cards','page'));
         }
-        if($sort==='title')$query->orderBy('title');
-        elseif($sort==='oldest')$query->oldest('updated_at');
-        elseif($sort==='recent')$query->latest('updated_at');
-        else $query->orderByDesc('pinned')->latest('updated_at');
-        $notes = $query->orderByDesc('id')->paginate(15)
-            ->withQueryString();
-        $tags = Tag::where('user_id', $owner->id)->whereHas('notes', fn ($notes) => $notes->ownedBy($owner)->published())
-            ->orderBy('name')->get();
-        $tagRecords=$tags;
-        $tags=$tags->pluck('name');
-
-        return view('notes', compact('notes','tagRecords','collections','collection','sort','review','extra', 'tags', 'search', 'tag', 'groups', 'counts', 'folder', 'trackId', 'lessonId'));
+        return view('notes',compact('lib','f','prefs')+$lib->page($f,$prefs)+$lib->navigation());
     }
 
     public function create(Request $request): View
     {
-        return $this->form(new Note(['track_id'=>$request->integer('track') ?: null]));
+        $n=new Note(['track_id'=>$request->integer('track') ?: null]);
+        if($id=$request->integer('collection'))$n->collection_id=DB::table('note_collections')->where(['user_id'=>$request->user()->id,'id'=>$id])->value('id');
+        if($lesson=Lesson::whereNull('retired_at')->find($request->integer('lesson'))){$n->lesson_id=$lesson->id;$n->track_id=$lesson->group->track_id;}
+        return $this->form($n);
     }
 
     public function createForLesson(Track $track, Lesson $lesson): View
@@ -134,6 +75,7 @@ class NoteController extends Controller
     {
         $note = Note::ownedBy($request->user())->with(Note::CONTEXT)->findOrFail($note);
 
+        if(!$note->is_draft&&!$request->boolean('preview'))DB::table('notes')->where('id',$note->id)->update(['last_viewed_at'=>now()]);
         return view('notes.show', compact('note'));
     }
 
@@ -242,6 +184,7 @@ class NoteController extends Controller
                     ['user_id', 'name'], ['name']);
             }
             $record->tags()->sync(Tag::where('user_id', $record->user_id)->whereIn('name', $tags)->pluck('id'));
+            \App\Services\Notes\LibraryIndex::reindex($record,true);
         }, attempts: 3);
     }
 }

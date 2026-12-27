@@ -26,6 +26,7 @@ final class Workspace
             "content",
         ]) + [
             "version" => 1,
+            "lesson_ids" => $note->exists ? $note->additionalLessons->modelKeys() : [],
             "tags" => $note->tags->pluck("name")->all(),
         ];
     }
@@ -57,6 +58,7 @@ final class Workspace
         $row = DB::table("notes")->where("id", $note->id);
         $row->update(["content" => self::json($content), "schema_version" => 1, "revision" => $note->revision + 1]);
         $row->update(["summary" => $doc->summary(), "search_text" => $doc->text()]);
+        LibraryIndex::sync($note,$content,$doc);
         $note->refresh()->load("tags");
         DB::table("note_links")->where("note_id", $note->id)->delete();
         foreach ($links as $target) {
@@ -91,6 +93,8 @@ final class Workspace
             "track_id" => "nullable|integer|exists:tracks,id",
             "lesson_id" => "nullable|integer|exists:lessons,id",
             "book_id" => "nullable|integer|exists:books,id",
+            "lesson_ids"=>"array|max:50",
+            "lesson_ids.*"=>"integer|distinct|exists:lessons,id",
             "tags" => "array|max:12",
             "tags.*" => "string|max:40",
             "collection_id" => "nullable|integer",
@@ -158,6 +162,12 @@ final class Workspace
                 ]);
             }
             $n->save();
+            if(array_key_exists("lesson_ids",$data)){
+                $ids=array_diff($data["lesson_ids"],[$lesson]);
+                $new=array_diff($ids,$n->additionalLessons()->pluck("lessons.id")->all());
+                Document::ensure(!Lesson::whereIn("id",$new)->whereNotNull("retired_at")->exists(),"Choose active lessons.");
+                $n->additionalLessons()->sync($ids);
+            }elseif($lesson)$n->additionalLessons()->detach($lesson);
             $tags = collect($data["tags"] ?? [])
                 ->map(fn($t) => Str::lower(trim($t)))
                 ->reject(fn($s) => $s === "")

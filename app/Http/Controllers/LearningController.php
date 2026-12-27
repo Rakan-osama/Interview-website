@@ -136,7 +136,7 @@ class LearningController extends Controller
                 'applicable_version' => null,
             ]];
         }
-        $notes = Note::ownedBy($request->user())->published()->where('lesson_id', $lesson->id)
+        $notes = Note::ownedBy($request->user())->published()->where(fn($q)=>$q->where('lesson_id',$lesson->id)->orWhereHas('additionalLessons',fn($l)=>$l->where('lessons.id',$lesson->id)))
             ->with('tags')
             ->orderByDesc('pinned')->latest('updated_at')->orderByDesc('id')->get();
         $bookmarked = DB::table('lesson_review_bookmarks')->where(['user_id' => $owner, 'lesson_id' => $lesson->id])->exists();

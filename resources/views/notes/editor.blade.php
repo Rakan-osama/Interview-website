@@ -26,7 +26,8 @@
         </div>
     </div>
     <div class="nw-meta" hidden>
-        <label>Tags<input name="tags" placeholder="Comma-separated" value="{{implode(', ',$initial['tags'])}}"></label>
+        <label>Tags<input name="tags" list="note-tag-suggestions" data-tags="{{json_encode(App\Models\Tag::where('user_id',auth()->id())->orderBy('name')->pluck('name'))}}" placeholder="Comma-separated" value="{{implode(', ',$initial['tags'])}}"></label>
+        <datalist id="note-tag-suggestions"></datalist>
         @unless($compact)
         <label>Track<select name="track_id"><option value="">General</option>
             @foreach($tracks as $t)<option value="{{$t->id}}" @selected($draft->track_id===$t->id)>{{$t->title}}</option>@endforeach
@@ -36,11 +37,16 @@
             @foreach($lessons->get($t->id,[]) as $item)<option data-track="{{$t->id}}" value="{{$item->id}}" @selected($draft->lesson_id===$item->id)>{{$item->title}}</option>@endforeach
             @endforeach
         </select></label>
+        <label>Additional lessons<select multiple name="lesson_ids" size="4">
+            @foreach($tracks as $t) @foreach($lessons->get($t->id,[]) as $item)
+            <option value="{{$item->id}}" @selected(in_array($item->id,$initial['lesson_ids']))>{{$t->title}} / {{$item->title}}</option>
+            @endforeach @endforeach
+        </select></label>
         <label>Book<select name="book_id"><option value="">None</option>
             @foreach($books as $b)<option value="{{$b->id}}" @selected($draft->book_id===$b->id)>{{$b->title}}</option>@endforeach
         </select></label>
         <label>Collection<select name="collection_id"><option value="">None</option>
-            @foreach(DB::table('note_collections')->where('user_id',auth()->id())->orderBy('name')->get() as $c)<option value="{{$c->id}}" @selected($draft->collection_id===$c->id)>{{$c->name}}</option>@endforeach
+            @foreach((new App\Services\Notes\LibraryQuery(auth()->user()))->folders as $c)<option value="{{$c->id}}" @selected($draft->collection_id===$c->id)>{{$c->path}}</option>@endforeach
         </select></label>
         @endunless
         <label><input type="checkbox" name="pinned" @checked($draft->pinned)> Pinned</label>

@@ -2,7 +2,7 @@ import { build } from 'esbuild';
 import fs from 'node:fs';
 const outdir = 'public/assets/notes';
 const result = await build({
-    entryPoints: ['editor', 'reader', 'library'].map((entry) => 'resources/js/notes/' + entry + '.ts'),
+    entryPoints: ['editor', 'reader', 'library','catalog'].map((entry) => 'resources/js/notes/' + entry + '.ts'),
     bundle: true,
     splitting: true,
     format: 'esm',

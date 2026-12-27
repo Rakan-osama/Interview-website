@@ -44,23 +44,27 @@ final class NoteWorkspaceController extends Controller
     }
     public function mark(Request $r, int $note, string $block)
     {
-        $n = $this->owned($note);
-        $doc = (new Document())->check($n->content ?? []);
-        abort_unless(isset($doc->reviews[$block]), 404);
-        $fields = $r->validate([
-            "status" => "required|in:new,revision,understood",
-            "personal" => "nullable|string|max:20000",
-        ]);
-        DB::table("note_review_states")->updateOrInsert(
-            ["note_id" => $note, "block_id" => $block],
-            $fields + ["updated_at" => now()],
-        );
-        return response()->json(["saved" => true]);
+        return DB::transaction(function()use($r,$note,$block){
+            $n=Note::ownedBy($r->user())->lockForUpdate()->findOrFail($note);
+            $doc=(new Document())->check($n->content??[]);
+            abort_unless(isset($doc->reviews[$block]),404);
+            $fields=$r->validate(['status'=>'required|in:new,revision,understood','personal'=>'nullable|string|max:20000','answer_only'=>'sometimes|boolean']);
+            $where=['note_id'=>$note,'block_id'=>$block];
+            $update=['personal'=>$fields['personal']??'','updated_at'=>now()];
+            if(!$r->boolean('answer_only'))$update['status']=$fields['status'];
+            DB::table('note_review_states')->updateOrInsert($where,$update);
+            if(!$r->boolean('answer_only'))\App\Services\Notes\LibraryIndex::status($n,$doc,$block);
+            return response()->json(['saved'=>true]);
+        });
     }
     public function collection(Request $r)
     {
         $data = $r->validate(["name" => "required|string|max:80"]);
-        DB::table("note_collections")->insertOrIgnore($data + ["user_id" => $r->user()->id]);
+        DB::transaction(function()use($r,$data){
+            $id=$r->user()->id;
+            DB::table('users')->where('id',$id)->lockForUpdate()->first();
+            DB::table('note_collections')->updateOrInsert($data+['user_id'=>$id,'parent_id'=>null],[]);
+        });
         return back();
     }
     public function color(Request $r, int $tag)
@@ -75,6 +79,7 @@ final class NoteWorkspaceController extends Controller
         $snapshot = Workspace::snapshot($source);
         $snapshot["title"] = Str::limit($source->title, 245, "") . " (copy)";
         $snapshot["favorite"] = $snapshot["archived"] = $snapshot["pinned"] = false;
+        $snapshot['content']=Convert::existing($source);
         $doc = (new Document())->check($snapshot["content"]);
         $copy = DB::transaction(function () use ($snapshot, $source, $doc) {
             $copy = $source->replicate([
@@ -92,11 +97,13 @@ final class NoteWorkspaceController extends Controller
                     "favorite" => false,
                     "pinned" => false,
                     "archived" => false,
+                    "review_status"=>"new", "manual_review"=>false,"last_reviewed_at"=>null,"next_review_date"=>null,"last_viewed_at"=>null,"position"=>0,
                     "revision" => 0,
                     "body" => "",
                     "body_is_markdown" => false,
                 ])
                 ->save();
+            $copy->additionalLessons()->sync($snapshot['lesson_ids']);
             $copy->tags()->sync($source->tags->modelKeys());
             $json = Workspace::json($snapshot["content"]);
             foreach (

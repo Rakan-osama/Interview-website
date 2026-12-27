@@ -44,13 +44,18 @@ final class SearchController extends Controller
         ]);
         foreach ([
             'Books' => [Book::query(), 'books.show'],
-            'Notes' => [Note::ownedBy($request->user())->published(), 'notes.show'],
+
             'Tasks' => [Task::ownedBy($request->user()), 'tasks.edit'],
         ] as $label => [$query, $route]) {
             $items[$label] = $query->whereRaw("title LIKE ? ESCAPE '!'", [$like])->orderBy('title')
                 ->limit(5)->get(['id','title'])->map(fn ($row) => $link($row, $route, $row->id));
         }
 
+        $notes=Note::ownedBy($request->user())->published()->select('id','title');
+        \App\Services\Notes\LibraryQuery::search($notes,$term,$request->user());
+        \App\Services\Notes\LibraryQuery::rank($notes,$term);
+        \App\Services\Notes\LibraryQuery::snippet($notes,$term);
+        $items['Notes']=$notes->orderBy('id')->limit(5)->get()->map(fn($row)=>$link($row,'notes.show',$row->id)+['snippet'=>$row->excerpt]);
         return response()->json($items->filter->isNotEmpty())->header('Cache-Control', 'private, no-store');
     }
 }

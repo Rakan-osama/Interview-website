@@ -309,7 +309,18 @@ if (searchDialog) {
                     for (const item of items) {
                         const link = document.createElement('a');
                         link.href = item.url;
-                        link.textContent = item.title;
+                        for(const text of [item.title,item.snippet].filter(Boolean)){
+                            const part=document.createElement(text===item.title?'span':'small');
+                            part.style.display='block';
+                            const i=text.toLowerCase().indexOf(q.toLowerCase());
+                            if(i<0)part.textContent=text;
+                            else {
+                                const mark=document.createElement('mark');
+                                mark.textContent=text.slice(i,i+q.length);
+                                part.append(text.slice(0,i),mark,text.slice(i+q.length));
+                            }
+                            link.append(part);
+                        }
                         results.append(link);
                     }
                 }
@@ -322,6 +333,11 @@ if (searchDialog) {
         },220);
     });
     searchDialog.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            searchDialog.close();
+            return;
+        }
         const links = Array.from(results.querySelectorAll('a'));
         if (!links.length) return;
         if (event.key === 'Enter' && event.target === input) {

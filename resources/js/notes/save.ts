@@ -47,6 +47,7 @@ export function saving(root, editor, initial) {
             draft_key,
             version: 1,
             archived: !!initial.archived,
+            lesson_ids: inputs.lesson_ids ? Array.from(inputs.lesson_ids.selectedOptions, o=>Number(o.value)) : (initial.lesson_ids || []),
             title: inputs.title.value,
             tags: inputs.tags.value
                 .split(',')
@@ -63,6 +64,7 @@ export function saving(root, editor, initial) {
         for (const k of ['title', 'tags', 'track_id', 'book_id', 'lesson_id', 'collection_id'])
             if (inputs[k]) inputs[k].value = k === 'tags' ? data.tags.join(', ') : (data[k] ?? '');
         for (const k of ['favorite', 'pinned']) inputs[k].checked = !!data[k];
+        if(inputs.lesson_ids && data.lesson_ids) for(const option of inputs.lesson_ids.options) option.selected=data.lesson_ids.includes(+option.value);
         editor.commands.setContent(data.content, { errorOnInvalidContent: true });
         suppress = false;
         inputs.tags.dispatchEvent(new Event('input', { bubbles: true }));

@@ -36,6 +36,7 @@
     "dompurify": "3.5.2",
     "fflate": "0.8.4",
     "mermaid": "13.0.0",
+    "sortablejs": "1.15.7",
     "tslib": "2.9.1"
   },
   "devDependencies": {

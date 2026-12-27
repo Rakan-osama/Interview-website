@@ -9,7 +9,7 @@ export function studyControls(dom, id, block, state = {}, next = null) {
     let current = state?.status || 'new';
     async function save(v, advance = false) {
         try {
-            await request(id + '/reviews/' + block, 'PUT', { status: v, personal });
+            await request(id + '/reviews/' + block, 'PUT', { status: v, personal, answer_only: !advance });
             current = v;
             show(v);
             if (advance) next?.({ status: v, personal });

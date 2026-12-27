@@ -160,6 +160,7 @@ async function restoreFile(file) {
                 status: state.status,
                 personal: state.personal,
             });
+    if(data.study) await request('library/study/'+copy.id,'PUT',data.study);
     location.assign('/notes/' + copy.id + '/edit');
 }
 async function html(data, id) {

@@ -66,6 +66,12 @@ Route::middleware('auth')->group(function () {
         });
     Route::get('/tracks/{track:slug}/groups/{group:slug}/review/next', [GroupPracticeController::class, 'next'])
         ->scopeBindings()->name('groups.practice.next');
+    Route::prefix('notes/library')->controller(\App\Http\Controllers\LibraryController::class)->group(function(){
+        Route::post('preferences','preferences');
+        Route::put('study/{note}','restoreStudy')->whereNumber('note');
+        Route::get('collections/{id}/impact','impact')->whereNumber('id');
+        Route::post('{resource}','manage')->whereIn('resource',['collections','tags','smart','notes']);
+    });
     Route::prefix('notes')->controller(\App\Http\Controllers\NoteWorkspaceController::class)->group(function(){
         Route::post('collections','collection');
         Route::post('tags/{tag}/color','color')->whereNumber('tag');

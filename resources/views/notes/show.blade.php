@@ -5,6 +5,9 @@
 @include('snippet-assets')
 @push('editor')
 <link rel="stylesheet" href="/assets/css/notes.css?v={{filemtime(public_path('assets/css/notes.css'))}}">
+@if(request()->boolean('preview'))
+<style>.rail,.bar,.nw-read-controls,.nw-outline,.nw-review,.nw-top{display:none!important}.surface{margin-left:0!important}.nw-reader article{width:100%!important;max-width:none!important}</style>
+@endif
 @endpush
 @push('scripts')
 <script type="module" src="/assets/notes/reader.js?v={{filemtime(public_path('assets/notes/reader.js'))}}"></script>
@@ -40,6 +43,12 @@
             </div>
         </header>
         <div class="nw-context">
+            @if($note->review_status!=='new'||$note->next_review_date)
+            <span>{{App\Services\Notes\LibraryIndex::STATUSES[$note->review_status]??'Not reviewed'}} @if($note->next_review_date)· Due {{$note->next_review_date}}@endif</span>
+            @endif
+            @foreach($note->additionalLessons as $extra)
+                @if(!$extra->retired_at)<a href="{{route('lessons.show',[$extra->group->track->slug,$extra->slug])}}#notes">{{$extra->title}}</a>@endif
+            @endforeach
             @if($context)<a href="{{route('tracks.show',$context->slug)}}">{{$context->title}}</a>@endif
             @if($lesson && !$lesson->retired_at)<a href="{{route('lessons.show',[$context->slug,$lesson->slug])}}#notes">{{$lesson->title}}</a>
             @elseif($lesson)<span>{{$lesson->title}} (archived)</span>@endif

@@ -1,109 +1,138 @@
 @extends('layouts.workspace')
-@section('title', 'My Notes')
+@section('title','My Notes')
+@push('editor')
+<link rel="stylesheet" href="/assets/css/library.css?v={{filemtime(public_path('assets/css/library.css'))}}">
+@endpush
+@push('scripts')
+<script type="module" src="/assets/notes/catalog.js?v={{filemtime(public_path('assets/notes/catalog.js'))}}"></script>
+@endpush
 @section('page')
 @php
-    $selected = $lessonId ? $groups->collapse()->firstWhere('lesson_id', $lessonId) : null;
-    $current = $collections->firstWhere('id',$collection)?->name ?? $selected?->lesson?->title ?? ($lessonId ? 'Lesson notes' : null) ?? $groups->get($trackId)?->first()?->track?->title
-        ?? (['pinned'=>'Pinned', 'general'=>'General', 'books'=>'Books','drafts'=>'Drafts','archive'=>'Archived','favorite'=>'Favorites'][$folder] ?? 'All notes');
-    $filters = array_filter(['q'=>$search, 'tag'=>$tag,'review'=>is_string($review)?$review:'','sort'=>is_string($sort)?$sort:''], fn ($v) => $v !== '');
-    $place = array_filter(['lesson'=>$lessonId, 'track'=>$trackId, 'folder'=>$folder,'collection'=>$collection]);
-    $newNote = $selected?->lesson && !$selected->lesson->retired_at
-        ? route('lessons.notes.create', [$selected->track->slug, $selected->lesson->slug])
-        : route('notes.create', array_filter(['track'=>$trackId]));
+    $folder=$f['folder']??'';
+    $current=$folders->get($f['collection']??0);
+    $trail=$lib->trail($current?->id);
+    $term=$f['q']??'';
+    $types=\App\Services\Notes\LibraryIndex::TYPES;
+    $statuses=\App\Services\Notes\LibraryIndex::STATUSES;
+    $icons=['journal-text','pin-angle','star','clock','exclamation-circle','inbox','pencil-square','check-circle','file-earmark','archive','journal','book'];
+    $title=$current?->name??($lib::SMART[$f['smart']??'']??($lessons[$f['lesson']??0]??($tracks[$f['track']??0]??$lib::NAV[$folder])));
+    $new=route('notes.create',array_intersect_key($f,array_flip(['track','collection','lesson'])));
+    $keys=array_column($trail,'id');
+    $options=['prefs'=>$prefs,'filters'=>$f,'folders'=>$folders->values(),'tags'=>$tags->values(),'tracks'=>$tracks,'lessons'=>$lessons,'languages'=>$languages,'count'=>$total];
+    $chips=[];
+    foreach($f as $key=>$val){
+        if(in_array($key,['folder','collection','match','date','smart']))continue;
+        foreach((array)$val as $v){
+            $caption=match($key){
+                'tags'=>'#'.($tags[$v]->name??'Missing tag'),'tag'=>'#'.$v,'track'=>$tracks[$v]??'Track','lesson'=>$lessons[$v]??'Lesson',
+                'types'=>$types[$v],'status'=>$statuses[$v],'direct'=>'Direct notes only','q'=>'“'.$v.'”','review'=>'Block · '.$v,
+                'favorite','pinned'=>($v?'':'Not ').$key,'from','to'=>ucfirst($f['date']??'updated').' '.$key.' '.$v,
+                default=>ucfirst($key).' · '.$v
+            };
+            $chips[]=[$key,$v,$caption];
+        }
+    }
+    $groups=['collection'=>$folders->pluck('path','id'),'track'=>$tracks,'lesson'=>$lessons,'tag'=>$tags->pluck('name','id'),'status'=>$statuses];
+    $kindIcons=['code'=>'code-slash','table'=>'table','diagram'=>'diagram-3','flowchart'=>'diagram-2','image'=>'image','question'=>'question-circle','flashcard'=>'stack','text'=>'file-text'];
+    $highlight=function($text)use($term){
+        if($term==='')return e($text);
+        return implode('',array_map(fn($part)=>Str::lower($part)===Str::lower($term)?'<mark>'.e($part).'</mark>':e($part),preg_split('/('.preg_quote($term,'/').')/iu',$text,-1,PREG_SPLIT_DELIM_CAPTURE)));
+    };
 @endphp
-@if (session('note_status'))
-    <p role="status" class="alert alert-success">{{ session('note_status') }}</p>
-@endif
-<div class="notes-layout">
-    <aside class="note-folders" aria-label="Browse notes">
-        <nav aria-label="Note categories">
-            @foreach([['','journal-text','All notes',$counts->total],['pinned','pin-angle','Pinned',$counts->pinned ?? 0],['favorite','star','Favorites',$extra->favorite],['drafts','file-earmark','Drafts',$extra->drafts],['archive','archive','Archived',$extra->archive],['general','folder','General',$counts->general],['books','book','Books',$counts->books]] as [$key,$icon,$name,$count])
-                <a href="{{ route('notes', $filters + ($key ? ['folder'=>$key] : [])) }}" @if(!$collection && !$lessonId && !$trackId && $folder === $key) aria-current="page" @endif>
-                    <i class="bi bi-{{ $icon }}" aria-hidden="true"></i>{{ $name }} <small>{{ $count }}</small>
-                </a>
-            @endforeach
-        </nav>
-        <h2 class="h6 muted mt-4 px-2">Collections</h2>
-        @foreach($collections as $item)
-        <a href="{{route('notes',['collection'=>$item->id])}}" @if($collection===$item->id) aria-current="page" @endif><i class="bi bi-folder"></i>{{$item->name}}</a>
+@section('notes-navigation')
+    <button type="button" class="btn nl-toggle" data-notes-toggle aria-label="Toggle notes sidebar" aria-controls="nl-side" aria-expanded="{{$prefs['collapsed']?'false':'true'}}">
+        <i class="bi bi-folder2-open" aria-hidden="true"></i><span>Folders</span><i class="bi bi-chevron-left" aria-hidden="true"></i>
+    </button>
+    <h1 class="nl-heading-title">Notes</h1>
+@endsection
+@section('notes-create')
+    <a class="nl-new" href="{{$new}}" aria-label="New note"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>New note</span></a>
+@endsection
+<div id="catalog" data-create="{{$new}}" data-library="{{json_encode($options)}}" class="nl {{$prefs['collapsed']?'folded':''}}">
+    <div class="nl-scrim" data-do="toggle"></div>
+    <aside id="nl-side" aria-label="Browse notes">
+        <div class="nl-mobile-actions">
+            <button data-do="global" aria-label="Search workspace"><i class="bi bi-search"></i> Search</button>
+            <a href="{{route('profile')}}">Profile</a>
+            <form method="post" action="{{route('logout')}}">@csrf<button>Sign out</button></form>
+        </div>
+        <button class="nl-close" data-do="toggle" aria-label="Close"><i class="bi bi-x-lg"></i> Close</button>
+        @foreach($lib::NAV as $id=>$name)
+            @continue(in_array($id,['viewed','revision','edited','mastered']))
+            @if($id==='drafts')
+                <details data-more @if($prefs['more']||in_array($folder,['drafts','archive','books','general']))open @endif><summary>More views</summary>
+            @endif
+            <a class="nl-link" href="{{route('notes',$id?['folder'=>$id]:[])}}" @if(!$current&&!isset($f['smart'])&&$folder===$id)aria-current="page"@endif>
+                <i class="bi bi-{{$icons[$loop->index]}}"></i>{{$name}}
+                @if(isset($counts[$id]))<small>{{$counts[$id]}}</small>@endif
+            </a>
         @endforeach
-        <details><summary>New collection</summary>
-            <form action="/notes/collections" method="post">@csrf
-                <input name="name" class="form-control mb-2" aria-label="Collection name" required maxlength="80">
-                <x-button>Create</x-button>
-            </form>
         </details>
-        @if($tagRecords->count())
-        <details><summary>Tag colors</summary>
-            @foreach($tagRecords as $record)
-            <form method="post" action="/notes/tags/{{$record->id}}/color" class="d-flex gap-1 align-items-center py-1">@csrf
-                <input aria-label="Color for {{$record->name}}" type="color" name="color" value="{{$record->color??'#5745dc'}}">
-                <span class="text-truncate flex-grow-1">{{$record->name}}</span>
-                <button class="btn btn-sm btn-outline-primary">Apply</button>
-            </form>
-            @endforeach
-        </details>
-        @endif
-        @if($groups->isNotEmpty())
-            <h2 class="h6 muted mt-4 px-2">Tracks &amp; lessons</h2>
-            @foreach ($groups as $id=>$rows)
-                <details @if($trackId === $id || ($lessonId && $rows->contains('lesson_id', $lessonId))) open @endif>
-                    <summary>{{ $rows->first()->track->title }} ({{ $rows->sum('total') }})</summary>
-                    <a href="{{ route('notes', $filters + ['track'=>$id]) }}" @if($trackId===$id) aria-current="page" @endif>All track notes</a>
-                    @foreach ($rows as $row)
-                        @if($row->lesson)
-                            <a href="{{ route('notes', $filters + ['lesson'=>$row->lesson_id]) }}" @if($lessonId===$row->lesson_id) aria-current="page" @endif>
-                                {{ $row->lesson->title }}{{ $row->lesson->retired_at ? ' (archived)' : '' }} <small>{{ $row->total }}</small>
-                            </a>
-                        @endif
-                    @endforeach
-                </details>
-            @endforeach
-        @endif
+        <div class="nl-section">Collections<button data-do="folder" title="New collection" aria-label="New collection"><i class="bi bi-plus-lg"></i></button></div>
+        @include('notes.tree',['parent'=>null,'depth'=>0,'children'=>$folders->groupBy('parent_id')])
+        @if($folders->isEmpty())<button class="nl-quiet" data-do="folder">Create a collection</button>@endif
+        <div class="nl-section">Tags<button data-do="tags" aria-label="Manage tags" title="Manage tags"><i class="bi bi-gear"></i></button></div>
+        @forelse($tags as $tag)
+        <a class="nl-link" href="{{route('notes',['tags'=>[$tag->id]])}}"><i class="bi bi-tag" style="color:{{$tag->color?:'var(--accent)'}}"></i>#{{$tag->name}} <small>{{$tag->notes_count}}</small></a>
+        @empty<button data-do="tags">Create a tag</button>@endforelse
     </aside>
-    <div class="notes-results">
-        <div class="d-flex align-items-center gap-2 flex-wrap mb-3">
-            <h2 class="h4 m-0 me-auto">{{ $current }} <small class="muted">({{ $notes->total() }})</small></h2>
-            @if($selected?->lesson && !$selected->lesson->retired_at)
-                <a class="btn btn-outline-secondary" href="{{ route('lessons.show', [$selected->track->slug,$selected->lesson->slug]) }}#notes">Open lesson</a>
-            @endif
-            <a class="btn btn-outline-primary" href="{{route('notes.review',request()->only(['track','lesson','collection','review','tag','q']))}}"><i class="bi bi-check-circle"></i> Review</a>
-            <a class="btn btn-primary" href="{{ $newNote }}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add note</a>
-        </div>
-        <form method="get" action="{{ route('notes') }}" class="note-search mb-3">
-            @foreach ($place as $key=>$value)
-                <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+    <section class="nl-results" aria-label="Note results">
+        <div class="nl-tools">
+            <label class="nl-search"><i class="bi bi-search"></i><input type="search" aria-label="Search notes" maxlength="160" value="{{$term}}" placeholder="Search notes, code, topics…"><kbd data-do="global" title="Search workspace">Ctrl K</kbd></label>
+            <button data-do="filter" aria-label="Filter"><i class="bi bi-funnel"></i> Filter</button>
+            <label class="nl-sort"><i class="bi bi-arrow-down-up"></i><select data-setting="sort" aria-label="Sort notes">@foreach(Arr::except($lib::SORT,['viewed']) as $id=>$name)<option value="{{$id}}" @selected($prefs['sort']===$id)>Sort: {{$name}}</option>@endforeach</select></label>
+            <div class="nl-modes">
+            @foreach(['grid'=>'grid','list'=>'list-ul','grouped'=>'layers'] as $id=>$icon)
+                <button data-do="view" data-id="{{$id}}" aria-label="{{ucfirst($id)}} view" aria-pressed="{{$prefs['view']===$id?'true':'false'}}" title="{{ucfirst($id)}} view"><i class="bi bi-{{$icon}}"></i></button>
             @endforeach
-            <input aria-label="Search notes" placeholder="Search titles and content" class="form-control" name="q" type="search" value="{{ $search }}" maxlength="160">
-            <select aria-label="Tag" class="form-select" name="tag">
-                <option value="">All tags</option>
-                @foreach ($tags as $name)
-                    <option value="{{ $name }}" @selected($tag === $name)>{{ $name }}</option>
-                @endforeach
-            </select>
-            <select aria-label="Review status" class="form-select" name="review">
-                <option value="">Any review status</option><option value="revision" @selected($review==='revision')>Needs revision</option><option value="understood" @selected($review==='understood')>Understood</option>
-            </select>
-            <select aria-label="Sort" class="form-select" name="sort">
-                <option value="">Pinned first</option><option value="recent" @selected($sort==='recent')>Recently edited</option><option value="oldest" @selected($sort==='oldest')>Oldest first</option><option value="title" @selected($sort==='title')>Title</option>
-            </select>
-            <x-button>Search</x-button>
-            @if ($filters)
-                <a class="btn btn-outline-secondary" href="{{ route('notes', $place) }}">Clear filters</a>
-            @endif
-        </form>
-        <div class="d-flex align-items-baseline justify-content-between flex-wrap gap-2">
-            <p class="small muted">{{match($sort){'recent'=>'Recently edited','oldest'=>'Oldest first','title'=>'By title',default=>'Pinned first, then recently edited'} }}</p>
-            <x-view-switch target="note-list" label="Grid" icon="grid" />
+            </div>
         </div>
-        <div class="grid-cards mb-3" id="note-list">
-            @forelse ($notes as $note)
-                @include('notes.card')
-            @empty
-                <x-empty icon="journal" :title="$filters || $place ? 'No matching notes' : 'No notes yet'" />
-            @endforelse
+        @if($current)
+        <nav class="nl-path" aria-label="Breadcrumb"><a href="/notes">Collections</a>
+            @foreach($trail as $part)<span>/</span><a @if($loop->last) aria-current="page" @endif href="{{route('notes',['collection'=>$part->id])}}">{{$part->name}}</a>@endforeach
+        </nav>
+        @endif
+        <div class="nl-heading">
+            <span class="nl-badge" style="--hue:{{$current?->color??'var(--accent)'}}"><i class="bi bi-{{$current?->icon??'journal-text'}}"></i></span>
+            <h2>{{$title}}</h2><span role="status">{{$total}} {{Str::plural('note',$total)}}</span>
+            <div class="nl-actions">
+                <button data-do="select" aria-label="Select" title="Select notes"><i class="bi bi-check2-square"></i> Select</button>
+            </div>
         </div>
-        {{ $notes->links() }}
-    </div>
+        @if($chips || $prefs['view']==='grouped' || ($current && $folders->contains('parent_id',$current->id)))
+        <div class="nl-chips">
+            @if($current && $folders->contains('parent_id',$current->id) && empty($f['direct']))<button data-do="direct"><i class="bi bi-diagram-2"></i> Including subfolders</button>@endif
+            @foreach($chips as [$k,$v,$caption])<button class="nl-chip" data-do="remove" data-id="{{$k}}" data-val="{{$v}}">{{$caption}} <i class="bi bi-x-lg"></i></button>@endforeach
+            @if($chips)<button data-do="clear">Clear all</button>@endif
+            @if($prefs['view']==='grouped')<select aria-label="Group notes" data-setting="group">@foreach(Arr::except($lib::GROUP,['status']) as $id=>$name)<option value="{{$id}}" @selected($prefs['group']===$id)>Group by {{$name}}</option>@endforeach</select>@endif
+        </div>
+        @endif
+        <div class="nl-bulk" hidden>
+            <label><input type="checkbox" data-page> Page</label>
+            <strong data-count></strong>
+            <button data-do="all">Select all matching</button>
+            <button data-do="batch" aria-label="Actions">Actions <i class="bi bi-chevron-down"></i></button>
+            <button data-do="cancel">Cancel</button>
+        </div>
+        @if(session('note_status'))<p role="status">{{session('note_status')}}</p>@endif
+        @forelse($page->getCollection()->groupBy('bucket') as $bucket=>$items)
+            @php
+            $pinned=$bucket==='pinned';
+            $label=$pinned?'Pinned':($group==='none'?($pins?'Other notes':'Notes'):($bucket==='other'?'Unassigned':($groups[$group][$bucket]??$bucket)));
+            @endphp
+            <details class="nl-group" open>
+                <summary><i class="bi bi-{{$pinned?'pin-angle':'file-earmark-text'}}"></i>{{$label}} <span>({{$items->first()->bucket_total}})</span></summary>
+                <div class="nl-cards {{$pinned?'is-pinned':''}} {{$prefs['view']==='list'?'is-list':''}}" data-bucket="{{$bucket}}">
+                    @foreach($items as $note)
+                        @include('notes.library-card')
+                    @endforeach
+                </div>
+            </details>
+        @empty
+            <div class="nl-empty"><i class="bi bi-journal-text"></i><h3>{{$f?'No matching notes':'Your library is ready'}}</h3>
+            @if($f)<p>Try a different search or choose another collection.</p><a href="/notes">All notes</a>@else<a href="{{$new}}">Create your first note</a>@endif</div>
+        @endforelse
+        <div class="nl-pages">{{$page->links()}}</div>
+    </section>
 </div>
 @endsection

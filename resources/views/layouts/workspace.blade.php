@@ -37,7 +37,11 @@
         <img class="d-lg-none ms-1" src="/assets/backend-lab-brand/backend-lab-icon.svg" alt="Backend Lab" width="30" height="30">
         <button type="button" class="btn d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#navigation" aria-controls="navigation" aria-label="Open menu"><i class="bi bi-list"></i></button>
         <button class="btn d-none d-lg-inline-flex me-2" type="button" data-collapse-rail aria-label="Toggle sidebar" aria-expanded="true" aria-controls="navigation"><i class="bi bi-layout-sidebar-inset"></i></button>
+        @hasSection('notes-navigation')
+            @yield('notes-navigation')
+        @else
         <x-breadcrumbs>@yield('trail')<span aria-current="page">@yield('title')</span></x-breadcrumbs>
+        @endif
         <button type="button" class="btn ms-auto search-button" data-open-search aria-label="Search workspace" aria-keyshortcuts="Control+k Meta+k">
             <i class="bi bi-search"></i><span class="d-none d-xl-inline"> Search <kbd>Ctrl K</kbd></span>
         </button>
@@ -47,6 +51,7 @@
             @csrf
             <button class="btn btn-sm text-nowrap" aria-label="Sign out"><i class="bi bi-box-arrow-right me-1"></i><span class="d-none d-sm-inline"> Sign out</span></button>
         </form>
+        @yield('notes-create')
     </header>
     <dialog id="global-search" aria-labelledby="search-heading">
         <div class="d-flex align-items-center justify-content-between mb-3">
