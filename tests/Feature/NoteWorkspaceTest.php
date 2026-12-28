@@ -12,6 +12,22 @@ use Tests\TestCase;
 class NoteWorkspaceTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_more_tags_do_not_add_queries_to_autosave(): void
+    {
+        $this->actingAs(User::factory()->create());
+        foreach ([1, 12] as $size) {
+            $data = $this->data();
+            $data['tags'] = array_map(fn ($i) => "tag-$size-$i", range(1, $size));
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            $id = $this->postJson('/notes/draft', $data)->assertOk()->json('id');
+            $counts[] = count(DB::getQueryLog());
+            DB::disableQueryLog();
+            $this->assertSame($size, Note::findOrFail($id)->tags()->count());
+        }
+        $this->assertSame($counts[0], $counts[1]);
+    }
     private function data(): array
     {
         return [

@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'lab_php' => env('LAB_PHP', 'C:/xampp/php/php.exe'),
+    'performance_tracing' => env('PERFORMANCE_TRACING', false),
+    'lab_php' => env('LAB_PHP', PHP_OS_FAMILY === 'Windows' ? dirname(PHP_BINARY).'/php.exe' : PHP_BINDIR.'/php'),
 
     /*
     |--------------------------------------------------------------------------

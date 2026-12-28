@@ -27,6 +27,8 @@ class InlinePracticeController extends Controller
         $ids = $variants->modelKeys();
         $drafts = DB::table('question_variant_drafts')->where('user_id',$owner)
             ->whereIn('question_variant_id',$ids)->get()->keyBy('question_variant_id');
+        $variants->filter(fn ($v) => $drafts->get($v->id)?->submitted_answer !== null)
+            ->load('duplicates');
         $latest = McqAttempt::where('user_id',$owner)->whereIn('question_variant_id',$ids)
             ->selectRaw('MAX(id)')->groupBy('question_variant_id');
         $attempts = McqAttempt::with('selectedOptions')->whereIn('id',$latest)->get()->keyBy('question_variant_id');
@@ -46,6 +48,24 @@ class InlinePracticeController extends Controller
 
         return response()->view('practice.inline', compact('track','lesson','cards','drafts','attempts','lessonDraft','history','archivedLesson'))
             ->header('Cache-Control','private, no-store');
+    }
+
+    public function views(Request $request, Track $track, Lesson $lesson)
+    {
+        abort_if($lesson->retired_at, 404);
+        $ids = $request->validate([
+            'ids' => 'required|array|max:100',
+            'ids.*' => 'integer|distinct|min:1',
+        ])['ids'];
+        $allowed = $lesson->variants()->forRoutinePractice($lesson)->whereKey($ids)->count();
+        abort_unless($allowed === count($ids), 404);
+        $owner = $request->user()->id;
+        $now = now();
+        DB::table('question_variant_views')->upsert(array_map(fn ($id) => [
+            'user_id' => $owner, 'question_variant_id' => $id, 'viewed_at' => $now->format('Y-m-d H:i:s.u'),
+        ], $ids), ['user_id', 'question_variant_id'], ['viewed_at']);
+
+        return response()->noContent();
     }
 
     public function respond(Request $request, Track $track, Lesson $lesson, ?QuestionVariant $variant = null)

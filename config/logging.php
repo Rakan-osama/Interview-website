@@ -51,6 +51,12 @@ return [
     */
 
     'channels' => [
+        'performance' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/performance.log'),
+            'days' => 7,
+            'locking' => true,
+        ],
         'local_mail' => [
             'driver' => 'daily',
             'path' => storage_path('logs/mail.log'),

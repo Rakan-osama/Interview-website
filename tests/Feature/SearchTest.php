@@ -25,6 +25,9 @@ class SearchTest extends TestCase
         $this->actingAs($owner)->getJson($path)->assertOk()->assertJsonCount(1,'Notes')->assertJsonCount(1,'Tasks')
             ->assertJsonPath('Notes.0.title','Index for '.$owner->id)
             ->assertJsonPath('Tasks.0.title','Index for '.$owner->id)->assertDontSee('Confidential content');
+        $this->actingAs($other)->getJson($path)->assertOk()
+            ->assertJsonPath('Notes.0.title', 'Index for '.$other->id)
+            ->assertJsonPath('Tasks.0.title', 'Index for '.$other->id);
         $this->getJson('/search?q=I')->assertUnprocessable();
         $this->getJson('/search?q=%25%25')->assertExactJson([]);
     }

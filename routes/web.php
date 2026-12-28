@@ -59,6 +59,7 @@ Route::middleware('auth')->group(function () {
         ->scopeBindings()->controller(QuestionController::class)->group(function () {
             Route::get('/', 'index')->name('practice.index');
             Route::get('/sheet', [\App\Http\Controllers\InlinePracticeController::class, 'index'])->name('practice.sheet');
+            Route::post('/views', [\App\Http\Controllers\InlinePracticeController::class, 'views'])->name('practice.views');
             Route::post('/respond/{variant?}', [\App\Http\Controllers\InlinePracticeController::class, 'respond'])->name('practice.respond');
             Route::get('/{variant}', 'show')->name('practice.show');
             Route::post('/{variant}/attempts', 'storeAttempt')->name('practice.attempt');

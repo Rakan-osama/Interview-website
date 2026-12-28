@@ -71,8 +71,8 @@ final class LibraryIndex
             if ($obsolete = array_diff($current, $wanted)) {
                 (clone $rows)->whereIn($key, $obsolete)->delete();
             }
-            foreach (array_diff($wanted, $current) as $value) {
-                DB::table($table)->insert(['note_id' => $note->id, $key => $value]);
+            if ($new = array_diff($wanted, $current)) {
+                DB::table($table)->insert(array_map(fn($value) => ['note_id' => $note->id, $key => $value], array_values($new)));
             }
         }
         if (!$note->manual_review) {
@@ -82,7 +82,7 @@ final class LibraryIndex
     public static function status(Note $note, Document $doc, ?string $block = null): void
     {
         $ids = array_keys($doc->reviews);
-        $states = DB::table('note_review_states')
+        $states = !$ids ? collect() : DB::table('note_review_states')
             ->where('note_id', $note->id)
             ->whereIn('block_id', $ids)
             ->get();

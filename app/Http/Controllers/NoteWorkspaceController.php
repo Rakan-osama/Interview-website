@@ -103,9 +103,10 @@ final class NoteWorkspaceController extends Controller
                     "body_is_markdown" => false,
                 ])
                 ->save();
-            $copy->additionalLessons()->sync($snapshot['lesson_ids']);
-            $copy->tags()->sync($source->tags->modelKeys());
+            $copy->additionalLessons()->attach($snapshot['lesson_ids']);
+            $copy->tags()->attach($source->tags->modelKeys());
             $json = Workspace::json($snapshot["content"]);
+            $attachments = [];
             foreach (
                 DB::table("note_attachments")->where("note_id", $source->id)->whereIn("id", $doc->files)->get()
                 as $f
@@ -115,8 +116,9 @@ final class NoteWorkspaceController extends Controller
                 $json = str_replace('"file":"' . $f->id . '"', '"file":"' . $new . '"', $json);
                 $f->id = $new;
                 $f->note_id = $copy->id;
-                DB::table("note_attachments")->insert((array) $f);
+                $attachments[] = (array) $f;
             }
+            DB::table("note_attachments")->insert($attachments);
             Workspace::record($copy, json_decode($json, true, 128), "duplicate");
             return $copy;
         });
@@ -125,7 +127,7 @@ final class NoteWorkspaceController extends Controller
     public function lookup(Request $r)
     {
         if ($r->query("type") === "lesson") {
-            return \App\Models\Lesson::whereNull("retired_at")
+            return DB::table("lessons")->whereNull("retired_at")
                 ->orderBy("title")
                 ->get(["id", "title"]);
         }

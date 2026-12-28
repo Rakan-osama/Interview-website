@@ -134,10 +134,9 @@ class NoteController extends Controller
     {
         $tracks = Track::orderBy('title')->get(['id', 'title']);
         $books = Book::orderBy('position')->orderBy('title')->get(['id', 'title']);
-        $lessons = Lesson::with('group:id,track_id')->where(fn ($query) => $query->whereNull('retired_at')
-            ->orWhere('id', $note->lesson_id))->orderBy('title')
-            ->get(['id', 'title', 'lesson_group_id', 'retired_at'])
-            ->groupBy(fn (Lesson $lesson) => $lesson->group->track_id);
+        $lessons = DB::table('lessons as l')->join('lesson_groups as g', 'g.id', '=', 'l.lesson_group_id')
+            ->where(fn ($query) => $query->whereNull('l.retired_at')->orWhere('l.id', $note->lesson_id))
+            ->orderBy('l.title')->get(['l.id', 'l.title', 'g.track_id'])->groupBy('track_id');
 
         return view('notes.form', compact('note', 'tracks', 'lessons', 'books'));
     }
@@ -183,7 +182,7 @@ class NoteController extends Controller
                 Tag::upsert($tags->map(fn (string $name) => ['user_id' => $record->user_id, 'name' => $name])->all(),
                     ['user_id', 'name'], ['name']);
             }
-            $record->tags()->sync(Tag::where('user_id', $record->user_id)->whereIn('name', $tags)->pluck('id'));
+            \App\Services\Notes\Workspace::syncIds($record->tags(), Tag::where('user_id', $record->user_id)->whereIn('name', $tags)->pluck('id')->all());
             \App\Services\Notes\LibraryIndex::reindex($record,true);
         }, attempts: 3);
     }

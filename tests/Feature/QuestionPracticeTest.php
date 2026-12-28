@@ -12,6 +12,35 @@ class QuestionPracticeTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_sheet_feedback_and_visible_questions_are_batched_and_scoped(): void
+    {
+        $this->actingAs($user = User::factory()->create());
+        $lesson = $this->lesson('auto', 'batch');
+        $path = '/tracks/auto/lessons/batch/practice';
+        $ids = [];
+        foreach ([1, 12] as $size) {
+            while (count($ids) < $size) {
+                $ids[] = $id = $this->variant($lesson, 'short_answer', 'Explain '.count($ids));
+                DB::table('question_variant_drafts')->insert([
+                    'user_id' => $user->id, 'question_variant_id' => $id, 'body' => 'Answer', 'submitted_answer' => 'Answer',
+                ]);
+            }
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            $this->get("$path/sheet")->assertOk()->assertSee('Show Professional Answer');
+            $counts[] = count(DB::getQueryLog());
+            DB::disableQueryLog();
+        }
+        $this->assertSame($counts[0], $counts[1]);
+        $other = $this->variant($this->lesson('auto', 'other'), 'short_answer', 'Other');
+        $this->postJson("$path/views", ['ids' => [$other, $ids[0]]])->assertNotFound();
+        $this->postJson("$path/views", ['ids' => [$ids[0], $ids[0]]])->assertUnprocessable();
+        $this->assertDatabaseCount('question_variant_views', 0);
+        $this->postJson("$path/views", compact('ids'))->assertNoContent();
+        $this->postJson("$path/views", compact('ids'))->assertNoContent();
+        $this->assertDatabaseCount('question_variant_views', 12);
+    }
+
     public function test_final_submission_completes_only_the_owners_lesson_in_any_order(): void
     {
         $lesson = $this->lesson('auto', 'example');

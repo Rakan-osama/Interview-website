@@ -1,12 +1,10 @@
 # Backend Lab Notes Library
 
-Open [My Notes](http://127.0.0.1:8181/notes) with XAMPP Apache and MariaDB running. The local installation includes compiled assets. Wait for any open drafts to finish saving and refresh once after an upgrade.
+Start MariaDB in XAMPP, launch **Start Backend Lab** and open [My Notes](http://127.0.0.1:8181/notes). The local installation includes compiled assets. Wait for any open drafts to finish saving and refresh once after an upgrade.
 
 ## Sidebar controls
 
 The left button toggles the main navigation. The Folders button independently hides or shows the Notes sidebar. Both controls stay accessible while scrolling. At 1080 CSS pixels and below, folders open in a drawer. Escape, Close, or a tap outside dismisses the drawer. Resizing to desktop restores the saved preference.
-
-[Expanded](sidebar-open.png) ? [Collapsed](sidebar-collapsed.png) ? [Mobile](sidebar-phone.png)
 
 ## Organizing notes
 
@@ -32,8 +30,7 @@ The original installation contained 8 published notes and 4 drafts, all unfiled,
 ## Verification
 
 - 84 PHPUnit tests with 33,424 assertions, 3 Vitest tests and 9 Playwright workflows passed in the isolated installation. Tests include privacy, cycles, moving and ordering, merging tags, stale versions, study aggregation, secondary lessons, bulk ZIPs, browser drag-and-drop, preview, search, paging controls, accessibility checks and existing notes workflows.
-- MariaDB 10.4.28 with 1,000 synthetic notes, ten warm controller and Blade renders per query after two warmups. The default view measured 62.8 ms median and 112.4 ms maximum with 16 queries. Content search matching 250 notes measured 181.5 ms median and 286.5 ms maximum with 16 queries. Short-term search measured 129.7 ms median. Grouped view measured 74.6 ms median. Timings exclude browser, network and authentication. See the implementation [file list](files.txt).
-- Chromium screenshots use an isolated learner and sample content. [Grid and nested folders](grid.png), [List](list.png), [Grouped](grouped.png), [Filters](filters.png), [Search](search.png), [Ctrl+K](quick.png), [Bulk selection](bulk.png), [Save smart collection](smart.png), [Dark](dark.png), [Mobile](mobile.png), [Mobile navigation](drawer.png).
+- MariaDB 10.4.28 with 1,000 synthetic notes, ten warm controller and Blade renders per query after two warmups. The default view measured 62.8 ms median and 112.4 ms maximum with 16 queries. Content search matching 250 notes measured 181.5 ms median and 286.5 ms maximum with 16 queries. Short-term search measured 129.7 ms median. Grouped view measured 74.6 ms median. Timings exclude browser, network and authentication.
 
 ## Rebuild and test
 

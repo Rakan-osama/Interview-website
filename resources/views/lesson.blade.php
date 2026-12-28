@@ -150,7 +150,8 @@
     @include('editor-assets')
     @include('snippet-assets')
     @include('practice.assets')
-    <section data-pane id="practice" data-sheet="{{ route('practice.sheet',[$track->slug,$lesson->slug]) }}">
+    <section data-pane id="practice" data-sheet="{{ route('practice.sheet',[$track->slug,$lesson->slug]) }}"
+             data-views="{{ route('practice.views',[$track->slug,$lesson->slug]) }}">
         <p role="status">Loading practice questions…</p>
         <noscript><a href="{{ route('practice.index',[$track->slug,$lesson->slug]) }}">Browse practice questions</a></noscript>
     </section>

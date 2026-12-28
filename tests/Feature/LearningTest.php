@@ -72,6 +72,37 @@ class LearningTest extends TestCase
         $this->get('/tracks?sort=progress')->assertSeeInOrder(['track-03','track-02']);
     }
 
+    public function test_catalog_searches_metadata_and_modules_and_resumes_only_the_current_learner(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+        $base = ['position'=>1, 'title'=>'Foundations', 'slug'=>'foundations'];
+        $domain = DB::table('domains')->insertGetId($base);
+        foreach (range(1, 4) as $index) {
+            $track = DB::table('tracks')->insertGetId([
+                'domain_id'=>$domain, 'title'=>"Track $index", 'slug'=>"course-$index",
+                'position'=>$index, 'description'=>"Topic $index",
+            ]);
+            $group = DB::table('lesson_groups')->insertGetId([
+                'track_id'=>$track, 'title'=>"Module $index", 'slug'=>"module-$index",
+            ] + $base);
+            $id = DB::table('lessons')->insertGetId([
+                'lesson_group_id'=>$group, 'title'=>"Lesson $index", 'slug'=>"unit-$index",
+                'level'=>'Junior', 'article'=>'{}',
+            ] + $base);
+            DB::table('lesson_progress')->insert([
+                'user_id'=>$user->id, 'lesson_id'=>$id, 'last_opened_at'=>now()->subDays(5-$index),
+            ]);
+        }
+        $this->get('/tracks')->assertViewHas('continuing', fn ($rows) =>
+            $rows->pluck('track.track')->all() === ['course-4','course-3','course-2']);
+        $this->get('/tracks?sort=recent')->assertSeeInOrder(['data-track="course-4"','data-track="course-1"'], false);
+        $this->get('/tracks?q=foundations')->assertSee('4 tracks');
+        $this->get('/tracks?q=Topic+2')->assertSee('course-2')->assertDontSee('course-1');
+        $this->get('/tracks?q=Module+3')->assertSee('/tracks/course-3/lessons/unit-3')->assertDontSee('course-1');
+        $this->actingAs(User::factory()->create())->get('/tracks')->assertDontSee('aria-label="Continue learning"', false);
+    }
+
     public function test_worked_code_and_expected_output_are_escaped(): void
     {
         $user = User::factory()->create();

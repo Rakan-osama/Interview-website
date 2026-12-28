@@ -1,0 +1,767 @@
+body:has([data-track-library]) {
+    --accent: #6020cf;
+    --focus: #5420b7;
+    --tint: #f1ebff;
+    --canvas: #fafafe;
+    --ink: #13152a;
+    --muted: #525773;
+    --line: #dfe0ec;
+    background: var(--canvas);
+}
+[data-bs-theme="dark"] body:has([data-track-library]) {
+    --accent: #bca1ff;
+    --focus: #c6acff;
+    --tint: #322754;
+    --canvas: #13141f;
+    --ink: #f5f4ff;
+    --muted: #b9bdd6;
+    --line: #41425a;
+    --paper: #202231;
+}
+[data-track-library] .bar {
+    padding-inline: 16px;
+    gap: 5px;
+    background: var(--paper);
+}
+.tc-brand {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    white-space: nowrap;
+}
+.tc-brand strong {
+    font-size: 19px;
+    color: var(--ink);
+    letter-spacing: -0.6px;
+}
+.tc-brand span {
+    border-left: 1px solid var(--line);
+    padding-left: 16px;
+    font-size: 15px;
+}
+[data-track-library] .workspace {
+    max-width: 1720px;
+    padding: 16px clamp(14px, 1.6vw, 26px) 48px;
+    container-type: inline-size;
+}
+#track-browser {
+    color: var(--ink);
+    font-size: 15px;
+    --shadow: 0 3px 10px #20245307;
+}
+#track-browser :where(h1, h2, h3, p) {
+    margin: 0;
+    color: inherit;
+}
+#track-browser a {
+    text-decoration: none;
+    color: inherit;
+}
+#track-browser :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}
+#track-browser
+    :where(
+        button,
+        select,
+        .tc-search,
+        .tc-views,
+        .tc-strip a,
+        .tc-card,
+        .tc-resume,
+        dialog,
+        .tc-bar footer a
+    ) {
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+}
+#track-browser :where(button, select, .tc-search, .tc-bar footer a) {
+    min-height: 42px;
+    padding: 0 13px;
+    font-size: 14px;
+}
+#track-browser :where(button, select) {
+    cursor: pointer;
+}
+#track-browser :where(button, a, select) {
+    transition:
+        background 0.16s,
+        border-color 0.16s,
+        color 0.16s;
+}
+#track-browser :where(button, a, select):hover {
+    color: var(--focus);
+    border-color: var(--accent);
+}
+#track-browser
+    :where(
+        .tc-heading,
+        .tc-search,
+        .tc-strip,
+        .tc-strip nav,
+        .tc-resume,
+        .tc-resume a,
+        .tc-bar,
+        .tc-views,
+        .tc-chips,
+        .tc-top,
+        .tc-bottom div,
+        summary,
+        dialog header,
+        dialog footer
+    ) {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+#track-browser .tc-resume {
+    padding: 14px 18px;
+    box-shadow: var(--shadow);
+    overflow: auto;
+    margin-bottom: 23px;
+    scrollbar-width: thin;
+}
+#track-browser .tc-resume h2 {
+    font-size: 17px;
+    white-space: nowrap;
+}
+.tc-resume h2 i {
+    font-size: 14px;
+    margin-left: 6px;
+    color: var(--muted);
+}
+#track-browser .tc-resume a {
+    flex: 1 0 255px;
+    min-width: 0;
+    border-left: 1px solid var(--line);
+    padding-left: 18px;
+    gap: 14px;
+}
+.tc-resume a > span:nth-child(2) {
+    flex: 1;
+    min-width: 0;
+}
+.tc-resume :is(strong, small) {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.tc-resume small,
+.tc-stat,
+.tc-heading span,
+.tc-results summary span,
+.tc-info small {
+    color: var(--muted);
+}
+.tc-stat {
+    font-size: 13px;
+    text-align: right;
+    width: 17%;
+    min-width: 46px;
+}
+#track-browser .tc-heading {
+    gap: 22px;
+    margin: 6px 0 18px;
+}
+#track-browser h1 {
+    margin: 0 !important;
+    font-size: clamp(25px, 2.2vw, 32px);
+    font-weight: 760;
+    letter-spacing: -1px;
+}
+.tc-bar {
+    position: relative;
+}
+#track-browser .tc-search {
+    flex: 1;
+    min-width: 0;
+    color: var(--muted);
+    font-size: 17px;
+}
+.tc-search:focus-within {
+    outline: 2px solid var(--accent);
+}
+#track-browser .tc-search input {
+    flex: 1;
+    outline: none;
+    min-width: 0;
+    width: 100%;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font-size: 15px;
+}
+.tc-search input::placeholder {
+    color: var(--muted);
+}
+#track-browser .tc-filter {
+    color: var(--focus);
+    border: 1px solid var(--accent);
+    font-weight: 650;
+}
+.tc-filter i {
+    margin-right: 4px;
+}
+.tc-filter b {
+    padding: 2px 6px;
+    border-radius: 8px;
+    background: var(--tint);
+}
+.tc-bar > select {
+    width: 210px;
+}
+#track-browser .tc-views {
+    gap: 0;
+}
+#track-browser .tc-views button {
+    border: 0;
+    min-height: 40px;
+    width: 50px;
+    font-size: 18px;
+    border-radius: 7px;
+}
+#track-browser
+    :is(
+        .tc-views [aria-pressed="true"],
+        .tc-strip [aria-current],
+        dialog footer button
+    ) {
+    background: linear-gradient(115deg, #7121da, #4918b6);
+    color: white;
+    border-color: transparent;
+}
+#track-browser dialog {
+    position: fixed;
+    margin: 0;
+    padding: 17px;
+    width: 308px;
+    max-width: 100%;
+    max-height: calc(100dvh - 20px);
+    box-shadow: 0 9px 30px #191f4926;
+    animation: tc-in 0.14s ease-out;
+}
+@keyframes tc-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+#track-browser dialog::backdrop {
+    background: transparent;
+}
+#track-browser dialog header {
+    justify-content: space-between;
+}
+#track-browser dialog h2 {
+    font-size: 19px;
+}
+#track-browser dialog header button {
+    border: none;
+    padding: 0 8px;
+}
+#track-browser dialog label {
+    display: block;
+    font-weight: 650;
+    font-size: 14px;
+    margin-top: 10px;
+}
+#track-browser dialog select {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+    font-weight: 400;
+    min-height: 38px;
+}
+#track-browser dialog footer {
+    margin-top: 18px;
+}
+#track-browser dialog footer > * {
+    flex: 1;
+    align-content: center;
+    text-align: center;
+    white-space: nowrap;
+    font-weight: 600;
+}
+#track-browser .tc-chips {
+    flex-wrap: wrap;
+    margin-top: 14px;
+    font-size: 14px;
+}
+#track-browser .tc-chips a {
+    color: var(--focus);
+    overflow-wrap: anywhere;
+}
+.tc-chips a:not(:last-child) {
+    background: var(--tint);
+    padding: 6px 11px;
+    border-radius: 20px;
+}
+#track-browser .tc-strip {
+    margin: 16px 0 26px;
+    gap: 4px;
+}
+#track-browser .tc-strip nav {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    gap: 9px;
+    padding: 4px;
+    flex: 1;
+    margin-left: -4px;
+}
+#track-browser .tc-strip a {
+    font-size: 14px;
+    white-space: nowrap;
+    flex: auto;
+    line-height: 1.35;
+    padding: 8px clamp(11px, 1vw, 18px);
+    box-shadow: var(--shadow);
+}
+.tc-strip small {
+    display: block;
+    font-size: 13px;
+}
+#track-browser .tc-strip button {
+    border: 0;
+    background: none;
+    font-size: 18px;
+}
+[data-topic] {
+    --tone: #7934df;
+}
+[data-topic="programming-construction"] {
+    --tone: #086ee2;
+}
+[data-topic="data-databases"] {
+    --tone: #008bb7;
+}
+[data-topic="feature-design-architecture"] {
+    --tone: #5042dd;
+}
+[data-topic="distributed-scalability"] {
+    --tone: #008c83;
+}
+[data-topic="security-privacy"] {
+    --tone: #dc2949;
+}
+[data-topic="testing-delivery"] {
+    --tone: #bc7900;
+}
+[data-topic="production-operations"] {
+    --tone: #df6014;
+}
+[data-topic="professional-practice"] {
+    --tone: #cc287b;
+}
+[data-topic="financial-engineering"] {
+    --tone: #008754;
+}
+.tc-results > details {
+    margin-bottom: 32px;
+}
+#track-browser summary {
+    cursor: pointer;
+    list-style: none;
+    margin-bottom: 14px;
+}
+.tc-results summary::-webkit-details-marker {
+    display: none;
+}
+.tc-results summary:before {
+    content: "";
+    width: 6px;
+    height: 28px;
+    border-radius: 4px;
+    background: var(--tone);
+    margin-right: 5px;
+    flex: none;
+}
+#track-browser summary h2 {
+    font-size: clamp(19px, 1.6vw, 24px);
+    font-weight: 750;
+    letter-spacing: -0.55px;
+}
+.tc-results summary span {
+    white-space: nowrap;
+    font-size: 14px;
+}
+.tc-results summary i {
+    color: var(--accent);
+}
+.tc-results details[open] summary i {
+    transform: rotate(90deg);
+}
+.tc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+}
+#track-browser .tc-card {
+    padding: 15px 17px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: var(--shadow);
+    border-radius: 11px;
+    transition:
+        border-color 0.17s,
+        box-shadow 0.17s;
+}
+#track-browser .tc-card:is(:hover, :focus-within) {
+    border-color: var(--tone);
+    box-shadow: 0 6px 18px #21133a10;
+}
+#track-browser .tc-top {
+    justify-content: space-between;
+    align-items: flex-start;
+}
+.tc-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    font-size: 27px;
+    width: 51px;
+    height: 46px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--tone) 12%, var(--paper));
+    color: color-mix(in srgb, var(--tone) 83%, var(--ink));
+}
+.tc-resume .tc-icon {
+    width: 43px;
+    height: 41px;
+    font-size: 23px;
+}
+.tc-level,
+.tc-done {
+    --badge: #833bd4;
+    font-size: 12px;
+    font-weight: 650;
+    border-radius: 10px;
+    padding: 4px 8px;
+    background: color-mix(in srgb, var(--badge) 11%, var(--paper));
+    color: color-mix(in srgb, var(--badge) 55%, var(--ink));
+}
+.tc-level[data-level="Junior"],
+.tc-done {
+    --badge: #00874b;
+}
+.tc-level[data-level="Mid-Level"] {
+    --badge: #006ada;
+}
+.tc-level[data-level="Specialized"] {
+    --badge: #c92449;
+}
+.tc-info {
+    margin: 10px 0 18px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+#track-browser .tc-info h3 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.45px;
+    line-height: 1.22;
+}
+.tc-info h3 a,
+.tc-hits,
+.tc-map {
+    position: relative;
+    z-index: 2;
+}
+#track-browser .tc-info p {
+    font-size: 14px;
+    line-height: 1.37;
+    margin-top: 6px;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    color: color-mix(in srgb, var(--ink) 70%, var(--muted));
+}
+.tc-bottom {
+    margin-top: auto;
+    font-size: 13px;
+}
+#track-browser .tc-bottom div {
+    justify-content: space-between;
+}
+.tc-bottom .bi-book {
+    margin-right: 5px;
+}
+.tc-done {
+    display: inline-block;
+    margin-bottom: 6px;
+}
+#track-browser progress {
+    display: block;
+    width: 100%;
+    height: 6px;
+    appearance: none;
+    border: none;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--line);
+    margin-top: 7px;
+}
+#track-browser progress::-webkit-progress-bar {
+    background: var(--line);
+}
+#track-browser progress::-webkit-progress-value {
+    background: var(--tone);
+    border-radius: 6px;
+}
+#track-browser progress::-moz-progress-bar {
+    background: var(--tone);
+}
+#track-browser .tc-action {
+    display: block;
+    margin-top: 13px;
+    text-align: center;
+    background: var(--tint);
+    padding: 8px;
+    border-radius: 7px;
+    color: var(--focus);
+    font-size: 14px;
+    font-weight: 650;
+}
+.tc-action:after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: 11px;
+}
+.tc-action i {
+    margin-left: 5px;
+}
+#track-browser .tc-action:hover {
+    background: color-mix(in srgb, var(--accent) 18%, var(--paper));
+}
+.tc-hits {
+    max-height: 132px;
+    overflow: auto;
+    margin-top: 9px;
+    scrollbar-width: thin;
+}
+#track-browser :where(.tc-hits a, .tc-map) {
+    display: block;
+    font-size: 14px;
+    color: var(--focus);
+    padding: 7px 0;
+    border-top: 1px solid var(--line);
+}
+.tc-map {
+    text-align: center;
+}
+.tc-list .tc-grid {
+    grid-template-columns: minmax(0, 1fr);
+}
+#track-browser.tc-list .tc-card {
+    flex-direction: row;
+    align-items: center;
+    gap: 18px;
+}
+.tc-list .tc-top {
+    flex-direction: column;
+    flex: 0 0 128px;
+}
+.tc-list .tc-info {
+    flex: 1;
+    margin: 0;
+}
+.tc-list .tc-bottom {
+    flex: 0 0 215px;
+    margin: 0;
+}
+.tc-results[aria-busy="true"] {
+    opacity: 0.48;
+    pointer-events: none;
+}
+@container (max-width:1140px) {
+    .tc-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+@container (max-width:840px) {
+    .tc-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    #track-browser .tc-bar {
+        flex-wrap: wrap;
+        gap: 9px;
+    }
+    #track-browser .tc-search {
+        flex: 1 0 100%;
+    }
+    .tc-bar > select {
+        flex: 1;
+        min-width: 0;
+    }
+    .tc-list .tc-top {
+        flex-basis: 96px;
+    }
+    .tc-list .tc-bottom {
+        flex-basis: 165px;
+    }
+}
+@container (max-width:565px) {
+    .tc-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    #track-browser .tc-heading {
+        display: block;
+        margin-bottom: 12px;
+    }
+    #track-browser .tc-heading span {
+        font-size: 13px;
+    }
+    #track-browser .tc-resume {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: min(270px, 73vw);
+        grid-template-rows: auto auto;
+        gap: 7px;
+        padding: 12px;
+        margin-bottom: 16px;
+    }
+    #track-browser .tc-resume h2 {
+        grid-row: 1;
+        grid-column: 1;
+        font-size: 15px;
+    }
+    #track-browser .tc-resume a {
+        grid-row: 2;
+        width: min(270px, 73vw);
+        border: 0;
+        padding: 0;
+        gap: 9px;
+    }
+    #track-browser .tc-strip {
+        margin: 10px 0 18px;
+    }
+    #track-browser .tc-views button {
+        width: 39px;
+        padding: 0;
+    }
+    #track-browser .tc-bar > select,
+    #track-browser .tc-filter {
+        padding: 0 6px;
+        font-size: 13px;
+    }
+    #track-browser summary {
+        gap: 7px;
+    }
+    #track-browser summary span {
+        font-size: 12px;
+    }
+    #track-browser.tc-list .tc-card {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 7px;
+        padding: 12px;
+    }
+    #track-browser.tc-list .tc-top {
+        flex-direction: row;
+        align-items: center;
+    }
+    .tc-list .tc-icon {
+        width: 32px;
+        height: 30px;
+        font-size: 18px;
+    }
+    #track-browser.tc-list .tc-info p {
+        -webkit-line-clamp: 1;
+    }
+    .tc-action,
+    .tc-hits a {
+        min-height: 44px;
+        align-content: center;
+    }
+}
+@media (max-width: 760px) {
+    .tc-brand span,
+    [data-track-library] .bar > img {
+        display: none;
+    }
+    [data-track-library] .bar {
+        gap: 0;
+        padding: 0 4px;
+    }
+    [data-track-library] .bar .btn {
+        padding: 6px 8px;
+    }
+    .tc-brand strong {
+        font-size: 15px;
+    }
+    #track-browser dialog {
+        margin: auto 0 0;
+        inset: auto 0 0;
+        width: 100%;
+        padding: 18px 20px 24px;
+        border-radius: 18px 18px 0 0;
+    }
+    #track-browser dialog::backdrop {
+        background: #0c082650;
+    }
+    #track-browser dialog select,
+    #track-browser .tc-search input {
+        font-size: 16px;
+        min-height: 44px;
+    }
+}
+@media (max-width: 355px) {
+    .tc-brand {
+        display: none;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    #track-browser * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+#track-browser .tc-info h3 a {
+    font-weight: 700;
+}
+#track-browser .tc-strip button[hidden] {
+    display: none;
+}
+.tc-strip nav {
+    scroll-padding: 5px;
+}
+body:has(#track-filters[open]) {
+    overflow: hidden;
+}
+
+#track-browser .tc-strip [aria-current]:hover,
+#track-browser .tc-views [aria-pressed="true"]:hover,
+#track-browser dialog footer button:hover {
+    color: white;
+    filter: brightness(1.08);
+}
+.tc-icon:has(.bi-code-slash, .bi-box) {
+    --tone: #008556;
+}
+.tc-icon:has(.bi-calculator) {
+    --tone: #cc6000;
+}
+.tc-icon:has(.bi-layers) {
+    --tone: #7836d9;
+}
+.tc-icon:has(.bi-stack, .bi-cpu) {
+    --tone: #096ad6;
+}
+.tc-bar dialog {
+    overscroll-behavior: contain;
+}
+@media (max-width: 760px) {
+    #track-browser .tc-filter,
+    #track-browser .tc-bar > select,
+    #track-browser .tc-views button {
+        min-height: 44px;
+    }
+}

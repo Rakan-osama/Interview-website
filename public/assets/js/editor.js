@@ -90,8 +90,32 @@ function initializeCodeEditor(container) {
     toolbar.hidden = false;
 }
 
-if (typeof CodeMirror !== 'undefined') {
-    CodeMirror.defineMode('blade', config => CodeMirror.overlayMode(CodeMirror.getMode(config, 'text/html'), {
+(() => {
+    const scripts = new Map();
+    function script(path) {
+        if (!scripts.has(path)) {
+            scripts.set(path, new Promise((resolve, reject) => {
+                const el = document.createElement('script');
+                el.src = '/assets/vendor/codemirror@5.65.20/' + path + '.js';
+                el.onload = resolve;
+                el.onerror = reject;
+                document.head.append(el);
+            }));
+        }
+        return scripts.get(path);
+    }
+    const modes = {
+        php: 'php', html: 'htmlmixed', blade: 'htmlmixed', json: 'javascript', javascript: 'javascript',
+        sql: 'sql', css: 'css', xml: 'xml', bash: 'shell', yaml: 'yaml', powershell: 'powershell', dockerfile: 'dockerfile',
+    };
+    async function mode(name) {
+        if (!name) return;
+        if (name === 'php') await Promise.all([mode('htmlmixed'), mode('clike')]);
+        if (name === 'htmlmixed') await Promise.all(['xml', 'javascript', 'css'].map(mode));
+        if (name === 'dockerfile') await script('addon/mode/simple.min');
+        await script('mode/' + name + '/' + name + '.min');
+    }
+    const blade = () => CodeMirror.defineMode('blade', config => CodeMirror.overlayMode(CodeMirror.getMode(config, 'text/html'), {
         token(stream) {
             if (stream.match(/@\w+/)) return 'keyword';
             if (stream.match(/\$\w+/)) return 'variable';
@@ -100,21 +124,35 @@ if (typeof CodeMirror !== 'undefined') {
             return null;
         }
     }));
+    async function prepare(container) {
+        const language = container.dataset.language;
+        try {
+            await script('lib/codemirror.min');
+            await Promise.all([script('addon/edit/matchbrackets'), mode(modes[language])]);
+            if (language === 'blade') {
+                await script('addon/mode/overlay');
+                blade();
+            }
+            if (container.isConnected) initializeCodeEditor(container);
+        } catch (error) {
+            // Preserve the plain textarea (including its original read-only state).
+            console.warn('Code editor could not initialize.', error);
+        }
+    }
     const observer = new IntersectionObserver(entries => {
         for (const entry of entries) {
             if (entry.isIntersecting) {
                 observer.unobserve(entry.target);
-                initializeCodeEditor(entry.target);
+                prepare(entry.target);
             }
         }
     });
     function attachEditors(root) {
         for (const container of root.querySelectorAll('[data-editor]')) {
-            if (container.closest('.sheet-question')) initializeCodeEditor(container);
-            else observer.observe(container);
+            observer.observe(container);
         }
     }
     attachEditors(document);
     const sheet = document.querySelector('#practice[data-sheet]');
     if (sheet) new MutationObserver(() => attachEditors(sheet)).observe(sheet, {childList:true});
-}
+})();

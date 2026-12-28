@@ -1,7 +1,10 @@
 @extends('layouts.workspace')
 @section('title','My Notes')
 @push('editor')
-<link rel="stylesheet" href="/assets/css/library.css?v={{filemtime(public_path('assets/css/library.css'))}}">
+{{-- Include the local layout before first paint. Filter requests only replace #catalog. --}}
+@unless(request()->ajax())
+<style id="notes-library-styles">{!! file_get_contents(public_path('assets/css/library.css')) !!}</style>
+@endunless
 @endpush
 @push('scripts')
 <script type="module" src="/assets/notes/catalog.js?v={{filemtime(public_path('assets/notes/catalog.js'))}}"></script>

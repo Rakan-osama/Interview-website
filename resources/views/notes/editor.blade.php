@@ -3,7 +3,22 @@
     <link rel="stylesheet" href="/assets/css/notes.css?v={{filemtime(public_path('assets/css/notes.css'))}}">
 @endPushOnce
 @pushOnce('scripts')
-    <script type="module" src="/assets/notes/editor.js?v={{filemtime(public_path('assets/notes/editor.js'))}}"></script>
+    @if(isset($rows))
+        <script type="module">
+            const pane = document.querySelector('#notes[data-pane]');
+            const load = () => {
+                if (!pane || pane.hidden) return;
+                observer.disconnect();
+                import('/assets/notes/editor.js?v={{filemtime(public_path('assets/notes/editor.js'))}}')
+                    .catch(() => pane.querySelector('.nw-status').textContent = 'Editor unavailable. Reload to retry.');
+            };
+            const observer = new MutationObserver(load);
+            if (pane) observer.observe(pane, {attributes:true, attributeFilter:['hidden']});
+            load();
+        </script>
+    @else
+        <script type="module" src="/assets/notes/editor.js?v={{filemtime(public_path('assets/notes/editor.js'))}}"></script>
+    @endif
 @endPushOnce
 @php
     $compact = isset($rows);

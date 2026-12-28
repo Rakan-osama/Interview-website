@@ -2,7 +2,7 @@
 
 ## Run locally
 
-Start XAMPP Apache and MariaDB and open [My Notes](http://127.0.0.1:8181/notes). Sign in with the existing learner account. The local deployment includes the compiled browser assets and the migration has already run. No Node server is required.
+Start MariaDB in XAMPP, launch **Start Backend Lab** and open [My Notes](http://127.0.0.1:8181/notes). Sign in with the existing learner account. The local deployment includes the compiled browser assets and the migration has already run. No Node server is required.
 
 - **Writing.** Use Insert, type a slash or use the plus in the block gutter. Select text to format it. The grip opens block actions. Alt+Shift+Up or Down moves the selected block. Ctrl+S or Command+S saves.
 - **Lesson notes.** Click into the code block to type. The sliders open block settings. The editor uses the available space inside the lesson. Narrow layouts show settings on demand, using the free side margin when available. Escape closes settings or exits fullscreen. Full editor opens the saved draft and retains the lesson. Lesson drafts shows previously saved drafts for this lesson.
@@ -50,5 +50,3 @@ To recover a previous installation, preserve any newer learner data first. Resto
 - History retains the latest 100 ordinary snapshots plus the original migration snapshot. Autosaves share five-minute checkpoints. Restoring a version creates a new revision. ZIP backups exclude prior history. References to other notes, tracks and lessons depend on the corresponding records in the target workspace.
 - Markdown flattens custom blocks, merged cells and colors. HTML is sanitized. PDF uses the browser print dialog. Visual diagrams and Mermaid source are independent. The visual templates are editable graphs and do not enforce formal UML notation. Mermaid disallows unsafe directives and external resources.
 - Tests used Chromium with desktop, tablet and phone viewport sizes. Real devices, Firefox and Safari remain useful follow-up checks. Automated accessibility scans covered the tested reader screen, with keyboard checks in the editor. A complete accessibility audit is still outstanding.
-
-See [the file inventory](files.txt) and the captured [lesson editor](lesson-fixed.png), [lesson settings](lesson-drawer.png), [full editor](note-editor.png), [insert menu](note-insert.png), [reader](note-reader.png), [diagram builder](diagram-builder.png), [shape editing](flowchart-edit.png), [dark theme](note-dark.png), [tablet](note-tablet.png), [mobile editor](note-mobile-edit.png) and [mobile reader](note-mobile.png). The screenshots use an isolated test account.

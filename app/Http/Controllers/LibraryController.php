@@ -88,8 +88,9 @@ final class LibraryController extends Controller
             }
             LibraryIndex::changed($affected);
             if ($destroy) {
-                foreach (collect($branch)->sortByDesc(fn($key) => count($lib->trail($key))) as $child) {
-                    (clone $table)->where('id', $child)->delete();
+                $levels = collect($branch)->groupBy(fn($key) => count($lib->trail($key)))->sortKeysDesc();
+                foreach ($levels as $level) {
+                    (clone $table)->whereIn('id', $level)->delete();
                 };
             }
             return ['affected' => $affected->count()];
@@ -150,11 +151,17 @@ final class LibraryController extends Controller
         if ($r->input('action') === 'merge') {
             $target = $tags->findOrFail($r->integer('target'));
             Document::ensure($tag->exists && $target->id !== $tag->id, 'Choose a different tag.');
-            $target->notes()->syncWithoutDetaching($ids->all());
+            foreach ($ids->chunk(400) as $batch) {
+                DB::table('note_tag')->insertOrIgnore($batch->map(fn ($id) => [
+                    'note_id' => $id, 'tag_id' => $target->id,
+                ])->values()->all());
+            }
             DB::table('note_tag')->where('tag_id', $tag->id)->delete();
             $tag->delete();
+            $changed = [];
             foreach (DB::table('note_saved_filters')->where('user_id', $lib->owner->id)->get() as $s) {
                 $f = json_decode($s->filters, true);
+                $original = $f;
                 if (isset($f['tags'])) {
                     $f['tags'] = array_values(
                         array_unique(array_map(fn($id) => $id == $tag->id ? $target->id : $id, $f['tags'])),
@@ -163,9 +170,12 @@ final class LibraryController extends Controller
                 if (($f['tag'] ?? null) === $tag->name) {
                     $f['tag'] = $target->name;
                 }
-                DB::table('note_saved_filters')
-                    ->where('id', $s->id)
-                    ->update(['filters' => Workspace::json($f)]);
+                if ($f !== $original) {
+                    $changed[] = ['id' => $s->id, 'user_id' => $s->user_id, 'name' => $s->name, 'filters' => Workspace::json($f)];
+                }
+            }
+            foreach (array_chunk($changed, 200) as $batch) {
+                DB::table('note_saved_filters')->upsert($batch, ['id'], ['filters']);
             }
         } else {
             $name = Str::lower(trim($r->input('name')));

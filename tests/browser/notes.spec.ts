@@ -375,3 +375,37 @@ test('responsive editor and reader', async ({ page: p }) => {
     console.log(violations.map((v) => [v.id, v.nodes.map((n) => n.target)]));
     expect(violations.filter((v) => v.impact === 'critical')).toHaveLength(0);
 });
+
+test('lesson loads editors on demand and records visible practice questions', async ({ page }) => {
+    const errors: string[] = [];
+    const resources: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+        if (message.type() === 'error') errors.push(message.text());
+    });
+    page.on('requestfailed', (request) => errors.push(request.failure()?.errorText || 'failed request'));
+    page.on('response', (response) => {
+        resources.push(new URL(response.url()).pathname);
+        if (response.status() >= 400) errors.push(String(response.status()));
+    });
+    const manifest = await page.request.get('/manifest.webmanifest');
+    expect(manifest.ok()).toBeTruthy();
+    for (const icon of (await manifest.json()).icons)
+        expect((await page.request.get(icon.src)).ok()).toBeTruthy();
+    const lesson = (process.env.NOTES_TEST_LESSON || '/tracks/oop-solid-1/lessons/what-is-abstraction-0').split('#')[0];
+    await page.goto(lesson);
+    expect(resources).not.toContain('/assets/notes/editor.js');
+    expect(resources.some((path) => path.includes('/mode/dockerfile/'))).toBeFalsy();
+    await page.locator('.lesson-tabs a[href="#notes"]').click();
+    await expect(page.locator('#quick-note .tiptap')).toBeVisible();
+    const view = page.waitForResponse((response) => response.url().endsWith('/practice/views'));
+    await page.locator('.lesson-tabs a[href="#practice"]').click();
+    await expect(page.locator('.sheet-question').first()).toBeVisible();
+    expect((await view).status()).toBe(204);
+    const editor = page.locator('#practice [data-editor]').first();
+    if (await editor.count()) {
+        await editor.scrollIntoViewIfNeeded();
+        await expect(editor.locator('.CodeMirror')).toBeVisible();
+    }
+    expect(errors).toEqual([]);
+});

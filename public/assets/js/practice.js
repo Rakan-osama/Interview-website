@@ -62,15 +62,22 @@
     }
     function bind() {
         const observer = new IntersectionObserver(entries => {
+            const visible = [];
             for (const entry of entries) {
                 if (!entry.isIntersecting) continue;
                 const card = entry.target;
                 observer.unobserve(card);
                 if (card.dataset.id==='lesson') continue;
+                visible.push(card);
+            }
+            while (visible.length) {
+                const batch = visible.splice(0, 100);
                 const data = new FormData();
-                data.set('_token',card.querySelector('[name=_token]').value);
-                data.set('action','view');
-                send(card.dataset.respond,data).catch(() => {});
+                data.set('_token',batch[0].querySelector('[name=_token]').value);
+                for (const card of batch) data.append('ids[]',card.dataset.id);
+                send(sheet.dataset.views,data).catch(() => {
+                    sheet.querySelector('[data-counts]').textContent = 'Could not record viewed questions. Reload to retry.';
+                });
             }
         });
         for (const card of cards()) observer.observe(card);

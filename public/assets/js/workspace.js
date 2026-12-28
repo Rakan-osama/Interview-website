@@ -41,14 +41,16 @@ if (daySlider) {
 const railToggle = document.querySelector('[data-collapse-rail]');
 if (railToggle) {
     const lessonPage = !!document.querySelector('.lesson-layout');
+    const tracksPage = !!document.querySelector('[data-track-library]');
+    const railKey = tracksPage ? 'tracksRail' : lessonPage ? 'lessonRail' : 'compactRail';
     const setRail = collapsed => {
         document.body.classList.toggle('compact', collapsed);
         railToggle.setAttribute('aria-expanded', String(!collapsed));
     };
-    try { setRail(lessonPage ? localStorage.getItem('lessonRail') !== '0' : localStorage.getItem('compactRail') === '1'); } catch {}
+    try { setRail((lessonPage || tracksPage) ? localStorage.getItem(railKey) !== '0' : localStorage.getItem(railKey) === '1'); } catch {}
     railToggle.addEventListener('click', () => {
         setRail(!document.body.classList.contains('compact'));
-        try { localStorage.setItem(lessonPage ? 'lessonRail' : 'compactRail', document.body.classList.contains('compact') ? '1' : '0'); } catch {}
+        try { localStorage.setItem(railKey, document.body.classList.contains('compact') ? '1' : '0'); } catch {}
     });
 }
 

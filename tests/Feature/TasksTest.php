@@ -13,6 +13,22 @@ class TasksTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_reordering_a_long_column_uses_one_position_update(): void
+    {
+        $this->actingAs($user = User::factory()->create());
+        foreach (range(1, 30) as $i) {
+            $ids[] = DB::table('tasks')->insertGetId(['user_id' => $user->id, 'title' => "Task $i", 'position' => $i]);
+        }
+        DB::enableQueryLog();
+        $this->patch("/tasks/{$ids[29]}/status", [
+            'from_status' => 'todo', 'status' => 'todo', 'before_task' => $ids[0],
+        ])->assertRedirect('/tasks');
+        $writes = collect(DB::getQueryLog())->filter(fn ($q) => str_starts_with($q['query'], 'update '));
+        DB::disableQueryLog();
+        $this->assertCount(1, $writes);
+        $this->assertSame([$ids[29], ...array_slice($ids, 0, 29)], Task::orderBy('position')->pluck('id')->all());
+    }
+
     public function test_lesson_suggestions_are_read_only_until_confirmed_and_deduplicate(): void
     {
         $owner = User::factory()->create();

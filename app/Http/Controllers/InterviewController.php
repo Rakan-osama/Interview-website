@@ -119,7 +119,7 @@ class InterviewController extends Controller
         $latest = McqAttempt::select('is_correct')->where('user_id', $round['owner'])
             ->whereColumn('mcq_attempts.question_variant_id', 'question_variants.id')
             ->orderByDesc('answered_at')->orderByDesc('id')->limit(1);
-        $query = QuestionVariant::forRoutinePractice()
+        $query = QuestionVariant::forRoutinePractice(null, true)
             ->join('questions as q', 'q.id', '=', 'question_variants.question_id')
             ->join('lessons as l', 'l.id', '=', 'q.lesson_id')
             ->join('lesson_groups as g', 'g.id', '=', 'l.lesson_group_id')

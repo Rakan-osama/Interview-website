@@ -15,17 +15,19 @@ class QuestionVariant extends Model
     protected $casts = ['details' => 'array'];
 
     #[Scope]
-    protected function forRoutinePractice(Builder $query, ?Lesson $lesson = null): void
+    protected function forRoutinePractice(Builder $query, ?Lesson $lesson = null, bool $joinedQuestion = false): void
     {
-        $query->availableForPractice($lesson)->whereNull('question_variants.duplicate_of_variant_id');
+        $query->availableForPractice($lesson, $joinedQuestion)->whereNull('question_variants.duplicate_of_variant_id');
     }
 
     #[Scope]
-    protected function availableForPractice(Builder $query, ?Lesson $lesson = null): void
+    protected function availableForPractice(Builder $query, ?Lesson $lesson = null, bool $joinedQuestion = false): void
     {
         $query->whereNull('question_variants.withdrawal_reason')
             ->where(fn (Builder $q) => $q->whereNull('question_variants.source_key')
-                ->orWhereHas('question', fn ($question) => $question->whereIn('type', ['single_choice','multiple_choice']))
+                ->when($joinedQuestion,
+                    fn ($q) => $q->orWhereIn('q.type', ['single_choice','multiple_choice']),
+                    fn ($q) => $q->orWhereHas('question', fn ($question) => $question->whereIn('type', ['single_choice','multiple_choice'])))
                 ->orWhereNotIn('question_variants.source_key', app(PracticeIdeas::class)->archivedVariants($lesson)));
     }
 
@@ -77,11 +79,18 @@ class QuestionVariant extends Model
         return $this->hasMany(McqAttempt::class);
     }
 
+    public function duplicates(): HasMany
+    {
+        return $this->hasMany(self::class, 'duplicate_of_variant_id')->orderBy('id');
+    }
+
     public function alternateFeedback(): Collection
     {
         $root = $this->duplicate_of_variant_id ?? $this->id;
 
-        $related = self::query()
+        $related = $root === $this->id && $this->relationLoaded('duplicates')
+            ? new Collection($this->duplicates->all())
+            : self::query()
             ->where(fn (Builder $query) => $query->whereKey($root)->orWhere('duplicate_of_variant_id', $root))
             ->whereKeyNot($this->id)
             ->orderBy('id')

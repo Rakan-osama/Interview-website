@@ -135,6 +135,9 @@ class TaskController extends Controller
                 throw ValidationException::withMessages(['status' => 'The drop position is no longer available. Refresh the board and try again.']);
             }
             $record->changeStatus($status);
+            if ($record->isDirty()) {
+                $record->save();
+            }
             $destination->splice($at, 0, [$record]);
             $this->savePositions($destination);
             if ($previous !== $status) {
@@ -221,11 +224,19 @@ class TaskController extends Controller
 
     private function savePositions(Collection $tasks): void
     {
+        $positions = [];
         foreach ($tasks as $index => $task) {
-            $task->position = $index + 1;
-            if ($task->isDirty()) {
-                $task->save();
+            if ($task->position != $index + 1) {
+                $positions[$task->id] = $index + 1;
             }
+        }
+        foreach (array_chunk($positions, 200, true) as $batch) {
+            $case = 'CASE id ';
+            foreach ($batch as $id => $position) {
+                $case .= 'WHEN '.(int) $id.' THEN '.$position.' ';
+            }
+            Task::where('user_id', $tasks->first()->user_id)->whereKey(array_keys($batch))
+                ->update(['position' => DB::raw($case.'END')]);
         }
     }
 

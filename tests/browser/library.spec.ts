@@ -194,3 +194,30 @@ test('both sidebars remain clickable and keep their own state when the library r
     await expect(p.locator('#navigation')).toBeVisible();
     await expect(panel).toBeHidden();
 });
+
+test('Notes has its layout on the first frame of desktop and mobile reloads', async ({ page }) => {
+    if (!process.env.NOTES_TEST_PASSWORD || !process.env.NOTES_TEST_URL)
+        throw Error('Set up an isolated test learner.');
+    await page.goto('/login');
+    await page.fill('#email', process.env.NOTES_TEST_EMAIL!);
+    await page.fill('#password', process.env.NOTES_TEST_PASSWORD!);
+    await Promise.all([page.waitForURL(url => url.pathname !== '/login'), page.locator('form button').click()]);
+    await page.addInitScript(() => {
+        const inspect = () => {
+            const library = document.querySelector('#catalog');
+            if (!library) return requestAnimationFrame(inspect);
+            library.setAttribute('data-first-layout', getComputedStyle(library).display);
+        };
+        requestAnimationFrame(inspect);
+    });
+    await page.goto('/notes');
+    await expect(page.locator('#catalog')).toHaveCSS('display', 'grid');
+    await page.route('**/assets/css/library.css*', route => route.abort());
+    for (const width of [1440, 390, 960]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.reload();
+        await expect(page.locator('#catalog')).toHaveAttribute('data-first-layout', 'grid');
+        await expect(page.locator('#workspace > h1')).toBeHidden();
+        await expect(page.locator('.nl-close')).toBeHidden();
+    }
+});

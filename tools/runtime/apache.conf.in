@@ -1,0 +1,69 @@
+ServerRoot "C:/xampp/apache"
+ServerName 127.0.0.1
+Listen 127.0.0.1:@PORT@
+PidFile "@RUN@/httpd.pid"
+ErrorLog "@RUN@/error.log"
+ServerTokens Prod
+ServerSignature Off
+LoadModule authz_core_module modules/mod_authz_core.so
+LoadModule authz_host_module modules/mod_authz_host.so
+LoadModule dir_module modules/mod_dir.so
+LoadModule mime_module modules/mod_mime.so
+LoadModule headers_module modules/mod_headers.so
+LoadModule log_config_module modules/mod_log_config.so
+LoadModule rewrite_module modules/mod_rewrite.so
+LoadModule env_module modules/mod_env.so
+LoadModule setenvif_module modules/mod_setenvif.so
+LoadModule deflate_module modules/mod_deflate.so
+LoadModule alias_module modules/mod_alias.so
+LoadModule fcgid_module "@MODULE@"
+DocumentRoot "@APP@/public"
+DirectoryIndex index.php
+FcgidMinProcessesPerClass @WORKERS@
+FcgidProcessLifeTime 0
+FcgidMaxProcesses @WORKERS@
+FcgidWin32PreventOrphans On
+FcgidSpawnScoreUpLimit 20
+<Directory />
+    Require all denied
+</Directory>
+<VirtualHost 127.0.0.1:@PORT@>
+    ServerName 127.0.0.1
+    DocumentRoot "@APP@/public"
+    FcgidInitialEnv LAB_POOL_SIZE @WORKERS@
+    FcgidInitialEnv PHPRC "@PHP@"
+    FcgidInitialEnv PHP_FCGI_MAX_REQUESTS 10000
+    FcgidMaxRequestsPerProcess 10000
+    FcgidMaxProcessesPerClass @WORKERS@
+    FcgidMaxRequestLen 41943040
+    FcgidIOTimeout 60
+    <Directory "@APP@/public">
+        Options +FollowSymLinks +ExecCGI -Indexes
+        AllowOverride All
+        Require local
+        FcgidWrapper "@PHP@/php-cgi.exe" .php
+        <FilesMatch "\.php$">
+            SetHandler fcgid-script
+        </FilesMatch>
+    </Directory>
+    RequestHeader set X-Lab-Received "%t"
+    Alias /__lab_ready.php "@RUN@/startup/ready.php"
+    <Directory "@RUN@/startup">
+        Options ExecCGI
+        AllowOverride None
+        Require local
+        FcgidWrapper "@PHP@/php-cgi.exe" .php
+        <Files "ready.php">
+            SetHandler fcgid-script
+        </Files>
+    </Directory>
+    RewriteEngine On
+    RewriteCond %{HTTP_HOST} !^127\.0\.0\.1:@PORT@$
+    RewriteRule ^ - [F]
+    <LocationMatch "(?i)^/(?:\.|phpmyadmin|dashboard/|xampp/|webalizer|server-status|server-info|cgi-bin|icons/)">
+        Require all denied
+    </LocationMatch>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "same-origin"
+    Header always set X-Frame-Options "DENY"
+</VirtualHost>

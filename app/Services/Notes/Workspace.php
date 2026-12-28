@@ -27,7 +27,7 @@ final class Workspace
         ]) + [
             "version" => 1,
             "lesson_ids" => $note->exists ? $note->additionalLessons->modelKeys() : [],
-            "tags" => $note->tags->pluck("name")->all(),
+            "tags" => $note->exists ? $note->tags->pluck("name")->all() : [],
         ];
     }
     public static function record(Note $note, array $content, string $kind): void
@@ -56,13 +56,13 @@ final class Workspace
             "Invalid file reference.",
         );
         $row = DB::table("notes")->where("id", $note->id);
-        $row->update(["content" => self::json($content), "schema_version" => 1, "revision" => $note->revision + 1]);
-        $row->update(["summary" => $doc->summary(), "search_text" => $doc->text()]);
+        $row->update(["content" => self::json($content), "schema_version" => 1, "revision" => $note->revision + 1,
+            "summary" => $doc->summary(), "search_text" => $doc->text()]);
         LibraryIndex::sync($note,$content,$doc);
-        $note->refresh()->load("tags");
+        $note->unsetRelations()->refresh()->load(["tags:id,name", "additionalLessons:id"]);
         DB::table("note_links")->where("note_id", $note->id)->delete();
-        foreach ($links as $target) {
-            DB::table("note_links")->insert(["note_id" => $note->id, "target_id" => $target]);
+        foreach (array_chunk($links, 400) as $targets) {
+            DB::table("note_links")->insert(array_map(fn($target) => ["note_id" => $note->id, "target_id" => $target], $targets));
         }
         $history = DB::table("note_revisions")->where("note_id", $note->id);
         $last = (clone $history)->latest("id")->first(["id", "created_at", "kind"]);
@@ -94,7 +94,7 @@ final class Workspace
             "lesson_id" => "nullable|integer|exists:lessons,id",
             "book_id" => "nullable|integer|exists:books,id",
             "lesson_ids"=>"array|max:50",
-            "lesson_ids.*"=>"integer|distinct|exists:lessons,id",
+            "lesson_ids.*"=>"integer|distinct",
             "tags" => "array|max:12",
             "tags.*" => "string|max:40",
             "collection_id" => "nullable|integer",
@@ -164,20 +164,33 @@ final class Workspace
             $n->save();
             if(array_key_exists("lesson_ids",$data)){
                 $ids=array_diff($data["lesson_ids"],[$lesson]);
-                $new=array_diff($ids,$n->additionalLessons()->pluck("lessons.id")->all());
-                Document::ensure(!Lesson::whereIn("id",$new)->whereNotNull("retired_at")->exists(),"Choose active lessons.");
-                $n->additionalLessons()->sync($ids);
+                $current = $n->additionalLessons()->allRelatedIds()->all();
+                $new = array_diff($ids, $current);
+                Document::ensure(!$new || Lesson::whereIn("id",$new)->whereNull("retired_at")->count() === count($new),"Choose active lessons.");
+                self::syncIds($n->additionalLessons(), $ids, $current);
             }elseif($lesson)$n->additionalLessons()->detach($lesson);
             $tags = collect($data["tags"] ?? [])
                 ->map(fn($t) => Str::lower(trim($t)))
                 ->reject(fn($s) => $s === "")
                 ->uniqueStrict();
-            foreach ($tags as $name) {
-                Tag::upsert([["user_id" => $owner->id, "name" => $name]], ["user_id", "name"], ["name"]);
+            if ($tags->isNotEmpty()) {
+                Tag::upsert($tags->map(fn($name) => ["user_id" => $owner->id, "name" => $name])->values()->all(), ["user_id", "name"], ["name"]);
             }
-            $n->tags()->sync(Tag::where("user_id", $owner->id)->whereIn("name", $tags)->pluck("id"));
+            self::syncIds($n->tags(), $tags->isEmpty() ? [] : Tag::where("user_id", $owner->id)->whereIn("name", $tags)->pluck("id")->all());
             self::record($n, $data["content"], $kind);
             return $n;
         }, 3);
+    }
+
+    // These two pivots contain IDs only. Attach new rows in one insert under the note lock.
+    public static function syncIds(\Illuminate\Database\Eloquent\Relations\BelongsToMany $relation, array $ids, ?array $current = null): void
+    {
+        $current ??= $relation->allRelatedIds()->all();
+        if ($remove = array_diff($current, $ids)) {
+            $relation->detach($remove);
+        }
+        if ($add = array_diff($ids, $current)) {
+            $relation->attach(array_values($add));
+        }
     }
 }
